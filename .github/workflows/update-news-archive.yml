@@ -5,20 +5,26 @@ name: Guardar historial de noticias
 # medio (normalmente solo trae los ultimos 20-50). Ver scripts/update_news_archive.py y
 # scripts/sql/create_news_archive.sql para el detalle completo.
 #
-# OJO: el "schedule" de GitHub Actions en este repo llega atrasado VARIAS HORAS, sin importar el
-# minuto (mismo problema ya documentado en update-economic-calendar-ff.yml) - a diferencia del
-# calendario economico, ESTE dato no necesita estar al minuto (es un archivo historico, no un
-# valor que alguien este mirando en vivo), asi que por ahora se deja solo con el "schedule" nativo
-# sin que Claude lo dispare a mano cada 30 min - si Juan nota que el historial no se esta llenando
-# seguido, se puede agregar al mismo disparo manual que ya existe para el calendario.
+# Desde el 30-nov-2026 lo dispara a la hora exacta el Worker de Cloudflare
+# skillcash-cron-dispatcher (workers/cron-dispatcher/), porque el "schedule" nativo de GitHub en
+# este repo llega atrasado VARIAS HORAS. El "schedule" de abajo se deja solo como respaldo.
 on:
   schedule:
     - cron: "*/30 * * * *"
   workflow_dispatch: {}
 
+# El paso de Telegram espera unos minutos entre noticia y noticia (para que no lleguen todas de
+# golpe), asi que una corrida puede durar ~20 min. concurrency evita que el disparo del Worker de
+# Cloudflare y el respaldo "schedule" corran al mismo tiempo y manden la misma noticia dos veces:
+# la corrida nueva ESPERA a que termine la anterior.
+concurrency:
+  group: update-news-archive
+  cancel-in-progress: false
+
 jobs:
   update:
     runs-on: ubuntu-latest
+    timeout-minutes: 28
     steps:
       - uses: actions/checkout@v4
 

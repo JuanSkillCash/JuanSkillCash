@@ -28,6 +28,8 @@ const REPO = 'JuanSkillCash';
 const SCHEDULE = [
   // cada 30 min - calendario economico
   { cron: '*/30 * * * *', workflow: 'update-economic-calendar-ff.yml', alias: 'calendario' },
+  // cada 30 min - historial de noticias + alertas de noticias cripto en Telegram
+  { cron: '*/30 * * * *', workflow: 'update-news-archive.yml', alias: 'noticias' },
   // 13:00 UTC = 8:00am Colombia - boletin cripto en Telegram
   { cron: '0 13 * * *', workflow: 'post-crypto-bulletin-telegram-daily.yml', alias: 'boletin' },
   // cada 15 min - radar Gate (deslistados + nuevos listados)

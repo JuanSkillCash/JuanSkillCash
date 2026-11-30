@@ -33,6 +33,7 @@ import logging
 import os
 import re
 import sys
+import time
 
 import requests
 
@@ -61,6 +62,19 @@ EXCLUDED_PATTERN = re.compile(r"\b(?:" + "|".join(EXCLUDED_KEYWORDS) + r")\b", r
 EXCLUDED_TITLE_PATTERN = re.compile(r"esto es lo que (?:sucedi[oó]|pas[oó]) en crypto hoy", re.IGNORECASE)
 
 MAX_PER_RUN = 8  # tope de seguridad - si algo saliera mal y hubiera un montón pendiente, no inundar el canal de una
+
+# Juan, 30-nov-2026: "me llegan todas de golpe, me llegan 10 de golpe, que feo eso". En vez de
+# mandar el lote entero en el mismo segundo, se espera este tiempo entre una noticia y la
+# siguiente. 3 min x 7 esperas (8 noticias) = 21 min, por debajo de los 30 min entre corridas -
+# lo que no alcance a salir en esta corrida queda pendiente para la siguiente (telegram_enviado
+# sigue en false). El workflow tiene "concurrency" para que dos corridas nunca manden lo mismo.
+GAP_SECONDS = 180
+
+# Juan, 30-nov-2026: "las noticias son muy largas, que el resumen sea un poquito más corto, solo
+# un poquiito". Se recorta SOLO el párrafo largo del mensaje de Telegram (la vista detallada del
+# sitio sigue con el párrafo completo, y la llamada a la IA del Worker no se toca): se conservan
+# frases completas mientras no pasen de este número de palabras (el párrafo original es de 50-90).
+MAX_DETALLE_WORDS = 55
 
 
 def _sb_headers() -> dict:
@@ -100,6 +114,20 @@ def marca_resuelta(row_id: int) -> None:
         log.warning(f"no se pudo marcar telegram_enviado en la fila {row_id} ({resp.status_code}): {resp.text[:300]}")
 
 
+def _recortar_detalle(texto: str) -> str:
+    """Corta en límite de frase para no pasar de MAX_DETALLE_WORDS palabras (siempre deja al
+    menos la primera frase completa, nunca corta una frase a la mitad)."""
+    frases = re.split(r"(?<=[.!?])\s+", texto.strip())
+    out, palabras = [], 0
+    for f in frases:
+        n = len(f.split())
+        if out and palabras + n > MAX_DETALLE_WORDS:
+            break
+        out.append(f)
+        palabras += n
+    return " ".join(out)
+
+
 def build_caption(row: dict) -> str:
     # Juan, 20-nov-2026, segundo pedido (el primero fue "que el texto no sea tan largo", por eso
     # antes se usaba "resumen" corto + el link al final): ahora pidió lo contrario - "que no
@@ -111,7 +139,7 @@ def build_caption(row: dict) -> str:
     # IA. "Fuente" al final da de dónde salió la noticia sin que sea un link clickeable.
     titulo = (row.get("title") or "").strip()
     resumen = (row.get("resumen") or "").strip()
-    detalle = (row.get("resumen_largo") or "").strip()
+    detalle = _recortar_detalle(row.get("resumen_largo") or "")
     fuente = (row.get("source") or "").strip()
     partes = [f"🚨 {titulo}"]
     if resumen:
@@ -185,6 +213,8 @@ def main() -> None:
             marca_resuelta(row["id"])
             excluidas_recap += 1
             continue
+        if enviadas:
+            time.sleep(GAP_SECONDS)
         try:
             send_to_telegram(build_caption(row), row.get("imagen"))
             marca_resuelta(row["id"])
