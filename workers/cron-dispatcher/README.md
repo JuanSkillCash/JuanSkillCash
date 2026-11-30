@@ -1,9 +1,25 @@
-# Worker: disparador de tareas programadas (reemplaza las tareas de Claude cada 30 min)
+# Worker: disparador de tareas programadas (reemplaza el "schedule" atrasado de GitHub)
 
-Este Worker existe para que el calendario económico se actualice cada 30 minutos y el boletín
-cripto se mande cada mañana, SIN que una conversación de Claude tenga que despertarse cada vez
-para hacerlo (eso era lo que estaba gastando tokens de más, 30-nov-2026). Cloudflare dispara
-este Worker solo, con su propio reloj interno ("Cron Trigger"), puntual, gratis.
+Este Worker dispara a la hora exacta los robots de GitHub Actions del sitio (calendario
+económico, boletín cripto, radares de deslistados/listados, Gate, Bitunix, Miedo y Codicia,
+históricos diarios, Bitácora, datos macro de EEUU y premios del minijuego), SIN depender del
+"schedule" nativo de GitHub (que en este repo llega atrasado varias horas) y SIN que una
+conversación de Claude tenga que despertarse cada vez (eso gastaba tokens, 30-nov-2026).
+
+La lista completa de qué robot corre y a qué hora está en `worker.js`, en la tabla `SCHEDULE`.
+
+**Cómo funciona por dentro:** en Cloudflare hay UN SOLO Cron Trigger, `* * * * *` (cada
+minuto). En cada minuto el Worker mira la tabla `SCHEDULE` y dispara solo los workflows que
+tocan en ese minuto. Se hace así porque el plan gratis de Cloudflare solo deja tener unos pocos
+Cron Triggers, y aquí hacen falta más de 20 horarios distintos. 1.440 ejecuciones al día, muy
+por debajo del límite gratis (100.000/día).
+
+Cada workflow conserva también su propio "schedule" de GitHub como respaldo, a propósito: todos
+sus scripts son seguros si corren de más (revisado uno por uno el 30-nov-2026).
+
+> Las PARTES 1 a 3 de abajo describen cómo se creó el Worker la primera vez (ya está hecho).
+> Para agregar/cambiar un horario NO hace falta repetirlas: basta editar `SCHEDULE` en
+> `worker.js` y volver a desplegar (Claude lo puede hacer directo por la API de Cloudflare).
 
 ## Antes de empezar: qué vas a necesitar
 
@@ -104,24 +120,18 @@ GitHub "ejecuta este workflow ahora". La vas a crear una sola vez.
 
 ## PARTE 4 — Decirle al Worker CUÁNDO debe dispararse
 
+Solo hace falta UN Cron Trigger (los horarios de cada robot viven dentro del código).
+
 1. Sigue dentro de **Settings** del mismo Worker. Busca la sección **"Triggers"**
    (Desencadenadores) y dentro de ella **"Cron Triggers"**.
-2. Dale clic a **"Add Cron Trigger"** ("Agregar Cron Trigger").
-3. Te va a pedir que escribas un patrón. Escribe exactamente:
+2. Si ves otros patrones viejos ahí (por ejemplo `*/30 * * * *` o `0 13 * * *`), bórralos —
+   si se quedan, algunos robots se dispararían dos veces seguidas.
+3. Dale clic a **"Add Cron Trigger"** ("Agregar Cron Trigger") y escribe exactamente:
    ```
-   */30 * * * *
+   * * * * *
    ```
-   Esto significa "cada 30 minutos, todo el día, todos los días" — es el que dispara el
-   calendario económico.
-4. Guarda ese primero. Luego dale clic a **"Add Cron Trigger"** otra vez, para agregar un
-   SEGUNDO patrón (no reemplaza al primero, se suman los dos). Escribe exactamente:
-   ```
-   0 13 * * *
-   ```
-   Esto significa "una vez al día, a las 13:00 en horario de Greenwich/UTC" — que equivale a las
-   **8:00am en Colombia** (Colombia no cambia de horario en el año, así que ese número no se
-   mueve nunca). Es el que dispara el boletín cripto diario.
-5. Guarda.
+   (cinco asteriscos separados por espacios = "cada minuto").
+4. Guarda.
 
 ---
 
@@ -144,6 +154,11 @@ No hay que esperar media hora para saber si quedó bien conectado — se puede p
    {"workflowFile":"update-economic-calendar-ff.yml","status":204,"ok":true}
    ```
    Lo importante es que diga `"ok":true`.
+   En vez de `calendario` puedes poner cualquier otro alias de la tabla `SCHEDULE` (por ejemplo
+   `gate`, `deslistados`, `macro`). Otras pruebas útiles (también con `&key=<tu-clave>`):
+   - `?lista=1` → muestra todos los horarios configurados.
+   - `?simular=2026-12-01T13:50Z` → dice qué robots se dispararían en ese minuto (hora UTC),
+     sin dispararlos de verdad.
 3. Si en cambio sale `"No autorizado"`, es que la palabra clave que escribiste en la dirección no
    coincide exactamente con la que guardaste en `TEST_KEY` (revisa mayúsculas/espacios).
 4. Si sale algo con `"status":401` o `"status":404` en vez de 204, probablemente el token de
@@ -155,8 +170,7 @@ No hay que esperar media hora para saber si quedó bien conectado — se puede p
 
 ---
 
-## Cuando ya esté funcionando
+## Estado actual
 
-Avísame en el chat. En cuanto confirmes, yo apago las dos tareas programadas internas de la
-sesión de Claude (la de cada 30 min y la del boletín diario), que son las que estaban gastando
-tokens, y dejamos que el Worker se encargue de ahí en adelante.
+Funcionando desde el 30-nov-2026 con el Cron Trigger único `* * * * *`. Las tareas programadas
+internas de Claude que hacían esto antes ya se borraron.
