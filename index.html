@@ -4655,6 +4655,13 @@ body :where(*):not(.hero-mascot-title, .hero-mascot-title *){ text-shadow:none !
 }
 @media(max-width:560px){ .jr-form-grid{grid-template-columns:1fr} }
 
+/* Juan, 30-nov-2026: "quita el banner y deja solo el titulo, asi grandecito" en las 6 categorias -
+   se quito la foto de cada banner (el HTML de las 5 de .tool-section-banner y la plantilla de Sonar
+   en renderIndicIndexList); el contenedor queda como un titulo grande sin caja ni foto. La logica
+   que oculta el banner al abrir una herramienta sigue igual (mismo elemento). */
+.tool-section-banner,.indic-index-banner{aspect-ratio:auto !important;border:0 !important;border-radius:0;overflow:visible;background:none;margin:6px 0 14px !important}
+.tool-section-banner-text,.indic-index-banner-text{position:static !important}
+.tool-section-banner-title,.indic-index-banner-title{font-size:clamp(32px,5.4vw,56px) !important;line-height:1.05}
 /* ===================== MENU LATERAL - "CONSOLA DE CRISTAL" (Juan, 30-nov-2026) =====================
    Referencia: imagen conceptual de Juan - panel vertical FLOTANTE (separado de los bordes, esquinas
    muy redondeadas), marco fino con luz azul-cian mas intensa en algunos tramos, superficie azul noche
@@ -10330,7 +10337,6 @@ body:has(.sidebar.mobile-open) #pwaInstallBtn{display:none !important}
 
     <div class="tool-section" data-category="trading">
       <div class="tool-section-banner">
-        <img src="/assets/menu-principal/zonacaza.webp" alt="" loading="lazy" width="1248" height="334" decoding="async">
         <div class="tool-section-banner-text"><div class="tool-section-banner-title">Zona de Caza</div></div>
       </div>
       <div class="section-intro-title">Bienvenido a Zona de Caza</div>
@@ -10436,7 +10442,6 @@ body:has(.sidebar.mobile-open) #pwaInstallBtn{display:none !important}
 
     <div class="tool-section" data-category="inversion">
       <div class="tool-section-banner">
-        <img src="/assets/menu-principal/aliados.webp" alt="" loading="lazy" width="1248" height="334" decoding="async">
         <div class="tool-section-banner-text"><div class="tool-section-banner-title">El Banco</div></div>
       </div>
       <div class="section-intro-title">Bienvenido a Inversión</div>
@@ -10506,7 +10511,6 @@ body:has(.sidebar.mobile-open) #pwaInstallBtn{display:none !important}
 
     <div class="tool-section" data-category="portafolio">
       <div class="tool-section-banner">
-        <img src="/assets/menu-principal/portafolio.webp" alt="" loading="lazy" width="1248" height="334" decoding="async">
         <div class="tool-section-banner-text"><div class="tool-section-banner-title">Mi Arrecife</div></div>
       </div>
       <div class="section-intro-title">Bienvenido a Mi Arrecife</div>
@@ -10552,7 +10556,6 @@ body:has(.sidebar.mobile-open) #pwaInstallBtn{display:none !important}
 
     <div class="tool-section" data-category="seguridad">
       <div class="tool-section-banner">
-        <img src="/assets/menu-principal/seguridad.webp" alt="" loading="lazy" width="1248" height="334" decoding="async">
         <div class="tool-section-banner-text"><div class="tool-section-banner-title">La Coraza</div></div>
       </div>
       <div class="section-intro-title">Bienvenido a Blindaje</div>
@@ -10622,7 +10625,6 @@ body:has(.sidebar.mobile-open) #pwaInstallBtn{display:none !important}
 
     <div class="tool-section" data-category="rangos">
       <div class="tool-section-banner">
-        <img src="/assets/menu-principal/rango.webp" alt="" loading="lazy" width="1248" height="334" decoding="async">
         <div class="tool-section-banner-text"><div class="tool-section-banner-title">La Guarida</div></div>
       </div>
       <div class="section-intro-title">Bienvenido a Rango de Manada</div>
@@ -16674,7 +16676,6 @@ function renderIndicIndexList(){
 
   let html = `
     <div class="indic-index-banner">
-      <img src="/assets/sonar/profundidad-banner.webp" alt="" loading="lazy" width="1248" height="300" decoding="async">
       <div class="indic-index-banner-text">
         <div class="indic-index-banner-title">Sonar de Mercado</div>
       </div>
