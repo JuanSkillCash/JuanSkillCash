@@ -36250,13 +36250,13 @@ async function awardColmillos(eventType, periodKey, amount){
   var PRICE_TICKER_ITEMS = [
     { key:'btc', label:'BTC', kind:'crypto', binance:'btcusdt', period:'24h', cgId:'bitcoin' },
     { key:'eth', label:'ETH', kind:'crypto', binance:'ethusdt', period:'24h', cgId:'ethereum' },
-    { key:'xau', label:'Oro', kind:'crypto', binance:'paxgusdt', period:'24h', icon:'assets/ticker-icons/oro.png' },
+    { key:'xau', label:'Oro', kind:'crypto', binance:'paxgusdt', period:'24h', icon:'/assets/ticker-icons/oro.png' },
     // NASDAQ / S&P 500 (30-nov-2026): ya NO via Twelve Data (gastaba el cupo diario y tumbaba otros
     // graficos) - perpetuos de indice de Hyperliquid (trade[XYZ]: xyz:SP500 con licencia de S&P,
     // xyz:XYZ100 sigue de cerca al Nasdaq-100), API publica sin llave y con CORS abierto; respaldo
     // automatico: Bitget (SP500USDT / NDX100USDT). Verificado en vivo: ambas fuentes dentro del 0,1%.
-    { key:'ndx', label:'NASDAQ', kind:'index', hl:'xyz:XYZ100', bitget:'NDX100USDT', period:'24h', icon:'assets/ticker-icons/nasdaq.png' },
-    { key:'spx', label:'S&P 500', kind:'index', hl:'xyz:SP500', bitget:'SP500USDT', period:'24h', icon:'assets/ticker-icons/sp500.png' }
+    { key:'ndx', label:'NASDAQ', kind:'index', hl:'xyz:XYZ100', bitget:'NDX100USDT', period:'24h', icon:'/assets/ticker-icons/nasdaq.png' },
+    { key:'spx', label:'S&P 500', kind:'index', hl:'xyz:SP500', bitget:'SP500USDT', period:'24h', icon:'/assets/ticker-icons/sp500.png' }
   ];
   var PT_ICON_FALLBACK = {
     btc: '<circle cx="10" cy="10" r="7"/><path d="M8.3 6.3v7.4M8.3 6.8h3.2a1.9 1.9 0 010 3.8H8.3m0 0h3.6a1.9 1.9 0 010 3.8H8.3"/>',
