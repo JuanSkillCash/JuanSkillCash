@@ -36409,9 +36409,15 @@ async function awardColmillos(eventType, periodKey, amount){
     }catch(err){ /* idem */ }
   }
   var indexItems = PRICE_TICKER_ITEMS.filter(function(i){ return i.kind === 'index'; });
+  // indices en PUNTOS (no dolares): sin decimales y con punto de miles siempre, como en las
+  // noticias - "26.960" y "7.323" (Juan, 30-nov-2026). Se arma a mano porque es-ES no agrupa
+  // los numeros de 4 cifras (dejaba "7323").
+  function formatIndexPts(v){
+    return String(Math.round(v)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+  }
   function showIndex(item, price, pct){
     if(!isFinite(price)) return;
-    var priceText = formatPrice(price);
+    var priceText = formatIndexPts(price);
     var pctVal = isFinite(pct) ? pct : undefined;
     setItem(item.key, priceText, pctVal);
     saveIndexCache(item.key, priceText, pctVal);
