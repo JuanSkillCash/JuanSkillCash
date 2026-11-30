@@ -4699,6 +4699,44 @@ body :where(*):not(.hero-mascot-title, .hero-mascot-title *){ text-shadow:none !
 .tool-section-banner,.indic-index-banner{aspect-ratio:auto !important;border:0 !important;border-radius:0;overflow:visible;background:none;margin:6px 0 14px !important}
 .tool-section-banner-text,.indic-index-banner-text{position:static !important}
 .tool-section-banner-title,.indic-index-banner-title{font-size:clamp(32px,5.4vw,56px) !important;line-height:1.05}
+/* Vidrio con remaches detras del titulo + bienvenida de las 6 categorias (Juan, 30-nov-2026: sin el
+   banner de foto, el fondo submarino no dejaba leer bien). Placa mas grande -> mas remaches:
+   4 en cada borde horizontal y 3 en cada vertical (las esquinas cuentan en los dos), 10 en total,
+   con el mismo remache .mo-bolt del resto del sitio. Mas opaco que las placas del inicio porque
+   aqui manda la lectura del texto. */
+/* Juan: "mismo tono y color que Panorama del mercado... ojo, solo en color, no en lo transparente -
+   eso lo imitamos". Mismo TINTE que Panorama (temas oscuros: --glass-1, el de las placas del inicio;
+   claros: --bg) pero en color SOLIDO y sin backdrop-filter - igual que las cajas internas, que
+   imitan el vidrio sin transparencia real (rendimiento, ver la nota de backdrop-filter:none). El
+   reflejo de arriba y el degradado de luz se conservan pintados. */
+.cat-hero-plate{position:relative;margin:4px 0 18px;padding:26px 34px 20px;border-radius:22px;
+  --hp-tint:var(--bg);
+  background:
+    radial-gradient(70% 60% at 16% -8%, color-mix(in srgb, var(--accent) 10%, transparent) 0%, transparent 55%),
+    linear-gradient(165deg,
+      color-mix(in srgb, var(--hp-tint) 88%, var(--white) 3%) 0%,
+      var(--hp-tint) 55%,
+      color-mix(in srgb, var(--hp-tint) 90%, #000) 100%);
+  border:1px solid color-mix(in srgb, var(--accent) 10%, transparent);
+  box-shadow:inset 0 1px 0 color-mix(in srgb, var(--white) 8%, transparent), inset 0 -1.5px 0 rgba(0,0,0,.28), 0 30px 70px -26px rgba(1,6,14,.6)}
+:root:not([data-tono="claro"]) .cat-hero-plate{border-color:var(--glass-edge);
+  /* el color que SE VE en Panorama es su tinte (--glass-1, muy transparente) sobre la ciudad azul con
+     la pelicula del tema (--veil): se reproduce esa mezcla en solido. Medido en pantalla (Original):
+     Panorama ~rgb(13,33,64) arriba / rgb(14,25,53) abajo. */
+  --hp-tint:color-mix(in srgb, var(--glass-1) 25%, color-mix(in srgb, var(--veil, var(--bg)) 50%, #12345f))}
+.cat-hero-plate .tool-section-banner,.cat-hero-plate .indic-index-banner{margin:0 0 10px !important}
+.cat-hero-plate .section-intro-text,.cat-hero-plate .indic-index-caption{margin-bottom:0}
+.hp-rv{position:absolute;width:8px;height:8px;border-radius:50%;pointer-events:none;z-index:2;
+  background:radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--accent) 45%, var(--white) 15%), color-mix(in srgb, var(--bg) 90%, transparent) 70%);
+  box-shadow:0 0 0 1px rgba(0,0,0,.35), 0 1px 1px rgba(255,255,255,.05)}
+.hp-rv-t1,.hp-rv-t2,.hp-rv-t3,.hp-rv-t4{top:10px}
+.hp-rv-b1,.hp-rv-b2,.hp-rv-b3,.hp-rv-b4{bottom:10px}
+.hp-rv-t1,.hp-rv-b1,.hp-rv-l2{left:10px}
+.hp-rv-t4,.hp-rv-b4,.hp-rv-r2{right:10px}
+.hp-rv-t2,.hp-rv-b2{left:calc(10px + (100% - 28px) / 3)}
+.hp-rv-t3,.hp-rv-b3{left:calc(10px + 2 * (100% - 28px) / 3)}
+.hp-rv-l2,.hp-rv-r2{top:calc(50% - 4px)}
+@media(max-width:540px){.cat-hero-plate{padding:20px 20px 16px}.hp-rv{display:none}}
 /* ===================== MENU LATERAL - "CONSOLA DE CRISTAL" (Juan, 30-nov-2026) =====================
    Referencia: imagen conceptual de Juan - panel vertical FLOTANTE (separado de los bordes, esquinas
    muy redondeadas), marco fino con luz azul-cian mas intensa en algunos tramos, superficie azul noche
@@ -10407,11 +10445,13 @@ body:has(.sidebar.mobile-open) #pwaInstallBtn{display:none !important}
     </div>
 
     <div class="tool-section" data-category="trading">
+      <div class="cat-hero-plate"><span class="hp-rv hp-rv-t1" aria-hidden="true"></span><span class="hp-rv hp-rv-t2" aria-hidden="true"></span><span class="hp-rv hp-rv-t3" aria-hidden="true"></span><span class="hp-rv hp-rv-t4" aria-hidden="true"></span><span class="hp-rv hp-rv-b1" aria-hidden="true"></span><span class="hp-rv hp-rv-b2" aria-hidden="true"></span><span class="hp-rv hp-rv-b3" aria-hidden="true"></span><span class="hp-rv hp-rv-b4" aria-hidden="true"></span><span class="hp-rv hp-rv-l2" aria-hidden="true"></span><span class="hp-rv hp-rv-r2" aria-hidden="true"></span>
       <div class="tool-section-banner">
         <div class="tool-section-banner-text"><div class="tool-section-banner-title">Zona de Caza</div></div>
       </div>
       <div class="section-intro-title">Bienvenido a Zona de Caza</div>
       <p class="section-intro-text">Todas las calculadoras para cazar oportunidades: liquidación, break-even, comisiones y ganancia real en futuros, DCA de compra/venta, y las utilidades rápidas (conversor, porcentajes, zona horaria) que antes andaban sueltas.</p>
+      </div>
       <div class="tool-grid">
 <button class="tool-card" id="openCalcCard" data-tool="calculadora">
           <div class="tool-card-head">
@@ -10512,11 +10552,13 @@ body:has(.sidebar.mobile-open) #pwaInstallBtn{display:none !important}
     </div>
 
     <div class="tool-section" data-category="inversion">
+      <div class="cat-hero-plate"><span class="hp-rv hp-rv-t1" aria-hidden="true"></span><span class="hp-rv hp-rv-t2" aria-hidden="true"></span><span class="hp-rv hp-rv-t3" aria-hidden="true"></span><span class="hp-rv hp-rv-t4" aria-hidden="true"></span><span class="hp-rv hp-rv-b1" aria-hidden="true"></span><span class="hp-rv hp-rv-b2" aria-hidden="true"></span><span class="hp-rv hp-rv-b3" aria-hidden="true"></span><span class="hp-rv hp-rv-b4" aria-hidden="true"></span><span class="hp-rv hp-rv-l2" aria-hidden="true"></span><span class="hp-rv hp-rv-r2" aria-hidden="true"></span>
       <div class="tool-section-banner">
         <div class="tool-section-banner-text"><div class="tool-section-banner-title">El Banco</div></div>
       </div>
       <div class="section-intro-title">Bienvenido a Inversión</div>
       <p class="section-intro-text">Perfila tu riesgo, diseña cómo repartir tu dinero o registra lo que ya tienes comprado, con valor actualizado en vivo y tu ganancia o pérdida real — compara capitalizaciones de mercado y descubre cuándo podrías vivir de tus inversiones.</p>
+      </div>
       <div class="tool-grid">
 <button class="tool-card" id="openQuizCard" data-tool="quiz">
           <div class="tool-card-head">
@@ -10581,11 +10623,13 @@ body:has(.sidebar.mobile-open) #pwaInstallBtn{display:none !important}
     </div>
 
     <div class="tool-section" data-category="portafolio">
+      <div class="cat-hero-plate"><span class="hp-rv hp-rv-t1" aria-hidden="true"></span><span class="hp-rv hp-rv-t2" aria-hidden="true"></span><span class="hp-rv hp-rv-t3" aria-hidden="true"></span><span class="hp-rv hp-rv-t4" aria-hidden="true"></span><span class="hp-rv hp-rv-b1" aria-hidden="true"></span><span class="hp-rv hp-rv-b2" aria-hidden="true"></span><span class="hp-rv hp-rv-b3" aria-hidden="true"></span><span class="hp-rv hp-rv-b4" aria-hidden="true"></span><span class="hp-rv hp-rv-l2" aria-hidden="true"></span><span class="hp-rv hp-rv-r2" aria-hidden="true"></span>
       <div class="tool-section-banner">
         <div class="tool-section-banner-text"><div class="tool-section-banner-title">Mi Arrecife</div></div>
       </div>
       <div class="section-intro-title">Bienvenido a Mi Arrecife</div>
       <p class="section-intro-text">Arma tu propio panel: elige qué herramientas, gráficos o noticias de SkillCash quieres ver aquí, y acomódalas al tamaño que prefieras.</p>
+      </div>
 
       <div id="arrecifeAuthGate" class="arrecife-auth-gate" style="display:none">
         <div class="arrecife-auth-gate-icon">🔒</div>
@@ -10626,11 +10670,13 @@ body:has(.sidebar.mobile-open) #pwaInstallBtn{display:none !important}
 
 
     <div class="tool-section" data-category="seguridad">
+      <div class="cat-hero-plate"><span class="hp-rv hp-rv-t1" aria-hidden="true"></span><span class="hp-rv hp-rv-t2" aria-hidden="true"></span><span class="hp-rv hp-rv-t3" aria-hidden="true"></span><span class="hp-rv hp-rv-t4" aria-hidden="true"></span><span class="hp-rv hp-rv-b1" aria-hidden="true"></span><span class="hp-rv hp-rv-b2" aria-hidden="true"></span><span class="hp-rv hp-rv-b3" aria-hidden="true"></span><span class="hp-rv hp-rv-b4" aria-hidden="true"></span><span class="hp-rv hp-rv-l2" aria-hidden="true"></span><span class="hp-rv hp-rv-r2" aria-hidden="true"></span>
       <div class="tool-section-banner">
         <div class="tool-section-banner-text"><div class="tool-section-banner-title">La Coraza</div></div>
       </div>
       <div class="section-intro-title">Bienvenido a Blindaje</div>
       <p class="section-intro-text">Revisa qué tan protegida está tu wallet, compara opciones de custodia, verifica qué apps tienen acceso a tus fondos, y deja todo listo para que tu familia herede sin problemas.</p>
+      </div>
       <div class="tool-grid">
 <button class="tool-card" id="openChecklistCard" data-tool="checklist">
           <div class="tool-card-head">
@@ -10695,11 +10741,13 @@ body:has(.sidebar.mobile-open) #pwaInstallBtn{display:none !important}
     </div>
 
     <div class="tool-section" data-category="rangos">
+      <div class="cat-hero-plate"><span class="hp-rv hp-rv-t1" aria-hidden="true"></span><span class="hp-rv hp-rv-t2" aria-hidden="true"></span><span class="hp-rv hp-rv-t3" aria-hidden="true"></span><span class="hp-rv hp-rv-t4" aria-hidden="true"></span><span class="hp-rv hp-rv-b1" aria-hidden="true"></span><span class="hp-rv hp-rv-b2" aria-hidden="true"></span><span class="hp-rv hp-rv-b3" aria-hidden="true"></span><span class="hp-rv hp-rv-b4" aria-hidden="true"></span><span class="hp-rv hp-rv-l2" aria-hidden="true"></span><span class="hp-rv hp-rv-r2" aria-hidden="true"></span>
       <div class="tool-section-banner">
         <div class="tool-section-banner-text"><div class="tool-section-banner-title">La Guarida</div></div>
       </div>
       <div class="section-intro-title">Bienvenido a Rango de Manada</div>
       <p class="section-intro-text">Tu volumen de trading real a través de mi link de afiliado te va subiendo de rango — cada rango desbloquea herramientas reales para operar mejor, no puntos para gastar en cosméticos. El rango se calcula sobre lo que operas <b>cada mes</b> (se reinicia el día 1): si dejas de operar, no te quedas con el rango para siempre. Todavía estamos construyendo esta parte: por ahora puedes conectar tu cuenta y ver cómo va quedando la escala.</p>
+      </div>
 
       <div class="rank-status-box" id="rankStatusBox">
         <p class="auth-note" style="border:none;padding:0;margin:0" id="rankStatusText">Inicia sesión y conecta tu cuenta de Bitunix para empezar a sumar rango.</p>
@@ -15733,6 +15781,8 @@ function closeAnyOpenToolInline(){
   if(prevIntroTitle) prevIntroTitle.style.display = '';
   if(prevIntroText) prevIntroText.style.display = '';
   if(prevSectionBanner) prevSectionBanner.style.display = '';
+  const prevHeroPlate = prevSectionEl ? prevSectionEl.querySelector('.cat-hero-plate') : null;
+  if(prevHeroPlate) prevHeroPlate.style.display = '';
   document.querySelectorAll('.sb-item[data-tool]').forEach(item => item.classList.remove('active'));
   document.querySelectorAll('.cat-pill[data-tool]').forEach(pill => pill.classList.remove('active'));
   document.querySelectorAll('[data-cat-home]').forEach(item => {
@@ -15768,6 +15818,9 @@ function openModalGeneric(overlay, panel, focusTarget){
     if(introTitle) introTitle.style.display = 'none';
     if(introText) introText.style.display = 'none';
     if(sectionBanner) sectionBanner.style.display = 'none';
+    // el vidrio con remaches que envuelve titulo+bienvenida (30-nov-2026) se oculta junto con ellos
+    const heroPlate = sectionEl ? sectionEl.querySelector('.cat-hero-plate') : null;
+    if(heroPlate) heroPlate.style.display = 'none';
     const wrap = document.createElement('div');
     wrap.className = 'tool-detail-card';
     wrap.dataset.category = category;
@@ -16746,12 +16799,14 @@ function renderIndicIndexList(){
   const nextColor = () => indicDepthColor(totalRows > 1 ? rowIndex++ / (totalRows - 1) : (rowIndex++, 0));
 
   let html = `
+    <div class="cat-hero-plate"><span class="hp-rv hp-rv-t1" aria-hidden="true"></span><span class="hp-rv hp-rv-t2" aria-hidden="true"></span><span class="hp-rv hp-rv-t3" aria-hidden="true"></span><span class="hp-rv hp-rv-t4" aria-hidden="true"></span><span class="hp-rv hp-rv-b1" aria-hidden="true"></span><span class="hp-rv hp-rv-b2" aria-hidden="true"></span><span class="hp-rv hp-rv-b3" aria-hidden="true"></span><span class="hp-rv hp-rv-b4" aria-hidden="true"></span><span class="hp-rv hp-rv-l2" aria-hidden="true"></span><span class="hp-rv hp-rv-r2" aria-hidden="true"></span>
     <div class="indic-index-banner">
       <div class="indic-index-banner-text">
         <div class="indic-index-banner-title">Sonar de Mercado</div>
       </div>
     </div>
     <p class="indic-index-caption">Haz clic en cualquiera de la lista para abrir su gráfico en vivo. Están agrupadas por categoría.</p>
+    </div>
     <button type="button" class="indic-index-standalone" data-jump="predicciones">
       ${indicRowIconHtml('target', nextColor())}
       <span class="indic-index-card-title">Predicciones de Precio</span>
