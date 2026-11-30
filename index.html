@@ -114,6 +114,8 @@
      valores del tema "Original (Azul clásico)", vuelto a ser el de por defecto 19-nov-2026 (ver
      comentario de --accent arriba) */
   --grad-caja:radial-gradient(100% 70% at 100% 0%, #211f78 0%, #0c1034 80%);
+  --tema-a:#211f78; /* color principal del degradado del tema (gradA en SKC_THEMES) - lo usan el velo del
+     fondo submarino y el cristal de los paneles; applySkcTheme lo cambia con cada tema */
   --red-dim:#c91f3b;
   --red-glow:rgba(255,47,79,.35);
   --gold:#f0b23d;
@@ -207,7 +209,10 @@ body::after{
    - Sin animaciones: es una capa estatica (position:fixed, no background-attachment:fixed,
      que en iOS falla y obliga a repintar en cada scroll). */
 .skc-ocean{
-  --veil:color-mix(in srgb, var(--bg) 55%, #031a2b);
+  /* Juan, 30-nov-2026: antes se mezclaba con un petroleo fijo (#031a2b) que quedaba "como una
+     pelicula pegada" igual en todos los temas - ahora es el fondo del propio tema con un toque
+     de su color principal, asi cada tema oscuro se nota distinto */
+  --veil:color-mix(in srgb, var(--bg) 88%, var(--tema-a));
   position:fixed;inset:0;z-index:0;pointer-events:none;
   background-color:var(--bg);
   background-image:url('assets/fondo/ciudad-submarina-1920.webp');
@@ -259,29 +264,33 @@ body::after{
 @media (max-width:760px){
   .skc-ocean{background-image:url('assets/fondo/ciudad-submarina-movil.webp');background-position:40% 35%}
 }
-/* CRISTAL AZUL PETROLEO EN 3 NIVELES (Juan, 30-nov-2026, segunda revision del fondo submarino):
+/* CRISTAL CON LOS COLORES DE CADA TEMA, EN 3 NIVELES (Juan, 30-nov-2026, segunda revision del fondo submarino):
    los paneles se leian como huecos negros sobre la escena azul. SOLO temas oscuros - todo va bajo
    :root:not([data-tono="claro"]), los temas claros quedan exactamente igual.
    Truco central: cada contenedor redefine --bg DENTRO de si mismo con su tinte, asi sus degradados
-   ya existentes (que usan var(--bg)) se pintan en petroleo sin reescribirlos. Los tintes mezclan
-   el --bg del tema activo con petroleo, asi Bosque sigue verdoso, Pizarra lavanda, etc.
+   ya existentes (que usan var(--bg)) se pintan con el tinte sin reescribirlos. Los tintes mezclan
+   el --bg del tema activo con su color principal (--tema-a), asi cada tema oscuro se nota distinto.
      Nivel 1 - placas grandes: el cristal mas transparente, la ciudad se percibe detras.
-     Nivel 2 - tarjetas montadas encima: petroleo mas denso, contraste para los datos.
+     Nivel 2 - tarjetas montadas encima: tinte mas denso, contraste para los datos.
      Nivel 3 - menu lateral y paneles de graficas/herramientas: el mas solido.
    Bordes: filo fino frio en vez del azul de acento; reflejos de "luz de agua" muy tenues (6-10%,
    nunca blanco - ver regla de "lavado" en CLAUDE.md); profundidad solo con sombra exterior oscura,
    sin resplandor de color. Ninguna medida, borde ni padding cambia de tamaño. */
 :root:not([data-tono="claro"]){
-  --glass-1:color-mix(in srgb, var(--bg) 42%, #0d3a4e);
-  --glass-2:color-mix(in srgb, var(--bg) 58%, #0a2b3c);
-  --glass-3:color-mix(in srgb, var(--bg) 70%, #082333);
-  --glass-edge:color-mix(in srgb, #a9dcf2 13%, transparent);
+  /* Juan, 30-nov-2026 (tercera vuelta): el petroleo fijo que habia aqui quedaba "impreso" igual en
+     todos los temas oscuros - ahora cada nivel mezcla el fondo del tema con SU color principal
+     (--tema-a, el gradA de SKC_THEMES): Original sale indigo, Pizarra azul pizarra, Bosque verde,
+     Negro gris neutro, etc. Misma jerarquia de 3 niveles, de mas transparente a mas solido. */
+  --glass-1:color-mix(in srgb, var(--bg) 60%, var(--tema-a));
+  --glass-2:color-mix(in srgb, var(--bg) 72%, var(--tema-a));
+  --glass-3:color-mix(in srgb, var(--bg) 84%, var(--tema-a));
+  --glass-edge:color-mix(in srgb, var(--accent) 16%, transparent);
 }
 :root:not([data-tono="claro"]) :is(.market-overview-wrap,.market-sessions-wrap,.glass-plate){
   --bg:var(--glass-1);
   background:
-    radial-gradient(70% 60% at 16% -8%, color-mix(in srgb, #8fd0ec 8%, transparent) 0%, transparent 55%),
-    linear-gradient(180deg, transparent 0%, color-mix(in srgb, #8fd0ec 3%, transparent) 9%, transparent 22%),
+    radial-gradient(70% 60% at 16% -8%, color-mix(in srgb, var(--accent) 9%, transparent) 0%, transparent 55%),
+    linear-gradient(180deg, transparent 0%, color-mix(in srgb, var(--accent) 4%, transparent) 9%, transparent 22%),
     radial-gradient(75% 70% at 100% 116%, rgba(1,8,16,.42) 0%, transparent 55%),
     linear-gradient(165deg,
       color-mix(in srgb, var(--bg) 34%, transparent) 0%,
@@ -290,9 +299,9 @@ body::after{
   backdrop-filter:blur(18px) saturate(1.2);-webkit-backdrop-filter:blur(18px) saturate(1.2);
   border-color:var(--glass-edge);
   box-shadow:
-    inset 0 1px 0 color-mix(in srgb, #cfeeff 10%, transparent),
+    inset 0 1px 0 color-mix(in srgb, var(--white) 8%, transparent),
     inset 0 -1.5px 0 rgba(0,0,0,.28),
-    inset 1px 0 0 color-mix(in srgb, #cfeeff 4%, transparent),
+    inset 1px 0 0 color-mix(in srgb, var(--white) 4%, transparent),
     inset -1px 0 0 rgba(0,0,0,.2),
     0 30px 70px -26px rgba(1,6,14,.72);
 }
@@ -313,26 +322,26 @@ body::after{
   :root:not([data-tono="claro"]) .sidebar{background:color-mix(in srgb, var(--glass-3) 92%, transparent);box-shadow:20px 0 60px rgba(0,0,0,.5)}
 }
 /* Sesiones de mercado: se CONSERVA la personalidad "Neon Edge" (Juan, 27-nov-2026) pero
-   refinada - mismo borde electrico, mas fino de color y mas frio (cian en vez del azul de
-   acento al 42%), reflejo superior y resplandor mucho mas bajos, sombra profunda igual. Las
-   fotos se enfrian apenas con un velo petroleo en mezcla "color" al 26% hacia la derecha (donde
-   va el monumento): Tokio/Londres/NY siguen reconocibles con sus colores. */
+   refinada - mismo borde electrico del color de acento del tema, mas fino (32% en vez de 42%),
+   reflejo superior y resplandor mucho mas bajos, sombra profunda igual. Las fotos se tiñen apenas
+   (mezcla "color" al 20%, hacia la derecha) con el color principal del tema: Tokio/Londres/NY
+   siguen reconocibles con sus colores. */
 :root:not([data-tono="claro"]) .session-card.has-photo{
   --bg:var(--glass-2);
-  border-color:color-mix(in srgb, #7fd3ff 32%, transparent);
+  border-color:color-mix(in srgb, var(--accent) 32%, transparent);
   box-shadow:
-    inset 0 1px 0 color-mix(in srgb, #8fd8ff 16%, transparent),
-    inset 0 0 0 1px color-mix(in srgb, #7fd3ff 6%, transparent),
-    0 -1px 10px color-mix(in srgb, #7fd3ff 7%, transparent),
+    inset 0 1px 0 color-mix(in srgb, var(--accent) 20%, transparent),
+    inset 0 0 0 1px color-mix(in srgb, var(--accent) 6%, transparent),
+    0 -1px 10px color-mix(in srgb, var(--accent) 8%, transparent),
     0 12px 26px rgba(2,4,12,.45);
 }
 :root:not([data-tono="claro"]) .session-card.has-photo::after{
   content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:1;
-  background:linear-gradient(90deg, transparent 35%, #0b3550 100%);
-  mix-blend-mode:color;opacity:.26;
+  background:linear-gradient(90deg, transparent 35%, var(--tema-a) 100%);
+  mix-blend-mode:color;opacity:.2;
 }
 /* Fondo: reduccion moderada de brillo/saturacion (capa estatica, se calcula una sola vez) y un
-   velo petroleo propio para el pie de pagina, que va directo sobre la parte mas iluminada. */
+   velo propio (color del tema) para el pie de pagina, que va directo sobre la parte mas iluminada. */
 :root:not([data-tono="claro"]) .skc-ocean{filter:brightness(.94) saturate(.93)}
 :root:not([data-tono="claro"]) .site-footer{
   background:linear-gradient(180deg, transparent 0%, color-mix(in srgb, var(--glass-3) 70%, transparent) 18%, color-mix(in srgb, var(--glass-3) 82%, transparent) 100%);
@@ -4685,6 +4694,7 @@ body :where(*):not(.hero-mascot-title, .hero-mascot-title *){ text-shadow:none !
     s.setProperty('--bg', t.bg);
     s.setProperty('--card', t.card);
     s.setProperty('--grad-caja', 'radial-gradient(100% 70% at 100% 0%, ' + t.gradA + ' 0%, ' + t.gradB + ' 80%)');
+    s.setProperty('--tema-a', t.gradA);
     s.setProperty('--accent', t.accent);
     s.setProperty('--white', t.white);
     s.setProperty('--muted', t.muted);
