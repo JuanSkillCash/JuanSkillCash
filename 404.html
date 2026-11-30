@@ -550,11 +550,6 @@ button{font-family:inherit;color:inherit}
    no 45, pero se mantiene la receta "simulada" por consistencia). */
 .sb-identity{margin:14px 14px 4px;max-height:420px;overflow:hidden;
   transition:max-height .3s ease,opacity .2s ease,margin .3s ease}
-/* Juan, 30-nov-2026: la tarjeta de perfil le quitaba mucho espacio al menu (va dentro del bloque
-   fijo de arriba). Al bajar por el menu se pliega sola (clase .sb-compacto que pone el script
-   del final del archivo) y al volver arriba del todo reaparece; los botones de arriba y el
-   buscador siguen siempre fijos. */
-.sidebar.sb-compacto .sb-identity{max-height:0;opacity:0;margin-top:0;margin-bottom:0;pointer-events:none}
 .sb-search-wrap{margin-top:12px}
 .sb-identity-row{
   width:100%;display:flex;align-items:center;gap:14px;padding:14px;border-radius:18px;
@@ -4773,6 +4768,21 @@ body :where(*):not(.hero-mascot-title, .hero-mascot-title *){ text-shadow:none !
 }
 .sb-top .sb-toggle:hover{color:var(--white);border-color:color-mix(in srgb, var(--sb-glow) 65%, transparent) !important;box-shadow:0 0 12px color-mix(in srgb, var(--sb-glow) 24%, transparent)}
 
+/* ---- perfil que se desliza con el scroll (Juan, 30-nov-2026: "le cuesta ocultarse, se traba") ----
+   Antes el perfil se plegaba con JS al bajar; al encogerse, el navegador corregia el scroll y el
+   perfil volvia a aparecer -> peleaban y se sentia trabado. Ahora no hay JS: el bloque contenedor
+   (.sb-sticky-head) deja de ser una caja (display:contents) y solo sus dos partes quedan fijas -
+   la fila de botones (arriba) y el buscador (justo debajo) - mientras el perfil corre normal con
+   el scroll y pasa por debajo de ellos. */
+.sb-sticky-head{display:contents}
+/* al dejar de existir la caja contenedora, estas 3 partes pasan a ser hijas directas de la columna
+   flexible del menu: sin esto, el perfil (overflow:hidden) se encogia hasta 0 px para caber */
+.sb-top,.sb-identity,.sb-search-wrap{flex-shrink:0}
+.sb-search-wrap .sb-search-icon{left:26px}
+.sb-top{position:sticky;top:0;z-index:8;height:50px;box-sizing:border-box;
+  background:linear-gradient(180deg, color-mix(in srgb, var(--sb-glow) 9%, transparent) 0%, transparent 100%), var(--sb-base)}
+.sb-search-wrap{position:sticky !important;top:50px;z-index:8;margin:0 !important;padding:12px 14px 10px;
+  background:var(--sb-base)}
 /* ---- tarjeta de acceso / perfil ---- */
 .sb-identity{margin:16px 14px 2px}
 .sb-identity-row,.sb-identity-card{
@@ -4799,7 +4809,7 @@ body :where(*):not(.hero-mascot-title, .hero-mascot-title *){ text-shadow:none !
 .sb-identity-meta{margin-top:10px !important;padding-top:10px !important;gap:5px !important;border-top-color:color-mix(in srgb, var(--sb-glow) 16%, transparent) !important}
 
 /* ---- buscador (el mismo input, misma busqueda) + boton expandir/contraer categorias ---- */
-.sb-search-wrap{margin:12px 14px 10px !important;gap:8px}
+.sb-search-wrap{gap:8px}
 .sb-search-wrap input{
   border-radius:13px !important;padding:10px 12px 10px 34px !important;
   background:color-mix(in srgb, var(--sb-base) 60%, var(--sb-deep) 40%) !important;
@@ -36391,20 +36401,6 @@ async function awardColmillos(eventType, periodKey, amount){
      cerca de applyRoute() -->
 <!-- skillcash-adn · skc-origin-juan · Charly19 · SkillCash Tools © hecho-por-skillcash -->
 <script>
-/* Perfil del menu lateral que se pliega al bajar (ver .sb-compacto en el CSS). Con margen
-   (entra a los 40px, sale al volver a 0) para que no "tiemble" justo en el borde: al plegarse
-   el bloque de arriba se achica y el scroll cambia un poco. */
-(function(){
-  var sb = document.getElementById('sidebar');
-  if(!sb) return;
-  sb.addEventListener('scroll', function(){
-    var y = sb.scrollTop;
-    if(y > 40) sb.classList.add('sb-compacto');
-    else if(y <= 0) sb.classList.remove('sb-compacto');
-  }, {passive:true});
-})();
-</script>
-<script>
 /* Consola del menu lateral (30-nov-2026): la marca lleva al inicio con el boton de siempre y la
    base inferior dispara los controles REALES (cuenta, tema, perfil, cerrar sesion). */
 (function(){
@@ -36431,8 +36427,9 @@ async function awardColmillos(eventType, periodKey, amount){
   on('sbDockProfile', function(){ closeMobile(); if(logged()) $('accountBarProfileBtn').click(); else $('sbIdentityGuest').click(); });
   on('sbDockHelp', function(){
     var l = document.querySelector('.sb-cat-label[data-category="__ayuda"]'); if(!l) return;
-    var head = sb.querySelector('.sb-sticky-head');
-    var y = sb.scrollTop + l.getBoundingClientRect().top - sb.getBoundingClientRect().top - (head ? head.offsetHeight : 0) - 6;
+    var sw = sb.querySelector('.sb-search-wrap');
+    var headBottom = sw ? sw.getBoundingClientRect().bottom - sb.getBoundingClientRect().top : 0;
+    var y = sb.scrollTop + l.getBoundingClientRect().top - sb.getBoundingClientRect().top - headBottom - 6;
     sb.scrollTo({top: Math.max(0, y), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
   });
   on('sbDockLogout', function(){ $('sbSessionLogout').click(); });
