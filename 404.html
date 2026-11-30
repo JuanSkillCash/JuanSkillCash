@@ -4728,8 +4728,13 @@ body :where(*):not(.hero-mascot-title, .hero-mascot-title *){ text-shadow:none !
     color-mix(in srgb, var(--sb-base) 97%, transparent) !important;
   padding-bottom:4px;
 }
-.sb-top{position:relative;display:flex;flex-direction:column;align-items:center;gap:0;padding:20px 16px 4px !important}
-.sb-top-actions[hidden]{display:none !important}
+.sb-top{position:relative;display:flex;flex-direction:row-reverse;align-items:center;justify-content:space-between;gap:0;padding:16px 14px 2px !important}
+.sb-top-actions{width:auto !important;justify-content:flex-start !important}
+/* boton de inicio circular, mismo estilo que el de contraer */
+.sb-top .sb-home-btn{width:32px;height:32px;border-radius:50% !important;display:flex !important;align-items:center;justify-content:center;padding:0;
+  background:color-mix(in srgb, var(--sb-base) 80%, transparent) !important;border:1px solid color-mix(in srgb, var(--sb-glow) 35%, transparent) !important;color:var(--muted2);
+  transition:color .2s ease,border-color .2s ease,box-shadow .2s ease}
+.sb-top .sb-home-btn:hover{color:var(--white);border-color:color-mix(in srgb, var(--sb-glow) 65%, transparent) !important;box-shadow:0 0 12px color-mix(in srgb, var(--sb-glow) 24%, transparent)}
 .sb-brand{display:flex;flex-direction:column;align-items:center;gap:9px;background:none;border:0;padding:0;cursor:pointer;color:inherit;font:inherit;border-radius:16px}
 .sb-brand:focus-visible{outline:2px solid var(--sb-glow);outline-offset:4px}
 .sb-brand-shark{
@@ -4746,7 +4751,7 @@ body :where(*):not(.hero-mascot-title, .hero-mascot-title *){ text-shadow:none !
 .sb-brand-logo .sb-logo-tools{font-size:1.18em;margin-left:3px}
 /* boton circular de contraer (el mismo #sbToggle de siempre, misma logica) */
 .sb-top .sb-toggle{
-  position:absolute;top:16px;right:14px;width:32px;height:32px;border-radius:50% !important;
+  position:static;width:32px;height:32px;border-radius:50% !important;
   display:flex;align-items:center;justify-content:center;padding:0;
   background:color-mix(in srgb, var(--sb-base) 80%, transparent) !important;
   border:1px solid color-mix(in srgb, var(--sb-glow) 35%, transparent) !important;
@@ -4964,18 +4969,12 @@ body:has(.sidebar.mobile-open) #pwaInstallBtn{display:none !important}
            ("aunque el logo ya hace lo mismo"), así que no se pierde nada al quitarlo. El listener
            de #sbLogo más abajo en el JS queda con un guard por si acaso. -->
       <div class="sb-top">
-        <!-- Consola de cristal (Juan, 30-nov-2026): identidad arriba - el tiburon de marca
-             (logo-skillcash-600.webp, el mismo recurso del sitio, no uno nuevo) en un circulo de
-             cristal + el logo SKILLCASH Tools. Clic = ir al inicio (dispara #sbHomeBtn, que sigue
-             en el DOM oculto con toda su logica). -->
-        <button type="button" class="sb-brand" id="sbBrand" title="Ir al inicio" aria-label="SkillCash Tools - ir al inicio">
-          <span class="sb-brand-shark" aria-hidden="true"><img src="logo-skillcash-600.webp" alt="" width="256" height="256" decoding="async"></span>
-          <span class="sb-brand-logo">SKILL<span class="sb-brand-cash">CASH</span><span class="sb-logo-tools">Tools</span></span>
-        </button>
+        <!-- Tiburon + logo de la cabecera quitados (Juan, 30-nov-2026: "quita ese logo y nombre").
+             La cabecera queda con los 2 botones circulares: inicio (izquierda) y contraer (derecha). -->
         <button class="sb-toggle" id="sbToggle" title="Colapsar menú lateral" aria-label="Colapsar menú lateral">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m14.5 6-6 6 6 6"/></svg>
           </button>
-        <div class="sb-top-actions" hidden>
+        <div class="sb-top-actions">
           <button type="button" class="sb-home-btn" id="sbHomeBtn" title="Ir al inicio" aria-label="Ir al inicio">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9a1 1 0 0 0 1 1h4v-6h3v6h4a1 1 0 0 0 1-1v-9"/></svg>
           </button>
