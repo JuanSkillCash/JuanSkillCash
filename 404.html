@@ -1036,6 +1036,22 @@ button{font-family:inherit;color:inherit}
    sitio, que se confundía con el ícono) + un resplandor sutil con drop-shadow (filter, no
    box-shadow - mismo costo que animar nada, es estático, no hay problema de rendimiento). */
 .dom-card-spark path{fill:none;stroke-width:1.1;stroke-linejoin:round;stroke-linecap:round}
+/* Juan, 30-nov-2026 (captura con la zona marcada en rojo): en Dominancia BTC / USDT los numeros
+   suben a la misma altura que el contador del Proximo Halving (antes el reparto vertical los
+   empujaba ~8px mas abajo), y el grafico deja de ser una franjita de 24px: ocupa toda la zona
+   bajo el titulo, de lado a lado, en una capa DETRAS de los numeros - si algun dia la linea y
+   el numero se cruzan, el numero siempre queda adelante. vector-effect mantiene la linea fina
+   aunque el grafico se estire. El alto de la tarjeta no cambia (el grafico ya no ocupa lugar). */
+/* SOLO escritorio (4 columnas, >900px): en celular/tablet queda como estaba (pedido de Juan) */
+@media (min-width:901px){
+.dom-card.btc,.dom-card.usdt{justify-content:flex-start}
+.dom-card.btc .dom-card-label,.dom-card.usdt .dom-card-label,
+.dom-card.btc .dom-card-figures,.dom-card.usdt .dom-card-figures{position:relative;z-index:1}
+.dom-card.btc .dom-card-figures,.dom-card.usdt .dom-card-figures{margin-top:11px}
+.dom-card.btc .dom-card-chart-wrap,.dom-card.usdt .dom-card-chart-wrap{
+  position:absolute;left:10px;right:10px;top:30px;bottom:8px;height:auto;margin:0;z-index:0;pointer-events:none}
+.dom-card.btc .dom-card-spark path,.dom-card.usdt .dom-card-spark path{vector-effect:non-scaling-stroke;stroke-width:1.6px}
+}
 #btcDomSpark path{stroke:#f7931a;filter:drop-shadow(0 0 4px rgba(247,147,26,.65))}
 #usdtDomSpark path{stroke:#2dd4bf;filter:drop-shadow(0 0 4px rgba(45,212,191,.65))}
 .dom-card.btc .dom-card-bar-fill{background:linear-gradient(90deg,#f0b23d,#ffcf6b);box-shadow:0 0 0 transparent}
