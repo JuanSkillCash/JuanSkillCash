@@ -1162,9 +1162,15 @@ button{font-family:inherit;color:inherit}
 .session-card.has-photo .session-card-label,
 .session-card.has-photo .session-main{position:relative;z-index:2}
 .session-card.has-photo .session-bell-btn{z-index:2}
-.session-card--tokyo{background-image:url('assets/sessions/tokyo.webp');background-position:62% 38%}
-.session-card--london{background-image:url('assets/sessions/london.webp');background-position:58% 42%}
-.session-card--ny{background-image:url('assets/sessions/ny.webp');background-position:64% 8%}
+/* Tokio, Londres y Nueva York (Juan, 30-nov-2026: "que se vea bien la estatua, asi completa... la de Londres
+   igual"; Tokio con imagen nueva sin torii): la tarjeta es muy ancha y baja, asi que con "cover" la foto se recortaba arriba y abajo.
+   Estas fotos vienen recortadas desde la punta (pagoda / antorcha / Big Ben) hasta el agua y con el borde
+   izquierdo difuminado a transparente; se ajustan a la ALTURA de la tarjeta, pegadas a la derecha,
+   y debajo queda el degradado normal de las tarjetas (--grad-caja) para el lado del texto. */
+.session-card--tokyo,.session-card--london,.session-card--ny{background-size:auto 100%, cover !important;background-repeat:no-repeat;background-position:right center, center !important}
+.session-card--tokyo{background-image:url('/assets/sessions/tokyo.webp'), var(--grad-caja)}
+.session-card--london{background-image:url('/assets/sessions/london.webp'), var(--grad-caja)}
+.session-card--ny{background-image:url('/assets/sessions/ny.webp'), var(--grad-caja)}
 .session-card.has-photo .session-card-label,
 .session-card.has-photo .session-main{max-width:62%}
 .session-card.has-photo .session-card-label{color:var(--white)}
