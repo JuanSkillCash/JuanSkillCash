@@ -68,7 +68,18 @@
      archivo DESDE AQUI, en paralelo con el resto del parseo, así que para cuando el parser
      POR FIN llega hasta ese <script> (varias miles de lineas de HTML despues), el archivo ya
      deberia estar completo en cache - lo unico que falta ahi es ejecutarlo, no descargarlo -->
-<link rel="preload" as="script" href="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2">
+<!-- version EXACTA (30-nov-2026): "@2" a secas obligaba a jsDelivr a resolver cual es la ultima 2.x
+     en cada visita y le daba un cache corto; 2.119.2 es la misma que ya se estaba sirviendo. Si se
+     actualiza, cambiar AMBOS (este preload y el <script> de mas abajo) o se descarga dos veces. -->
+<link rel="preload" as="script" href="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2">
+<!-- Fondo submarino (30-nov-2026): se pide DESDE AQUI, en paralelo con el resto de la pagina, en
+     vez de esperar a que el navegador lea los ~400 KB de estilos. Cada "media" es EXACTAMENTE la
+     misma condicion que usa el CSS de .skc-ocean (y no se pisan entre si), asi cada pantalla
+     descarga una sola imagen - si se cambian los cortes alla, cambiarlos tambien aqui. -->
+<link rel="preload" as="image" href="/assets/fondo/ciudad-submarina-movil.webp" media="(max-width:760px)" fetchpriority="high">
+<link rel="preload" as="image" href="/assets/fondo/ciudad-submarina-1920.webp" media="(min-width:761px) and (max-width:1099.98px), (min-width:1100px) and (max-width:1599.98px) and (max-resolution:1.49dppx)" fetchpriority="high">
+<link rel="preload" as="image" href="/assets/fondo/ciudad-submarina-2560.webp" media="(min-width:1600px) and (max-width:2599.98px), (min-width:1100px) and (max-width:1599.98px) and (min-resolution:1.5dppx)" fetchpriority="high">
+<link rel="preload" as="image" href="/assets/fondo/ciudad-submarina-3840.webp" media="(min-width:2600px)" fetchpriority="high">
 <link rel="preconnect" href="https://api.alternative.me">
 <link rel="preconnect" href="https://skillcash-api-proxy.juanchodigital86.workers.dev">
 <link rel="preconnect" href="https://skillcash-youtube-live.juanchodigital86.workers.dev">
@@ -215,7 +226,10 @@ body::after{
   --veil:color-mix(in srgb, var(--bg) 88%, var(--tema-a));
   position:fixed;inset:0;z-index:0;pointer-events:none;
   background-color:var(--bg);
-  background-image:url('assets/fondo/ciudad-submarina-1920.webp');
+  /* 2 capas: la foto real encima y debajo una miniatura de ~400 bytes que ya viene dentro de la
+     pagina (se ve al instante, borrosa, mientras llega la foto). Rutas absolutas (/assets/...)
+     para que funcione tambien en las paginas con direccion propia que sirve 404.html. */
+  background-image:url('/assets/fondo/ciudad-submarina-1920.webp'), url('data:image/webp;base64,UklGRpwBAABXRUJQVlA4IJABAADwCACdASowABsAPr1Kn0qnJCKhurM4AOAXiWYArDlBUfWxA6rjTWF2mgQrTBtJAwquV7xxw+Rsl3sfhdaczdEccoDwKW+ZFHcUjMVCS3NWggD+7t/XJzaqGyTJh8krr3csaR3oFZ51tHyEu7dPoV8NQeBuvzEO9VgSq888cdEzqUUrlmb2GgLyzHBV4pOPnwDZVQiucNZRp+Nb9npJCgioqu8EMdKgWje0dYFDIhUZfyOYrbi+HBDlSzkRln5pZLHpN9o3vxQJOiXSyqbliY58UTK3ERvAaXEfNxU7pTGNugopMAZso8Y8XnnTA8HUS8CbJM3DvMFksq7F7RV8dcM9hYFsfDIKkPKYFQrl4dkGKbKLHl70E+m5qsG50EVSo4d3JTMC1Z7HINQ1Q76xDzh8Ai+xh9pt9LpuEqGaNMT04gNCjCn9SXO4lJ+v/Omz2Rfdicr+w5JJdNL7CBELXZp4dFOScC1lwEHano2e/vHP2Um1rL8gPZLSXxSCTCY7Hqg3SPsNm3ByyJ9yriQJ8AAA');
   background-size:cover;background-repeat:no-repeat;
   background-position:56% 40%;
 }
@@ -254,10 +268,10 @@ body::after{
 :root[data-tono="claro"] .skc-ocean::after{opacity:1}
 /* Pantallas grandes o de alta densidad: version 2560; monitores 4K: la original 3840. */
 @media (min-width:1600px), (min-width:1100px) and (min-resolution:1.5dppx){
-  .skc-ocean{background-image:url('assets/fondo/ciudad-submarina-2560.webp')}
+  .skc-ocean{background-image:url('/assets/fondo/ciudad-submarina-2560.webp'), url('data:image/webp;base64,UklGRpwBAABXRUJQVlA4IJABAADwCACdASowABsAPr1Kn0qnJCKhurM4AOAXiWYArDlBUfWxA6rjTWF2mgQrTBtJAwquV7xxw+Rsl3sfhdaczdEccoDwKW+ZFHcUjMVCS3NWggD+7t/XJzaqGyTJh8krr3csaR3oFZ51tHyEu7dPoV8NQeBuvzEO9VgSq888cdEzqUUrlmb2GgLyzHBV4pOPnwDZVQiucNZRp+Nb9npJCgioqu8EMdKgWje0dYFDIhUZfyOYrbi+HBDlSzkRln5pZLHpN9o3vxQJOiXSyqbliY58UTK3ERvAaXEfNxU7pTGNugopMAZso8Y8XnnTA8HUS8CbJM3DvMFksq7F7RV8dcM9hYFsfDIKkPKYFQrl4dkGKbKLHl70E+m5qsG50EVSo4d3JTMC1Z7HINQ1Q76xDzh8Ai+xh9pt9LpuEqGaNMT04gNCjCn9SXO4lJ+v/Omz2Rfdicr+w5JJdNL7CBELXZp4dFOScC1lwEHano2e/vHP2Um1rL8gPZLSXxSCTCY7Hqg3SPsNm3ByyJ9yriQJ8AAA')}
 }
 @media (min-width:2600px){
-  .skc-ocean{background-image:url('assets/fondo/ciudad-submarina-3840.webp')}
+  .skc-ocean{background-image:url('/assets/fondo/ciudad-submarina-3840.webp'), url('data:image/webp;base64,UklGRpwBAABXRUJQVlA4IJABAADwCACdASowABsAPr1Kn0qnJCKhurM4AOAXiWYArDlBUfWxA6rjTWF2mgQrTBtJAwquV7xxw+Rsl3sfhdaczdEccoDwKW+ZFHcUjMVCS3NWggD+7t/XJzaqGyTJh8krr3csaR3oFZ51tHyEu7dPoV8NQeBuvzEO9VgSq888cdEzqUUrlmb2GgLyzHBV4pOPnwDZVQiucNZRp+Nb9npJCgioqu8EMdKgWje0dYFDIhUZfyOYrbi+HBDlSzkRln5pZLHpN9o3vxQJOiXSyqbliY58UTK3ERvAaXEfNxU7pTGNugopMAZso8Y8XnnTA8HUS8CbJM3DvMFksq7F7RV8dcM9hYFsfDIKkPKYFQrl4dkGKbKLHl70E+m5qsG50EVSo4d3JTMC1Z7HINQ1Q76xDzh8Ai+xh9pt9LpuEqGaNMT04gNCjCn9SXO4lJ+v/Omz2Rfdicr+w5JJdNL7CBELXZp4dFOScC1lwEHano2e/vHP2Um1rL8gPZLSXxSCTCY7Hqg3SPsNm3ByyJ9yriQJ8AAA')}
 }
 /* Tablet vertical: la panoramica recortada por los lados - se centra un poco a la derecha
    para que entren la aguja principal y la cupula. */
@@ -266,7 +280,7 @@ body::after{
 }
 /* Celular: recorte vertical propio. */
 @media (max-width:760px){
-  .skc-ocean{background-image:url('assets/fondo/ciudad-submarina-movil.webp');background-position:40% 35%}
+  .skc-ocean{background-image:url('/assets/fondo/ciudad-submarina-movil.webp'), url('data:image/webp;base64,UklGRvYAAABXRUJQVlA4IOoAAACwBQCdASoUACAAPsFMokyno6MiMBgIAPAYCWYAnTNkBNr7leHSIHEO5eyJEYRIocSSXD+sIwAA/pT26SVrKx6n9go3N7WnHJYk7mrtidm2Hj9EP+TUFcDLwrb+rvPXkJLlH0/+Fmz4t7ilXauHvj4dwaVxZvJaCYn99Ff+9/HCEmowYpgDQR1cI/oUIaJqWF5Ou3YMQ4dQlSbH3weT5grrQfi50a0nNrfuGGthHmkj6QGpEc+h5P2Enb0jIW0sea+YyVy53Crh60ghDRglWnW1wsW1YWI5XhhI4zo4iIQinOpNYKOwABUnwAA=');background-position:40% 35%}
 }
 /* CRISTAL CON LOS COLORES DE CADA TEMA, EN 3 NIVELES (Juan, 30-nov-2026, segunda revision del fondo submarino):
    los paneles se leian como huecos negros sobre la escena azul. SOLO temas oscuros - todo va bajo
@@ -7024,7 +7038,6 @@ body:has(.sidebar.mobile-open) #pwaInstallBtn{display:none !important}
           });
         } else {
           btn.addEventListener('click', function(){ checkAllChannels(true); });
-          checkAllChannels(false);
           // Juan: "voy a yo a estar pendiente de ese canal" - antes SOLO el canal activo (el que
           // se está viendo) se revisaba solo cada 90s (autoCheckTimer, más abajo); la lista
           // completa de canales del panel derecho solo se revisaba al cargar la página o al dar
@@ -7032,7 +7045,24 @@ body:has(.sidebar.mobile-open) #pwaInstallBtn{display:none !important}
           // un canal que se ponía en vivo mientras tanto se quedaba gris/rojo para siempre hasta
           // que alguien lo refrescara a mano. Ahora la lista completa también se revisa sola cada
           // 90s, igual que el canal activo - nadie tiene que estar pendiente ni dando clic.
-          allChannelsCheckTimer = setInterval(function(){ checkAllChannels(false); }, 90000);
+          // Velocidad de carga (30-nov-2026): antes los 16 canales se consultaban AL ABRIR LA PAGINA,
+          // aunque nadie entrara a Conferencias - 16 peticiones compitiendo con lo importante del
+          // inicio. Ahora la revision (y su repeticion cada 90s) arranca solo cuando la seccion de
+          // YouTube se ve en pantalla, y vuelve a arrancar cada vez que se entra (teardown la apaga
+          // al salir y antes nunca se reactivaba al volver - bug viejo que esto tambien arregla).
+          var startAllChannelsWatch = function(){
+            if(allChannelsCheckTimer) return;
+            checkAllChannels(false);
+            allChannelsCheckTimer = setInterval(function(){ checkAllChannels(false); }, 90000);
+          };
+          var ytBlockEl = document.getElementById('eventsYoutubeBlock');
+          if(ytBlockEl && 'IntersectionObserver' in window){
+            new IntersectionObserver(function(entries){
+              if(entries.some(function(e){ return e.isIntersecting; })) startAllChannelsWatch();
+            }).observe(ytBlockEl);
+          } else {
+            startAllChannelsWatch();
+          }
         }
       }
       // Juan: "si estoy viendo el video de YouTube y le doy atrás y me voy para otra
@@ -14661,7 +14691,7 @@ body:has(.sidebar.mobile-open) #pwaInstallBtn{display:none !important}
 </div>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2"></script>
 <script>
 /* ========= SISTEMA DE ÍCONOS (reemplaza emojis por SVG de línea consistente) ========= */
 // juanskll-build — sistema de íconos original de SkillCash Tools
