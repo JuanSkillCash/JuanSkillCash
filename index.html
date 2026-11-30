@@ -542,7 +542,14 @@ button{font-family:inherit;color:inherit}
    este avatar (se deja con su emoji 👤 de siempre) precisamente para no repetir la misma foto en
    dos lugares a la vez. Sin blur real (mismo criterio de rendimiento de siempre: una sola tarjeta,
    no 45, pero se mantiene la receta "simulada" por consistencia). */
-.sb-identity{margin:14px 14px 4px}
+.sb-identity{margin:14px 14px 4px;max-height:420px;overflow:hidden;
+  transition:max-height .3s ease,opacity .2s ease,margin .3s ease}
+/* Juan, 30-nov-2026: la tarjeta de perfil le quitaba mucho espacio al menu (va dentro del bloque
+   fijo de arriba). Al bajar por el menu se pliega sola (clase .sb-compacto que pone el script
+   del final del archivo) y al volver arriba del todo reaparece; los botones de arriba y el
+   buscador siguen siempre fijos. */
+.sidebar.sb-compacto .sb-identity{max-height:0;opacity:0;margin-top:0;margin-bottom:0;pointer-events:none}
+.sb-search-wrap{margin-top:12px}
 .sb-identity-row{
   width:100%;display:flex;align-items:center;gap:14px;padding:14px;border-radius:18px;
   cursor:pointer;text-align:left;font-family:inherit;color:var(--white);
@@ -681,7 +688,7 @@ button{font-family:inherit;color:inherit}
 /* encabezado del sidebar (logo + buscador + control de expandir/contraer) fijo arriba mientras
    se hace scroll por la lista larga de indicadores - mismo fondo con blur que ya usa .sidebar,
    para que el contenido que pasa por debajo no se transparente sobre el texto */
-.sb-sticky-head{position:sticky;top:0;z-index:6;background:color-mix(in srgb, var(--bg) 92%, transparent);backdrop-filter:blur(28px) saturate(180%);-webkit-backdrop-filter:blur(28px) saturate(180%)}
+.sb-sticky-head{position:sticky;top:0;z-index:6;background:color-mix(in srgb, var(--bg) 98%, transparent); /* 98% (antes 92%): el texto del menu se transparentaba detras de los botones al bajar */backdrop-filter:blur(28px) saturate(180%);-webkit-backdrop-filter:blur(28px) saturate(180%)}
 .sb-cat-toggle-all{width:30px;height:30px;border-radius:8px;background:color-mix(in srgb, var(--white) 5%, transparent);border:1px solid color-mix(in srgb, var(--accent) 30%, transparent);color:var(--muted2);display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;transition:background .2s,color .2s}
 .sb-home-btn{width:30px;height:30px;border-radius:8px;background:color-mix(in srgb, var(--white) 5%, transparent);border:1px solid color-mix(in srgb, var(--accent) 30%, transparent);color:var(--muted2);display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;transition:background .2s,color .2s}
 .sb-home-btn:hover{background:color-mix(in srgb, var(--accent) 14%, transparent);color:var(--white)}
@@ -4092,7 +4099,10 @@ body :where(*):not(.hero-mascot-title, .hero-mascot-title *){ text-shadow:none !
 .sb-cat-label[data-category="__herramientas"],
 .sb-cat-label[data-category="__comunidad"],
 .sb-cat-label[data-category="eventos"],
-.sb-cat-label[data-category="__ayuda"]{ color:var(--accent) !important; }
+.sb-cat-label[data-category="__ayuda"]{ color:var(--sb-title, var(--accent)) !important; }
+/* --sb-title (Juan, 30-nov-2026): en Todo negro / Bosque / Pizarra el acento es gris claro o un
+   pastel muy palido y los titulos de seccion no resaltaban - esos temas traen un "title" propio
+   mas vivo en SKC_THEMES; el resto sigue usando su acento (applySkcTheme: title || accent). */
 /* las categorías reales de "Tus Herramientas" (Sonar de Mercado, Zona de Caza, etc.) se
    indentan un poco para que se lean como contenidas DENTRO de "Herramientas", no como títulos
    de sección al mismo nivel */
@@ -4685,9 +4695,9 @@ body :where(*):not(.hero-mascot-title, .hero-mascot-title *){ text-shadow:none !
   const SKC_THEMES = {
     dorado:   {name:'Medianoche + Dorado',   bg:'#0a0e1a', card:'#161c33', gradA:'#2a2560', gradB:'#0b0f24', accent:'#e8a317', white:'#f7f6ee', muted:'#b7b4a8', muted2:'#d9d6ca'},
     original: {name:'Original (Azul clásico)', bg:'#090b16', card:'#1b2140', gradA:'#211f78', gradB:'#0c1034', accent:'#5b8def', white:'#f7f6fb', muted:'#b8bac2', muted2:'#dcdee2'},
-    negro:    {name:'Todo negro',            bg:'#0a0a0a', card:'#1a1a1a', gradA:'#2a2a2a', gradB:'#0f0f0f', accent:'#e5e5e5', white:'#f5f5f5', muted:'#9a9a9a', muted2:'#bcbcbc'},
-    bosque:   {name:'Bosque + Verde',        bg:'#07140f', card:'#102a1f', gradA:'#154a3c', gradB:'#061410', accent:'#a8e6c4', white:'#eef9f1', muted:'#a0bdac', muted2:'#c2dfce'},
-    pizarra:  {name:'Pizarra + Lavanda',     bg:'#0d1117', card:'#19202c', gradA:'#2a3a52', gradB:'#0a0e16', accent:'#b8a6f0', white:'#f3f1fa', muted:'#b2aec2', muted2:'#d4d0e4'},
+    negro:    {name:'Todo negro',            bg:'#0a0a0a', card:'#1a1a1a', gradA:'#2a2a2a', gradB:'#0f0f0f', accent:'#e5e5e5', white:'#f5f5f5', muted:'#9a9a9a', muted2:'#bcbcbc', title:'#ff2f4f'},
+    bosque:   {name:'Bosque + Verde',        bg:'#07140f', card:'#102a1f', gradA:'#154a3c', gradB:'#061410', accent:'#a8e6c4', white:'#eef9f1', muted:'#a0bdac', muted2:'#c2dfce', title:'#4ade80'},
+    pizarra:  {name:'Pizarra + Lavanda',     bg:'#0d1117', card:'#19202c', gradA:'#2a3a52', gradB:'#0a0e16', accent:'#b8a6f0', white:'#f3f1fa', muted:'#b2aec2', muted2:'#d4d0e4', title:'#a78bfa'},
     petroleo: {name:'Petróleo + Turquesa',   bg:'#061b1f', card:'#0e2e33', gradA:'#154a52', gradB:'#05161a', accent:'#2dd4bf', white:'#eefaf8', muted:'#9fc2bd', muted2:'#c1e4df'},
     algodon:  {name:'Algodón + Coral',       bg:'#faf5f5', card:'#ffffff', gradA:'#ffe0df', gradB:'#fffafa', accent:'#ef8a85', white:'#2c1f1e', muted:'#8a7170', muted2:'#684f4e', light:true},
     perla:    {name:'Perla + Celeste',       bg:'#f3f7fa', card:'#ffffff', gradA:'#d7edf7', gradB:'#ffffff', accent:'#5fb8e0', white:'#1a2730', muted:'#5a7080', muted2:'#384e5e', light:true},
@@ -4704,6 +4714,7 @@ body :where(*):not(.hero-mascot-title, .hero-mascot-title *){ text-shadow:none !
     s.setProperty('--card', t.card);
     s.setProperty('--grad-caja', 'radial-gradient(100% 70% at 100% 0%, ' + t.gradA + ' 0%, ' + t.gradB + ' 80%)');
     s.setProperty('--tema-a', t.gradA);
+    s.setProperty('--sb-title', t.title || t.accent);
     s.setProperty('--accent', t.accent);
     s.setProperty('--white', t.white);
     s.setProperty('--muted', t.muted);
@@ -4803,7 +4814,8 @@ body :where(*):not(.hero-mascot-title, .hero-mascot-title *){ text-shadow:none !
           </div>
         </div>
       </div>
-      <div class="mh-eyebrow" style="margin:16px 18px 4px">Acceso libre</div>
+      <!-- "Acceso libre" quitado (Juan, 30-nov-2026: "ese coso no me interesa") - el buscador
+           queda pegado debajo del perfil -->
       <div class="sb-search-wrap">
         <svg class="sb-search-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
         <input type="text" id="sbSearchInput" placeholder="Buscar herramienta..." autocomplete="off">
@@ -36132,5 +36144,19 @@ async function awardColmillos(eventType, periodKey, amount){
      solo al entrar a esa ruta - ver ensureJournalLoaded/ensureLiveChartLoaded/ensureColmillosLoaded
      cerca de applyRoute() -->
 <!-- skillcash-adn · skc-origin-juan · Charly19 · SkillCash Tools © hecho-por-skillcash -->
+<script>
+/* Perfil del menu lateral que se pliega al bajar (ver .sb-compacto en el CSS). Con margen
+   (entra a los 40px, sale al volver a 0) para que no "tiemble" justo en el borde: al plegarse
+   el bloque de arriba se achica y el scroll cambia un poco. */
+(function(){
+  var sb = document.getElementById('sidebar');
+  if(!sb) return;
+  sb.addEventListener('scroll', function(){
+    var y = sb.scrollTop;
+    if(y > 40) sb.classList.add('sb-compacto');
+    else if(y <= 0) sb.classList.remove('sb-compacto');
+  }, {passive:true});
+})();
+</script>
 </body>
 </html>
