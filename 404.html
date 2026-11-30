@@ -232,7 +232,11 @@ body::after{
       color-mix(in srgb, var(--veil) 50%, transparent) 26%,
       color-mix(in srgb, var(--veil) 52%, transparent) 45%,
       color-mix(in srgb, var(--veil) 68%, transparent) 68%,
-      color-mix(in srgb, var(--veil) 76%, transparent) 100%);
+      color-mix(in srgb, var(--veil) 76%, transparent) 100%),
+    /* "pelicula" pareja del color del tema sobre TODA la foto (Juan, 30-nov-2026: "como se ve
+       donde dice Hecho para la Manada" - ahi el pie de pagina tenia esta capa extra y le gusto
+       como queda la ciudad detras, un poco mas oscura). Solo temas oscuros (::before). */
+    linear-gradient(color-mix(in srgb, var(--glass-3, var(--bg)) 42%, transparent), color-mix(in srgb, var(--glass-3, var(--bg)) 42%, transparent));
 }
 /* Velo claro: la misma foto queda como agua iluminada detras de una bruma del color de fondo
    del tema claro - se reconoce la ciudad pero el texto oscuro se sigue leyendo. */
@@ -344,7 +348,9 @@ body::after{
    velo propio (color del tema) para el pie de pagina, que va directo sobre la parte mas iluminada. */
 :root:not([data-tono="claro"]) .skc-ocean{filter:brightness(.94) saturate(.93)}
 :root:not([data-tono="claro"]) .site-footer{
-  background:linear-gradient(180deg, transparent 0%, color-mix(in srgb, var(--glass-3) 70%, transparent) 18%, color-mix(in srgb, var(--glass-3) 82%, transparent) 100%);
+  /* mas suave desde que todo el fondo lleva la "pelicula" (ver .skc-ocean::before) - si no,
+     el pie de pagina quedaba el doble de oscuro que el resto */
+  background:linear-gradient(180deg, transparent 0%, color-mix(in srgb, var(--glass-3) 30%, transparent) 18%, color-mix(in srgb, var(--glass-3) 45%, transparent) 100%);
 }
 ::selection{background:var(--red);color:#fff}
 button{font-family:inherit;color:inherit}
