@@ -319,15 +319,7 @@ body::after{
 :root:not([data-tono="claro"]) :is(.tool-card,.indic-guide-card,.indic-chart-card,.events-card,.news-detail-card,.partner-block,.indic-index-card,.indic-index-standalone){
   --bg:var(--glass-3);
 }
-:root:not([data-tono="claro"]) .sidebar{
-  --bg:var(--glass-3);
-  background:color-mix(in srgb, var(--glass-3) 74%, transparent);
-  box-shadow:inset -1px 0 0 var(--glass-edge);
-}
-/* en celular el menu se abre ENCIMA del contenido: casi opaco, igual que antes (92%) */
-@media(max-width:860px){
-  :root:not([data-tono="claro"]) .sidebar{background:color-mix(in srgb, var(--glass-3) 92%, transparent);box-shadow:20px 0 60px rgba(0,0,0,.5)}
-}
+/* (el menu lateral tiene su propio material: ver "CONSOLA DE CRISTAL" al final del <style>) */
 /* Sesiones de mercado: se CONSERVA la personalidad "Neon Edge" (Juan, 27-nov-2026) pero
    refinada - mismo borde electrico del color de acento del tema, mas fino (32% en vez de 42%),
    reflejo superior y resplandor mucho mas bajos, sombra profunda igual. Las fotos se tiñen apenas
@@ -4663,6 +4655,210 @@ body :where(*):not(.hero-mascot-title, .hero-mascot-title *){ text-shadow:none !
 }
 @media(max-width:560px){ .jr-form-grid{grid-template-columns:1fr} }
 
+/* ===================== MENU LATERAL - "CONSOLA DE CRISTAL" (Juan, 30-nov-2026) =====================
+   Referencia: imagen conceptual de Juan - panel vertical FLOTANTE (separado de los bordes, esquinas
+   muy redondeadas), marco fino con luz azul-cian mas intensa en algunos tramos, superficie azul noche
+   translucida, identidad arriba (tiburon + logo), tarjeta de acceso, buscador, titulos cian con punto,
+   y una base inferior independiente con controles circulares.
+   Colores por tema, sin sistema aparte: --sb-glow (luz del marco) y --sb-title (titulos) los pone
+   applySkcTheme (glow/title de SKC_THEMES, o el acento del tema); Original = azul cian de la referencia.
+   --sb-base = fondo del tema con un toque de su acento (azul noche en Original).
+   El marco con luz variable se pinta con 3 capas de background (padding-box / border-box) en vez de
+   un pseudo-elemento: .sidebar es el contenedor que hace scroll, y un ::before absoluto se iria
+   moviendo con el contenido; las capas de background no se mueven. */
+:root{
+  --sb-glow:#3fb8ff;
+  --sb-title:#45c4ff;
+  --sb-base:color-mix(in srgb, var(--bg) 92%, var(--accent));
+}
+:root:not([data-tono="claro"]){ --sb-base:color-mix(in srgb, var(--bg) 90%, var(--accent)); }
+/* superficies "un poco distintas" del panel (tarjeta, buscador, base): mas hondas en temas oscuros,
+   mas claras en temas claros */
+:root{ --sb-deep:#ffffff; }
+:root:not([data-tono="claro"]){ --sb-deep:#000000; }
+
+.sidebar{
+  --bg:var(--sb-base);                 /* hijos (buscador, cabecera fija...) usan el mismo fondo */
+  --sb-fill:color-mix(in srgb, var(--sb-base) 90%, transparent);
+  border:1px solid transparent !important;
+  border-radius:26px;
+  background:
+    linear-gradient(var(--sb-fill), var(--sb-fill)) padding-box,
+    linear-gradient(162deg,
+      color-mix(in srgb, var(--sb-glow) 90%, transparent) 0%,
+      color-mix(in srgb, var(--sb-glow) 46%, transparent) 16%,
+      color-mix(in srgb, var(--sb-glow) 28%, transparent) 48%,
+      color-mix(in srgb, var(--sb-glow) 42%, transparent) 80%,
+      color-mix(in srgb, var(--sb-glow) 80%, transparent) 100%) border-box !important;
+  backdrop-filter:blur(18px) saturate(1.2);-webkit-backdrop-filter:blur(18px) saturate(1.2);
+  box-shadow:
+    0 34px 70px -26px rgba(0,2,10,.78),
+    0 0 0 1px rgba(0,0,0,.35),
+    0 0 24px -8px color-mix(in srgb, var(--sb-glow) 30%, transparent),
+    inset 0 0 40px color-mix(in srgb, var(--sb-glow) 5%, transparent) !important;
+  scrollbar-width:none;                /* la barrita chocaba con las esquinas redondeadas */
+}
+.sidebar::-webkit-scrollbar{width:0}
+@media (min-width:861px){
+  .sidebar{position:sticky;top:14px;height:calc(100vh - 28px);margin:14px 0 14px 14px;align-self:flex-start}
+  .sidebar.collapsed{margin:0;border-width:0 !important;box-shadow:none !important}
+}
+@media (max-width:860px){
+  /* panel desplegable desde la izquierda, tambien flotante y redondeado */
+  .sidebar{
+    --sb-fill:color-mix(in srgb, var(--sb-base) 97%, transparent);
+    top:10px !important;bottom:10px;left:10px !important;height:auto !important;
+    width:min(var(--sidebar-w), calc(100vw - 20px)) !important;
+    border-radius:24px;transform:translateX(calc(-100% - 24px));
+  }
+  .sidebar.mobile-open{transform:translateX(0)}
+}
+
+/* ---- cabecera fija: reflejo sutil arriba + mismo material que el panel ---- */
+.sb-sticky-head{
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--sb-glow) 9%, transparent) 0%, transparent 150px),
+    color-mix(in srgb, var(--sb-base) 97%, transparent) !important;
+  padding-bottom:4px;
+}
+.sb-top{position:relative;display:flex;flex-direction:column;align-items:center;gap:0;padding:20px 16px 4px !important}
+.sb-top-actions[hidden]{display:none !important}
+.sb-brand{display:flex;flex-direction:column;align-items:center;gap:9px;background:none;border:0;padding:0;cursor:pointer;color:inherit;font:inherit;border-radius:16px}
+.sb-brand:focus-visible{outline:2px solid var(--sb-glow);outline-offset:4px}
+.sb-brand-shark{
+  width:78px;height:78px;border-radius:50%;overflow:hidden;display:block;position:relative;
+  border:1px solid color-mix(in srgb, var(--sb-glow) 50%, transparent);
+  background:radial-gradient(circle at 50% 28%, color-mix(in srgb, var(--sb-glow) 20%, transparent) 0%, color-mix(in srgb, var(--sb-base) 92%, transparent) 72%);
+  box-shadow:inset 0 0 16px color-mix(in srgb, var(--sb-glow) 20%, transparent), inset 0 1px 0 color-mix(in srgb, var(--white) 16%, transparent), 0 8px 20px rgba(0,0,0,.45);
+  transition:box-shadow .25s ease,border-color .25s ease;
+}
+.sb-brand-shark img{width:100%;height:100%;object-fit:cover;display:block;transform:scale(1.45);transform-origin:50% 16%}
+.sb-brand:hover .sb-brand-shark{border-color:color-mix(in srgb, var(--sb-glow) 75%, transparent);box-shadow:inset 0 0 16px color-mix(in srgb, var(--sb-glow) 26%, transparent), inset 0 1px 0 color-mix(in srgb, var(--white) 16%, transparent), 0 8px 20px rgba(0,0,0,.45), 0 0 16px color-mix(in srgb, var(--sb-glow) 22%, transparent)}
+.sb-brand-logo{font-family:'Poppins',sans-serif;font-weight:900;font-size:19px;letter-spacing:-.03em;color:var(--white);line-height:1;white-space:nowrap}
+.sb-brand-cash{color:var(--red)}
+.sb-brand-logo .sb-logo-tools{font-size:1.18em;margin-left:3px}
+/* boton circular de contraer (el mismo #sbToggle de siempre, misma logica) */
+.sb-top .sb-toggle{
+  position:absolute;top:16px;right:14px;width:32px;height:32px;border-radius:50% !important;
+  display:flex;align-items:center;justify-content:center;padding:0;
+  background:color-mix(in srgb, var(--sb-base) 80%, transparent) !important;
+  border:1px solid color-mix(in srgb, var(--sb-glow) 35%, transparent) !important;
+  color:var(--muted2);transition:color .2s ease,border-color .2s ease,box-shadow .2s ease;
+}
+.sb-top .sb-toggle:hover{color:var(--white);border-color:color-mix(in srgb, var(--sb-glow) 65%, transparent) !important;box-shadow:0 0 12px color-mix(in srgb, var(--sb-glow) 24%, transparent)}
+
+/* ---- tarjeta de acceso / perfil ---- */
+.sb-identity{margin:16px 14px 2px}
+.sb-identity-row,.sb-identity-card{
+  border-radius:16px !important;
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--sb-glow) 8%, transparent) 0%, transparent 70%),
+    color-mix(in srgb, var(--sb-base) 70%, var(--sb-deep) 30%) !important;
+  border:1px solid color-mix(in srgb, var(--sb-glow) 28%, transparent) !important;
+  box-shadow:inset 0 1px 0 color-mix(in srgb, var(--white) 7%, transparent), inset 0 0 20px color-mix(in srgb, var(--sb-glow) 6%, transparent), 0 10px 22px -14px rgba(0,0,0,.6) !important;
+}
+.sb-identity-row{padding:11px 12px !important;gap:12px !important;transition:border-color .2s ease,background-color .2s ease}
+.sb-identity-row:hover{border-color:color-mix(in srgb, var(--sb-glow) 50%, transparent) !important;filter:none}
+.sb-identity-row::after{content:'';flex-shrink:0;margin-left:auto;width:7px;height:7px;border-right:1.6px solid var(--muted2);border-top:1.6px solid var(--muted2);transform:rotate(45deg)}
+.sb-identity-row .sb-identity-avatar{width:42px;height:42px}
+.sb-identity-avatar--guest svg{width:22px;height:22px}
+.sb-identity-row .sb-identity-name{font-size:14px}
+/* con sesion: mas compacta - foto y nombre en fila (las filas de rango/racha siguen debajo, chicas) */
+.sb-identity-card{padding:12px 14px 14px !important}
+.sb-identity-card .mo-bolt{display:none}
+.sb-identity-card-top{flex-direction:row !important;gap:12px !important;text-align:left !important}
+.sb-identity-card-top .sb-identity-avatar{width:48px !important;height:48px !important}
+.sb-identity-card-top .sb-identity-text{align-items:flex-start !important}
+.sb-identity-card-top .sb-identity-name{font-size:14.5px !important}
+.sb-identity-meta{margin-top:10px !important;padding-top:10px !important;gap:5px !important;border-top-color:color-mix(in srgb, var(--sb-glow) 16%, transparent) !important}
+
+/* ---- buscador (el mismo input, misma busqueda) + boton expandir/contraer categorias ---- */
+.sb-search-wrap{margin:12px 14px 10px !important;gap:8px}
+.sb-search-wrap input{
+  border-radius:13px !important;padding:10px 12px 10px 34px !important;
+  background:color-mix(in srgb, var(--sb-base) 60%, var(--sb-deep) 40%) !important;
+  border:1px solid color-mix(in srgb, var(--sb-glow) 20%, transparent) !important;
+  transition:border-color .2s ease,box-shadow .2s ease;
+}
+.sb-search-wrap input:focus{outline:none;border-color:color-mix(in srgb, var(--sb-glow) 60%, transparent) !important;box-shadow:0 0 0 3px color-mix(in srgb, var(--sb-glow) 14%, transparent)}
+.sb-search-wrap .sb-cat-toggle-all{
+  flex-shrink:0;width:36px;height:36px;border-radius:50% !important;display:flex;align-items:center;justify-content:center;
+  background:color-mix(in srgb, var(--sb-base) 60%, var(--sb-deep) 40%) !important;
+  border:1px solid color-mix(in srgb, var(--sb-glow) 22%, transparent) !important;color:var(--muted2);
+}
+.sb-search-wrap .sb-cat-toggle-all:hover{color:var(--white);border-color:color-mix(in srgb, var(--sb-glow) 55%, transparent) !important}
+
+/* ---- titulos de seccion: chicos, cian, mayusculas, con punto a la izquierda ---- */
+.sb-cat-label[data-category="__herramientas"],
+.sb-cat-label[data-category="__comunidad"],
+.sb-cat-label[data-category="eventos"],
+.sb-cat-label[data-category="__ayuda"]{
+  color:var(--sb-title) !important;font-family:'Space Grotesk',sans-serif;font-size:11.5px !important;font-weight:600 !important;
+  letter-spacing:.12em !important;text-transform:uppercase;padding:18px 10px 6px !important;gap:9px;
+}
+.sb-cat-label[data-category="__herramientas"]::before,
+.sb-cat-label[data-category="__comunidad"]::before,
+.sb-cat-label[data-category="eventos"]::before,
+.sb-cat-label[data-category="__ayuda"]::before{
+  content:'';width:7px;height:7px;border-radius:50%;flex-shrink:0;background:var(--sb-title);
+  box-shadow:0 0 8px color-mix(in srgb, var(--sb-title) 55%, transparent);
+}
+.sb-nav > .sb-cat-label:first-child{padding-top:8px !important}
+
+/* ---- opciones: icono de linea + nombre + flecha; hover y activo como superficie de luz ---- */
+.sb-line-icon{width:20px;height:20px;flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;color:color-mix(in srgb, var(--sb-glow) 70%, var(--white))}
+.sb-line-icon svg{width:19px;height:19px;display:block}
+.sb-cat-label:not([data-category^="__"]):not([data-category="eventos"]),
+.sb-item-section{
+  display:flex;align-items:center;gap:11px;border-radius:12px;
+  padding:7px 10px !important;font-size:13.5px !important;font-weight:500 !important;color:var(--white) !important;
+  border:1px solid transparent;transition:background-color .2s ease,border-color .2s ease,color .2s ease;
+}
+.sb-item-section .sb-item-label{font-size:13.5px !important;font-weight:500 !important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.sb-cat-label:not([data-category^="__"]):not([data-category="eventos"]):hover,
+.sb-item-section:hover{background:color-mix(in srgb, var(--sb-glow) 8%, transparent) !important;border-color:color-mix(in srgb, var(--sb-glow) 14%, transparent)}
+.sb-cat-label:not([data-category^="__"]):not([data-category="eventos"]):hover .sb-line-icon,
+.sb-item-section:hover .sb-line-icon{color:var(--white)}
+/* flecha a la derecha: las categorias ya traen su chevron (::after, gira al plegar); las opciones
+   sin estrellita de favorito reciben la misma flecha */
+.sb-cat-label:not([data-category^="__"]):not([data-category="eventos"])::after{border-color:var(--muted2) !important;width:6px !important;height:6px !important}
+.sb-item-section:not(:has(.fav-star))::after{content:'';margin-left:auto;flex-shrink:0;width:6px;height:6px;border-right:1.5px solid var(--muted2);border-top:1.5px solid var(--muted2);transform:rotate(45deg)}
+/* estado activo: superficie azul translucida + acento de luz fino a la izquierda */
+.sb-item.active,.sb-cat-label.tool-open:not([data-category^="__"]):not([data-category="eventos"]){
+  background:linear-gradient(90deg, color-mix(in srgb, var(--sb-glow) 18%, transparent), color-mix(in srgb, var(--sb-glow) 6%, transparent)) !important;
+  border-color:color-mix(in srgb, var(--sb-glow) 30%, transparent) !important;color:var(--white) !important;
+  box-shadow:inset 2px 0 0 color-mix(in srgb, var(--sb-glow) 85%, transparent);
+}
+.sb-item:focus-visible,.sb-cat-label:focus-visible{outline:2px solid color-mix(in srgb, var(--sb-glow) 70%, transparent);outline-offset:1px}
+.sb-item.locked,.sb-item[disabled]{opacity:.45}
+
+/* ---- base inferior: plataforma anclada abajo con controles circulares ---- */
+.sb-dock{
+  position:sticky;bottom:10px;z-index:7;margin:14px 12px 10px;padding:10px 12px 14px;
+  display:flex;align-items:center;justify-content:space-around;gap:8px;border-radius:20px;
+  background:linear-gradient(180deg, color-mix(in srgb, var(--sb-glow) 7%, transparent), transparent 60%), color-mix(in srgb, var(--sb-base) 72%, var(--sb-deep) 28%);
+  border:1px solid color-mix(in srgb, var(--sb-glow) 24%, transparent);
+  box-shadow:inset 0 1px 0 color-mix(in srgb, var(--white) 7%, transparent), 0 -10px 24px -8px color-mix(in srgb, var(--sb-base) 95%, transparent), 0 10px 22px -12px rgba(0,0,0,.7);
+}
+/* "falda" detras de la base: tapa el texto del menu que pasaria por los lados/debajo al hacer scroll */
+.sb-dock::before{content:'';position:absolute;z-index:-1;left:-13px;right:-13px;top:-18px;bottom:-12px;pointer-events:none;
+  background:linear-gradient(180deg, transparent 0, color-mix(in srgb, var(--sb-base) 97%, transparent) 18px)}
+/* linea de luz pequena bajo la base, como en la referencia (estatica, sin animacion) */
+.sb-dock::after{content:'';position:absolute;left:50%;bottom:4px;width:46px;height:3px;border-radius:3px;transform:translateX(-50%);background:color-mix(in srgb, var(--sb-glow) 75%, transparent);box-shadow:0 0 10px color-mix(in srgb, var(--sb-glow) 55%, transparent)}
+.sb-dock-btn{
+  width:40px;height:40px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;
+  background:color-mix(in srgb, var(--sb-base) 70%, var(--sb-deep) 30%);border:1px solid color-mix(in srgb, var(--sb-glow) 32%, transparent);color:var(--muted2);
+  transition:color .2s ease,border-color .2s ease,box-shadow .2s ease;
+}
+.sb-dock-btn svg{width:19px;height:19px}
+.sb-dock-btn:hover,.sb-dock-btn:focus-visible{color:var(--white);border-color:color-mix(in srgb, var(--sb-glow) 65%, transparent);box-shadow:0 0 14px color-mix(in srgb, var(--sb-glow) 24%, transparent);outline:none}
+.sb-dock-btn[hidden]{display:none}
+/* en celular el boton rojo "Instalar App" (fijo abajo) tapaba la base del menu abierto */
+body:has(.sidebar.mobile-open) #pwaInstallBtn{display:none !important}
+.sidebar.collapsed .sb-dock{display:none}
+@media (prefers-reduced-motion: reduce){
+  .sb-brand-shark,.sb-top .sb-toggle,.sb-identity-row,.sb-dock-btn,.sb-item-section,.sb-cat-label{transition:none !important}
+}
 </style>
 <script>
 /* Selector de tema (18-nov-2026): Juan pidió poder elegir la paleta de colores desde la
@@ -4694,7 +4890,7 @@ body :where(*):not(.hero-mascot-title, .hero-mascot-title *){ text-shadow:none !
 (function(){
   const SKC_THEMES = {
     dorado:   {name:'Medianoche + Dorado',   bg:'#0a0e1a', card:'#161c33', gradA:'#2a2560', gradB:'#0b0f24', accent:'#e8a317', white:'#f7f6ee', muted:'#b7b4a8', muted2:'#d9d6ca'},
-    original: {name:'Original (Azul clásico)', bg:'#090b16', card:'#1b2140', gradA:'#211f78', gradB:'#0c1034', accent:'#5b8def', white:'#f7f6fb', muted:'#b8bac2', muted2:'#dcdee2'},
+    original: {name:'Original (Azul clásico)', bg:'#090b16', card:'#1b2140', gradA:'#211f78', gradB:'#0c1034', accent:'#5b8def', white:'#f7f6fb', muted:'#b8bac2', muted2:'#dcdee2', title:'#45c4ff', glow:'#3fb8ff'},
     negro:    {name:'Todo negro',            bg:'#0a0a0a', card:'#1a1a1a', gradA:'#2a2a2a', gradB:'#0f0f0f', accent:'#e5e5e5', white:'#f5f5f5', muted:'#9a9a9a', muted2:'#bcbcbc', title:'#ff2f4f'},
     bosque:   {name:'Bosque + Verde',        bg:'#07140f', card:'#102a1f', gradA:'#154a3c', gradB:'#061410', accent:'#a8e6c4', white:'#eef9f1', muted:'#a0bdac', muted2:'#c2dfce', title:'#4ade80'},
     pizarra:  {name:'Pizarra + Lavanda',     bg:'#0d1117', card:'#19202c', gradA:'#2a3a52', gradB:'#0a0e16', accent:'#b8a6f0', white:'#f3f1fa', muted:'#b2aec2', muted2:'#d4d0e4', title:'#a78bfa'},
@@ -4715,6 +4911,7 @@ body :where(*):not(.hero-mascot-title, .hero-mascot-title *){ text-shadow:none !
     s.setProperty('--grad-caja', 'radial-gradient(100% 70% at 100% 0%, ' + t.gradA + ' 0%, ' + t.gradB + ' 80%)');
     s.setProperty('--tema-a', t.gradA);
     s.setProperty('--sb-title', t.title || t.accent);
+    s.setProperty('--sb-glow', t.glow || t.accent);
     s.setProperty('--accent', t.accent);
     s.setProperty('--white', t.white);
     s.setProperty('--muted', t.muted);
@@ -4760,15 +4957,20 @@ body :where(*):not(.hero-mascot-title, .hero-mascot-title *){ text-shadow:none !
            ("aunque el logo ya hace lo mismo"), así que no se pierde nada al quitarlo. El listener
            de #sbLogo más abajo en el JS queda con un guard por si acaso. -->
       <div class="sb-top">
-        <div class="sb-top-actions">
+        <!-- Consola de cristal (Juan, 30-nov-2026): identidad arriba - el tiburon de marca
+             (logo-skillcash-600.webp, el mismo recurso del sitio, no uno nuevo) en un circulo de
+             cristal + el logo SKILLCASH Tools. Clic = ir al inicio (dispara #sbHomeBtn, que sigue
+             en el DOM oculto con toda su logica). -->
+        <button type="button" class="sb-brand" id="sbBrand" title="Ir al inicio" aria-label="SkillCash Tools - ir al inicio">
+          <span class="sb-brand-shark" aria-hidden="true"><img src="logo-skillcash-600.webp" alt="" width="256" height="256" decoding="async"></span>
+          <span class="sb-brand-logo">SKILL<span class="sb-brand-cash">CASH</span><span class="sb-logo-tools">Tools</span></span>
+        </button>
+        <button class="sb-toggle" id="sbToggle" title="Colapsar menú lateral" aria-label="Colapsar menú lateral">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m14.5 6-6 6 6 6"/></svg>
+          </button>
+        <div class="sb-top-actions" hidden>
           <button type="button" class="sb-home-btn" id="sbHomeBtn" title="Ir al inicio" aria-label="Ir al inicio">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9a1 1 0 0 0 1 1h4v-6h3v6h4a1 1 0 0 0 1-1v-9"/></svg>
-          </button>
-          <button type="button" class="sb-cat-toggle-all" id="sbCatToggleAll" title="Expandir todas las categorías" aria-label="Expandir todas las categorías">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 9l5-5 5 5"/><path d="M7 15l5 5 5-5"/></svg>
-          </button>
-          <button class="sb-toggle" id="sbToggle" title="Colapsar menú lateral" aria-label="Colapsar menú lateral">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><line x1="9.5" y1="4.5" x2="9.5" y2="19.5"/></svg>
           </button>
         </div>
       </div>
@@ -4819,16 +5021,19 @@ body :where(*):not(.hero-mascot-title, .hero-mascot-title *){ text-shadow:none !
       <div class="sb-search-wrap">
         <svg class="sb-search-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
         <input type="text" id="sbSearchInput" placeholder="Buscar herramienta..." autocomplete="off">
+        <button type="button" class="sb-cat-toggle-all" id="sbCatToggleAll" title="Expandir todas las categorías" aria-label="Expandir todas las categorías">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 9l5-5 5 5"/><path d="M7 15l5 5 5-5"/></svg>
+          </button>
       </div>
     </div>
     <nav class="sb-nav">
       <div class="sb-cat-label" data-category="__herramientas">Herramientas</div>
-      <div class="sb-cat-label" data-category="portafolio">Mi Arrecife</div>
+      <div class="sb-cat-label" data-category="portafolio"><span class="sb-line-icon" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><line x1="4.5" y1="4" x2="4.5" y2="16"/><line x1="8" y1="3" x2="8" y2="17"/><line x1="12" y1="3" x2="12" y2="17"/><line x1="15.5" y1="4" x2="15.5" y2="16"/></svg></span>Mi Arrecife</div>
       <button class="sb-item" data-cat-home="portafolio">
         <span class="sb-item-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><line x1="12" y1="11" x2="12" y2="16"/><circle cx="12" cy="7.5" r=".6" fill="currentColor" stroke="none"/></svg></span><span class="sb-item-label">Dashboard</span>
       </button>
 
-      <div class="sb-cat-label" data-category="indicadores">Sonar de Mercado</div>
+      <div class="sb-cat-label" data-category="indicadores"><span class="sb-line-icon" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 5.5c1-1 2-1 3 0s2 1 3 0"/><path d="M5 10c1.5-1.4 3.5-1.4 5 0s3.5 1.4 5 0"/><path d="M3.5 14.5c2-1.8 4.5-1.8 6.5 0s4.5 1.8 6.5 0"/></svg></span>Sonar de Mercado</div>
       <button class="sb-item" data-indic-jump="guia">
         <span class="sb-item-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><line x1="12" y1="11" x2="12" y2="16"/><circle cx="12" cy="7.5" r=".6" fill="currentColor" stroke="none"/></svg></span><span class="sb-item-label">Panorama</span>
       </button>
@@ -5029,7 +5234,7 @@ body :where(*):not(.hero-mascot-title, .hero-mascot-title *){ text-shadow:none !
         <span class="sb-item-icon">🌡️</span><span class="sb-item-label">Balance de la Fed</span>
       </button>
 
-      <div class="sb-cat-label" data-category="rangos">La Guarida</div>
+      <div class="sb-cat-label" data-category="rangos"><span class="sb-line-icon" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4c3 3 3 9 1 13"/><path d="M15 4c-3 3-3 9-1 13"/></svg></span>La Guarida</div>
       <button class="sb-item" data-sb-open-card="rangos">
         <span class="sb-item-icon">🏆</span><span class="sb-item-label">Ver mi rango</span>
       </button>
@@ -5037,7 +5242,7 @@ body :where(*):not(.hero-mascot-title, .hero-mascot-title *){ text-shadow:none !
         <span class="sb-item-icon">📒</span><span class="sb-item-label">Bitácora de trading</span>
       </button>
 
-      <div class="sb-cat-label" data-category="inversion">El Banco</div>
+      <div class="sb-cat-label" data-category="inversion"><span class="sb-line-icon" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10c3-5 11-5 14 0c-3 5-11 5-14 0z"/><circle cx="10" cy="10" r="1.3" fill="currentColor" stroke="none"/></svg></span>El Banco</div>
       <button class="sb-item" data-cat-home="inversion">
         <span class="sb-item-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><line x1="12" y1="11" x2="12" y2="16"/><circle cx="12" cy="7.5" r=".6" fill="currentColor" stroke="none"/></svg></span><span class="sb-item-label">Panorama</span>
       </button>
@@ -5057,7 +5262,7 @@ body :where(*):not(.hero-mascot-title, .hero-mascot-title *){ text-shadow:none !
         <span class="sb-item-icon">🏝️</span><span class="sb-item-label">Libertad financiera</span>
       </button>
 
-      <div class="sb-cat-label" data-category="trading">Zona de Caza</div>
+      <div class="sb-cat-label" data-category="trading"><span class="sb-line-icon" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 6.2c0-2.4-1.9-4.2-4.3-4.2s-4.3 1.9-4.3 4.3 1.9 4.3 4.3 4.3c1.2 0 2.2-1 2.2-2.2s-1-2.2-2.2-2.2-2.2 1-2.2 2.2"/></svg></span>Zona de Caza</div>
       <button class="sb-item" data-cat-home="trading">
         <span class="sb-item-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><line x1="12" y1="11" x2="12" y2="16"/><circle cx="12" cy="7.5" r=".6" fill="currentColor" stroke="none"/></svg></span><span class="sb-item-label">Panorama</span>
       </button>
@@ -5086,7 +5291,7 @@ body :where(*):not(.hero-mascot-title, .hero-mascot-title *){ text-shadow:none !
         <span class="sb-item-icon">🕐</span><span class="sb-item-label">Reloj de zona horaria</span>
       </button>
 
-      <div class="sb-cat-label" data-category="seguridad">La Coraza</div>
+      <div class="sb-cat-label" data-category="seguridad"><span class="sb-line-icon" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5c2.2-4 11.8-4 14 0"/><path d="M5.3 8l.9 2M8 7.3l.9 2.4M10.5 7.1l.9 2.4M13 7.3l.9 2.1M15.3 8l.8 1.8"/></svg></span>La Coraza</div>
       <button class="sb-item" data-cat-home="seguridad">
         <span class="sb-item-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><line x1="12" y1="11" x2="12" y2="16"/><circle cx="12" cy="7.5" r=".6" fill="currentColor" stroke="none"/></svg></span><span class="sb-item-label">Panorama</span>
       </button>
@@ -5119,7 +5324,7 @@ body :where(*):not(.hero-mascot-title, .hero-mascot-title *){ text-shadow:none !
            el mismo título "Noticias" del menú. -->
       <div class="sb-cat-label sb-cat-label-static" data-category="__comunidad">Comunidad</div>
       <button class="sb-item sb-item-section sb-item-noicon" type="button">
-        <span class="sb-item-label">Tu Rango</span>
+        <span class="sb-line-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v4a5 5 0 0 1-10 0z"/><path d="M17 6h3v1a3 3 0 0 1-3 3M7 6H4v1a3 3 0 0 0 3 3"/></svg></span><span class="sb-item-label">Tu Rango</span>
       </button>
       <!-- "Skins del Tiburón" (Sharkoins) oculto a pedido de Juan (28-nov-2026): "no debe
            aparecer en la web de momento" - la tienda sigue sin rehacerse (ver
@@ -5134,17 +5339,17 @@ body :where(*):not(.hero-mascot-title, .hero-mascot-title *){ text-shadow:none !
         <span class="sb-item-label">Skins del Tiburón</span>
       </button>
       <button class="sb-item sb-item-section sb-item-noicon" data-sb-open-category="partners" data-cat-home="partners">
-        <span class="sb-item-label">Aliados</span>
+        <span class="sb-line-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.8c1.9.7 3.1 2.4 3.5 5.2"/></svg></span><span class="sb-item-label">Aliados</span>
       </button>
       <div class="sb-cat-label sb-cat-label-static" data-category="eventos">Noticias</div>
       <button class="sb-item sb-item-section sb-item-noicon" id="sbEventosNoticiasLink" data-cat-home="eventos-noticias">
-        <span class="sb-item-label">Noticias</span>
+        <span class="sb-line-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 8.5h10M7 12.5h10M7 16.5h6"/></svg></span><span class="sb-item-label">Noticias</span>
       </button>
       <button class="sb-item sb-item-section sb-item-noicon" id="sbEventosCalendarioLink" data-cat-home="eventos-calendario">
-        <span class="sb-item-label">Calendario Económico</span>
+        <span class="sb-line-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></span><span class="sb-item-label">Calendario Económico</span>
       </button>
       <button class="sb-item sb-item-section sb-item-noicon" id="sbEventosYoutubeLink" data-cat-home="eventos-youtube">
-        <span class="sb-item-label">Conferencias en Vivo</span>
+        <span class="sb-line-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5" width="19" height="14" rx="3"/><path d="M10 9.2v5.6l4.8-2.8z"/></svg></span><span class="sb-item-label">Conferencias en Vivo</span>
       </button>
 
       <!-- "Ayuda" - grupo nuevo (22-nov-2026) para contenido educativo/paso-a-paso, separado de
@@ -5166,16 +5371,16 @@ body :where(*):not(.hero-mascot-title, .hero-mascot-title *){ text-shadow:none !
            ítem de Glosario/Errores/Manual que de verdad se abrió. -->
       <div class="sb-cat-label sb-cat-label-static" data-category="__ayuda">Ayuda</div>
       <button class="sb-item sb-item-section sb-item-noicon" type="button" data-tool="glosario" onclick="openGlossaryModal()">
-        <span class="sb-item-label">Glosario</span>
+        <span class="sb-line-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/></svg></span><span class="sb-item-label">Glosario</span>
       </button>
       <button class="sb-item sb-item-section sb-item-noicon" type="button" data-tool="mistakes" onclick="openMistakesModal()">
-        <span class="sb-item-label">Errores comunes</span>
+        <span class="sb-line-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5 2.5 20h19z"/><path d="M12 10v4.5M12 17.4v.1"/></svg></span><span class="sb-item-label">Errores comunes</span>
       </button>
       <button class="sb-item sb-item-section sb-item-noicon" type="button" data-tool="manual" onclick="openManualModal()">
-        <span class="sb-item-label">Manual</span>
+        <span class="sb-line-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2.5h8l4.5 4.5v14.5H6z"/><path d="M14 2.5V7h4.5M9 12h6M9 16h6"/></svg></span><span class="sb-item-label">Manual</span>
       </button>
       <button class="sb-item sb-item-section sb-item-noicon" data-sb-open-category="guias" data-cat-home="guias">
-        <span class="sb-item-label">Guías</span>
+        <span class="sb-line-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></svg></span><span class="sb-item-label">Guías</span>
       </button>
 
     </nav>
@@ -5407,6 +5612,17 @@ body :where(*):not(.hero-mascot-title, .hero-mascot-title *){ text-shadow:none !
         <span>Volver al menú</span>
       </a>
     </div>
+      <!-- Base inferior de la consola (Juan, 30-nov-2026): controles secundarios que YA existian,
+           sin funciones nuevas - cada boton dispara el control real (ver script al final):
+           tema = submenu "Color del sitio" del boton de cuenta; ajustes = Mi perfil (o Iniciar
+           sesion si no hay sesion); ayuda = baja hasta la seccion Ayuda del menu; salir = Cerrar
+           sesion real, visible solo con sesion iniciada. -->
+      <div class="sb-dock" role="toolbar" aria-label="Controles del menú">
+        <button type="button" class="sb-dock-btn" id="sbDockTheme" title="Color del sitio" aria-label="Color del sitio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.6-.9 1.2-1.8-.5-1.1.3-2.2 1.5-2.2H17a4 4 0 0 0 4-4c0-5.5-4-10-9-10z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7" r="1"/><circle cx="14.5" cy="7" r="1"/></svg></button>
+        <button type="button" class="sb-dock-btn" id="sbDockProfile" title="Iniciar sesión" aria-label="Iniciar sesión"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 0 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 0 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 0 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 0 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+        <button type="button" class="sb-dock-btn" id="sbDockHelp" title="Ayuda" aria-label="Ayuda"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.2 9.2a3 3 0 0 1 5.6 1.3c0 2-3 2.5-3 4"/><path d="M12 17.4v.1"/></svg></button>
+        <button type="button" class="sb-dock-btn" id="sbDockLogout" title="Cerrar sesión" aria-label="Cerrar sesión" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg></button>
+      </div>
   </aside>
 
   <main class="main">
@@ -36156,6 +36372,40 @@ async function awardColmillos(eventType, periodKey, amount){
     if(y > 40) sb.classList.add('sb-compacto');
     else if(y <= 0) sb.classList.remove('sb-compacto');
   }, {passive:true});
+})();
+</script>
+<script>
+/* Consola del menu lateral (30-nov-2026): la marca lleva al inicio con el boton de siempre y la
+   base inferior dispara los controles REALES (cuenta, tema, perfil, cerrar sesion). */
+(function(){
+  var $ = function(id){ return document.getElementById(id); };
+  var sb = $('sidebar'); if(!sb) return;
+  var logged = function(){ var u = $('sbIdentityUser'); return !!u && u.style.display !== 'none'; };
+  var closeMobile = function(){ if(window.innerWidth <= 860){ sb.classList.remove('mobile-open'); var bd = $('sbBackdrop'); if(bd) bd.classList.remove('show'); } };
+  var brand = $('sbBrand'); if(brand) brand.addEventListener('click', function(){ var h = $('sbHomeBtn'); if(h) h.click(); });
+  var bProfile = $('sbDockProfile'), bLogout = $('sbDockLogout');
+  function sync(){
+    var on = logged();
+    if(bLogout) bLogout.hidden = !on;
+    if(bProfile){ var t = on ? 'Mi perfil' : 'Iniciar sesión'; bProfile.title = t; bProfile.setAttribute('aria-label', t); }
+  }
+  var u = $('sbIdentityUser'); if(u) new MutationObserver(sync).observe(u, {attributes:true, attributeFilter:['style']});
+  sync();
+  var on = function(id, fn){ var b = $(id); if(b) b.addEventListener('click', function(e){ e.stopPropagation(); fn(); }); };
+  on('sbDockTheme', function(){
+    closeMobile();
+    var dd = $('accountMiniDropdown'), tdd = $('themeMiniDropdown');
+    if(dd && !dd.classList.contains('open')) $('accountMiniBtn').click();
+    if(tdd && !tdd.classList.contains('open')) $('themeMiniBtn').click();
+  });
+  on('sbDockProfile', function(){ closeMobile(); if(logged()) $('accountBarProfileBtn').click(); else $('sbIdentityGuest').click(); });
+  on('sbDockHelp', function(){
+    var l = document.querySelector('.sb-cat-label[data-category="__ayuda"]'); if(!l) return;
+    var head = sb.querySelector('.sb-sticky-head');
+    var y = sb.scrollTop + l.getBoundingClientRect().top - sb.getBoundingClientRect().top - (head ? head.offsetHeight : 0) - 6;
+    sb.scrollTo({top: Math.max(0, y), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
+  });
+  on('sbDockLogout', function(){ $('sbSessionLogout').click(); });
 })();
 </script>
 </body>
