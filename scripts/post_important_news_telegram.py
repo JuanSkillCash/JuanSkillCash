@@ -34,6 +34,7 @@ import os
 import re
 import sys
 import time
+from datetime import datetime, timezone
 
 import requests
 
@@ -60,6 +61,17 @@ EXCLUDED_PATTERN = re.compile(r"\b(?:" + "|".join(EXCLUDED_KEYWORDS) + r")\b", r
 # Resumen diario tipo "Esto es lo que sucedió en Crypto hoy..." (Juan, 23-nov-2026) - no es una
 # noticia puntual, es un recap. "sucedió|pasó" cubre variaciones del mismo titular día a día.
 EXCLUDED_TITLE_PATTERN = re.compile(r"esto es lo que (?:sucedi[oó]|pas[oó]) en crypto hoy", re.IGNORECASE)
+
+# Juan, 30-nov-2026: "llegan mas de 30 al dia, son muchas, algunas no tan relevantes - bajale un
+# poquito". Se vuelve a usar la "importancia" que ya calcula la IA del Worker de noticias (alta/baja
+# segun los 12 temas que Juan eligio el 20-nov), pero sin volver al extremo de "solo alta":
+#   - importancia ALTA: se manda siempre.
+#   - importancia BAJA (o sin clasificar): como maximo 1 cada 2 horas (solo en la corrida de las horas
+#     pares UTC, minuto 0-29) -> maximo 12 al dia. Se prefiere una alcista/bajista sobre una neutral;
+#     las demas bajas de esa corrida se descartan (se marcan resueltas, igual que los otros filtros).
+# Esperado: ~15-20 al dia en vez de 30+. Para bajar mas: subir BAJA_CADA_HORAS o poner 0 en BAJA_POR_TURNO.
+BAJA_CADA_HORAS = 2
+BAJA_POR_TURNO = 1
 
 MAX_PER_RUN = 8  # tope de seguridad - si algo saliera mal y hubiera un montón pendiente, no inundar el canal de una
 
@@ -91,7 +103,7 @@ def fetch_pendientes() -> list[dict]:
         params={
             "category": "eq.crypto",
             "telegram_enviado": "eq.false",
-            "select": "id,title,resumen,resumen_largo,source,imagen",
+            "select": "id,title,resumen,resumen_largo,source,imagen,importancia,sentimiento",
             "order": "published_at.asc",
             "limit": str(MAX_PER_RUN),
         },
@@ -200,7 +212,14 @@ def main() -> None:
         log.info("sin noticias cripto nuevas - nada que mandar.")
         return
 
-    enviadas, excluidas_moneda, excluidas_recap = 0, 0, 0
+    ahora = datetime.now(timezone.utc)
+    turno_baja = ahora.hour % BAJA_CADA_HORAS == 0 and ahora.minute < 30
+    # la noticia "baja" que se manda en este turno: la primera alcista/bajista, o si no hay, la primera
+    candidatas_baja = [r for r in pendientes if (r.get("importancia") or "baja") != "alta"]
+    preferidas = [r for r in candidatas_baja if (r.get("sentimiento") or "") in ("alcista", "bajista")]
+    elegidas_baja = set(r["id"] for r in (preferidas + [r for r in candidatas_baja if r not in preferidas])[:BAJA_POR_TURNO]) if turno_baja else set()
+
+    enviadas, excluidas_moneda, excluidas_recap, excluidas_baja = 0, 0, 0, 0
     for row in pendientes:
         titulo = row.get("title") or ""
         if EXCLUDED_PATTERN.search(titulo):
@@ -213,6 +232,11 @@ def main() -> None:
             marca_resuelta(row["id"])
             excluidas_recap += 1
             continue
+        if (row.get("importancia") or "baja") != "alta" and row["id"] not in elegidas_baja:
+            log.info(f"no enviada por importancia baja (fila {row['id']}): {titulo[:80]}")
+            marca_resuelta(row["id"])
+            excluidas_baja += 1
+            continue
         if enviadas:
             time.sleep(GAP_SECONDS)
         try:
@@ -224,7 +248,8 @@ def main() -> None:
 
     log.info(
         f"Listo. {enviadas} mandadas, {excluidas_moneda} excluidas por filtro de monedas, "
-        f"{excluidas_recap} excluidas por ser el recap diario, {len(pendientes)} revisadas."
+        f"{excluidas_recap} excluidas por ser el recap diario, {excluidas_baja} no enviadas por importancia baja "
+        f"(turno de baja: {'si' if turno_baja else 'no'}), {len(pendientes)} revisadas."
     )
 
 
