@@ -6125,6 +6125,15 @@ body:has(.sidebar.mobile-open) #pwaInstallBtn{display:none !important}
     </section>
 
     <div id="categoryDetailView" style="display:none">
+      <!-- "Volver" y las pestanas de categorias van PRIMERO (30-nov-2026): antes estaban despues de
+           las 3 secciones de Noticias (YouTube/Calendario/Noticias), asi que en esas 3 el boton
+           quedaba abajo de todo el contenido - en las demas categorias no se notaba porque su
+           seccion va despues. -->
+      <button type="button" class="cat-back-btn" id="catBackBtn">← Volver a categorías</button>
+
+      <div class="cat-pill-tabs-wrap" id="catPillTabsWrap" style="display:none">
+        <div class="cat-pill-tabs" id="catPillTabs"></div>
+      </div>
     <div class="tool-section" data-category="eventos-youtube">
     <section class="community-block" id="eventsYoutubeBlock">
       <div class="section-eyebrow">En vivo</div>
@@ -7817,11 +7826,6 @@ body:has(.sidebar.mobile-open) #pwaInstallBtn{display:none !important}
       archiveMoreBtn.addEventListener('click', function(){ runArchiveSearch(false); });
     })();
     </script>
-      <button type="button" class="cat-back-btn" id="catBackBtn">← Volver a categorías</button>
-
-      <div class="cat-pill-tabs-wrap" id="catPillTabsWrap" style="display:none">
-        <div class="cat-pill-tabs" id="catPillTabs"></div>
-      </div>
       <div id="toolDetailSlot" style="display:none"></div>
 
     <div class="tool-section" data-category="indicadores">
