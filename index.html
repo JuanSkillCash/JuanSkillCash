@@ -23123,6 +23123,16 @@ const FNG_LABELS_ES = {
   'Greed': 'Codicia',
   'Extreme Greed': 'Codicia extrema'
 };
+// CoinMarketCap manda la clasificacion con otras mayusculas ("Extreme fear", "EXTREME_FEAR"...) y la
+// busqueda exacta en FNG_LABELS_ES fallaba -> se mostraba en ingles (reporte de Juan, 30-nov-2026).
+// Se compara sin mayusculas/espacios/guiones; si aun asi no se reconoce, se deduce del numero.
+function fngLabelEs(cls, val){
+  const norm = String(cls || '').toLowerCase().replace(/[^a-z]/g, '');
+  for(const k in FNG_LABELS_ES){ if(k.toLowerCase().replace(/[^a-z]/g, '') === norm) return FNG_LABELS_ES[k]; }
+  const v = Number(val);
+  if(!isNaN(v)) return FNG_LABELS_ES[v <= 24 ? 'Extreme Fear' : v <= 44 ? 'Fear' : v <= 55 ? 'Neutral' : v <= 75 ? 'Greed' : 'Extreme Greed'];
+  return cls || '';
+}
 function fngEmoji(val){
   if(val <= 24) return '😱';
   if(val <= 44) return '😟';
@@ -23526,7 +23536,7 @@ async function loadFngDetail(){
 
     document.getElementById('fngDetailValue').textContent = fngEmoji(today) + ' ' + today;
     document.getElementById('fngDetailValue').className = 'fng-big-value ' + fngColorClass(today);
-    document.getElementById('fngDetailClass').textContent = FNG_LABELS_ES[data[0].value_classification] || data[0].value_classification;
+    document.getElementById('fngDetailClass').textContent = fngLabelEs(data[0].value_classification, data[0].value);
     document.getElementById('fngDetailNeedle').style.transform = 'rotate(' + (today / 100 * 180 - 90) + 'deg)';
     document.getElementById('fngDetailRecommendation').innerHTML = fngRecommendationText(today);
 
@@ -32527,14 +32537,14 @@ async function loadFearGreedIndex(){
 
     if(cmcLatest){
       val = parseInt(cmcLatest.value, 10);
-      classEs = FNG_LABELS_ES[cmcLatest.value_classification] || cmcLatest.value_classification;
+      classEs = fngLabelEs(cmcLatest.value_classification, val);
     } else {
       const res = await fetch('https://api.alternative.me/fng/?limit=1');
       const json = await res.json();
       const entry = json.data && json.data[0];
       if(!entry) throw new Error('sin datos');
       val = parseInt(entry.value, 10);
-      classEs = FNG_LABELS_ES[entry.value_classification] || entry.value_classification;
+      classEs = fngLabelEs(entry.value_classification, val);
     }
     valueEl.classList.remove('skeleton');
     animateNumber(valueEl, val, { prefix: fngEmoji(val) + ' ', decimals: 0 });
