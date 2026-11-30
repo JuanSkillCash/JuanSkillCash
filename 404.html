@@ -295,12 +295,15 @@ body::after{
   background:
     radial-gradient(70% 60% at 16% -8%, color-mix(in srgb, var(--accent) 9%, transparent) 0%, transparent 55%),
     linear-gradient(180deg, transparent 0%, color-mix(in srgb, var(--accent) 4%, transparent) 9%, transparent 22%),
-    radial-gradient(75% 70% at 100% 116%, rgba(1,8,16,.42) 0%, transparent 55%),
+    radial-gradient(75% 70% at 100% 116%, rgba(1,8,16,.22) 0%, transparent 55%),
+    /* Juan, 30-nov-2026: "la transparencia de los paneles traseros es casi imperceptible" - base
+       bajada (antes 34/52/66%, ahora 8/16/26%), vineta mas suave y desenfoque 8px, para que la ciudad se perciba detras.
+       Solo la placa con remaches; las tarjetas de adentro conservan su opacidad. */
     linear-gradient(165deg,
-      color-mix(in srgb, var(--bg) 34%, transparent) 0%,
-      color-mix(in srgb, var(--bg) 52%, transparent) 55%,
-      color-mix(in srgb, var(--bg) 66%, transparent) 100%);
-  backdrop-filter:blur(18px) saturate(1.2);-webkit-backdrop-filter:blur(18px) saturate(1.2);
+      color-mix(in srgb, var(--bg) 8%, transparent) 0%,
+      color-mix(in srgb, var(--bg) 16%, transparent) 55%,
+      color-mix(in srgb, var(--bg) 26%, transparent) 100%);
+  backdrop-filter:blur(8px) saturate(1.2);-webkit-backdrop-filter:blur(8px) saturate(1.2);
   border-color:var(--glass-edge);
   box-shadow:
     inset 0 1px 0 color-mix(in srgb, var(--white) 8%, transparent),
