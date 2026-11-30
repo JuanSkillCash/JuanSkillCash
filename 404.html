@@ -192,6 +192,151 @@ body::after{
   content:'';position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.045;mix-blend-mode:overlay;
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
+/* FONDO AMBIENTAL "CIUDAD SUBMARINA" (Juan, 30-nov-2026): la imagen va en una sola capa fija
+   (.skc-ocean, primer hijo de <body>) DETRAS de .app (z-index:1) y del grano de body::after.
+   - Una sola imagen por dispositivo: cada media query de abajo cambia el archivo, y el navegador
+     solo descarga el que aplica (los background-image que no aplican nunca se piden).
+     Celular usa un recorte vertical propio (alto completo, centrado en la aguja principal) en
+     vez de achicar la panoramica - asi no se descarga ni se desperdicia el 70% de la foto.
+   - Encima van dos velos de degradado (nunca un negro parejo): ::before para temas oscuros y
+     ::after para temas claros. Se cruzan con opacity al cambiar de tema (sin parpadeo). Los
+     dos se tiñen con var(--bg) del tema activo, asi el velo de Bosque sale verdoso, el de
+     Petroleo turquesa, etc. - el tema sigue mandando, la foto solo pone la atmosfera.
+   - El tema claro/oscuro lo marca applySkcTheme() con data-tono="claro" en <html> (la misma
+     marca light:true que ya tiene cada paleta en SKC_THEMES) - no es un sistema de temas aparte.
+   - Sin animaciones: es una capa estatica (position:fixed, no background-attachment:fixed,
+     que en iOS falla y obliga a repintar en cada scroll). */
+.skc-ocean{
+  --veil:color-mix(in srgb, var(--bg) 55%, #031a2b);
+  position:fixed;inset:0;z-index:0;pointer-events:none;
+  background-color:var(--bg);
+  background-image:url('assets/fondo/ciudad-submarina-1920.webp');
+  background-size:cover;background-repeat:no-repeat;
+  background-position:56% 40%;
+}
+.skc-ocean::before,.skc-ocean::after{content:'';position:absolute;inset:0;transition:opacity .45s ease}
+/* Velo oscuro: la parte de arriba (donde la foto trae los rayos de luz mas fuertes) se apaga
+   mas que el centro; el centro deja ver la ciudad; abajo vuelve a oscurecer para el pie de
+   pagina; un poco mas oscuro a la izquierda, donde arranca el texto y el menu lateral. */
+.skc-ocean::before{
+  background:
+    radial-gradient(55% 42% at 56% 18%, color-mix(in srgb, var(--veil) 34%, transparent) 0%, transparent 72%),
+    linear-gradient(90deg, color-mix(in srgb, var(--veil) 58%, transparent) 0%, transparent 38%),
+    linear-gradient(180deg,
+      color-mix(in srgb, var(--veil) 70%, transparent) 0%,
+      color-mix(in srgb, var(--veil) 50%, transparent) 26%,
+      color-mix(in srgb, var(--veil) 52%, transparent) 45%,
+      color-mix(in srgb, var(--veil) 68%, transparent) 68%,
+      color-mix(in srgb, var(--veil) 76%, transparent) 100%);
+}
+/* Velo claro: la misma foto queda como agua iluminada detras de una bruma del color de fondo
+   del tema claro - se reconoce la ciudad pero el texto oscuro se sigue leyendo. */
+.skc-ocean::after{
+  opacity:0;
+  background:
+    linear-gradient(90deg, color-mix(in srgb, var(--bg) 40%, transparent) 0%, transparent 40%),
+    linear-gradient(180deg,
+      color-mix(in srgb, var(--bg) 90%, transparent) 0%,
+      color-mix(in srgb, var(--bg) 76%, transparent) 40%,
+      color-mix(in srgb, var(--bg) 72%, transparent) 65%,
+      color-mix(in srgb, var(--bg) 86%, transparent) 100%);
+}
+:root[data-tono="claro"] .skc-ocean::before{opacity:0}
+:root[data-tono="claro"] .skc-ocean::after{opacity:1}
+/* Pantallas grandes o de alta densidad: version 2560; monitores 4K: la original 3840. */
+@media (min-width:1600px), (min-width:1100px) and (min-resolution:1.5dppx){
+  .skc-ocean{background-image:url('assets/fondo/ciudad-submarina-2560.webp')}
+}
+@media (min-width:2600px){
+  .skc-ocean{background-image:url('assets/fondo/ciudad-submarina-3840.webp')}
+}
+/* Tablet vertical: la panoramica recortada por los lados - se centra un poco a la derecha
+   para que entren la aguja principal y la cupula. */
+@media (max-width:1100px) and (orientation:portrait){
+  .skc-ocean{background-position:58% 50%}
+}
+/* Celular: recorte vertical propio. */
+@media (max-width:760px){
+  .skc-ocean{background-image:url('assets/fondo/ciudad-submarina-movil.webp');background-position:40% 35%}
+}
+/* CRISTAL AZUL PETROLEO EN 3 NIVELES (Juan, 30-nov-2026, segunda revision del fondo submarino):
+   los paneles se leian como huecos negros sobre la escena azul. SOLO temas oscuros - todo va bajo
+   :root:not([data-tono="claro"]), los temas claros quedan exactamente igual.
+   Truco central: cada contenedor redefine --bg DENTRO de si mismo con su tinte, asi sus degradados
+   ya existentes (que usan var(--bg)) se pintan en petroleo sin reescribirlos. Los tintes mezclan
+   el --bg del tema activo con petroleo, asi Bosque sigue verdoso, Pizarra lavanda, etc.
+     Nivel 1 - placas grandes: el cristal mas transparente, la ciudad se percibe detras.
+     Nivel 2 - tarjetas montadas encima: petroleo mas denso, contraste para los datos.
+     Nivel 3 - menu lateral y paneles de graficas/herramientas: el mas solido.
+   Bordes: filo fino frio en vez del azul de acento; reflejos de "luz de agua" muy tenues (6-10%,
+   nunca blanco - ver regla de "lavado" en CLAUDE.md); profundidad solo con sombra exterior oscura,
+   sin resplandor de color. Ninguna medida, borde ni padding cambia de tamaño. */
+:root:not([data-tono="claro"]){
+  --glass-1:color-mix(in srgb, var(--bg) 42%, #0d3a4e);
+  --glass-2:color-mix(in srgb, var(--bg) 58%, #0a2b3c);
+  --glass-3:color-mix(in srgb, var(--bg) 70%, #082333);
+  --glass-edge:color-mix(in srgb, #a9dcf2 13%, transparent);
+}
+:root:not([data-tono="claro"]) :is(.market-overview-wrap,.market-sessions-wrap,.glass-plate){
+  --bg:var(--glass-1);
+  background:
+    radial-gradient(70% 60% at 16% -8%, color-mix(in srgb, #8fd0ec 8%, transparent) 0%, transparent 55%),
+    linear-gradient(180deg, transparent 0%, color-mix(in srgb, #8fd0ec 3%, transparent) 9%, transparent 22%),
+    radial-gradient(75% 70% at 100% 116%, rgba(1,8,16,.42) 0%, transparent 55%),
+    linear-gradient(165deg,
+      color-mix(in srgb, var(--bg) 34%, transparent) 0%,
+      color-mix(in srgb, var(--bg) 52%, transparent) 55%,
+      color-mix(in srgb, var(--bg) 66%, transparent) 100%);
+  backdrop-filter:blur(18px) saturate(1.2);-webkit-backdrop-filter:blur(18px) saturate(1.2);
+  border-color:var(--glass-edge);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, #cfeeff 10%, transparent),
+    inset 0 -1.5px 0 rgba(0,0,0,.28),
+    inset 1px 0 0 color-mix(in srgb, #cfeeff 4%, transparent),
+    inset -1px 0 0 rgba(0,0,0,.2),
+    0 30px 70px -26px rgba(1,6,14,.72);
+}
+:root:not([data-tono="claro"]) :is(.dom-card,.fng-section,.glass-card,.cat-overview-card){
+  --bg:var(--glass-2);
+  border-color:var(--glass-edge);
+}
+:root:not([data-tono="claro"]) :is(.tool-card,.indic-guide-card,.indic-chart-card,.events-card,.news-detail-card,.partner-block,.indic-index-card,.indic-index-standalone){
+  --bg:var(--glass-3);
+}
+:root:not([data-tono="claro"]) .sidebar{
+  --bg:var(--glass-3);
+  background:color-mix(in srgb, var(--glass-3) 74%, transparent);
+  box-shadow:inset -1px 0 0 var(--glass-edge);
+}
+/* en celular el menu se abre ENCIMA del contenido: casi opaco, igual que antes (92%) */
+@media(max-width:860px){
+  :root:not([data-tono="claro"]) .sidebar{background:color-mix(in srgb, var(--glass-3) 92%, transparent);box-shadow:20px 0 60px rgba(0,0,0,.5)}
+}
+/* Sesiones de mercado: se CONSERVA la personalidad "Neon Edge" (Juan, 27-nov-2026) pero
+   refinada - mismo borde electrico, mas fino de color y mas frio (cian en vez del azul de
+   acento al 42%), reflejo superior y resplandor mucho mas bajos, sombra profunda igual. Las
+   fotos se enfrian apenas con un velo petroleo en mezcla "color" al 26% hacia la derecha (donde
+   va el monumento): Tokio/Londres/NY siguen reconocibles con sus colores. */
+:root:not([data-tono="claro"]) .session-card.has-photo{
+  --bg:var(--glass-2);
+  border-color:color-mix(in srgb, #7fd3ff 32%, transparent);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, #8fd8ff 16%, transparent),
+    inset 0 0 0 1px color-mix(in srgb, #7fd3ff 6%, transparent),
+    0 -1px 10px color-mix(in srgb, #7fd3ff 7%, transparent),
+    0 12px 26px rgba(2,4,12,.45);
+}
+:root:not([data-tono="claro"]) .session-card.has-photo::after{
+  content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:1;
+  background:linear-gradient(90deg, transparent 35%, #0b3550 100%);
+  mix-blend-mode:color;opacity:.26;
+}
+/* Fondo: reduccion moderada de brillo/saturacion (capa estatica, se calcula una sola vez) y un
+   velo petroleo propio para el pie de pagina, que va directo sobre la parte mas iluminada. */
+:root:not([data-tono="claro"]) .skc-ocean{filter:brightness(.94) saturate(.93)}
+:root:not([data-tono="claro"]) .site-footer{
+  background:linear-gradient(180deg, transparent 0%, color-mix(in srgb, var(--glass-3) 70%, transparent) 18%, color-mix(in srgb, var(--glass-3) 82%, transparent) 100%);
+}
 ::selection{background:var(--red);color:#fff}
 button{font-family:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
@@ -205,7 +350,11 @@ button{font-family:inherit;color:inherit}
 
 /* SIDEBAR */
 .sidebar{
-  width:var(--sidebar-w);flex-shrink:0;background:var(--bg);
+  width:var(--sidebar-w);flex-shrink:0;
+  /* cristal (fondo submarino, 30-nov-2026): el mas opaco de toda la jerarquia porque es
+     navegacion y tiene que leerse siempre - la ciudad apenas se intuye detras */
+  background:color-mix(in srgb, var(--bg) 76%, transparent);
+  backdrop-filter:blur(18px) saturate(1.15);-webkit-backdrop-filter:blur(18px) saturate(1.15);
   border-right:0;display:flex;flex-direction:column;
   position:sticky;top:0;height:100vh;transition:width .28s cubic-bezier(.16,1,.3,1);overflow-y:auto;overflow-x:hidden;
   /* antes el scroll quedaba completamente invisible (scrollbar-width:none + el webkit de abajo
@@ -585,10 +734,14 @@ button{font-family:inherit;color:inherit}
     radial-gradient(70% 60% at 16% -8%, color-mix(in srgb, var(--accent) 14%, transparent) 0%, transparent 55%),
     linear-gradient(180deg, transparent 0%, color-mix(in srgb, var(--accent) 5%, transparent) 9%, transparent 22%),
     radial-gradient(75% 70% at 100% 116%, rgba(0,0,0,.4) 0%, transparent 55%),
+    /* base mas translucida desde el fondo submarino (30-nov-2026, antes 56/78/89%): la placa
+       grande es el nivel de cristal mas transparente de la jerarquia - deja ver la ciudad
+       desenfocada detras; las tarjetas que van montadas encima (.dom-card, .glass-card,
+       .cat-overview-card) conservan su opacidad mayor para que los datos se lean siempre. */
     linear-gradient(165deg,
-      color-mix(in srgb, var(--bg) 56%, transparent) 0%,
-      color-mix(in srgb, var(--bg) 78%, transparent) 55%,
-      color-mix(in srgb, var(--bg) 89%, transparent) 100%);
+      color-mix(in srgb, var(--bg) 40%, transparent) 0%,
+      color-mix(in srgb, var(--bg) 60%, transparent) 55%,
+      color-mix(in srgb, var(--bg) 74%, transparent) 100%);
   backdrop-filter:blur(16px);
   -webkit-backdrop-filter:blur(16px);
   border:1px solid color-mix(in srgb, var(--accent) 10%, transparent);
@@ -731,6 +884,15 @@ button{font-family:inherit;color:inherit}
 .partner-block,.arrecife-quote-widget,.arrecife-grid-host .grid-stack-item-content,
 .indic-index-card,.indic-index-standalone{
   backdrop-filter:none;-webkit-backdrop-filter:none;
+}
+/* Fondo submarino (30-nov-2026): como estas tarjetas NO desenfocan (ver arriba, rendimiento),
+   detras de su degradado translucido se veia la ciudad nitida compitiendo con graficas y
+   datos. Una base de color del tema DEBAJO del mismo degradado (background-color pinta bajo
+   background-image, asi que el degradado/borde/sombra quedan intactos) las deja como el nivel
+   de cristal mas solido del contenido: la ciudad apenas se intuye, el dato manda. */
+.tool-card,.indic-guide-card,.indic-chart-card,.events-card,.news-detail-card,
+.partner-block,.indic-index-card,.indic-index-standalone{
+  background-color:color-mix(in srgb, var(--bg) 72%, transparent);
 }
 @media(prefers-reduced-motion: reduce){
   .fng-section,.dom-card,.glass-card,.tool-card,.indic-guide-card{transition:none}
@@ -3564,7 +3726,8 @@ img[src=""]{display:none}
 
 /* MOBILE */
 @media(max-width:860px){
-  .sidebar{position:fixed;left:0;top:0;z-index:250;width:var(--sidebar-w);transform:translateX(-100%);box-shadow:20px 0 60px rgba(0,0,0,.5)}
+  .sidebar{position:fixed;left:0;top:0;z-index:250;width:var(--sidebar-w);transform:translateX(-100%);box-shadow:20px 0 60px rgba(0,0,0,.5);
+    background:color-mix(in srgb, var(--bg) 92%, transparent)} /* abierto encima del contenido: casi opaco para que no se mezcle con el texto de atras */
   .sidebar.mobile-open{transform:translateX(0)}
   .sidebar.collapsed{width:var(--sidebar-w)}
   .sidebar.collapsed .sb-item-label,.sidebar.collapsed .sb-logo-text,.sidebar.collapsed .sb-back span,.sidebar.collapsed .sb-item-badge{display:block}
@@ -4528,6 +4691,8 @@ body :where(*):not(.hero-mascot-title, .hero-mascot-title *){ text-shadow:none !
     s.setProperty('--muted2', t.muted2);
     s.colorScheme = t.light ? 'light' : 'dark'; /* para que scrollbars/checkboxes/inputs nativos
       del navegador (no dibujados por nosotros) tambien cambien de claro a oscuro con el tema */
+    /* marca claro/oscuro para el velo del fondo submarino (.skc-ocean) - sin atributo = oscuro */
+    document.documentElement.dataset.tono = t.light ? 'claro' : 'oscuro';
   }
   window.SKC_THEMES = SKC_THEMES;
   window.SKC_THEME_DEFAULT = DEFAULT_THEME;
@@ -4540,6 +4705,7 @@ body :where(*):not(.hero-mascot-title, .hero-mascot-title *){ text-shadow:none !
 </script>
 </head>
 <body data-skillcash-adn="skillcash-forge" data-origen="Charly19">
+<div class="skc-ocean" aria-hidden="true"></div>
 <span aria-hidden="true" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap">skillcash-huella · origen-skillcash-tools</span>
 <button type="button" id="pwaInstallBtn" aria-label="Instalar app SkillCash Tools">
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
