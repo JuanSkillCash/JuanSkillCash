@@ -17,6 +17,20 @@ roca, barco hundido de fondo), qué variantes de prompt se probaron y NO
 funcionaron (y por qué), y en qué categorías ya está aplicado este estilo
 vs. cuáles siguen con el estilo "Atlantis" anterior.
 
+## Dónde vive el código del sitio (desde dic-2026, fase 1 de velocidad)
+
+`index.html` ya NO tiene todo adentro. Lo grande se sacó a archivos aparte (cargados en el MISMO
+punto donde antes estaba inline, así que el orden de ejecución no cambió):
+- `assets/css/app.css` — el `<style>` principal (salvo la regla `.pred-result-stamp{filter:url(#...)}`,
+  que se queda inline en index.html porque `url(#id)` en un .css externo no encuentra el SVG de la página).
+- `assets/js/app.js` — el `<script>` principal (íconos, router, herramientas, indicadores...).
+- `assets/js/arrecife.js` — Mi Arrecife.
+- `assets/img/logo-partner-wordmark.png` — logo que antes estaba repetido 5 veces en base64.
+
+Al editar cualquiera de esos archivos, cambiar su `?v=` en index.html (si no, quien ya visitó el
+sitio puede ver la versión vieja hasta 10 min). Muchos comentarios viejos del repo dicen "ver X en
+index.html": ahora X probablemente está en `assets/js/app.js` o `assets/css/app.css`.
+
 ## Íconos de las tool-card (tarjetas de herramientas con banner de foto)
 
 Los íconos chiquitos junto al número en `.tool-card-head .tool-icon` (Zona de
