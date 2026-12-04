@@ -58,7 +58,9 @@
  * Cron Trigger.
  */
 
+const CACHE_VERSION = '3'; // ver comentario en fetch()
 const CACHE_SECONDS_DEFAULT = 900;
+const BROWSER_MAX_AGE = 60; // el navegador nunca guarda más de 1 min (la página pide cada minuto)
 const CACHE_SECONDS_NEAR_EVENT = 60;
 const NEAR_EVENT_WINDOW_MS = 30 * 60 * 1000; // [hora del evento, hora del evento + 30 min]
 const MAX_RANGE_DAYS = 31;
@@ -848,9 +850,19 @@ export default {
 
     const url = new URL(request.url);
     const cache = caches.default;
-    const cacheKey = new Request(url.toString(), request);
+    // CACHE_VERSION: subirla en cada cambio de formato/traducciones para descartar de golpe las
+    // copias viejas que cada centro de datos de Cloudflare tiene guardadas (caches.default es
+    // POR centro de datos - se vio el 4-dic-2026: el servidor ya respondía en español pero a
+    // Juan le seguía llegando la copia vieja en inglés de su centro de datos más cercano)
+    const cacheUrl = new URL(url.toString());
+    cacheUrl.searchParams.set('_cv', CACHE_VERSION);
+    const cacheKey = new Request(cacheUrl.toString(), { method: 'GET' });
     const cached = await cache.match(cacheKey);
-    if (cached) return cached;
+    if (cached) {
+      const h = new Headers(cached.headers);
+      h.set('Cache-Control', `public, max-age=${BROWSER_MAX_AGE}`);
+      return new Response(cached.body, { status: cached.status, headers: h });
+    }
 
     const ahora = new Date();
     // sin "desde"/"hasta" (filtro "Esta semana" del frontend) NO se calcula una semana propia
@@ -1007,14 +1019,12 @@ export default {
       eventos,
       ...(debugWanted ? { debug: debugInfo } : {}),
     });
-    const response = new Response(body, {
-      headers: {
-        'Content-Type': 'application/json',
-        'Cache-Control': `public, max-age=${ttlSegundos}`,
-        ...corsHeaders,
-      },
-    });
-    if (!debugWanted) await cache.put(cacheKey, response.clone());
-    return response;
+    // el caché de Cloudflare guarda la copia por ttlSegundos; al navegador se le dice máximo
+    // BROWSER_MAX_AGE - antes también guardaba 15 min y no se enteraba de nada nuevo en ese tiempo
+    const headersBase = { 'Content-Type': 'application/json', ...corsHeaders };
+    if (!debugWanted) {
+      await cache.put(cacheKey, new Response(body, { headers: { ...headersBase, 'Cache-Control': `public, max-age=${ttlSegundos}` } }));
+    }
+    return new Response(body, { headers: { ...headersBase, 'Cache-Control': `public, max-age=${Math.min(ttlSegundos, BROWSER_MAX_AGE)}` } });
   },
 };
