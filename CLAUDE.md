@@ -17,29 +17,43 @@ roca, barco hundido de fondo), qué variantes de prompt se probaron y NO
 funcionaron (y por qué), y en qué categorías ya está aplicado este estilo
 vs. cuáles siguen con el estilo "Atlantis" anterior.
 
-## Dónde vive el código del sitio (desde dic-2026, fase 1 de velocidad)
+## Dónde vive el código del sitio (desde dic-2026: velocidad + páginas propias)
 
-`index.html` ya NO tiene todo adentro. Lo grande se sacó a archivos aparte (cargados en el MISMO
-punto donde antes estaba inline, así que el orden de ejecución no cambió):
-- `assets/css/app.css` — el `<style>` principal (salvo la regla `.pred-result-stamp{filter:url(#...)}`,
-  que se queda inline en index.html porque `url(#id)` en un .css externo no encuentra el SVG de la página).
-- `assets/js/app.js` — el `<script>` principal (íconos, router, herramientas, indicadores...).
-- `assets/js/arrecife.js` — Mi Arrecife.
+`index.html` ya NO tiene todo adentro:
+- `assets/css/app.css` — el `<style>` principal (salvo `.pred-result-stamp{filter:url(#...)}`, que
+  se queda inline porque `url(#id)` en un .css externo no encuentra el SVG de la página).
+- `assets/js/app/NN-nombre.js` — el antiguo `<script>` principal (antes `assets/js/app.js`) partido
+  en ~34 módulos, cargados con `<script src>` en orden (comparten el ámbito global igual que un solo
+  archivo). Los `NN-core-*` son comunes a TODAS las páginas; el resto es de una herramienta o
+  sección. `30-core-07-arranque.js` (ruteo inicial) va SIEMPRE de último: llama funciones de
+  módulos posteriores, que partido en archivos ya no funcionaba por "hoisting".
+- `assets/js/arrecife.js` — Mi Arrecife (solo en la página completa).
 - `assets/img/logo-partner-wordmark.png` — logo que antes estaba repetido 5 veces en base64.
 
-Al editar cualquiera de esos archivos, cambiar su `?v=` en index.html — OJO, aparece DOS veces:
-en su `<script src>`/`<link>` y en el `<link rel="preload">` de la cabecera (si no coinciden no se
-rompe nada, pero se pierde la precarga). Si no se cambia, quien ya visitó el sitio puede ver la
-versión vieja hasta 10 min.
+**Después de editar index.html, un módulo, app.css o arrecife.js: correr
+`python3 scripts/build_pages.py`.** Recalcula los `?v=` (hash del contenido; NO cambiarlos a mano),
+copia index.html a 404.html y regenera las páginas propias. El workflow `sync-404.yml` lo corre
+igual en cada push a main, pero conviene correrlo antes de commitear para probar lo real.
 
-**Secciones "dormidas"** (fase 2): el contenido de Guías (`.tool-section[data-category="guias"]`)
-y de la página de Sharkoins (`#colmillosPageView`) va dentro de un `<template data-lazy-section>`:
-no existe como elementos reales hasta que `hydrateLazySection()` (en app.js) lo despierta — al
-abrir la categoría, antes de cargar colmillos.js, o ~4 s después de cargar la página. Código
-nuevo que busque algo de ahí adentro al ARRANCAR no lo va a encontrar: usar delegación de eventos
-(`document.addEventListener('click', e => e.target.closest(...))`) o llamar `hydrateLazySection`
-antes. Indicadores NO se durmió a propósito: app.js toca ~240 de sus elementos al arrancar. Muchos comentarios viejos del repo dicen "ver X en
-index.html": ahora X probablemente está en `assets/js/app.js` o `assets/css/app.css`.
+**Páginas propias** (piloto: `herramientas/trading/calculadora.html`): generadas por
+`scripts/build_pages.py` (dict `PAGES`) a partir de index.html, quitando las demás categorías,
+indicadores, ventanas de otras herramientas y sus módulos. NUNCA editarlas a mano. Declaran
+`window.SKC_PAGE`; cualquier navegación a algo que no tienen se vuelve una carga de página real
+hacia su URL (`skcPageHas`/`skcGoTo` en `01-core-01-base.js`). Se guardan como `ruta.html` (no
+`ruta/index.html`) porque GitHub Pages sirve `/a/b` desde `a/b.html` sin redirección extra.
+Código común (core) NO puede asumir que existen elementos de otras herramientas: usar `?.` /
+`if(el)` / `typeof fn === 'function'`. Al agregar una página nueva, verificar con Playwright que
+carga sin errores (las dependencias cruzadas aparecen ahí como "X is not defined"/"null").
+
+**Secciones "dormidas"**: el contenido de Guías (`.tool-section[data-category="guias"]`) y de la
+página de Sharkoins (`#colmillosPageView`) va dentro de un `<template data-lazy-section>`: no existe
+como elementos reales hasta que `hydrateLazySection()` lo despierta — al abrir la categoría, antes
+de cargar colmillos.js, o ~4 s después de cargar. Código que busque algo de ahí al ARRANCAR no lo
+encuentra: usar delegación de eventos o llamar `hydrateLazySection` antes. Indicadores NO se durmió
+a propósito: su código toca ~240 de sus elementos al arrancar.
+
+Muchos comentarios viejos del repo dicen "ver X en index.html": ahora X probablemente está en
+`assets/js/app/*.js` o `assets/css/app.css` (buscar con grep).
 
 ## Íconos de las tool-card (tarjetas de herramientas con banner de foto)
 
