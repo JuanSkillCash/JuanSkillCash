@@ -1,0 +1,536 @@
+[
+ {
+  "route": "herramientas/eventos-youtube",
+  "bundle": "eventos-youtube",
+  "title": "Conferencias en Vivo – SkillCash Tools",
+  "description": "Conferencias y transmisiones en vivo sobre cripto, trading y macroeconomía, reunidas en un solo lugar."
+ },
+ {
+  "route": "herramientas/eventos-calendario",
+  "bundle": "eventos-calendario",
+  "title": "Calendario Económico – SkillCash Tools",
+  "description": "Calendario económico con los datos macro que mueven el mercado: inflación, empleo, tasas de la Fed y más, en tu hora local."
+ },
+ {
+  "route": "herramientas/eventos-noticias",
+  "bundle": "eventos-noticias",
+  "title": "Noticias – SkillCash Tools",
+  "description": "Noticias cripto y de macroeconomía traducidas al español, con un resumen corto de cada una."
+ },
+ {
+  "route": "herramientas/trading",
+  "bundle": "trading",
+  "title": "Zona de Caza – SkillCash Tools",
+  "description": "Todas las calculadoras para cazar oportunidades: liquidación, break-even, comisiones y ganancia real en futuros, DCA de compra/venta, y las utilidades rápidas (conversor, porcentajes, zona horaria) que antes andaban sueltas."
+ },
+ {
+  "route": "herramientas/inversion",
+  "bundle": "inversion",
+  "title": "El Banco – SkillCash Tools",
+  "description": "Perfila tu riesgo, diseña cómo repartir tu dinero o registra lo que ya tienes comprado, con valor actualizado en vivo y tu ganancia o pérdida real — compara capitalizaciones de mercado y descubre cuándo podrías vivir de tus inversiones."
+ },
+ {
+  "route": "herramientas/seguridad",
+  "bundle": "seguridad",
+  "title": "La Coraza – SkillCash Tools",
+  "description": "Revisa qué tan protegida está tu wallet, compara opciones de custodia, verifica qué apps tienen acceso a tus fondos, y deja todo listo para que tu familia herede sin problemas."
+ },
+ {
+  "route": "herramientas/partners",
+  "bundle": "partners",
+  "title": "Aliados – SkillCash Tools",
+  "description": "Aliados de SkillCash: exchanges y plataformas recomendadas, con sus beneficios para la comunidad."
+ },
+ {
+  "route": "herramientas/guias",
+  "bundle": "guias",
+  "title": "Guías – SkillCash Tools",
+  "description": "Guías: herramienta gratuita de SkillCash Tools."
+ },
+ {
+  "route": "herramientas/guias/glosario",
+  "bundle": "guias",
+  "title": "Glosario Cripto – SkillCash Tools",
+  "description": "Glosario cripto en español: los términos de trading, DeFi y blockchain explicados en simple."
+ },
+ {
+  "route": "herramientas/guias/mistakes",
+  "bundle": "guias",
+  "title": "Errores Comunes – SkillCash Tools",
+  "description": "Los errores más comunes al invertir y hacer trading en cripto, y cómo evitarlos."
+ },
+ {
+  "route": "herramientas/guias/manual",
+  "bundle": "guias",
+  "title": "Manual del Depredador – SkillCash Tools",
+  "description": "Manual de usuario de SkillCash Tools: cómo usar cada herramienta del sitio."
+ },
+ {
+  "route": "herramientas/trading/calculadora",
+  "bundle": "trading",
+  "title": "Calculadora de Futuros – SkillCash Tools",
+  "description": "Calcula liquidación, SL, TP, riesgo/beneficio y tamaño de posición — para futuros lineales (USDT-M) o inversos (Coin-M), con un botón para cambiar entre ambos."
+ },
+ {
+  "route": "herramientas/trading/breakeven",
+  "bundle": "trading",
+  "title": "Calculadora de Break-even – SkillCash Tools",
+  "description": "Cuánto tiene que moverse el precio solo para cubrir las comisiones — y cuánto bajas ese número con el cashback de Bitunix."
+ },
+ {
+  "route": "herramientas/trading/fees",
+  "bundle": "trading",
+  "title": "Calculadora de Comisiones – SkillCash Tools",
+  "description": "Cuánto te come el exchange en maker/taker según tu volumen mensual — y cuánto recuperas con cashback."
+ },
+ {
+  "route": "herramientas/trading/rentabilidad",
+  "bundle": "trading",
+  "title": "Calculadora de Rentabilidad – SkillCash Tools",
+  "description": "Simula cuánto ganarías comprando y vendiendo un activo, con precios de cripto en vivo."
+ },
+ {
+  "route": "herramientas/trading/dca",
+  "bundle": "trading",
+  "title": "Simulador de DCA – SkillCash Tools",
+  "description": "Simula cuánto acumularías comprando por partes con precios reales, o cómo ir retirando ganancias vendiendo por tramos — con un botón para cambiar entre Compra y Venta."
+ },
+ {
+  "route": "herramientas/trading/unitconverter",
+  "bundle": "trading",
+  "title": "Conversor de Unidades – SkillCash Tools",
+  "description": "Sats↔BTC, gwei↔ETH, wei↔ETH — las conversiones que se buscan en Google todo el tiempo, en un solo lugar."
+ },
+ {
+  "route": "herramientas/trading/pctcalc",
+  "bundle": "trading",
+  "title": "Calculadora de Porcentajes – SkillCash Tools",
+  "description": "Qué % es un número de otro, cuánto es el X%, o cuál es el precio nuevo tras subir o bajar un %."
+ },
+ {
+  "route": "herramientas/trading/tzclock",
+  "bundle": "trading",
+  "title": "Reloj de Zona Horaria – SkillCash Tools",
+  "description": "Compara la hora de dos países que elijas — útil para coordinar un live o llamada con tu comunidad."
+ },
+ {
+  "route": "herramientas/inversion/quiz",
+  "bundle": "inversion",
+  "title": "Perfil de Riesgo – SkillCash Tools",
+  "description": "Responde 6 preguntas cortas y descubre si eres conservador, moderado o agresivo."
+ },
+ {
+  "route": "herramientas/inversion/portafolio",
+  "bundle": "inversion",
+  "title": "Simulador de portafolio – SkillCash Tools",
+  "description": "Arma tu plan de asignación por activo o registra tus holdings reales, con valor en vivo."
+ },
+ {
+  "route": "herramientas/inversion/correlacion",
+  "bundle": "inversion",
+  "title": "Monitor de Correlación – SkillCash Tools",
+  "description": "Compara hasta 5 monedas y descubre si realmente estás diversificado o se mueven todas juntas."
+ },
+ {
+  "route": "herramientas/inversion/mcapcompare",
+  "bundle": "inversion",
+  "title": "Comparador de Market Cap – SkillCash Tools",
+  "description": "¿Y si tu moneda tuviera la capitalización de otra? Mira a qué precio estaría y cuánto valdrían tus monedas."
+ },
+ {
+  "route": "herramientas/inversion/fifreedom",
+  "bundle": "inversion",
+  "title": "Tiempo hasta la Libertad Financiera – SkillCash Tools",
+  "description": "Con tu aporte mensual y un rendimiento esperado conservador, cuánto tardarías en llegar a tu meta."
+ },
+ {
+  "route": "herramientas/seguridad/checklist",
+  "bundle": "seguridad",
+  "title": "Checklist de seguridad – SkillCash Tools",
+  "description": "Verifica que tu wallet y tus cuentas de exchange estén correctamente protegidas."
+ },
+ {
+  "route": "herramientas/seguridad/walletcompare",
+  "bundle": "seguridad",
+  "title": "Comparador de Wallets – SkillCash Tools",
+  "description": "Hot vs Cold — cuál te conviene más según cuánto tienes y qué tan seguido operas."
+ },
+ {
+  "route": "herramientas/seguridad/approvals",
+  "bundle": "seguridad",
+  "title": "Verificar Aprobaciones – SkillCash Tools",
+  "description": "Guía paso a paso para revisar y revocar los permisos peligrosos que le diste a contratos inteligentes."
+ },
+ {
+  "route": "herramientas/seguridad/inheritance",
+  "bundle": "seguridad",
+  "title": "Herencia Digital – SkillCash Tools",
+  "description": "Qué le dejarías a tu familia si te pasa algo — cómo dejarles acceso sin comprometer tu seguridad hoy."
+ },
+ {
+  "route": "herramientas/seguridad/tokenscanner",
+  "bundle": "seguridad",
+  "title": "Analizador de Token – SkillCash Tools",
+  "description": "Busca cualquier token y revisa seguridad del contrato, liquidez, impuestos de compra/venta y desbloqueos pendientes."
+ },
+ {
+  "route": "indicadores",
+  "bundle": "indicadores",
+  "title": "Sonar de Mercado – SkillCash Tools",
+  "description": "Indicadores de Mercado: ciclos de halving, dominancia, sentimiento y más señales de mercado en un solo lugar, organizadas por pestañas."
+ },
+ {
+  "route": "indicadores/guia",
+  "bundle": "indicadores",
+  "title": "Guía – SkillCash Tools",
+  "description": "Guía: indicador gratuito del mercado cripto con datos reales, en el Sonar de Mercado de SkillCash Tools. Herramienta educativa, no asesoría financiera."
+ },
+ {
+  "route": "indicadores/predicciones",
+  "bundle": "indicadores",
+  "title": "Predicciones – SkillCash Tools",
+  "description": "Predicciones: indicador gratuito del mercado cripto con datos reales, en el Sonar de Mercado de SkillCash Tools. Herramienta educativa, no asesoría financiera."
+ },
+ {
+  "route": "indicadores/whitepaper-de-bitcoin",
+  "bundle": "indicadores",
+  "title": "Whitepaper de Bitcoin – SkillCash Tools",
+  "description": "Una versión puramente usuario-a-usuario de efectivo electrónico permitiría que los pagos en línea se enviaran directamente de una parte a otra sin pasar por una institución financiera. Las firmas digitales son parte de la solución, pero los beneficios principales se pierden si de todos modos se necesita un tercero de confianza para evitar el doble gasto. Proponemos una solución al problema del doble gasto usando una red entre pares (peer-to-peer). La red marca con fecha y hora las transacciones, hasheándolas en una cadena continua de prueba de trabajo basada en hash, formando un registro que no puede modificarse sin rehacer esa prueba de trabajo. La cadena más larga no solo sirve como prueba de la secuencia de eventos presenciada, sino como prueba de que proviene del conjunto más grande de poder de cómputo. Mientras la mayoría de ese poder de cómputo esté controlada por nodos que no cooperan para atacar la red, los nodos honestos generarán la cadena más larga y superarán a los atacantes. La red misma requiere una estructura mínima. Los mensajes se difunden con el mejor esfuerzo posible, y los nodos pueden salir y volver a entrar a la red a voluntad, aceptando la cadena de prueba de trabajo más larga como prueba de lo que pasó mientras estuvieron ausentes."
+ },
+ {
+  "route": "indicadores/ciclos-de-halving",
+  "bundle": "indicadores",
+  "title": "Ciclos de halving – SkillCash Tools",
+  "description": "Ciclos de halving: indicador gratuito del mercado cripto con datos reales, en el Sonar de Mercado de SkillCash Tools. Herramienta educativa, no asesoría financiera."
+ },
+ {
+  "route": "indicadores/btc-datos-macroeconomicos",
+  "bundle": "indicadores",
+  "title": "BTC + datos macroeconómicos – SkillCash Tools",
+  "description": "BTC + datos macroeconómicos: indicador gratuito del mercado cripto con datos reales, en el Sonar de Mercado de SkillCash Tools. Herramienta educativa, no asesoría financiera."
+ },
+ {
+  "route": "indicadores/pulso-de-fondo",
+  "bundle": "indicadores",
+  "title": "Pulso de fondo – SkillCash Tools",
+  "description": "Pulso de fondo: indicador gratuito del mercado cripto con datos reales, en el Sonar de Mercado de SkillCash Tools. Herramienta educativa, no asesoría financiera."
+ },
+ {
+  "route": "indicadores/rsi-mensual",
+  "bundle": "indicadores",
+  "title": "RSI mensual – SkillCash Tools",
+  "description": "RSI mensual: indicador gratuito del mercado cripto con datos reales, en el Sonar de Mercado de SkillCash Tools. Herramienta educativa, no asesoría financiera."
+ },
+ {
+  "route": "indicadores/techo-anterior",
+  "bundle": "indicadores",
+  "title": "Techo anterior – SkillCash Tools",
+  "description": "Techo anterior: indicador gratuito del mercado cripto con datos reales, en el Sonar de Mercado de SkillCash Tools. Herramienta educativa, no asesoría financiera."
+ },
+ {
+  "route": "indicadores/rainbow-chart",
+  "bundle": "indicadores",
+  "title": "Rainbow Chart – SkillCash Tools",
+  "description": "Rainbow Chart: indicador gratuito del mercado cripto con datos reales, en el Sonar de Mercado de SkillCash Tools. Herramienta educativa, no asesoría financiera."
+ },
+ {
+  "route": "indicadores/techo-pi-cycle",
+  "bundle": "indicadores",
+  "title": "Techo Pi Cycle – SkillCash Tools",
+  "description": "Techo Pi Cycle: indicador gratuito del mercado cripto con datos reales, en el Sonar de Mercado de SkillCash Tools. Herramienta educativa, no asesoría financiera."
+ },
+ {
+  "route": "indicadores/media-movil-de-4-anos",
+  "bundle": "indicadores",
+  "title": "Media móvil de 4 años – SkillCash Tools",
+  "description": "Media móvil de 4 años: indicador gratuito del mercado cripto con datos reales, en el Sonar de Mercado de SkillCash Tools. Herramienta educativa, no asesoría financiera."
+ },
+ {
+  "route": "indicadores/medias-moviles-200",
+  "bundle": "indicadores",
+  "title": "Medias móviles 200 – SkillCash Tools",
+  "description": "Medias móviles 200: indicador gratuito del mercado cripto con datos reales, en el Sonar de Mercado de SkillCash Tools. Herramienta educativa, no asesoría financiera."
+ },
+ {
+  "route": "indicadores/balances-corporativos",
+  "bundle": "indicadores",
+  "title": "Balances corporativos – SkillCash Tools",
+  "description": "Balances corporativos: indicador gratuito del mercado cripto con datos reales, en el Sonar de Mercado de SkillCash Tools. Herramienta educativa, no asesoría financiera."
+ },
+ {
+  "route": "indicadores/reservas-gubernamentales",
+  "bundle": "indicadores",
+  "title": "Reservas gubernamentales – SkillCash Tools",
+  "description": "Reservas gubernamentales: indicador gratuito del mercado cripto con datos reales, en el Sonar de Mercado de SkillCash Tools. Herramienta educativa, no asesoría financiera."
+ },
+ {
+  "route": "indicadores/btc-xau",
+  "bundle": "indicadores",
+  "title": "BTC/XAU – SkillCash Tools",
+  "description": "BTC/XAU: indicador gratuito del mercado cripto con datos reales, en el Sonar de Mercado de SkillCash Tools. Herramienta educativa, no asesoría financiera."
+ },
+ {
+  "route": "indicadores/btc-aapl",
+  "bundle": "indicadores",
+  "title": "BTC/AAPL – SkillCash Tools",
+  "description": "BTC/AAPL: indicador gratuito del mercado cripto con datos reales, en el Sonar de Mercado de SkillCash Tools. Herramienta educativa, no asesoría financiera."
+ },
+ {
+  "route": "indicadores/retornos-de-bitcoin",
+  "bundle": "indicadores",
+  "title": "Retornos de Bitcoin – SkillCash Tools",
+  "description": "Retornos de Bitcoin: indicador gratuito del mercado cripto con datos reales, en el Sonar de Mercado de SkillCash Tools. Herramienta educativa, no asesoría financiera."
+ },
+ {
+  "route": "indicadores/sth-mvrv",
+  "bundle": "indicadores",
+  "title": "STH-MVRV – SkillCash Tools",
+  "description": "STH-MVRV: indicador gratuito del mercado cripto con datos reales, en el Sonar de Mercado de SkillCash Tools. Herramienta educativa, no asesoría financiera."
+ },
+ {
+  "route": "indicadores/costo-base-institucional",
+  "bundle": "indicadores",
+  "title": "Costo base institucional – SkillCash Tools",
+  "description": "Costo base institucional: indicador gratuito del mercado cripto con datos reales, en el Sonar de Mercado de SkillCash Tools. Herramienta educativa, no asesoría financiera."
+ },
+ {
+  "route": "indicadores/supply-en-perdida-por-epoca",
+  "bundle": "indicadores",
+  "title": "% Supply en pérdida por época – SkillCash Tools",
+  "description": "% Supply en pérdida por época: indicador gratuito del mercado cripto con datos reales, en el Sonar de Mercado de SkillCash Tools. Herramienta educativa, no asesoría financiera."
+ },
+ {
+  "route": "indicadores/bandas-log-de-eth",
+  "bundle": "indicadores",
+  "title": "Bandas log de ETH – SkillCash Tools",
+  "description": "Bandas log de ETH: indicador gratuito del mercado cripto con datos reales, en el Sonar de Mercado de SkillCash Tools. Herramienta educativa, no asesoría financiera."
+ },
+ {
+  "route": "indicadores/vwap-anclado-de-eth",
+  "bundle": "indicadores",
+  "title": "VWAP anclado de ETH – SkillCash Tools",
+  "description": "VWAP anclado de ETH: indicador gratuito del mercado cripto con datos reales, en el Sonar de Mercado de SkillCash Tools. Herramienta educativa, no asesoría financiera."
+ },
+ {
+  "route": "indicadores/precio-de-eth-pmi-manufacturero",
+  "bundle": "indicadores",
+  "title": "Precio de ETH + PMI manufacturero – SkillCash Tools",
+  "description": "Precio de ETH + PMI manufacturero: indicador gratuito del mercado cripto con datos reales, en el Sonar de Mercado de SkillCash Tools. Herramienta educativa, no asesoría financiera."
+ },
+ {
+  "route": "indicadores/retornos-de-ethereum",
+  "bundle": "indicadores",
+  "title": "Retornos de Ethereum – SkillCash Tools",
+  "description": "Retornos de Ethereum: indicador gratuito del mercado cripto con datos reales, en el Sonar de Mercado de SkillCash Tools. Herramienta educativa, no asesoría financiera."
+ },
+ {
+  "route": "indicadores/coinbase-premium",
+  "bundle": "indicadores",
+  "title": "Coinbase Premium – SkillCash Tools",
+  "description": "Coinbase Premium: indicador gratuito del mercado cripto con datos reales, en el Sonar de Mercado de SkillCash Tools. Herramienta educativa, no asesoría financiera."
+ },
+ {
+  "route": "indicadores/ratio-largo-corto",
+  "bundle": "indicadores",
+  "title": "Ratio largo/corto – SkillCash Tools",
+  "description": "Ratio largo/corto: indicador gratuito del mercado cripto con datos reales, en el Sonar de Mercado de SkillCash Tools. Herramienta educativa, no asesoría financiera."
+ },
+ {
+  "route": "indicadores/interes-abierto-en-opciones",
+  "bundle": "indicadores",
+  "title": "Interés abierto en opciones – SkillCash Tools",
+  "description": "Interés abierto en opciones: indicador gratuito del mercado cripto con datos reales, en el Sonar de Mercado de SkillCash Tools. Herramienta educativa, no asesoría financiera."
+ },
+ {
+  "route": "indicadores/radar-de-deslistados",
+  "bundle": "indicadores",
+  "title": "Radar de deslistados – SkillCash Tools",
+  "description": "Agrega la moneda y el exchange donde la tienes (o \"cualquier exchange\") — te avisamos aquí y en la campanita si aparece un deslistado que coincida."
+ },
+ {
+  "route": "indicadores/radar-de-nuevos-listados",
+  "bundle": "indicadores",
+  "title": "Radar de nuevos listados – SkillCash Tools",
+  "description": "Agrega la moneda y el exchange donde quieres que se liste (o \"cualquier exchange\") — te avisamos aquí y en la campanita si aparece un nuevo listado que coincida."
+ },
+ {
+  "route": "indicadores/indice-de-miedo-y-codicia",
+  "bundle": "indicadores",
+  "title": "Índice de miedo y codicia – SkillCash Tools",
+  "description": "Índice de miedo y codicia: indicador gratuito del mercado cripto con datos reales, en el Sonar de Mercado de SkillCash Tools. Herramienta educativa, no asesoría financiera."
+ },
+ {
+  "route": "indicadores/btc-google-trends",
+  "bundle": "indicadores",
+  "title": "BTC + Google Trends – SkillCash Tools",
+  "description": "BTC + Google Trends: indicador gratuito del mercado cripto con datos reales, en el Sonar de Mercado de SkillCash Tools. Herramienta educativa, no asesoría financiera."
+ },
+ {
+  "route": "indicadores/burbujas-cripto",
+  "bundle": "indicadores",
+  "title": "Burbujas cripto – SkillCash Tools",
+  "description": "Burbujas cripto: indicador gratuito del mercado cripto con datos reales, en el Sonar de Mercado de SkillCash Tools. Herramienta educativa, no asesoría financiera."
+ },
+ {
+  "route": "indicadores/guia-como-leer-los-indicadores",
+  "bundle": "indicadores",
+  "title": "Guía: ¿Cómo leer los indicadores? – SkillCash Tools",
+  "description": "Qué significa cada indicador cuando sube o cuando baja, y qué pasa cuando combinas dos a la vez. Haz clic en una tarjeta o usa el combinador de abajo."
+ },
+ {
+  "route": "indicadores/indice-del-dolar-dxy",
+  "bundle": "indicadores",
+  "title": "Índice del dólar (DXY) – SkillCash Tools",
+  "description": "Índice del dólar (DXY): indicador gratuito del mercado cripto con datos reales, en el Sonar de Mercado de SkillCash Tools. Herramienta educativa, no asesoría financiera."
+ },
+ {
+  "route": "indicadores/pmi-manufacturero-de-eeuu",
+  "bundle": "indicadores",
+  "title": "PMI manufacturero de EEUU – SkillCash Tools",
+  "description": "PMI manufacturero de EEUU: indicador gratuito del mercado cripto con datos reales, en el Sonar de Mercado de SkillCash Tools. Herramienta educativa, no asesoría financiera."
+ },
+ {
+  "route": "indicadores/nomina-no-agricola",
+  "bundle": "indicadores",
+  "title": "Nómina no agrícola – SkillCash Tools",
+  "description": "Nómina no agrícola: indicador gratuito del mercado cripto con datos reales, en el Sonar de Mercado de SkillCash Tools. Herramienta educativa, no asesoría financiera."
+ },
+ {
+  "route": "indicadores/tasa-de-desempleo",
+  "bundle": "indicadores",
+  "title": "Tasa de desempleo – SkillCash Tools",
+  "description": "Tasa de desempleo: indicador gratuito del mercado cripto con datos reales, en el Sonar de Mercado de SkillCash Tools. Herramienta educativa, no asesoría financiera."
+ },
+ {
+  "route": "indicadores/solicitudes-semanales-de-desempleo",
+  "bundle": "indicadores",
+  "title": "Solicitudes semanales de desempleo – SkillCash Tools",
+  "description": "Solicitudes semanales de desempleo: indicador gratuito del mercado cripto con datos reales, en el Sonar de Mercado de SkillCash Tools. Herramienta educativa, no asesoría financiera."
+ },
+ {
+  "route": "indicadores/inflacion-cpi-general-y-nucleo",
+  "bundle": "indicadores",
+  "title": "Inflación CPI (general y núcleo) – SkillCash Tools",
+  "description": "Inflación CPI (general y núcleo): indicador gratuito del mercado cripto con datos reales, en el Sonar de Mercado de SkillCash Tools. Herramienta educativa, no asesoría financiera."
+ },
+ {
+  "route": "indicadores/inflacion-interanual-cpi-yoy",
+  "bundle": "indicadores",
+  "title": "Inflación interanual (CPI YoY) – SkillCash Tools",
+  "description": "Inflación interanual (CPI YoY): indicador gratuito del mercado cripto con datos reales, en el Sonar de Mercado de SkillCash Tools. Herramienta educativa, no asesoría financiera."
+ },
+ {
+  "route": "indicadores/pce",
+  "bundle": "indicadores",
+  "title": "PCE – SkillCash Tools",
+  "description": "PCE: indicador gratuito del mercado cripto con datos reales, en el Sonar de Mercado de SkillCash Tools. Herramienta educativa, no asesoría financiera."
+ },
+ {
+  "route": "indicadores/ppi",
+  "bundle": "indicadores",
+  "title": "PPI – SkillCash Tools",
+  "description": "PPI: indicador gratuito del mercado cripto con datos reales, en el Sonar de Mercado de SkillCash Tools. Herramienta educativa, no asesoría financiera."
+ },
+ {
+  "route": "indicadores/tasa-de-interes-de-la-fed",
+  "bundle": "indicadores",
+  "title": "Tasa de interés de la Fed – SkillCash Tools",
+  "description": "Tasa de interés de la Fed: indicador gratuito del mercado cripto con datos reales, en el Sonar de Mercado de SkillCash Tools. Herramienta educativa, no asesoría financiera."
+ },
+ {
+  "route": "indicadores/m2-oferta-monetaria",
+  "bundle": "indicadores",
+  "title": "M2 (oferta monetaria) – SkillCash Tools",
+  "description": "M2 (oferta monetaria): indicador gratuito del mercado cripto con datos reales, en el Sonar de Mercado de SkillCash Tools. Herramienta educativa, no asesoría financiera."
+ },
+ {
+  "route": "indicadores/vix-indice-del-miedo",
+  "bundle": "indicadores",
+  "title": "VIX (índice del miedo) – SkillCash Tools",
+  "description": "VIX (índice del miedo): indicador gratuito del mercado cripto con datos reales, en el Sonar de Mercado de SkillCash Tools. Herramienta educativa, no asesoría financiera."
+ },
+ {
+  "route": "indicadores/liquidez-neta",
+  "bundle": "indicadores",
+  "title": "Liquidez neta – SkillCash Tools",
+  "description": "Liquidez neta: indicador gratuito del mercado cripto con datos reales, en el Sonar de Mercado de SkillCash Tools. Herramienta educativa, no asesoría financiera."
+ },
+ {
+  "route": "indicadores/pib-crecimiento-real",
+  "bundle": "indicadores",
+  "title": "PIB (crecimiento real) – SkillCash Tools",
+  "description": "PIB (crecimiento real): indicador gratuito del mercado cripto con datos reales, en el Sonar de Mercado de SkillCash Tools. Herramienta educativa, no asesoría financiera."
+ },
+ {
+  "route": "indicadores/balance-de-la-reserva-federal",
+  "bundle": "indicadores",
+  "title": "Balance de la Reserva Federal – SkillCash Tools",
+  "description": "Balance de la Reserva Federal: indicador gratuito del mercado cripto con datos reales, en el Sonar de Mercado de SkillCash Tools. Herramienta educativa, no asesoría financiera."
+ },
+ {
+  "route": "indicadores/calendario-economico",
+  "bundle": "indicadores",
+  "title": "Calendario económico – SkillCash Tools",
+  "description": "Calendario económico: indicador gratuito del mercado cripto con datos reales, en el Sonar de Mercado de SkillCash Tools. Herramienta educativa, no asesoría financiera."
+ },
+ {
+  "route": "indicadores/rotacion-eth-d-btc-d",
+  "bundle": "indicadores",
+  "title": "Rotación ETH.D/BTC.D – SkillCash Tools",
+  "description": "Rotación ETH.D/BTC.D: indicador gratuito del mercado cripto con datos reales, en el Sonar de Mercado de SkillCash Tools. Herramienta educativa, no asesoría financiera."
+ },
+ {
+  "route": "indicadores/descompresion-cripto",
+  "bundle": "indicadores",
+  "title": "Descompresión cripto – SkillCash Tools",
+  "description": "Descompresión cripto: indicador gratuito del mercado cripto con datos reales, en el Sonar de Mercado de SkillCash Tools. Herramienta educativa, no asesoría financiera."
+ },
+ {
+  "route": "indicadores/dominancia-btc",
+  "bundle": "indicadores",
+  "title": "Dominancia BTC – SkillCash Tools",
+  "description": "Dominancia BTC: indicador gratuito del mercado cripto con datos reales, en el Sonar de Mercado de SkillCash Tools. Herramienta educativa, no asesoría financiera."
+ },
+ {
+  "route": "indicadores/dominancia-usdt",
+  "bundle": "indicadores",
+  "title": "Dominancia USDT – SkillCash Tools",
+  "description": "Dominancia USDT: indicador gratuito del mercado cripto con datos reales, en el Sonar de Mercado de SkillCash Tools. Herramienta educativa, no asesoría financiera."
+ },
+ {
+  "route": "indicadores/eth-btc",
+  "bundle": "indicadores",
+  "title": "ETH/BTC – SkillCash Tools",
+  "description": "ETH/BTC: indicador gratuito del mercado cripto con datos reales, en el Sonar de Mercado de SkillCash Tools. Herramienta educativa, no asesoría financiera."
+ },
+ {
+  "route": "indicadores/others-btc",
+  "bundle": "indicadores",
+  "title": "OTHERS/BTC – SkillCash Tools",
+  "description": "OTHERS/BTC: indicador gratuito del mercado cripto con datos reales, en el Sonar de Mercado de SkillCash Tools. Herramienta educativa, no asesoría financiera."
+ },
+ {
+  "route": "indicadores/euforia-de-altcoins",
+  "bundle": "indicadores",
+  "title": "Euforia de altcoins – SkillCash Tools",
+  "description": "Euforia de altcoins: indicador gratuito del mercado cripto con datos reales, en el Sonar de Mercado de SkillCash Tools. Herramienta educativa, no asesoría financiera."
+ },
+ {
+  "route": "indicadores/valoracion-relativa-eth-vs-altcoins",
+  "bundle": "indicadores",
+  "title": "Valoración relativa ETH vs altcoins – SkillCash Tools",
+  "description": "Valoración relativa ETH vs altcoins: indicador gratuito del mercado cripto con datos reales, en el Sonar de Mercado de SkillCash Tools. Herramienta educativa, no asesoría financiera."
+ },
+ {
+  "route": "indicadores/total2-ema200",
+  "bundle": "indicadores",
+  "title": "TOTAL2 EMA200 – SkillCash Tools",
+  "description": "TOTAL2 EMA200: indicador gratuito del mercado cripto con datos reales, en el Sonar de Mercado de SkillCash Tools. Herramienta educativa, no asesoría financiera."
+ },
+ {
+  "route": "indicadores/others-ema200",
+  "bundle": "indicadores",
+  "title": "OTHERS EMA200 – SkillCash Tools",
+  "description": "OTHERS EMA200: indicador gratuito del mercado cripto con datos reales, en el Sonar de Mercado de SkillCash Tools. Herramienta educativa, no asesoría financiera."
+ }
+]

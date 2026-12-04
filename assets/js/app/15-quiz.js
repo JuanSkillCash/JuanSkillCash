@@ -97,3 +97,85 @@ const QUIZ_PROFILES = {
   }
 };
 
+// (dic-2026) el arranque de la ventana del Quiz vivia al final del modulo de Comisiones (24-fees)
+const quizModal = document.getElementById('quizModal');
+const quizPanel = quizModal.querySelector('.modal-panel');
+const openQuizCard = document.getElementById('openQuizCard');
+const sbQuizItem = document.querySelector('.sb-item[data-tool="quiz"]');
+const closeQuiz = document.getElementById('closeQuiz');
+
+function openQuizModal(){ openModalGeneric(quizModal, quizPanel, closeQuiz); resetQuiz(); }
+function closeQuizModal(){ closeModalGeneric(quizModal); }
+openQuizCard.addEventListener('click', openQuizModal);
+sbQuizItem.addEventListener('click', openQuizModal);
+closeQuiz.addEventListener('click', closeQuizModal);
+quizModal.addEventListener('click', (e) => { if(e.target === quizModal) closeQuizModal(); });
+
+let quizCurrentIndex = 0;
+let quizAnswers = [];
+
+function resetQuiz(){
+  quizCurrentIndex = 0;
+  quizAnswers = [];
+  document.getElementById('quizQuestionView').style.display = 'block';
+  document.getElementById('quizResultView').style.display = 'none';
+  renderQuizQuestion();
+}
+
+function renderQuizQuestion(){
+  const q = QUIZ_QUESTIONS[quizCurrentIndex];
+  document.getElementById('quizStepLabel').textContent = 'Pregunta ' + (quizCurrentIndex + 1) + ' de ' + QUIZ_QUESTIONS.length;
+  document.getElementById('quizProgressFill').style.width = (((quizCurrentIndex + 1) / QUIZ_QUESTIONS.length) * 100) + '%';
+  document.getElementById('quizQuestionText').textContent = q.text;
+  const optsEl = document.getElementById('quizOptions');
+  optsEl.innerHTML = '';
+  q.options.forEach(opt => {
+    const btn = document.createElement('button');
+    btn.className = 'quiz-option';
+    btn.type = 'button';
+    btn.textContent = opt.text;
+    btn.addEventListener('click', () => selectQuizAnswer(opt.points));
+    optsEl.appendChild(btn);
+  });
+  document.getElementById('quizBackBtn').disabled = quizCurrentIndex === 0;
+}
+
+function selectQuizAnswer(points){
+  quizAnswers[quizCurrentIndex] = points;
+  if(quizCurrentIndex < QUIZ_QUESTIONS.length - 1){
+    quizCurrentIndex++;
+    renderQuizQuestion();
+  } else {
+    showQuizResult();
+  }
+}
+
+document.getElementById('quizBackBtn').addEventListener('click', () => {
+  if(quizCurrentIndex > 0){
+    quizCurrentIndex--;
+    renderQuizQuestion();
+  }
+});
+
+function showQuizResult(){
+  const total = quizAnswers.reduce((s, p) => s + p, 0);
+  let key;
+  if(total <= 24) key = 'conservador';
+  else if(total <= 34) key = 'moderado';
+  else key = 'agresivo';
+  const profile = QUIZ_PROFILES[key];
+
+  document.getElementById('quizQuestionView').style.display = 'none';
+  document.getElementById('quizResultView').style.display = 'block';
+  document.getElementById('quizResultIcon').textContent = profile.icon;
+  const titleEl = document.getElementById('quizResultTitle');
+  titleEl.textContent = profile.title;
+  titleEl.className = 'quiz-result-title ' + key;
+  document.getElementById('quizResultDesc').textContent = profile.desc;
+  document.getElementById('quizAllocRows').innerHTML = profile.alloc
+    .map(([name, pct]) => '<div class="quiz-alloc-row">' + name + '<b>' + pct + '%</b></div>')
+    .join('');
+
+  try{ localStorage.setItem('skillcash_risk_profile', key); } catch(err){ /* almacenamiento no disponible */ }
+}
+document.getElementById('quizRetakeBtn').addEventListener('click', resetQuiz);

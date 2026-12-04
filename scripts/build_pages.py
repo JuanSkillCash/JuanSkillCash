@@ -35,16 +35,43 @@ def bump_static(html):
 # ademas de CORE_MODALS. Todo lo que se quita y se navega hacia alla pasa a ser una carga de
 # pagina real (ver skcPageHas en 01-core-01-base.js).
 CORE_MODALS = ['profileModal', 'telegramModal', 'legalModal', 'bitunixModal', 'colmGameModal', 'colmRouletteModal']
-PAGES = {
-    'herramientas/trading/calculadora': {
-        'title': 'Calculadora de Futuros – SkillCash Tools',
-        'description': 'Calculadora de futuros cripto USDT-M y Coin-M: precio de liquidación, stop loss, take profit, riesgo y beneficio con apalancamiento.',
-        'tools': ['calculadora'],
+# Un "paquete" por categoria: todas las paginas de esa categoria (la categoria y cada herramienta)
+# traen lo mismo, asi moverse entre herramientas de la misma categoria sigue siendo instantaneo; solo
+# cambiar de categoria carga otra pagina. Las rutas (titulo y descripcion de cada una) estan en
+# scripts/pages.json. Mi Arrecife (portafolio) y La Guarida (rangos) NO tienen pagina propia
+# todavia: siguen saliendo de la pagina completa (404.html).
+BUNDLES = {
+    'trading': {
         'categories': ['trading'],
-        'modals': ['calcModal'],
-        'modules': ['calculadora', 'calculadora-coinm'],
+        'tools': ['calculadora', 'breakeven', 'fees', 'rentabilidad', 'dca', 'unitconverter', 'pctcalc', 'tzclock'],
+        'modals': ['calcModal', 'breakevenModal', 'feesModal', 'profitModal', 'dcaModal', 'unitConverterModal', 'pctCalcModal', 'tzClockModal'],
+        'modules': ['calculadora', 'calculadora-coinm', 'breakeven', 'fees', 'rentabilidad-ventana', 'rentabilidad', 'dca', 'dca-sim', 'unitconverter', 'pctcalc', 'tzclock'],
     },
+    'inversion': {
+        'categories': ['inversion'],
+        'tools': ['quiz', 'portafolio', 'correlacion', 'mcapcompare', 'fifreedom'],
+        'modals': ['quizModal', 'portfolioModal', 'assetDetailModal', 'correlationModal', 'mcapCompareModal', 'fiFreedomModal'],
+        'modules': ['quiz', 'portafolio-sim', 'portafolio', 'correlacion', 'mcapcompare', 'fifreedom'],
+    },
+    'seguridad': {
+        'categories': ['seguridad'],
+        'tools': ['checklist', 'walletcompare', 'approvals', 'inheritance', 'tokenscanner'],
+        'modals': ['checklistModal', 'walletCompareModal', 'approvalsModal', 'inheritanceModal', 'tokenScannerModal'],
+        'modules': ['checklist', 'herencia', 'tokenscanner', 'walletcompare', 'approvals'],
+    },
+    'guias': {
+        'categories': ['guias'],
+        'tools': ['glosario', 'mistakes', 'manual'],
+        'modals': ['glossaryModal', 'mistakesModal', 'manualModal'],
+        'modules': ['glosario-errores-manual'],
+    },
+    'indicadores': {'categories': ['indicadores'], 'indicadores': True, 'tools': [], 'modals': [], 'modules': ['indicadores', 'milista']},
+    'partners': {'categories': ['partners'], 'tools': [], 'modals': [], 'modules': []},
+    'eventos-youtube': {'categories': ['eventos-youtube'], 'tools': [], 'modals': [], 'modules': []},
+    'eventos-calendario': {'categories': ['eventos-calendario'], 'tools': [], 'modals': [], 'modules': []},
+    'eventos-noticias': {'categories': ['eventos-noticias'], 'tools': [], 'modals': [], 'modules': []},
 }
+PAGES_FILE = 'scripts/pages.json'
 
 def div_end(text, start):
     """indice justo despues del </div> que cierra el <div que empieza en start."""
@@ -72,13 +99,15 @@ def remove_divs(html, open_pat, keep):
 def module_name(path):
     return re.sub(r'^\d+[a-z]?-', '', os.path.basename(path)[:-3])
 
-def build_page(base_html, route, cfg):
+def build_page(base_html, page_cfg, all_routes):
+    route = page_cfg['route']
+    cfg = dict(BUNDLES[page_cfg['bundle']], title=page_cfg['title'], description=page_cfg['description'])
     html = base_html
     html = remove_divs(html, r'<div class="tool-section" data-category="([^"]+)"', set(cfg['categories']))
     html = remove_divs(html, r'<div class="modal-overlay[^"]*"[^>]*\bid="([^"]+)"', set(cfg['modals']) | set(CORE_MODALS))
     mods = [m for m in MODULES if module_name(m).startswith('core-') or module_name(m) in cfg['modules']]
     html = fill_markers(html, mods)
-    page = {'tools': cfg['tools'], 'categories': cfg['categories'], 'indicadores': False}
+    page = {'tools': cfg['tools'], 'categories': cfg['categories'], 'indicadores': bool(cfg.get('indicadores')), 'home': bool(cfg.get('home'))}
     html = html.replace('<!-- app-modules:script:start -->',
                         '<script>window.SKC_PAGE = ' + json.dumps(page) + ';</script>\n<!-- app-modules:script:start -->', 1)
     # Mi Arrecife (arrecife.js) solo en la pagina completa
@@ -96,9 +125,30 @@ def build_page(base_html, route, cfg):
     html = html.replace('<head>', '<head>\n<!-- PAGINA GENERADA por scripts/build_pages.py a partir de index.html - NO editar a mano -->', 1)
     # se guarda como <ruta>.html (no <ruta>/index.html): GitHub Pages sirve /a/b desde a/b.html
     # directo, mientras que una carpeta obliga a una redireccion extra /a/b -> /a/b/
-    os.makedirs(os.path.dirname(route), exist_ok=True)
+    # Si la ruta ademas es "carpeta" de otras (ej. /indicadores tiene /indicadores/rsi-mensual), se
+    # escribe tambien como <ruta>/index.html: asi funciona sirva GitHub el .html o la carpeta.
+    os.makedirs(os.path.dirname(route) or '.', exist_ok=True)
     open(route + '.html', 'w', encoding='utf-8').write(html)
-    print(f'{route}.html: {len(html) // 1024} KB, {len(mods)} modulos')
+    if any(r.startswith(route + '/') for r in all_routes):
+        os.makedirs(route, exist_ok=True)
+        open(os.path.join(route, 'index.html'), 'w', encoding='utf-8').write(html)
+    return len(html)
+
+def write_sitemap(routes):
+    """sitemap.xml para Google = la home + cada pagina propia de pages.json (asi nunca queda con
+    rutas viejas que ya no existen). La fecha solo cambia cuando cambia la lista de rutas."""
+    import datetime
+    body = ''.join(
+        f'  <url>\n    <loc>https://juanskillcash.com/{r}</loc>\n    <changefreq>{"daily" if r.startswith("indicadores") or not r else "weekly"}</changefreq>\n'
+        f'    <priority>{"1.0" if not r else ("0.8" if r.count("/") <= 1 else "0.6")}</priority>\n  </url>\n'
+        for r in [''] + routes)
+    old = open('sitemap.xml', encoding='utf-8').read() if os.path.exists('sitemap.xml') else ''
+    if re.sub(r'\s*<lastmod>[^<]*</lastmod>', '', old).endswith(body + '</urlset>\n'):
+        return
+    today = datetime.date.today().isoformat()
+    body = body.replace('</loc>\n', f'</loc>\n    <lastmod>{today}</lastmod>\n')
+    open('sitemap.xml', 'w', encoding='utf-8').write(
+        '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + body + '</urlset>\n')
 
 if __name__ == '__main__':
     html = open('index.html', encoding='utf-8').read()
@@ -106,5 +156,12 @@ if __name__ == '__main__':
     open('index.html', 'w', encoding='utf-8').write(html)
     open('404.html', 'w', encoding='utf-8').write(html)
     print('index.html + 404.html:', len(MODULES), 'modulos')
-    for route, cfg in PAGES.items():
-        build_page(html, route, cfg)
+    pages = json.load(open(PAGES_FILE, encoding='utf-8'))
+    routes = [p['route'] for p in pages]
+    sizes = {}
+    for p in pages:
+        sizes.setdefault(p['bundle'], build_page(html, p, routes))
+    write_sitemap(routes)
+    for bundle, size in sizes.items():
+        n = sum(1 for p in pages if p['bundle'] == bundle)
+        print(f'  {bundle}: {n} paginas de {size // 1024} KB')

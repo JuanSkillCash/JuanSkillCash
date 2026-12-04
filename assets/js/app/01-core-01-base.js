@@ -317,7 +317,7 @@ function showCategoryDetail(cat){
 }
 function showCategoryOverview(){
   // en una pagina propia (ver skcPageHas) el inicio vive en la pagina completa
-  if(window.SKC_PAGE){ skcGoTo('/'); return; }
+  if(window.SKC_PAGE && !window.SKC_PAGE.home){ skcGoTo('/'); return; }
   if(typeof closeJournalPage === 'function') closeJournalPage();
   if(typeof closeAdminPage === 'function') closeAdminPage();
   if(typeof closeLiveChartPage === 'function') closeLiveChartPage();
@@ -1258,6 +1258,12 @@ function applyRoute(path){
     if(tool){
       const card = document.querySelector('.tool-section[data-category="' + cat + '"] .tool-card[data-tool="' + tool + '"]');
       if(card) card.click();
+      else {
+        // Glosario/Errores/Manual no tienen tarjeta: se abren con su propia funcion (sin esto un
+        // link directo a /herramientas/guias/glosario dejaba solo la lista de Guias)
+        const opener = {glosario: 'openGlossaryModal', mistakes: 'openMistakesModal', manual: 'openManualModal'}[tool];
+        if(opener && typeof window[opener] === 'function') window[opener]();
+      }
     } else {
       // showCategoryDetail solo pone el título cuando "entra desde el overview" — si ya
       // estábamos en esta categoría (con una herramienta abierta que closeAnyOpenToolInline

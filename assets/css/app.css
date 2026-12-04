@@ -3195,6 +3195,11 @@ img[src=""]{display:none}
 .ts-search-row{display:flex;gap:10px;margin-bottom:10px}
 .ts-search-row input{flex:1;background:var(--bg);border:1px solid color-mix(in srgb, var(--accent) 30%, transparent);border-radius:8px;padding:12px 14px;color:var(--white);font-size:14px;outline:none;font-family:'Space Grotesk',sans-serif}
 .ts-search-row input:focus{border-color:var(--accent)}
+/* en celular el input y el boton (min-width:150px de .a-btn) no cabian y empujaban la ventana hacia el lado */
+.ts-search-row input{min-width:0}
+.ts-search-row #tsSearchBtn{flex:0 0 auto;min-width:0;width:auto}
+/* Reloj de zonas horarias: en celular las 2 ciudades una debajo de la otra (lado a lado se salian de la pantalla) */
+@media (max-width:520px){#tzClockRow{grid-template-columns:1fr !important}}
 .ts-search-results{margin-bottom:16px}
 .ts-result-row{display:flex;align-items:center;gap:12px;background:var(--bg);border:1px solid color-mix(in srgb, var(--accent) 30%, transparent);border-radius:8px;padding:11px 14px;margin-bottom:7px;cursor:pointer;transition:border-color .2s}
 .ts-result-row:hover{border-color:var(--red)}

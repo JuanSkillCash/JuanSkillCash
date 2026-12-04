@@ -1,20 +1,5 @@
-// Modulo "rentabilidad-frases" de lo que antes era assets/js/app.js (lineas 1727-1760), partido en dic-2026
-// para que cada pagina cargue solo lo que usa. Se carga con <script src> en orden (ver
-// index.html): todos comparten el mismo ambito global, igual que cuando eran un solo archivo.
-/* ========= CALCULADORA DE RENTABILIDAD ========= */
-const profitModal = document.getElementById('profitModal');
-const profitPanel = profitModal.querySelector('.modal-panel');
-const openProfitCard = document.getElementById('openProfitCard');
-const sbProfitItem = document.querySelector('.sb-item[data-tool="rentabilidad"]');
-const closeProfit = document.getElementById('closeProfit');
-
-function openProfitModal(){ openModalGeneric(profitModal, profitPanel, closeProfit); }
-function closeProfitModal(){ closeModalGeneric(profitModal); }
-openProfitCard.addEventListener('click', openProfitModal);
-sbProfitItem.addEventListener('click', openProfitModal);
-closeProfit.addEventListener('click', closeProfitModal);
-profitModal.addEventListener('click', (e) => { if(e.target === profitModal) closeProfitModal(); });
-
+// Modulo "core-frases" (frases del recuadro de Bitunix, las usan varias herramientas). Se carga con <script src> en orden (ver index.html): todos
+// comparten el mismo ambito global, igual que cuando eran un solo archivo (assets/js/app.js).
 /* ---- frases aleatorias del cuadro de Bitunix (cada herramienta muestra una al azar) ---- */
 const PROMO_PHRASES = [
   'El exchange que yo uso para operar — cada vez que pagas una comisión, el <strong>cashback</strong> del 20% te lo devuelven solo, todos los días, directo a tu cuenta.',
@@ -34,4 +19,3 @@ function setRandomPromoText(elId){
   const phrase = PROMO_PHRASES[Math.floor(Math.random() * PROMO_PHRASES.length)];
   el.innerHTML = phrase;
 }
-

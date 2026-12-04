@@ -38,17 +38,17 @@
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>Calculadora de Futuros – SkillCash Tools</title>
 <link rel="canonical" href="https://juanskillcash.com/herramientas/trading/calculadora">
-<meta name="description" content="Calculadora de futuros cripto USDT-M y Coin-M: precio de liquidación, stop loss, take profit, riesgo y beneficio con apalancamiento.">
+<meta name="description" content="Calcula liquidación, SL, TP, riesgo/beneficio y tamaño de posición — para futuros lineales (USDT-M) o inversos (Coin-M), con un botón para cambiar entre ambos.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Calculadora de Futuros – SkillCash Tools">
-<meta property="og:description" content="Calculadora de futuros cripto USDT-M y Coin-M: precio de liquidación, stop loss, take profit, riesgo y beneficio con apalancamiento.">
+<meta property="og:description" content="Calcula liquidación, SL, TP, riesgo/beneficio y tamaño de posición — para futuros lineales (USDT-M) o inversos (Coin-M), con un botón para cambiar entre ambos.">
 <meta property="og:image" content="https://juanskillcash.com/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:url" content="https://juanskillcash.com/herramientas/trading/calculadora">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Calculadora de Futuros – SkillCash Tools">
-<meta name="twitter:description" content="Calculadora de futuros cripto USDT-M y Coin-M: precio de liquidación, stop loss, take profit, riesgo y beneficio con apalancamiento.">
+<meta name="twitter:description" content="Calcula liquidación, SL, TP, riesgo/beneficio y tamaño de posición — para futuros lineales (USDT-M) o inversos (Coin-M), con un botón para cambiar entre ambos.">
 <meta name="twitter:image" content="https://juanskillcash.com/og-image.png">
 <link rel="icon" type="image/png" href="/favicon.png">
 <link rel="manifest" href="/manifest.json">
@@ -87,7 +87,7 @@
 <link rel="preconnect" href="https://skillcash-youtube-live.juanchodigital86.workers.dev">
 <link rel="preconnect" href="https://nbvgyouzjscwtfukzxok.supabase.co">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:ital,wght@0,600;0,700;0,800;0,900;1,900&family=Space+Grotesk:wght@300;400;500;600;700&family=Caveat:wght@600;700&family=Space+Mono:wght@400;700&family=Bungee&family=Press+Start+2P&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/css/app.css?v=68259a2e">
+<link rel="stylesheet" href="/assets/css/app.css?v=90cfd3bf">
 <!-- (dic-2026, velocidad) los <script src> de abajo viven al FINAL del body, y medido en un
      celular gama media el navegador recien los descubria ~2 s despues de recibir el HTML (el
      preload scanner no alcanzaba a llegar hasta alla mientras se armaba la pagina). Estas
@@ -96,13 +96,25 @@
      la ventaja (y el navegador baja el archivo dos veces). supabase-js ya tiene su propio
      preload mas arriba. -->
 <!-- app-modules:preload:start -->
-<link rel="preload" as="script" href="/assets/js/app/01-core-01-base.js?v=67af5ce6">
-<link rel="preload" as="script" href="/assets/js/app/02-calculadora.js?v=08a1a454">
+<link rel="preload" as="script" href="/assets/js/app/01-core-01-base.js?v=346bbc5f">
+<link rel="preload" as="script" href="/assets/js/app/01b-core-utils.js?v=2c281ae3">
+<link rel="preload" as="script" href="/assets/js/app/02-calculadora.js?v=e4dda97e">
+<link rel="preload" as="script" href="/assets/js/app/03-rentabilidad-ventana.js?v=3a1b72a5">
+<link rel="preload" as="script" href="/assets/js/app/03b-core-frases.js?v=9c0e7738">
 <link rel="preload" as="script" href="/assets/js/app/04-core-02-buscador.js?v=9e9d9fe3">
 <link rel="preload" as="script" href="/assets/js/app/05-core-03-precios.js?v=916d561c">
+<link rel="preload" as="script" href="/assets/js/app/05b-rentabilidad.js?v=22da62c6">
 <link rel="preload" as="script" href="/assets/js/app/06-core-supabase.js?v=f06fb824">
 <link rel="preload" as="script" href="/assets/js/app/07-core-04-cuenta.js?v=fc52b2f6">
+<link rel="preload" as="script" href="/assets/js/app/14-breakeven.js?v=d2562b79">
+<link rel="preload" as="script" href="/assets/js/app/16-dca.js?v=6d1697bd">
+<link rel="preload" as="script" href="/assets/js/app/17-dca-sim.js?v=5aa0c70d">
+<link rel="preload" as="script" href="/assets/js/app/20-unitconverter.js?v=b6434aaf">
+<link rel="preload" as="script" href="/assets/js/app/21-pctcalc.js?v=5c1547b5">
+<link rel="preload" as="script" href="/assets/js/app/22-tzclock.js?v=2e56fb50">
 <link rel="preload" as="script" href="/assets/js/app/23-calculadora-coinm.js?v=7476a1fb">
+<link rel="preload" as="script" href="/assets/js/app/24-fees.js?v=a15e7655">
+<link rel="preload" as="script" href="/assets/js/app/26b-core-fng.js?v=45e0f075">
 <link rel="preload" as="script" href="/assets/js/app/28-core-05-panorama.js?v=bf3bf6a5">
 <link rel="preload" as="script" href="/assets/js/app/29-core-06-extras.js?v=45120b61">
 <link rel="preload" as="script" href="/assets/js/app/29c-core-06b-extras.js?v=2fca5fa5">
@@ -3768,13 +3780,444 @@
 
 <!-- no-copies-esto-skillcash -->
 <!-- ===== MODAL: CALCULADORA DE RENTABILIDAD ===== -->
+<div class="modal-overlay" id="profitModal" data-tool="rentabilidad">
+  <button class="modal-close" id="closeProfit" aria-label="Cerrar">✕</button>
+  <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="profitTitleEl">
 
+    <div class="calc">
+      <div class="calc-head">
+        <div class="calc-eyebrow">
+          <img src="/logo-skillcash-600.webp" alt="SkillCash" width="256" height="256" loading="lazy" decoding="async">
+          <div class="calc-eyebrow-word">SKILL<span>CASH</span><span class="sb-logo-tools" style="font-size:1.15em">Tools</span></div>
+        </div>
+        <h2 class="calc-title" id="profitTitleEl">📈 Calculadora de Rentabilidad</h2>
+        <p class="calc-sub">Compra · Venta · Ganancia · Rentabilidad</p>
+      </div>
+
+      <div class="calc-body">
+      <div class="calc-inputs">
+
+      <div style="position:relative;margin-bottom:14px">
+        <button type="button" class="a-btn" id="profitTradePickBtn">📥 Traer operación real (cerrada)</button>
+        <div class="asset-dropdown" id="profitTradePickDropdown"></div>
+      </div>
+
+      <div class="cat-tabs" id="catTabs">
+        <button class="cat-tab active" data-cat="cripto">Cripto</button>
+        <button class="cat-tab" data-cat="acciones">Acciones</button>
+        <button class="cat-tab" data-cat="materias">Materias primas</button>
+        <button class="cat-tab" data-cat="indices">Índices</button>
+      </div>
+
+      <div class="asset-search" id="assetSearchWrap">
+        <input type="text" id="assetSearch" class="search-highlight" placeholder="Busca un activo (ej. Bitcoin, Ethereum...)" autocomplete="off">
+        <div class="asset-dropdown" id="assetDropdown"></div>
+      </div>
+
+      <div class="curated-asset-list" id="curatedAssetList" style="display:none"></div>
+
+      <div class="asset-placeholder" id="assetPlaceholder">Aún no has elegido un activo — búscalo arriba para traer su precio en vivo.</div>
+
+      <div class="asset-chip" id="assetChip">
+        <img id="assetChipImg" src="" alt="" onerror="this.style.display='none'" onload="this.style.display=''">
+        <div class="asset-chip-info">
+          <div class="asset-chip-name" id="assetChipName">—</div>
+          <div class="asset-chip-price" id="assetChipPrice">—</div>
+          <div class="asset-chip-time" id="assetChipTime"></div>
+        </div>
+        <button class="asset-chip-refresh" id="assetRefreshBtn" type="button" aria-label="Actualizar precio">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M23 4v6h-6"/><path d="M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+        </button>
+      </div>
+
+      <div class="calc-grid">
+        <div class="field" id="f-buy">
+          <label for="buyPrice">Precio de compra (USD)</label>
+          <div class="input-stepper">
+            <button type="button" class="step-btn" data-target="buyPrice" data-dir="-1" aria-label="Disminuir">−</button>
+            <input type="number" id="buyPrice" inputmode="decimal" step="any" placeholder="0.00">
+            <button type="button" class="step-btn" data-target="buyPrice" data-dir="1" aria-label="Aumentar">+</button>
+          </div>
+          <div class="field-err">Debe ser mayor a 0</div>
+        </div>
+        <div class="field" id="f-sell">
+          <label for="sellPrice">Precio de venta (USD)</label>
+          <div class="input-stepper">
+            <button type="button" class="step-btn" data-target="sellPrice" data-dir="-1" aria-label="Disminuir">−</button>
+            <input type="number" id="sellPrice" inputmode="decimal" step="any" placeholder="0.00">
+            <button type="button" class="step-btn" data-target="sellPrice" data-dir="1" aria-label="Aumentar">+</button>
+          </div>
+          <div class="field-err">Debe ser mayor a 0</div>
+        </div>
+        <div class="field" id="f-profit-capital" style="grid-column:1/-1">
+          <label for="profitCapital">Capital invertido (USD)</label>
+          <div class="input-stepper">
+            <button type="button" class="step-btn" data-target="profitCapital" data-dir="-1" aria-label="Disminuir">−</button>
+            <input type="number" id="profitCapital" inputmode="decimal" value="100" step="any">
+            <button type="button" class="step-btn" data-target="profitCapital" data-dir="1" aria-label="Aumentar">+</button>
+          </div>
+          <div class="field-err">Debe ser mayor a 0</div>
+        </div>
+      </div>
+
+      </div>
+
+      <div class="calc-results">
+      <div class="res-grid">
+        <div class="res-card entry"><div class="r-label">Cantidad comprada</div><div class="r-val" id="outQty">—</div></div>
+        <div class="res-card"><div class="r-label">Valor de venta</div><div class="r-val" id="outSaleVal">—</div></div>
+        <div class="res-card gain" id="gainCard"><div class="r-label">Ganancia / Pérdida</div><div class="r-val" id="outGain">—</div></div>
+        <div class="res-card mult"><div class="r-label">Múltiplo</div><div class="r-val" id="outMult">—</div></div>
+      </div>
+
+      <div class="summary-title">Resumen de la operación</div>
+      <div class="summary-grid">
+        <div class="sum-row"><span class="s-label">Capital invertido</span><span class="s-val" id="sumBuyTotal">—</span></div>
+        <div class="sum-row"><span class="s-label">Variación de precio</span><span class="s-val" id="sumPriceChange">—</span></div>
+        <div class="sum-row full"><span class="s-label">Rentabilidad (ROI)</span><span class="s-val" id="sumGainPct">—</span></div>
+      </div>
+
+      <div class="calc-actions">
+        <button class="a-btn" id="btnProfitCopy">📋 Copiar resultados</button>
+        <button class="a-btn" id="btnProfitReset">↺ Resetear</button>
+      </div>
+
+      <div class="calc-disclaimer">
+        Precios de cripto en tiempo real vía CoinGecko — pueden diferir levemente de tu exchange por unos segundos de retraso. Acciones vía Twelve Data. Índices y materias primas usan un ETF equivalente como referencia (ej. SPY para el S&P 500), no el índice exacto — puede haber una pequeña diferencia frente al valor real.<br>
+        <strong>Herramienta educativa. No constituye asesoría financiera.</strong>
+      </div>
+
+      </div>
+      </div>
+
+    </div>
+  
+      <div class="tool-footer-links">
+        <a href="https://t.me/juanskll" target="_blank" rel="noopener">Telegram</a>
+        <span>·</span>
+        <a href="https://www.bitunix.com/es-es/register?vipCode=SKLL20" target="_blank" rel="noopener">Bitunix</a>
+        <span>·</span>
+        <a href="https://beacons.ai/skillcash" target="_blank" rel="noopener">Todas mis redes</a>
+      </div>
+</div>
+</div>
 
 <!-- ===== MODAL: CALCULADORA DE BREAK-EVEN ===== -->
+<div class="modal-overlay" id="breakevenModal" data-tool="breakeven">
+  <button class="modal-close" id="closeBreakeven" aria-label="Cerrar">✕</button>
+  <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="breakevenTitleEl">
 
+    <div class="calc">
+      <div class="calc-head">
+        <div class="calc-eyebrow">
+          <img src="/logo-skillcash-600.webp" alt="SkillCash" width="256" height="256" loading="lazy" decoding="async">
+          <div class="calc-eyebrow-word">SKILL<span>CASH</span><span class="sb-logo-tools" style="font-size:1.15em">Tools</span></div>
+        </div>
+        <h2 class="calc-title" id="breakevenTitleEl">⚖️ Calculadora de Break-even</h2>
+        <p class="calc-sub">Cuánto debe moverse el precio solo para cubrir comisiones</p>
+      </div>
+
+      <div class="calc-body">
+      <div class="calc-inputs">
+
+      <div style="position:relative;margin-bottom:14px">
+        <button type="button" class="a-btn" id="beTradePickBtn">📥 Traer operación real</button>
+        <div class="asset-dropdown" id="beTradePickDropdown"></div>
+      </div>
+
+      <div class="dir-toggle">
+        <button class="mode-btn active" data-bemode="spot">Spot</button>
+        <button class="mode-btn" data-bemode="futuros">Futuros</button>
+      </div>
+
+      <div class="calc-grid" style="margin-top:16px">
+        <div class="field" id="f-be-fee-entry">
+          <label for="beFeeEntry">Comisión de entrada (%)</label>
+          <div class="input-stepper">
+            <button type="button" class="step-btn" data-target="beFeeEntry" data-dir="-1" aria-label="Disminuir">−</button>
+            <input type="number" id="beFeeEntry" inputmode="decimal" value="0.1" step="any">
+            <button type="button" class="step-btn" data-target="beFeeEntry" data-dir="1" aria-label="Aumentar">+</button>
+          </div>
+          <div class="field-err">Debe ser mayor a 0</div>
+        </div>
+        <div class="field" id="f-be-fee-exit">
+          <label for="beFeeExit">Comisión de salida (%)</label>
+          <div class="input-stepper">
+            <button type="button" class="step-btn" data-target="beFeeExit" data-dir="-1" aria-label="Disminuir">−</button>
+            <input type="number" id="beFeeExit" inputmode="decimal" value="0.1" step="any">
+            <button type="button" class="step-btn" data-target="beFeeExit" data-dir="1" aria-label="Aumentar">+</button>
+          </div>
+          <div class="field-err">Debe ser mayor a 0</div>
+        </div>
+        <div class="be-note" style="margin:0;grid-column:1/-1">💡 Escribe el número sin el símbolo %. Si tu exchange muestra "0.0800%", escribe <strong>0.08</strong> — no 0.8, porque sería 10 veces más.</div>
+        <div class="field" id="f-be-capital" style="grid-column:1/-1">
+          <label for="beCapital">Capital / Margen (USD)</label>
+          <div class="input-stepper">
+            <button type="button" class="step-btn" data-target="beCapital" data-dir="-1" aria-label="Disminuir">−</button>
+            <input type="number" id="beCapital" inputmode="decimal" value="100" step="any">
+            <button type="button" class="step-btn" data-target="beCapital" data-dir="1" aria-label="Aumentar">+</button>
+          </div>
+          <div class="field-err">Debe ser mayor a 0</div>
+        </div>
+
+        <div class="lev-field" id="beLevField" style="display:none;grid-column:1/-1">
+          <div class="lev-head"><label>Apalancamiento</label><span class="lev-val" id="beLevVal">3x</span></div>
+          <input type="range" min="1" max="100" value="3" class="lev-slider" id="beLevSlider">
+          <div class="lev-quick" id="beLevQuick">
+            <button class="lev-chip" data-lev="2">2x</button>
+            <button class="lev-chip active" data-lev="3">3x</button>
+            <button class="lev-chip" data-lev="5">5x</button>
+            <button class="lev-chip" data-lev="10">10x</button>
+            <button class="lev-chip" data-lev="20">20x</button>
+            <button class="lev-chip" data-lev="50">50x</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="be-note" id="beModeNote">En Spot, la comisión se paga sobre tu capital al comprar y al vender.</div>
+
+      </div>
+
+      <div class="calc-results">
+      <div class="be-section-label">📋 Comisión normal (sin cashback)</div>
+      <div class="be-metric-grid" id="beNormalGrid">
+        <div class="res-card sl"><div class="r-label">Movimiento de precio necesario</div><div class="r-val" id="outBeNormal">—</div></div>
+        <div class="res-card" id="beLevNormalCard" style="display:none"><div class="r-label">Rendimiento sobre tu capital (apalancado)</div><div class="r-val" id="outBeLevNormal">—</div></div>
+        <div class="res-card"><div class="r-label">Comisión total pagada</div><div class="r-val" id="outFeeNormal">—</div></div>
+      </div>
+
+      <div class="auth-divider">VS</div>
+
+      <div class="be-section-label bitunix">🚀 Con el cashback de Bitunix (20%)</div>
+      <div class="be-metric-grid" id="beCashbackGrid">
+        <div class="res-card tp"><div class="r-label">Movimiento de precio necesario</div><div class="r-val" id="outBeCashback">—</div></div>
+        <div class="res-card" id="beLevCashbackCard" style="display:none"><div class="r-label">Rendimiento sobre tu capital (apalancado)</div><div class="r-val" id="outBeLevCashback">—</div></div>
+        <div class="res-card liq"><div class="r-label">Comisión total pagada</div><div class="r-val" id="outFeeCashback">—</div></div>
+      </div>
+
+      <div class="be-savings-box">
+        <div class="be-savings-label">🚀 Ahorras con el cashback de Bitunix</div>
+        <div class="be-savings-value" id="outSavings">$0.00</div>
+        <div class="be-savings-sub" id="outSavingsSub">por esta operación, solo por usar tu 20% de cashback en comisiones.</div>
+      </div>
+
+      <a href="https://www.bitunix.com/es-es/register?vipCode=SKLL20" target="_blank" rel="noopener" class="promo-note promo-note-modal">
+        <div class="promo-note-head">
+          <img class="promo-note-avatar" src="/logo-skillcash-600.webp" alt="Juan SkillCash" width="256" height="256" loading="lazy" decoding="async">
+          <span class="promo-note-name">Juan SkillCash</span>
+        </div>
+        <p class="promo-note-text" id="promoTextBreakeven">El exchange que yo uso para operar — tiene buena liquidez y soporte en español. Desde aquí obtienes <strong>20% de cashback</strong> en tus comisiones, directo a tu cuenta spot.</p>
+        <div class="promo-note-foot">
+          <img class="promo-note-logo" src="/assets/img/logo-partner-wordmark.png" alt="Bitunix">
+          <span class="promo-note-link">Ver Bitunix →</span>
+        </div>
+      </a>
+
+      <div class="calc-disclaimer">
+        Estimación teórica: asume la misma comisión al comprar y al vender, sin contar funding, deslizamiento u otros costos del exchange. En Futuros, la comisión se calcula sobre el tamaño de la posición (capital × apalancamiento).<br>
+        <strong>Herramienta educativa. No constituye asesoría financiera.</strong>
+      </div>
+
+      </div>
+      </div>
+
+    </div>
+  
+      <div class="tool-footer-links">
+        <a href="https://t.me/juanskll" target="_blank" rel="noopener">Telegram</a>
+        <span>·</span>
+        <a href="https://www.bitunix.com/es-es/register?vipCode=SKLL20" target="_blank" rel="noopener">Bitunix</a>
+        <span>·</span>
+        <a href="https://beacons.ai/skillcash" target="_blank" rel="noopener">Todas mis redes</a>
+      </div>
+</div>
+</div>
 
 <!-- ===== MODAL: CALCULADORA DCA ===== -->
+<div class="modal-overlay" id="dcaModal" data-tool="dca">
+  <button class="modal-close" id="closeDca" aria-label="Cerrar">✕</button>
+  <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="dcaTitleEl">
 
+    <div class="calc">
+      <div class="calc-head">
+        <div class="calc-eyebrow">
+          <img src="/logo-skillcash-600.webp" alt="SkillCash" width="256" height="256" loading="lazy" decoding="async">
+          <div class="calc-eyebrow-word">SKILL<span>CASH</span><span class="sb-logo-tools" style="font-size:1.15em">Tools</span></div>
+        </div>
+        <h2 class="calc-title" id="dcaTitleEl">🪙 Simulador de DCA</h2>
+        <p class="calc-sub" id="dcaSubEl">Compra: simula cuánto acumularías comprando un monto fijo cada cierto tiempo, en vez de intentar acertarle al mejor momento para comprar todo de una vez.</p>
+      </div>
+
+      <div class="mode-tabs" style="margin:14px 20px">
+        <button type="button" class="mode-tab active" id="dcaModeBuyBtn" data-dcamode="buy">Compra</button>
+        <button type="button" class="mode-tab" id="dcaModeSellBtn" data-dcamode="sell">Venta</button>
+      </div>
+
+      <div>
+      <div id="dcaBuySection" class="calc-body">
+      <div class="calc-inputs">
+
+        <div class="asset-search" id="dcaAssetSearchWrap">
+          <input type="text" id="dcaAssetSearch" class="search-highlight" placeholder="Busca un activo (ej. Bitcoin, Ethereum...)" autocomplete="off">
+          <div class="asset-dropdown" id="dcaAssetDropdown"></div>
+        </div>
+        <div class="dca-selected-asset" id="dcaSelectedAsset" style="display:none">
+          <img id="dcaAssetImg" src="" alt="" onerror="this.style.display='none'" onload="this.style.display=''">
+          <div>
+            <div class="dca-selected-name" id="dcaAssetName">—</div>
+            <div class="dca-selected-price" id="dcaAssetPrice">—</div>
+          </div>
+        </div>
+
+        <div class="calc-grid" style="margin-top:16px">
+          <div class="field" id="f-dca-amount" style="grid-column:1/-1">
+            <label for="dcaAmount">Monto por compra (USD)</label>
+            <div class="input-stepper">
+              <button type="button" class="step-btn" data-target="dcaAmount" data-dir="-1" aria-label="Disminuir">−</button>
+              <input type="number" id="dcaAmount" inputmode="decimal" value="50" step="any">
+              <button type="button" class="step-btn" data-target="dcaAmount" data-dir="1" aria-label="Aumentar">+</button>
+            </div>
+            <div class="field-err">Debe ser mayor a 0</div>
+          </div>
+        </div>
+
+        <div class="dir-toggle" style="margin-top:14px">
+          <button class="mode-btn active" data-dcafreq="semanal">Semanal</button>
+          <button class="mode-btn" data-dcafreq="quincenal">Quincenal</button>
+          <button class="mode-btn" data-dcafreq="mensual">Mensual</button>
+        </div>
+
+        <div class="calc-grid" style="margin-top:14px">
+          <div class="field" id="f-dca-start">
+            <label for="dcaStartDate">Fecha de inicio</label>
+            <input type="date" id="dcaStartDate">
+            <div class="field-err">Elige una fecha válida</div>
+          </div>
+          <div class="field" id="f-dca-end">
+            <label for="dcaEndDate">Fecha final</label>
+            <input type="date" id="dcaEndDate">
+            <div class="field-err">Debe ser posterior a la fecha de inicio, sin pasarse de hoy</div>
+          </div>
+        </div>
+
+        <div class="be-note" id="dcaCountNote">💡 Con esas fechas y la frecuencia elegida, se simulan <strong id="dcaCountPreview">—</strong> compras usando el <strong>precio histórico real</strong> de cada fecha — no una simulación aleatoria.</div>
+
+        <button type="button" class="dca-simulate-btn" id="dcaSimulateBtn">📊 Calcular con precios reales</button>
+        <div class="dca-loading" id="dcaLoadingMsg" style="display:none">Consultando precios históricos…</div>
+        <div class="dca-error" id="dcaErrorMsg" style="display:none"></div>
+
+      </div>
+
+      <div class="calc-results">
+        <div class="be-section-label">📊 Trayectoria de precio real</div>
+        <div class="dca-path" id="dcaPath"></div>
+
+        <div class="be-section-label" style="margin-top:18px">🪙 Resultado de tu DCA</div>
+        <div class="be-metric-grid">
+          <div class="res-card"><div class="r-label">Total invertido</div><div class="r-val" id="outDcaInvested">—</div></div>
+          <div class="res-card"><div class="r-label">Unidades acumuladas</div><div class="r-val" id="outDcaUnits">—</div></div>
+          <div class="res-card"><div class="r-label">Precio promedio de compra</div><div class="r-val" id="outDcaAvgPrice">—</div></div>
+          <div class="res-card"><div class="r-label" id="outDcaFinalPriceLabel">Precio final del período</div><div class="r-val" id="outDcaFinalPrice">—</div></div>
+          <div class="res-card tp"><div class="r-label">Valor final del portafolio</div><div class="r-val" id="outDcaFinalValue">—</div></div>
+          <div class="res-card" id="dcaPnlCard"><div class="r-label">Ganancia / Pérdida</div><div class="r-val" id="outDcaPnl">—</div></div>
+        </div>
+
+        <div class="auth-divider">VS</div>
+
+        <div class="be-section-label">🎯 Si hubieras comprado todo de una sola vez</div>
+        <div class="be-metric-grid">
+          <div class="res-card"><div class="r-label" id="outDcaLumpBestLabel">Todo desde el día 1</div><div class="r-val" id="outDcaLumpBest">—</div></div>
+          <div class="res-card"><div class="r-label" id="outDcaLumpWorstLabel">Todo en la peor compra del período</div><div class="r-val" id="outDcaLumpWorst">—</div></div>
+        </div>
+
+        <div class="be-savings-box">
+          <div class="be-savings-label" id="dcaCompareLabel">📌 Comparado con el peor escenario posible</div>
+          <div class="be-savings-value" id="outDcaCompare">—</div>
+          <div class="be-savings-sub" id="outDcaCompareSub">El DCA no busca acertar el mejor precio — busca evitar el peor.</div>
+        </div>
+
+      </div>
+      </div>
+
+      <div id="dcaExitModal" class="calc-body" style="display:none">
+      <div class="calc-inputs">
+
+        <div class="asset-search" id="dcaExitAssetSearchWrap">
+          <input type="text" id="dcaExitAssetSearch" class="search-highlight" placeholder="Busca un activo (ej. Bitcoin, Ethereum...)" autocomplete="off">
+          <div class="asset-dropdown" id="dcaExitAssetDropdown"></div>
+        </div>
+        <div class="dca-selected-asset" id="dcaExitSelectedAsset">
+          <img id="dcaExitAssetImg" src="" alt="" onerror="this.style.display='none'" onload="this.style.display=''">
+          <div>
+            <div class="dca-selected-name" id="dcaExitAssetName">Bitcoin (BTC)</div>
+            <div class="dca-selected-price" id="dcaExitAssetPrice">Precio actual: cargando…</div>
+          </div>
+        </div>
+
+        <div class="calc-grid" style="margin-top:16px">
+          <div class="field" id="f-dcaexit-qty">
+            <label for="dcaExitQty">Cantidad total que tienes (unidades)</label>
+            <div class="input-stepper">
+              <button type="button" class="step-btn" data-target="dcaExitQty" data-dir="-1" aria-label="Disminuir">−</button>
+              <input type="number" id="dcaExitQty" inputmode="decimal" value="1" step="any">
+              <button type="button" class="step-btn" data-target="dcaExitQty" data-dir="1" aria-label="Aumentar">+</button>
+            </div>
+            <div class="field-err">Debe ser mayor a 0</div>
+          </div>
+          <div class="field" id="f-dcaexit-cost">
+            <label for="dcaExitCost">Tu costo promedio de compra (USD, opcional)</label>
+            <div class="input-stepper">
+              <button type="button" class="step-btn" data-target="dcaExitCost" data-dir="-1" aria-label="Disminuir">−</button>
+              <input type="number" id="dcaExitCost" inputmode="decimal" value="0" step="any">
+              <button type="button" class="step-btn" data-target="dcaExitCost" data-dir="1" aria-label="Aumentar">+</button>
+            </div>
+            <div class="field-err">Debe ser 0 o mayor</div>
+          </div>
+        </div>
+
+        <div class="be-note" id="dcaExitCostNote" style="margin-top:12px">💡 Si dejas el costo promedio en 0, no calculamos ganancia — solo cuánto recibirías por cada tramo.</div>
+
+        <div class="be-section-label" style="margin-top:6px">📤 Tramos de venta</div>
+        <div id="dcaExitTranchesList"></div>
+        <button type="button" class="dca-simulate-btn" id="dcaExitAddTrancheBtn">+ Agregar tramo</button>
+
+        <div class="be-note" id="dcaExitPctWarning" style="display:none;margin-top:12px;border-color:rgba(255,47,79,.3);background:rgba(255,47,79,.06);color:var(--red)"></div>
+
+      </div>
+
+      <div class="calc-results">
+        <div class="be-section-label">📊 Resultado por tramo</div>
+        <div id="dcaExitResultsTable"></div>
+
+        <div class="be-section-label" style="margin-top:18px">🧮 Totales</div>
+        <div class="be-metric-grid">
+          <div class="res-card"><div class="r-label">% de tu posición vendido</div><div class="r-val" id="outDcaExitPctSold">—</div></div>
+          <div class="res-card"><div class="r-label">Unidades restantes sin vender</div><div class="r-val" id="outDcaExitRemaining">—</div></div>
+          <div class="res-card tp"><div class="r-label">Total recibido (USD)</div><div class="r-val" id="outDcaExitTotalUsd">—</div></div>
+          <div class="res-card"><div class="r-label">Precio promedio de venta</div><div class="r-val" id="outDcaExitAvgSell">—</div></div>
+          <div class="res-card" id="dcaExitGainCard"><div class="r-label">Ganancia sobre lo vendido</div><div class="r-val" id="outDcaExitGain">—</div></div>
+        </div>
+
+        <div class="be-savings-box">
+          <div class="be-savings-label">📌 Comparado con vender todo de una vez al precio actual</div>
+          <div class="be-savings-value" id="outDcaExitCompare">—</div>
+          <div class="be-savings-sub" id="outDcaExitCompareSub">Vender por tramos no busca acertar el precio máximo — busca evitar vender todo justo antes de que siga subiendo, o quedarte esperando el "precio perfecto" y no vender nunca.</div>
+        </div>
+      </div>
+      </div>
+      </div>
+
+    </div>
+
+      <div class="tool-footer-links">
+        <a href="https://t.me/juanskll" target="_blank" rel="noopener">Telegram</a>
+        <span>·</span>
+        <a href="https://www.bitunix.com/es-es/register?vipCode=SKLL20" target="_blank" rel="noopener">Bitunix</a>
+        <span>·</span>
+        <a href="https://beacons.ai/skillcash" target="_blank" rel="noopener">Todas mis redes</a>
+      </div>
+</div>
+</div>
 
 <!-- ===== MODAL: COMPARADOR DE MARKET CAP ===== -->
 
@@ -3783,16 +4226,403 @@
 
 
 <!-- ===== MODAL: CONVERSOR DE UNIDADES ===== -->
+<div class="modal-overlay" id="unitConverterModal" data-tool="unitconverter">
+  <button class="modal-close" id="closeUnitConverter" aria-label="Cerrar">✕</button>
+  <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="unitConverterTitleEl">
 
+    <div class="calc">
+      <div class="calc-head">
+        <div class="calc-eyebrow">
+          <img src="/logo-skillcash-600.webp" alt="SkillCash" width="256" height="256" loading="lazy" decoding="async">
+          <div class="calc-eyebrow-word">SKILL<span>CASH</span><span class="sb-logo-tools" style="font-size:1.15em">Tools</span></div>
+        </div>
+        <h2 class="calc-title" id="unitConverterTitleEl">🔁 Conversor de Unidades</h2>
+        <p class="calc-sub">Sats, gwei, wei — todo en un solo lugar</p>
+      </div>
+
+      <div class="cat-tabs" id="unitConverterTabs" style="margin-bottom:20px">
+        <button class="cat-tab active" data-unitcoin="btc">₿ Bitcoin</button>
+        <button class="cat-tab" data-unitcoin="eth">Ξ Ethereum</button>
+      </div>
+
+      <div id="unitConverterBtcPanel">
+        <div class="field">
+          <label for="uBtc">Bitcoin (BTC)</label>
+          <input type="text" id="uBtc" class="unit-input" inputmode="decimal" value="1">
+        </div>
+        <div class="field" style="margin-top:12px">
+          <label for="uMbtc">Millibitcoin (mBTC) <span style="color:var(--muted);text-transform:none;font-weight:400">— 1 BTC = 1.000 mBTC</span></label>
+          <input type="text" id="uMbtc" class="unit-input" inputmode="decimal" value="1000">
+        </div>
+        <div class="field" style="margin-top:12px">
+          <label for="uSats">Satoshis (sats) <span style="color:var(--muted);text-transform:none;font-weight:400">— 1 BTC = 100.000.000 sats</span></label>
+          <input type="text" id="uSats" class="unit-input" inputmode="decimal" value="100000000">
+        </div>
+        <div class="dca-selected-price" id="uBtcUsd" style="margin-top:14px">≈ — USD (precio en vivo)</div>
+      </div>
+
+      <div id="unitConverterEthPanel" style="display:none">
+        <div class="field">
+          <label for="uEth">Ether (ETH)</label>
+          <input type="text" id="uEth" class="unit-input" inputmode="decimal" value="1">
+        </div>
+        <div class="field" style="margin-top:12px">
+          <label for="uGwei">Gwei <span style="color:var(--muted);text-transform:none;font-weight:400">— 1 ETH = 1.000.000.000 gwei</span></label>
+          <input type="text" id="uGwei" class="unit-input" inputmode="decimal" value="1000000000">
+        </div>
+        <div class="field" style="margin-top:12px">
+          <label for="uWei">Wei <span style="color:var(--muted);text-transform:none;font-weight:400">— 1 ETH = 10¹⁸ wei</span></label>
+          <input type="text" id="uWei" class="unit-input" inputmode="decimal" value="1000000000000000000">
+        </div>
+        <div class="dca-selected-price" id="uEthUsd" style="margin-top:14px">≈ — USD (precio en vivo)</div>
+      </div>
+
+      <div class="be-note" style="margin-top:20px">💡 <strong>Gwei</strong> es la unidad en la que casi siempre se muestra el "gas" (comisión) en Ethereum — mucho más fácil de leer que wei, que tiene demasiados ceros. <strong>Satoshi</strong> es la unidad más pequeña de Bitcoin, útil cuando hablas de montos chicos sin decimales largos.</div>
+    </div>
+  
+      <div class="tool-footer-links">
+        <a href="https://t.me/juanskll" target="_blank" rel="noopener">Telegram</a>
+        <span>·</span>
+        <a href="https://www.bitunix.com/es-es/register?vipCode=SKLL20" target="_blank" rel="noopener">Bitunix</a>
+        <span>·</span>
+        <a href="https://beacons.ai/skillcash" target="_blank" rel="noopener">Todas mis redes</a>
+      </div>
+</div>
+</div>
 
 <!-- ===== MODAL: CALCULADORA DE PORCENTAJES ===== -->
+<div class="modal-overlay" id="pctCalcModal" data-tool="pctcalc">
+  <button class="modal-close" id="closePctCalc" aria-label="Cerrar">✕</button>
+  <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="pctCalcTitleEl">
 
+    <div class="calc">
+      <div class="calc-head">
+        <div class="calc-eyebrow">
+          <img src="/logo-skillcash-600.webp" alt="SkillCash" width="256" height="256" loading="lazy" decoding="async">
+          <div class="calc-eyebrow-word">SKILL<span>CASH</span><span class="sb-logo-tools" style="font-size:1.15em">Tools</span></div>
+        </div>
+        <h2 class="calc-title" id="pctCalcTitleEl">📐 Calculadora de Porcentajes</h2>
+        <p class="calc-sub">Las cuentas de porcentaje que se buscan todo el tiempo</p>
+      </div>
+
+      <div class="cat-tabs" id="pctCalcTabs" style="margin-bottom:20px">
+        <button class="cat-tab active" data-pctmode="whatpct">¿Qué % es?</button>
+        <button class="cat-tab" data-pctmode="pctof">¿Cuánto es el X%?</button>
+        <button class="cat-tab" data-pctmode="change">Subir/bajar %</button>
+        <button class="cat-tab" data-pctmode="diff">Cambio entre 2 números</button>
+      </div>
+
+      <div id="pctPanelWhatpct">
+        <div class="be-note" style="margin-bottom:16px">Ejemplo: 30 es el ¿qué % de 200?</div>
+        <div class="calc-grid">
+          <div class="field">
+            <label for="pctA1">Número A</label>
+            <input type="text" id="pctA1" class="unit-input" inputmode="decimal" value="30">
+          </div>
+          <div class="field">
+            <label for="pctB1">Número B (el total)</label>
+            <input type="text" id="pctB1" class="unit-input" inputmode="decimal" value="200">
+          </div>
+        </div>
+        <div class="be-savings-box" style="margin-top:20px">
+          <div class="be-savings-label">📌 Resultado</div>
+          <div class="be-savings-value neutral" id="pctResultWhatpct">—</div>
+          <div class="be-savings-sub" id="pctSubWhatpct">—</div>
+        </div>
+      </div>
+
+      <div id="pctPanelPctof" style="display:none">
+        <div class="be-note" style="margin-bottom:16px">Ejemplo: ¿cuánto es el 15% de 500?</div>
+        <div class="calc-grid">
+          <div class="field">
+            <label for="pctA2">Porcentaje (%)</label>
+            <input type="text" id="pctA2" class="unit-input" inputmode="decimal" value="15">
+          </div>
+          <div class="field">
+            <label for="pctB2">Del número</label>
+            <input type="text" id="pctB2" class="unit-input" inputmode="decimal" value="500">
+          </div>
+        </div>
+        <div class="be-savings-box" style="margin-top:20px">
+          <div class="be-savings-label">📌 Resultado</div>
+          <div class="be-savings-value neutral" id="pctResultPctof">—</div>
+          <div class="be-savings-sub" id="pctSubPctof">—</div>
+        </div>
+      </div>
+
+      <div id="pctPanelChange" style="display:none">
+        <div class="be-note" style="margin-bottom:16px">Ejemplo: si 80 sube 25%, ¿cuál es el nuevo número?</div>
+        <div class="calc-grid">
+          <div class="field">
+            <label for="pctA3">Número inicial</label>
+            <input type="text" id="pctA3" class="unit-input" inputmode="decimal" value="80">
+          </div>
+          <div class="field">
+            <label for="pctB3">Porcentaje a aplicar (%)</label>
+            <input type="text" id="pctB3" class="unit-input" inputmode="decimal" value="25">
+          </div>
+        </div>
+        <div class="dir-toggle" id="pctChangeDir" style="margin-top:14px">
+          <button class="mode-btn active" data-dir="up">Sube (+)</button>
+          <button class="mode-btn" data-dir="down">Baja (−)</button>
+        </div>
+        <div class="be-savings-box" style="margin-top:20px">
+          <div class="be-savings-label">📌 Nuevo número</div>
+          <div class="be-savings-value neutral" id="pctResultChange">—</div>
+          <div class="be-savings-sub" id="pctSubChange">—</div>
+        </div>
+      </div>
+
+      <div id="pctPanelDiff" style="display:none">
+        <div class="be-note" style="margin-bottom:16px">Ejemplo: pasó de 80 a 100, ¿qué % de cambio fue?</div>
+        <div class="calc-grid">
+          <div class="field">
+            <label for="pctA4">Número inicial</label>
+            <input type="text" id="pctA4" class="unit-input" inputmode="decimal" value="80">
+          </div>
+          <div class="field">
+            <label for="pctB4">Número final</label>
+            <input type="text" id="pctB4" class="unit-input" inputmode="decimal" value="100">
+          </div>
+        </div>
+        <div class="be-savings-box" style="margin-top:20px">
+          <div class="be-savings-label">📌 Cambio porcentual</div>
+          <div class="be-savings-value neutral" id="pctResultDiff">—</div>
+          <div class="be-savings-sub" id="pctSubDiff">—</div>
+        </div>
+      </div>
+
+    </div>
+  
+      <div class="tool-footer-links">
+        <a href="https://t.me/juanskll" target="_blank" rel="noopener">Telegram</a>
+        <span>·</span>
+        <a href="https://www.bitunix.com/es-es/register?vipCode=SKLL20" target="_blank" rel="noopener">Bitunix</a>
+        <span>·</span>
+        <a href="https://beacons.ai/skillcash" target="_blank" rel="noopener">Todas mis redes</a>
+      </div>
+</div>
+</div>
 
 <!-- ===== MODAL: RELOJ DE ZONA HORARIA ===== -->
+<div class="modal-overlay" id="tzClockModal" data-tool="tzclock">
+  <button class="modal-close" id="closeTzClock" aria-label="Cerrar">✕</button>
+  <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="tzClockTitleEl">
 
+    <div class="calc">
+      <div class="calc-head">
+        <div class="calc-eyebrow">
+          <img src="/logo-skillcash-600.webp" alt="SkillCash" width="256" height="256" loading="lazy" decoding="async">
+          <div class="calc-eyebrow-word">SKILL<span>CASH</span><span class="sb-logo-tools" style="font-size:1.15em">Tools</span></div>
+        </div>
+        <h2 class="calc-title" id="tzClockTitleEl">🕐 Reloj de Zona Horaria</h2>
+        <p class="calc-sub">Compara la hora de dos países, en vivo</p>
+      </div>
+
+      <div class="calc-grid">
+        <div>
+          <div class="field" style="margin-bottom:4px">
+            <label style="display:block;font-family:'Space Mono',monospace;font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--white);margin-bottom:10px">País / ciudad A</label>
+          </div>
+          <div class="asset-search" id="tzSearchWrapA">
+            <input type="text" id="tzSearchA" class="search-highlight" placeholder="Busca un país o ciudad..." autocomplete="off">
+            <div class="asset-dropdown" id="tzDropdownA"></div>
+          </div>
+          <div class="dca-selected-asset" id="tzSelectedBoxA">
+            <div>
+              <div class="dca-selected-name" id="tzSelectedNameA">Bogotá</div>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="field" style="margin-bottom:4px">
+            <label style="display:block;font-family:'Space Mono',monospace;font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--white);margin-bottom:10px">País / ciudad B</label>
+          </div>
+          <div class="asset-search" id="tzSearchWrapB">
+            <input type="text" id="tzSearchB" class="search-highlight" placeholder="Busca un país o ciudad..." autocomplete="off">
+            <div class="asset-dropdown" id="tzDropdownB"></div>
+          </div>
+          <div class="dca-selected-asset" id="tzSelectedBoxB">
+            <div>
+              <div class="dca-selected-name" id="tzSelectedNameB">Londres</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="cat-tabs" id="tzModeTabs" style="margin-top:20px">
+        <button class="cat-tab active" data-tzmode="live">🕐 Ahora en vivo</button>
+        <button class="cat-tab" data-tzmode="custom">🗓️ Elegir una hora</button>
+      </div>
+
+      <div id="tzCustomTimeWrap" style="display:none;margin-top:14px">
+        <div class="calc-grid">
+          <div class="field">
+            <label for="tzCustomDate">Fecha</label>
+            <input type="date" id="tzCustomDate" style="width:100%;background:none;border:none;color:var(--white);font-family:'Space Grotesk',sans-serif;font-size:14.5px;font-weight:600;outline:none">
+          </div>
+          <div class="field">
+            <label for="tzCustomTime">Hora que quieres fijar</label>
+            <input type="time" id="tzCustomTime" value="20:30" style="width:100%;background:none;border:none;color:var(--white);font-family:'Space Grotesk',sans-serif;font-size:14.5px;font-weight:600;outline:none">
+          </div>
+        </div>
+        <div class="field" style="margin-top:14px">
+          <label>Esa fecha y hora son en...</label>
+          <div class="dir-toggle" id="tzCustomRefToggle" style="margin-bottom:0">
+            <button class="mode-btn active" data-ref="A" id="tzRefLabelA">Ciudad A</button>
+            <button class="mode-btn" data-ref="B" id="tzRefLabelB">Ciudad B</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="market-sessions-row" id="tzClockRow" style="grid-template-columns:1fr 1fr;margin-top:20px">
+        <div class="session-card">
+          <div class="session-card-label" id="tzLabelA">—</div>
+          <div class="session-time" id="tzTimeA" style="font-size:28px">—</div>
+          <div class="session-time-label" id="tzDateA">—</div>
+        </div>
+        <div class="session-card">
+          <div class="session-card-label" id="tzLabelB">—</div>
+          <div class="session-time" id="tzTimeB" style="font-size:28px">—</div>
+          <div class="session-time-label" id="tzDateB">—</div>
+        </div>
+      </div>
+
+      <div class="be-note" style="margin-top:16px" id="tzDiffNote">—</div>
+
+    </div>
+  
+      <div class="tool-footer-links">
+        <a href="https://t.me/juanskll" target="_blank" rel="noopener">Telegram</a>
+        <span>·</span>
+        <a href="https://www.bitunix.com/es-es/register?vipCode=SKLL20" target="_blank" rel="noopener">Bitunix</a>
+        <span>·</span>
+        <a href="https://beacons.ai/skillcash" target="_blank" rel="noopener">Todas mis redes</a>
+      </div>
+</div>
+</div>
 
 <!-- ===== MODAL: CALCULADORA DE COMISIONES ===== -->
+<div class="modal-overlay" id="feesModal" data-tool="fees">
+  <button class="modal-close" id="closeFees" aria-label="Cerrar">✕</button>
+  <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="feesTitleEl">
 
+    <div class="calc">
+      <div class="calc-head">
+        <div class="calc-eyebrow">
+          <img src="/logo-skillcash-600.webp" alt="SkillCash" width="256" height="256" loading="lazy" decoding="async">
+          <div class="calc-eyebrow-word">SKILL<span>CASH</span><span class="sb-logo-tools" style="font-size:1.15em">Tools</span></div>
+        </div>
+        <h2 class="calc-title" id="feesTitleEl">🧾 Calculadora de Comisiones</h2>
+        <p class="calc-sub">Cuánto te está cobrando realmente el exchange en maker/taker según tu volumen mensual — y cuánto recuperas con cashback.</p>
+        <div class="estimate-banner">⚠️ <b>Esto es un estimado</b> — no tenemos el detalle real de cada una de tus operaciones, así que el resultado depende de qué tan bien elijas el reparto Maker/Taker y las comisiones de abajo. Para el número exacto, revisa el historial de comisiones de tu propio exchange.</div>
+      </div>
+
+      <div class="calc-body">
+      <div class="calc-inputs">
+
+        <div class="calc-grid">
+          <div class="field" id="f-fees-volume" style="grid-column:1/-1">
+            <label for="feesVolume">Volumen operado al mes (USD)</label>
+            <div class="input-stepper">
+              <button type="button" class="step-btn" data-target="feesVolume" data-dir="-1" aria-label="Disminuir">−</button>
+              <input type="number" id="feesVolume" inputmode="decimal" value="5000" step="any">
+              <button type="button" class="step-btn" data-target="feesVolume" data-dir="1" aria-label="Aumentar">+</button>
+            </div>
+            <div class="field-err">Debe ser mayor a 0</div>
+          </div>
+        </div>
+
+        <div class="lev-field" style="margin-top:14px">
+          <div class="lev-head"><label>¿Cómo sueles operar?</label><span class="lev-val" id="feesSplitVal">40% Maker (límite) / 60% Taker (mercado)</span></div>
+
+          <div class="curated-asset-list" id="feesStyleQuick" style="display:flex;margin-bottom:12px">
+            <button class="curated-asset-btn" data-makerpct="0"><span class="curated-asset-emoji">🔴</span><span class="curated-asset-name">Solo compro/vendo "ya" (mercado)</span></button>
+            <button class="curated-asset-btn active" data-makerpct="40"><span class="curated-asset-emoji">🟡</span><span class="curated-asset-name">Un poco de cada uno</span></button>
+            <button class="curated-asset-btn" data-makerpct="90"><span class="curated-asset-emoji">🟢</span><span class="curated-asset-name">Casi siempre pongo un precio y espero (límite)</span></button>
+          </div>
+
+          <input type="range" min="0" max="100" value="40" class="lev-slider" id="feesMakerSlider">
+          <div class="be-note" style="margin-top:10px">💡 <strong>Maker</strong> = pones una orden límite a un precio que eliges y esperas a que se llene. <strong>Taker</strong> = compras/vendes al precio que ya está disponible, al instante (orden de mercado). Si no sabes tu reparto exacto, usa los botones de arriba — o revisa el historial de comisiones de tu exchange, casi todos te muestran ahí el % real de Maker/Taker que hiciste.</div>
+        </div>
+
+        <div class="calc-grid" style="margin-top:14px">
+          <div class="field" id="f-fees-maker">
+            <label for="feesMakerPct">Comisión Maker — límite (%)</label>
+            <div class="input-stepper">
+              <button type="button" class="step-btn" data-target="feesMakerPct" data-dir="-1" aria-label="Disminuir">−</button>
+              <input type="number" id="feesMakerPct" inputmode="decimal" value="0.02" step="any">
+              <button type="button" class="step-btn" data-target="feesMakerPct" data-dir="1" aria-label="Aumentar">+</button>
+            </div>
+            <div class="field-err">Debe ser 0 o mayor</div>
+          </div>
+          <div class="field" id="f-fees-taker">
+            <label for="feesTakerPct">Comisión Taker — mercado (%)</label>
+            <div class="input-stepper">
+              <button type="button" class="step-btn" data-target="feesTakerPct" data-dir="-1" aria-label="Disminuir">−</button>
+              <input type="number" id="feesTakerPct" inputmode="decimal" value="0.06" step="any">
+              <button type="button" class="step-btn" data-target="feesTakerPct" data-dir="1" aria-label="Aumentar">+</button>
+            </div>
+            <div class="field-err">Debe ser 0 o mayor</div>
+          </div>
+        </div>
+
+        <div class="margin-mode-field" style="grid-column:1/-1;margin-top:14px">
+          <label style="display:block;font-family:'Space Mono',monospace;font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--white);margin-bottom:10px">Prellenar con tarifas típicas</label>
+          <div class="dir-toggle">
+            <button class="mode-btn" data-feespreset="spot">Spot básico</button>
+            <button class="mode-btn active" data-feespreset="futuros">Futuros</button>
+            <button class="mode-btn" data-feespreset="vip">VIP / alto volumen</button>
+          </div>
+          <div class="be-note">⚠️ Son valores de referencia — revisa la tabla de comisiones real de tu exchange, cada uno define sus propios niveles.</div>
+        </div>
+
+      </div>
+
+      <div class="calc-results">
+        <div class="be-section-label">🧾 Lo que pagas en comisiones</div>
+        <div class="be-metric-grid">
+          <div class="res-card"><div class="r-label">Comisión Maker (límite) pagada</div><div class="r-val" id="outFeesMakerPaid">—</div></div>
+          <div class="res-card"><div class="r-label">Comisión Taker (mercado) pagada</div><div class="r-val" id="outFeesTakerPaid">—</div></div>
+          <div class="res-card sl"><div class="r-label">Total mensual</div><div class="r-val" id="outFeesTotalMonth">—</div></div>
+          <div class="res-card"><div class="r-label">Proyección anual</div><div class="r-val" id="outFeesTotalYear">—</div></div>
+          <div class="res-card"><div class="r-label">% efectivo promedio</div><div class="r-val" id="outFeesEffectivePct">—</div></div>
+          <div class="res-card"><div class="r-label">Si fueras 100% Taker</div><div class="r-val" id="outFeesAllTaker">—</div></div>
+        </div>
+
+        <div class="be-note" id="feesMakerTipNote">—</div>
+
+        <div class="be-savings-box">
+          <div class="be-savings-label">📌 Con el 20% de cashback de Bitunix</div>
+          <div class="be-savings-value" id="outFeesCashback">—</div>
+          <div class="be-savings-sub" id="outFeesCashbackSub">Cashback aplicado sobre el total de comisiones que pagas cada mes.</div>
+        </div>
+
+        <a href="https://www.bitunix.com/es-es/register?vipCode=SKLL20" target="_blank" rel="noopener" class="promo-note promo-note-modal">
+          <div class="promo-note-head">
+            <img class="promo-note-avatar" src="/logo-skillcash-600.webp" alt="Juan SkillCash" width="256" height="256" loading="lazy" decoding="async">
+            <span class="promo-note-name">Juan SkillCash</span>
+          </div>
+          <p class="promo-note-text" id="promoTextFees">El exchange que yo uso — comisiones bajas y <strong>20% de cashback</strong> automático en cada operación, directo a tu cuenta.</p>
+      <div class="promo-note-foot">
+        <img class="promo-note-logo" src="/assets/img/logo-partner-wordmark.png" alt="Bitunix">
+        <span class="promo-note-link">Ver Bitunix →</span>
+      </div>
+    </a>
+      </div>
+      </div>
+
+    </div>
+  
+      <div class="tool-footer-links">
+        <a href="https://t.me/juanskll" target="_blank" rel="noopener">Telegram</a>
+        <span>·</span>
+        <a href="https://www.bitunix.com/es-es/register?vipCode=SKLL20" target="_blank" rel="noopener">Bitunix</a>
+        <span>·</span>
+        <a href="https://beacons.ai/skillcash" target="_blank" rel="noopener">Todas mis redes</a>
+      </div>
+</div>
+</div>
 
 <!-- ===== MODAL: PERFIL DE RIESGO ===== -->
 
@@ -4176,15 +5006,27 @@
 
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2"></script>
-<script>window.SKC_PAGE = {"tools": ["calculadora"], "categories": ["trading"], "indicadores": false};</script>
+<script>window.SKC_PAGE = {"tools": ["calculadora", "breakeven", "fees", "rentabilidad", "dca", "unitconverter", "pctcalc", "tzclock"], "categories": ["trading"], "indicadores": false, "home": false};</script>
 <!-- app-modules:script:start -->
-<script src="/assets/js/app/01-core-01-base.js?v=67af5ce6"></script>
-<script src="/assets/js/app/02-calculadora.js?v=08a1a454"></script>
+<script src="/assets/js/app/01-core-01-base.js?v=346bbc5f"></script>
+<script src="/assets/js/app/01b-core-utils.js?v=2c281ae3"></script>
+<script src="/assets/js/app/02-calculadora.js?v=e4dda97e"></script>
+<script src="/assets/js/app/03-rentabilidad-ventana.js?v=3a1b72a5"></script>
+<script src="/assets/js/app/03b-core-frases.js?v=9c0e7738"></script>
 <script src="/assets/js/app/04-core-02-buscador.js?v=9e9d9fe3"></script>
 <script src="/assets/js/app/05-core-03-precios.js?v=916d561c"></script>
+<script src="/assets/js/app/05b-rentabilidad.js?v=22da62c6"></script>
 <script src="/assets/js/app/06-core-supabase.js?v=f06fb824"></script>
 <script src="/assets/js/app/07-core-04-cuenta.js?v=fc52b2f6"></script>
+<script src="/assets/js/app/14-breakeven.js?v=d2562b79"></script>
+<script src="/assets/js/app/16-dca.js?v=6d1697bd"></script>
+<script src="/assets/js/app/17-dca-sim.js?v=5aa0c70d"></script>
+<script src="/assets/js/app/20-unitconverter.js?v=b6434aaf"></script>
+<script src="/assets/js/app/21-pctcalc.js?v=5c1547b5"></script>
+<script src="/assets/js/app/22-tzclock.js?v=2e56fb50"></script>
 <script src="/assets/js/app/23-calculadora-coinm.js?v=7476a1fb"></script>
+<script src="/assets/js/app/24-fees.js?v=a15e7655"></script>
+<script src="/assets/js/app/26b-core-fng.js?v=45e0f075"></script>
 <script src="/assets/js/app/28-core-05-panorama.js?v=bf3bf6a5"></script>
 <script src="/assets/js/app/29-core-06-extras.js?v=45120b61"></script>
 <script src="/assets/js/app/29c-core-06b-extras.js?v=2fca5fa5"></script>

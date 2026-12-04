@@ -17,7 +17,7 @@ name: Sincronizar 404.html y paginas propias con index.html
 on:
   push:
     branches: [main]
-    paths: ["index.html", "assets/js/app/**", "assets/css/app.css", "assets/js/arrecife.js", "scripts/build_pages.py"]
+    paths: ["index.html", "assets/js/app/**", "assets/css/app.css", "assets/js/arrecife.js", "scripts/build_pages.py", "scripts/pages.json"]
   workflow_dispatch: {}
 
 permissions:
@@ -39,7 +39,7 @@ jobs:
           if [ -n "$(git status --porcelain)" ]; then
             git config user.name "github-actions[bot]"
             git config user.email "github-actions[bot]@users.noreply.github.com"
-            git add -A -- index.html 404.html $(ls -d herramientas indicadores 2>/dev/null)
+            git add -A -- index.html 404.html sitemap.xml $(ls -d herramientas indicadores indicadores.html 2>/dev/null)
             git commit -m "Sincronizar 404.html y paginas propias con index.html [automático]"
             git push
           else

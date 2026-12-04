@@ -35,9 +35,13 @@ vs. cuáles siguen con el estilo "Atlantis" anterior.
 copia index.html a 404.html y regenera las páginas propias. El workflow `sync-404.yml` lo corre
 igual en cada push a main, pero conviene correrlo antes de commitear para probar lo real.
 
-**Páginas propias** (piloto: `herramientas/trading/calculadora.html`): generadas por
-`scripts/build_pages.py` (dict `PAGES`) a partir de index.html, quitando las demás categorías,
-indicadores, ventanas de otras herramientas y sus módulos. NUNCA editarlas a mano. Declaran
+**Páginas propias** (todas las categorías, herramientas e indicadores: `herramientas/**.html`,
+`indicadores/*.html`): generadas por `scripts/build_pages.py` a partir de index.html. Un
+"paquete" por categoría (dict `BUNDLES`: qué secciones, ventanas y módulos conserva) y la lista de
+rutas con su título/descripción en `scripts/pages.json` (de ahí sale también `sitemap.xml`; NO
+editar el sitemap a mano). Quitan las demás categorías, ventanas y módulos. NUNCA editarlas a mano.
+La home (`/`), Mi Arrecife y La Guarida siguen siendo la página completa (index.html / 404.html).
+Una herramienta nueva: agregarla a su paquete en `BUNDLES` y su ruta a `pages.json`. Declaran
 `window.SKC_PAGE`; cualquier navegación a algo que no tienen se vuelve una carga de página real
 hacia su URL (`skcPageHas`/`skcGoTo` en `01-core-01-base.js`). Se guardan como `ruta.html` (no
 `ruta/index.html`) porque GitHub Pages sirve `/a/b` desde `a/b.html` sin redirección extra.

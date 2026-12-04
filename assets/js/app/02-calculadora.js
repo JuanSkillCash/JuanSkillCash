@@ -21,7 +21,6 @@ closeCalc.addEventListener('click', closeModal);
 calcModal.addEventListener('click', (e) => { if(e.target === calcModal) closeModal(); });
 
 /* ========= CALCULATOR ========= */
-const $ = (id) => document.getElementById(id);
 const entryInput = $('entry'), capitalInput = $('capital'), slInput = $('slpct'), tpInput = $('tppct');
 const levSlider = $('levSlider'), levVal = $('levVal'), levQuick = $('levQuick');
 let direction = 'long';
@@ -30,51 +29,6 @@ let addMarginMode = 'no';
 let addMarginRows = [];
 
 const DEFAULTS = { entry: 0.01362, capital: 100, sl: 12, tp: 25, lev: 3, dir: 'long' };
-
-/* ---- formato numérico en español: coma decimal, punto de miles, sin ceros de más ---- */
-/* ---- seguridad: escapa texto externo (nombres de moneda/acción de APIs) antes de insertarlo como HTML.
-   Los nombres vienen de CoinGecko/Twelve Data — no son datos nuestros, así que nunca se insertan crudos. ---- */
-function escapeHtml(str){
-  if(str === null || str === undefined) return '';
-  return String(str)
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;');
-}
-
-function numES(n, minDec, maxDec){
-  if(maxDec === undefined) maxDec = minDec;
-  if(!isFinite(n) || n === null) return '—';
-  return n.toLocaleString('es-ES', { minimumFractionDigits: minDec, maximumFractionDigits: maxDec });
-}
-
-function formatPrice(n){
-  if(!isFinite(n) || n === null) return '—';
-  const abs = Math.abs(n);
-  if(abs === 0) return numES(0, 2, 2);
-  if(abs >= 1) return numES(n, 2, 2);
-  // precios muy pequeños (monedas con muchos ceros): mostramos los decimales que hagan
-  // falta para ver cifras significativas, pero sin rellenar con ceros de más
-  const exp = Math.floor(Math.log10(abs));
-  const maxDec = Math.min(10, Math.max(2, -exp + 3));
-  return numES(n, 2, maxDec);
-}
-function formatUSD(n){
-  const sign = n >= 0 ? '+' : '';
-  return sign + numES(n, 2, 2) + ' USDT';
-}
-function formatPct(n){
-  const sign = n >= 0 ? '+' : '';
-  return sign + numES(n, 2, 2) + '%';
-}
-
-function validateField(el, wrapId, isValid){
-  const wrap = $(wrapId);
-  wrap.classList.toggle('invalid', !isValid);
-  return isValid;
-}
 
 function calc(){
   const entry = parseFloat(entryInput.value);
