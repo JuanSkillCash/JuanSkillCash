@@ -91,8 +91,8 @@
      preload scanner no alcanzaba a llegar hasta alla mientras se armaba la pagina). Estas
      lineas le dicen que los empiece a bajar YA, en paralelo. OJO: el ?v= de cada una tiene que
      ser IGUAL al de su <script src> mas abajo; si no coinciden no se rompe nada, solo se pierde
-     la ventaja (y el navegador baja el archivo dos veces). -->
-<link rel="preload" as="script" href="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2">
+     la ventaja (y el navegador baja el archivo dos veces). supabase-js ya tiene su propio
+     preload mas arriba. -->
 <link rel="preload" as="script" href="/assets/js/app.js?v=eb831b59">
 <link rel="preload" as="script" href="/assets/js/arrecife.js?v=470624f8">
 <link rel="preload" as="script" href="/assets/js/hero-progress.js?v=1">
