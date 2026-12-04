@@ -139,6 +139,46 @@ const ALIAS_FF_A_NASDAQ = {
   'zew economic sentiment': 'zew economic sentiment',
   'adp weekly employment change': 'adp employment change weekly',
   'final core cpi y/y': 'core cpi',
+  // agregados 4-dic-2026: Juan reportó que casi toda la semana 30-nov/4-dic decía "Pendiente..."
+  // (ISM, JOLTS, PMIs, ADP, Michigan...) aunque Nasdaq ya tenía el dato - estos títulos de Forex
+  // Factory no estaban aquí. Sacados de los nombres REALES de Nasdaq de esa semana (?debug=1).
+  // Un valor puede ser un objeto { USD: ..., EUR: ... } cuando FF usa el MISMO título para EE.UU.
+  // y zona euro pero Nasdaq los llama distinto (ej. "Final Manufacturing PMI").
+  'german import prices m/m': 'german import price index',
+  'german prelim cpi m/m': 'german cpi',
+  'italian prelim cpi m/m': 'italian cpi',
+  'spanish prelim cpi y/y': 'spanish cpi',
+  'french prelim cpi m/m': 'french cpi',
+  'cpi flash estimate y/y': 'cpi',
+  'core cpi flash estimate y/y': 'core cpi',
+  'spanish manufacturing pmi': 'hcob spain manufacturing pmi',
+  'italian manufacturing pmi': 'hcob italy manufacturing pmi',
+  'french final manufacturing pmi': 'hcob france manufacturing pmi',
+  'german final manufacturing pmi': 'hcob germany manufacturing pmi',
+  'french flash manufacturing pmi': 'hcob france manufacturing pmi',
+  'german flash manufacturing pmi': 'hcob germany manufacturing pmi',
+  'spanish services pmi': 'hcob spain services pmi',
+  'italian services pmi': 'hcob italy services pmi',
+  'french final services pmi': 'hcob france services pmi',
+  'german final services pmi': 'hcob germany services pmi',
+  'french flash services pmi': 'hcob france services pmi',
+  'german flash services pmi': 'hcob germany services pmi',
+  'final manufacturing pmi': { USD: 's&p global manufacturing pmi', EUR: 'hcob eurozone manufacturing pmi' },
+  'flash manufacturing pmi': { USD: 's&p global manufacturing pmi', EUR: 'hcob eurozone manufacturing pmi' },
+  'final services pmi': { USD: 's&p global services pmi', EUR: 'hcob eurozone services pmi' },
+  'flash services pmi': { USD: 's&p global services pmi', EUR: 'hcob eurozone services pmi' },
+  'ism services pmi': 'ism non-manufacturing pmi',
+  'ism services prices': 'ism non-manufacturing prices',
+  'rcm/tipp economic optimism': 'ibd/tipp economic optimism',
+  'api weekly statistical bulletin': 'api weekly crude oil stock',
+  'french gov budget balance': 'french government budget balance',
+  'adp non-farm employment change': 'adp nonfarm employment change',
+  'challenger job cuts y/y': 'challenger job cuts',
+  'prelim uom consumer sentiment': 'michigan consumer sentiment',
+  'revised uom consumer sentiment': 'michigan consumer sentiment',
+  'prelim uom inflation expectations': 'michigan 1-year inflation expectations',
+  'revised uom inflation expectations': 'michigan 1-year inflation expectations',
+  'omdia total vehicle sales': 'total vehicle sales',
   // NO agregados a propósito (mismo chequeo del 19-nov-2026) - Nasdaq trae MÁS DE UNA fila con
   // un nombre parecido para estos y no hay forma de saber cuál es la correcta sin adivinar (ej.
   // "Pending Home Sales" vs "Pending Home Sales Index" - ¿cuál es el % de cambio que manda FF?):
@@ -366,13 +406,32 @@ function numeroDesdeTextoNasdaq(v) {
 // busca, entre las filas de Nasdaq de la fecha correcta, la que corresponde a este evento de
 // Forex Factory - por alias de nombre + país, desambiguando por magnitud si hay varias filas con
 // el mismo nombre (ej. 2 filas "PPI": una mensual y otra anual)
-function buscaFilaNasdaq(evFF, filasDelDia) {
+// nombre de evento normalizado para comparar FF vs Nasdaq: minúsculas, sin espacios dobles ni
+// los sufijos de periodo que Forex Factory agrega y Nasdaq no (" m/m", " q/q", " y/y")
+function normalizaNombreEvento(s) {
+  return String(s || '').toLowerCase().replace(/\s+/g, ' ').trim()
+    .replace(/\s+(m\/m|q\/q|y\/y|3m\/3m)$/, '').trim();
+}
+
+// alias explícito de ALIAS_FF_A_NASDAQ (puede depender de la divisa) o null
+function aliasNasdaqPara(evFF) {
   const claveFF = String(evFF.evento || '').trim().toLowerCase();
-  const aliasNasdaq = ALIAS_FF_A_NASDAQ[claveFF];
+  const alias = ALIAS_FF_A_NASDAQ[claveFF];
+  if (!alias) return null;
+  if (typeof alias === 'string') return alias;
+  return alias[evFF.divisa] || null;
+}
+
+function buscaFilaNasdaq(evFF, filasDelDia) {
+  // 1) alias explícito del diccionario; 2) si no hay, el mismo nombre de Forex Factory sin el
+  // sufijo m/m-y/y (cambio 4-dic-2026: antes SOLO se usaba el diccionario y cualquier evento que
+  // no estuviera ahí se quedaba en "Pendiente..." para siempre aunque Nasdaq lo llamara igual,
+  // ej. "ISM Manufacturing PMI", "JOLTS Job Openings", "Chicago PMI", "Factory Orders m/m")
+  const aliasNasdaq = aliasNasdaqPara(evFF) || normalizaNombreEvento(evFF.evento);
   if (!aliasNasdaq) return null;
   const paisEsperado = paisNasdaqEsperado(evFF);
   const candidatas = filasDelDia.filter((f) => {
-    const nombre = String(f.eventName || '').trim().toLowerCase();
+    const nombre = normalizaNombreEvento(f.eventName);
     const pais = String(f.country || '').trim().toLowerCase();
     return nombre === aliasNasdaq && pais === paisEsperado;
   });
@@ -463,6 +522,10 @@ async function enriqueceConActual(evFF, filasNasdaqPorDia, env, debugNasdaq, deb
   const filaNasdaq = buscaFilaNasdaq(evFF, filasDelDia);
   let actualTxt = null, actualNum = null, consensoTxt = null, fuenteActual = null;
 
+  if (debugNasdaq) {
+    debugNasdaq._emparejes = debugNasdaq._emparejes || [];
+    debugNasdaq._emparejes.push(diaNY + ' ' + evFF.divisa + ' ' + evFF.evento + ' -> ' + (filaNasdaq ? (filaNasdaq.eventName + ' = ' + (limpiaValorNasdaq(filaNasdaq.actual) || '(sin dato aún)')) : '(sin fila Nasdaq)'));
+  }
   if (filaNasdaq) {
     const valorActual = limpiaValorNasdaq(filaNasdaq.actual);
     if (valorActual != null) {
@@ -486,7 +549,7 @@ async function enriqueceConActual(evFF, filasNasdaqPorDia, env, debugNasdaq, deb
   // evento de importancia alta, ya pasó su hora, y seguimos sin "actual" de ninguna fuente -
   // vale la pena dejarlo en los logs (Cloudflare → pestaña Logs) para ir ampliando el diccionario
   if (actualTxt == null && evFF.importancia === 3 && Date.parse(evFF.fechaUTC) <= Date.now()) {
-    console.log('[calendario] sin "actual" para evento de importancia alta:', evFF.evento, '|', evFF.fechaUTC, '| fila Nasdaq esperada:', ALIAS_FF_A_NASDAQ[String(evFF.evento || '').toLowerCase()] || '(sin alias)');
+    console.log('[calendario] sin "actual" para evento de importancia alta:', evFF.evento, '|', evFF.fechaUTC, '| fila Nasdaq esperada:', aliasNasdaqPara(evFF) || normalizaNombreEvento(evFF.evento));
   }
 
   const invertido = esIndicadorInvertido(evFF.evento);

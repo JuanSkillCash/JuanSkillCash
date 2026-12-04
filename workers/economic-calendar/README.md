@@ -4,6 +4,20 @@ Trae los eventos económicos (CPI, nóminas, tasas de interés, etc.), ya traduc
 coloreados en JSON, para la tabla propia de "Calendario Económico" del sitio (ver la explicación
 completa en los comentarios de `worker.js`).
 
+> **Desplegado 4-dic-2026** - Juan reportó que casi toda la semana 30-nov/4-dic decía
+> "Pendiente..." (ISM, JOLTS, PMIs, ADP, Michigan...). Nasdaq SÍ tenía los datos: el problema
+> era que solo se emparejaban los eventos que estuvieran en `ALIAS_FF_A_NASDAQ` (unos 25).
+> Arreglo: (1) ~35 alias nuevos sacados de los nombres reales de Nasdaq de esa semana (un alias
+> ahora puede ser `{ USD: ..., EUR: ... }` cuando FF usa el mismo título para ambos, ej. "Final
+> Manufacturing PMI"); (2) si un evento no tiene alias, se intenta automáticamente con el mismo
+> nombre de Forex Factory sin el sufijo " m/m"/" y/y" (así "ISM Manufacturing PMI", "JOLTS Job
+> Openings", "Factory Orders m/m"... ya no necesitan alias). Resultado en vivo: de 4 a 37 eventos
+> con dato real esa semana, todos verificados contra su previsión. `?debug=1` ahora trae
+> `debug.nasdaq._emparejes`: por cada evento, qué fila de Nasdaq se usó y su valor (o "sin fila
+> Nasdaq") - es lo primero que hay que mirar si algo vuelve a quedarse en "Pendiente...".
+> Ojo: la versión del 19-nov NO estaba realmente desplegada (el código en vivo no tenía esos 13
+> alias) - esta vez se desplegó por la API de Cloudflare y se confirmó leyendo el código en vivo.
+
 > **Ya desplegado (19-nov-2026, confirmado por Juan)** - se agregaron 13 alias nuevos a
 > `ALIAS_FF_A_NASDAQ` (Philly Fed Manufacturing Index, Empire State Manufacturing Index, Building
 > Permits, Housing Starts, y otros) que se quedaban en "Pendiente..." para siempre aunque ya
