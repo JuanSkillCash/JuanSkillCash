@@ -237,6 +237,17 @@ function showCategoryDetail(cat){
   // pagina propia que no tiene esta categoria: ir a su URL real (ver skcPageHas)
   if(!skcPageHas(cat === 'indicadores' ? 'indicadores' : 'categories', cat)){ skcGoTo(routePathForCategory(cat)); return; }
   if(isWipLockedForCurrentUser(cat)){
+    // en la pagina propia de esta misma categoria (ej. /herramientas/rangos) al cargar todavia no se
+    // sabe si quien entra es el dueño (la sesion llega un instante despues): esperar a saberlo, y si
+    // de verdad esta bloqueada, mandar al inicio (esta pagina no lo trae completo)
+    if(window.SKC_PAGE && (window.SKC_PAGE.categories || []).indexOf(cat) !== -1){
+      if(!window.skcAuthDone && window.skcAuthReady){
+        window.skcAuthReady.then(() => { showCategoryDetail(cat); if(!isWipLockedForCurrentUser(cat)) replaceRoute(null, routePathForCategory(cat)); });
+        return;
+      }
+      skcGoTo('/');
+      return;
+    }
     showWipToast('🔒 Todavía estamos construyendo esto — vuelve pronto.');
     return;
   }

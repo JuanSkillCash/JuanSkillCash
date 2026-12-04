@@ -426,8 +426,11 @@ sbClient.auth.onAuthStateChange((event, session) => {
   if(typeof updateWipLockVisuals === 'function') updateWipLockVisuals();
   renderAuthState();
 });
-sbClient.auth.getSession().then(({ data }) => {
+// window.skcAuthReady: se cumple cuando ya se sabe si hay sesion iniciada (lo usa la pagina propia
+// de La Guarida para no echar al dueño antes de saber quien es - ver showCategoryDetail)
+window.skcAuthReady = sbClient.auth.getSession().then(({ data }) => {
   currentUser = data.session ? data.session.user : null;
+  window.skcAuthDone = true;
   renderAuthState();
   if(typeof loadRankStatus === 'function') loadRankStatus();
   if(typeof loadTelegramStatus === 'function') loadTelegramStatus();

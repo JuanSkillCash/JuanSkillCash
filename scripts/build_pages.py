@@ -38,8 +38,8 @@ CORE_MODALS = ['profileModal', 'telegramModal', 'legalModal', 'bitunixModal', 'c
 # Un "paquete" por categoria: todas las paginas de esa categoria (la categoria y cada herramienta)
 # traen lo mismo, asi moverse entre herramientas de la misma categoria sigue siendo instantaneo; solo
 # cambiar de categoria carga otra pagina. Las rutas (titulo y descripcion de cada una) estan en
-# scripts/pages.json. Mi Arrecife (portafolio) y La Guarida (rangos) NO tienen pagina propia
-# todavia: siguen saliendo de la pagina completa (404.html).
+# scripts/pages.json. Mi Arrecife ('full': True) tiene su propia direccion pero es la pagina
+# completa: sus widgets son pedazos reales de TODAS las demas herramientas e indicadores.
 BUNDLES = {
     'trading': {
         'categories': ['trading'],
@@ -66,6 +66,8 @@ BUNDLES = {
         'modules': ['glosario-errores-manual'],
     },
     'indicadores': {'categories': ['indicadores'], 'indicadores': True, 'tools': [], 'modals': [], 'modules': ['indicadores', 'milista']},
+    'rangos': {'categories': ['rangos'], 'tools': ['journal', 'livechart'], 'modals': [], 'modules': []},
+    'portafolio': {'full': True},
     'partners': {'categories': ['partners'], 'tools': [], 'modals': [], 'modules': []},
     'eventos-youtube': {'categories': ['eventos-youtube'], 'tools': [], 'modals': [], 'modules': []},
     'eventos-calendario': {'categories': ['eventos-calendario'], 'tools': [], 'modals': [], 'modules': []},
@@ -99,20 +101,7 @@ def remove_divs(html, open_pat, keep):
 def module_name(path):
     return re.sub(r'^\d+[a-z]?-', '', os.path.basename(path)[:-3])
 
-def build_page(base_html, page_cfg, all_routes):
-    route = page_cfg['route']
-    cfg = dict(BUNDLES[page_cfg['bundle']], title=page_cfg['title'], description=page_cfg['description'])
-    html = base_html
-    html = remove_divs(html, r'<div class="tool-section" data-category="([^"]+)"', set(cfg['categories']))
-    html = remove_divs(html, r'<div class="modal-overlay[^"]*"[^>]*\bid="([^"]+)"', set(cfg['modals']) | set(CORE_MODALS))
-    mods = [m for m in MODULES if module_name(m).startswith('core-') or module_name(m) in cfg['modules']]
-    html = fill_markers(html, mods)
-    page = {'tools': cfg['tools'], 'categories': cfg['categories'], 'indicadores': bool(cfg.get('indicadores')), 'home': bool(cfg.get('home'))}
-    html = html.replace('<!-- app-modules:script:start -->',
-                        '<script>window.SKC_PAGE = ' + json.dumps(page) + ';</script>\n<!-- app-modules:script:start -->', 1)
-    # Mi Arrecife (arrecife.js) solo en la pagina completa
-    html = re.sub(r'<script src="/assets/js/arrecife\.js\?v=[0-9a-f]+"></script>\n?', '', html)
-    html = re.sub(r'<link rel="preload" as="script" href="/assets/js/arrecife\.js\?v=[0-9a-f]+">\n?', '', html)
+def set_meta(html, route, cfg):
     html = re.sub(r'<title>[^<]*</title>', '<title>' + cfg['title'] + '</title>', html, count=1)
     html = re.sub(r'(<meta name="description" content=")[^"]*(")', lambda m: m.group(1) + cfg['description'] + m.group(2), html, count=1)
     # vista previa al compartir (WhatsApp/redes) y URL canonica propias de esta pagina
@@ -123,6 +112,9 @@ def build_page(base_html, page_cfg, all_routes):
         html = re.sub(r'(<meta name="' + name + r'" content=")[^"]*(")', lambda m: m.group(1) + val + m.group(2), html, count=1)
     html = html.replace('</title>', '</title>\n<link rel="canonical" href="' + url + '">', 1)
     html = html.replace('<head>', '<head>\n<!-- PAGINA GENERADA por scripts/build_pages.py a partir de index.html - NO editar a mano -->', 1)
+    return html
+
+def write_page(route, html, all_routes):
     # se guarda como <ruta>.html (no <ruta>/index.html): GitHub Pages sirve /a/b desde a/b.html
     # directo, mientras que una carpeta obliga a una redireccion extra /a/b -> /a/b/
     # Si la ruta ademas es "carpeta" de otras (ej. /indicadores tiene /indicadores/rsi-mensual), se
@@ -133,6 +125,24 @@ def build_page(base_html, page_cfg, all_routes):
         os.makedirs(route, exist_ok=True)
         open(os.path.join(route, 'index.html'), 'w', encoding='utf-8').write(html)
     return len(html)
+
+def build_page(base_html, page_cfg, all_routes):
+    route = page_cfg['route']
+    cfg = dict(BUNDLES[page_cfg['bundle']], title=page_cfg['title'], description=page_cfg['description'])
+    html = base_html
+    if cfg.get('full'):
+        return write_page(route, set_meta(html, route, cfg), all_routes)
+    html = remove_divs(html, r'<div class="tool-section" data-category="([^"]+)"', set(cfg['categories']))
+    html = remove_divs(html, r'<div class="modal-overlay[^"]*"[^>]*\bid="([^"]+)"', set(cfg['modals']) | set(CORE_MODALS))
+    mods = [m for m in MODULES if module_name(m).startswith('core-') or module_name(m) in cfg['modules']]
+    html = fill_markers(html, mods)
+    page = {'tools': cfg['tools'], 'categories': cfg['categories'], 'indicadores': bool(cfg.get('indicadores')), 'home': bool(cfg.get('home'))}
+    html = html.replace('<!-- app-modules:script:start -->',
+                        '<script>window.SKC_PAGE = ' + json.dumps(page) + ';</script>\n<!-- app-modules:script:start -->', 1)
+    # Mi Arrecife (arrecife.js) solo en la pagina completa
+    html = re.sub(r'<script src="/assets/js/arrecife\.js\?v=[0-9a-f]+"></script>\n?', '', html)
+    html = re.sub(r'<link rel="preload" as="script" href="/assets/js/arrecife\.js\?v=[0-9a-f]+">\n?', '', html)
+    return write_page(route, set_meta(html, route, cfg), all_routes)
 
 def write_sitemap(routes):
     """sitemap.xml para Google = la home + cada pagina propia de pages.json (asi nunca queda con
@@ -161,7 +171,7 @@ if __name__ == '__main__':
     sizes = {}
     for p in pages:
         sizes.setdefault(p['bundle'], build_page(html, p, routes))
-    write_sitemap(routes)
+    write_sitemap([p['route'] for p in pages if p.get('sitemap', True)])
     for bundle, size in sizes.items():
         n = sum(1 for p in pages if p['bundle'] == bundle)
         print(f'  {bundle}: {n} paginas de {size // 1024} KB')

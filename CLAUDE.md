@@ -40,7 +40,11 @@ igual en cada push a main, pero conviene correrlo antes de commitear para probar
 "paquete" por categoría (dict `BUNDLES`: qué secciones, ventanas y módulos conserva) y la lista de
 rutas con su título/descripción en `scripts/pages.json` (de ahí sale también `sitemap.xml`; NO
 editar el sitemap a mano). Quitan las demás categorías, ventanas y módulos. NUNCA editarlas a mano.
-La home (`/`), Mi Arrecife y La Guarida siguen siendo la página completa (index.html / 404.html).
+La home (`/`) sigue siendo la página completa (index.html / 404.html). Mi Arrecife
+(`herramientas/portafolio.html`, paquete `'full': True`) tiene dirección propia pero ES la página
+completa: sus widgets son pedazos reales de todas las demás herramientas. La Guarida
+(`herramientas/rangos.html`) es liviana y, como está bloqueada salvo para el dueño, espera a
+`window.skcAuthReady` (sesión) antes de decidir si mostrarla o mandar al inicio.
 Una herramienta nueva: agregarla a su paquete en `BUNDLES` y su ruta a `pages.json`. Declaran
 `window.SKC_PAGE`; cualquier navegación a algo que no tienen se vuelve una carga de página real
 hacia su URL (`skcPageHas`/`skcGoTo` en `01-core-01-base.js`). Se guardan como `ruta.html` (no

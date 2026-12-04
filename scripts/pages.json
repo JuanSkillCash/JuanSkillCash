@@ -532,5 +532,19 @@
   "bundle": "indicadores",
   "title": "OTHERS EMA200 – SkillCash Tools",
   "description": "OTHERS EMA200: indicador gratuito del mercado cripto con datos reales, en el Sonar de Mercado de SkillCash Tools. Herramienta educativa, no asesoría financiera."
+ },
+ {
+  "route": "herramientas/portafolio",
+  "bundle": "portafolio",
+  "title": "Mi Arrecife – SkillCash Tools",
+  "description": "Mi Arrecife: arma tu propio tablero con tus herramientas e indicadores favoritos de SkillCash Tools.",
+  "sitemap": false
+ },
+ {
+  "route": "herramientas/rangos",
+  "bundle": "rangos",
+  "title": "La Guarida – SkillCash Tools",
+  "description": "La Guarida: sube de rango con tu volumen de trading y desbloquea herramientas como la Bitácora y el Gráfico en Vivo.",
+  "sitemap": false
  }
 ]
