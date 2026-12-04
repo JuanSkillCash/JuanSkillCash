@@ -9275,25 +9275,16 @@ function renderGovTreasuries(){
 let govTreasuriesLoadedOnce = false;
 function ensureGovTreasuriesLoaded(){ if(!govTreasuriesLoadedOnce){ govTreasuriesLoadedOnce = true; renderGovTreasuries(); } }
 
-let tvCalendarLoadedOnce = false;
-function ensureTvCalendarLoaded(){
-  if(tvCalendarLoadedOnce) return;
-  tvCalendarLoadedOnce = true;
-  const container = document.getElementById('tvCalendarContainer');
-  const script = document.createElement('script');
-  script.type = 'text/javascript';
-  script.src = 'https://s3.tradingview.com/external-embedding/embed-widget-events.js';
-  script.async = true;
-  script.textContent = JSON.stringify({
-    colorTheme: 'dark',
-    isTransparent: false,
-    width: '100%',
-    height: '100%',
-    locale: 'es',
-    importanceFilter: '0,1',
-    countryFilter: 'us,eu',
-  });
-  container.appendChild(script);
+// Panel "Calendario económico" de Sonar de Mercado: muestra el MISMO calendario propio de
+// Noticias > Calendario Económico (pedido de Juan, dic-2026; antes era un widget de TradingView).
+// No es una copia: su tarjeta (.events-card, con todos sus ids y su codigo en index.html) se mueve
+// aqui mientras se ve este panel, y returnEconCalendarHome (01-core-01-base.js) la devuelve a su
+// lugar al entrar a otra categoria - mismo truco que el widget de Mi Arrecife.
+function mountEconCalendar(){
+  const host = document.getElementById('econCalHost');
+  const card = document.querySelector('#eventsCalendarBlock .events-card');
+  if(host && card) host.appendChild(card);
+  if(typeof window.ensureEventsCalendarLoaded === 'function') window.ensureEventsCalendarLoaded();
 }
 
 /* ---- capturar como imagen y copiar al portapapeles (con respaldo de descarga) ----

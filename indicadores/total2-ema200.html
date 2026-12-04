@@ -87,7 +87,7 @@
 <link rel="preconnect" href="https://skillcash-youtube-live.juanchodigital86.workers.dev">
 <link rel="preconnect" href="https://nbvgyouzjscwtfukzxok.supabase.co">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:ital,wght@0,600;0,700;0,800;0,900;1,900&family=Space+Grotesk:wght@300;400;500;600;700&family=Caveat:wght@600;700&family=Space+Mono:wght@400;700&family=Bungee&family=Press+Start+2P&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/css/app.css?v=90cfd3bf">
+<link rel="stylesheet" href="/assets/css/app.css?v=09378b12">
 <!-- (dic-2026, velocidad) los <script src> de abajo viven al FINAL del body, y medido en un
      celular gama media el navegador recien los descubria ~2 s despues de recibir el HTML (el
      preload scanner no alcanzaba a llegar hasta alla mientras se armaba la pagina). Estas
@@ -96,7 +96,7 @@
      la ventaja (y el navegador baja el archivo dos veces). supabase-js ya tiene su propio
      preload mas arriba. -->
 <!-- app-modules:preload:start -->
-<link rel="preload" as="script" href="/assets/js/app/01-core-01-base.js?v=09e74107">
+<link rel="preload" as="script" href="/assets/js/app/01-core-01-base.js?v=afc2737b">
 <link rel="preload" as="script" href="/assets/js/app/01b-core-utils.js?v=2c281ae3">
 <link rel="preload" as="script" href="/assets/js/app/03b-core-frases.js?v=9c0e7738">
 <link rel="preload" as="script" href="/assets/js/app/04-core-02-buscador.js?v=9e9d9fe3">
@@ -104,7 +104,7 @@
 <link rel="preload" as="script" href="/assets/js/app/06-core-supabase.js?v=f06fb824">
 <link rel="preload" as="script" href="/assets/js/app/07-core-04-cuenta.js?v=fd52a032">
 <link rel="preload" as="script" href="/assets/js/app/26b-core-fng.js?v=45e0f075">
-<link rel="preload" as="script" href="/assets/js/app/27-indicadores.js?v=65fcd3f2">
+<link rel="preload" as="script" href="/assets/js/app/27-indicadores.js?v=7e44d473">
 <link rel="preload" as="script" href="/assets/js/app/28-core-05-panorama.js?v=bf3bf6a5">
 <link rel="preload" as="script" href="/assets/js/app/29-core-06-extras.js?v=45120b61">
 <link rel="preload" as="script" href="/assets/js/app/29b-milista.js?v=5ec865d7">
@@ -1329,7 +1329,69 @@
         <div class="cat-pill-tabs" id="catPillTabs"></div>
       </div>
     
-    
+    <div class="tool-section" data-category="eventos-calendario">
+    <section class="community-block" id="eventsCalendarBlock">
+      <div class="section-eyebrow">Agenda</div>
+      <h2 class="community-title">Calendario Económico</h2>
+      <p class="community-lead">Eventos de impacto alto en EE.UU. y la Eurozona, con fecha y hora exacta en tu zona horaria.</p>
+      <div class="events-grid events-grid-wide">
+        <div class="events-card">
+          <div class="events-card-topbar">
+            <div class="events-card-eyebrow">Agenda</div>
+            <div class="events-card-badge">EE.UU. + UE</div>
+          </div>
+          <div class="events-card-head">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="16" y1="2" x2="16" y2="6"/></svg>
+            Calendario Económico
+          </div>
+          <!-- calendario propio (ya no es un widget de terceros) - ver workers/economic-calendar/
+               para el backend. Reemplaza al iframe de Investing.com (sus filas de datos quedaban
+               fijas en blanco sin importar qué colores se le mandaran por parámetro - ver historial
+               de intentos fallidos en commits anteriores) y al Web Component de TradingView (no
+               mostraba encabezados de columna, no se entendía cuál dato era la previsión/anterior). -->
+          <div class="cal-filters" id="calFilters">
+            <div class="cal-filter-group" role="group" aria-label="Importancia">
+              <button type="button" class="cal-filter-btn active" data-cal-filter="importancia" data-cal-value="3">Alta</button>
+              <button type="button" class="cal-filter-btn" data-cal-filter="importancia" data-cal-value="2">Media</button>
+              <button type="button" class="cal-filter-btn" data-cal-filter="importancia" data-cal-value="1">Baja</button>
+            </div>
+            <div class="cal-filter-group" role="group" aria-label="Divisa">
+              <button type="button" class="cal-filter-btn active" data-cal-filter="divisa" data-cal-value="USD">USD</button>
+              <button type="button" class="cal-filter-btn active" data-cal-filter="divisa" data-cal-value="EUR">EUR</button>
+            </div>
+            <div class="cal-filter-group" role="group" aria-label="Rango de fechas">
+              <button type="button" class="cal-filter-btn active" data-cal-range="semana">Esta semana</button>
+              <button type="button" class="cal-filter-btn" data-cal-range="hoy">Hoy</button>
+              <button type="button" class="cal-filter-btn" data-cal-range="siguiente">Siguiente semana</button>
+            </div>
+          </div>
+          <div class="cal-banner" id="calBanner" style="display:none"></div>
+          <div class="cal-wrap" id="calWrap">
+            <div class="cal-skeleton" id="calSkeleton">
+              <div class="cal-skel-row"></div><div class="cal-skel-row"></div><div class="cal-skel-row"></div>
+              <div class="cal-skel-row"></div><div class="cal-skel-row"></div>
+            </div>
+            <div class="cal-error" id="calError" style="display:none">
+              <div class="cal-error-text">No se pudo cargar el calendario. Revisa tu conexión e intenta de nuevo.</div>
+              <button type="button" class="cal-retry-btn" id="calRetryBtn">Reintentar</button>
+            </div>
+            <div class="cal-empty" id="calEmpty" style="display:none">
+              <div id="calEmptyText">No hay eventos para este filtro en este rango de fechas.</div>
+              <button type="button" class="cal-empty-btn" id="calEmptyAddBtn" style="display:none">Agregar impacto Media y Baja →</button>
+            </div>
+            <table class="cal-table" id="calTable" style="display:none">
+              <thead>
+                <tr><th>Hora</th><th>Div.</th><th>Imp.</th><th>Evento</th><th>Actual</th><th>Previsión</th><th>Anterior</th></tr>
+              </thead>
+              <tbody id="calTbody"></tbody>
+            </table>
+            <div class="cal-cards" id="calCards" style="display:none"></div>
+          </div>
+          <div class="events-card-foot">Eventos de impacto alto/medio/bajo en EE.UU. y la Eurozona, en tu hora local · Horario: Forex Factory · Datos: Nasdaq / FRED · Se actualiza solo cada minuto.</div>
+        </div>
+      </div>
+    </section>
+    </div>
     
     <!-- los 3 scripts de abajo (canales de YouTube, lazy-load del calendario, fetch de
          noticias) quedan fuera de cualquier tool-section puntual a propósito: cablean elementos
@@ -4999,14 +5061,14 @@
                 <h2 class="calc-title">📅 Calendario Económico</h2>
               </div>
 
-              <div class="tv-chart-wrap chart-breakout">
-                <div class="tradingview-widget-container" id="tvCalendarContainer" style="height:100%;width:100%">
-                  <div class="tradingview-widget-container__widget"></div>
-                </div>
-              </div>
+              <!-- el MISMO calendario propio de Noticias > Calendario Económico (antes aqui iba un
+                   widget de TradingView): su tarjeta .events-card se mueve a este hueco mientras se ve
+                   este panel y vuelve a su lugar al ir a otra categoria - ver mountEconCalendar en
+                   assets/js/app/27-indicadores.js -->
+              <div id="econCalHost"></div>
 
               <div class="calc-disclaimer" style="margin-top:18px">
-                📅 Calendario de eventos macroeconómicos en vivo de <strong>TradingView</strong> (CPI, decisiones de tasas, nómina no agrícola, etc.) — filtrado a EEUU y Eurozona, los que más mueven el mercado cripto.<br>
+                📅 Calendario de eventos macroeconómicos (CPI, decisiones de tasas, nómina no agrícola, etc.) de EEUU y la Eurozona, los que más mueven el mercado cripto, en tu hora local.<br>
                 <strong>Herramienta educativa. No constituye asesoría financiera.</strong>
               </div>
             </div>
@@ -6330,7 +6392,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2"></script>
 <script>window.SKC_PAGE = {"tools": [], "categories": ["indicadores"], "indicadores": true, "home": false};</script>
 <!-- app-modules:script:start -->
-<script src="/assets/js/app/01-core-01-base.js?v=09e74107"></script>
+<script src="/assets/js/app/01-core-01-base.js?v=afc2737b"></script>
 <script src="/assets/js/app/01b-core-utils.js?v=2c281ae3"></script>
 <script src="/assets/js/app/03b-core-frases.js?v=9c0e7738"></script>
 <script src="/assets/js/app/04-core-02-buscador.js?v=9e9d9fe3"></script>
@@ -6338,7 +6400,7 @@
 <script src="/assets/js/app/06-core-supabase.js?v=f06fb824"></script>
 <script src="/assets/js/app/07-core-04-cuenta.js?v=fd52a032"></script>
 <script src="/assets/js/app/26b-core-fng.js?v=45e0f075"></script>
-<script src="/assets/js/app/27-indicadores.js?v=65fcd3f2"></script>
+<script src="/assets/js/app/27-indicadores.js?v=7e44d473"></script>
 <script src="/assets/js/app/28-core-05-panorama.js?v=bf3bf6a5"></script>
 <script src="/assets/js/app/29-core-06-extras.js?v=45120b61"></script>
 <script src="/assets/js/app/29b-milista.js?v=5ec865d7"></script>

@@ -4880,3 +4880,7 @@ body:has(.sidebar.mobile-open) #pwaInstallBtn{display:none !important}
 @media (prefers-reduced-motion: reduce){
   .sb-brand-shark,.sb-top .sb-toggle,.sb-identity-row,.sb-dock-btn,.sb-item-section,.sb-cat-label{transition:none !important}
 }
+
+/* Sonar de Mercado > Calendario economico: la tarjeta prestada de Noticias (ver mountEconCalendar) ya
+   tiene arriba el titulo grande del panel - sin esto el titulo "Calendario Economico" salia repetido */
+#econCalHost .events-card-topbar,#econCalHost .events-card-head{display:none}

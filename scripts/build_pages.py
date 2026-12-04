@@ -65,7 +65,9 @@ BUNDLES = {
         'modals': ['glossaryModal', 'mistakesModal', 'manualModal'],
         'modules': ['glosario-errores-manual'],
     },
-    'indicadores': {'categories': ['indicadores'], 'indicadores': True, 'tools': [], 'modals': [], 'modules': ['indicadores', 'milista']},
+    # 'extra_sections': secciones que se conservan (ocultas) sin ser categorias de la pagina - el
+    # panel Calendario economico usa la tarjeta de Noticias > Calendario Economico
+    'indicadores': {'categories': ['indicadores'], 'extra_sections': ['eventos-calendario'], 'indicadores': True, 'tools': [], 'modals': [], 'modules': ['indicadores', 'milista']},
     'rangos': {'categories': ['rangos'], 'tools': ['journal', 'livechart'], 'modals': [], 'modules': []},
     'portafolio': {'full': True},
     'partners': {'categories': ['partners'], 'tools': [], 'modals': [], 'modules': []},
@@ -132,7 +134,7 @@ def build_page(base_html, page_cfg, all_routes):
     html = base_html
     if cfg.get('full'):
         return write_page(route, set_meta(html, route, cfg), all_routes)
-    html = remove_divs(html, r'<div class="tool-section" data-category="([^"]+)"', set(cfg['categories']))
+    html = remove_divs(html, r'<div class="tool-section" data-category="([^"]+)"', set(cfg['categories']) | set(cfg.get('extra_sections', [])))
     html = remove_divs(html, r'<div class="modal-overlay[^"]*"[^>]*\bid="([^"]+)"', set(cfg['modals']) | set(CORE_MODALS))
     mods = [m for m in MODULES if module_name(m).startswith('core-') or module_name(m) in cfg['modules']]
     html = fill_markers(html, mods)

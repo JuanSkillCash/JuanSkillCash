@@ -233,6 +233,13 @@ function updateWipLockVisuals(){
   });
 }
 
+// el calendario economico que Sonar de Mercado toma prestado (ver mountEconCalendar en
+// 27-indicadores.js) vuelve a su seccion de Noticias antes de mostrar cualquier otra categoria
+function returnEconCalendarHome(){
+  const card = document.querySelector('#econCalHost .events-card');
+  const grid = document.querySelector('#eventsCalendarBlock .events-grid');
+  if(card && grid) grid.appendChild(card);
+}
 function showCategoryDetail(cat){
   // pagina propia que no tiene esta categoria: ir a su URL real (ver skcPageHas)
   if(!skcPageHas(cat === 'indicadores' ? 'indicadores' : 'categories', cat)){ skcGoTo(routePathForCategory(cat)); return; }
@@ -251,6 +258,7 @@ function showCategoryDetail(cat){
     showWipToast('🔒 Todavía estamos construyendo esto — vuelve pronto.');
     return;
   }
+  if(cat !== 'indicadores') returnEconCalendarHome();
   // si la seccion viene "dormida" (ver hydrateLazySection), se despierta antes de mostrarla
   hydrateLazySection(document.querySelector('.tool-section[data-category="' + cat + '"]'));
   if(typeof closeJournalPage === 'function') closeJournalPage();
@@ -749,7 +757,7 @@ function renderIndicSubtabs(group){
       if(btn.dataset.indic === 'optionsoi') ensureOptionsOiLoaded();
       if(btn.dataset.indic === 'delistradar') ensureDelistRadarLoaded();
       if(btn.dataset.indic === 'newlistradar') ensureNewListRadarLoaded();
-      if(btn.dataset.indic === 'econcalendar') ensureTvCalendarLoaded();
+      if(btn.dataset.indic === 'econcalendar') { if(typeof mountEconCalendar === 'function') mountEconCalendar(); }
       if(btn.dataset.indic === 'domratio') ensureDomRatioLoaded();
       if(btn.dataset.indic === 'domall') ensureDomAllLoaded();
       if(btn.dataset.indic === 'dombtc') ensureDomBtcLoaded();
@@ -812,7 +820,7 @@ function jumpToIndicator(id){
     if(id === 'optionsoi') ensureOptionsOiLoaded();
     if(id === 'delistradar') ensureDelistRadarLoaded();
     if(id === 'newlistradar') ensureNewListRadarLoaded();
-    if(id === 'econcalendar') ensureTvCalendarLoaded();
+    if(id === 'econcalendar') { if(typeof mountEconCalendar === 'function') mountEconCalendar(); }
     if(id === 'domratio') ensureDomRatioLoaded();
     if(id === 'domall') ensureDomAllLoaded();
     if(id === 'dombtc') ensureDomBtcLoaded();
