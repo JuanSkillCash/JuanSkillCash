@@ -235,6 +235,8 @@ function showCategoryDetail(cat){
     showWipToast('🔒 Todavía estamos construyendo esto — vuelve pronto.');
     return;
   }
+  // si la seccion viene "dormida" (ver hydrateLazySection), se despierta antes de mostrarla
+  hydrateLazySection(document.querySelector('.tool-section[data-category="' + cat + '"]'));
   if(typeof closeJournalPage === 'function') closeJournalPage();
   if(typeof closeAdminPage === 'function') closeAdminPage();
   if(typeof closeLiveChartPage === 'function') closeLiveChartPage();
@@ -1133,8 +1135,35 @@ function loadScriptOnce(src){
   });
   return __loadedScripts[src];
 }
+// (dic-2026, velocidad) secciones "dormidas": Guias y la pagina de Sharkoins traen su HTML dentro
+// de un <template data-lazy-section> - el navegador lo lee pero NO lo convierte en elementos
+// reales (ni estilos ni nada) al cargar la pagina, que es donde se iba el tiempo en celulares.
+// Esta funcion lo "despierta" (lo pasa a la pagina de verdad) la primera vez que hace falta:
+// al abrir esa categoria (showCategoryDetail), antes de cargar colmillos.js, o solo un rato
+// despues de cargar la pagina (ver mas abajo) como red de seguridad para cualquier otro codigo
+// que lo busque. icons.js cambia los emojis del contenido nuevo solo (su MutationObserver).
+function hydrateLazySection(sectionEl){
+  if(!sectionEl) return;
+  const tpl = sectionEl.querySelector(':scope > template[data-lazy-section]');
+  if(!tpl) return;
+  tpl.replaceWith(tpl.content);
+  applyIconSet();
+}
+function hydrateAllLazySections(){
+  document.querySelectorAll('template[data-lazy-section]').forEach(tpl => hydrateLazySection(tpl.parentElement));
+}
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    if('requestIdleCallback' in window) requestIdleCallback(hydrateAllLazySections, { timeout: 3000 });
+    else hydrateAllLazySections();
+  }, 4000);
+});
 function ensureJournalLoaded(){ return loadScriptOnce('/assets/js/journal.js?v=9'); }
-function ensureColmillosLoaded(){ return loadScriptOnce('/assets/js/colmillos.js?v=20'); }
+function ensureColmillosLoaded(){
+  // colmillos.js busca sus botones/pestanas apenas carga - tienen que existir antes
+  hydrateLazySection(document.getElementById('colmillosPageView'));
+  return loadScriptOnce('/assets/js/colmillos.js?v=20');
+}
 function ensureLiveChartLoaded(){
   return loadScriptOnce('https://cdn.jsdelivr.net/npm/lightweight-charts@4.1.3/dist/lightweight-charts.standalone.production.js')
     .then(() => loadScriptOnce('/assets/js/livechart.js?v=6'));
@@ -2158,14 +2187,14 @@ function showGuiasIndex(){
   const grid = document.getElementById('guiasIndexGrid');
   if(grid) grid.style.display = '';
 }
-document.querySelectorAll('[data-guia-jump]').forEach(card => {
-  card.addEventListener('click', () => showGuia(card.dataset.guiaJump));
-});
-document.querySelectorAll('[data-guia-back]').forEach(btn => {
-  btn.addEventListener('click', showGuiasIndex);
-});
-document.querySelectorAll('[data-guia-link]').forEach(link => {
-  link.addEventListener('click', () => showGuia(link.dataset.guiaLink));
+// delegados en document (no uno por elemento) porque el contenido de Guias llega "dormido" y
+// todavia no existe cuando corre este codigo - ver hydrateLazySection
+document.addEventListener('click', (e) => {
+  const t = e.target.closest && e.target.closest('[data-guia-jump], [data-guia-back], [data-guia-link]');
+  if(!t) return;
+  if(t.hasAttribute('data-guia-jump')) showGuia(t.dataset.guiaJump);
+  else if(t.hasAttribute('data-guia-back')) showGuiasIndex();
+  else showGuia(t.dataset.guiaLink);
 });
 // "Aliados" en Comunidad: ya no tiene tarjeta propia en el inicio (esa tarjeta ahora es
 // "Inversión") - abre la categoria "partners" directo, sin depender de que exista una

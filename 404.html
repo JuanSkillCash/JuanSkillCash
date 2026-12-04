@@ -86,6 +86,20 @@
 <link rel="preconnect" href="https://nbvgyouzjscwtfukzxok.supabase.co">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:ital,wght@0,600;0,700;0,800;0,900;1,900&family=Space+Grotesk:wght@300;400;500;600;700&family=Caveat:wght@600;700&family=Space+Mono:wght@400;700&family=Bungee&family=Press+Start+2P&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/css/app.css?v=68259a2e">
+<!-- (dic-2026, velocidad) los <script src> de abajo viven al FINAL del body, y medido en un
+     celular gama media el navegador recien los descubria ~2 s despues de recibir el HTML (el
+     preload scanner no alcanzaba a llegar hasta alla mientras se armaba la pagina). Estas
+     lineas le dicen que los empiece a bajar YA, en paralelo. OJO: el ?v= de cada una tiene que
+     ser IGUAL al de su <script src> mas abajo; si no coinciden no se rompe nada, solo se pierde
+     la ventaja (y el navegador baja el archivo dos veces). -->
+<link rel="preload" as="script" href="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2">
+<link rel="preload" as="script" href="/assets/js/app.js?v=eb831b59">
+<link rel="preload" as="script" href="/assets/js/arrecife.js?v=470624f8">
+<link rel="preload" as="script" href="/assets/js/hero-progress.js?v=1">
+<link rel="preload" as="script" href="/assets/js/icons.js?v=5">
+<link rel="preload" as="script" href="/assets/js/community.js?v=2">
+<link rel="preload" as="script" href="/assets/js/admin.js?v=1">
+<link rel="preload" as="script" href="/assets/js/tarjetas-magicas.js?v=1">
 <style>/* se queda inline: url(#...) en un .css externo no encuentra el filtro SVG de la pagina */
 .pred-result-stamp{filter:url(#predStampTexture)}</style>
 <script>
@@ -6021,6 +6035,12 @@
          'guias' esta excluido de renderCatPillTabs (igual que 'partners'/'rangos') y no necesita
          .tool-cat-label con numero de categoria, solo el titulo del articulo. -->
     <div class="tool-section" data-category="guias">
+<!-- (dic-2026, velocidad) contenido "dormido": el navegador no lo convierte en elementos reales al
+     cargar la pagina - se despierta (hydrateLazySection en assets/js/app.js) la primera vez que se
+     abre esta seccion, o solo unos segundos despues de cargar. Cualquier codigo que busque algo de
+     aqui adentro al ARRANCAR no lo va a encontrar: usar delegacion de eventos o llamar
+     hydrateLazySection(seccion) antes. -->
+<template data-lazy-section>
       <div class="tool-cat-label">📘 Guías</div>
 
       <div class="section-intro-title">Guías paso a paso</div>
@@ -6924,7 +6944,8 @@
       </div>
       </div>
 
-    </div>
+    </template>
+</div>
 
     </div>
 
@@ -6949,6 +6970,12 @@
     </div>
 
     <div id="colmillosPageView" style="display:none">
+<!-- (dic-2026, velocidad) contenido "dormido": el navegador no lo convierte en elementos reales al
+     cargar la pagina - se despierta (hydrateLazySection en assets/js/app.js) la primera vez que se
+     abre esta seccion, o solo unos segundos despues de cargar. Cualquier codigo que busque algo de
+     aqui adentro al ARRANCAR no lo va a encontrar: usar delegacion de eventos o llamar
+     hydrateLazySection(seccion) antes. -->
+<template data-lazy-section>
       <button type="button" class="cat-back-btn" id="colmillosBackBtn">← Volver</button>
 
       <div class="colm-arcade">
@@ -7433,7 +7460,8 @@
         </div>
         </div>
       </div>
-    </div>
+    </template>
+</div>
 
   </main>
 </div>
@@ -9908,7 +9936,7 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2"></script>
-<script src="/assets/js/app.js?v=5dfc0360"></script>
+<script src="/assets/js/app.js?v=eb831b59"></script>
 <script>
 (function(){
   // listado fijo y definitivo elegido por Juan — no agregar/quitar monedas sin que lo pida

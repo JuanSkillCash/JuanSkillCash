@@ -27,8 +27,18 @@ punto donde antes estaba inline, así que el orden de ejecución no cambió):
 - `assets/js/arrecife.js` — Mi Arrecife.
 - `assets/img/logo-partner-wordmark.png` — logo que antes estaba repetido 5 veces en base64.
 
-Al editar cualquiera de esos archivos, cambiar su `?v=` en index.html (si no, quien ya visitó el
-sitio puede ver la versión vieja hasta 10 min). Muchos comentarios viejos del repo dicen "ver X en
+Al editar cualquiera de esos archivos, cambiar su `?v=` en index.html — OJO, aparece DOS veces:
+en su `<script src>`/`<link>` y en el `<link rel="preload">` de la cabecera (si no coinciden no se
+rompe nada, pero se pierde la precarga). Si no se cambia, quien ya visitó el sitio puede ver la
+versión vieja hasta 10 min.
+
+**Secciones "dormidas"** (fase 2): el contenido de Guías (`.tool-section[data-category="guias"]`)
+y de la página de Sharkoins (`#colmillosPageView`) va dentro de un `<template data-lazy-section>`:
+no existe como elementos reales hasta que `hydrateLazySection()` (en app.js) lo despierta — al
+abrir la categoría, antes de cargar colmillos.js, o ~4 s después de cargar la página. Código
+nuevo que busque algo de ahí adentro al ARRANCAR no lo va a encontrar: usar delegación de eventos
+(`document.addEventListener('click', e => e.target.closest(...))`) o llamar `hydrateLazySection`
+antes. Indicadores NO se durmió a propósito: app.js toca ~240 de sus elementos al arrancar. Muchos comentarios viejos del repo dicen "ver X en
 index.html": ahora X probablemente está en `assets/js/app.js` o `assets/css/app.css`.
 
 ## Íconos de las tool-card (tarjetas de herramientas con banner de foto)
