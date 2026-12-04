@@ -4,6 +4,18 @@ Trae los eventos económicos (CPI, nóminas, tasas de interés, etc.), ya traduc
 coloreados en JSON, para la tabla propia de "Calendario Económico" del sitio (ver la explicación
 completa en los comentarios de `worker.js`).
 
+> **Desplegado 4-dic-2026 (2ª parte)** - 3 pedidos de Juan:
+> 1. **Todo en español**: traductor nuevo (`traduceEvento`) que separa país/etapa/periodo/
+>    indicador ("German Prelim CPI m/m" → "IPC preliminar m/m (Alemania)"). El Worker recalcula
+>    `eventoES` siempre - ya no importa el que guarda `scripts/update_economic_calendar_ff.py`.
+>    Si sale algo en inglés, agregar el indicador a `INDICADORES_ES`.
+> 2. **ISM siempre 3 estrellas**: `IMPORTANCIA_FORZADA` (ISM Manufacturing/Services PMI).
+> 3. **"Siguiente semana" ya no sale vacía antes del domingo**: Forex Factory solo trae la semana
+>    en curso; para los días pedidos posteriores al último día de FF, los eventos se arman desde
+>    Nasdaq (`eventosDesdeNasdaq`, importancia por nombre, se filtra el ruido tipo CFTC/MBA).
+>    Cuando FF rueda el domingo, esos días vuelven a salir de FF solos. La previsión puede salir
+>    "—" hasta que Nasdaq/FF publiquen el consenso. Ver `debug.semanaSiguiente` con `?debug=1`.
+
 > **Desplegado 4-dic-2026** - Juan reportó que casi toda la semana 30-nov/4-dic decía
 > "Pendiente..." (ISM, JOLTS, PMIs, ADP, Michigan...). Nasdaq SÍ tenía los datos: el problema
 > era que solo se emparejaban los eventos que estuvieran en `ALIAS_FF_A_NASDAQ` (unos 25).
