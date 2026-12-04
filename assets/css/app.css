@@ -4884,3 +4884,77 @@ body:has(.sidebar.mobile-open) #pwaInstallBtn{display:none !important}
 /* Sonar de Mercado > Calendario economico: la tarjeta prestada de Noticias (ver mountEconCalendar) ya
    tiene arriba el titulo grande del panel - sin esto el titulo "Calendario Economico" salia repetido */
 #econCalHost .events-card-topbar,#econCalHost .events-card-head{display:none}
+
+/* ===================== "VIDRIO DOBLE" EN TODAS LAS HERRAMIENTAS E INDICADORES (Juan, dic-2026) =====
+   Pedido: que por dentro las herramientas, indicadores y guias compartan el mismo diseño de la
+   portada / encabezado de categoria: placa de vidrio con remaches + vidrio encima. Tres piezas:
+   1) La PLACA (ventana de cada herramienta .tool-detail-card, tarjeta de cada indicador
+      .indic-chart-card y la cuadricula de herramientas de cada categoria .tool-section>.tool-grid):
+      mismo material que .cat-hero-plate (tinte del tema en solido, reflejo arriba, sombra) + 4
+      remaches en las esquinas pintados con un solo ::after (sin tocar el HTML de ~80 ventanas).
+   2) Las CAJITAS de adentro (notas, resultados, campos, botones, items de listas): el vidrio de
+      encima, como las tarjetas de Panorama (.dom-card): relleno --glass-2, borde fino, reflejo.
+   3) Sin backdrop-filter (vidrio "simulado", ver la nota de rendimiento de backdrop-filter:none
+      mas arriba): se ve igual y no hace lenta la pagina. Solo temas oscuros en las cajitas; la
+      placa usa --bg en temas claros (igual que .cat-hero-plate). */
+.tool-detail-card,.indic-chart-card,.tool-section>.tool-grid,.tool-section[data-category="guias"] .indic-guide-grid,.tool-section[data-category^="eventos-"]>.community-block,.tool-section[data-category="partners"]>.partner-block,.tool-section[data-category="guias"] .guia-panel{
+  --hp-tint:var(--bg);
+  position:relative;border-radius:22px;
+  background:
+    radial-gradient(70% 60% at 16% -8%, color-mix(in srgb, var(--accent) 10%, transparent) 0%, transparent 55%),
+    linear-gradient(165deg,
+      color-mix(in srgb, var(--hp-tint) 88%, var(--white) 3%) 0%,
+      var(--hp-tint) 55%,
+      color-mix(in srgb, var(--hp-tint) 90%, #000) 100%);
+  border:1px solid color-mix(in srgb, var(--accent) 10%, transparent);
+  box-shadow:inset 0 1px 0 color-mix(in srgb, var(--white) 8%, transparent), inset 0 -1.5px 0 rgba(0,0,0,.28), 0 30px 70px -26px rgba(1,6,14,.6);
+}
+:root:not([data-tono="claro"]) :is(.tool-detail-card,.indic-chart-card,.tool-section>.tool-grid,.tool-section[data-category="guias"] .indic-guide-grid,.tool-section[data-category^="eventos-"]>.community-block,.tool-section[data-category="partners"]>.partner-block,.tool-section[data-category="guias"] .guia-panel){
+  border-color:var(--glass-edge);
+  --hp-tint:color-mix(in srgb, var(--glass-1) 25%, color-mix(in srgb, var(--veil, var(--bg)) 50%, #12345f));
+}
+/* remaches: mismo dibujo que .mo-bolt/.hp-rv, 4 circulitos de 8px a 10px de cada esquina */
+.tool-detail-card::after,.indic-chart-card::after,.tool-section>.tool-grid::after,.tool-section[data-category="guias"] .indic-guide-grid::after,.tool-section[data-category^="eventos-"]>.community-block::after,.tool-section[data-category="partners"]>.partner-block::after,.tool-section[data-category="guias"] .guia-panel::after{
+  content:'';position:absolute;inset:10px;pointer-events:none;z-index:2;
+  --rv:radial-gradient(circle at 3.6px 3.2px, color-mix(in srgb, var(--accent) 45%, var(--white) 15%) 0, color-mix(in srgb, var(--bg) 90%, transparent) 2.9px, rgba(0,0,0,.35) 3.5px, transparent 4.1px);
+  background:var(--rv) top left/8px 8px no-repeat, var(--rv) top right/8px 8px no-repeat,
+             var(--rv) bottom left/8px 8px no-repeat, var(--rv) bottom right/8px 8px no-repeat;
+}
+.tool-section>.tool-grid,.tool-section[data-category="guias"] .indic-guide-grid{padding:28px 26px 26px;margin-bottom:18px}
+.tool-section[data-category^="eventos-"]>.community-block{padding:26px 28px 24px;margin-top:8px}
+.tool-section[data-category="partners"]>.partner-block{border-radius:22px}
+.tool-section[data-category="guias"] .guia-panel{padding:30px 34px 28px}
+@media(max-width:540px){.tool-section[data-category="guias"] .guia-panel{padding:16px 14px}}
+.indic-chart-card{padding:24px 22px}
+@media(max-width:540px){
+  .tool-detail-card::after,.indic-chart-card::after,.tool-section>.tool-grid::after,.tool-section[data-category="guias"] .indic-guide-grid::after,.tool-section[data-category^="eventos-"]>.community-block::after,.tool-section[data-category="partners"]>.partner-block::after,.tool-section[data-category="guias"] .guia-panel::after{display:none}
+  .tool-section>.tool-grid,.tool-section[data-category="guias"] .indic-guide-grid{padding:14px}
+  .tool-section[data-category^="eventos-"]>.community-block{padding:16px 14px}
+  .indic-chart-card{padding:14px 12px}
+}
+/* el vidrio de encima: cajitas de adentro. :where() deja la especificidad en la de una sola clase,
+   asi los estados (.active, :hover, :focus, colores de resultado) siguen ganando como antes */
+:where(:root:not([data-tono="claro"]) :is(.tool-detail-card,.indic-chart-card)) :is(
+  .calc-disclaimer,.be-note,.sum-row,.input-stepper,.lev-field,.dir-toggle,.checklist-item,.checklist-progress-wrap,
+  .gloss-item,.gloss-wotd,.indic-chart-soon,.a-btn,.cat-tab,.macro-guia-card,.macro-guia-result,.watchlist-box,
+  .quiz-option,.dca-path,.ls-vol-card,.dca-selected-asset,.asset-placeholder,.session-card:not(.has-photo),
+  .search-highlight,.ts-search-row input,.asset-filter-select){
+  background:
+    radial-gradient(75% 65% at 20% -10%, color-mix(in srgb, var(--accent) 10%, transparent) 0%, transparent 55%),
+    linear-gradient(165deg, color-mix(in srgb, var(--glass-2) 72%, transparent) 0%, color-mix(in srgb, var(--glass-2) 92%, transparent) 100%);
+  border-color:color-mix(in srgb, var(--accent) 22%, transparent);
+  box-shadow:inset 0 1px 0 color-mix(in srgb, var(--white) 7%, transparent), inset 0 -1px 0 rgba(0,0,0,.3), 0 10px 24px -16px rgba(2,4,12,.55);
+}
+/* los campos (.field/.lev-field/.sum-row) traian borde azul fuerte de 1.5px: al pasar a vidrio se
+   suaviza como el resto, y al escribir (focus) vuelve el azul para que se note donde se esta */
+:where(:root:not([data-tono="claro"]) :is(.tool-detail-card,.indic-chart-card)) :is(.input-stepper,.lev-field){border-color:color-mix(in srgb, var(--accent) 45%, transparent)}
+:where(:root:not([data-tono="claro"]) :is(.tool-detail-card,.indic-chart-card)) :is(.input-stepper,.lev-field):focus-within{border-color:var(--accent)}
+/* nota de Juan (Bitunix): mismo vidrio, pero conserva su borde verde */
+:where(:root:not([data-tono="claro"]) :is(.tool-detail-card,.indic-chart-card)) .promo-note{
+  background:
+    radial-gradient(75% 65% at 20% -10%, rgba(191,250,44,.07) 0%, transparent 55%),
+    linear-gradient(165deg, color-mix(in srgb, var(--glass-2) 72%, transparent) 0%, color-mix(in srgb, var(--glass-2) 92%, transparent) 100%);
+  box-shadow:inset 0 1px 0 color-mix(in srgb, var(--white) 7%, transparent), inset 0 -1px 0 rgba(0,0,0,.3), 0 10px 24px -16px rgba(2,4,12,.55);
+}
+/* Mi Arrecife reusa estas mismas tarjetas como widgets (sin placa propia): ahi no van remaches */
+.arrecife-widget-body :is(.indic-chart-card,.tool-detail-card)::after{display:none}
