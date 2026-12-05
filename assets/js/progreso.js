@@ -46,8 +46,8 @@ function skcRenderProgress(p){
       '<button type="button" class="skc-prog-btn" data-act="login">Iniciar sesión</button></div>' : '') +
     '</div>' +
     '<section class="skc-plate"><h3 class="skc-prog-h is-first">Mi tiburón</h3><div class="skc-prog-hero">' +
-      `<div class="skc-prog-hero-shark ${cur ? '' : 'is-empty'}">${skcSharkSVG(Math.max(0, p.rankIdx))}</div>` +
-      '<div class="skc-prog-hero-info">' +
+      `<div class="skc-prog-hero-shark ${cur ? '' : 'is-empty'}" id="skcHeroShark">${skcSharkSVG(Math.max(0, p.rankIdx))}</div>` +
+      '<div class="skc-prog-hero-info" id="skcHeroInfo">' +
         '<div class="skc-prog-label">Rango de este mes</div>' +
         `<div class="skc-prog-rank">${cur ? cur.name : 'Sin rango todavía'}</div>` +
         (cur ? `<p class="skc-prog-fact">${cur.fact}</p>` : `<p class="skc-prog-fact">${p.welcome || p.guest ? 'Tu tiburón nace con tu primera operación en Bitunix.' : `Opera este mes y tendrás tiburón en ${skcNextMonthName()}.`}</p>`) +
@@ -68,11 +68,14 @@ function skcRenderProgress(p){
     (p.rankIdx >= 0 || currentUser?.id === OWNER_USER_ID ? '<div class="skc-prog-actions">' +
       (p.rankIdx >= 0 ? '<button type="button" class="skc-prog-btn" data-act="share">Compartir mi tiburón</button>' : '') +
       (currentUser?.id === OWNER_USER_ID ? '<button type="button" class="skc-prog-btn ghost" data-act="demo">Ver animación de evolución (prueba)</button>' : '') +
-      '</div>' : '') +
-    '</section>';
+      '</div>' : '');
+  const skcActions = html.slice(html.lastIndexOf('<div class="skc-prog-actions">'));
+  if(html.includes('<div class="skc-prog-actions">')) html = html.slice(0, html.lastIndexOf('<div class="skc-prog-actions">'));
 
-  // ---- 2. escalera de tiburones
-  html += '<section class="skc-plate"><h3 class="skc-prog-h is-first">Así crece tu tiburón</h3><div class="skc-ladder">';
+  // ---- 2. escalera de tiburones, DENTRO de la misma placa "Mi tiburón" (Juan, dic-2026: "no que
+  // me cree otro abajo... seleccionarlo y que me cambie el tiburón grande"): tocar uno cambia el
+  // tiburon grande de arriba (skcHeroShow); los que faltan salen como silueta con su candado.
+  html += '<div class="skc-ladder-cap">Así crece tu tiburón · toca uno para verlo</div><div class="skc-ladder">';
   SKC_RANKS.forEach((r, i) => {
     const state = i < p.rankIdx ? 'is-done' : i === p.rankIdx ? 'is-current' : 'is-locked';
     html += `<button type="button" class="skc-ladder-step ${state}" data-rank="${i}" style="--s:${(0.5 + i * 0.083).toFixed(3)}">` +
@@ -80,10 +83,9 @@ function skcRenderProgress(p){
       `<span class="skc-ladder-name">${r.short}</span><span class="skc-ladder-need">${r.need}</span>` +
       (i === p.rankIdx ? '<span class="skc-ladder-you">Tú</span>' : '') + '</button>';
   });
-  // Juan (dic-2026): tocar un tiburon YA desbloqueado (el actual o los anteriores) lo muestra grande
-  // aqui debajo, solo para verlo; los que faltan salen como silueta con el candado y lo que piden.
-  html += `</div><div class="skc-ladder-info" id="skcLadderInfo">${skcLadderPreview(p, Math.max(0, p.rankIdx))}</div>` +
-    '<p class="skc-prog-note"><b>Mes vencido:</b> lo que operas en un mes es tu tiburón durante todo el mes siguiente. El volumen no se acumula: cada mes empieza en cero. En tu primer mes, tu tiburón sube en vivo. Tu foto de perfil lleva el marco de tu tiburón.</p></section>';
+  html += '</div>' +
+    '<p class="skc-prog-note"><b>Mes vencido:</b> lo que operas en un mes es tu tiburón durante todo el mes siguiente. El volumen no se acumula: cada mes empieza en cero. En tu primer mes, tu tiburón sube en vivo. Tu foto de perfil lleva el marco de tu tiburón.</p>' +
+    (skcActions.startsWith('<div class="skc-prog-actions">') ? skcActions : '') + '</section>';
 
   // ---- 3. racha (Juan, dic-2026): calendario a la IZQUIERDA y los numeros a la DERECHA. Cada dia
   // dice claramente que paso: racha actual (fuego), entraste (check), no entraste (x), salvavidas.
@@ -143,15 +145,21 @@ function skcRenderProgress(p){
     const multi = s.tiers.length > 1;
     const next = s.tiers[lvl];
     const tierCls = lvl === 0 ? 'is-locked' : multi ? `tier-${lvl}` : 'tier-3';
-    const marks = s.tiers.map((_, i) => `<path class="${i < lvl ? 'on' : ''}" d="M${4 + i * 6} 4l4 16"/>`).join('');
+    // medalla de metal hecha con CSS (dic-2026, Juan: "feas, no reales"): aro bronce/plata/oro
+    // segun nivel, dientes alrededor y los arañazos (uno encendido por nivel ganado) abajo a la
+    // derecha. Cuando lleguen las ilustraciones (docs/prompts-cicatrices.md) van dentro de .skc-medal-core.
+    const marks = s.tiers.map((_, i) => `<path class="${i < lvl ? 'on' : ''}" d="M${5 + i * 5} 5l5 12"/>`).join('');
+    const pct = next !== undefined ? Math.round(Math.min(v, next) / next * 100) : 100;
     html += `<div class="skc-scar ${tierCls}">` +
-      `<span class="skc-scar-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${SKC_SCAR_ICONS[s.icon]}</svg></span>` +
+      `<span class="skc-medal"><span class="skc-medal-core"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${SKC_SCAR_ICONS[s.icon]}</svg></span>` +
+      `<svg class="skc-medal-claws" viewBox="0 0 24 24" fill="none" stroke-width="2.6" stroke-linecap="round" aria-hidden="true">${marks}</svg>` +
+      (lvl === 0 ? '<span class="skc-medal-lock" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span>' : '') +
+      '</span>' +
       `<span class="skc-scar-name">${s.name}</span>` +
       `<span class="skc-scar-tier">${lvl === 0 ? 'Bloqueada' : multi ? SKC_TIER_NAMES[lvl - 1] : 'Conseguida'}</span>` +
-      `<svg class="skc-scar-marks" viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">${marks}</svg>` +
       (next !== undefined
-        ? (multi ? `<span class="skc-scar-next">${Math.min(v, next)} / ${next} ${s.unit}</span>` : '') + `<span class="skc-scar-how">${s.how}</span>`
-        : '<span class="skc-scar-how">¡Nivel máximo!</span>') +
+        ? (multi ? `<span class="skc-scar-bar"><i style="width:${pct}%"></i></span><span class="skc-scar-next">${Math.min(v, next)} / ${next} ${s.unit}</span>` : '') + `<span class="skc-scar-how">${s.how}</span>`
+        : '<span class="skc-scar-how is-max">¡Nivel máximo!</span>') +
       '</div>';
   });
   html += '</div></section>';
@@ -163,14 +171,19 @@ function skcRenderProgress(p){
     '<p class="skc-prog-note">Orden: tiburón del mes, después Cicatrices de Batalla y después mejor racha. Aquí nunca se muestra el volumen de nadie.</p></section>';
 
   body.innerHTML = html;
+  const heroHome = { shark: document.getElementById('skcHeroShark')?.innerHTML, info: document.getElementById('skcHeroInfo')?.innerHTML,
+    empty: document.getElementById('skcHeroShark')?.classList.contains('is-empty') };
+  skcHeroShow(p, Math.max(0, p.rankIdx), heroHome, true);
   skcLoadLeaderboard(p);
   body.onclick = async e => {
     const step = e.target.closest('.skc-ladder-step');
     if(step){
       const i = Number(step.dataset.rank);
-      body.querySelectorAll('.skc-ladder-step.is-selected').forEach(x => x.classList.remove('is-selected'));
-      step.classList.add('is-selected');
-      document.getElementById('skcLadderInfo').innerHTML = skcLadderPreview(p, i);
+      skcHeroShow(p, i, heroHome);
+      return;
+    }
+    if(e.target.closest('[data-act="hero-back"]')){
+      skcHeroShow(p, Math.max(0, p.rankIdx), heroHome);
       return;
     }
     const act = e.target.closest('[data-act]')?.dataset.act;
@@ -218,15 +231,32 @@ async function skcLoadLeaderboard(p){
   box.innerHTML = html;
 }
 
-function skcLadderPreview(p, i){
-  const r = SKC_RANKS[i];
-  const open = p.isAlfaFixed || i <= p.rankIdx;
-  const state = !open ? `<span class="skc-lp-tag is-locked">🔒 Se desbloquea con ${r.need}</span>`
-    : i === p.rankIdx ? '<span class="skc-lp-tag is-current">Tu tiburón actual</span>'
-    : '<span class="skc-lp-tag is-done">✓ Ya lo desbloqueaste</span>';
-  return `<div class="skc-lp${open ? '' : ' is-locked'}" data-i="${i}">` +
-    `<div class="skc-lp-shark">${skcSharkSVG(i)}</div>` +
-    `<div class="skc-lp-txt">${state}<b>${r.name}</b><span class="skc-lp-level">Nivel ${i + 1} de ${SKC_RANKS.length} · ${r.need}</span><p>${r.fact}</p></div></div>`;
+// Cambia el tiburon GRANDE de "Mi tiburón" por el que se toco en la escalera. El actual (o, sin
+// rango, el primero) vuelve a la vista normal con todos sus datos (heroHome); los demas muestran
+// su etiqueta (ya desbloqueado / candado), nivel y dato, con un boton para volver al tuyo.
+function skcHeroShow(p, i, home, initial){
+  const shark = document.getElementById('skcHeroShark'), info = document.getElementById('skcHeroInfo');
+  if(!shark || !info || !home) return;
+  const homeIdx = Math.max(0, p.rankIdx);
+  document.querySelectorAll('.skc-ladder-step').forEach(x => x.classList.toggle('is-selected', Number(x.dataset.rank) === i));
+  if(i === homeIdx){
+    shark.innerHTML = home.shark; info.innerHTML = home.info;
+    shark.classList.toggle('is-empty', !!home.empty); shark.classList.remove('is-locked');
+  } else {
+    const r = SKC_RANKS[i];
+    const open = p.isAlfaFixed || i <= p.rankIdx;
+    const tag = !open ? `<span class="skc-lp-tag is-locked">🔒 Se desbloquea con ${r.need.replace(' de volumen', '')}</span>`
+      : '<span class="skc-lp-tag is-done">✓ Ya lo desbloqueaste</span>';
+    shark.innerHTML = skcSharkSVG(i);
+    shark.classList.remove('is-empty'); shark.classList.toggle('is-locked', !open);
+    info.innerHTML = tag + `<div class="skc-prog-rank">${r.name}</div>` +
+      `<div class="skc-lp-level">Nivel ${i + 1} de ${SKC_RANKS.length} · ${r.need}</div><p class="skc-prog-fact">${r.fact}</p>` +
+      `<button type="button" class="skc-prog-btn ghost" data-act="hero-back">← Volver a ${p.rankIdx >= 0 ? 'mi tiburón' : 'empezar'}</button>`;
+  }
+  if(initial) return;
+  shark.classList.remove('skc-hero-swap'); void shark.offsetWidth; shark.classList.add('skc-hero-swap');
+  const hero = shark.closest('.skc-prog-hero');
+  if(hero && hero.getBoundingClientRect().top < 0) hero.scrollIntoView({ behavior:'smooth', block:'start' });
 }
 
 async function skcUseShield(p, btn){

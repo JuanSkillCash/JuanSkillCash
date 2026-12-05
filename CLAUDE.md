@@ -47,10 +47,11 @@ editar el sitemap a mano). Quitan las demás categorías, ventanas y módulos. N
 La home (`/`) sigue siendo la página completa (index.html / 404.html). Mi Arrecife
 (`herramientas/portafolio.html`, paquete `'full': True`) tiene dirección propia pero ES la página
 completa: sus widgets son pedazos reales de todas las demás herramientas. La Guarida
-(`herramientas/rangos.html`) es liviana. Desde dic-2026 TODOS pueden entrar a verla (tiburones y lo
-que desbloquea cada uno), pero sus herramientas siguen "en construcción" salvo para
-`WIP_UNLOCKED_USER_IDS` (clave `'guarida-herramientas'` en `WIP_OWNER_ONLY_CATEGORIES`, ver
-`guaridaToolAllowed` en `01-core-01-base.js`).
+(`herramientas/rangos.html`) es liviana. Está CERRADA: solo entran `WIP_UNLOCKED_USER_IDS`
+('rangos' en `WIP_OWNER_ONLY_CATEGORIES`; se abrió para todos unos días de dic-2026 y Juan pidió
+volver a cerrarla). Sus herramientas además tienen la clave `'guarida-herramientas'` (ver
+`guaridaToolAllowed` en `01-core-01-base.js`). Las 8 tarjetas de adentro tienen un ícono genérico
+provisional (`.guarida-ph`) — Juan NO quiere fotos de tiburones ahí; luego se harán tarjetas propias.
 Una herramienta nueva: agregarla a su paquete en `BUNDLES` y su ruta a `pages.json`. Declaran
 `window.SKC_PAGE`; cualquier navegación a algo que no tienen se vuelve una carga de página real
 hacia su URL (`skcPageHas`/`skcGoTo` en `01-core-01-base.js`). Se guardan como `ruta.html` (no
@@ -65,6 +66,11 @@ como elementos reales hasta que `hydrateLazySection()` lo despierta — al abrir
 de cargar colmillos.js, o ~4 s después de cargar. Código que busque algo de ahí al ARRANCAR no lo
 encuentra: usar delegación de eventos o llamar `hydrateLazySection` antes. Indicadores NO se durmió
 a propósito: su código toca ~240 de sus elementos al arrancar.
+
+**"← Volver" (dic-2026)**: en computador (≥861px) los `.cat-back-btn` de cada vista se ocultan y se
+muestra `#topbarBackBtn` en la fila de Bitunix/Telegram: un espejo que copia el texto del
+`.cat-back-btn` de la vista abierta y le hace click (IIFE al final de `01-core-01-base.js`). Un
+botón de volver nuevo: basta con darle la clase `.cat-back-btn` dentro de su vista. En celular no cambia.
 
 Muchos comentarios viejos del repo dicen "ver X en index.html": ahora X probablemente está en
 `assets/js/app/*.js` o `assets/css/app.css` (buscar con grep).
@@ -142,13 +148,11 @@ Juan aprobó tras varias vueltas; NO rediseñarlas sin que lo pida. Cómo están
   el acento en los demás temas) — nunca un azul fijo, sin resplandores de neón.
 - **Títulos/íconos** usan unidades `cqi` (tamaño según el ancho de CADA tarjeta) para que en
   laptops angostas los nombres largos no se monten sobre la ilustración.
-- **La Guarida**: desde dic-2026 se puede entrar (etiqueta "EN CONSTRUCCIÓN", botón "Acceder →");
-  lo de abajo sobre `.wip-locked` aplica solo si se vuelve a poner 'rangos' en
-  `WIP_OWNER_ONLY_CATEGORIES`. Antes: ya NO se
-  apaga toda la tarjeta (antes gris + opacity). El estado se comunica con la etiqueta
-  PRÓXIMAMENTE (pastilla oscura con puntito) y el botón: para el visitante muestra
-  `.arr-btn-off` ("Próximamente" + candado dibujado en líneas, aspecto deshabilitado); para el
-  dueño `.arr-btn-on` ("Acceder →"). El bloqueo real es del JS (`showCategoryDetail`), no del CSS.
+- **La Guarida** (cerrada, `.wip-locked`): NO se apaga toda la tarjeta y NO lleva pastilla/etiqueta
+  (Juan pidió quitarla). El estado se comunica solo con el botón: para el visitante
+  `.arr-btn-off` ("🚧 En construcción", borde dorado como los botones de las herramientas de
+  adentro); para dueño/probadores `.arr-btn-on` ("Acceder →"). El reverso dice "EN CONSTRUCCIÓN".
+  El bloqueo real es del JS (`showCategoryDetail`), no del CSS.
 - **Reverso** (`.cat-flip-back`, al tocar el botoncito redondo de girar — Juan pidió conservar
   SIEMPRE esa interacción, arriba a la derecha): mismo estilo del frente, con la misma foto muy
   tenue (`--back-foto`), lista con checks (2 columnas en las medianas/grande, 1 columna compacta

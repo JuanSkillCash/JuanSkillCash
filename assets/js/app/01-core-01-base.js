@@ -207,10 +207,10 @@ function renderCatPillTabs(cat){
 // hacer clic en la cajita) para que tambien bloquee un link directo a la ruta. 'rangos' es un
 // data-category real; 'sharkoins' es una clave propia (Sharkoins no vive en el sistema de
 // categorias) usada igual por showColmillosPage - Juan va a rehacer la tienda y otras partes.
-// dic-2026 (Juan): La Guarida ('rangos') YA se puede ver por todos - tiburones, escala y la lista de
-// herramientas que desbloquea cada uno - pero las HERRAMIENTAS de adentro (Grafico, Bitacora...)
-// siguen cerradas "en construccion" salvo para WIP_UNLOCKED_USER_IDS: clave 'guarida-herramientas'.
-const WIP_OWNER_ONLY_CATEGORIES = ['sharkoins', 'guarida-herramientas'];
+// dic-2026 (Juan): se abrio La Guarida ('rangos') para que todos la vieran y luego Juan pidio
+// volverla a CERRAR: solo dueño + WIP_UNLOCKED_USER_IDS entran. 'guarida-herramientas' se deja
+// (protege ademas las herramientas de adentro y sus rutas directas).
+const WIP_OWNER_ONLY_CATEGORIES = ['rangos', 'sharkoins', 'guarida-herramientas'];
 const WIP_UNLOCKED_USER_IDS = [
   'e4309251-6078-4233-aab3-6ab8d6c624e1', // Juan (dueño)
   '7fc2bf39-44e5-4055-aacb-e9f88bff6adc', // Jeison Velandia - probador de Rango de Manada
@@ -1381,3 +1381,37 @@ document.addEventListener('keydown', (e) => {
   }
 });
 
+
+/* ---- "← Volver" en la fila de arriba (dic-2026, Juan: "que quede en la misma fila de Bitunix y
+   Telegram, por lo menos en computador... en todas las herramientas, indicadores, en todo") ----
+   Cada vista sigue teniendo su propio .cat-back-btn (con su logica de siempre); en computador esos
+   quedan ocultos por CSS y #topbarBackBtn los reemplaza: copia el texto del que corresponde a la
+   vista abierta y, al tocarlo, le hace click a ese. "El que corresponde" = el .cat-back-btn cuyo
+   contenedor se esta mostrando; si hay varios (ej. una guia abierta dentro de Guias) gana el mas
+   especifico (cualquiera antes que #catBackBtn, y entre esos el ultimo en el documento). */
+(function(){
+  const top = document.getElementById('topbarBackBtn');
+  if(!top) return;
+  let target = null, queued = false;
+  function pick(){
+    let best = null;
+    document.querySelectorAll('.cat-back-btn:not(.topbar-back)').forEach(b => {
+      if(b.hidden || b.style.display === 'none') return;
+      const parent = b.parentElement;
+      if(!parent || !parent.getClientRects().length) return;
+      if(!best || best.id === 'catBackBtn' || b.id !== 'catBackBtn') best = b;
+    });
+    return best;
+  }
+  function sync(){
+    queued = false;
+    target = pick();
+    top.hidden = !target;
+    if(target && top.textContent !== target.textContent) top.textContent = target.textContent;
+  }
+  function queue(){ if(!queued){ queued = true; requestAnimationFrame(sync); } }
+  top.addEventListener('click', () => { const t = target || pick(); if(t) t.click(); });
+  new MutationObserver(queue).observe(document.body, { subtree:true, childList:true, attributes:true, attributeFilter:['style','class','hidden'] });
+  window.addEventListener('popstate', queue);
+  queue();
+})();

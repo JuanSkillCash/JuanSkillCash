@@ -87,7 +87,7 @@
 <link rel="preconnect" href="https://skillcash-youtube-live.juanchodigital86.workers.dev">
 <link rel="preconnect" href="https://nbvgyouzjscwtfukzxok.supabase.co">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:ital,wght@0,600;0,700;0,800;0,900;1,900&family=Space+Grotesk:wght@300;400;500;600;700&family=Caveat:wght@600;700&family=Space+Mono:wght@400;700&family=Bungee&family=Press+Start+2P&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/css/app.css?v=ccbb39a7">
+<link rel="stylesheet" href="/assets/css/app.css?v=69bf26d1">
 <!-- (dic-2026, velocidad) los <script src> de abajo viven al FINAL del body, y medido en un
      celular gama media el navegador recien los descubria ~2 s despues de recibir el HTML (el
      preload scanner no alcanzaba a llegar hasta alla mientras se armaba la pagina). Estas
@@ -96,7 +96,7 @@
      la ventaja (y el navegador baja el archivo dos veces). supabase-js ya tiene su propio
      preload mas arriba. -->
 <!-- app-modules:preload:start -->
-<link rel="preload" as="script" href="/assets/js/app/01-core-01-base.js?v=ceb47cf3">
+<link rel="preload" as="script" href="/assets/js/app/01-core-01-base.js?v=2e6a5c51">
 <link rel="preload" as="script" href="/assets/js/app/01b-core-utils.js?v=2c281ae3">
 <link rel="preload" as="script" href="/assets/js/app/03b-core-frases.js?v=9c0e7738">
 <link rel="preload" as="script" href="/assets/js/app/04-core-02-buscador.js?v=b578da3b">
@@ -112,7 +112,7 @@
 <link rel="preload" as="script" href="/assets/js/app/28-core-05-panorama.js?v=bf3bf6a5">
 <link rel="preload" as="script" href="/assets/js/app/29-core-06-extras.js?v=45120b61">
 <link rel="preload" as="script" href="/assets/js/app/29c-core-06b-extras.js?v=abd423af">
-<link rel="preload" as="script" href="/assets/js/app/29d-core-06c-progreso.js?v=fbdc8f5f">
+<link rel="preload" as="script" href="/assets/js/app/29d-core-06c-progreso.js?v=bee33c24">
 <link rel="preload" as="script" href="/assets/js/app/30-core-07-arranque.js?v=d29dc549">
 <!-- app-modules:preload:end -->
 <link rel="preload" as="script" href="/assets/js/hero-progress.js?v=1">
@@ -895,6 +895,11 @@
         <div class="price-ticker-track" id="priceTickerTrack"></div>
       </div>
 
+      <!-- dic-2026 (Juan): en computador el "← Volver" va en esta fila (la de Bitunix/Telegram) para
+           ahorrar un renglon. Es un espejo: copia el texto y hace click en el .cat-back-btn de la
+           vista abierta (que en computador queda oculto). Ver syncTopbarBack en 01-core-01-base.js -->
+      <button type="button" class="cat-back-btn topbar-back" id="topbarBackBtn" hidden>← Volver</button>
+
       <nav class="topbar-links">
         <a href="#" id="topbarInicio">Inicio</a>
       </nav>
@@ -1178,9 +1183,9 @@
       <div class="cat-flip-inner">
       <button type="button" class="cat-overview-card big cat-flip-front arr-hero" data-category="rangos" style="--c:var(--accent);--bc:color-mix(in srgb, var(--white) 16%, transparent);--tint:color-mix(in srgb, var(--accent) 7%, transparent)">
         <div class="arr-txt">
-          <div class="arr-top"><span class="arr-ico" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4c3 3 3 9 1 13"/><path d="M15 4c-3 3-3 9-1 13"/></svg></span><span class="cat-overview-title arr-title">La Guarida</span><span class="arr-tag soon">EN CONSTRUCCIÓN</span></div>
+          <div class="arr-top"><span class="arr-ico" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4c3 3 3 9 1 13"/><path d="M15 4c-3 3-3 9-1 13"/></svg></span><span class="cat-overview-title arr-title">La Guarida</span></div>
           <p class="arr-desc">Sube de rango y desbloquea herramientas.</p>
-          <span class="arr-btn"><span class="arr-btn-on">Acceder →</span><span class="arr-btn-off"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Próximamente</span></span>
+          <span class="arr-btn"><span class="arr-btn-on">Acceder →</span><span class="arr-btn-off">🚧 En construcción</span></span>
         </div>
         <div class="arr-img" aria-hidden="true"><img src="/assets/img/categorias/rangos.webp" alt="" width="1248" height="760" loading="lazy" decoding="async"></div>
       </button>
@@ -4067,7 +4072,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2"></script>
 <script>window.SKC_PAGE = {"tools": ["checklist", "walletcompare", "approvals", "inheritance", "tokenscanner"], "categories": ["seguridad"], "indicadores": false, "home": false};</script>
 <!-- app-modules:script:start -->
-<script src="/assets/js/app/01-core-01-base.js?v=ceb47cf3"></script>
+<script src="/assets/js/app/01-core-01-base.js?v=2e6a5c51"></script>
 <script src="/assets/js/app/01b-core-utils.js?v=2c281ae3"></script>
 <script src="/assets/js/app/03b-core-frases.js?v=9c0e7738"></script>
 <script src="/assets/js/app/04-core-02-buscador.js?v=b578da3b"></script>
@@ -4083,7 +4088,7 @@
 <script src="/assets/js/app/28-core-05-panorama.js?v=bf3bf6a5"></script>
 <script src="/assets/js/app/29-core-06-extras.js?v=45120b61"></script>
 <script src="/assets/js/app/29c-core-06b-extras.js?v=abd423af"></script>
-<script src="/assets/js/app/29d-core-06c-progreso.js?v=fbdc8f5f"></script>
+<script src="/assets/js/app/29d-core-06c-progreso.js?v=bee33c24"></script>
 <script src="/assets/js/app/30-core-07-arranque.js?v=d29dc549"></script>
 <!-- app-modules:script:end -->
 <script>
