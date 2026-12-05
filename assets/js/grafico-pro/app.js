@@ -33,7 +33,7 @@ function saveState(){ try { localStorage.setItem(STORE, JSON.stringify(state)); 
 const NOMBRES = { XAU: 'Oro', XAG: 'Plata', PAXG: 'Oro tokenizado (PAXG)', XAUT: 'Oro tokenizado (XAUT)', SPY: 'S&P 500 (ETF SPY)',
   QQQ: 'Nasdaq 100 (ETF QQQ)', CL: 'Petróleo WTI', TSLA: 'Tesla', AAPL: 'Apple', NVDA: 'Nvidia', BTC: 'Bitcoin', ETH: 'Ethereum',
   SOL: 'Solana', XRP: 'XRP', DOGE: 'Dogecoin', BNB: 'BNB' };
-const EX_LABEL = { BITUNIX: 'Bitunix', BINANCE: 'Binance', BINANCEF: 'Binance Futuros' };
+const EX_LABEL = { BITUNIX: 'Bitunix', BITGET: 'Bitget', BYBIT: 'Bybit', BINANCE: 'Binance', BINANCEF: 'Binance Futuros' };
 function marketLabel(m){ return m === 'perp' ? 'Perpetuo' : 'Spot'; }
 function shortLabel(id){
   const p = parseSymbolId(id); if(!p) return id;
@@ -45,15 +45,19 @@ const TF_LABEL = { '1m': '1m', '3m': '3m', '5m': '5m', '15m': '15m', '30m': '30m
   '8h': '8H', '12h': '12H', '1d': '1D', '3d': '3D', '1w': '1S', '1M': '1M' };
 /* temporalidad personalizada (ej. 7m, 10h, 2d): se arma juntando velas de la nativa mas grande que
    la divida exacto. Devuelve {tf, ms, base, factor} o null */
-function parseTf(tf){
-  if(TF_MS[tf]) return { tf, ms: TF_MS[tf], base: tf, factor: 1 };
-  const m = /^(\d{1,3})([mhdw])$/.exec(tf || '');
-  if(!m) return null;
-  const n = +m[1];
-  const unit = { m: 6e4, h: 36e5, d: 864e5, w: 6048e5 }[m[2]];
-  const ms = n * unit;
+function parseTf(tf, adapter){
+  const tfs = adapter && adapter.tfs ? adapter.tfs : NATIVE_TFS;
+  if(tfs.includes(tf)) return { tf, ms: TF_MS[tf], base: tf, factor: 1 };
+  let ms;
+  if(TF_MS[tf]) ms = TF_MS[tf]; // nativa en otros exchanges pero no en este (ej. 8H en Bybit): se arma juntando velas
+  else {
+    const m = /^(\d{1,3})([mhdw])$/.exec(tf || '');
+    if(!m) return null;
+    ms = +m[1] * { m: 6e4, h: 36e5, d: 864e5, w: 6048e5 }[m[2]];
+  }
+  if(tf === '1M') return null;
   if(ms < 6e4 || ms > 6048e5 * 8) return null;
-  const base = NATIVE_TFS.filter(t => t !== '1M' && t !== '1w' && t !== '3d' && ms % TF_MS[t] === 0).sort((a, b) => TF_MS[b] - TF_MS[a])[0];
+  const base = tfs.filter(t => t !== '1M' && t !== '1w' && t !== '3d' && ms % TF_MS[t] === 0).sort((a, b) => TF_MS[b] - TF_MS[a])[0];
   if(!base) return null;
   return { tf, ms, base, factor: ms / TF_MS[base] };
 }
@@ -300,8 +304,8 @@ function showOverlay(msg, isError){
   if(rb) rb.addEventListener('click', () => loadSymbol());
 }
 function friendlyError(err, ex){
-  if(ex === 'BINANCEF' && (err.status === 451 || err.status === 403 || err instanceof TypeError))
-    return 'Binance Futuros no responde desde tu país o red. Prueba el mismo par en Bitunix o en Binance spot.';
+  if((ex === 'BINANCEF' || ex === 'BYBIT') && (err.status === 451 || err.status === 403 || err instanceof TypeError))
+    return EX_LABEL[ex] + ' no responde desde tu país o red. Prueba el mismo par en Bitunix o Bitget.';
   if(/frequen|limit|busy/i.test(err && err.message || '') || (err && err.status === 429))
     return EX_LABEL[ex] + ' está recibiendo muchas consultas en este momento. Espera unos segundos y vuelve a intentar.';
   return 'No se pudieron cargar las velas (' + (err && err.message || 'error') + '). Revisa tu conexión e intenta de nuevo.';
@@ -309,8 +313,8 @@ function friendlyError(err, ex){
 async function fetchBack(adapter, sym, tf, endMs, count){
   // pide hacia atras en paginas hasta juntar "count" velas nativas
   let out = [], end = endMs;
-  const limit = adapter.maxLimit;
   for(let guard = 0; guard < 12 && out.length < count; guard++){
+    const limit = adapter.pageLimit ? adapter.pageLimit(end) : adapter.maxLimit;
     if(guard) await window.GPDatos.sleep(250); // pausa entre paginas: Bitunix frena si se le pide muy seguido
     const page = await adapter.getBars(sym, tf, end, Math.min(limit, count - out.length));
     if(!page.length) break;
@@ -328,9 +332,11 @@ function initialCount(){ return Math.min(3000, Math.max(400, 500 * tfInfo.factor
 async function loadSymbol(){
   const token = ++loadToken;
   if(unsubBars){ unsubBars(); unsubBars = null; }
+  // una vela en vivo del grafico anterior que todavia no se pinto NO debe caer en el nuevo
+  clearTimeout(liveTimer); liveTimer = null; pendingLive = null;
   const parsed = parseSymbolId(state.symbol) || parseSymbolId(DEFAULT_STATE.symbol);
   state.symbol = parsed.id;
-  tfInfo = parseTf(state.tf) || parseTf('1h');
+  tfInfo = parseTf(state.tf, parsed.adapter) || parseTf('1h', parsed.adapter);
   state.tf = tfInfo.tf;
   saveState();
   history.replaceState(null, '', location.pathname + '?s=' + encodeURIComponent(state.symbol) + '&tf=' + encodeURIComponent(state.tf));
@@ -366,14 +372,15 @@ function subscribeLive(parsed, token){
   const lastNative = baseBars[baseBars.length - 1];
   unsubBars = parsed.adapter.subscribeBars(parsed.sym, tfInfo.base, lastNative, bar => {
     if(token !== loadToken) return;
-    pendingLive = bar;
+    pendingLive = { bar, token };
     if(!liveTimer) liveTimer = setTimeout(applyLive, 200); // como mucho 5 repintadas por segundo
   });
 }
 function applyLive(){
   liveTimer = null;
-  const bar = pendingLive; pendingLive = null;
-  if(!bar || !mainSeries) return;
+  const p = pendingLive; pendingLive = null;
+  if(!p || p.token !== loadToken || !mainSeries) return;
+  const bar = p.bar;
   const last = baseBars[baseBars.length - 1];
   if(last && bar.time < last.time) return;
   if(last && bar.time === last.time) baseBars[baseBars.length - 1] = bar; else baseBars.push(bar);
@@ -707,7 +714,7 @@ function renderSymbolResults(){
   const exs = symFilter === 'ALL' ? Object.keys(EXCHANGES) : [symFilter];
   let all = [];
   exs.forEach(ex => { (symbolCache[ex] || []).forEach(s => all.push(s)); });
-  const exOrder = { BITUNIX: 0, BINANCEF: 1, BINANCE: 2 };
+  const exOrder = { BITUNIX: 0, BITGET: 1, BYBIT: 2, BINANCEF: 3, BINANCE: 4 };
   const scored = all.map(s => { const m = symbolMatches(s, q); return { s, score: m ? m + (s.quote === 'USDT' ? 0.2 : 0) : 0 }; }).filter(x => x.score > 0);
   scored.sort((a, b) => b.score - a.score || exOrder[a.s.ex] - exOrder[b.s.ex] || a.s.sym.localeCompare(b.s.sym));
   const top = scored.slice(0, 80);
@@ -756,7 +763,7 @@ function renderWatchlist(){
   list.innerHTML = state.watchlist.map(id => {
     const p = parseSymbolId(id); if(!p) return '';
     const base = (symbolCache[p.ex] || []).find(s => s.id === id);
-    const nm = base && NOMBRES[base.base] ? NOMBRES[base.base] : EX_LABEL[p.ex];
+    const nm = (base && NOMBRES[base.base] ? NOMBRES[base.base] + ' · ' : '') + EX_LABEL[p.ex];
     return '<div class="gp-w-row' + (id === state.symbol ? ' is-on' : '') + '" data-id="' + id + '"><button class="gp-w-open"><b>' + shortLabel(id) + '</b><small>' + nm + '</small></button>' +
       '<span class="gp-w-price" data-v="">—</span><span class="gp-w-chg">—</span><button class="gp-w-del" title="Quitar de la lista">' + ICON.x + '</button></div>';
   }).join('') || '<p class="gp-muted">Tu lista está vacía. Usa “+ Agregar” para sumar el gráfico actual.</p>';
@@ -797,7 +804,13 @@ initDrawings();
 updateToolbar();
 updateHeader();
 renderWatchlist();
-loadSymbols('BITUNIX').then(() => { if(symInfo && !symInfo.meta){ symInfo.meta = symbolCache.BITUNIX.find(s => s.id === symInfo.id) || null; updateHeader(); } renderWatchlist(); });
+// listas de simbolos: la del exchange abierto (nombre y decimales del encabezado) y las de la lista
+[...new Set([(parseSymbolId(state.symbol) || {}).ex || 'BITUNIX'].concat(state.watchlist.map(id => (parseSymbolId(id) || {}).ex).filter(Boolean)))].forEach(ex => {
+  loadSymbols(ex).then(list => {
+    if(symInfo && symInfo.ex === ex && !symInfo.meta){ symInfo.meta = list.find(s => s.id === symInfo.id) || null; updateHeader(); }
+    renderWatchlist();
+  });
+});
 loadSymbol();
 window.GP = { chart, get bars(){ return bars; }, state, loadSymbol }; // para depurar desde la consola
 })();

@@ -7,9 +7,9 @@
      (es una app a pantalla completa, sin el menu del sitio). Codigo en assets/js/grafico-pro/ y
      assets/css/grafico-pro.css. noindex mientras sea beta. -->
 <meta name="robots" content="noindex">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://skillcash-mercados.juanchodigital86.workers.dev wss://fapi.bitunix.com https://data-api.binance.vision wss://data-stream.binance.vision https://fapi.binance.com wss://fstream.binance.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://skillcash-mercados.juanchodigital86.workers.dev wss://fapi.bitunix.com https://api.bitget.com wss://ws.bitget.com https://api.bybit.com wss://stream.bybit.com https://data-api.binance.vision wss://data-stream.binance.vision https://fapi.binance.com wss://fstream.binance.com; object-src 'none'; base-uri 'self'; form-action 'self'">
 <title>Gráfico Pro – SkillCash Tools</title>
-<meta name="description" content="Gráfico profesional gratis: velas en vivo de Bitunix y Binance, indicadores sin límite, dibujos y lista de seguimiento.">
+<meta name="description" content="Gráfico profesional gratis: velas en vivo de Bitunix, Bitget, Bybit y Binance, indicadores sin límite, dibujos y lista de seguimiento.">
 <meta name="theme-color" content="#0b0e1a">
 <link rel="icon" type="image/png" href="/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -78,7 +78,7 @@
       </div>
       <div class="gp-watch-cols"><span>Símbolo</span><span>Último</span><span>24h</span></div>
       <div class="gp-watch-list" id="gpWatchList"></div>
-      <p class="gp-watch-foot">Datos: Bitunix y Binance, en vivo. Gráfico: TradingView Lightweight Charts™.</p>
+      <p class="gp-watch-foot">Datos: Bitunix, Bitget, Bybit y Binance, en vivo. Gráfico: TradingView Lightweight Charts™.</p>
     </aside>
   </div>
 </div>
@@ -108,6 +108,8 @@
     <div class="gp-tabs" id="gpSymTabs">
       <button data-ex="ALL" class="is-on">Todos</button>
       <button data-ex="BITUNIX">Bitunix</button>
+      <button data-ex="BITGET">Bitget</button>
+      <button data-ex="BYBIT">Bybit</button>
       <button data-ex="BINANCEF">Binance Futuros</button>
       <button data-ex="BINANCE">Binance Spot</button>
     </div>
@@ -129,9 +131,9 @@
 </div>
 
 <script src="/assets/vendor/lightweight-charts-5.3.0/lightweight-charts.standalone.production.js"></script>
-<script src="/assets/js/grafico-pro/datos.js?v=07ae0e64"></script>
+<script src="/assets/js/grafico-pro/datos.js?v=895a1e73"></script>
 <script src="/assets/js/grafico-pro/indicadores.js?v=e44e34d5"></script>
 <script src="/assets/js/grafico-pro/dibujos.js?v=94c18e8f"></script>
-<script src="/assets/js/grafico-pro/app.js?v=cd5c23ab"></script>
+<script src="/assets/js/grafico-pro/app.js?v=cf2a8c93"></script>
 </body>
 </html>
