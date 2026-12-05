@@ -80,7 +80,9 @@ function skcRenderProgress(p){
       `<span class="skc-ladder-name">${r.short}</span><span class="skc-ladder-need">${r.need}</span>` +
       (i === p.rankIdx ? '<span class="skc-ladder-you">Tú</span>' : '') + '</button>';
   });
-  html += `</div><p class="skc-ladder-info" id="skcLadderInfo">${cur ? `<b>${cur.name}:</b> ${cur.fact}` : 'Toca un tiburón para conocerlo.'}</p>` +
+  // Juan (dic-2026): tocar un tiburon YA desbloqueado (el actual o los anteriores) lo muestra grande
+  // aqui debajo, solo para verlo; los que faltan salen como silueta con el candado y lo que piden.
+  html += `</div><div class="skc-ladder-info" id="skcLadderInfo">${skcLadderPreview(p, Math.max(0, p.rankIdx))}</div>` +
     '<p class="skc-prog-note"><b>Mes vencido:</b> lo que operas en un mes es tu tiburón durante todo el mes siguiente. El volumen no se acumula: cada mes empieza en cero. En tu primer mes, tu tiburón sube en vivo. Tu foto de perfil lleva el marco de tu tiburón.</p></section>';
 
   // ---- 3. racha (Juan, dic-2026): calendario a la IZQUIERDA y los numeros a la DERECHA. Cada dia
@@ -165,8 +167,10 @@ function skcRenderProgress(p){
   body.onclick = async e => {
     const step = e.target.closest('.skc-ladder-step');
     if(step){
-      const r = SKC_RANKS[Number(step.dataset.rank)];
-      document.getElementById('skcLadderInfo').innerHTML = `<b>${r.name}</b> · ${r.need}. ${r.fact}`;
+      const i = Number(step.dataset.rank);
+      body.querySelectorAll('.skc-ladder-step.is-selected').forEach(x => x.classList.remove('is-selected'));
+      step.classList.add('is-selected');
+      document.getElementById('skcLadderInfo').innerHTML = skcLadderPreview(p, i);
       return;
     }
     const act = e.target.closest('[data-act]')?.dataset.act;
@@ -212,6 +216,17 @@ async function skcLoadLeaderboard(p){
       '</div>';
   });
   box.innerHTML = html;
+}
+
+function skcLadderPreview(p, i){
+  const r = SKC_RANKS[i];
+  const open = p.isAlfaFixed || i <= p.rankIdx;
+  const state = !open ? `<span class="skc-lp-tag is-locked">🔒 Se desbloquea con ${r.need}</span>`
+    : i === p.rankIdx ? '<span class="skc-lp-tag is-current">Tu tiburón actual</span>'
+    : '<span class="skc-lp-tag is-done">✓ Ya lo desbloqueaste</span>';
+  return `<div class="skc-lp${open ? '' : ' is-locked'}" data-i="${i}">` +
+    `<div class="skc-lp-shark">${skcSharkSVG(i)}</div>` +
+    `<div class="skc-lp-txt">${state}<b>${r.name}</b><span class="skc-lp-level">Nivel ${i + 1} de ${SKC_RANKS.length} · ${r.need}</span><p>${r.fact}</p></div></div>`;
 }
 
 async function skcUseShield(p, btn){
