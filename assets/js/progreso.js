@@ -83,32 +83,56 @@ function skcRenderProgress(p){
   html += `</div><p class="skc-ladder-info" id="skcLadderInfo">${cur ? `<b>${cur.name}:</b> ${cur.fact}` : 'Toca un tiburón para conocerlo.'}</p>` +
     '<p class="skc-prog-note"><b>Mes vencido:</b> lo que operas en un mes es tu tiburón durante todo el mes siguiente. El volumen no se acumula: cada mes empieza en cero. En tu primer mes, tu tiburón sube en vivo. Tu foto de perfil lleva el marco de tu tiburón.</p></section>';
 
-  // ---- 3. racha
+  // ---- 3. racha (Juan, dic-2026): calendario a la IZQUIERDA y los numeros a la DERECHA. Cada dia
+  // dice claramente que paso: racha actual (fuego), entraste (check), no entraste (x), salvavidas.
+  // Los dias seguidos de una misma semana se unen con una barrita (cadena de racha).
   const todayMs = skcKeyMs(todayKeyUTC());
   const dow = (new Date(todayMs).getUTCDay() + 6) % 7; // 0 = lunes
   const startMs = todayMs - (dow + 28) * SKC_DAY; // lunes de hace 4 semanas
-  html += '<section class="skc-plate skc-streak"><h3 class="skc-prog-h is-first">Racha</h3>' +
-    '<div class="skc-streak-nums">' +
-      `<div><b>🔥 ${p.streak.current}</b><span>día${p.streak.current === 1 ? '' : 's'} seguidos</span></div>` +
-      `<div><b>${p.streak.best}</b><span>mejor racha</span></div>` +
-      `<div><b>${p.metrics.visits}</b><span>días en total</span></div>` +
-    '</div><div class="skc-cal">' + ['L', 'M', 'M', 'J', 'V', 'S', 'D'].map(d => `<span class="skc-cal-h">${d}</span>`).join('');
+  const MES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+  const isOn = ms => ms <= todayMs && (p.visitDays.has(skcMsKey(ms)) || p.shieldDays.has(skcMsKey(ms)) || (ms === todayMs && !p.guest));
+  const streakFrom = p.guest ? Infinity : todayMs - (Math.max(1, p.streak.current) - 1) * SKC_DAY;
+  let cal = '<div class="skc-cal">' + ['L', 'M', 'M', 'J', 'V', 'S', 'D'].map(d => `<span class="skc-cal-h">${d}</span>`).join('');
   for(let i = 0; i < 35; i++){
-    const ms = startMs + i * SKC_DAY, k = skcMsKey(ms);
-    const cls = ms > todayMs ? 'is-future' : (p.visitDays.has(k) || (ms === todayMs && !p.guest)) ? 'is-on' : p.shieldDays.has(k) ? 'is-shield' : 'is-off';
-    const tip = ms > todayMs ? '' : `${k}${cls === 'is-shield' ? ' (salvavidas)' : cls === 'is-on' ? ' ✓' : ''}`;
-    html += `<span class="skc-cal-d ${cls}${ms === todayMs ? ' is-today' : ''}" title="${tip}">${new Date(ms).getUTCDate()}</span>`;
+    const ms = startMs + i * SKC_DAY, k = skcMsKey(ms), dt = new Date(ms);
+    let cls, icon, tip;
+    if(ms > todayMs){ cls = 'is-future'; icon = ''; tip = ''; }
+    else if(p.shieldDays.has(k) && !p.visitDays.has(k)){ cls = 'is-shield'; icon = '🛟'; tip = 'salvavidas'; }
+    else if(isOn(ms)){ cls = ms >= streakFrom ? 'is-streak' : 'is-on'; icon = ms >= streakFrom ? '🔥' : '✓'; tip = ms >= streakFrom ? 'racha actual' : 'entraste'; }
+    else { cls = 'is-off'; icon = '✕'; tip = 'no entraste'; }
+    const joinL = i % 7 !== 0 && ms <= todayMs && isOn(ms) && isOn(ms - SKC_DAY) ? ' j-l' : '';
+    const label = dt.getUTCDate() === 1 ? `${MES[dt.getUTCMonth()]}` : '';
+    cal += `<span class="skc-cal-d ${cls}${joinL}${ms === todayMs ? ' is-today' : ''}" style="--i:${i}" title="${k}${tip ? ' · ' + tip : ''}">` +
+      `<b>${dt.getUTCDate()}</b>${label ? `<small>${label}</small>` : ''}${icon ? `<i>${icon}</i>` : ''}</span>`;
   }
-  html += '</div>';
+  cal += '</div><div class="skc-cal-legend"><span><i class="lg-streak"></i>Racha actual</span><span><i class="lg-on"></i>Entraste</span><span><i class="lg-off"></i>No entraste</span><span><i class="lg-shield"></i>Salvavidas</span></div>';
+  // proximo nivel de la cicatriz "Racha Imparable" (3 / 7 / 30) para darle una meta
+  const rTiers = (SKC_SCARS.find(x => x.id === 'racha') || { tiers: [3, 7, 30] }).tiers;
+  const goal = rTiers.find(t => t > p.streak.current);
+  const sc = p.streak.current;
+  const msg = p.guest ? 'Inicia sesión y entra cada día para encender tu racha.'
+    : goal ? `Te falta${goal - sc === 1 ? '' : 'n'} <b>${goal - sc} día${goal - sc === 1 ? '' : 's'}</b> para llegar a ${goal} y subir la cicatriz <b>Racha Imparable</b>.`
+    : '¡Racha legendaria! Ya tienes la cicatriz Racha Imparable al máximo.';
+  html += '<section class="skc-plate skc-streak"><h3 class="skc-prog-h is-first">Racha</h3><div class="skc-streak-grid">' +
+    `<div class="skc-streak-cal">${cal}</div>` +
+    '<div class="skc-streak-side">' +
+      `<div class="skc-streak-hero${sc >= 3 ? ' is-hot' : ''}"><span class="skc-streak-flame" aria-hidden="true">🔥</span>` +
+        `<div><b>${sc}</b><span>día${sc === 1 ? '' : 's'} seguido${sc === 1 ? '' : 's'}</span></div></div>` +
+      `<p class="skc-streak-msg">${msg}</p>` +
+      `<div class="skc-streak-goal"><div style="width:${goal ? Math.min(100, sc / goal * 100).toFixed(0) : 100}%"></div></div>` +
+      '<div class="skc-streak-nums">' +
+        `<div><b>${p.streak.best}</b><span>mejor racha</span></div>` +
+        `<div><b>${p.metrics.visits}</b><span>días en total</span></div>` +
+      '</div>';
   if(p.shieldOffer){
     html += '<div class="skc-shield">' +
       `<div><b>Ayer no entraste</b> y tu racha de ${p.shieldOffer.lost} día${p.shieldOffer.lost === 1 ? '' : 's'} se cortó. Usa un salvavidas y recupérala.</div>` +
       `<button type="button" class="skc-prog-btn" data-act="shield">Usar salvavidas · ${SKC_SHIELD_COST} Sharkoins</button>` +
       '<div class="skc-shield-msg" id="skcShieldMsg"></div></div>';
   } else {
-    html += `<p class="skc-prog-note">Si un día se te pasa entrar, al día siguiente aparece aquí un <b>salvavidas</b> (${SKC_SHIELD_COST} Sharkoins) para no perder tu racha.</p>`;
+    html += `<p class="skc-prog-note">Si un día se te pasa entrar, al día siguiente aparece aquí un <b>salvavidas</b> 🛟 (${SKC_SHIELD_COST} Sharkoins) para no perder tu racha.</p>`;
   }
-  html += '</section>';
+  html += '</div></div></section>';
 
   // ---- 4. cicatrices de batalla
   html += `<section class="skc-plate"><h3 class="skc-prog-h is-first">Cicatrices de Batalla <span class="skc-prog-count">${p.scarsEarned} / ${SKC_SCAR_MAX}</span></h3><div class="skc-scars">`;
