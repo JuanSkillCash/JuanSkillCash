@@ -41,13 +41,46 @@ TODAS las páginas) + estilos al final de `assets/css/app.css` (prefijo `skc-`).
 5. La escalera de La Guarida usa los mismos tiburones dibujados.
 
 ## Fase 2 (pendiente): ilustraciones de los 5 tiburones
-Hoy son dibujos de líneas (SVG, toman el color del tema) en `skcSharkSVG(idx)`. Para cambiarlos
-por ilustraciones: una imagen por rango en `assets/img/rangos/<id>.webp` (fondo transparente,
-tiburón de perfil mirando a la derecha, mismo encuadre en las 5) y que `skcSharkSVG` devuelva
-`<img>`. Estilo sugerido: el de `docs/estilo-banners-atlantis-tiburones.md` (marcas teal+dorado),
-cada especie con su rasgo (rayas del tigre, cabeza de martillo, Groenlandia rechoncho y
-grisáceo, blanco con contrasombra, megalodón enorme con mandíbula abierta). Pedirle a Juan
-aprobación de UNA antes de generar las 5.
+Hoy son dibujos de líneas (SVG, toman el color del tema) en `skcSharkSVG(idx)`. Para cambiarlos:
+una imagen por rango en `assets/img/rangos/<id>.webp` y que `skcSharkSVG` devuelva `<img>`.
+Juan genera las imágenes; se aprueba primero UNA (el Tigre) antes de las otras 4.
+
+Estilo: el de `docs/estilo-banners-atlantis-tiburones.md` ("Semi-realistic painterly
+illustration", marcas teal + puntitos dorados), pero SOLO el tiburón sobre fondo liso oscuro
+(sin arrecife ni barco), porque va encima de la ventana, la escalera y la tarjeta para compartir.
+Idea de "crecer": las marcas brillantes aumentan de rango en rango (Tigre casi apagado,
+Megalodón lleno de dorado). Todas con el mismo encuadre para que se vean como una colección.
+
+Bloque común (va igual en las 5, reemplazando [ESPECIE]):
+```
+Semi-realistic painterly illustration of a single [ESPECIE], full body, side profile facing
+right, slightly angled from above (three-quarter view), swimming horizontally, centered, the
+whole shark visible from snout to tail tip and filling about 80% of the image width.
+Thin tribal/circuit-like bioluminescent markings run along its back and flanks, tapering toward
+the tail: fine teal lines with small individual golden-yellow dots scattered inside the pattern
+(two tones, never one solid color). Dark eyes without shine. Soft deep blue-purple dusk rim
+light from above. Isolated on a plain, flat, very dark navy blue background, nothing else:
+no reef, no rocks, no shipwreck, no bubbles, no text, no logo, no watermark.
+Landscape orientation, 3:2 aspect ratio.
+```
+[ESPECIE] por rango:
+1. Tigre: `young juvenile tiger shark, small and slender, faint dark vertical tiger stripes on
+   its back, short blunt snout, curious look; only a few faint markings`
+2. Martillo: `great hammerhead shark, wide flat hammer-shaped head clearly visible with an eye
+   at each tip, tall sickle-shaped dorsal fin; more markings than a juvenile`
+3. Groenlandia: `ancient Greenland shark, thick heavy rounded body, small fins, short rounded
+   snout, mottled grey-brown skin with old scars and a few tiny ice crystals, calm and wise;
+   markings clearly visible`
+4. Gran Blanco: `large adult great white shark, powerful torpedo body, pointed conical snout,
+   sharp line between dark grey back and white belly, mouth slightly open showing rows of
+   teeth; bright markings`
+5. Megalodón: `colossal prehistoric megalodon, massive and bulky, jaws wide open with huge
+   serrated teeth, battle scars on its snout; the most numerous and brightest markings, many
+   golden dots and a faint golden aura around it — the ultimate apex predator`
+
+Al recibirlas: recortar (quitar sello "Made with AI" si trae), pasar a .webp (quality=85),
+guardar en `assets/img/rangos/`, y verificar con Playwright la ventana, la escalera, la
+animación y la tarjeta para compartir en 1400px y 390px.
 
 ## Fase 3 (ideas pendientes)
 - Marco del avatar según el rango (visible en ranking y tienda).
