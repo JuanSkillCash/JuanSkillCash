@@ -66,3 +66,45 @@ try:
     ws.close()
 except Exception as e:
     print('WS ERROR', e)
+
+print('=' * 100)
+print('Worker skillcash-mercados')
+W = 'https://skillcash-mercados.juanchodigital86.workers.dev/bitunix/api/v1/futures/market/'
+for p in ['kline?symbol=SOLUSDT&interval=1h&limit=2', 'kline?symbol=SOLUSDT&interval=1h&limit=2',
+          'tickers?symbols=BTCUSDT', 'trading_pairs', 'nada']:
+    try:
+        r = requests.get(W + p, headers=H, timeout=20)
+        print(p, r.status_code, r.headers.get('X-Skc-Cache'), r.headers.get('Access-Control-Allow-Origin'), r.text[:200])
+    except Exception as e:
+        print(p, 'ERROR', e)
+r = requests.get(W + 'tickers?symbols=BTCUSDT', headers={'Origin': 'https://evil.example'}, timeout=20)
+print('origen ajeno ->', r.status_code)
+
+print('=' * 100)
+print('Lista de pares: quotes y simbolos no cripto')
+j = requests.get('https://fapi.bitunix.com/api/v1/futures/market/trading_pairs', timeout=20).json()['data']
+from collections import Counter
+print(Counter(p['quote'] for p in j), Counter(p['symbolStatus'] for p in j))
+print([p['symbol'] for p in j if p['base'] in ('SPY', 'QQQ', 'CL', 'XAU', 'XAUT', 'PAXG', 'NVDA', 'TSLA', 'AAPL', 'XAG')])
+print('max limit 200?', len(requests.get('https://fapi.bitunix.com/api/v1/futures/market/kline?symbol=BTCUSDT&interval=1m&limit=500', timeout=20).json()['data']))
+
+print('=' * 100)
+print('Canales de velas del WebSocket')
+CH = ['1min', '3min', '5min', '15min', '30min', '60min', '1h', '2h', '4h', '6h', '8h', '12h', '1day', '3day', '1week', '1month']
+ws = websocket.create_connection('wss://fapi.bitunix.com/public/', timeout=15)
+ws.recv()
+ws.send(json.dumps({'op': 'subscribe', 'args': [{'symbol': 'BTCUSDT', 'ch': 'market_kline_' + c} for c in CH]}))
+seen = {}
+t0 = time.time()
+while time.time() - t0 < 6:
+    try:
+        m = json.loads(ws.recv())
+    except Exception:
+        break
+    ch = m.get('ch')
+    if ch and ch not in seen:
+        seen[ch] = m
+for c in CH:
+    m = seen.get('market_kline_' + c)
+    print(c, 'OK ' + json.dumps(m)[:220] if m else 'sin datos')
+ws.close()
