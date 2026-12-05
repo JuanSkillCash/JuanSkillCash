@@ -117,6 +117,38 @@ veces que un ajuste lo dejó así sin querer:
   deliberadamente NO usa `--grad-caja` — se quedó con su degradado viejo a
   propósito, pendiente de que Juan pida cambios ahí por separado.
 
+## Tarjetas de "Tus Herramientas" (home) — diseño con foto (dic-2026)
+
+Las 6 tarjetas de categoría de la home (`.cat-overview-card.arr-hero`) tienen un diseño que
+Juan aprobó tras varias vueltas; NO rediseñarlas sin que lo pida. Cómo están armadas:
+
+- **Orden**: Mi Arrecife grande a todo el ancho (`.cat-flip-outer.arr-wide`), Sonar + La
+  Guarida de a dos (`.cat-overview-featured`), y abajo las 3 pequeñas (`.cat-overview-grid`).
+- **Frente**, de arriba a abajo: ícono en cuadrito + título (`.arr-title`, conserva también la
+  clase `.cat-overview-title` porque `CATEGORY_LABELS` la lee), etiqueta GRATIS/PRÓXIMAMENTE
+  debajo del título (`.arr-tag`), descripción corta (`.arr-desc`, máx. 2 líneas — Juan pidió
+  textos breves, no alargarlos) y botón "Acceder →" abajo (`.arr-btn`).
+- **Foto**: `assets/img/categorias/<categoria>.webp` (sin el sello "Made with AI"), a la derecha
+  ocupando la tarjeta, fundida con `mask-image` (degradé); en temas claros el degradé es más
+  largo. En celular (≤720px) la foto va arriba y el texto debajo. Juan pidió NO generar ni
+  reemplazar estas imágenes.
+- **Colores**: todo sale del tema activo (`--arr-luz` = `--sb-glow`, que es celeste en Original y
+  el acento en los demás temas) — nunca un azul fijo, sin resplandores de neón.
+- **Títulos/íconos** usan unidades `cqi` (tamaño según el ancho de CADA tarjeta) para que en
+  laptops angostas los nombres largos no se monten sobre la ilustración.
+- **La Guarida** (`.wip-locked`, la pone `updateWipLockVisuals` según el usuario): ya NO se
+  apaga toda la tarjeta (antes gris + opacity). El estado se comunica con la etiqueta
+  PRÓXIMAMENTE (pastilla oscura con puntito) y el botón: para el visitante muestra
+  `.arr-btn-off` ("Próximamente" + candado dibujado en líneas, aspecto deshabilitado); para el
+  dueño `.arr-btn-on` ("Acceder →"). El bloqueo real es del JS (`showCategoryDetail`), no del CSS.
+- **Reverso** (`.cat-flip-back`, al tocar el botoncito redondo de girar — Juan pidió conservar
+  SIEMPRE esa interacción, arriba a la derecha): mismo estilo del frente, con la misma foto muy
+  tenue (`--back-foto`), lista con checks (2 columnas en las medianas/grande, 1 columna compacta
+  en las pequeñas para que quepan las 8 de Zona de Caza). Los textos del reverso (y el
+  "LAS N HERRAMIENTAS", que se cuenta solo) no se tocan.
+- Al cambiar algo aquí, medir con Playwright en 1400, 1180, 900 y celular que ningún botón quede
+  pegado o tapado (frente y reverso) y que el tilt siga dando `matrix3d`.
+
 ## `assets/js/tarjetas-magicas.js` — NUNCA tocar el tilt/glow de "Tus Herramientas"
 
 Controla, en las 7 tarjetas de categoría de la home (`.cat-overview-card`):

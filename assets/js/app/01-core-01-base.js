@@ -50,8 +50,12 @@ const categoryOverviewGrid = document.getElementById('categoryOverviewGrid');
 const categoryDetailView = document.getElementById('categoryDetailView');
 
 function setIndicMobileMode(active){
+  // Juan (dic-2026): dentro de Sonar de Mercado el menú mostraba SOLO los indicadores (modo
+  // .indic-active) y había que tocar "Menú principal" para ver lo demás. Ahora el menú sale
+  // completo de una vez, con Sonar desplegado (filterSidebarNav('indicadores') lo despliega) -
+  // el modo "solo indicadores" ya no se activa. Se deja la función para no tocar sus llamadas.
   const sb = document.getElementById('sidebar');
-  if(sb) sb.classList.toggle('indic-active', active);
+  if(sb) sb.classList.remove('indic-active');
 }
 /* ---- muestra/oculta una lista plana de hermanos de un .sb-cat-label, respetando el plegado
    propio de cada sub-encabezado .indic-cat-label que haya entre ellos (ej. "₿ BTC" dentro de

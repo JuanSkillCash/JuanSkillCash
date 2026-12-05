@@ -5109,3 +5109,110 @@ body:has(.sidebar.mobile-open) #pwaInstallBtn{display:none !important}
   .arr-hero .arr-desc,.cat-flip-outer.arr-wide .arr-desc,.cat-overview-grid .arr-desc{max-width:none;margin:14px 0 18px}
   .cat-flip-outer:has(.arr-hero) .cat-flip-toggle{top:14px;right:14px}
 }
+
+/* ---- "Tus Herramientas": temas claros - la foto (oscura) entra con un degradé más largo y
+   gradual sobre la tarjeta clara, para que el paso de claro a oscuro no se vea como un corte ---- */
+@media(min-width:721px){
+  :root[data-tono="claro"] .cat-overview-plate .arr-img{
+    -webkit-mask-image:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.18) 16%,rgba(0,0,0,.5) 34%,rgba(0,0,0,.82) 52%,#000 68%);
+            mask-image:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.18) 16%,rgba(0,0,0,.5) 34%,rgba(0,0,0,.82) 52%,#000 68%)}
+}
+@media(max-width:720px){
+  :root[data-tono="claro"] .cat-overview-plate .arr-img{
+    -webkit-mask-image:linear-gradient(0deg,transparent 0%,rgba(0,0,0,.35) 18%,rgba(0,0,0,.8) 40%,#000 55%);
+            mask-image:linear-gradient(0deg,transparent 0%,rgba(0,0,0,.35) 18%,rgba(0,0,0,.8) 40%,#000 55%)}
+}
+
+/* ---- "Tus Herramientas": reverso (al girar con el botoncito redondo) con el mismo estilo del
+   frente: cristal del tema, la misma foto muy tenue a la derecha, título grande, la etiqueta
+   como píldora, la lista con checks del color del tema (en 2 columnas si no cabe) y el botón
+   en píldora abajo. La Guarida bloqueada: ya no se pone gris/transparente; candado dibujado en
+   líneas (no emoji) y botón con aspecto deshabilitado. El giro y los clics no cambian. ---- */
+.cat-overview-plate .cat-flip-back[data-category="portafolio"]{--back-foto:url(/assets/img/categorias/portafolio.webp)}
+.cat-overview-plate .cat-flip-back[data-category="indicadores"]{--back-foto:url(/assets/img/categorias/indicadores.webp)}
+.cat-overview-plate .cat-flip-back[data-category="rangos"]{--back-foto:url(/assets/img/categorias/rangos.webp)}
+.cat-overview-plate .cat-flip-back[data-category="inversion"]{--back-foto:url(/assets/img/categorias/inversion.webp)}
+.cat-overview-plate .cat-flip-back[data-category="trading"]{--back-foto:url(/assets/img/categorias/trading.webp)}
+.cat-overview-plate .cat-flip-back[data-category="seguridad"]{--back-foto:url(/assets/img/categorias/seguridad.webp)}
+.cat-overview-plate .cat-flip-back{--arr-luz:var(--sb-glow, var(--accent));--cara:var(--glass-2, var(--bg));
+  padding:30px;border-radius:16px;
+  background:
+    linear-gradient(90deg, var(--cara) 0%, var(--cara) 42%, color-mix(in srgb, var(--cara) 80%, transparent) 70%, color-mix(in srgb, var(--cara) 66%, transparent) 100%),
+    var(--back-foto, none) right center/cover no-repeat,
+    var(--cara) !important;
+  background-image:
+    linear-gradient(90deg, var(--cara) 0%, var(--cara) 42%, color-mix(in srgb, var(--cara) 80%, transparent) 70%, color-mix(in srgb, var(--cara) 66%, transparent) 100%),
+    var(--back-foto, none) !important;
+  border-color:color-mix(in srgb, var(--arr-luz) 30%, transparent) !important;
+  box-shadow:inset 0 1px 0 color-mix(in srgb, var(--arr-luz) 16%, transparent),0 0 20px -10px color-mix(in srgb, var(--arr-luz) 40%, transparent),0 22px 44px -20px rgba(0,0,0,.8) !important}
+.cat-overview-plate .cat-flip-back-head{margin:0 44px 18px 0;display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+.cat-overview-plate .cat-flip-back-title{font-size:21px;font-weight:700;line-height:1.15;color:var(--white)}
+.cat-overview-plate .cat-flip-back-eyebrow{margin:0;font-size:9.5px;font-weight:800;letter-spacing:.08em;line-height:1;padding:4px 9px;border-radius:999px;
+  color:var(--arr-luz);border:1px solid color-mix(in srgb, var(--arr-luz) 62%, transparent);background:color-mix(in srgb, var(--bg) 82%, transparent)}
+.cat-overview-plate .cat-flip-back-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));align-content:start;gap:11px 20px;max-width:560px}
+.cat-overview-plate .cat-flip-back-list li{font-size:13.5px;color:var(--white);text-shadow:0 1px 8px color-mix(in srgb, var(--bg) 85%, transparent)}
+.cat-overview-plate .cat-flip-back-check{width:18px;height:18px;font-size:10px;color:var(--arr-luz);border-color:color-mix(in srgb, var(--arr-luz) 60%, transparent);
+  background:color-mix(in srgb, var(--arr-luz) 12%, transparent)}
+.cat-overview-plate .cat-flip-back-cta{margin-top:auto;align-self:flex-start;font-family:inherit;font-size:14px;font-weight:600;letter-spacing:0;padding:9px 20px;border-radius:999px;
+  color:var(--white);border:1px solid color-mix(in srgb, var(--arr-luz) 72%, transparent);background:color-mix(in srgb, var(--arr-luz) 12%, transparent);
+  box-shadow:0 0 12px -5px color-mix(in srgb, var(--arr-luz) 65%, transparent)}
+.cat-overview-plate .cat-flip-outer.arr-wide .cat-flip-back{padding:36px 42px}
+.cat-overview-plate .cat-flip-outer.arr-wide .cat-flip-back-title{font-size:26px}
+.cat-overview-plate .cat-overview-grid .cat-flip-back{padding:26px 24px 24px}
+.cat-overview-plate .cat-overview-grid .cat-flip-back-title{font-size:19px}
+.cat-overview-plate .cat-overview-grid .cat-flip-back-head{margin-bottom:10px;gap:7px}
+.cat-overview-plate .cat-overview-grid .cat-flip-back-title{font-size:18px}
+.cat-overview-plate .cat-overview-grid .cat-flip-back-list{grid-template-columns:1fr;gap:4px;margin-bottom:14px}
+.cat-overview-plate .cat-overview-grid .cat-flip-back-cta{font-size:13px;padding:7px 18px}
+.cat-overview-plate .cat-overview-grid .cat-flip-back-list li{font-size:12.5px;line-height:1.2;gap:7px;white-space:nowrap;min-width:0}
+.cat-overview-plate .cat-overview-grid .cat-flip-back-check{width:15px;height:15px;font-size:8.5px;margin-top:0}
+.cat-overview-plate .cat-flip-outer.arr-wide .cat-flip-back-list{max-width:820px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.cat-overview-plate .cat-flip-back-list li{align-items:flex-start}
+.cat-overview-plate .cat-flip-back-check{margin-top:1px}
+/* La Guarida bloqueada (reverso) */
+.cat-overview-plate .cat-flip-back.wip-locked{filter:none;opacity:1}
+.cat-overview-plate .cat-flip-back.wip-locked .cat-flip-back-eyebrow{color:var(--white);border-color:color-mix(in srgb, var(--white) 30%, transparent);
+  background:color-mix(in srgb, color-mix(in srgb, var(--bg) 70%, var(--tema-a)) 92%, transparent)}
+.cat-overview-plate .cat-flip-back.wip-locked .cat-flip-back-cta{display:inline-flex;align-items:center;gap:7px;cursor:not-allowed;box-shadow:none;
+  color:color-mix(in srgb, var(--white) 62%, transparent);border-color:color-mix(in srgb, var(--white) 20%, transparent);background:color-mix(in srgb, var(--white) 4%, transparent)}
+.cat-overview-plate .cat-flip-back.wip-locked .cat-flip-back-cta::after{content:'';width:14px;height:14px;background:currentColor !important;
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='5' y='11' width='14' height='10' rx='2'/%3E%3Cpath d='M8 11V8a4 4 0 0 1 8 0v3'/%3E%3C/svg%3E") center/contain no-repeat;
+          mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='5' y='11' width='14' height='10' rx='2'/%3E%3Cpath d='M8 11V8a4 4 0 0 1 8 0v3'/%3E%3C/svg%3E") center/contain no-repeat}
+@media(max-width:720px){
+  .cat-overview-plate .cat-flip-back,.cat-overview-plate .cat-flip-outer.arr-wide .cat-flip-back,.cat-overview-plate .cat-overview-grid .cat-flip-back{padding:24px 20px}
+  .cat-overview-plate .cat-flip-back-title,.cat-overview-plate .cat-flip-outer.arr-wide .cat-flip-back-title{font-size:21px}
+  .cat-overview-plate .cat-flip-outer.arr-wide .cat-flip-back-list{grid-template-columns:1fr 1fr}
+  .cat-overview-plate .cat-flip-back-list{gap:8px 14px}
+  .cat-overview-plate .cat-flip-back-head{margin-bottom:14px}
+}
+
+/* ---- Encabezado de cada categoría (placa de vidrio con remaches): la misma foto de su tarjeta
+   de "Tus Herramientas", a la derecha y fundida con degradé, para reconocer al entrar dónde se
+   está (Juan, dic-2026). NO es el banner de foto viejo (Juan lo quitó el 30-nov): el título
+   grande sigue igual a la izquierda, y el texto queda sobre la parte lisa de la placa, con una
+   sombra suave detrás para que siempre se lea. ---- */
+.tool-section[data-category="portafolio"] .cat-hero-plate{--hp-foto:url(/assets/img/categorias/portafolio.webp)}
+.tool-section[data-category="indicadores"] .cat-hero-plate{--hp-foto:url(/assets/img/categorias/indicadores.webp)}
+.tool-section[data-category="rangos"] .cat-hero-plate{--hp-foto:url(/assets/img/categorias/rangos.webp)}
+.tool-section[data-category="inversion"] .cat-hero-plate{--hp-foto:url(/assets/img/categorias/inversion.webp)}
+.tool-section[data-category="trading"] .cat-hero-plate{--hp-foto:url(/assets/img/categorias/trading.webp)}
+.tool-section[data-category="seguridad"] .cat-hero-plate{--hp-foto:url(/assets/img/categorias/seguridad.webp)}
+.cat-hero-plate{overflow:hidden}
+.cat-hero-plate::before{content:'';position:absolute;top:0;right:0;bottom:0;width:58%;z-index:0;pointer-events:none;
+  background:var(--hp-foto, none) center 42%/cover no-repeat;
+  filter:brightness(1.1) contrast(1.06) saturate(1.12);
+  -webkit-mask-image:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.45) 22%,#000 50%);mask-image:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.45) 22%,#000 50%)}
+.cat-hero-plate > :not(.hp-rv){position:relative;z-index:1}
+/* solo las placas que tienen foto: el texto ocupa la parte izquierda, con sombra suave */
+:is(.tool-section[data-category="portafolio"],.tool-section[data-category="indicadores"],.tool-section[data-category="rangos"],.tool-section[data-category="inversion"],.tool-section[data-category="trading"],.tool-section[data-category="seguridad"]) .cat-hero-plate{min-height:150px}
+:is(.tool-section[data-category="portafolio"],.tool-section[data-category="indicadores"],.tool-section[data-category="rangos"],.tool-section[data-category="inversion"],.tool-section[data-category="trading"],.tool-section[data-category="seguridad"]) .cat-hero-plate :is(.section-intro-text,.indic-index-caption){max-width:52%;text-shadow:0 1px 8px color-mix(in srgb, var(--bg) 90%, transparent)}
+:is(.tool-section[data-category="portafolio"],.tool-section[data-category="indicadores"],.tool-section[data-category="rangos"],.tool-section[data-category="inversion"],.tool-section[data-category="trading"],.tool-section[data-category="seguridad"]) .cat-hero-plate :is(.tool-section-banner-title,.indic-index-banner-title){text-shadow:0 2px 14px color-mix(in srgb, var(--bg) 85%, transparent),0 1px 3px rgba(0,0,0,.6)}
+:root[data-tono="claro"] .cat-hero-plate::before{-webkit-mask-image:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.18) 18%,rgba(0,0,0,.55) 40%,#000 70%);mask-image:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.18) 18%,rgba(0,0,0,.55) 40%,#000 70%)}
+@media(max-width:720px){
+  /* celular: la foto va como franja arriba de la placa y el título/texto debajo, sobre lo liso */
+  .cat-hero-plate::before{left:0;width:auto;bottom:auto;height:120px;background-position:center 45%;
+    -webkit-mask-image:linear-gradient(0deg,transparent 0%,#000 60%);mask-image:linear-gradient(0deg,transparent 0%,#000 60%)}
+  :root[data-tono="claro"] .cat-hero-plate::before{-webkit-mask-image:linear-gradient(0deg,transparent 0%,rgba(0,0,0,.5) 35%,#000 75%);mask-image:linear-gradient(0deg,transparent 0%,rgba(0,0,0,.5) 35%,#000 75%)}
+  :is(.tool-section[data-category="portafolio"],.tool-section[data-category="indicadores"],.tool-section[data-category="rangos"],.tool-section[data-category="inversion"],.tool-section[data-category="trading"],.tool-section[data-category="seguridad"]) .cat-hero-plate{padding-top:96px;min-height:0}
+  :is(.tool-section[data-category="portafolio"],.tool-section[data-category="indicadores"],.tool-section[data-category="rangos"],.tool-section[data-category="inversion"],.tool-section[data-category="trading"],.tool-section[data-category="seguridad"]) .cat-hero-plate :is(.section-intro-text,.indic-index-caption){max-width:none}
+}
