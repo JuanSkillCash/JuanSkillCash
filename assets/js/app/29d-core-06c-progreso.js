@@ -1,7 +1,7 @@
 // Modulo "core-06c-progreso": Rango / Racha / Cicatrices de Batalla con datos REALES + la
 // ventana "Mi Progreso" (se abre tocando la tarjeta de identidad del menu lateral).
 // Pedido de Juan (dic-2026): los rangos son tiburones que van creciendo (como en un juego donde
-// tu tiburon come y crece) - Tigre chiquito -> Martillo -> Groenlandia -> Gran Blanco ->
+// tu tiburon come y crece) - Tigre chiquito -> Martillo -> Mako -> Toro -> Gran Blanco ->
 // Megalodon. Los IDs internos (cria/explorador/cazador/depredador/alfa) NO cambian: los usa la
 // tabla user_exchange_volume y el robot scripts/update_bitunix_volume.py; solo cambia lo visible.
 // "Insignias" pasa a llamarse "Cicatrices de Batalla" (nombre que eligio Juan).
@@ -18,19 +18,20 @@
 // Todo el DOM de la ventana se arma desde aqui (no vive en index.html) para que exista en
 // TODAS las paginas propias sin tocar BUNDLES.
 
-const SKC_RANKS = [
-  { id: 'cria',       short: 'Tigre',       name: 'Tiburón Tigre',          min: 0,      need: '1ª operación del mes', fact: 'Rayado y curioso: come casi de todo. Así empieza todo tiburón de la manada.' },
-  { id: 'explorador', short: 'Martillo',    name: 'Tiburón Martillo',       min: 10000,  need: '$10.000 de volumen',  fact: 'Su cabeza en forma de martillo le deja ver casi 360°: ya detectas oportunidades.' },
-  { id: 'cazador',    short: 'Groenlandia', name: 'Tiburón de Groenlandia', min: 50000,  need: '$50.000 de volumen',  fact: 'Puede vivir más de 400 años: paciencia y constancia en aguas heladas.' },
-  { id: 'depredador', short: 'Gran Blanco', name: 'Gran Tiburón Blanco',    min: 150000, need: '$150.000 de volumen', fact: 'El depredador más famoso del océano. Pocos llegan hasta aquí.' },
-  { id: 'alfa',       short: 'Megalodón',   name: 'Megalodón',              min: 500000, need: '$500.000 de volumen', fact: 'El tiburón más grande que ha existido. La cima de la manada.' },
+const SKC_RANKS = [ // 6 niveles desde dic-2026 (Juan). 'gran_blanco' es el unico ID nuevo.
+  { id: 'cria',        short: 'Tigre',       name: 'Tiburón Tigre',       min: 0,      need: '1ª operación del mes', fact: 'Rayado y curioso: come casi de todo. Así empieza todo tiburón de la manada.' },
+  { id: 'explorador',  short: 'Martillo',    name: 'Tiburón Martillo',    min: 10000,  need: '$10.000 de volumen',  fact: 'Su cabeza en forma de martillo le deja ver casi 360°: ya detectas oportunidades.' },
+  { id: 'cazador',     short: 'Mako',        name: 'Tiburón Mako',        min: 50000,  need: '$50.000 de volumen',  fact: 'El tiburón más rápido del océano: pasa de 0 a 70 km/h en segundos.' },
+  { id: 'depredador',  short: 'Toro',        name: 'Tiburón Toro',        min: 150000, need: '$150.000 de volumen', fact: 'Macizo y agresivo: no le teme a nada, ni al agua dulce.' },
+  { id: 'gran_blanco', short: 'Gran Blanco', name: 'Gran Tiburón Blanco', min: 300000, need: '$300.000 de volumen', fact: 'El depredador más famoso del océano. Pocos llegan hasta aquí.' },
+  { id: 'alfa',        short: 'Megalodón',   name: 'Megalodón',           min: 500000, need: '$500.000 de volumen', fact: 'El tiburón más grande que ha existido. La cima de la manada.' },
 ];
 const SKC_SHIELD_COST = 150;
 const SKC_REF_LINK = 'https://www.bitunix.com/es-es/register?vipCode=SKLL20';
 
 /* ---- los 5 tiburones en lineas (mismo estilo que los iconos del sitio: stroke=currentColor).
    Todos miran a la derecha; cada especie con su rasgo: rayas (tigre), cabeza de martillo,
-   cuerpo rechoncho de aletas chicas (Groenlandia), contrasombra (blanco), mandibula abierta
+   mako delgado de hocico largo, toro macizo, contrasombra (blanco), mandibula abierta
    con dientes (megalodon). ---- */
 // Fase 2: ilustraciones pintadas (assets/img/rangos/<id>.webp, fondo transparente, mirando a la
 // derecha, proporcion 122:66 igual que los SVG). Un rango con imagen la usa; sin imagen, el SVG.
@@ -54,12 +55,17 @@ function skcSharkLines(idx, extraAttrs){
       tail + '<path d="M56 19 63 1 72 19"/>' + fin + '<path d="M86 26v8M89.5 25.5v8.5"/>' +
       '<path d="M104 28 104 14Q108 12 112 14L112 46Q108 48 104 46L104 33"/>' +
       '<circle cx="108" cy="16.5" r="1.3" fill="currentColor"/><circle cx="108" cy="43.5" r="1.3" fill="currentColor"/>';
-  } else if(idx === 2){ // groenlandia
-    body = '<path d="M18 30C30 15 82 13 104 23C112 27 115 31 111 35C100 43 50 45 18 34Z"/>' +
-      '<path d="M19 30 8 19 12 32 9 42 20 34"/><path d="M54 17 58 10 65 16M76 17 79 12 85 18"/>' +
-      '<path d="M80 40 74 49 90 40"/><path d="M90 25v9M93.5 25v9"/>' +
-      '<circle cx="104" cy="27" r="1.2" fill="currentColor"/><path d="M109 34q-4 1.5-8 1"/>';
-  } else if(idx === 3){ // gran blanco
+  } else if(idx === 2){ // mako: delgado, hocico largo en punta, cola de media luna
+    body = '<path d="M22 30C38 20 70 17 96 23C106 25 113 28 118 31C112 34 102 37 90 38C68 41 40 39 22 32Z"/>' +
+      '<path d="M23 30 7 11Q12 24 13 31Q12 38 7 50L24 33"/><path d="M58 19 64 5 72 19"/><path d="M80 37 72 50 90 38"/>' +
+      '<path d="M88 26v8M91.5 25.5v8.5M95 25.5v8"/>' +
+      '<circle cx="106" cy="27.5" r="1.7" fill="currentColor"/><path d="M110 34q-6 2-11 1"/>';
+  } else if(idx === 3){ // toro: macizo, hocico corto y ancho
+    body = '<path d="M18 30C30 14 80 12 102 22C110 26 113 31 109 35C98 43 50 45 18 34Z"/>' +
+      '<path d="M19 30 4 14 11 32 5 47 20 34"/><path d="M55 16 62 1 72 16"/>' +
+      '<path d="M78 40 68 54 90 40"/><path d="M86 25v10M89.5 24.5v10.5M93 25v9"/>' +
+      '<circle cx="102" cy="26.5" r="1.2" fill="currentColor"/><path d="M107 34q-5 2-10 1"/>';
+  } else if(idx === 4){ // gran blanco
     body = `<path d="${base}"/>${tail}<path d="M55 18 64 0 75 19"/>${fin}${gills}` +
       '<path d="M112 32C92 35 55 37 24 32" stroke-dasharray="3 3"/>' +
       '<circle cx="104" cy="27.5" r="1.5" fill="currentColor"/><path d="M107 34q-6 2.5-11 1.5"/>';
@@ -300,7 +306,7 @@ function skcRenderProgress(p){
   html += '<h3 class="skc-prog-h">Así crece tu tiburón</h3><div class="skc-ladder">';
   SKC_RANKS.forEach((r, i) => {
     const state = i < p.rankIdx ? 'is-done' : i === p.rankIdx ? 'is-current' : 'is-locked';
-    html += `<button type="button" class="skc-ladder-step ${state}" data-rank="${i}" style="--s:${(0.5 + i * 0.125).toFixed(3)}">` +
+    html += `<button type="button" class="skc-ladder-step ${state}" data-rank="${i}" style="--s:${(0.5 + i * 0.1).toFixed(3)}">` +
       `<span class="skc-ladder-shark">${skcSharkSVG(i)}</span>` +
       `<span class="skc-ladder-name">${r.short}</span><span class="skc-ladder-need">${r.need}</span>` +
       (i === p.rankIdx ? '<span class="skc-ladder-you">Tú</span>' : '') + '</button>';
@@ -372,7 +378,7 @@ function skcRenderProgress(p){
     const act = e.target.closest('[data-act]')?.dataset.act;
     if(act === 'connect' && typeof openBitunixModal === 'function'){ document.getElementById('skcProgressOverlay')?.remove(); openBitunixModal(); }
     else if(act === 'share') skcOpenShareCard(p.rankIdx);
-    else if(act === 'demo') skcShowRankUp(3, 4);
+    else if(act === 'demo') skcShowRankUp(4, 5);
     else if(act === 'shield') skcUseShield(p, e.target.closest('button'));
   };
 }
@@ -463,7 +469,7 @@ async function skcBuildShareCanvas(rankIdx){
   ctx.fillStyle = '#ffffff'; ctx.font = '700 84px ' + FONT;
   ctx.fillText(r.name.toUpperCase(), W / 2, 840, W - 120);
   if(p){
-    const cols = [['RACHA', p.streak.current + ' días'], ['CICATRICES', p.scarsEarned + '/' + SKC_SCAR_MAX], ['RANGO', (rankIdx + 1) + '/5']];
+    const cols = [['RACHA', p.streak.current + ' días'], ['CICATRICES', p.scarsEarned + '/' + SKC_SCAR_MAX], ['RANGO', (rankIdx + 1) + '/' + SKC_RANKS.length]];
     cols.forEach(([label, val], i) => {
       const cx = W / 2 + (i - 1) * 300;
       ctx.fillStyle = '#ffffff'; ctx.font = '700 56px ' + FONT; ctx.fillText(String(val), cx, 970);

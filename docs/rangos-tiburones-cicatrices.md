@@ -13,9 +13,14 @@ TODAS las páginas) + estilos al final de `assets/css/app.css` (prefijo `skc-`).
 |---|---|---|
 | cria | Tiburón Tigre (chiquito) | 1ª operación |
 | explorador | Tiburón Martillo | $10.000 |
-| cazador | Tiburón de Groenlandia | $50.000 |
-| depredador | Gran Tiburón Blanco | $150.000 |
+| cazador | Tiburón Mako | $50.000 |
+| depredador | Tiburón Toro | $150.000 |
+| gran_blanco (nuevo, dic-2026) | Gran Tiburón Blanco | $300.000 |
 | alfa | Megalodón | $500.000 |
+
+Groenlandia se quitó (a Juan no le gustó cómo quedó la imagen). Los prompts de cada tiburón usan
+la plantilla del Tigre (el que Juan aprobó); pedir "aura dorada"/"cicatrices"/"marcas más ricas"
+cambió el estilo de la piel en el Megalodón y Juan lo rechazó.
 
 ## De dónde sale cada dato (nada inventado)
 - Rango/progreso: `user_exchange_volume` (mes en curso; se reinicia el día 1). Dueño y

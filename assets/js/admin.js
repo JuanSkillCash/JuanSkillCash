@@ -16,7 +16,7 @@ const pad = n => String(n).padStart(2, '0');
 const fmtDate = d => d ? d.getDate() + ' ' + MONTHS_S[d.getMonth()] + ' ' + String(d.getFullYear()).slice(2) : '—';
 const fmtDateTime = d => d ? fmtDate(d) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes()) : '—';
 
-const RANK_LABELS = { sin_rango: 'Sin rango', cria: 'Tiburón Tigre', explorador: 'Tiburón Martillo', cazador: 'Tiburón de Groenlandia', depredador: 'Gran Tiburón Blanco', alfa: 'Megalodón' };
+const RANK_LABELS = { sin_rango: 'Sin rango', cria: 'Tiburón Tigre', explorador: 'Tiburón Martillo', cazador: 'Tiburón Mako', depredador: 'Tiburón Toro', gran_blanco: 'Gran Tiburón Blanco', alfa: 'Megalodón' };
 const STATUS_LABELS = { connected: '✅ Conectado', pending: '⏳ Pendiente', rejected: '🔴 Rechazado', none: '— Sin conectar' };
 const OWNER_ID = 'e4309251-6078-4233-aab3-6ab8d6c624e1';
 
