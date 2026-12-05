@@ -186,6 +186,40 @@ Hitos dibujados: 1 trade · 10.000 · 50.000 · 100.000 · 150.000 · 300.000 (c
   significa ni de dónde sale el dato - falta entrar en vivo y revisarlo antes de diseñar algo
   basado en esto.
 
+#### 3.1b Cómo se ve el Radar por dentro (capturas de Juan, 5-dic-2026)
+- **Ruta en el menú:** "Sala de Radares > Radar en Vivo", con el submenú "Operaciones Activas".
+- **Encabezado:**
+  - Texto: "Señales detectadas en tiempo real, agrupadas por temporalidad", con un punto verde de
+    "En vivo · Actualizando".
+  - Contador "Señales últimas 24h: 835": son MUCHAS señales, y eso empuja a operar.
+  - Botones arriba a la derecha:
+    - "Bolas asimétricas" con un número (2): sigue sin saberse qué es.
+    - Un ojo: ¿ocultar?
+    - Silenciar: alertas con sonido.
+- **Filtros:**
+  - "Activos 29/54": abre "Filtro de activos".
+  - Long / Short / Ambos.
+  - Buscador.
+  - Botones de temporalidad: 1m 3m 5m 15m 1h 2h 4h 8h 1d 1w Todas.
+- **Tablero tipo Kanban:**
+  - Una COLUMNA por temporalidad (1M, 3M, 5M, 15M, 1H, 2H, 4H, 8H, 1D, 1W), cada una con su
+    contador y punto verde. Se desplaza de lado.
+  - Cada tarjeta trae: logo de la moneda, símbolo, precio cuando salió la señal, flecha verde ↑
+    (long) o roja ↓ (short), barra de color a la izquierda y "hace 1m / hace 5h / hace 11d".
+  - Las señales de 1D y 1W duran días.
+- **Marquitas en algunas tarjetas.** Esto es DEDUCIDO, comparando con la API de la sección 3.1:
+  - Escudo azul = break-even alcanzado (`beReached`, operación "protegida").
+  - Check verde ✓ = tomó algún objetivo (`tpsHit`).
+  - Puntitos "••" abajo a la derecha = recompras DCA llenadas (`dcaFills`).
+- **Filtro de activos:** 54 en total, en 3 grupos con interruptor cada uno, "Activar todos" /
+  "Desactivar todos" y un punto verde por activo.
+  - Criptomonedas (29): 1000PEPE, AAVE, ADA, ASTER, AVAX, BCH, BNB, BTC, CAKE, DOGE, ETH, FARTCOIN,
+    GRAM, HBAR, HYPE, LINK, LTC, ONDO, PONS, PUMP, SOL, SUI, TAO, TRUMP, UNI, WLD, XLM, XRP, ZEC.
+  - Acciones (21): AAPL, AMD, AMZN, AVGO, COIN, GOOGL, HOOD, INTC, LLY, META, MSFT, MSTR, MU,
+    NFLX, NVDA, ORCL, PLTR, QQQ, SNDK, SPCX, TSLA. Son acciones tokenizadas o perpetuos de
+    acciones en el exchange.
+  - Commodities (4): COPPER, GOLD, SILVER, WTI.
+
 ### 3.2 La Cubierta (unlockAt 1) — red social de trading
 - `GET /cubierta/me` → `{"user":{id,username},"canPost":true,"canComment":true,"canCreateItercom":false,"itercomLock":{"reason":"rank"},"effectiveVolume":0,"rank":{"name":"Polizonte","min":0},"followerCount","followingCount","telegramLinked","latestPostAt","maxReservableRankMin":300000,"canPostLinks":false}` → los permisos vienen calculados del servidor según rango/volumen.
 - `GET /cubierta/feed` → `{"posts":[{id, body, hasImage, hasImage2, hasImage3, imageToken, createdAt, editedAt, exclusiveRank{name,min}, locked, author{username, avatarUrl, rank, rankMin, followerCount, hitRate, followedByMe, notifyEnabled, referralCode}, likeCount, likedByMe, commentCount, donationTotal, isMine, canDelete, canSetExclusivity, reportedByMe, call, poll, repostCount, impressionCount, reachCount, repostedByMe, repostOfId, repostOf}]}` → posts exclusivos por rango (`exclusiveRank`, `locked`), donaciones, "calls" con hitRate del autor, encuestas, reposts.
