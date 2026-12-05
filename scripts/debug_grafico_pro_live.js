@@ -41,7 +41,9 @@ const { chromium } = require('playwright');
       await page.waitForTimeout(5000);
       console.log('oro:', await page.evaluate(() => [GP.bars.length, GP.bars[GP.bars.length - 1].close, document.getElementById('gpOverlay').innerText]));
       // Bybit y Bitget: ¿se pueden pedir velas directo desde el navegador (CORS)?
-      const cors = await page.evaluate(async () => {
+      const home = await browser.newPage();
+      await home.goto('https://juanskillcash.com/?v=' + Date.now(), { waitUntil: 'domcontentloaded' });
+      const cors = await home.evaluate(async () => {
         const urls = {
           bybit: 'https://api.bybit.com/v5/market/kline?category=linear&symbol=BTCUSDT&interval=60&limit=3',
           bybitTickers: 'https://api.bybit.com/v5/market/tickers?category=linear&symbol=BTCUSDT',
@@ -55,6 +57,7 @@ const { chromium } = require('playwright');
         }
         return out;
       });
+      await home.close();
       console.log('CORS bybit/bitget:', JSON.stringify(cors, null, 1));
       await page.evaluate(() => { GP.state.symbol = 'BINANCE:ETHUSDT'; GP.loadSymbol(); });
       await page.waitForTimeout(5000);
