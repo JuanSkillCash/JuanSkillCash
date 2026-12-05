@@ -5023,7 +5023,6 @@ body:has(.sidebar.mobile-open) #pwaInstallBtn{display:none !important}
   border:1px solid color-mix(in srgb, var(--arr-luz) 72%, transparent);background:color-mix(in srgb, var(--arr-luz) 12%, transparent);
   box-shadow:0 0 12px -5px color-mix(in srgb, var(--arr-luz) 65%, transparent);transition:background .2s}
 .arr-hero:hover .arr-btn{background:color-mix(in srgb, var(--arr-luz) 20%, transparent)}
-.cat-overview-card.wip-locked .arr-btn::after{content:' 🔒'}
 
 /* --- la foto: a la derecha, más viva, fundida con un degradé largo y suave --- */
 .arr-hero .arr-img{position:absolute !important;top:0;right:0;bottom:0;width:66%;z-index:1 !important;pointer-events:none;
@@ -5073,6 +5072,30 @@ body:has(.sidebar.mobile-open) #pwaInstallBtn{display:none !important}
   background:color-mix(in srgb, var(--white) 5%, transparent);box-shadow:none}
 .arr-hero.wip-locked:hover .arr-btn{background:color-mix(in srgb, var(--white) 8%, transparent)}
 
+/* botón de La Guarida: "Acceder →" para quien sí puede entrar (el dueño) y "Próximamente" con
+   candado (dibujado en líneas, no emoji) cuando está bloqueada para el visitante (.wip-locked,
+   que pone updateWipLockVisuals en 01-core-01-base.js). Se ve deshabilitado: sin brillo, gris. */
+.arr-btn-off{display:none;align-items:center;gap:7px}
+.arr-btn-off svg{width:14px;height:14px;flex-shrink:0}
+.arr-hero.wip-locked .arr-btn-on{display:none}
+.arr-hero.wip-locked .arr-btn-off{display:inline-flex}
+.arr-hero.wip-locked .arr-btn,.arr-hero.wip-locked:hover .arr-btn{cursor:not-allowed;color:color-mix(in srgb, var(--white) 62%, transparent);
+  border-color:color-mix(in srgb, var(--white) 20%, transparent);background:color-mix(in srgb, var(--white) 4%, transparent);box-shadow:none;letter-spacing:.01em}
+
+/* títulos e íconos proporcionales al ancho de CADA tarjeta (no de la pantalla): así en laptops
+   más angostas un nombre largo ("Sonar de Mercado", "Zona de Caza") se achica un poco en vez de
+   meterse encima de la ilustración. Misma jerarquía en las 3 medidas. */
+@media(min-width:721px){
+  .cat-overview-card.arr-hero{container-type:inline-size}
+  .cat-overview-card.arr-hero .arr-title{font-size:clamp(17px, 4.3cqi, 22px)}
+  .arr-hero .arr-ico{width:clamp(40px, 9.6cqi, 48px);height:clamp(40px, 9.6cqi, 48px)}
+  .cat-flip-outer.arr-wide .cat-overview-card.arr-hero .arr-title{font-size:clamp(24px, 3cqi, 30px)}
+  .cat-flip-outer.arr-wide .arr-ico{width:54px;height:54px}
+  .cat-overview-grid .cat-overview-card.arr-hero .arr-title{font-size:clamp(15px, 5.8cqi, 19px)}
+  .cat-overview-grid .arr-ico{width:clamp(34px, 12.8cqi, 42px);height:clamp(34px, 12.8cqi, 42px)}
+  .cat-overview-grid .arr-ico svg{width:clamp(18px, 6.4cqi, 21px);height:clamp(18px, 6.4cqi, 21px)}
+  .cat-overview-grid .arr-top{column-gap:clamp(9px, 3.6cqi, 12px)}
+}
 @media(max-width:1100px){ .cat-overview-featured{grid-template-columns:1fr} }
 @media(max-width:720px){
   .cat-overview-card.arr-hero,.cat-flip-outer.arr-wide .cat-overview-card.arr-hero,.cat-overview-grid .cat-overview-card.arr-hero{flex-direction:column;min-height:0;padding:0}
