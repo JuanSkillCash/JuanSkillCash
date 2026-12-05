@@ -18,6 +18,8 @@ const SKC_SCAR_ICONS = {
   trophy: '<path d="M8 21h8M12 17v4M7 4h10v4a5 5 0 0 1-10 0z"/><path d="M17 6h3v1a3 3 0 0 1-3 3M7 6H4v1a3 3 0 0 0 3 3"/>',
 };
 /* ===================== ventana "Mi Progreso" ===================== */
+const SKC_HERO_RIVETS = '<span class="hp-rv hp-rv-t1" aria-hidden="true"></span><span class="hp-rv hp-rv-t2" aria-hidden="true"></span><span class="hp-rv hp-rv-t3" aria-hidden="true"></span><span class="hp-rv hp-rv-t4" aria-hidden="true"></span><span class="hp-rv hp-rv-b1" aria-hidden="true"></span><span class="hp-rv hp-rv-b2" aria-hidden="true"></span><span class="hp-rv hp-rv-b3" aria-hidden="true"></span><span class="hp-rv hp-rv-b4" aria-hidden="true"></span><span class="hp-rv hp-rv-l2" aria-hidden="true"></span><span class="hp-rv hp-rv-r2" aria-hidden="true"></span>';
+
 function skcGuestProgress(){
   return { guest: true, uid: null, rankIdx: -1, volume: 0, trades: 0, isAlfaFixed: false, conn: null,
     visitDays: new Set(), shieldDays: new Set(), streak: { current: 0, best: 0 }, shieldOffer: null, scarsEarned: 0,
@@ -33,13 +35,16 @@ function skcRenderProgress(p){
   const cur = p.rankIdx >= 0 ? SKC_RANKS[p.rankIdx] : null;
   const esc = s => String(s).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
 
-  // ---- 1. rango actual
-  let html = '<div class="skc-prog-eyebrow">MI PROGRESO</div>' +
-    `<h2 class="skc-prog-title">${esc(name)}</h2>` +
+  // ---- 0. encabezado: misma placa de vidrio con remaches (.cat-hero-plate) de todas las categorias
+  let html = '<div class="cat-hero-plate">' + SKC_HERO_RIVETS +
+    '<div class="tool-section-banner"><div class="tool-section-banner-text"><div class="tool-section-banner-title">Tu Rango</div></div></div>' +
+    `<div class="section-intro-title">${p.guest || !name ? esc(name || 'Tu tiburón') : 'Hola, ' + esc(name)}</div>` +
+    '<p class="section-intro-text">Tu tiburón crece con tu volumen del mes en Bitunix. Suma racha entrando cada día, gana Cicatrices de Batalla y mira cómo vas frente a la manada.</p>' +
     (p.guest ? '<div class="skc-guest"><span class="skc-guest-lock" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span>' +
       '<div><b>Todo esto está bloqueado.</b> Inicia sesión gratis para tener tu tiburón, sumar racha y ganar Cicatrices de Batalla.</div>' +
       '<button type="button" class="skc-prog-btn" data-act="login">Iniciar sesión</button></div>' : '') +
-    '<section class="skc-prog-hero">' +
+    '</div>' +
+    '<section class="skc-plate"><h3 class="skc-prog-h is-first">Mi tiburón</h3><div class="skc-prog-hero">' +
       `<div class="skc-prog-hero-shark ${cur ? '' : 'is-empty'}">${skcSharkSVG(Math.max(0, p.rankIdx))}</div>` +
       '<div class="skc-prog-hero-info">' +
         '<div class="skc-prog-label">Rango de este mes</div>' +
@@ -53,10 +58,15 @@ function skcRenderProgress(p){
         (prog.next ? `<div class="skc-prog-callout ${prog.almost ? 'is-almost' : ''}">${prog.almost ? '¡Casi lo logras! ' : ''}Quedan <b>${daysLeft} día${daysLeft === 1 ? '' : 's'}</b> para que termine el mes y el rango se reinicie.</div>` : '') +
         (prog.needConnect && !p.guest ? '<button type="button" class="skc-prog-btn" data-act="connect">Conectar Bitunix</button>' : '') +
       '</div>' +
+    '</div>' +
+    (p.rankIdx >= 0 || currentUser?.id === OWNER_USER_ID ? '<div class="skc-prog-actions">' +
+      (p.rankIdx >= 0 ? '<button type="button" class="skc-prog-btn" data-act="share">Compartir mi tiburón</button>' : '') +
+      (currentUser?.id === OWNER_USER_ID ? '<button type="button" class="skc-prog-btn ghost" data-act="demo">Ver animación de evolución (prueba)</button>' : '') +
+      '</div>' : '') +
     '</section>';
 
   // ---- 2. escalera de tiburones
-  html += '<h3 class="skc-prog-h">Así crece tu tiburón</h3><div class="skc-ladder">';
+  html += '<section class="skc-plate"><h3 class="skc-prog-h is-first">Así crece tu tiburón</h3><div class="skc-ladder">';
   SKC_RANKS.forEach((r, i) => {
     const state = i < p.rankIdx ? 'is-done' : i === p.rankIdx ? 'is-current' : 'is-locked';
     html += `<button type="button" class="skc-ladder-step ${state}" data-rank="${i}" style="--s:${(0.5 + i * 0.083).toFixed(3)}">` +
@@ -65,13 +75,13 @@ function skcRenderProgress(p){
       (i === p.rankIdx ? '<span class="skc-ladder-you">Tú</span>' : '') + '</button>';
   });
   html += `</div><p class="skc-ladder-info" id="skcLadderInfo">${cur ? `<b>${cur.name}:</b> ${cur.fact}` : 'Toca un tiburón para conocerlo.'}</p>` +
-    '<p class="skc-prog-note">El rango se calcula con tu volumen del mes en curso en Bitunix y se reinicia el día 1 de cada mes. Tu foto de perfil lleva el marco de tu tiburón.</p>';
+    '<p class="skc-prog-note">El rango se calcula con tu volumen del mes en curso en Bitunix y se reinicia el día 1 de cada mes. Tu foto de perfil lleva el marco de tu tiburón.</p></section>';
 
   // ---- 3. racha
   const todayMs = skcKeyMs(todayKeyUTC());
   const dow = (new Date(todayMs).getUTCDay() + 6) % 7; // 0 = lunes
   const startMs = todayMs - (dow + 28) * SKC_DAY; // lunes de hace 4 semanas
-  html += '<h3 class="skc-prog-h">Racha</h3><section class="skc-streak">' +
+  html += '<section class="skc-plate skc-streak"><h3 class="skc-prog-h is-first">Racha</h3>' +
     '<div class="skc-streak-nums">' +
       `<div><b>🔥 ${p.streak.current}</b><span>día${p.streak.current === 1 ? '' : 's'} seguidos</span></div>` +
       `<div><b>${p.streak.best}</b><span>mejor racha</span></div>` +
@@ -95,7 +105,7 @@ function skcRenderProgress(p){
   html += '</section>';
 
   // ---- 4. cicatrices de batalla
-  html += `<h3 class="skc-prog-h">Cicatrices de Batalla <span class="skc-prog-count">${p.scarsEarned} / ${SKC_SCAR_MAX}</span></h3><div class="skc-scars">`;
+  html += `<section class="skc-plate"><h3 class="skc-prog-h is-first">Cicatrices de Batalla <span class="skc-prog-count">${p.scarsEarned} / ${SKC_SCAR_MAX}</span></h3><div class="skc-scars">`;
   SKC_SCARS.forEach(s => {
     const lvl = skcScarLevel(s, p.metrics), v = p.metrics[s.metric] || 0;
     const multi = s.tiers.length > 1;
@@ -112,15 +122,16 @@ function skcRenderProgress(p){
         : '<span class="skc-scar-how">¡Nivel máximo!</span>') +
       '</div>';
   });
-  html += '</div>';
+  html += '</div></section>';
 
-  // ---- 5. compartir (y, solo para el dueño, probar la animacion: el siempre es Megalodon)
-  html += '<div class="skc-prog-actions">' +
-    (p.rankIdx >= 0 ? '<button type="button" class="skc-prog-btn" data-act="share">Compartir mi tiburón</button>' : '') +
-    (currentUser?.id === OWNER_USER_ID ? '<button type="button" class="skc-prog-btn ghost" data-act="demo">Ver animación de evolución (prueba)</button>' : '') +
-    '</div>';
+  // ---- 5. clasificacion mundial (rango, cicatrices y racha; NUNCA volumen). Se llena aparte
+  // (skcLoadLeaderboard) para no frenar el resto de la pagina.
+  html += '<section class="skc-plate"><h3 class="skc-prog-h is-first">Clasificación mundial <span class="skc-prog-count">la manada</span></h3>' +
+    '<div class="skc-lb" id="skcLb"><div class="skc-prog-loading">Cargando la manada…</div></div>' +
+    '<p class="skc-prog-note">Orden: tiburón del mes, después Cicatrices de Batalla y después mejor racha. Aquí nunca se muestra el volumen de nadie.</p></section>';
 
   body.innerHTML = html;
+  skcLoadLeaderboard(p);
   body.onclick = async e => {
     const step = e.target.closest('.skc-ladder-step');
     if(step){
@@ -135,6 +146,42 @@ function skcRenderProgress(p){
     else if(act === 'demo') skcShowRankUp(5, 6);
     else if(act === 'shield') skcUseShield(p, e.target.closest('button'));
   };
+}
+
+/* ===================== clasificacion mundial =====================
+   RPC get_rank_leaderboard() (scripts/sql/create_rank_leaderboard.sql): top 50 + mi fila. */
+async function skcLoadLeaderboard(p){
+  const box = document.getElementById('skcLb');
+  if(!box) return;
+  const esc = s => String(s).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
+  if(p.guest || typeof sbClient === 'undefined' || !sbClient){
+    box.innerHTML = '<div class="skc-lb-msg"><b>Bloqueada.</b> Inicia sesión para ver en qué puesto de la manada estás.</div>';
+    return;
+  }
+  const { data, error } = await sbClient.rpc('get_rank_leaderboard');
+  if(!document.body.contains(box)) return; // la pagina se volvio a pintar mientras cargaba
+  if(error || !Array.isArray(data)){
+    box.innerHTML = '<div class="skc-lb-msg">La clasificación mundial se abre muy pronto.</div>';
+    return;
+  }
+  if(!data.length){ box.innerHTML = '<div class="skc-lb-msg">Todavía no hay nadie en la manada.</div>'; return; }
+  const idxOf = id => SKC_RANKS.findIndex(r => r.id === id);
+  const medal = n => n === 1 ? '🥇' : n === 2 ? '🥈' : n === 3 ? '🥉' : String(n);
+  let html = '<div class="skc-lb-head"><span>#</span><span>Tiburón</span><span><span class="skc-lb-lg">Cicatrices</span><span class="skc-lb-sm">Cicat.</span></span><span>Racha</span></div>';
+  let prev = 0;
+  data.forEach(r => {
+    if(prev && r.pos > prev + 1) html += '<div class="skc-lb-gap">⋯</div>';
+    prev = r.pos;
+    const i = idxOf(r.rank_id);
+    html += `<div class="skc-lb-row${r.is_me ? ' is-me' : ''}${r.pos <= 3 ? ' is-top' : ''}">` +
+      `<span class="skc-lb-pos">${medal(r.pos)}</span>` +
+      `<span class="skc-lb-who"><span class="skc-lb-shark${i < 0 ? ' is-empty' : ''}">${skcSharkSVG(Math.max(0, i))}</span>` +
+        `<span class="skc-lb-name"><b>${esc(r.username)}${r.is_me ? ' <em>(tú)</em>' : ''}</b><small>${i >= 0 ? SKC_RANKS[i].name : 'Sin rango este mes'}</small></span></span>` +
+      `<span class="skc-lb-num">${r.scars}<small>/${SKC_SCAR_MAX}</small></span>` +
+      `<span class="skc-lb-num">🔥 ${r.current_streak}<small title="mejor racha">mejor ${r.best_streak}</small></span>` +
+      '</div>';
+  });
+  box.innerHTML = html;
 }
 
 async function skcUseShield(p, btn){

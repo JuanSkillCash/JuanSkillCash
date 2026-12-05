@@ -106,3 +106,21 @@ animación y la tarjeta para compartir en 1400px y 390px.
 ## Ideas para después
 - Marco visible en el ranking de otros usuarios (requiere SQL).
 - Cicatriz "Tiburón Veterano" por meses con rango (requiere dejar leer `user_exchange_volume_history` propio).
+
+## Clasificación mundial y diseño de la página (dic-2026)
+
+- **Diseño**: la página `/herramientas/progreso` usa la identidad del sitio. El encabezado va en una
+  `.cat-hero-plate` con 10 remaches, como las demás categorías, y cada bloque va en una placa
+  "Vidrio Doble" (`.skc-plate`). `.skc-plate` comparte las reglas de `.tool-detail-card` en `app.css`:
+  4 remaches y las cajitas de adentro en `--glass-2`. Lo nuevo debe seguir esta misma identidad.
+- **Clasificación mundial** (Juan pidió rango, cicatrices y racha, NUNCA el volumen):
+  - Viene de la función `get_rank_leaderboard()` en `scripts/sql/create_rank_leaderboard.sql`, que
+    se corre una vez en el SQL editor de Supabase.
+  - Devuelve el top 50 más la fila de quien la mira.
+  - El orden es tiburón del mes > cicatrices > mejor racha.
+  - Si se cambian los niveles de `SKC_SCARS`, hay que cambiarlos también en ese SQL.
+  - Mientras la función no exista, la página muestra "se abre muy pronto". El visitante la ve bloqueada.
+- **Pendiente de decisión de Juan**: el rango "mes vencido". Hoy se reinicia el día 1. La propuesta
+  es que tu rango sea el MEJOR entre el rango con que cerraste el mes pasado y el de este mes, así
+  no se bloquean las herramientas cada día 1. Afecta al robot `update_bitunix_volume.py`, a la
+  página y al SQL de la clasificación.
