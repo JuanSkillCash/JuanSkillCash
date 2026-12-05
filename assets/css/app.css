@@ -5464,8 +5464,8 @@ body:has(.sidebar.mobile-open) #pwaInstallBtn{display:none !important}
 .skc-cal-d b{font-size:11.5px;font-weight:700;line-height:1}
 .skc-cal-d small{position:absolute;top:3px;left:5px;font-size:8px;font-family:inherit;text-transform:uppercase;letter-spacing:.04em;opacity:.8}
 .skc-cal-d i{font-style:normal;font-size:11px;line-height:1}
-.skc-cal-d.is-streak{color:#fff;border-color:transparent;background:linear-gradient(160deg,#ff9a3c,#e8452c);box-shadow:0 4px 14px -4px rgba(255,110,40,.65)}
-.skc-cal-d.is-on{color:#fff;border-color:transparent;background:linear-gradient(160deg,color-mix(in srgb, var(--sb-glow,var(--accent)) 75%, #fff 0%),color-mix(in srgb, var(--sb-glow,var(--accent)) 45%, #000 20%))}
+.skc-cal-d.is-streak{color:#fff;border-color:transparent;background:linear-gradient(160deg,#34d399,#059669);box-shadow:0 4px 14px -4px rgba(16,185,129,.6)}
+.skc-cal-d.is-on{color:#c9f7e4;border-color:color-mix(in srgb, #34d399 30%, transparent);background:linear-gradient(160deg,#17493b,#0f3328)}
 .skc-cal-d.is-on i{font-weight:800;font-size:10px}
 .skc-cal-d.is-off{border-style:dashed;border-color:color-mix(in srgb, var(--red) 35%, transparent)}
 .skc-cal-d.is-off i{color:color-mix(in srgb, var(--red) 75%, transparent);font-size:10px}
@@ -5473,26 +5473,26 @@ body:has(.sidebar.mobile-open) #pwaInstallBtn{display:none !important}
 .skc-cal-d.is-future{opacity:.22}
 .skc-cal-d.is-today{outline:2px solid #fff;outline-offset:2px;animation:skcCalIn .35s ease both, skcTodayPulse 2s ease-in-out .8s infinite}
 /* cadena: barrita que une dos dias seguidos de la misma semana */
-.skc-cal-d.j-l::before{content:'';position:absolute;left:-7px;top:50%;width:8px;height:4px;margin-top:-2px;border-radius:2px;background:var(--sb-glow,var(--accent))}
-.skc-cal-d.is-streak.j-l::before{background:#f2702f}
+.skc-cal-d.j-l::before{content:'';position:absolute;left:-7px;top:50%;width:8px;height:4px;margin-top:-2px;border-radius:2px;background:#1f6b54}
+.skc-cal-d.is-streak.j-l::before{background:#10b981}
 .skc-cal-d.is-shield.j-l::before{background:var(--gold)}
 .skc-cal-legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:12px;font-size:11px;color:var(--muted2)}
 .skc-cal-legend span{display:inline-flex;align-items:center;gap:6px}
 .skc-cal-legend i{width:12px;height:12px;border-radius:4px;display:inline-block}
-.lg-streak{background:linear-gradient(160deg,#ff9a3c,#e8452c)}
-.lg-on{background:var(--sb-glow,var(--accent))}
+.lg-streak{background:linear-gradient(160deg,#34d399,#059669)}
+.lg-on{background:#17493b;border:1px solid color-mix(in srgb, #34d399 40%, transparent)}
 .lg-off{border:1px dashed color-mix(in srgb, var(--red) 60%, transparent)}
 .lg-shield{border:1.5px dashed var(--gold)}
 .skc-streak-side{display:flex;flex-direction:column;gap:12px}
 .skc-streak-hero{display:flex;align-items:center;gap:16px;padding:16px 18px;border-radius:14px;border:1px solid color-mix(in srgb, var(--accent) 22%, transparent)}
-.skc-streak-hero.is-hot{border-color:color-mix(in srgb, #ff7a30 55%, transparent)}
+.skc-streak-hero.is-hot{border-color:color-mix(in srgb, #34d399 50%, transparent)}
 .skc-streak-hero .skc-streak-flame{font-size:48px;line-height:1;filter:drop-shadow(0 4px 12px rgba(255,110,40,.5));animation:skcFlame 1.6s ease-in-out infinite;transform-origin:50% 90%}
 .skc-streak-hero b{display:block;font-family:'Space Mono',monospace;font-size:40px;line-height:1}
 .skc-streak-hero span{font-size:12.5px;color:var(--muted2)}
 .skc-streak-msg{margin:0;font-size:12.5px;color:var(--muted2);line-height:1.5}
 .skc-streak-msg b{color:var(--white)}
 .skc-streak-goal{height:7px;border-radius:5px;background:color-mix(in srgb, var(--white) 10%, transparent);overflow:hidden}
-.skc-streak-goal div{height:100%;border-radius:5px;background:linear-gradient(90deg,#ff9a3c,#e8452c)}
+.skc-streak-goal div{height:100%;border-radius:5px;background:linear-gradient(90deg,#059669,#34d399)}
 .skc-streak-nums{display:grid;grid-template-columns:1fr 1fr;gap:10px;text-align:center}
 .skc-streak-nums>div{padding:12px 6px;border-radius:12px;border:1px solid color-mix(in srgb, var(--accent) 22%, transparent)}
 .skc-streak-nums b{display:block;font-size:24px;font-family:'Space Mono',monospace}
