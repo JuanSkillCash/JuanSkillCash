@@ -207,10 +207,10 @@ function renderCatPillTabs(cat){
 // hacer clic en la cajita) para que tambien bloquee un link directo a la ruta. 'rangos' es un
 // data-category real; 'sharkoins' es una clave propia (Sharkoins no vive en el sistema de
 // categorias) usada igual por showColmillosPage - Juan va a rehacer la tienda y otras partes.
-// dic-2026 (Juan): La Guarida ('rangos') YA se puede ver por todos - tiburones, escala y la lista de
-// herramientas que desbloquea cada uno - pero las HERRAMIENTAS de adentro (Grafico, Bitacora...)
-// siguen cerradas "en construccion" salvo para WIP_UNLOCKED_USER_IDS: clave 'guarida-herramientas'.
-const WIP_OWNER_ONLY_CATEGORIES = ['sharkoins', 'guarida-herramientas'];
+// dic-2026 (Juan): se abrio La Guarida ('rangos') para que todos la vieran y luego Juan pidio
+// volverla a CERRAR: solo dueño + WIP_UNLOCKED_USER_IDS entran. 'guarida-herramientas' se deja
+// (protege ademas las herramientas de adentro y sus rutas directas).
+const WIP_OWNER_ONLY_CATEGORIES = ['rangos', 'sharkoins', 'guarida-herramientas'];
 const WIP_UNLOCKED_USER_IDS = [
   'e4309251-6078-4233-aab3-6ab8d6c624e1', // Juan (dueño)
   '7fc2bf39-44e5-4055-aacb-e9f88bff6adc', // Jeison Velandia - probador de Rango de Manada

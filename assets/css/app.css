@@ -5074,9 +5074,10 @@ body:has(.sidebar.mobile-open) #pwaInstallBtn{display:none !important}
   background:color-mix(in srgb, var(--white) 5%, transparent);box-shadow:none}
 .arr-hero.wip-locked:hover .arr-btn{background:color-mix(in srgb, var(--white) 8%, transparent)}
 
-/* botón de La Guarida: "Acceder →" para quien sí puede entrar (el dueño) y "Próximamente" con
-   candado (dibujado en líneas, no emoji) cuando está bloqueada para el visitante (.wip-locked,
-   que pone updateWipLockVisuals en 01-core-01-base.js). Se ve deshabilitado: sin brillo, gris. */
+/* botón de La Guarida: "Acceder →" para quien sí puede entrar (dueño/probadores) y "🚧 En
+   construcción" (mismo estilo que los botones de las herramientas de adentro, borde dorado) cuando
+   está bloqueada para el visitante (.wip-locked, que pone updateWipLockVisuals en 01-core-01-base.js).
+   Sin pastilla arriba (Juan, dic-2026). */
 .arr-btn-off{display:none;align-items:center;gap:7px}
 .arr-btn-off svg{width:14px;height:14px;flex-shrink:0}
 .arr-hero.wip-locked .arr-btn-on{display:none}
@@ -5522,3 +5523,5 @@ body:has(.sidebar.mobile-open) #pwaInstallBtn{display:none !important}
 .skc-lp-tag.is-locked{color:var(--muted2);border:1px dashed color-mix(in srgb, var(--muted) 60%, transparent)}
 @keyframes skcLpIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @media(max-width:600px){.skc-lp{grid-template-columns:1fr;text-align:center;gap:8px}.skc-lp-tag{align-self:center}.skc-lp-shark{max-width:240px;margin:0 auto}}
+
+.arr-hero.wip-locked .arr-btn,.arr-hero.wip-locked:hover .arr-btn{border-color:color-mix(in srgb, var(--gold) 45%, transparent);background:transparent;color:var(--muted2)}
