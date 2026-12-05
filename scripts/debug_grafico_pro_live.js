@@ -25,6 +25,14 @@ const { chromium } = require('playwright');
     console.log(JSON.stringify(r, null, 1));
     console.log('errores:', JSON.stringify(errors));
     if (name === 'escritorio') {
+      // cambiar de temporalidad rapido varias veces (asi Juan vio "request too frequently")
+      for (const tf of ['1m', '5m', '15m', '1h', '4h', '1d', '4h', '1h']) {
+        await page.click('#gpTfs [data-tf="' + tf + '"]');
+        await page.waitForTimeout(1200);
+      }
+      await page.waitForTimeout(6000);
+      console.log('tras cambiar temporalidades:', JSON.stringify(await page.evaluate(() => ({ tf: GP.state.tf, bars: GP.bars.length,
+        overlay: document.getElementById('gpOverlay').hidden ? '' : document.getElementById('gpOverlay').innerText }))));
       await page.click('#gpSymBtn');
       await page.fill('#gpSymInput', 'oro');
       await page.waitForTimeout(4000);
@@ -32,6 +40,22 @@ const { chromium } = require('playwright');
       await page.click('#gpSymList [data-id="BITUNIX:XAUUSDT.P"]');
       await page.waitForTimeout(5000);
       console.log('oro:', await page.evaluate(() => [GP.bars.length, GP.bars[GP.bars.length - 1].close, document.getElementById('gpOverlay').innerText]));
+      // Bybit y Bitget: ¿se pueden pedir velas directo desde el navegador (CORS)?
+      const cors = await page.evaluate(async () => {
+        const urls = {
+          bybit: 'https://api.bybit.com/v5/market/kline?category=linear&symbol=BTCUSDT&interval=60&limit=3',
+          bybitTickers: 'https://api.bybit.com/v5/market/tickers?category=linear&symbol=BTCUSDT',
+          bitget: 'https://api.bitget.com/api/v2/mix/market/candles?symbol=BTCUSDT&productType=usdt-futures&granularity=1H&limit=3',
+          bitgetContracts: 'https://api.bitget.com/api/v2/mix/market/contracts?productType=usdt-futures',
+        };
+        const out = {};
+        for (const [k, u] of Object.entries(urls)) {
+          try { const r = await fetch(u); const t = await r.text(); out[k] = r.status + ' ' + t.slice(0, 260); }
+          catch (e) { out[k] = 'FALLO (CORS o red): ' + e.message; }
+        }
+        return out;
+      });
+      console.log('CORS bybit/bitget:', JSON.stringify(cors, null, 1));
       await page.evaluate(() => { GP.state.symbol = 'BINANCE:ETHUSDT'; GP.loadSymbol(); });
       await page.waitForTimeout(5000);
       console.log('binance spot ETH:', await page.evaluate(() => [GP.bars.length, GP.bars[GP.bars.length - 1].close, document.getElementById('gpOverlay').innerText]));
