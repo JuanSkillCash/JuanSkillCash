@@ -1,0 +1,36 @@
+name: Recordatorio de racha por Telegram
+
+# Una vez al dia, 3 horas antes de que cierre el dia UTC (21:17 UTC = 4:17 p.m. Colombia): avisa
+# a quien tiene Telegram vinculado que su racha se corta hoy, o que hoy todavia puede usar el
+# salvavidas. Ver scripts/streak_reminder_telegram.py.
+on:
+  schedule:
+    - cron: "17 21 * * *"
+  workflow_dispatch: {}
+
+concurrency:
+  group: streak-reminder-telegram
+  cancel-in-progress: false
+
+jobs:
+  remind:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      TZ: UTC
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Instalar dependencias
+        run: pip install --no-cache-dir requests
+
+      - name: Mandar recordatorios de racha
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+        run: python scripts/streak_reminder_telegram.py

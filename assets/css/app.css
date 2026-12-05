@@ -5366,3 +5366,13 @@ body:has(.sidebar.mobile-open) #pwaInstallBtn{display:none !important}
   .skc-ladder-step{padding:10px 2px 9px}
   .skc-scars{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+
+/* ---- Fase 3: marco de la foto segun el rango (skcApplyRankFrame). Solo borde + anillo exterior
+   (box-shadow hacia afuera), del gris del Tigre al dorado del Megalodon. ---- */
+[data-skc-rank]{--rk:#9aa7b8;border-color:var(--rk) !important;border-width:2px !important;box-shadow:0 0 0 3px color-mix(in srgb, var(--rk) 22%, transparent) !important}
+[data-skc-rank="1"]{--rk:#4fb3a9}
+[data-skc-rank="2"]{--rk:#4d8dff}
+[data-skc-rank="3"]{--rk:#9b6bff}
+[data-skc-rank="4"]{--rk:#dfe7f2}
+[data-skc-rank="5"]{--rk:#37c8f5}
+[data-skc-rank="6"]{--rk:#f0b23d;box-shadow:0 0 0 3px color-mix(in srgb, #f0b23d 30%, transparent),0 0 0 6px color-mix(in srgb, #f0b23d 12%, transparent),0 0 14px rgba(240,178,61,.35) !important}

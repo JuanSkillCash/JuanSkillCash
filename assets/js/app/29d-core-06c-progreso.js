@@ -96,6 +96,8 @@ const SKC_SCAR_ICONS = {
   user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 5-6 8-6s6.5 2 8 6"/>',
   send: '<path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4 20-7z"/>',
   anchor: '<circle cx="12" cy="5" r="2"/><path d="M12 7v14M5 12H2a10 10 0 0 0 20 0h-3"/>',
+  target: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4"/>',
+  trophy: '<path d="M8 21h8M12 17v4M7 4h10v4a5 5 0 0 1-10 0z"/><path d="M17 6h3v1a3 3 0 0 1-3 3M7 6H4v1a3 3 0 0 0 3 3"/>',
 };
 const SKC_SCARS = [
   { id: 'fiel',      name: 'Fiel a la Manada',   icon: 'calendar', metric: 'visits',     tiers: [7, 30, 100], unit: 'días de visita',   how: 'Entra a la plataforma (cada día distinto cuenta).' },
@@ -103,6 +105,9 @@ const SKC_SCARS = [
   { id: 'cerebro',   name: 'Cerebro de Tiburón', icon: 'bulb',     metric: 'trivia',     tiers: [1, 10, 50],  unit: 'trivias acertadas', how: 'Acierta la trivia diaria de Sharkoins.' },
   { id: 'arcade',    name: 'Cazador Arcade',     icon: 'pad',      metric: 'minigame',   tiers: [1, 10, 30],  unit: 'días +1.500 pts',  how: 'Pasa 1.500 puntos en el minijuego (una vez por día).' },
   { id: 'coleccion', name: 'Coleccionista',      icon: 'bag',      metric: 'purchases',  tiers: [1, 5, 15],   unit: 'compras',          how: 'Compra en la tienda de Sharkoins.' },
+  // Fase 3: Bitacora de trading (trade_journal_trades; la Bitacora vive en La Guarida)
+  { id: 'disparo',   name: 'Primer Disparo',     icon: 'target',   metric: 'journal',    tiers: [1, 25, 100], unit: 'operaciones',      how: 'Registra operaciones cerradas en tu Bitácora de trading.' },
+  { id: 'ganadora',  name: 'Mano Ganadora',      icon: 'trophy',   metric: 'wins',       tiers: [1, 10, 50],  unit: 'ganadas',          how: 'Cierra operaciones en ganancia en tu Bitácora.' },
   { id: 'perfil',    name: 'Identidad Propia',   icon: 'user',     metric: 'profile',    tiers: [1],          unit: '',                 how: 'Completa tu perfil.' },
   { id: 'telegram',  name: 'Radio de la Manada', icon: 'send',     metric: 'telegram',   tiers: [1],          unit: '',                 how: 'Conecta tu Telegram.' },
   { id: 'bitunix',   name: 'Aguas Profundas',    icon: 'anchor',   metric: 'bitunix',    tiers: [1],          unit: '',                 how: 'Conecta tu cuenta de Bitunix.' },
@@ -134,7 +139,7 @@ async function skcFetchProgress(){
   const base = () => sbClient.from('user_colmillos_events').select('id', { count: 'exact', head: true }).eq('user_id', uid);
   const keys = type => sbClient.from('user_colmillos_events').select('period_key').eq('user_id', uid).eq('event_type', type)
     .order('period_key', { ascending: false }).limit(1000);
-  const [visits, shields, volRes, conn, visitsTotal, profile, telegram, bitunix, trivia, minigame, purchases] = await Promise.all([
+  const [visits, shields, volRes, conn, visitsTotal, profile, telegram, bitunix, trivia, minigame, purchases, journal, wins] = await Promise.all([
     keys('daily_visit'), keys('streak_shield'),
     sbClient.from('user_exchange_volume').select('month,month_volume_usd,trade_count,current_rank').eq('user_id', uid).maybeSingle(),
     sbClient.from('user_exchange_connections').select('status,uid').eq('user_id', uid).eq('exchange', 'bitunix').maybeSingle(),
@@ -145,6 +150,8 @@ async function skcFetchProgress(){
     countOf(base().eq('event_type', 'trivia_correct')),
     countOf(base().eq('event_type', 'minigame_played')),
     countOf(base().like('event_type', 'purchase_%').neq('event_type', 'purchase_raffle_ticket')),
+    countOf(sbClient.from('trade_journal_trades').select('id', { count: 'exact', head: true }).eq('user_id', uid).eq('status', 'closed')),
+    countOf(sbClient.from('trade_journal_trades').select('id', { count: 'exact', head: true }).eq('user_id', uid).eq('status', 'closed').gt('pnl', 0)),
   ]);
   if(currentUser?.id !== uid) return null; // cerro sesion / cambio de cuenta mientras se leia
 
@@ -174,7 +181,7 @@ async function skcFetchProgress(){
   }
 
   const metrics = {
-    visits: Math.max(visitsTotal, visitDays.size), bestStreak: streak.best, trivia, minigame, purchases,
+    visits: Math.max(visitsTotal, visitDays.size), bestStreak: streak.best, trivia, minigame, purchases, journal, wins,
     profile, telegram, bitunix: bitunix || (c && c.status === 'connected' ? 1 : 0),
   };
   const scarsEarned = SKC_SCARS.reduce((n, s) => n + skcScarLevel(s, metrics), 0);
@@ -225,8 +232,20 @@ async function loadSidebarIdentityStats(){
   if(progFill) progFill.style.width = prog.pct.toFixed(1) + '%';
   const badgesEl = document.getElementById('sbIdBadges');
   if(badgesEl) badgesEl.textContent = `${p.scarsEarned} / ${SKC_SCAR_MAX}`;
+  skcApplyRankFrame(p.rankIdx);
   skcCheckCelebrations(p);
   if(document.getElementById('skcProgressOverlay')) skcRenderProgress(p);
+}
+
+/* ---- Fase 3: marco de la foto segun el rango (foto del menu lateral + boton de cuenta de arriba).
+   -1 = sin rango / sin sesion: quita el marco. Colores en app.css ([data-skc-rank]). ---- */
+function skcApplyRankFrame(idx){
+  ['sbIdentityAvatar', 'accountMiniBtn'].forEach(id => {
+    const el = document.getElementById(id);
+    if(!el) return;
+    if(idx >= 0){ el.dataset.skcRank = String(idx); el.title = 'Marco de ' + SKC_RANKS[idx].name; }
+    else { delete el.dataset.skcRank; el.removeAttribute('title'); }
+  });
 }
 
 /* ---- evolucion (subio de rango) y cicatriz nueva: se comparan con lo ultimo que se vio en ESTE
@@ -288,7 +307,7 @@ function skcOpenProgress(){
 function skcGuestProgress(){
   return { guest: true, uid: null, rankIdx: -1, volume: 0, trades: 0, isAlfaFixed: false, conn: null,
     visitDays: new Set(), shieldDays: new Set(), streak: { current: 0, best: 0 }, shieldOffer: null, scarsEarned: 0,
-    metrics: { visits: 0, bestStreak: 0, trivia: 0, minigame: 0, purchases: 0, profile: 0, telegram: 0, bitunix: 0 } };
+    metrics: { visits: 0, bestStreak: 0, trivia: 0, minigame: 0, purchases: 0, journal: 0, wins: 0, profile: 0, telegram: 0, bitunix: 0 } };
 }
 function skcRenderProgress(p){
   const body = document.querySelector('#skcProgressOverlay .skc-prog-body');
@@ -331,7 +350,7 @@ function skcRenderProgress(p){
       (i === p.rankIdx ? '<span class="skc-ladder-you">Tú</span>' : '') + '</button>';
   });
   html += `</div><p class="skc-ladder-info" id="skcLadderInfo">${cur ? `<b>${cur.name}:</b> ${cur.fact}` : 'Toca un tiburón para conocerlo.'}</p>` +
-    '<p class="skc-prog-note">El rango se calcula con tu volumen del mes en curso en Bitunix y se reinicia el día 1 de cada mes.</p>';
+    '<p class="skc-prog-note">El rango se calcula con tu volumen del mes en curso en Bitunix y se reinicia el día 1 de cada mes. Tu foto de perfil lleva el marco de tu tiburón.</p>';
 
   // ---- 3. racha
   const todayMs = skcKeyMs(todayKeyUTC());

@@ -89,7 +89,20 @@ Al recibirlas: recortar (quitar sello "Made with AI" si trae), pasar a .webp (qu
 guardar en `assets/img/rangos/`, y verificar con Playwright la ventana, la escalera, la
 animación y la tarjeta para compartir en 1400px y 390px.
 
-## Fase 3 (ideas pendientes)
-- Marco del avatar según el rango (visible en ranking y tienda).
-- Más cicatrices con logros de la Bitácora (Primer Disparo, Racha Dorada…).
-- Recordatorio por Telegram cuando la racha está por cortarse.
+## Fase 3 (hecha, dic-2026)
+- **Marco de la foto según el rango** (`skcApplyRankFrame`, CSS `[data-skc-rank]`): borde + anillo
+  exterior en la foto del menú (`#sbIdentityAvatar`) y el botón de cuenta (`#accountMiniBtn`).
+  Gris (Tigre) → teal → azul → morado → plata → celeste → dorado doble (Megalodón). Hecho con
+  código, sin imágenes. Se quita al cerrar sesión.
+  PENDIENTE: mostrar el marco de OTROS usuarios (ranking) necesita una función SQL nueva,
+  porque `user_exchange_volume` solo deja leer la fila propia.
+- **Cicatrices de la Bitácora** (`trade_journal_trades`, solo operaciones cerradas):
+  Primer Disparo (1/25/100 registradas) y Mano Ganadora (1/10/50 con pnl > 0). Total: 24 niveles.
+- **Recordatorio de racha por Telegram**: `scripts/streak_reminder_telegram.py` +
+  `.github/workflows/streak-reminder-telegram.yml` (diario 21:17 UTC = 4:17 p.m. Colombia).
+  Racha ≥3 que se corta hoy → aviso; racha ≥3 cortada ayer → "hoy puedes usar el salvavidas".
+  Solo a quien tiene Telegram vinculado.
+
+## Ideas para después
+- Marco visible en el ranking de otros usuarios (requiere SQL).
+- Cicatriz "Tiburón Veterano" por meses con rango (requiere dejar leer `user_exchange_volume_history` propio).

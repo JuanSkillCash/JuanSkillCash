@@ -1,0 +1,131 @@
+"""
+Recordatorio de RACHA por Telegram (Fase 3 de Rango / Racha / Cicatrices, ver
+docs/rangos-tiburones-cicatrices.md). Corre una vez al dia (workflow streak-reminder-telegram.yml),
+unas horas antes de que se acabe el dia UTC - las visitas se cuentan por fecha UTC
+(period_key de 'daily_visit' en user_colmillos_events), asi que el dia "se cierra" a las
+00:00 UTC = 7 p.m. en Colombia.
+
+A quien le escribe (solo a quien tiene Telegram vinculado en user_telegram_links):
+  1. Racha en peligro: entro AYER, todavia NO entro HOY y su racha (hasta ayer) es de
+     MIN_STREAK dias o mas -> "tu racha de N dias se corta hoy".
+  2. Racha recien cortada: NO entro ayer pero si anteayer, con racha de MIN_STREAK+ hasta
+     anteayer -> "hoy todavia puedes usar el salvavidas" (la pagina solo lo ofrece al dia
+     siguiente de fallar, ver skcFetchProgress en assets/js/app/29d-core-06c-progreso.js).
+Los dias tapados con salvavidas ('streak_shield') cuentan como visitados, igual que en la pagina.
+Un solo mensaje por persona por corrida; un fallo de Telegram nunca tumba la corrida.
+
+Variables de entorno: SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, TELEGRAM_BOT_TOKEN
+"""
+from __future__ import annotations
+
+import logging
+import os
+import sys
+from datetime import date, datetime, timedelta, timezone
+
+import requests
+
+logging.basicConfig(level=logging.INFO, format="%(levelname)s: %(message)s")
+log = logging.getLogger("streak_reminder_telegram")
+
+SUPABASE_URL = os.environ.get("SUPABASE_URL", "").rstrip("/")
+SUPABASE_KEY = os.environ.get("SUPABASE_SERVICE_ROLE_KEY", "")
+TELEGRAM_BOT_TOKEN = os.environ.get("TELEGRAM_BOT_TOKEN", "")
+
+MIN_STREAK = 3          # rachas mas cortas no se avisan (no molestar por 1-2 dias)
+LOOKBACK_DAYS = 120     # cuantos dias atras se leen visitas para medir la racha
+SHIELD_COST = 150       # igual que SKC_SHIELD_COST en la pagina
+SITE = "juanskillcash.com"
+
+
+def streak_ending(days: set[str], end: date) -> int:
+    """Dias seguidos visitados que terminan EXACTAMENTE en `end` (0 si `end` no esta)."""
+    n, d = 0, end
+    while d.isoformat() in days:
+        n += 1
+        d -= timedelta(days=1)
+    return n
+
+
+def reminder_for(days: set[str], today: date) -> str | None:
+    """Que mensaje le toca a alguien con estos dias visitados (o None). Funcion pura (testeable)."""
+    t, y, b = today.isoformat(), today - timedelta(days=1), today - timedelta(days=2)
+    if t in days:
+        return None  # ya entro hoy, nada que recordar
+    at_risk = streak_ending(days, y)
+    if at_risk >= MIN_STREAK:
+        return (f"🔥 Tu racha de {at_risk} días en SkillCash se corta hoy.\n\n"
+                f"Entra antes de las 7 p.m. (hora Colombia) para no perderla: {SITE}")
+    lost = streak_ending(days, b)
+    if y.isoformat() not in days and lost >= MIN_STREAK:
+        return (f"🛟 Ayer no entraste y tu racha de {lost} días se cortó.\n\n"
+                f"Solo HOY puedes recuperarla con un salvavidas ({SHIELD_COST} Sharkoins): entra a {SITE}, "
+                f"toca \"Tu Rango\" en el menú y usa el salvavidas.")
+    return None
+
+
+def _headers() -> dict:
+    return {"apikey": SUPABASE_KEY, "Authorization": f"Bearer {SUPABASE_KEY}"}
+
+
+def _get_all(table: str, params: dict) -> list[dict]:
+    """Lee una tabla completa de a paginas de 1000 (PostgREST corta en 1000 filas)."""
+    rows, start, page = [], 0, 1000
+    while True:
+        resp = requests.get(f"{SUPABASE_URL}/rest/v1/{table}", params=params,
+                            headers={**_headers(), "Range": f"{start}-{start + page - 1}"}, timeout=30)
+        if resp.status_code not in (200, 206):
+            raise RuntimeError(f"{table}: {resp.status_code} {resp.text[:300]}")
+        chunk = resp.json()
+        if not chunk:
+            return rows
+        rows += chunk
+        start += len(chunk)
+
+
+def _send(chat_id: int, text: str) -> bool:
+    try:
+        resp = requests.post(f"https://api.telegram.org/bot{TELEGRAM_BOT_TOKEN}/sendMessage",
+                             json={"chat_id": chat_id, "text": text}, timeout=15)
+        if resp.status_code >= 300:
+            log.warning(f"telegram respondio {resp.status_code} a {chat_id}: {resp.text[:200]}")
+            return False
+        return True
+    except requests.RequestException as e:
+        log.warning(f"fallo mandando recordatorio a {chat_id}: {e}")
+        return False
+
+
+def main() -> int:
+    if not (SUPABASE_URL and SUPABASE_KEY and TELEGRAM_BOT_TOKEN):
+        log.error("faltan SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY / TELEGRAM_BOT_TOKEN")
+        return 1
+    today = datetime.now(timezone.utc).date()
+    links = _get_all("user_telegram_links", {"select": "user_id,chat_id", "chat_id": "not.is.null"})
+    if not links:
+        log.info("nadie tiene telegram vinculado")
+        return 0
+    since = (today - timedelta(days=LOOKBACK_DAYS)).isoformat()
+    days_by_user: dict[str, set[str]] = {}
+    ids = [l["user_id"] for l in links]
+    for i in range(0, len(ids), 100):  # de a 100 usuarios para no armar URLs gigantes
+        batch = ids[i:i + 100]
+        rows = _get_all("user_colmillos_events", {
+            "select": "user_id,period_key",
+            "user_id": f"in.({','.join(batch)})",
+            "event_type": "in.(daily_visit,streak_shield)",
+            "period_key": f"gte.{since}",
+        })
+        for r in rows:
+            days_by_user.setdefault(r["user_id"], set()).add(r["period_key"])
+    sent = 0
+    for l in links:
+        msg = reminder_for(days_by_user.get(l["user_id"], set()), today)
+        if msg and _send(l["chat_id"], msg):
+            sent += 1
+    log.info(f"{len(links)} con telegram, {sent} recordatorio(s) de racha enviado(s)")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
