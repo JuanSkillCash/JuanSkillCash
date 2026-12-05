@@ -59,6 +59,14 @@ const { chromium } = require('playwright');
       });
       await home.close();
       console.log('CORS bybit/bitget:', JSON.stringify(cors, null, 1));
+      for (const sid of ['BITGET:SOLUSDT.P', 'BITGET:XAUUSDT.P', 'BYBIT:BTCUSDT.P']) {
+        await page.evaluate(s => { GP.state.symbol = s; GP.state.tf = s.startsWith('BITGET:SOL') ? '1d' : '1h'; GP.loadSymbol(); }, sid);
+        await page.waitForTimeout(9000);
+        console.log(sid + ':', JSON.stringify(await page.evaluate(() => ({ tf: GP.state.tf, bars: GP.bars.length,
+          last: GP.bars.length ? GP.bars[GP.bars.length - 1] : null, header: document.getElementById('gpSymBtn').innerText.replace(/\n/g, ' '),
+          perp: document.getElementById('gpPerp').hidden ? '' : document.getElementById('gpPerp').innerText.replace(/\n/g, ' '),
+          overlay: document.getElementById('gpOverlay').hidden ? '' : document.getElementById('gpOverlay').innerText }))));
+      }
       await page.evaluate(() => { GP.state.symbol = 'BINANCE:ETHUSDT'; GP.loadSymbol(); });
       await page.waitForTimeout(5000);
       console.log('binance spot ETH:', await page.evaluate(() => [GP.bars.length, GP.bars[GP.bars.length - 1].close, document.getElementById('gpOverlay').innerText]));
