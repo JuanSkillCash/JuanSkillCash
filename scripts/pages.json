@@ -546,5 +546,11 @@
   "title": "La Guarida – SkillCash Tools",
   "description": "La Guarida: sube de rango con tu volumen de trading y desbloquea herramientas como la Bitácora y el Gráfico en Vivo.",
   "sitemap": false
+ },
+ {
+  "route": "herramientas/progreso",
+  "bundle": "progreso",
+  "title": "Tu Rango – SkillCash Tools",
+  "description": "Tu tiburón crece con tu volumen del mes: rango, racha de días seguidos y Cicatrices de Batalla en SkillCash."
  }
 ]

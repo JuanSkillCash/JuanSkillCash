@@ -1,0 +1,277 @@
+// Pagina "Tu Rango" (/herramientas/progreso) - parte PESADA de Rango / Racha / Cicatrices:
+// pintar la pagina, salvavidas, animacion de evolucion y tarjeta para compartir. Carga BAJO
+// DEMANDA (pedido de Juan: "que cargue solo cuando la abrimos"): la pide skcEnsureProgresoJs()
+// de assets/js/app/29d-core-06c-progreso.js al abrir la pagina o al subir de rango. Todo lo que
+// usa de alla (SKC_RANKS, SKC_SCARS, skcFetchProgress, skcSharkSVG...) ya esta cargado siempre.
+// Ver docs/rangos-tiburones-cicatrices.md.
+
+const SKC_SCAR_ICONS = {
+  calendar: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+  flame: '<path d="M12 3c1 4 5 6 5 11a5 5 0 0 1-10 0c0-3 2-4 2-7 1.5 1 2 2 2 3 1-2 1-5 1-7z"/>',
+  bulb: '<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/>',
+  pad: '<rect x="2" y="7" width="20" height="11" rx="5"/><path d="M7 10.5v4M5 12.5h4"/><circle cx="16" cy="11.5" r="1"/><circle cx="18" cy="14" r="1"/>',
+  bag: '<path d="M5 8h14l-1 13H6L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>',
+  user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 5-6 8-6s6.5 2 8 6"/>',
+  send: '<path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4 20-7z"/>',
+  anchor: '<circle cx="12" cy="5" r="2"/><path d="M12 7v14M5 12H2a10 10 0 0 0 20 0h-3"/>',
+  target: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4"/>',
+  trophy: '<path d="M8 21h8M12 17v4M7 4h10v4a5 5 0 0 1-10 0z"/><path d="M17 6h3v1a3 3 0 0 1-3 3M7 6H4v1a3 3 0 0 0 3 3"/>',
+};
+/* ===================== ventana "Mi Progreso" ===================== */
+function skcGuestProgress(){
+  return { guest: true, uid: null, rankIdx: -1, volume: 0, trades: 0, isAlfaFixed: false, conn: null,
+    visitDays: new Set(), shieldDays: new Set(), streak: { current: 0, best: 0 }, shieldOffer: null, scarsEarned: 0,
+    metrics: { visits: 0, bestStreak: 0, trivia: 0, minigame: 0, purchases: 0, journal: 0, wins: 0, profile: 0, telegram: 0, bitunix: 0 } };
+}
+function skcRenderProgress(p){
+  const body = document.getElementById('skcProgressPage');
+  if(!body) return;
+  body.dataset.painted = '1';
+  const name = p.guest ? 'Tu tiburón te espera' : (typeof getDisplayName === 'function' ? getDisplayName(currentUser) : '');
+  const prog = skcRankProgress(p);
+  const daysLeft = skcDaysLeftInMonth();
+  const cur = p.rankIdx >= 0 ? SKC_RANKS[p.rankIdx] : null;
+  const esc = s => String(s).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
+
+  // ---- 1. rango actual
+  let html = '<div class="skc-prog-eyebrow">MI PROGRESO</div>' +
+    `<h2 class="skc-prog-title">${esc(name)}</h2>` +
+    (p.guest ? '<div class="skc-guest"><span class="skc-guest-lock" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span>' +
+      '<div><b>Todo esto está bloqueado.</b> Inicia sesión gratis para tener tu tiburón, sumar racha y ganar Cicatrices de Batalla.</div>' +
+      '<button type="button" class="skc-prog-btn" data-act="login">Iniciar sesión</button></div>' : '') +
+    '<section class="skc-prog-hero">' +
+      `<div class="skc-prog-hero-shark ${cur ? '' : 'is-empty'}">${skcSharkSVG(Math.max(0, p.rankIdx))}</div>` +
+      '<div class="skc-prog-hero-info">' +
+        '<div class="skc-prog-label">Rango de este mes</div>' +
+        `<div class="skc-prog-rank">${cur ? cur.name : 'Sin rango todavía'}</div>` +
+        (cur ? `<p class="skc-prog-fact">${cur.fact}</p>` : '<p class="skc-prog-fact">Tu tiburón nace con tu primera operación del mes en Bitunix.</p>') +
+        (p.guest ? '<div class="skc-prog-barlabel">Inicia sesión y conecta Bitunix para empezar a crecer</div>' : '') +
+        (!p.isAlfaFixed && p.conn && p.conn.status === 'connected'
+          ? `<div class="skc-prog-stats"><span><b>${skcFmtUsd(p.volume)}</b> volumen del mes</span><span><b>${p.trades}</b> operaci${p.trades === 1 ? 'ón' : 'ones'}</span></div>` : '') +
+        (p.guest ? '' : `<div class="skc-prog-bar"><div style="width:${prog.pct.toFixed(1)}%"></div></div>` +
+        `<div class="skc-prog-barlabel">${prog.label}</div>`) +
+        (prog.next ? `<div class="skc-prog-callout ${prog.almost ? 'is-almost' : ''}">${prog.almost ? '¡Casi lo logras! ' : ''}Quedan <b>${daysLeft} día${daysLeft === 1 ? '' : 's'}</b> para que termine el mes y el rango se reinicie.</div>` : '') +
+        (prog.needConnect && !p.guest ? '<button type="button" class="skc-prog-btn" data-act="connect">Conectar Bitunix</button>' : '') +
+      '</div>' +
+    '</section>';
+
+  // ---- 2. escalera de tiburones
+  html += '<h3 class="skc-prog-h">Así crece tu tiburón</h3><div class="skc-ladder">';
+  SKC_RANKS.forEach((r, i) => {
+    const state = i < p.rankIdx ? 'is-done' : i === p.rankIdx ? 'is-current' : 'is-locked';
+    html += `<button type="button" class="skc-ladder-step ${state}" data-rank="${i}" style="--s:${(0.5 + i * 0.083).toFixed(3)}">` +
+      `<span class="skc-ladder-shark">${skcSharkSVG(i)}</span>` +
+      `<span class="skc-ladder-name">${r.short}</span><span class="skc-ladder-need">${r.need}</span>` +
+      (i === p.rankIdx ? '<span class="skc-ladder-you">Tú</span>' : '') + '</button>';
+  });
+  html += `</div><p class="skc-ladder-info" id="skcLadderInfo">${cur ? `<b>${cur.name}:</b> ${cur.fact}` : 'Toca un tiburón para conocerlo.'}</p>` +
+    '<p class="skc-prog-note">El rango se calcula con tu volumen del mes en curso en Bitunix y se reinicia el día 1 de cada mes. Tu foto de perfil lleva el marco de tu tiburón.</p>';
+
+  // ---- 3. racha
+  const todayMs = skcKeyMs(todayKeyUTC());
+  const dow = (new Date(todayMs).getUTCDay() + 6) % 7; // 0 = lunes
+  const startMs = todayMs - (dow + 28) * SKC_DAY; // lunes de hace 4 semanas
+  html += '<h3 class="skc-prog-h">Racha</h3><section class="skc-streak">' +
+    '<div class="skc-streak-nums">' +
+      `<div><b>🔥 ${p.streak.current}</b><span>día${p.streak.current === 1 ? '' : 's'} seguidos</span></div>` +
+      `<div><b>${p.streak.best}</b><span>mejor racha</span></div>` +
+      `<div><b>${p.metrics.visits}</b><span>días en total</span></div>` +
+    '</div><div class="skc-cal">' + ['L', 'M', 'M', 'J', 'V', 'S', 'D'].map(d => `<span class="skc-cal-h">${d}</span>`).join('');
+  for(let i = 0; i < 35; i++){
+    const ms = startMs + i * SKC_DAY, k = skcMsKey(ms);
+    const cls = ms > todayMs ? 'is-future' : (p.visitDays.has(k) || (ms === todayMs && !p.guest)) ? 'is-on' : p.shieldDays.has(k) ? 'is-shield' : 'is-off';
+    const tip = ms > todayMs ? '' : `${k}${cls === 'is-shield' ? ' (salvavidas)' : cls === 'is-on' ? ' ✓' : ''}`;
+    html += `<span class="skc-cal-d ${cls}${ms === todayMs ? ' is-today' : ''}" title="${tip}">${new Date(ms).getUTCDate()}</span>`;
+  }
+  html += '</div>';
+  if(p.shieldOffer){
+    html += '<div class="skc-shield">' +
+      `<div><b>Ayer no entraste</b> y tu racha de ${p.shieldOffer.lost} día${p.shieldOffer.lost === 1 ? '' : 's'} se cortó. Usa un salvavidas y recupérala.</div>` +
+      `<button type="button" class="skc-prog-btn" data-act="shield">Usar salvavidas · ${SKC_SHIELD_COST} Sharkoins</button>` +
+      '<div class="skc-shield-msg" id="skcShieldMsg"></div></div>';
+  } else {
+    html += `<p class="skc-prog-note">Si un día se te pasa entrar, al día siguiente aparece aquí un <b>salvavidas</b> (${SKC_SHIELD_COST} Sharkoins) para no perder tu racha.</p>`;
+  }
+  html += '</section>';
+
+  // ---- 4. cicatrices de batalla
+  html += `<h3 class="skc-prog-h">Cicatrices de Batalla <span class="skc-prog-count">${p.scarsEarned} / ${SKC_SCAR_MAX}</span></h3><div class="skc-scars">`;
+  SKC_SCARS.forEach(s => {
+    const lvl = skcScarLevel(s, p.metrics), v = p.metrics[s.metric] || 0;
+    const multi = s.tiers.length > 1;
+    const next = s.tiers[lvl];
+    const tierCls = lvl === 0 ? 'is-locked' : multi ? `tier-${lvl}` : 'tier-3';
+    const marks = s.tiers.map((_, i) => `<path class="${i < lvl ? 'on' : ''}" d="M${4 + i * 6} 4l4 16"/>`).join('');
+    html += `<div class="skc-scar ${tierCls}">` +
+      `<span class="skc-scar-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${SKC_SCAR_ICONS[s.icon]}</svg></span>` +
+      `<span class="skc-scar-name">${s.name}</span>` +
+      `<span class="skc-scar-tier">${lvl === 0 ? 'Bloqueada' : multi ? SKC_TIER_NAMES[lvl - 1] : 'Conseguida'}</span>` +
+      `<svg class="skc-scar-marks" viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">${marks}</svg>` +
+      (next !== undefined
+        ? (multi ? `<span class="skc-scar-next">${Math.min(v, next)} / ${next} ${s.unit}</span>` : '') + `<span class="skc-scar-how">${s.how}</span>`
+        : '<span class="skc-scar-how">¡Nivel máximo!</span>') +
+      '</div>';
+  });
+  html += '</div>';
+
+  // ---- 5. compartir (y, solo para el dueño, probar la animacion: el siempre es Megalodon)
+  html += '<div class="skc-prog-actions">' +
+    (p.rankIdx >= 0 ? '<button type="button" class="skc-prog-btn" data-act="share">Compartir mi tiburón</button>' : '') +
+    (currentUser?.id === OWNER_USER_ID ? '<button type="button" class="skc-prog-btn ghost" data-act="demo">Ver animación de evolución (prueba)</button>' : '') +
+    '</div>';
+
+  body.innerHTML = html;
+  body.onclick = async e => {
+    const step = e.target.closest('.skc-ladder-step');
+    if(step){
+      const r = SKC_RANKS[Number(step.dataset.rank)];
+      document.getElementById('skcLadderInfo').innerHTML = `<b>${r.name}</b> · ${r.need}. ${r.fact}`;
+      return;
+    }
+    const act = e.target.closest('[data-act]')?.dataset.act;
+    if(act === 'login'){ if(typeof openAuthModal === 'function') openAuthModal(); }
+    else if(act === 'connect' && typeof openBitunixModal === 'function'){ openBitunixModal(); }
+    else if(act === 'share') skcOpenShareCard(p.rankIdx);
+    else if(act === 'demo') skcShowRankUp(5, 6);
+    else if(act === 'shield') skcUseShield(p, e.target.closest('button'));
+  };
+}
+
+async function skcUseShield(p, btn){
+  const msg = document.getElementById('skcShieldMsg');
+  btn.disabled = true; btn.textContent = 'Usando salvavidas…';
+  const { error } = await sbClient.from('user_colmillos_events').insert({
+    user_id: currentUser.id, event_type: 'streak_shield', period_key: p.shieldOffer.day, amount: -SKC_SHIELD_COST,
+  });
+  if(error && error.code !== '23505'){
+    btn.disabled = false; btn.textContent = `Usar salvavidas · ${SKC_SHIELD_COST} Sharkoins`;
+    if(msg) msg.textContent = error.code === 'P0001' ? 'No te alcanzan los Sharkoins para el salvavidas.' : 'No se pudo usar el salvavidas. Intenta de nuevo.';
+    return;
+  }
+  if(typeof loadColmillosBalance === 'function') loadColmillosBalance(true);
+  loadSidebarIdentityStats();
+}
+
+/* ===================== animacion de evolucion ===================== */
+// Secuencia (~3 s, todo CSS, sin video: pesa 0 KB extra y sirve para los 7 rangos):
+// el tiburon anterior entra nadando chiquito -> destello y onda -> aparece el nuevo creciendo
+// con rayos de luz detras y chispas doradas -> titulo, dato y botones. Ver .skc-evo en app.css.
+function skcShowRankUp(fromIdx, toIdx){
+  document.querySelector('.skc-evo')?.remove();
+  const to = SKC_RANKS[toIdx];
+  const sparks = Array.from({ length: 16 }, (_, i) => {
+    const ang = (i / 16) * Math.PI * 2 + (i % 2 ? 0.2 : 0), dist = 150 + (i % 4) * 45;
+    return `<i style="--dx:${(Math.cos(ang) * dist).toFixed(0)}px;--dy:${(Math.sin(ang) * dist * 0.6).toFixed(0)}px;--d:${(i % 5) * 0.05}s"></i>`;
+  }).join('');
+  const ov = document.createElement('div');
+  ov.className = 'skc-evo';
+  ov.innerHTML = '<div class="skc-evo-bubbles" aria-hidden="true">' + '<i></i>'.repeat(14) + '</div>' +
+    '<div class="skc-evo-panel" role="dialog" aria-modal="true" aria-label="Tu tiburón evolucionó">' +
+      '<div class="skc-evo-eyebrow">¡TU TIBURÓN CRECIÓ!</div>' +
+      '<div class="skc-evo-stage">' +
+        '<div class="skc-evo-rays" aria-hidden="true"></div>' +
+        '<div class="skc-evo-ring" aria-hidden="true"></div>' +
+        '<div class="skc-evo-flash" aria-hidden="true"></div>' +
+        (fromIdx >= 0 && fromIdx !== toIdx ? `<div class="skc-evo-old">${skcSharkSVG(fromIdx)}</div>` : '') +
+        `<div class="skc-evo-new"><div class="skc-evo-swim">${skcSharkSVG(toIdx)}</div></div>` +
+        `<div class="skc-evo-sparks" aria-hidden="true">${sparks}</div>` +
+      '</div>' +
+      `<div class="skc-evo-level">NIVEL ${toIdx + 1} DE ${SKC_RANKS.length}</div>` +
+      `<h2 class="skc-evo-title">Ahora eres ${to.name}</h2>` +
+      `<p class="skc-evo-fact">${to.fact}</p>` +
+      '<div class="skc-evo-actions">' +
+        '<button type="button" class="skc-prog-btn ghost" data-act="close">Cerrar</button>' +
+        '<button type="button" class="skc-prog-btn ghost" data-act="progress">Ver mi progreso</button>' +
+        '<button type="button" class="skc-prog-btn" data-act="share">Compartir</button>' +
+      '</div></div>';
+  ov.addEventListener('click', e => {
+    const act = e.target.closest('[data-act]')?.dataset.act;
+    if(e.target === ov || act === 'close') ov.remove();
+    else if(act === 'progress'){ ov.remove(); skcOpenProgress(); }
+    else if(act === 'share') skcOpenShareCard(toIdx);
+  });
+  document.body.appendChild(ov);
+}
+
+/* ===================== tarjeta para compartir (1080x1350) ===================== */
+function skcLoadQrLib(){
+  if(typeof qrcode === 'function') return Promise.resolve(true);
+  return new Promise(resolve => {
+    const s = document.createElement('script');
+    s.src = '/assets/js/vendor/qrcode.js';
+    s.onload = () => resolve(true); s.onerror = () => resolve(false);
+    document.head.appendChild(s);
+  });
+}
+async function skcBuildShareCanvas(rankIdx){
+  const W = 1080, H = 1350, c = document.createElement('canvas');
+  c.width = W; c.height = H;
+  const ctx = c.getContext('2d');
+  const r = SKC_RANKS[rankIdx], p = skcProgressCache;
+  const name = typeof getDisplayName === 'function' ? getDisplayName(currentUser) : '';
+  try{ await document.fonts.load('700 40px "Space Grotesk"'); }catch(e){}
+  const FONT = '"Space Grotesk", Inter, sans-serif';
+  const g = ctx.createLinearGradient(0, 0, 0, H);
+  g.addColorStop(0, '#0b1a33'); g.addColorStop(1, '#050913');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  ctx.strokeStyle = 'rgba(124,196,255,.25)'; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.roundRect(24, 24, W - 48, H - 48, 36); ctx.stroke();
+  ctx.fillStyle = '#8b8f9a'; ctx.font = '600 30px ' + FONT;
+  ctx.fillText('SKILLCASH  ·  LA MANADA', 80, 110);
+  // burbujas
+  ctx.strokeStyle = 'rgba(124,196,255,.18)'; ctx.lineWidth = 3;
+  [[160, 300, 18], [930, 260, 26], [880, 560, 12], [200, 640, 22], [540, 200, 10]].forEach(([x, y, rad]) => { ctx.beginPath(); ctx.arc(x, y, rad, 0, 7); ctx.stroke(); });
+  const img = await new Promise(res => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = SKC_RANK_IMG[rankIdx]; });
+  if(img){ const w = 760, h = w * 66 / 122; ctx.drawImage(img, (W - w) / 2, 200, w, h); }
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#8b8f9a'; ctx.font = '600 34px ' + FONT;
+  ctx.fillText((name || 'Mi tiburón').toUpperCase().slice(0, 22) + ' ES', W / 2, 740);
+  ctx.fillStyle = '#ffffff'; ctx.font = '700 84px ' + FONT;
+  ctx.fillText(r.name.toUpperCase(), W / 2, 840, W - 120);
+  if(p){
+    const cols = [['RACHA', p.streak.current + ' días'], ['CICATRICES', p.scarsEarned + '/' + SKC_SCAR_MAX], ['RANGO', (rankIdx + 1) + '/' + SKC_RANKS.length]];
+    cols.forEach(([label, val], i) => {
+      const cx = W / 2 + (i - 1) * 300;
+      ctx.fillStyle = '#ffffff'; ctx.font = '700 56px ' + FONT; ctx.fillText(String(val), cx, 970);
+      ctx.fillStyle = '#8b8f9a'; ctx.font = '600 24px ' + FONT; ctx.fillText(label, cx, 1010);
+    });
+  }
+  ctx.textAlign = 'left';
+  ctx.fillStyle = '#ffffff'; ctx.font = '700 34px ' + FONT;
+  ctx.fillText('Crece conmigo en la manada', 80, 1220);
+  ctx.fillStyle = '#8b8f9a'; ctx.font = '500 28px ' + FONT;
+  ctx.fillText('Opera en Bitunix · juanskillcash.com', 80, 1262);
+  if(await skcLoadQrLib()){
+    const qr = qrcode(0, 'M'); qr.addData(SKC_REF_LINK); qr.make();
+    const n = qr.getModuleCount(), box = 170, cell = box / (n + 2), qx = W - 80 - box, qy = 1120;
+    ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.roundRect(qx, qy, box, box, 12); ctx.fill();
+    ctx.fillStyle = '#050913';
+    for(let y = 0; y < n; y++) for(let x = 0; x < n; x++) if(qr.isDark(y, x)) ctx.fillRect(qx + (x + 1) * cell, qy + (y + 1) * cell, Math.ceil(cell), Math.ceil(cell));
+  }
+  return c;
+}
+async function skcOpenShareCard(rankIdx){
+  const canvas = await skcBuildShareCanvas(Math.max(0, rankIdx));
+  const url = canvas.toDataURL('image/png'); // data: y no blob: (CSP img-src)
+  const blob = await new Promise(res => canvas.toBlob(res, 'image/png'));
+  const file = new File([blob], 'mi-rango-skillcash.png', { type: 'image/png' });
+  const ov = document.createElement('div');
+  ov.className = 'share-card-overlay skc-share-top';
+  ov.innerHTML = '<div class="share-card-panel" role="dialog" aria-label="Compartir mi rango"><img alt="Tarjeta para compartir">' +
+    '<div class="share-card-actions"><button type="button" data-act="close">Cerrar</button><button type="button" data-act="download">Descargar</button>' +
+    '<button type="button" class="primary" data-act="share">Compartir</button></div>' +
+    '<p class="share-card-note">Súbela a tus historias o estados: el QR lleva al registro de Bitunix de la manada.</p></div>';
+  ov.querySelector('img').src = url;
+  const shareBtn = ov.querySelector('[data-act="share"]');
+  if(!(navigator.canShare && navigator.canShare({ files: [file] }))) shareBtn.style.display = 'none';
+  ov.addEventListener('click', async e => {
+    const act = e.target.dataset && e.target.dataset.act;
+    if(e.target === ov || act === 'close') ov.remove();
+    else if(act === 'download'){ const a = document.createElement('a'); a.href = url; a.download = file.name; a.click(); }
+    else if(act === 'share'){ try{ await navigator.share({ files: [file], text: `Ahora soy ${SKC_RANKS[Math.max(0, rankIdx)].name} en SkillCash 🦈 ${SKC_REF_LINK}` }); }catch(err){} }
+  });
+  document.body.appendChild(ov);
+}
+
+/* ---- la tarjeta del menu abre "Mi Progreso" (y los tiburones de la escalera de La Guarida
+   se dibujan con el mismo SVG, si esa seccion existe en la pagina) ---- */

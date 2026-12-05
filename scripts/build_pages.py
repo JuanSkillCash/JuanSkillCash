@@ -9,6 +9,15 @@ import glob, hashlib, json, os, re
 def ver(path):
     return hashlib.sha1(open(path, 'rb').read()).hexdigest()[:8]
 
+# archivos que se cargan BAJO DEMANDA desde un modulo (loadScriptOnce('/ruta?v=...')): su ?v= se
+# recalcula aqui, ANTES de calcular el ?v= de los modulos (cambia el contenido del modulo)
+LAZY = {'assets/js/progreso.js': 'assets/js/app/29d-core-06c-progreso.js'}
+for _lazy, _mod in LAZY.items():
+    _txt = open(_mod).read()
+    _new = re.sub(r'/' + re.escape(_lazy) + r'\?v=[0-9a-z]+', f'/{_lazy}?v={ver(_lazy)}', _txt)
+    if _new != _txt:
+        open(_mod, 'w').write(_new)
+
 MODULES = sorted(glob.glob('assets/js/app/*.js'))
 
 def module_tags(mods, kind):
@@ -71,6 +80,8 @@ BUNDLES = {
     'rangos': {'categories': ['rangos'], 'tools': ['journal', 'livechart'], 'modals': [], 'modules': []},
     'portafolio': {'full': True},
     'partners': {'categories': ['partners'], 'tools': [], 'modals': [], 'modules': []},
+    # Tu Rango: su codigo pesado (assets/js/progreso.js) carga bajo demanda, no es un modulo
+    'progreso': {'categories': ['progreso'], 'tools': [], 'modals': [], 'modules': []},
     'eventos-youtube': {'categories': ['eventos-youtube'], 'tools': [], 'modals': [], 'modules': []},
     'eventos-calendario': {'categories': ['eventos-calendario'], 'tools': [], 'modals': [], 'modules': []},
     'eventos-noticias': {'categories': ['eventos-noticias'], 'tools': [], 'modals': [], 'modules': []},

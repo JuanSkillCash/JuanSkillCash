@@ -90,6 +90,7 @@ function renderAuthState(){
     if(sbIdentityUser) sbIdentityUser.style.display = 'none';
     if(sbIdentityMeta) sbIdentityMeta.style.display = 'none';
     if(typeof skcApplyRankFrame === 'function') skcApplyRankFrame(-1); // marco de rango (29d-core-06c-progreso.js)
+    if(typeof skcRefreshProgressPage === 'function') skcRefreshProgressPage();
     if(typeof renderNotifAuthState === 'function') renderNotifAuthState();
     if(typeof COLM_EQUIPPED_DEFAULT !== 'undefined') colmillosEquippedState = { ...COLM_EQUIPPED_DEFAULT };
     if(typeof renderAccountMiniAvatar === 'function') renderAccountMiniAvatar();
