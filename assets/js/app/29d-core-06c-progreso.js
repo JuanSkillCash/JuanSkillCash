@@ -544,6 +544,8 @@ async function skcOpenShareCard(rankIdx){
     card.addEventListener('click', skcOpenProgress);
     card.addEventListener('keydown', e => { if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); skcOpenProgress(); } });
   }
+  // "Tu Rango" (menu lateral, seccion Comunidad) abre la misma ventana; antes no hacia nada
+  document.getElementById('sbTuRangoBtn')?.addEventListener('click', skcOpenProgress);
   document.querySelectorAll('#rankRuler .rank-step').forEach(step => {
     const i = SKC_RANKS.findIndex(r => r.id === step.dataset.rank);
     const dot = step.querySelector('.rank-step-dot');
