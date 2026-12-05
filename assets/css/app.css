@@ -5355,18 +5355,44 @@ body:has(.sidebar.mobile-open) #pwaInstallBtn{display:none !important}
 .skc-shield-msg{font-size:12px;color:var(--gold);margin-top:6px}
 
 .skc-scars{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
-.skc-scar{--tc:var(--muted);position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;padding:14px 8px 12px;border-radius:12px;border:1px solid color-mix(in srgb, var(--tc) 45%, transparent);text-align:center}
-.skc-scar.tier-1{--tc:#cd7f32}.skc-scar.tier-2{--tc:#c9d1dc}.skc-scar.tier-3{--tc:var(--gold)}
-.skc-scar.is-locked{opacity:.55;border-style:dashed}
-.skc-scar-icon{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--tc);border:1.5px solid var(--tc)}
-.skc-scar.is-locked .skc-scar-icon{color:var(--muted);border-color:color-mix(in srgb, var(--muted) 50%, transparent)}
-.skc-scar-icon svg{width:21px;height:21px}
-.skc-scar-name{font-size:12.5px;font-weight:700;line-height:1.25;margin-top:4px}
-.skc-scar-tier{font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--tc)}
-.skc-scar-marks{width:26px;height:22px;stroke:color-mix(in srgb, var(--muted) 30%, transparent)}
-.skc-scar-marks .on{stroke:var(--tc)}
+.skc-scar{--tc:var(--muted);--m1:#3a4252;--m2:#6b7385;--m3:#232934;position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;padding:18px 10px 14px;border-radius:14px;border:1px solid color-mix(in srgb, var(--tc) 40%, transparent);text-align:center;overflow:hidden;transition:transform .25s ease,box-shadow .25s ease}
+.skc-scar:not(.is-locked)::before{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(80% 55% at 50% 0%, color-mix(in srgb, var(--tc) 16%, transparent), transparent 70%)}
+.skc-scar > *{position:relative}
+.skc-scar:not(.is-locked):hover{transform:translateY(-3px);box-shadow:0 12px 24px -12px color-mix(in srgb, var(--tc) 55%, transparent)}
+.skc-scar.tier-1{--tc:#d08a4a;--m1:#8a5a2b;--m2:#f0b47a;--m3:#4a2a10}
+.skc-scar.tier-2{--tc:#c9d1dc;--m1:#7d8794;--m2:#f4f7fb;--m3:#3b4350}
+.skc-scar.tier-3{--tc:var(--gold);--m1:#b07a1a;--m2:#ffe59a;--m3:#5e400a}
+.skc-scar.is-locked{border-style:dashed}
+.skc-scar.is-locked > :not(.skc-medal){opacity:.6}
+/* medalla: aro de metal (conic) + dientes (aro punteado) + centro hundido oscuro con el símbolo */
+.skc-medal{position:relative;width:78px;height:78px;border-radius:50%;padding:6px;flex-shrink:0;
+  background:conic-gradient(from 200deg, var(--m1), var(--m2) 12%, var(--m1) 28%, var(--m3) 45%, var(--m1) 60%, var(--m2) 72%, var(--m1) 85%, var(--m3) 100%);
+  box-shadow:0 8px 16px -6px rgba(0,0,0,.7), 0 0 22px -8px var(--tc)}
+.skc-medal::before{content:'';position:absolute;inset:2.5px;border-radius:50%;border:2px dotted color-mix(in srgb, var(--m3) 80%, transparent);pointer-events:none}
+.skc-medal::after{content:'';position:absolute;inset:0;border-radius:50%;pointer-events:none;
+  background:linear-gradient(115deg, transparent 35%, rgba(255,255,255,.28) 48%, transparent 60%);background-size:250% 100%;background-position:120% 0;transition:background-position .7s ease}
+.skc-scar:not(.is-locked):hover .skc-medal::after{background-position:-20% 0}
+.skc-medal-core{position:relative;width:100%;height:100%;border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--m2);
+  background:radial-gradient(circle at 38% 30%, color-mix(in srgb, var(--tc) 30%, #13203a), #070c18 72%);
+  box-shadow:inset 0 3px 8px rgba(0,0,0,.8), inset 0 -2px 3px color-mix(in srgb, var(--m2) 25%, transparent), 0 0 0 1.5px var(--m3)}
+.skc-medal-core svg{width:30px;height:30px;filter:drop-shadow(0 0 6px color-mix(in srgb, var(--tc) 70%, transparent)) drop-shadow(0 1px 0 rgba(0,0,0,.8))}
+.skc-scar.is-locked .skc-medal{box-shadow:0 8px 16px -6px rgba(0,0,0,.7)}
+.skc-scar.is-locked .skc-medal-core{color:#5b6476;background:radial-gradient(circle at 38% 30%, #1a2233, #070c18 72%)}
+.skc-scar.is-locked .skc-medal-core svg{filter:none;opacity:.7}
+/* arañazos de la cicatriz, abajo a la derecha sobre el aro: uno encendido por nivel ganado */
+.skc-medal-claws{position:absolute;right:-6px;bottom:-4px;width:30px;height:30px;stroke:rgba(10,14,24,.85);filter:drop-shadow(0 1px 1px rgba(0,0,0,.6))}
+.skc-medal-claws .on{stroke:var(--tc);filter:drop-shadow(0 0 3px var(--tc))}
+.skc-medal-lock{position:absolute;left:-2px;bottom:-2px;width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#0b1222;border:1px solid #3a4252;color:#8a93a6}
+.skc-medal-lock svg{width:13px;height:13px}
+.skc-scar-name{font-size:13px;font-weight:700;line-height:1.25;margin-top:8px;color:var(--white)}
+.skc-scar-tier{font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--tc);padding:2px 9px;border-radius:999px;background:color-mix(in srgb, var(--tc) 14%, transparent)}
+.skc-scar.is-locked .skc-scar-tier{background:transparent;color:var(--muted)}
+.skc-scar-bar{display:block;width:80%;height:5px;border-radius:99px;margin-top:6px;background:color-mix(in srgb, var(--white) 8%, transparent);overflow:hidden}
+.skc-scar-bar i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg, color-mix(in srgb, var(--tc) 70%, transparent), var(--tc))}
+.skc-scar.is-locked .skc-scar-bar i{background:linear-gradient(90deg,#34d399,#10b981)}
 .skc-scar-next{font-size:10.5px;font-family:'Space Mono',monospace;color:var(--white)}
 .skc-scar-how{font-size:10.5px;color:var(--muted);line-height:1.35}
+.skc-scar-how.is-max{color:var(--tc);font-weight:700}
 .skc-prog-actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:18px}
 
 .skc-toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:10002;display:flex;align-items:center;gap:10px;padding:11px 16px;border-radius:12px;background:#0c1034;border:1px solid color-mix(in srgb, var(--gold) 60%, transparent);color:#fff;font-size:13px;font-weight:600;box-shadow:0 10px 30px rgba(0,0,0,.5);cursor:pointer;animation:skcToastIn .35s ease;max-width:calc(100vw - 30px)}
@@ -5508,21 +5534,12 @@ body:has(.sidebar.mobile-open) #pwaInstallBtn{display:none !important}
 
 /* vista previa del tiburon tocado en la escalera de Tu Rango (Juan, dic-2026) */
 .skc-ladder-step.is-selected{outline:2px solid var(--sb-glow,var(--accent));outline-offset:2px}
-.skc-ladder-info{margin:14px 0 0}
-.skc-lp{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:20px;align-items:center;padding:14px 18px;border-radius:14px;border:1px solid color-mix(in srgb, var(--accent) 22%, transparent);animation:skcLpIn .35s ease both}
-.skc-lp-shark{animation:skcSwim 4s ease-in-out infinite}
-.skc-lp.is-locked .skc-lp-shark .skc-shark-img{filter:brightness(0) drop-shadow(0 0 1px rgba(255,255,255,.35));opacity:.55}
-.skc-lp.is-locked .skc-lp-shark{animation:none}
-.skc-lp-txt{display:flex;flex-direction:column;gap:4px;min-width:0}
-.skc-lp-txt b{font-size:20px;line-height:1.2}
 .skc-lp-level{font-size:11.5px;color:var(--muted);font-family:'Space Mono',monospace}
-.skc-lp-txt p{margin:4px 0 0;font-size:13px;color:var(--muted2);line-height:1.45}
 .skc-lp-tag{align-self:flex-start;font-size:10.5px;font-weight:700;padding:3px 10px;border-radius:20px;letter-spacing:.03em}
 .skc-lp-tag.is-current{background:var(--gold);color:#1a1300}
 .skc-lp-tag.is-done{background:color-mix(in srgb, #34d399 20%, transparent);color:#6ee7b7;border:1px solid color-mix(in srgb, #34d399 45%, transparent)}
 .skc-lp-tag.is-locked{color:var(--muted2);border:1px dashed color-mix(in srgb, var(--muted) 60%, transparent)}
 @keyframes skcLpIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
-@media(max-width:600px){.skc-lp{grid-template-columns:1fr;text-align:center;gap:8px}.skc-lp-tag{align-self:center}.skc-lp-shark{max-width:240px;margin:0 auto}}
 
 .arr-hero.wip-locked .arr-btn,.arr-hero.wip-locked:hover .arr-btn{border-color:color-mix(in srgb, var(--gold) 45%, transparent);background:transparent;color:var(--muted2)}
 
@@ -5534,3 +5551,16 @@ body:has(.sidebar.mobile-open) #pwaInstallBtn{display:none !important}
   .main .cat-back-btn:not(.topbar-back){display:none}
   .mobile-topbar .topbar-back:not([hidden]){display:inline-flex;margin:0;align-self:center;flex-shrink:0}
 }
+
+/* "Mi tiburón" + escalera en UNA placa (dic-2026): tocar un tiburón cambia el grande (skcHeroShow) */
+.skc-ladder-cap{margin:22px 0 4px;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted2)}
+.skc-ladder-step{cursor:pointer}
+.skc-prog-hero-shark.is-locked .skc-shark-img{filter:brightness(0) drop-shadow(0 0 1px rgba(255,255,255,.35));opacity:.55}
+.skc-prog-hero-shark.is-locked{animation:none}
+.skc-prog-hero-shark.skc-hero-swap{animation:skcHeroSwap .45s ease both, skcSwim 4s ease-in-out .45s infinite}
+.skc-prog-hero-shark.is-locked.skc-hero-swap{animation:skcHeroSwap .45s ease both}
+@keyframes skcHeroSwap{from{opacity:0;transform:translateX(-18px) scale(.96)}to{opacity:1;transform:none}}
+#skcHeroInfo .skc-lp-tag{display:inline-block;margin-bottom:4px;white-space:nowrap}
+#skcHeroInfo .skc-lp-level{display:block;margin:2px 0 4px}
+#skcHeroInfo [data-act="hero-back"]{margin-top:12px}
+@media(max-width:600px){#skcHeroInfo .skc-lp-tag{align-self:center}}
