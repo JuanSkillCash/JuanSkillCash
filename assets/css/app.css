@@ -5442,8 +5442,8 @@ body:has(.sidebar.mobile-open) #pwaInstallBtn{display:none !important}
    Todos pueden entrar y ver los 8 tools con el tiburon que los desbloquea; nada se puede usar.
    .guarida-unlocked (dueño/probadores, updateWipLockVisuals) habilita las 2 que ya existen. */
 .guarida-tool .g-tag{color:var(--white);border-color:color-mix(in srgb, var(--gold) 55%, transparent);background:color-mix(in srgb, var(--gold) 16%, transparent);box-shadow:none}
-.guarida-tool .tool-card-banner.guarida-shark{height:150px;display:flex;align-items:center;justify-content:center;background:radial-gradient(60% 70% at 50% 60%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 70%)}
-.guarida-tool .guarida-shark img{width:78%;height:auto;filter:drop-shadow(0 10px 16px rgba(0,0,0,.55))}
+.guarida-tool .tool-card-banner.guarida-ph{height:130px;display:flex;align-items:center;justify-content:center;color:var(--accent);border:1px dashed color-mix(in srgb, var(--accent) 30%, transparent);border-radius:12px;background:radial-gradient(60% 70% at 50% 55%, color-mix(in srgb, var(--accent) 12%, transparent), transparent 75%)}
+.guarida-tool .guarida-ph svg{width:52px;height:52px;opacity:.75}
 .guarida-tool .tool-card-btn{background:transparent;color:var(--muted2);border-color:color-mix(in srgb, var(--gold) 45%, transparent)}
 .guarida-tool .g-on{display:none}
 .guarida-unlocked .guarida-tool:not(.guarida-soon) .g-on{display:inline}
@@ -5452,7 +5452,7 @@ body:has(.sidebar.mobile-open) #pwaInstallBtn{display:none !important}
 .guarida-unlocked .guarida-tool:not(.guarida-soon) .g-tag{border-color:#27ae60;background:#2ecc71;color:#06220f}
 .guarida-soon{cursor:default}
 .guarida-soon:hover{transform:none !important}
-.guarida-soon .guarida-shark img,.tool-section[data-category="rangos"]:not(.guarida-unlocked) .guarida-tool .guarida-shark img{opacity:.8}
+
 
 /* ===================== RACHA (Juan, dic-2026): calendario izquierda, numeros derecha ===================== */
 .skc-streak-grid{display:grid;grid-template-columns:minmax(0,460px) minmax(0,1fr);gap:26px;align-items:start}
