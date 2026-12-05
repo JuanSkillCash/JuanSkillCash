@@ -85,7 +85,7 @@
 <link rel="preconnect" href="https://skillcash-youtube-live.juanchodigital86.workers.dev">
 <link rel="preconnect" href="https://nbvgyouzjscwtfukzxok.supabase.co">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:ital,wght@0,600;0,700;0,800;0,900;1,900&family=Space+Grotesk:wght@300;400;500;600;700&family=Caveat:wght@600;700&family=Space+Mono:wght@400;700&family=Bungee&family=Press+Start+2P&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/css/app.css?v=213a3263">
+<link rel="stylesheet" href="/assets/css/app.css?v=16eeb513">
 <!-- (dic-2026, velocidad) los <script src> de abajo viven al FINAL del body, y medido en un
      celular gama media el navegador recien los descubria ~2 s despues de recibir el HTML (el
      preload scanner no alcanzaba a llegar hasta alla mientras se armaba la pagina). Estas
@@ -94,7 +94,7 @@
      la ventaja (y el navegador baja el archivo dos veces). supabase-js ya tiene su propio
      preload mas arriba. -->
 <!-- app-modules:preload:start -->
-<link rel="preload" as="script" href="/assets/js/app/01-core-01-base.js?v=9d73a204">
+<link rel="preload" as="script" href="/assets/js/app/01-core-01-base.js?v=2e6a5c51">
 <link rel="preload" as="script" href="/assets/js/app/01b-core-utils.js?v=2c281ae3">
 <link rel="preload" as="script" href="/assets/js/app/02-calculadora.js?v=e4dda97e">
 <link rel="preload" as="script" href="/assets/js/app/03-rentabilidad-ventana.js?v=3a1b72a5">
@@ -913,6 +913,11 @@
       <div class="price-ticker" id="priceTicker" aria-label="Precios en vivo: BTC, ETH, Oro, Nasdaq y S&amp;P 500">
         <div class="price-ticker-track" id="priceTickerTrack"></div>
       </div>
+
+      <!-- dic-2026 (Juan): en computador el "← Volver" va en esta fila (la de Bitunix/Telegram) para
+           ahorrar un renglon. Es un espejo: copia el texto y hace click en el .cat-back-btn de la
+           vista abierta (que en computador queda oculto). Ver syncTopbarBack en 01-core-01-base.js -->
+      <button type="button" class="cat-back-btn topbar-back" id="topbarBackBtn" hidden>← Volver</button>
 
       <nav class="topbar-links">
         <a href="#" id="topbarInicio">Inicio</a>
@@ -10048,7 +10053,7 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2"></script>
 <!-- app-modules:script:start -->
-<script src="/assets/js/app/01-core-01-base.js?v=9d73a204"></script>
+<script src="/assets/js/app/01-core-01-base.js?v=2e6a5c51"></script>
 <script src="/assets/js/app/01b-core-utils.js?v=2c281ae3"></script>
 <script src="/assets/js/app/02-calculadora.js?v=e4dda97e"></script>
 <script src="/assets/js/app/03-rentabilidad-ventana.js?v=3a1b72a5"></script>

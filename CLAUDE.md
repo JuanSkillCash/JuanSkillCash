@@ -67,6 +67,11 @@ de cargar colmillos.js, o ~4 s después de cargar. Código que busque algo de ah
 encuentra: usar delegación de eventos o llamar `hydrateLazySection` antes. Indicadores NO se durmió
 a propósito: su código toca ~240 de sus elementos al arrancar.
 
+**"← Volver" (dic-2026)**: en computador (≥861px) los `.cat-back-btn` de cada vista se ocultan y se
+muestra `#topbarBackBtn` en la fila de Bitunix/Telegram: un espejo que copia el texto del
+`.cat-back-btn` de la vista abierta y le hace click (IIFE al final de `01-core-01-base.js`). Un
+botón de volver nuevo: basta con darle la clase `.cat-back-btn` dentro de su vista. En celular no cambia.
+
 Muchos comentarios viejos del repo dicen "ver X en index.html": ahora X probablemente está en
 `assets/js/app/*.js` o `assets/css/app.css` (buscar con grep).
 

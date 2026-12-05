@@ -5525,3 +5525,12 @@ body:has(.sidebar.mobile-open) #pwaInstallBtn{display:none !important}
 @media(max-width:600px){.skc-lp{grid-template-columns:1fr;text-align:center;gap:8px}.skc-lp-tag{align-self:center}.skc-lp-shark{max-width:240px;margin:0 auto}}
 
 .arr-hero.wip-locked .arr-btn,.arr-hero.wip-locked:hover .arr-btn{border-color:color-mix(in srgb, var(--gold) 45%, transparent);background:transparent;color:var(--muted2)}
+
+/* "← Volver" en la fila de Bitunix/Telegram (dic-2026, Juan). Solo computador: ahi los
+   .cat-back-btn de cada vista se ocultan y #topbarBackBtn (espejo, ver syncTopbarBack en
+   01-core-01-base.js) ocupa el hueco izquierdo de esa fila. En celular todo queda como antes. */
+.topbar-back{display:none}
+@media(min-width:861px){
+  .main .cat-back-btn:not(.topbar-back){display:none}
+  .mobile-topbar .topbar-back:not([hidden]){display:inline-flex;margin:0;align-self:center;flex-shrink:0}
+}

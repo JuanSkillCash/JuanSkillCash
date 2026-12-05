@@ -1381,3 +1381,37 @@ document.addEventListener('keydown', (e) => {
   }
 });
 
+
+/* ---- "← Volver" en la fila de arriba (dic-2026, Juan: "que quede en la misma fila de Bitunix y
+   Telegram, por lo menos en computador... en todas las herramientas, indicadores, en todo") ----
+   Cada vista sigue teniendo su propio .cat-back-btn (con su logica de siempre); en computador esos
+   quedan ocultos por CSS y #topbarBackBtn los reemplaza: copia el texto del que corresponde a la
+   vista abierta y, al tocarlo, le hace click a ese. "El que corresponde" = el .cat-back-btn cuyo
+   contenedor se esta mostrando; si hay varios (ej. una guia abierta dentro de Guias) gana el mas
+   especifico (cualquiera antes que #catBackBtn, y entre esos el ultimo en el documento). */
+(function(){
+  const top = document.getElementById('topbarBackBtn');
+  if(!top) return;
+  let target = null, queued = false;
+  function pick(){
+    let best = null;
+    document.querySelectorAll('.cat-back-btn:not(.topbar-back)').forEach(b => {
+      if(b.hidden || b.style.display === 'none') return;
+      const parent = b.parentElement;
+      if(!parent || !parent.getClientRects().length) return;
+      if(!best || best.id === 'catBackBtn' || b.id !== 'catBackBtn') best = b;
+    });
+    return best;
+  }
+  function sync(){
+    queued = false;
+    target = pick();
+    top.hidden = !target;
+    if(target && top.textContent !== target.textContent) top.textContent = target.textContent;
+  }
+  function queue(){ if(!queued){ queued = true; requestAnimationFrame(sync); } }
+  top.addEventListener('click', () => { const t = target || pick(); if(t) t.click(); });
+  new MutationObserver(queue).observe(document.body, { subtree:true, childList:true, attributes:true, attributeFilter:['style','class','hidden'] });
+  window.addEventListener('popstate', queue);
+  queue();
+})();
