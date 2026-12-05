@@ -120,7 +120,25 @@ animación y la tarjeta para compartir en 1400px y 390px.
   - El orden es tiburón del mes > cicatrices > mejor racha.
   - Si se cambian los niveles de `SKC_SCARS`, hay que cambiarlos también en ese SQL.
   - Mientras la función no exista, la página muestra "se abre muy pronto". El visitante la ve bloqueada.
-- **Pendiente de decisión de Juan**: el rango "mes vencido". Hoy se reinicia el día 1. La propuesta
-  es que tu rango sea el MEJOR entre el rango con que cerraste el mes pasado y el de este mes, así
-  no se bloquean las herramientas cada día 1. Afecta al robot `update_bitunix_volume.py`, a la
-  página y al SQL de la clasificación.
+
+## Rango "mes vencido" (decisión de Juan, dic-2026)
+
+- **El volumen NUNCA se acumula.** Cada mes empieza en cero y solo cuenta lo operado en ese mes.
+- **Lo que operas en un mes es tu tiburón durante TODO el mes siguiente.** Por ejemplo, diciembre
+  Mako → enero Mako. Nadie pierde sus herramientas el día 1, pero para mantener el tiburón hay que
+  volver a operar cada mes: un mes de volumen vale un mes de tiburón, sin meses regalados.
+- **Mes de bienvenida.** El primer mes que el robot ve a alguien, su tiburón sube EN VIVO mientras
+  opera. Es el único "regalo": desde el mes siguiente se aplica mes vencido.
+- **Columnas de `user_exchange_volume`** (`scripts/sql/rank_mes_vencido.sql`):
+  - `current_rank` = el tiburón que se TIENE este mes (el que desbloquea cosas; lo leen el menú, La
+    Guarida, la clasificación y el admin).
+  - `live_rank` = lo que da lo operado este mes (el del mes que viene).
+  - `rank_source` = `bienvenida` | `mes_anterior`.
+- **El robot** (`update_bitunix_volume.py`) pide a Bitunix el mes en curso Y el mes anterior
+  completo. Las funciones puras son `rank_source_for` y `active_rank`.
+- **Si las columnas no existen**, el robot guarda sin ellas y la página usa la regla vieja.
+- **La página** mide la barra contra el tiburón del mes que viene: primero "para seguir siendo X en
+  <mes>" y, si ya lo mantiene, "para ser Y en <mes>".
+- **La animación de evolución** se ve una vez por cada subida, también el día 1. La llave de
+  localStorage ya no lleva el mes.
+- **Telegram** avisa: "por lo que operaste el mes pasado, este mes eres X".

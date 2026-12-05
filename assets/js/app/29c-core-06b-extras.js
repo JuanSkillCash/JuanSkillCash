@@ -616,7 +616,7 @@ async function loadRankStatus(){
     if(vol){
       const volFmt = Number(vol.month_volume_usd || 0).toLocaleString('es-CO', { maximumFractionDigits: 0 });
       const rankLabel = { sin_rango: 'Sin rango todavía', cria: 'Tiburón Tigre', explorador: 'Tiburón Martillo', cazador: 'Tiburón Mako', depredador: 'Tiburón Toro', gran_blanco: 'Gran Tiburón Blanco', ballena: 'Tiburón Ballena', alfa: 'Megalodón' }[vol.current_rank] || vol.current_rank;
-      rankStatusText.textContent = `✅ Bitunix conectado (UID ${data.uid}) — ${rankLabel} este mes, con $${volFmt} de volumen (${vol.trade_count} operación${vol.trade_count === 1 ? '' : 'es'}).`;
+      rankStatusText.textContent = `✅ Bitunix conectado (UID ${data.uid}) — ${rankLabel} este mes. Llevas $${volFmt} de volumen este mes (${vol.trade_count} operación${vol.trade_count === 1 ? '' : 'es'}), que define tu rango del mes que viene.`;
       document.querySelectorAll('#rankRuler .rank-step').forEach(step => {
         step.classList.toggle('active', step.dataset.rank === vol.current_rank);
       });

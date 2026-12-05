@@ -39,7 +39,7 @@ function skcRenderProgress(p){
   let html = '<div class="cat-hero-plate">' + SKC_HERO_RIVETS +
     '<div class="tool-section-banner"><div class="tool-section-banner-text"><div class="tool-section-banner-title">Tu Rango</div></div></div>' +
     `<div class="section-intro-title">${p.guest || !name ? esc(name || 'Tu tiburón') : 'Hola, ' + esc(name)}</div>` +
-    '<p class="section-intro-text">Tu tiburón crece con tu volumen del mes en Bitunix. Suma racha entrando cada día, gana Cicatrices de Batalla y mira cómo vas frente a la manada.</p>' +
+    '<p class="section-intro-text">Lo que operas en Bitunix en un mes define tu tiburón de todo el mes siguiente. Suma racha entrando cada día, gana Cicatrices de Batalla y mira cómo vas frente a la manada.</p>' +
     (p.guest ? '<div class="skc-guest"><span class="skc-guest-lock" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span>' +
       '<div><b>Todo esto está bloqueado.</b> Inicia sesión gratis para tener tu tiburón, sumar racha y ganar Cicatrices de Batalla.</div>' +
       '<button type="button" class="skc-prog-btn" data-act="login">Iniciar sesión</button></div>' : '') +
@@ -49,13 +49,18 @@ function skcRenderProgress(p){
       '<div class="skc-prog-hero-info">' +
         '<div class="skc-prog-label">Rango de este mes</div>' +
         `<div class="skc-prog-rank">${cur ? cur.name : 'Sin rango todavía'}</div>` +
-        (cur ? `<p class="skc-prog-fact">${cur.fact}</p>` : '<p class="skc-prog-fact">Tu tiburón nace con tu primera operación del mes en Bitunix.</p>') +
+        (cur ? `<p class="skc-prog-fact">${cur.fact}</p>` : `<p class="skc-prog-fact">${p.welcome || p.guest ? 'Tu tiburón nace con tu primera operación en Bitunix.' : `Opera este mes y tendrás tiburón en ${skcNextMonthName()}.`}</p>`) +
+        (!p.guest && !p.isAlfaFixed && p.conn && p.conn.status === 'connected'
+          ? (p.welcome
+            ? `<div class="skc-prog-mode is-welcome"><b>Mes de bienvenida:</b> este mes tu tiburón sube en vivo. Desde ${skcNextMonthName()}, tu tiburón será el que ganes con lo que operes el mes anterior.</div>`
+            : `<div class="skc-prog-mode">Con lo que llevas este mes, en ${skcNextMonthName()} serás: <b>${p.liveIdx >= 0 ? SKC_RANKS[p.liveIdx].name : 'sin tiburón'}</b></div>`)
+          : '') +
         (p.guest ? '<div class="skc-prog-barlabel">Inicia sesión y conecta Bitunix para empezar a crecer</div>' : '') +
         (!p.isAlfaFixed && p.conn && p.conn.status === 'connected'
           ? `<div class="skc-prog-stats"><span><b>${skcFmtUsd(p.volume)}</b> volumen del mes</span><span><b>${p.trades}</b> operaci${p.trades === 1 ? 'ón' : 'ones'}</span></div>` : '') +
         (p.guest ? '' : `<div class="skc-prog-bar"><div style="width:${prog.pct.toFixed(1)}%"></div></div>` +
         `<div class="skc-prog-barlabel">${prog.label}</div>`) +
-        (prog.next ? `<div class="skc-prog-callout ${prog.almost ? 'is-almost' : ''}">${prog.almost ? '¡Casi lo logras! ' : ''}Quedan <b>${daysLeft} día${daysLeft === 1 ? '' : 's'}</b> para que termine el mes y el rango se reinicie.</div>` : '') +
+        (prog.next ? `<div class="skc-prog-callout ${prog.almost ? 'is-almost' : ''}">${prog.almost ? '¡Casi lo logras! ' : ''}Quedan <b>${daysLeft} día${daysLeft === 1 ? '' : 's'}</b> de este mes${p.welcome ? '' : `: lo que operes define tu tiburón de ${skcNextMonthName()}`}.</div>` : '') +
         (prog.needConnect && !p.guest ? '<button type="button" class="skc-prog-btn" data-act="connect">Conectar Bitunix</button>' : '') +
       '</div>' +
     '</div>' +
@@ -75,7 +80,7 @@ function skcRenderProgress(p){
       (i === p.rankIdx ? '<span class="skc-ladder-you">Tú</span>' : '') + '</button>';
   });
   html += `</div><p class="skc-ladder-info" id="skcLadderInfo">${cur ? `<b>${cur.name}:</b> ${cur.fact}` : 'Toca un tiburón para conocerlo.'}</p>` +
-    '<p class="skc-prog-note">El rango se calcula con tu volumen del mes en curso en Bitunix y se reinicia el día 1 de cada mes. Tu foto de perfil lleva el marco de tu tiburón.</p></section>';
+    '<p class="skc-prog-note"><b>Mes vencido:</b> lo que operas en un mes es tu tiburón durante todo el mes siguiente. El volumen no se acumula: cada mes empieza en cero. En tu primer mes, tu tiburón sube en vivo. Tu foto de perfil lleva el marco de tu tiburón.</p></section>';
 
   // ---- 3. racha
   const todayMs = skcKeyMs(todayKeyUTC());

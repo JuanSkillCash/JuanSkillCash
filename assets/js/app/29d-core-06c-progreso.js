@@ -8,7 +8,10 @@
 // scripts/update_bitunix_volume.py. "Insignias" se llama "Cicatrices de Batalla" (Juan).
 //
 // De donde sale cada dato (nada inventado):
-// - Rango y progreso: user_exchange_volume (volumen del MES EN CURSO, se reinicia el dia 1).
+// - Rango y progreso: user_exchange_volume. MES VENCIDO (Juan, dic-2026): current_rank = el tiburon
+//   que se TIENE este mes (lo que se opero el mes anterior); live_rank = lo que da lo operado este
+//   mes (= el tiburon del mes que viene); rank_source 'bienvenida' = primer mes, sube en vivo.
+//   El volumen nunca se acumula: cada mes empieza en cero.
 //   Dueño y probadores de TESTER_BITUNIX_UIDS = Megalodon, igual que loadRankStatus.
 // - Racha: filas 'daily_visit' del ledger de Sharkoins (user_colmillos_events) + 'streak_shield'.
 // - Cicatrices: conteos de filas del ledger + trade_journal_trades (Bitacora).
@@ -75,7 +78,8 @@ async function skcFetchProgress(){
     .order('period_key', { ascending: false }).limit(1000);
   const [visits, shields, volRes, conn, visitsTotal, profile, telegram, bitunix, trivia, minigame, purchases, journal, wins] = await Promise.all([
     keys('daily_visit'), keys('streak_shield'),
-    sbClient.from('user_exchange_volume').select('month,month_volume_usd,trade_count,current_rank').eq('user_id', uid).maybeSingle(),
+    sbClient.from('user_exchange_volume').select('month,month_volume_usd,trade_count,current_rank,live_rank,rank_source').eq('user_id', uid).maybeSingle()
+      .then(r => r.error ? sbClient.from('user_exchange_volume').select('month,month_volume_usd,trade_count,current_rank').eq('user_id', uid).maybeSingle() : r),
     sbClient.from('user_exchange_connections').select('status,uid').eq('user_id', uid).eq('exchange', 'bitunix').maybeSingle(),
     countOf(base().eq('event_type', 'daily_visit')),
     countOf(base().eq('event_type', 'profile_completed')),
@@ -97,12 +101,20 @@ async function skcFetchProgress(){
   const month = todayKeyUTC().slice(0, 7);
   const c = conn.data || null;
   const isAlfaFixed = uid === OWNER_USER_ID || !!(c && TESTER_BITUNIX_UIDS.includes(c.uid));
-  const vol = volRes.data && volRes.data.month === month ? volRes.data : null;
-  let rankIdx = -1, volume = 0, trades = 0;
-  if(isAlfaFixed) rankIdx = SKC_RANKS.length - 1;
-  else if(vol){
-    volume = Number(vol.month_volume_usd || 0); trades = vol.trade_count || 0;
-    rankIdx = SKC_RANKS.findIndex(r => r.id === vol.current_rank);
+  const idxOf = id => SKC_RANKS.findIndex(r => r.id === id);
+  const row = volRes.data || null;
+  let rankIdx = -1, liveIdx = -1, volume = 0, trades = 0, welcome = !row;
+  if(isAlfaFixed){ rankIdx = liveIdx = SKC_RANKS.length - 1; welcome = false; }
+  else if(row && row.month === month){
+    volume = Number(row.month_volume_usd || 0); trades = row.trade_count || 0;
+    rankIdx = idxOf(row.current_rank);
+    liveIdx = row.live_rank ? idxOf(row.live_rank) : rankIdx; // sin la columna nueva: regla vieja
+    welcome = !row.rank_source || row.rank_source === 'bienvenida';
+  } else if(row){
+    // primer rato del dia 1: el robot (cada hora) todavia no recalculo el mes nuevo. El tiburon
+    // de este mes es el que se gano el mes pasado (su live_rank); volumen de este mes = 0.
+    rankIdx = idxOf(row.live_rank || row.current_rank);
+    welcome = false;
   }
 
   // salvavidas: solo si AYER falta y ANTEAYER esta (la racha se corto por exactamente un dia)
@@ -120,11 +132,14 @@ async function skcFetchProgress(){
   };
   const scarsEarned = SKC_SCARS.reduce((n, s) => n + skcScarLevel(s, metrics), 0);
   skcProgressCache = {
-    uid, month, rankIdx, volume, trades, isAlfaFixed, conn: c, visitDays, shieldDays, streak, shieldOffer,
+    uid, month, rankIdx, liveIdx, welcome, volume, trades, isAlfaFixed, conn: c, visitDays, shieldDays, streak, shieldOffer,
     metrics, scarsEarned,
   };
   return skcProgressCache;
 }
+
+const SKC_MONTHS = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+function skcNextMonthName(){ return SKC_MONTHS[(new Date().getUTCMonth() + 1) % 12]; }
 
 function skcDaysLeftInMonth(){
   const now = new Date();
@@ -134,15 +149,27 @@ function skcDaysLeftInMonth(){
 const skcFmtUsd = n => '$' + Math.round(n).toLocaleString('es-CO');
 
 // texto + porcentaje de la barra "progreso al siguiente rango" (lo usan la tarjeta y la ventana)
+// Mes vencido: la barra mide lo operado ESTE mes contra el tiburon del MES QUE VIENE. Si todavia no
+// alcanza para mantener el que tiene, la meta es mantenerlo; si ya lo mantiene, la meta es el siguiente.
+// En el mes de bienvenida el tiburon sube en vivo, asi que la meta es el siguiente de una vez.
 function skcRankProgress(p){
   const last = SKC_RANKS.length - 1;
-  if(p.rankIdx === last) return { pct: 100, label: 'Rango máximo este mes', almost: false };
+  if(p.isAlfaFixed) return { pct: 100, label: 'Rango máximo', almost: false };
   if(!p.conn) return { pct: 0, label: 'Conecta Bitunix para empezar a crecer', almost: false, needConnect: true };
   if(p.conn.status !== 'connected') return { pct: 0, label: 'Tu conexión con Bitunix está en revisión', almost: false };
-  if(p.rankIdx < 0) return { pct: 0, label: 'Tu 1ª operación del mes te da Tiburón Tigre', almost: false };
-  const cur = SKC_RANKS[p.rankIdx], next = SKC_RANKS[p.rankIdx + 1];
-  const pct = Math.max(0, Math.min(100, (p.volume - cur.min) / (next.min - cur.min) * 100));
-  return { pct, label: `Te faltan ${skcFmtUsd(next.min - p.volume)} para ${next.short}`, almost: pct >= 75, next };
+  const mes = skcNextMonthName();
+  const live = p.liveIdx ?? p.rankIdx;
+  if(live === last) return { pct: 100, label: p.welcome ? 'Rango máximo: ¡eres Megalodón!' : `Megalodón asegurado para ${mes}`, almost: false };
+  if(live < 0 && p.welcome) return { pct: 0, label: 'Tu 1ª operación te da Tiburón Tigre', almost: false, next: SKC_RANKS[0] };
+  const keep = !p.welcome && p.rankIdx > live;
+  const target = SKC_RANKS[keep ? p.rankIdx : live + 1];
+  const base = live >= 0 ? SKC_RANKS[live].min : 0;
+  const pct = target.min > base ? Math.max(0, Math.min(100, (p.volume - base) / (target.min - base) * 100)) : 0;
+  const falta = target.min > 0 ? `Te faltan ${skcFmtUsd(target.min - p.volume)}` : 'Haz 1 operación';
+  const label = p.welcome ? `${falta} para ${target.short}`
+    : keep ? `${falta} para seguir siendo ${target.short} en ${mes}`
+    : `${falta} para ser ${target.short} en ${mes}`;
+  return { pct, label, almost: pct >= 75, next: target, keep };
 }
 
 /* ===================== tarjeta del menu lateral ===================== */
@@ -187,7 +214,8 @@ function skcApplyRankFrame(idx){
    animacion a todo el mundo el dia que esto sale al aire. ---- */
 function skcCheckCelebrations(p){
   try{
-    const rk = `skc_rank_seen_${p.uid}_${p.month}`;
+    // sin el mes en la llave: con mes vencido el tiburon sube justo el dia 1 (y eso SI se festeja)
+    const rk = `skc_rank_seen2_${p.uid}`;
     const prevRank = localStorage.getItem(rk);
     localStorage.setItem(rk, String(p.rankIdx));
     if(prevRank !== null && p.rankIdx > Number(prevRank) && p.rankIdx >= 0){
@@ -219,7 +247,7 @@ function skcToast(text){
 }
 
 /* ===================== pagina "Tu Rango" (/herramientas/progreso) ===================== */
-function skcEnsureProgresoJs(){ return loadScriptOnce('/assets/js/progreso.js?v=911506b5'); } // ?v= lo pone build_pages.py
+function skcEnsureProgresoJs(){ return loadScriptOnce('/assets/js/progreso.js?v=05098624'); } // ?v= lo pone build_pages.py
 function skcProgressPageVisible(){ const el = document.getElementById('skcProgressPage'); return !!(el && el.offsetParent); }
 // "Tu Rango" del menu, la tarjeta de identidad, el aviso de cicatriz y "Ver mi progreso" de la
 // animacion llegan aqui: abrir la categoria 'progreso' (en una pagina que no la trae, eso es una

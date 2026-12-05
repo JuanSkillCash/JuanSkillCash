@@ -3,9 +3,18 @@ Calcula el volumen de trading real (en USD) del MES EN CURSO de cada usuario ya 
 Bitunix (user_exchange_connections, status='connected'), y con eso su rango dentro de la
 cajita "Rango de Manada" (ver docs/roadmap-plataforma-afiliados-tiers.md para los montos).
 
-El rango se reinicia cada mes (decision de Juan: si no, con el tiempo todo el mundo termina en
-Alfa sin seguir operando) - por eso esto NO acumula de por vida: cada corrida vuelve a sumar
-desde el dia 1 del mes en curso (UTC) hasta ahora y pisa la fila completa con el total fresco.
+El volumen NUNCA se acumula (decision de Juan: si no, con el tiempo todo el mundo termina en
+Megalodon sin seguir operando): cada corrida vuelve a sumar desde el dia 1 del mes en curso (UTC)
+hasta ahora y pisa la fila completa con el total fresco.
+
+MES VENCIDO (Juan, dic-2026; ver docs/rangos-tiburones-cicatrices.md):
+  - current_rank = el tiburon que la persona TIENE este mes (el que desbloquea cosas): el que le
+    dio el volumen del MES ANTERIOR completo. Asi nadie pierde nada el dia 1 y para mantenerlo
+    hay que volver a operar cada mes (un mes de volumen = un mes de tiburon, sin regalos).
+  - live_rank = el tiburon que le da lo que lleva operado ESTE mes = el que tendra el mes que viene.
+  - Mes de BIENVENIDA (rank_source='bienvenida'): el primer mes que el robot ve a alguien no tiene
+    mes anterior, asi que ese mes su tiburon sube EN VIVO: current_rank = el mejor entre live_rank
+    y lo del mes anterior. Desde el mes siguiente rank_source='mes_anterior' para siempre.
 Un mes nunca pasa de 31 dias, asi que siempre cabe en el limite de 180 dias por llamada que
 tiene la API de Bitunix.
 
@@ -35,7 +44,7 @@ from __future__ import annotations
 import logging
 import os
 import sys
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 import requests
 
@@ -66,7 +75,7 @@ RANK_THRESHOLDS_USD = [
 ]
 
 # de menor a mayor - el indice en esta lista es lo que se compara para saber si de verdad
-# "subio" de rango (nunca baja dentro del mismo mes, el volumen solo se acumula)
+# "subio" de rango
 RANK_ORDER = ["sin_rango", "cria", "explorador", "cazador", "depredador", "gran_blanco", "ballena", "alfa"]
 
 # nombres visibles (dic-2026): el tiburon crece de rango en rango - los IDs de la izquierda NO
@@ -111,19 +120,30 @@ def _rank_for_volume(trade_count: int, volume_usd: float) -> str:
     return "cria"
 
 
+NEW_COLUMNS = ("live_rank", "rank_source")
+
+
 def _upsert_volume_rows(rows: list[dict]) -> bool:
     if not rows:
         return True
-    resp = requests.post(
+    resp = _post_volume(rows)
+    if resp.status_code >= 300 and any(c in resp.text for c in NEW_COLUMNS):
+        # todavia no se corrio scripts/sql/rank_mes_vencido.sql: se guarda sin las columnas nuevas
+        log.warning("faltan las columnas live_rank/rank_source (correr scripts/sql/rank_mes_vencido.sql)")
+        resp = _post_volume([{k: v for k, v in r.items() if k not in NEW_COLUMNS} for r in rows])
+    if resp.status_code >= 300:
+        log.warning(f"no se pudo guardar el volumen ({resp.status_code}): {resp.text[:300]}")
+        return False
+    return True
+
+
+def _post_volume(rows: list[dict]) -> requests.Response:
+    return requests.post(
         f"{SUPABASE_URL}/rest/v1/{VOLUME_TABLE}?on_conflict=user_id",
         json=rows,
         headers={**_sb_headers(), "Prefer": "resolution=merge-duplicates,return=minimal"},
         timeout=30,
     )
-    if resp.status_code >= 300:
-        log.warning(f"no se pudo guardar el volumen ({resp.status_code}): {resp.text[:300]}")
-        return False
-    return True
 
 
 def _upsert_history_rows(rows: list[dict]) -> None:
@@ -157,11 +177,15 @@ def _fetch_previous_ranks(user_ids: list[str]) -> dict[str, dict]:
     comparar despues contra el recien calculado y detectar una subida de rango real."""
     if not user_ids:
         return {}
-    resp = requests.get(
-        f"{SUPABASE_URL}/rest/v1/{VOLUME_TABLE}",
-        params={"select": "user_id,month,current_rank", "user_id": f"in.({','.join(user_ids)})"},
-        headers=_sb_headers(), timeout=20,
-    )
+    def get(select: str) -> requests.Response:
+        return requests.get(
+            f"{SUPABASE_URL}/rest/v1/{VOLUME_TABLE}",
+            params={"select": select, "user_id": f"in.({','.join(user_ids)})"},
+            headers=_sb_headers(), timeout=20,
+        )
+    resp = get("user_id,month,current_rank,rank_source")
+    if resp.status_code == 400:  # columna rank_source todavia no creada
+        resp = get("user_id,month,current_rank")
     if resp.status_code != 200:
         log.warning(f"no se pudo leer el rango anterior ({resp.status_code}): {resp.text[:300]}")
         return {}
@@ -196,8 +220,9 @@ def _send_telegram(chat_id: int, text: str) -> None:
 
 
 def _notify_promotions(promotions: list[dict]) -> None:
-    """promotions: [{user_id, new_rank, volume_usd}] - ya filtrado para solo incluir subidas
-    de rango reales dentro del mismo mes (ver main())."""
+    """promotions: [{user_id, new_rank, volume_usd, new_month}] - solo subidas reales del
+    tiburon que la persona TIENE (current_rank), ver main(). new_month=True: subio porque
+    empezo un mes nuevo (le llego el tiburon que se gano el mes anterior)."""
     if not promotions:
         return
     if not TELEGRAM_BOT_TOKEN:
@@ -211,15 +236,40 @@ def _notify_promotions(promotions: list[dict]) -> None:
         if not chat_id:
             continue
         emoji, label = RANK_PROMO_TEXT.get(p["new_rank"], ("🦈", p["new_rank"]))
-        text = (
-            f"{emoji} ¡Tu tiburón creció! Ahora eres {label} en la Manada.\n\n"
-            f"Volumen de este mes: ${p['volume_usd']:,.0f} USD.\n\n"
-            "Sigue operando para subir todavía más este mes — revisa tu progreso en "
-            "juanskillcash.com → toca tu tarjeta en el menú → Mi progreso."
-        )
+        if p.get("new_month"):
+            text = (
+                f"{emoji} ¡Tu tiburón creció! Por lo que operaste el mes pasado, este mes eres {label} "
+                "en la Manada.\n\nTe dura todo el mes. Para mantenerlo el mes que viene, vuelve a operar: "
+                "el volumen empieza en cero cada mes. Mira cómo vas en juanskillcash.com → menú → Tu Rango."
+            )
+        else:
+            text = (
+                f"{emoji} ¡Tu tiburón creció! Ahora eres {label} en la Manada.\n\n"
+                f"Volumen de este mes: ${p['volume_usd']:,.0f} USD.\n\n"
+                "Es tu mes de bienvenida: tu tiburón sube en vivo. Mira cómo vas en "
+                "juanskillcash.com → menú → Tu Rango."
+            )
         _send_telegram(chat_id, text)
         sent += 1
     log.info(f"{len(promotions)} subida(s) de rango detectada(s), {sent} aviso(s) de telegram mandado(s)")
+
+
+def rank_source_for(prev: dict | None, month_label: str) -> str:
+    """'bienvenida' solo durante el PRIMER mes en que el robot ve a la persona; si no, 'mes_anterior'.
+    Fila de este mismo mes sin rank_source (guardada antes de que existiera la columna) = se le
+    respeta como bienvenida ese mes: era la regla vieja "en vivo", nadie pierde nada al cambiar."""
+    if not prev:
+        return "bienvenida"
+    if prev.get("month") == month_label:
+        return prev.get("rank_source") or "bienvenida"
+    return "mes_anterior"
+
+
+def active_rank(source: str, live_rank: str, last_month_rank: str) -> str:
+    """El tiburon que se TIENE este mes. Funcion pura (testeable)."""
+    if source == "bienvenida":
+        return max(live_rank, last_month_rank, key=RANK_ORDER.index)
+    return last_month_rank
 
 
 def main() -> None:
@@ -245,6 +295,13 @@ def main() -> None:
     if by_uid is None:
         log.error("no se pudo leer el volumen del mes desde Bitunix - no se toca ninguna fila")
         sys.exit(1)
+    # mes anterior COMPLETO (del dia 1 al dia 1): de ahi sale el tiburon que se tiene este mes
+    prev_start = (month_start - timedelta(days=1)).replace(day=1)
+    by_uid_prev = bitunix_api.query_pnl_and_trade_cnt_all(
+        prev_start.strftime("%Y-%m-%dT%H:%M:%SZ"), start_str, BITUNIX_API_KEY, BITUNIX_API_SECRET)
+    if by_uid_prev is None:
+        log.error("no se pudo leer el volumen del mes anterior desde Bitunix - no se toca ninguna fila")
+        sys.exit(1)
 
     user_ids = [c["user_id"] for c in connected if c.get("user_id")]
     previous = _fetch_previous_ranks(user_ids)
@@ -259,7 +316,13 @@ def main() -> None:
         item = by_uid.get(uid)
         trade_count = int(item.get("tradeCnt") or 0) if item else 0
         volume_usd = float(item.get("tradeAmount") or 0) if item else 0.0
-        new_rank = _rank_for_volume(trade_count, volume_usd)
+        prev_item = by_uid_prev.get(uid)
+        live_rank = _rank_for_volume(trade_count, volume_usd)
+        last_month_rank = _rank_for_volume(int(prev_item.get("tradeCnt") or 0) if prev_item else 0,
+                                           float(prev_item.get("tradeAmount") or 0) if prev_item else 0.0)
+        prev = previous.get(user_id)
+        source = rank_source_for(prev, month_label)
+        new_rank = active_rank(source, live_rank, last_month_rank)
         rows.append({
             "user_id": user_id,
             "exchange": "bitunix",
@@ -268,17 +331,18 @@ def main() -> None:
             "trade_count": trade_count,
             "month_volume_usd": volume_usd,
             "current_rank": new_rank,
+            "live_rank": live_rank,
+            "rank_source": source,
             "updated_at": now.isoformat(),
         })
 
-        # subida de rango real: tenia fila de ESTE MISMO mes y el rango nuevo quedo mas
-        # arriba en RANK_ORDER que el que tenia - si es el primer mes que se le calcula o
-        # si lo que cambio fue el mes (reinicio mensual), nunca se avisa como "subida"
-        prev = previous.get(user_id)
-        if prev and prev.get("month") == month_label:
+        # subida real del tiburon que TIENE (dentro del mes de bienvenida, o el dia 1 cuando le
+        # llega lo que se gano el mes anterior). La primera vez que se le calcula nunca se avisa.
+        if prev:
             prev_rank = prev.get("current_rank") or "sin_rango"
             if prev_rank in RANK_ORDER and new_rank in RANK_ORDER and RANK_ORDER.index(new_rank) > RANK_ORDER.index(prev_rank):
-                promotions.append({"user_id": user_id, "new_rank": new_rank, "volume_usd": volume_usd})
+                promotions.append({"user_id": user_id, "new_rank": new_rank, "volume_usd": volume_usd,
+                                   "new_month": prev.get("month") != month_label})
 
     if _upsert_volume_rows(rows):
         log.info(f"volumen de {len(rows)} usuario(s) actualizado para {month_label}")
