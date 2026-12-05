@@ -41,6 +41,23 @@ todavía. Esa es la pieza central que falta:
 | Tendencial | $150.000 | Indicador propio de TradingView |
 | Tactical | $300.000 | Indicador avanzado, triple confirmación multi-timeframe |
 
+**Actualización (captura de Juan, 5-dic-2026): su Arsenal ACTUAL** es distinto a la tabla de arriba.
+- **Ya no está Sniper.**
+- **Las 7 herramientas:** Radar (1 trade al mes), La Cubierta (1 trade al mes), Bitácora ($10.000),
+  Mapa Tendencial ($50.000), Tendencial ($150.000), Tactical ($300.000) y **Strike** ($500.000).
+- **Tendencial y Tactical** llevan el logo de TradingView: son indicadores para TradingView.
+- **Strike** tiene un botón **"Descargar"** (no lleva el logo de TradingView). No sabemos qué es:
+  ¿un programa o un bot descargable?
+- **Cómo se ve la página:**
+  - Arriba: "Te falta 1 trade para desbloquear Radar y La Cubierta", "0/7 herramientas
+    desbloqueadas" con 7 candaditos, y la pastilla con el rango (Polizonte).
+  - Filtros Todos / Activos / Bloqueados.
+  - Tarjetas con foto oscurecida, candado y "Requiere X de volumen".
+
+Plan de SkillCash (dic-2026): en vez de indicadores para TradingView, todo vive en nuestro propio
+"Gráfico Pro". Ver la tabla de tiburones → herramientas en docs/rangos-tiburones-cicatrices.md
+(pendiente de que Juan la confirme).
+
 No implementar con sus mismos umbrales/nombres tal cual — son de referencia para definir los
 propios de SkillCash en Rango de Manada.
 
