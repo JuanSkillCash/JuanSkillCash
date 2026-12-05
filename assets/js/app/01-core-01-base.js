@@ -902,9 +902,11 @@ if(indicMobileNav){
     });
   });
   document.getElementById('indicMobileBackBtn').addEventListener('click', () => {
-    goBackOneStep();
-    document.getElementById('sidebar').classList.remove('mobile-open');
-    document.getElementById('sbBackdrop').classList.remove('show');
+    // Juan (dic-2026): dentro de Sonar de Mercado el menu solo mostraba los indicadores y no habia
+    // forma de ver Mi Arrecife, Zona de Caza, etc. sin salir. Este boton ("Menú principal") ahora
+    // solo devuelve el menu completo (con Sonar desplegado), sin sacarte del indicador que ves.
+    setIndicMobileMode(false);
+    filterSidebarNav('indicadores');
   });
 }
 

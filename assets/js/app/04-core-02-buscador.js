@@ -451,7 +451,14 @@ document.querySelectorAll('[data-sb-open-category]').forEach(btn => {
 });
 document.querySelectorAll('[data-cat-home]').forEach(btn => {
   btn.addEventListener('click', () => {
-    showCategoryGrid(btn.dataset.catHome);
+    // Juan (dic-2026): "estoy en La Guarida y voy a Mi Arrecife desde el menu y no sirve" - este
+    // item ("Panorama"/"Dashboard" de cada categoria) asumia que YA estabas dentro de esa categoria
+    // (solo bajaba a su cuadricula); desde el inicio u otra categoria no hacia nada. Ahora primero
+    // abre la categoria si no es la que se esta viendo.
+    const cat = btn.dataset.catHome;
+    const viendo = categoryDetailView.style.display === 'block' && categoryDetailView.dataset.activeCategory === cat;
+    if(!viendo) showCategoryDetail(cat);
+    showCategoryGrid(cat);
     document.getElementById('sidebar').classList.remove('mobile-open');
     document.getElementById('sbBackdrop').classList.remove('show');
   });

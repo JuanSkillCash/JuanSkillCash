@@ -4958,3 +4958,12 @@ body:has(.sidebar.mobile-open) #pwaInstallBtn{display:none !important}
 }
 /* Mi Arrecife reusa estas mismas tarjetas como widgets (sin placa propia): ahi no van remaches */
 .arrecife-widget-body :is(.indic-chart-card,.tool-detail-card)::after{display:none}
+/* Juan (dic-2026): la X de cerrar quedaba montada sobre el titulo de cada herramienta y sobre el
+   remache de la esquina. Se corre hacia adentro (el remache vive a 10-18px del borde) y el
+   encabezado deja libre su espacio a la derecha para que el titulo nunca pase por debajo. */
+.modal-overlay.inline-mode .modal-close{top:26px;right:28px}
+.modal-overlay.inline-mode .calc-head{padding-right:84px}
+@media(max-width:540px){
+  .modal-overlay.inline-mode .modal-close{top:12px;right:12px}
+  .modal-overlay.inline-mode .calc-head{padding-right:18px;padding-top:52px}
+}
