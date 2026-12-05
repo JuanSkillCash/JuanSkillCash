@@ -1033,6 +1033,12 @@ function toggleHelp(btn){
 /* ======================= abrir / cerrar la vista ======================= */
 const view = () => $('journalPageView');
 window.openJournalPage = async function(){
+  // La Guarida esta abierta para ver, pero sus herramientas siguen "en construccion" (ver
+  // WIP_OWNER_ONLY_CATEGORIES 'guarida-herramientas' en 01-core-01-base.js)
+  if(typeof isWipLockedForCurrentUser === 'function' && isWipLockedForCurrentUser('guarida-herramientas')){
+    if(typeof showWipToast === 'function') showWipToast('🚧 Esta herramienta está en construcción — muy pronto se desbloquea con tu tiburón.');
+    return;
+  }
   if(!currentUser){ if(typeof openAuthModal === 'function') openAuthModal(); return; }
   if(typeof closeAnyOpenToolInline === 'function') closeAnyOpenToolInline();
   if(typeof closeAdminPage === 'function') closeAdminPage();

@@ -327,8 +327,8 @@ async function switchInterval(interval){
 /* ======================= abrir / cerrar la vista ======================= */
 const view = () => $('liveChartPageView');
 window.openLiveChartPage = async function(initialCoinId){
-  if(typeof isWipLockedForCurrentUser === 'function' && isWipLockedForCurrentUser('rangos')){
-    if(typeof showWipToast === 'function') showWipToast('🔒 Todavía estamos construyendo esto — vuelve pronto.');
+  if(typeof isWipLockedForCurrentUser === 'function' && isWipLockedForCurrentUser('guarida-herramientas')){
+    if(typeof showWipToast === 'function') showWipToast('🚧 Esta herramienta está en construcción — muy pronto se desbloquea con tu tiburón.');
     return;
   }
   if(typeof closeAnyOpenToolInline === 'function') closeAnyOpenToolInline();

@@ -47,8 +47,10 @@ editar el sitemap a mano). Quitan las demás categorías, ventanas y módulos. N
 La home (`/`) sigue siendo la página completa (index.html / 404.html). Mi Arrecife
 (`herramientas/portafolio.html`, paquete `'full': True`) tiene dirección propia pero ES la página
 completa: sus widgets son pedazos reales de todas las demás herramientas. La Guarida
-(`herramientas/rangos.html`) es liviana y, como está bloqueada salvo para el dueño, espera a
-`window.skcAuthReady` (sesión) antes de decidir si mostrarla o mandar al inicio.
+(`herramientas/rangos.html`) es liviana. Desde dic-2026 TODOS pueden entrar a verla (tiburones y lo
+que desbloquea cada uno), pero sus herramientas siguen "en construcción" salvo para
+`WIP_UNLOCKED_USER_IDS` (clave `'guarida-herramientas'` en `WIP_OWNER_ONLY_CATEGORIES`, ver
+`guaridaToolAllowed` en `01-core-01-base.js`).
 Una herramienta nueva: agregarla a su paquete en `BUNDLES` y su ruta a `pages.json`. Declaran
 `window.SKC_PAGE`; cualquier navegación a algo que no tienen se vuelve una carga de página real
 hacia su URL (`skcPageHas`/`skcGoTo` en `01-core-01-base.js`). Se guardan como `ruta.html` (no
@@ -140,7 +142,9 @@ Juan aprobó tras varias vueltas; NO rediseñarlas sin que lo pida. Cómo están
   el acento en los demás temas) — nunca un azul fijo, sin resplandores de neón.
 - **Títulos/íconos** usan unidades `cqi` (tamaño según el ancho de CADA tarjeta) para que en
   laptops angostas los nombres largos no se monten sobre la ilustración.
-- **La Guarida** (`.wip-locked`, la pone `updateWipLockVisuals` según el usuario): ya NO se
+- **La Guarida**: desde dic-2026 se puede entrar (etiqueta "EN CONSTRUCCIÓN", botón "Acceder →");
+  lo de abajo sobre `.wip-locked` aplica solo si se vuelve a poner 'rangos' en
+  `WIP_OWNER_ONLY_CATEGORIES`. Antes: ya NO se
   apaga toda la tarjeta (antes gris + opacity). El estado se comunica con la etiqueta
   PRÓXIMAMENTE (pastilla oscura con puntito) y el botón: para el visitante muestra
   `.arr-btn-off` ("Próximamente" + candado dibujado en líneas, aspecto deshabilitado); para el

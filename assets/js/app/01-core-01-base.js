@@ -207,7 +207,10 @@ function renderCatPillTabs(cat){
 // hacer clic en la cajita) para que tambien bloquee un link directo a la ruta. 'rangos' es un
 // data-category real; 'sharkoins' es una clave propia (Sharkoins no vive en el sistema de
 // categorias) usada igual por showColmillosPage - Juan va a rehacer la tienda y otras partes.
-const WIP_OWNER_ONLY_CATEGORIES = ['rangos', 'sharkoins'];
+// dic-2026 (Juan): La Guarida ('rangos') YA se puede ver por todos - tiburones, escala y la lista de
+// herramientas que desbloquea cada uno - pero las HERRAMIENTAS de adentro (Grafico, Bitacora...)
+// siguen cerradas "en construccion" salvo para WIP_UNLOCKED_USER_IDS: clave 'guarida-herramientas'.
+const WIP_OWNER_ONLY_CATEGORIES = ['sharkoins', 'guarida-herramientas'];
 const WIP_UNLOCKED_USER_IDS = [
   'e4309251-6078-4233-aab3-6ab8d6c624e1', // Juan (dueño)
   '7fc2bf39-44e5-4055-aacb-e9f88bff6adc', // Jeison Velandia - probador de Rango de Manada
@@ -228,7 +231,21 @@ function showWipToast(text){
   clearTimeout(el._wipTimer);
   el._wipTimer = setTimeout(() => el.classList.remove('show'), 2600);
 }
+// herramienta de La Guarida (Bitacora, Grafico): si todavia no se sabe quien entro (link directo,
+// la sesion llega un instante despues) se espera antes de decidir. true = se puede abrir.
+async function guaridaToolAllowed(){
+  if(!window.skcAuthDone && window.skcAuthReady){ try{ await window.skcAuthReady; }catch(e){} }
+  if(isWipLockedForCurrentUser('guarida-herramientas')){ showWipToast('🚧 Esta herramienta está en construcción — muy pronto se desbloquea con tu tiburón.'); return false; }
+  return true;
+}
 function updateWipLockVisuals(){
+  const gSec = document.querySelector('.tool-section[data-category="rangos"]');
+  if(gSec){
+    const open = !isWipLockedForCurrentUser('guarida-herramientas');
+    gSec.classList.toggle('guarida-unlocked', open);
+    const cnt = document.getElementById('guaridaCounter');
+    if(cnt) cnt.textContent = open ? '2 / 8 para pruebas' : '0 / 8 · en construcción';
+  }
   WIP_OWNER_ONLY_CATEGORIES.forEach(cat => {
     const locked = isWipLockedForCurrentUser(cat);
     document.querySelectorAll('.cat-overview-card[data-category="' + cat + '"], .cat-flip-back[data-category="' + cat + '"]').forEach(el => {
@@ -1244,16 +1261,16 @@ function ensureLiveChartLoaded(){
 // en esos botones (el archivo que debía reaccionar al clic es justo el que nunca se pidió) -
 // ahora esos 3 listeners se registran aquí, bien temprano, y lo primero que hacen es pedir el
 // archivo correspondiente antes de llamar a la función real
-document.querySelectorAll('[data-open-journal]').forEach(btn => btn.addEventListener('click', () => {
-  if(isWipLockedForCurrentUser('rangos')){ showWipToast('🔒 Todavía estamos construyendo esto — vuelve pronto.'); return; }
+document.querySelectorAll('[data-open-journal]').forEach(btn => btn.addEventListener('click', async () => {
+  if(!(await guaridaToolAllowed())) return;
   document.getElementById('sidebar').classList.remove('mobile-open');
   const bd = document.getElementById('sbBackdrop'); if(bd) bd.classList.remove('show');
   ensureJournalLoaded()
     .then(() => { if(typeof window.openJournalPage === 'function') window.openJournalPage(); })
     .catch(() => showWipToast('⚠️ No se pudo cargar la Bitácora, revisa tu conexión e intenta de nuevo.'));
 }));
-document.querySelectorAll('[data-open-livechart]').forEach(btn => btn.addEventListener('click', () => {
-  if(isWipLockedForCurrentUser('rangos')){ showWipToast('🔒 Todavía estamos construyendo esto — vuelve pronto.'); return; }
+document.querySelectorAll('[data-open-livechart]').forEach(btn => btn.addEventListener('click', async () => {
+  if(!(await guaridaToolAllowed())) return;
   document.getElementById('sidebar').classList.remove('mobile-open');
   const bd = document.getElementById('sbBackdrop'); if(bd) bd.classList.remove('show');
   ensureLiveChartLoaded()
@@ -1300,13 +1317,13 @@ function applyRoute(path){
   } else if(segs[0] === 'administrador'){
     if(typeof window.openAdminPage === 'function') window.openAdminPage();
   } else if(segs[0] === 'bitacora'){
-    ensureJournalLoaded()
+    guaridaToolAllowed().then(ok => ok ? ensureJournalLoaded() : Promise.reject('wip'))
       .then(() => { if(typeof window.openJournalPage === 'function') window.openJournalPage(); })
-      .catch(() => showWipToast('⚠️ No se pudo cargar la Bitácora, revisa tu conexión e intenta de nuevo.'));
+      .catch(e => { if(e === 'wip') showCategoryDetail('rangos'); else showWipToast('⚠️ No se pudo cargar la Bitácora, revisa tu conexión e intenta de nuevo.'); });
   } else if(segs[0] === 'grafico-en-vivo'){
-    ensureLiveChartLoaded()
+    guaridaToolAllowed().then(ok => ok ? ensureLiveChartLoaded() : Promise.reject('wip'))
       .then(() => { if(typeof window.openLiveChartPage === 'function') window.openLiveChartPage(segs[1]); })
-      .catch(() => showWipToast('⚠️ No se pudo cargar el Gráfico en Vivo, revisa tu conexión e intenta de nuevo.'));
+      .catch(e => { if(e === 'wip') showCategoryDetail('rangos'); else showWipToast('⚠️ No se pudo cargar el Gráfico en Vivo, revisa tu conexión e intenta de nuevo.'); });
   } else if(segs[0] === 'sharkoins'){
     // bloqueado de momento (pedido de Juan, 28-nov-2026) - mismo candado que ya tenia
     // WIP_OWNER_ONLY_CATEGORIES para 'sharkoins' (antes solo se usaba para los botones visibles,

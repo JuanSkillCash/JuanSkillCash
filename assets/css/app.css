@@ -5449,3 +5449,19 @@ body:has(.sidebar.mobile-open) #pwaInstallBtn{display:none !important}
 [data-skc-rank="4"]{--rk:#dfe7f2}
 [data-skc-rank="5"]{--rk:#37c8f5}
 [data-skc-rank="6"]{--rk:#f0b23d;box-shadow:0 0 0 3px color-mix(in srgb, #f0b23d 30%, transparent),0 0 0 6px color-mix(in srgb, #f0b23d 12%, transparent),0 0 14px rgba(240,178,61,.35) !important}
+
+/* ===================== LA GUARIDA "EN CONSTRUCCION" (Juan, dic-2026) =====================
+   Todos pueden entrar y ver los 8 tools con el tiburon que los desbloquea; nada se puede usar.
+   .guarida-unlocked (dueño/probadores, updateWipLockVisuals) habilita las 2 que ya existen. */
+.guarida-tool .g-tag{color:var(--white);border-color:color-mix(in srgb, var(--gold) 55%, transparent);background:color-mix(in srgb, var(--gold) 16%, transparent);box-shadow:none}
+.guarida-tool .tool-card-banner.guarida-shark{height:150px;display:flex;align-items:center;justify-content:center;background:radial-gradient(60% 70% at 50% 60%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 70%)}
+.guarida-tool .guarida-shark img{width:78%;height:auto;filter:drop-shadow(0 10px 16px rgba(0,0,0,.55))}
+.guarida-tool .tool-card-btn{background:transparent;color:var(--muted2);border-color:color-mix(in srgb, var(--gold) 45%, transparent)}
+.guarida-tool .g-on{display:none}
+.guarida-unlocked .guarida-tool:not(.guarida-soon) .g-on{display:inline}
+.guarida-unlocked .guarida-tool:not(.guarida-soon) .g-off{display:none}
+.guarida-unlocked .guarida-tool:not(.guarida-soon) .tool-card-btn{background:var(--accent);color:#000;border-color:var(--accent)}
+.guarida-unlocked .guarida-tool:not(.guarida-soon) .g-tag{border-color:#27ae60;background:#2ecc71;color:#06220f}
+.guarida-soon{cursor:default}
+.guarida-soon:hover{transform:none !important}
+.guarida-soon .guarida-shark img,.tool-section[data-category="rangos"]:not(.guarida-unlocked) .guarida-tool .guarida-shark img{opacity:.8}
