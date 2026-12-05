@@ -155,3 +155,31 @@ animación y la tarjeta para compartir en 1400px y 390px.
 - **La animación de evolución** se ve una vez por cada subida, también el día 1. La llave de
   localStorage ya no lleva el mes.
 - **Telegram** avisa: "por lo que operaste el mes pasado, este mes eres X".
+
+## Qué desbloquea cada tiburón (aprobado por Juan, dic-2026)
+
+| Tiburón | Volumen del mes anterior | Desbloquea |
+|---|---|---|
+| Tigre | 1ª operación | Gráfico Pro + Radar de Señales |
+| Martillo | $10.000 | Bitácora |
+| Mako | $50.000 | Mapa Tendencial |
+| Toro | $150.000 | Indicador Tendencial (1er indicador propio) |
+| Gran Blanco | $300.000 | Probador sin código (backtest de ideas propias) |
+| Ballena | $400.000 | Súper indicador (varias confirmaciones, con entradas/stop/objetivos) |
+| Megalodón | $500.000 | Súper indicador máximo + botón de ejecución en Bitunix |
+
+- **Gratis para todos**:
+  - Sala de Resultados (el acierto real de nuestros indicadores).
+  - Días gratis del 1 al 3 de cada mes (Gráfico Pro, Radar, Bitácora y Mapa Tendencial) para
+    quien inicie sesión. Lo propuse yo; falta que Juan dé el sí final.
+- **Radar**: Juan tiene dudas de si el de MLP era de sobrecompra/sobreventa. Se define sobre la
+  marcha. Ver `docs/referencia-competencia-mlp.md` (sección 3.1).
+- **Orden de construcción**:
+  1. Gráfico Pro.
+  2. Laboratorio de backtesting (privado).
+  3. Indicador y Mapa Tendencial.
+  4. Radar.
+  5. Sala de Resultados.
+  6. Probador, súper indicadores y botón de ejecución.
+- **Ningún indicador ni señal sale sin pasar por el laboratorio.**
+- **Investigación del Gráfico Pro**: prompt en `docs/prompt-investigacion-grafico-pro.md`.
