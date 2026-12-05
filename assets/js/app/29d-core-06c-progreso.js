@@ -32,7 +32,14 @@ const SKC_REF_LINK = 'https://www.bitunix.com/es-es/register?vipCode=SKLL20';
    Todos miran a la derecha; cada especie con su rasgo: rayas (tigre), cabeza de martillo,
    cuerpo rechoncho de aletas chicas (Groenlandia), contrasombra (blanco), mandibula abierta
    con dientes (megalodon). ---- */
+// Fase 2: ilustraciones pintadas (assets/img/rangos/<id>.webp, fondo transparente, mirando a la
+// derecha, proporcion 122:66 igual que los SVG). Un rango con imagen la usa; sin imagen, el SVG.
+const SKC_RANK_IMG = { 0: '/assets/img/rangos/cria.webp' };
 function skcSharkSVG(idx, extraAttrs){
+  if(SKC_RANK_IMG[idx]) return `<img class="skc-shark-img" src="${SKC_RANK_IMG[idx]}" alt="" width="900" height="487" loading="lazy" decoding="async" draggable="false">`;
+  return skcSharkLines(idx, extraAttrs);
+}
+function skcSharkLines(idx, extraAttrs){
   const base = 'M20 30C35 18 70 14 98 22C106 24 112 27 114 31C110 35 100 38 88 39C66 42 38 40 20 32Z';
   const tail = '<path d="M21 30 5 13 12 31 6 47 22 33"/>';
   const fin = '<path d="M78 38 69 52 89 39"/>';
@@ -446,7 +453,9 @@ async function skcBuildShareCanvas(rankIdx){
   // burbujas
   ctx.strokeStyle = 'rgba(124,196,255,.18)'; ctx.lineWidth = 3;
   [[160, 300, 18], [930, 260, 26], [880, 560, 12], [200, 640, 22], [540, 200, 10]].forEach(([x, y, rad]) => { ctx.beginPath(); ctx.arc(x, y, rad, 0, 7); ctx.stroke(); });
-  const img = await skcSvgImage(skcSharkSVG(rankIdx), '#7cc4ff');
+  const img = SKC_RANK_IMG[rankIdx]
+    ? await new Promise(res => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = SKC_RANK_IMG[rankIdx]; })
+    : await skcSvgImage(skcSharkLines(rankIdx), '#7cc4ff');
   if(img){ const w = 760, h = w * 66 / 122; ctx.drawImage(img, (W - w) / 2, 200, w, h); }
   ctx.textAlign = 'center';
   ctx.fillStyle = '#8b8f9a'; ctx.font = '600 34px ' + FONT;

@@ -41,7 +41,7 @@ TODAS las páginas) + estilos al final de `assets/css/app.css` (prefijo `skc-`).
 5. La escalera de La Guarida usa los mismos tiburones dibujados.
 
 ## Fase 2 (pendiente): ilustraciones de los 5 tiburones
-Hoy son dibujos de líneas (SVG, toman el color del tema) en `skcSharkSVG(idx)`. Para cambiarlos:
+Las imágenes que ya existen se registran en `SKC_RANK_IMG` (29d-core-06c-progreso.js); los rangos sin imagen siguen con el dibujo de líneas (`skcSharkLines`). Hecho: ✅ Tigre (cria.webp, venía mirando a la izquierda y se volteó). Recorte + fondo transparente: `scripts/recortar_tiburon_rango.py` (necesita scipy).
 una imagen por rango en `assets/img/rangos/<id>.webp` y que `skcSharkSVG` devuelva `<img>`.
 Juan genera las imágenes; se aprueba primero UNA (el Tigre) antes de las otras 4.
 

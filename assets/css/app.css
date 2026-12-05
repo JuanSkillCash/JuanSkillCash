@@ -5224,7 +5224,10 @@ body:has(.sidebar.mobile-open) #pwaInstallBtn{display:none !important}
 #sbIdRank{display:inline-flex;align-items:center;gap:5px}
 .skc-rank-mini{display:inline-flex;width:22px;color:var(--sb-glow,var(--accent))}
 .skc-rank-mini svg{width:100%;height:auto}
+.skc-shark-img{display:block;width:100%;height:auto;user-select:none;-webkit-user-drag:none}
+.rank-step-dot .skc-shark-img{width:86%}
 .rank-step-dot svg{width:78%;height:auto;color:var(--accent)}
+.skc-ladder-step.is-locked .skc-shark-img{filter:grayscale(1) brightness(.8)}
 .rank-step.active .rank-step-dot svg{color:var(--gold)}
 
 .skc-prog-overlay{position:fixed;inset:0;z-index:10000;background:rgba(5,6,12,.8);display:flex;align-items:flex-start;justify-content:center;padding:28px 14px;overflow-y:auto;animation:skcFade .2s ease}
