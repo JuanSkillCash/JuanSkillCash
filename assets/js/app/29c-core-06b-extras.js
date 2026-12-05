@@ -569,104 +569,6 @@ document.getElementById('accountAdminBtn').addEventListener('click', () => {
   if(typeof window.openAdminPage === 'function') window.openAdminPage();
 });
 
-/* ---- tarjeta de identidad del menu lateral (Rango / Racha / Progreso / Insignias) con datos
-   REALES (dic-2026, pedido de Juan: "que los datos sean ahora sí reales"):
-   - Rango + progreso: user_exchange_volume (robot scripts/update_bitunix_volume.py, mes en curso).
-     Misma escalera que #rankRuler; dueño y probadores = Alfa, igual que loadRankStatus.
-   - Racha: dias seguidos con 'daily_visit' en el ledger de Sharkoins (hoy cuenta, porque entrar
-     ya es la visita de hoy - el insert puede llegar un instante despues de esta lectura).
-   - Insignias: SKC_BADGES, cada una sale de una fila que ya existe en el ledger; nada inventado.
-   Todo lo que toca existe en todas las paginas (el sidebar es comun), igual se protege con "?.". */
-const SKC_RANKS = [
-  { id: 'cria', name: 'Cría', icon: '🐣', min: 0 },
-  { id: 'explorador', name: 'Explorador', icon: '🐟', min: 10000 },
-  { id: 'cazador', name: 'Cazador', icon: '🦈', min: 50000 },
-  { id: 'depredador', name: 'Depredador', icon: '🐬', min: 150000 },
-  { id: 'alfa', name: 'Alfa', icon: '👑', min: 500000 },
-];
-const SKC_BADGES = [
-  { id: 'perfil', name: 'Perfil completo', test: c => c.profile_completed > 0 },
-  { id: 'telegram', name: 'Telegram conectado', test: c => c.telegram_connected > 0 },
-  { id: 'bitunix', name: 'Bitunix conectado', test: c => c.bitunix_connected > 0 },
-  { id: 'trivia', name: 'Primera trivia acertada', test: c => c.trivia_correct > 0 },
-  { id: 'juego', name: 'Superó 1.500 puntos en el minijuego', test: c => c.minigame_played > 0 },
-  { id: 'compra', name: 'Primera compra en la tienda', test: c => c.purchase > 0 },
-  { id: 'racha7', name: 'Racha de 7 días', test: c => c.bestStreak >= 7 },
-  { id: 'racha30', name: 'Racha de 30 días', test: c => c.bestStreak >= 30 },
-];
-function skcStreaks(dateKeys){
-  // dateKeys: 'YYYY-MM-DD' (UTC). Devuelve racha actual (terminando hoy) y la mejor historica.
-  const DAY = 86400000, set = new Set(dateKeys);
-  const today = todayKeyUTC(); set.add(today);
-  const toMs = k => Date.parse(k + 'T00:00:00Z');
-  let current = 0;
-  for(let t = toMs(today); set.has(new Date(t).toISOString().slice(0, 10)); t -= DAY) current++;
-  const sorted = [...set].sort();
-  let best = 0, run = 0, prev = null;
-  sorted.forEach(k => { const ms = toMs(k); run = (prev !== null && ms - prev === DAY) ? run + 1 : 1; prev = ms; if(run > best) best = run; });
-  return { current, best };
-}
-async function loadSidebarIdentityStats(){
-  const rankEl = document.getElementById('sbIdRank');
-  if(!rankEl || !currentUser || typeof sbClient === 'undefined') return;
-  const streakEl = document.getElementById('sbIdStreak');
-  const progLabel = document.getElementById('sbIdProgressLabel');
-  const progFill = document.getElementById('sbIdProgressFill');
-  const badgesEl = document.getElementById('sbIdBadges');
-  const badgesRow = document.getElementById('sbIdBadgesRow');
-  const uid = currentUser.id;
-  const fmt = n => '$' + Math.round(n).toLocaleString('es-CO');
-  const countOf = q => q.then(({ count, error }) => error ? 0 : (count || 0));
-  const base = () => sbClient.from('user_colmillos_events').select('id', { count: 'exact', head: true }).eq('user_id', uid);
-  const [visits, volRes, conn, ...counts] = await Promise.all([
-    sbClient.from('user_colmillos_events').select('period_key').eq('user_id', uid).eq('event_type', 'daily_visit')
-      .order('period_key', { ascending: false }).limit(1000),
-    sbClient.from('user_exchange_volume').select('month,month_volume_usd,trade_count,current_rank').eq('user_id', uid).maybeSingle(),
-    sbClient.from('user_exchange_connections').select('status,uid').eq('user_id', uid).eq('exchange', 'bitunix').maybeSingle(),
-    ...['profile_completed', 'telegram_connected', 'bitunix_connected', 'trivia_correct', 'minigame_played']
-      .map(t => countOf(base().eq('event_type', t))),
-    countOf(base().like('event_type', 'purchase_%')),
-  ]);
-  if(currentUser?.id !== uid) return; // cerro sesion / cambio de cuenta mientras se leia
-
-  // ---- racha
-  const st = skcStreaks((visits.data || []).map(r => r.period_key));
-  if(streakEl){
-    streakEl.textContent = st.current === 1 ? '🔥 1 día' : `🔥 ${st.current} días`;
-    streakEl.title = `Mejor racha: ${st.best} día${st.best === 1 ? '' : 's'}`;
-  }
-
-  // ---- rango + progreso
-  const thisMonth = todayKeyUTC().slice(0, 7);
-  const isAlfaFixed = uid === OWNER_USER_ID || (conn.data && TESTER_BITUNIX_UIDS.includes(conn.data.uid));
-  const vol = volRes.data && volRes.data.month === thisMonth ? volRes.data : null;
-  let rankIdx = -1, volume = 0;
-  if(isAlfaFixed) rankIdx = SKC_RANKS.length - 1;
-  else if(vol){ volume = Number(vol.month_volume_usd || 0); rankIdx = SKC_RANKS.findIndex(r => r.id === vol.current_rank); }
-  rankEl.textContent = rankIdx >= 0 ? `${SKC_RANKS[rankIdx].icon} ${SKC_RANKS[rankIdx].name}` : 'Sin rango';
-  let pct = 0, label;
-  if(rankIdx === SKC_RANKS.length - 1){ pct = 100; label = 'Rango máximo este mes 👑'; }
-  else if(!conn.data || conn.data.status !== 'connected'){
-    label = conn.data ? 'Conexión con Bitunix en revisión' : 'Conecta Bitunix para empezar a subir';
-  } else if(rankIdx < 0){ label = 'Tu 1ª operación del mes te da Cría'; }
-  else {
-    const cur = SKC_RANKS[rankIdx], next = SKC_RANKS[rankIdx + 1];
-    pct = Math.max(0, Math.min(100, (volume - cur.min) / (next.min - cur.min) * 100));
-    label = `Te faltan ${fmt(next.min - volume)} para ${next.name}`;
-  }
-  if(progLabel) progLabel.textContent = label;
-  if(progFill) progFill.style.width = pct.toFixed(1) + '%';
-
-  // ---- insignias
-  const c = {
-    profile_completed: counts[0], telegram_connected: counts[1], bitunix_connected: counts[2],
-    trivia_correct: counts[3], minigame_played: counts[4], purchase: counts[5], bestStreak: st.best,
-  };
-  const earned = SKC_BADGES.filter(b => b.test(c));
-  if(badgesEl) badgesEl.textContent = `🏅 ${earned.length} / ${SKC_BADGES.length}`;
-  if(badgesRow) badgesRow.title = SKC_BADGES.map(b => (b.test(c) ? '✅ ' : '🔒 ') + b.name).join('\n');
-}
-
 /* ---- caja de estado dentro de la cajita "Rango de Manada" (Fase 3, shell vacio) - reusa la
    misma conexion de Bitunix de arriba, todavia sin lectura de volumen real (Fase 2 pendiente
    de si Bitunix ofrece una API para su panel de afiliados) ---- */
@@ -683,7 +585,7 @@ async function loadRankStatus(){
   if(currentUser.id === OWNER_USER_ID){
     updateBitunixPillStatus('connected');
     rankConnectBitunixBtn.style.display = 'none';
-    rankStatusText.textContent = '✅ Bitunix conectado — Alfa (cuenta del dueño).';
+    rankStatusText.textContent = '✅ Bitunix conectado — Megalodón (cuenta del dueño).';
     document.querySelectorAll('#rankRuler .rank-step').forEach(step => {
       step.classList.toggle('active', step.dataset.rank === 'alfa');
     });
@@ -695,7 +597,7 @@ async function loadRankStatus(){
   if(data && TESTER_BITUNIX_UIDS.includes(data.uid)){
     updateBitunixPillStatus('connected');
     rankConnectBitunixBtn.style.display = 'none';
-    rankStatusText.textContent = `✅ Bitunix conectado (UID ${data.uid}) — Alfa (cuenta de prueba).`;
+    rankStatusText.textContent = `✅ Bitunix conectado (UID ${data.uid}) — Megalodón (cuenta de prueba).`;
     document.querySelectorAll('#rankRuler .rank-step').forEach(step => {
       step.classList.toggle('active', step.dataset.rank === 'alfa');
     });
@@ -713,7 +615,7 @@ async function loadRankStatus(){
     if(volErr) console.warn('no se pudo leer el volumen de Bitunix', volErr);
     if(vol){
       const volFmt = Number(vol.month_volume_usd || 0).toLocaleString('es-CO', { maximumFractionDigits: 0 });
-      const rankLabel = { sin_rango: 'Sin rango todavía', cria: 'Cría', explorador: 'Explorador', cazador: 'Cazador', depredador: 'Depredador', alfa: 'Alfa' }[vol.current_rank] || vol.current_rank;
+      const rankLabel = { sin_rango: 'Sin rango todavía', cria: 'Tiburón Tigre', explorador: 'Tiburón Martillo', cazador: 'Tiburón de Groenlandia', depredador: 'Gran Tiburón Blanco', alfa: 'Megalodón' }[vol.current_rank] || vol.current_rank;
       rankStatusText.textContent = `✅ Bitunix conectado (UID ${data.uid}) — ${rankLabel} este mes, con $${volFmt} de volumen (${vol.trade_count} operación${vol.trade_count === 1 ? '' : 'es'}).`;
       document.querySelectorAll('#rankRuler .rank-step').forEach(step => {
         step.classList.toggle('active', step.dataset.rank === vol.current_rank);

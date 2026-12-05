@@ -17,6 +17,10 @@ roca, barco hundido de fondo), qué variantes de prompt se probaron y NO
 funcionaron (y por qué), y en qué categorías ya está aplicado este estilo
 vs. cuáles siguen con el estilo "Atlantis" anterior.
 
+Antes de tocar Rango / Racha / Cicatrices de Batalla (tarjeta del menú lateral y la ventana
+"Mi Progreso"), lee docs/rangos-tiburones-cicatrices.md — los rangos ahora se MUESTRAN como
+tiburones (Tigre → Megalodón) pero sus IDs internos (cria…alfa) no cambiaron.
+
 ## Dónde vive el código del sitio (desde dic-2026: velocidad + páginas propias)
 
 `index.html` ya NO tiene todo adentro:

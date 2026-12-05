@@ -67,12 +67,14 @@ RANK_THRESHOLDS_USD = [
 # "subio" de rango (nunca baja dentro del mismo mes, el volumen solo se acumula)
 RANK_ORDER = ["sin_rango", "cria", "explorador", "cazador", "depredador", "alfa"]
 
+# nombres visibles (dic-2026): el tiburon crece de rango en rango - los IDs de la izquierda NO
+# cambian (los usa la tabla y la pagina), solo el texto que ve la persona
 RANK_PROMO_TEXT = {
-    "cria": ("🐣", "Cría"),
-    "explorador": ("🧭", "Explorador"),
-    "cazador": ("🎯", "Cazador"),
-    "depredador": ("🦈", "Depredador"),
-    "alfa": ("👑", "Alfa"),
+    "cria": ("🦈", "Tiburón Tigre"),
+    "explorador": ("🦈", "Tiburón Martillo"),
+    "cazador": ("🦈", "Tiburón de Groenlandia"),
+    "depredador": ("🦈", "Gran Tiburón Blanco"),
+    "alfa": ("👑", "Megalodón"),
 }
 
 
@@ -206,10 +208,10 @@ def _notify_promotions(promotions: list[dict]) -> None:
             continue
         emoji, label = RANK_PROMO_TEXT.get(p["new_rank"], ("🦈", p["new_rank"]))
         text = (
-            f"{emoji} ¡Subiste de rango en la Manada! Ahora eres {label} en Bitunix.\n\n"
+            f"{emoji} ¡Tu tiburón creció! Ahora eres {label} en la Manada.\n\n"
             f"Volumen de este mes: ${p['volume_usd']:,.0f} USD.\n\n"
             "Sigue operando para subir todavía más este mes — revisa tu progreso en "
-            "juanskillcash.com → Mi perfil → Rango de Manada."
+            "juanskillcash.com → toca tu tarjeta en el menú → Mi progreso."
         )
         _send_telegram(chat_id, text)
         sent += 1
