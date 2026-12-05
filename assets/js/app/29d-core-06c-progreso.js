@@ -266,7 +266,8 @@ function skcToast(text){
 
 /* ===================== ventana "Mi Progreso" ===================== */
 function skcOpenProgress(){
-  if(!currentUser){ if(typeof openAuthModal === 'function') openAuthModal(); return; }
+  // sin sesion: se abre igual, en modo "vista previa" con todo bloqueado (pedido de Juan) y un
+  // boton para iniciar sesion; al entrar, loadSidebarIdentityStats la vuelve a pintar con sus datos
   if(document.getElementById('skcProgressOverlay')) return;
   const ov = document.createElement('div');
   ov.className = 'skc-prog-overlay';
@@ -279,14 +280,20 @@ function skcOpenProgress(){
   ov.addEventListener('click', e => { if(e.target === ov || e.target.closest('.skc-prog-close')) close(); });
   document.addEventListener('keydown', onKey);
   document.body.appendChild(ov);
+  if(!currentUser){ skcRenderProgress(skcGuestProgress()); return; }
   if(skcProgressCache && skcProgressCache.uid === currentUser.id) skcRenderProgress(skcProgressCache);
   skcFetchProgress().then(p => { if(p && document.getElementById('skcProgressOverlay')) skcRenderProgress(p); });
 }
 
+function skcGuestProgress(){
+  return { guest: true, uid: null, rankIdx: -1, volume: 0, trades: 0, isAlfaFixed: false, conn: null,
+    visitDays: new Set(), shieldDays: new Set(), streak: { current: 0, best: 0 }, shieldOffer: null, scarsEarned: 0,
+    metrics: { visits: 0, bestStreak: 0, trivia: 0, minigame: 0, purchases: 0, profile: 0, telegram: 0, bitunix: 0 } };
+}
 function skcRenderProgress(p){
   const body = document.querySelector('#skcProgressOverlay .skc-prog-body');
   if(!body) return;
-  const name = typeof getDisplayName === 'function' ? getDisplayName(currentUser) : '';
+  const name = p.guest ? 'Tu tiburón te espera' : (typeof getDisplayName === 'function' ? getDisplayName(currentUser) : '');
   const prog = skcRankProgress(p);
   const daysLeft = skcDaysLeftInMonth();
   const cur = p.rankIdx >= 0 ? SKC_RANKS[p.rankIdx] : null;
@@ -295,18 +302,22 @@ function skcRenderProgress(p){
   // ---- 1. rango actual
   let html = '<div class="skc-prog-eyebrow">MI PROGRESO</div>' +
     `<h2 class="skc-prog-title">${esc(name)}</h2>` +
+    (p.guest ? '<div class="skc-guest"><span class="skc-guest-lock" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span>' +
+      '<div><b>Todo esto está bloqueado.</b> Inicia sesión gratis para tener tu tiburón, sumar racha y ganar Cicatrices de Batalla.</div>' +
+      '<button type="button" class="skc-prog-btn" data-act="login">Iniciar sesión</button></div>' : '') +
     '<section class="skc-prog-hero">' +
       `<div class="skc-prog-hero-shark ${cur ? '' : 'is-empty'}">${skcSharkSVG(Math.max(0, p.rankIdx))}</div>` +
       '<div class="skc-prog-hero-info">' +
         '<div class="skc-prog-label">Rango de este mes</div>' +
         `<div class="skc-prog-rank">${cur ? cur.name : 'Sin rango todavía'}</div>` +
         (cur ? `<p class="skc-prog-fact">${cur.fact}</p>` : '<p class="skc-prog-fact">Tu tiburón nace con tu primera operación del mes en Bitunix.</p>') +
+        (p.guest ? '<div class="skc-prog-barlabel">Inicia sesión y conecta Bitunix para empezar a crecer</div>' : '') +
         (!p.isAlfaFixed && p.conn && p.conn.status === 'connected'
           ? `<div class="skc-prog-stats"><span><b>${skcFmtUsd(p.volume)}</b> volumen del mes</span><span><b>${p.trades}</b> operaci${p.trades === 1 ? 'ón' : 'ones'}</span></div>` : '') +
-        `<div class="skc-prog-bar"><div style="width:${prog.pct.toFixed(1)}%"></div></div>` +
-        `<div class="skc-prog-barlabel">${prog.label}</div>` +
+        (p.guest ? '' : `<div class="skc-prog-bar"><div style="width:${prog.pct.toFixed(1)}%"></div></div>` +
+        `<div class="skc-prog-barlabel">${prog.label}</div>`) +
         (prog.next ? `<div class="skc-prog-callout ${prog.almost ? 'is-almost' : ''}">${prog.almost ? '¡Casi lo logras! ' : ''}Quedan <b>${daysLeft} día${daysLeft === 1 ? '' : 's'}</b> para que termine el mes y el rango se reinicie.</div>` : '') +
-        (prog.needConnect ? '<button type="button" class="skc-prog-btn" data-act="connect">Conectar Bitunix</button>' : '') +
+        (prog.needConnect && !p.guest ? '<button type="button" class="skc-prog-btn" data-act="connect">Conectar Bitunix</button>' : '') +
       '</div>' +
     '</section>';
 
@@ -334,7 +345,7 @@ function skcRenderProgress(p){
     '</div><div class="skc-cal">' + ['L', 'M', 'M', 'J', 'V', 'S', 'D'].map(d => `<span class="skc-cal-h">${d}</span>`).join('');
   for(let i = 0; i < 35; i++){
     const ms = startMs + i * SKC_DAY, k = skcMsKey(ms);
-    const cls = ms > todayMs ? 'is-future' : (p.visitDays.has(k) || ms === todayMs) ? 'is-on' : p.shieldDays.has(k) ? 'is-shield' : 'is-off';
+    const cls = ms > todayMs ? 'is-future' : (p.visitDays.has(k) || (ms === todayMs && !p.guest)) ? 'is-on' : p.shieldDays.has(k) ? 'is-shield' : 'is-off';
     const tip = ms > todayMs ? '' : `${k}${cls === 'is-shield' ? ' (salvavidas)' : cls === 'is-on' ? ' ✓' : ''}`;
     html += `<span class="skc-cal-d ${cls}${ms === todayMs ? ' is-today' : ''}" title="${tip}">${new Date(ms).getUTCDate()}</span>`;
   }
@@ -372,7 +383,7 @@ function skcRenderProgress(p){
   // ---- 5. compartir (y, solo para el dueño, probar la animacion: el siempre es Megalodon)
   html += '<div class="skc-prog-actions">' +
     (p.rankIdx >= 0 ? '<button type="button" class="skc-prog-btn" data-act="share">Compartir mi tiburón</button>' : '') +
-    (currentUser.id === OWNER_USER_ID ? '<button type="button" class="skc-prog-btn ghost" data-act="demo">Ver animación de evolución (prueba)</button>' : '') +
+    (currentUser?.id === OWNER_USER_ID ? '<button type="button" class="skc-prog-btn ghost" data-act="demo">Ver animación de evolución (prueba)</button>' : '') +
     '</div>';
 
   body.innerHTML = html;
@@ -384,7 +395,8 @@ function skcRenderProgress(p){
       return;
     }
     const act = e.target.closest('[data-act]')?.dataset.act;
-    if(act === 'connect' && typeof openBitunixModal === 'function'){ document.getElementById('skcProgressOverlay')?.remove(); openBitunixModal(); }
+    if(act === 'login'){ document.getElementById('skcProgressOverlay')?.remove(); if(typeof openAuthModal === 'function') openAuthModal(); }
+    else if(act === 'connect' && typeof openBitunixModal === 'function'){ document.getElementById('skcProgressOverlay')?.remove(); openBitunixModal(); }
     else if(act === 'share') skcOpenShareCard(p.rankIdx);
     else if(act === 'demo') skcShowRankUp(5, 6);
     else if(act === 'shield') skcUseShield(p, e.target.closest('button'));

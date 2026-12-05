@@ -45,6 +45,7 @@ cambió el estilo de la piel en el Megalodón y Juan lo rechazó.
    El dueño tiene un botón "Ver animación de evolución (prueba)" porque él siempre es Megalodón.
 4. Tarjeta para compartir 1080x1350 con QR al registro de Bitunix (vipCode SKLL20).
 5. La escalera de La Guarida usa los mismos tiburones dibujados.
+6. "Tu Rango" (menú, Comunidad) también abre la ventana. Sin sesión se abre en modo vista previa: todo bloqueado + botón "Iniciar sesión" (va a /login).
 
 ## Fase 2 (pendiente): ilustraciones de los 5 tiburones
 HECHO: las 7 ilustraciones (originales de Juan, sin fondo desde Canva, en `assets/img/rangos/originales/`) normalizadas a `assets/img/rangos/<id>.webp` (900x487, transparente, mirando a la derecha) y registradas en `SKC_RANK_IMG`. Los dibujos de líneas (`skcSharkLines`) quedan solo de respaldo. Recorte desde una imagen CON fondo: `scripts/recortar_tiburon_rango.py`.

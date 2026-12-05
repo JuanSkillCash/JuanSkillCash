@@ -5238,6 +5238,11 @@ body:has(.sidebar.mobile-open) #pwaInstallBtn{display:none !important}
 .skc-prog-loading{color:var(--muted);text-align:center;padding:40px 0}
 .skc-prog-eyebrow{font-size:11px;font-weight:700;letter-spacing:.18em;color:var(--sb-glow,var(--accent))}
 .skc-prog-title{margin:2px 0 16px;font-size:24px;line-height:1.2}
+.skc-guest{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 16px;padding:12px 14px;border-radius:12px;border:1px solid color-mix(in srgb, var(--gold) 55%, transparent);font-size:13px;color:var(--muted2)}
+.skc-guest>div{flex:1;min-width:200px}.skc-guest b{color:var(--white)}
+.skc-guest .skc-prog-btn{margin-top:0}
+.skc-guest-lock{width:34px;height:34px;flex:none;border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--gold);border:1.5px solid color-mix(in srgb, var(--gold) 60%, transparent)}
+.skc-guest-lock svg{width:17px;height:17px}
 .skc-prog-hero{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:22px;align-items:center;padding:18px;border-radius:14px;border:1px solid color-mix(in srgb, var(--accent) 22%, transparent);background:color-mix(in srgb, var(--bg) 40%, transparent)}
 .skc-prog-hero-shark{color:var(--sb-glow,var(--accent));animation:skcSwim 4s ease-in-out infinite}
 .skc-prog-hero-shark.is-empty{opacity:.25;animation:none}
