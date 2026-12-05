@@ -16,6 +16,7 @@ TODAS las páginas) + estilos al final de `assets/css/app.css` (prefijo `skc-`).
 | cazador | Tiburón Mako | $50.000 |
 | depredador | Tiburón Toro | $150.000 |
 | gran_blanco (nuevo, dic-2026) | Gran Tiburón Blanco | $300.000 |
+| ballena (nuevo, dic-2026) | Tiburón Ballena | $400.000 |
 | alfa | Megalodón | $500.000 |
 
 Groenlandia se quitó (a Juan no le gustó cómo quedó la imagen). Los prompts de cada tiburón usan

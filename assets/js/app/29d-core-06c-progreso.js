@@ -1,7 +1,7 @@
 // Modulo "core-06c-progreso": Rango / Racha / Cicatrices de Batalla con datos REALES + la
 // ventana "Mi Progreso" (se abre tocando la tarjeta de identidad del menu lateral).
 // Pedido de Juan (dic-2026): los rangos son tiburones que van creciendo (como en un juego donde
-// tu tiburon come y crece) - Tigre chiquito -> Martillo -> Mako -> Toro -> Gran Blanco ->
+// tu tiburon come y crece) - Tigre chiquito -> Martillo -> Mako -> Toro -> Gran Blanco -> Ballena ->
 // Megalodon. Los IDs internos (cria/explorador/cazador/depredador/alfa) NO cambian: los usa la
 // tabla user_exchange_volume y el robot scripts/update_bitunix_volume.py; solo cambia lo visible.
 // "Insignias" pasa a llamarse "Cicatrices de Batalla" (nombre que eligio Juan).
@@ -18,12 +18,13 @@
 // Todo el DOM de la ventana se arma desde aqui (no vive en index.html) para que exista en
 // TODAS las paginas propias sin tocar BUNDLES.
 
-const SKC_RANKS = [ // 6 niveles desde dic-2026 (Juan). 'gran_blanco' es el unico ID nuevo.
+const SKC_RANKS = [ // 7 niveles desde dic-2026 (Juan). 'gran_blanco' y 'ballena' son los IDs nuevos.
   { id: 'cria',        short: 'Tigre',       name: 'Tiburón Tigre',       min: 0,      need: '1ª operación del mes', fact: 'Rayado y curioso: come casi de todo. Así empieza todo tiburón de la manada.' },
   { id: 'explorador',  short: 'Martillo',    name: 'Tiburón Martillo',    min: 10000,  need: '$10.000 de volumen',  fact: 'Su cabeza en forma de martillo le deja ver casi 360°: ya detectas oportunidades.' },
   { id: 'cazador',     short: 'Mako',        name: 'Tiburón Mako',        min: 50000,  need: '$50.000 de volumen',  fact: 'El tiburón más rápido del océano: pasa de 0 a 70 km/h en segundos.' },
   { id: 'depredador',  short: 'Toro',        name: 'Tiburón Toro',        min: 150000, need: '$150.000 de volumen', fact: 'Macizo y agresivo: no le teme a nada, ni al agua dulce.' },
   { id: 'gran_blanco', short: 'Gran Blanco', name: 'Gran Tiburón Blanco', min: 300000, need: '$300.000 de volumen', fact: 'El depredador más famoso del océano. Pocos llegan hasta aquí.' },
+  { id: 'ballena',     short: 'Ballena',     name: 'Tiburón Ballena',     min: 400000, need: '$400.000 de volumen', fact: 'El pez más grande que existe hoy: un gigante que se mueve con calma.' },
   { id: 'alfa',        short: 'Megalodón',   name: 'Megalodón',           min: 500000, need: '$500.000 de volumen', fact: 'El tiburón más grande que ha existido. La cima de la manada.' },
 ];
 const SKC_SHIELD_COST = 150;
@@ -69,6 +70,12 @@ function skcSharkLines(idx, extraAttrs){
     body = `<path d="${base}"/>${tail}<path d="M55 18 64 0 75 19"/>${fin}${gills}` +
       '<path d="M112 32C92 35 55 37 24 32" stroke-dasharray="3 3"/>' +
       '<circle cx="104" cy="27.5" r="1.5" fill="currentColor"/><path d="M107 34q-6 2.5-11 1.5"/>';
+  } else if(idx === 5){ // ballena: enorme, cabeza ancha y plana, boca al frente, manchas
+    body = '<path d="M16 30C30 14 84 12 106 21C113 24 116 28 116 31C116 34 112 37 104 39C80 45 40 44 16 34Z"/>' +
+      '<path d="M17 30 2 10 9 31 3 50 18 34"/><path d="M52 15 60 3 68 15"/><path d="M76 40 66 54 90 41"/>' +
+      '<path d="M116 31H105"/><path d="M30 25C55 21 80 21 100 24M32 35C55 38 80 38 98 36"/>' +
+      '<g fill="currentColor" stroke="none"><circle cx="40" cy="22" r="1"/><circle cx="50" cy="20" r="1"/><circle cx="60" cy="19.5" r="1"/><circle cx="72" cy="19.5" r="1"/><circle cx="84" cy="20" r="1"/><circle cx="45" cy="29" r="1"/><circle cx="58" cy="28.5" r="1"/><circle cx="70" cy="28.5" r="1"/><circle cx="82" cy="29" r="1"/></g>' +
+      '<circle cx="104" cy="26" r="1.2" fill="currentColor"/>';
   } else { // megalodon
     body = '<path d="M16 30C32 15 70 11 98 20C106 22 112 25 116 29L104 31 114 37C106 41 98 42 86 42C62 45 34 42 16 33Z"/>' +
       '<path d="M17 30 0 9 9 31 2 51 18 34"/><path d="M53 17 63-3 75 17"/><path d="M78 41 66 57 90 42"/>' +
@@ -306,7 +313,7 @@ function skcRenderProgress(p){
   html += '<h3 class="skc-prog-h">Así crece tu tiburón</h3><div class="skc-ladder">';
   SKC_RANKS.forEach((r, i) => {
     const state = i < p.rankIdx ? 'is-done' : i === p.rankIdx ? 'is-current' : 'is-locked';
-    html += `<button type="button" class="skc-ladder-step ${state}" data-rank="${i}" style="--s:${(0.5 + i * 0.1).toFixed(3)}">` +
+    html += `<button type="button" class="skc-ladder-step ${state}" data-rank="${i}" style="--s:${(0.5 + i * 0.083).toFixed(3)}">` +
       `<span class="skc-ladder-shark">${skcSharkSVG(i)}</span>` +
       `<span class="skc-ladder-name">${r.short}</span><span class="skc-ladder-need">${r.need}</span>` +
       (i === p.rankIdx ? '<span class="skc-ladder-you">Tú</span>' : '') + '</button>';
@@ -378,7 +385,7 @@ function skcRenderProgress(p){
     const act = e.target.closest('[data-act]')?.dataset.act;
     if(act === 'connect' && typeof openBitunixModal === 'function'){ document.getElementById('skcProgressOverlay')?.remove(); openBitunixModal(); }
     else if(act === 'share') skcOpenShareCard(p.rankIdx);
-    else if(act === 'demo') skcShowRankUp(4, 5);
+    else if(act === 'demo') skcShowRankUp(5, 6);
     else if(act === 'shield') skcUseShield(p, e.target.closest('button'));
   };
 }

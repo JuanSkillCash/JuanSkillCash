@@ -58,6 +58,7 @@ TELEGRAM_LINKS_TABLE = "user_telegram_links"
 # limites del mes en curso (decidido con Juan: el rango se reinicia cada mes)
 RANK_THRESHOLDS_USD = [
     ("alfa", 500_000),
+    ("ballena", 400_000),  # 7o nivel agregado en dic-2026
     ("gran_blanco", 300_000),  # 6o nivel agregado en dic-2026
     ("depredador", 150_000),
     ("cazador", 50_000),
@@ -66,7 +67,7 @@ RANK_THRESHOLDS_USD = [
 
 # de menor a mayor - el indice en esta lista es lo que se compara para saber si de verdad
 # "subio" de rango (nunca baja dentro del mismo mes, el volumen solo se acumula)
-RANK_ORDER = ["sin_rango", "cria", "explorador", "cazador", "depredador", "gran_blanco", "alfa"]
+RANK_ORDER = ["sin_rango", "cria", "explorador", "cazador", "depredador", "gran_blanco", "ballena", "alfa"]
 
 # nombres visibles (dic-2026): el tiburon crece de rango en rango - los IDs de la izquierda NO
 # cambian (los usa la tabla y la pagina), solo el texto que ve la persona
@@ -76,6 +77,7 @@ RANK_PROMO_TEXT = {
     "cazador": ("🦈", "Tiburón Mako"),
     "depredador": ("🦈", "Tiburón Toro"),
     "gran_blanco": ("🦈", "Gran Tiburón Blanco"),
+    "ballena": ("🦈", "Tiburón Ballena"),
     "alfa": ("👑", "Megalodón"),
 }
 
