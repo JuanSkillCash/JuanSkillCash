@@ -294,11 +294,16 @@ function showOverlay(msg, isError){
   if(!msg){ overlay.hidden = true; return; }
   overlay.hidden = false;
   overlay.className = 'gp-overlay' + (isError ? ' is-error' : '');
-  overlay.innerHTML = (isError ? '' : '<span class="gp-spin"></span>') + '<span>' + msg + '</span>';
+  overlay.innerHTML = (isError ? '' : '<span class="gp-spin"></span>') + '<span>' + msg + '</span>' +
+    (isError ? '<button class="gp-retry" type="button">Reintentar</button>' : '');
+  const rb = overlay.querySelector('.gp-retry');
+  if(rb) rb.addEventListener('click', () => loadSymbol());
 }
 function friendlyError(err, ex){
   if(ex === 'BINANCEF' && (err.status === 451 || err.status === 403 || err instanceof TypeError))
     return 'Binance Futuros no responde desde tu país o red. Prueba el mismo par en Bitunix o en Binance spot.';
+  if(/frequen|limit|busy/i.test(err && err.message || '') || (err && err.status === 429))
+    return EX_LABEL[ex] + ' está recibiendo muchas consultas en este momento. Espera unos segundos y vuelve a intentar.';
   return 'No se pudieron cargar las velas (' + (err && err.message || 'error') + '). Revisa tu conexión e intenta de nuevo.';
 }
 async function fetchBack(adapter, sym, tf, endMs, count){
@@ -306,6 +311,7 @@ async function fetchBack(adapter, sym, tf, endMs, count){
   let out = [], end = endMs;
   const limit = adapter.maxLimit;
   for(let guard = 0; guard < 12 && out.length < count; guard++){
+    if(guard) await window.GPDatos.sleep(250); // pausa entre paginas: Bitunix frena si se le pide muy seguido
     const page = await adapter.getBars(sym, tf, end, Math.min(limit, count - out.length));
     if(!page.length) break;
     out = page.concat(out);

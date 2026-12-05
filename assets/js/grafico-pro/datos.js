@@ -43,6 +43,21 @@ async function getJSON(url, opts){
   }
   return res.json();
 }
+/* reintenta cuando el exchange frena por "demasiadas consultas" o falla la red (espera creciente) */
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+async function withRetry(fn, tries){
+  let last;
+  for(let i = 0; i < (tries || 4); i++){
+    if(i) await sleep(600 * Math.pow(2, i - 1));
+    try { return await fn(); }
+    catch(e){
+      last = e;
+      const retriable = e instanceof TypeError || e.status === 429 || e.status >= 500 || /frequen|limit|busy/i.test(e.message || '');
+      if(!retriable) throw e;
+    }
+  }
+  throw last;
+}
 
 /* WebSocket que se reconecta solo (espera creciente) y re-suscribe lo que estaba activo */
 function makeSocket(url, { onOpen, onMessage, pingMs, ping }){
@@ -126,8 +141,11 @@ const bitunix = {
   async getBars(sym, tf, endMs, limit){
     let url = WORKER + '/api/v1/futures/market/kline?symbol=' + sym + '&interval=' + tf + '&limit=' + Math.min(200, limit || 200);
     if(endMs) url += '&endTime=' + endMs;
-    const j = await getJSON(url);
-    if(j.code !== 0) throw new Error(j.msg || 'Bitunix error');
+    const j = await withRetry(async () => {
+      const r = await getJSON(url);
+      if(r.code !== 0) throw new Error(r.msg || 'Bitunix error');
+      return r;
+    });
     return (j.data || []).map(d => ({
       time: Math.floor(Number(d.time) / 1000), open: +d.open, high: +d.high, low: +d.low, close: +d.close, volume: +d.baseVol,
     })).filter(b => !endMs || b.time * 1000 < endMs).sort((a, b) => a.time - b.time);
@@ -203,7 +221,7 @@ function binanceAdapter(cfg){
     async getBars(sym, tf, endMs, limit){
       let url = cfg.rest + cfg.klines + '?symbol=' + sym + '&interval=' + tf + '&limit=' + Math.min(cfg.maxLimit, limit || cfg.maxLimit);
       if(endMs) url += '&endTime=' + (endMs - 1);
-      const rows = await getJSON(url);
+      const rows = await withRetry(() => getJSON(url));
       return rows.map(parseK);
     },
     subscribeBars(sym, tf, lastBar, onBar){
@@ -267,5 +285,5 @@ function parseSymbolId(id){
   return { id, ex: m[1], sym: m[2], adapter: EXCHANGES[m[1]] };
 }
 
-window.GPDatos = { EXCHANGES, TF_MS, NATIVE_TFS, nextBarStart, parseSymbolId, precFromPrice };
+window.GPDatos = { sleep, EXCHANGES, TF_MS, NATIVE_TFS, nextBarStart, parseSymbolId, precFromPrice };
 })();

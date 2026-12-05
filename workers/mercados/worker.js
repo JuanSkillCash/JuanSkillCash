@@ -78,16 +78,21 @@ export default {
     const hit = await cache.match(freshKey);
     if (hit) return respond(await hit.text(), 200, origin, { 'X-Skc-Cache': 'HIT' });
 
-    let text = null, status = 502;
-    try {
-      const up = await fetch(BITUNIX + path + (qs ? '?' + qs : ''), { headers: { 'User-Agent': 'skillcash-mercados' } });
-      status = up.status;
-      text = await up.text();
-    } catch (e) { text = null; }
-
-    let good = false;
-    if (text !== null && status >= 200 && status < 300) {
-      try { const j = JSON.parse(text); good = j && j.code === 0; } catch (e) { good = false; }
+    // Bitunix a veces frena con {"msg":"request too frequently"} (o HTTP 429) cuando le llegan
+    // muchas consultas seguidas: se reintenta solo, esperando un poco mas cada vez (dic-2026, Juan
+    // lo vio al cambiar de temporalidad).
+    let text = null, status = 502, good = false;
+    for (let attempt = 0; attempt < 4 && !good; attempt++) {
+      if (attempt) await new Promise(r => setTimeout(r, 350 * Math.pow(2, attempt - 1)));
+      try {
+        const up = await fetch(BITUNIX + path + (qs ? '?' + qs : ''), { headers: { 'User-Agent': 'skillcash-mercados' } });
+        status = up.status;
+        text = await up.text();
+      } catch (e) { text = null; continue; }
+      if (status >= 200 && status < 300) {
+        try { const j = JSON.parse(text); good = j && j.code === 0; } catch (e) { good = false; }
+      }
+      if (!good && !(status === 429 || status >= 500 || /frequen|limit|busy/i.test(text || ''))) break; // error que no se arregla reintentando
     }
     if (good) {
       const ttl = ttlFor(kind, params);
