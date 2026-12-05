@@ -245,13 +245,46 @@ def _notify_promotions(promotions: list[dict]) -> None:
         else:
             text = (
                 f"{emoji} ¡Tu tiburón creció! Ahora eres {label} en la Manada.\n\n"
-                f"Volumen de este mes: ${p['volume_usd']:,.0f} USD.\n\n"
+                f"Volumen de este mes: ${p['volume_usd']:,.0f} USD.\n\n".replace(',', '.') +
                 "Es tu mes de bienvenida: tu tiburón sube en vivo. Mira cómo vas en "
                 "juanskillcash.com → menú → Tu Rango."
             )
         _send_telegram(chat_id, text)
         sent += 1
     log.info(f"{len(promotions)} subida(s) de rango detectada(s), {sent} aviso(s) de telegram mandado(s)")
+
+
+MONTHS_ES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto",
+             "septiembre", "octubre", "noviembre", "diciembre"]
+
+
+def _next_month_name(now: datetime) -> str:
+    return MONTHS_ES[now.month % 12]
+
+
+def demotion_text(new_rank: str, old_rank: str, next_month: str) -> str:
+    """Mensaje del dia 1 cuando el tiburon bajo (funcion pura, testeable)."""
+    old_label = RANK_PROMO_TEXT.get(old_rank, ("", old_rank))[1]
+    now_txt = (f"este mes eres {RANK_PROMO_TEXT[new_rank][1]}" if new_rank in RANK_PROMO_TEXT
+               else "este mes no tienes tiburón")
+    need = dict(RANK_THRESHOLDS_USD).get(old_rank)
+    goal = f"opera ${need:,.0f} USD este mes".replace(",", ".") if need else "haz al menos 1 operación este mes"
+    return (f"🦈 El mes pasado operaste menos y {now_txt}.\n\n"
+            f"Para volver a ser {old_label} en {next_month}, {goal}. "
+            "Mira cómo vas en juanskillcash.com → menú → Tu Rango.")
+
+
+def _notify_demotions(demotions: list[dict]) -> None:
+    if not demotions or not TELEGRAM_BOT_TOKEN:
+        return
+    chat_ids = _fetch_chat_ids([d["user_id"] for d in demotions])
+    sent = 0
+    for d in demotions:
+        chat_id = chat_ids.get(d["user_id"])
+        if chat_id:
+            _send_telegram(chat_id, demotion_text(d["new_rank"], d["old_rank"], d["next_month"]))
+            sent += 1
+    log.info(f"{len(demotions)} bajada(s) de rango, {sent} aviso(s) de telegram mandado(s)")
 
 
 def rank_source_for(prev: dict | None, month_label: str) -> str:
@@ -308,6 +341,7 @@ def main() -> None:
 
     rows = []
     promotions = []
+    demotions = []
     for conn in connected:
         uid = str(conn.get("uid") or "").strip()
         user_id = conn.get("user_id")
@@ -343,6 +377,11 @@ def main() -> None:
             if prev_rank in RANK_ORDER and new_rank in RANK_ORDER and RANK_ORDER.index(new_rank) > RANK_ORDER.index(prev_rank):
                 promotions.append({"user_id": user_id, "new_rank": new_rank, "volume_usd": volume_usd,
                                    "new_month": prev.get("month") != month_label})
+            # bajada: solo puede pasar el dia 1 (mes nuevo) - se le avisa cuanto operar para volver
+            elif (prev.get("month") != month_label and prev_rank in RANK_ORDER and new_rank in RANK_ORDER
+                  and RANK_ORDER.index(new_rank) < RANK_ORDER.index(prev_rank)):
+                demotions.append({"user_id": user_id, "new_rank": new_rank, "old_rank": prev_rank,
+                                  "next_month": _next_month_name(now)})
 
     if _upsert_volume_rows(rows):
         log.info(f"volumen de {len(rows)} usuario(s) actualizado para {month_label}")
@@ -356,6 +395,7 @@ def main() -> None:
 
     try:
         _notify_promotions(promotions)
+        _notify_demotions(demotions)
     except Exception as e:
         # el volumen/rango ya quedo guardado arriba - un fallo mandando avisos nunca debe
         # hacer fallar la corrida completa

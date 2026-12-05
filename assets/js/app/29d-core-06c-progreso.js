@@ -45,6 +45,9 @@ const SKC_SCARS = [
   // Fase 3: Bitacora de trading (trade_journal_trades; la Bitacora vive en La Guarida)
   { id: 'disparo',   name: 'Primer Disparo',     icon: 'target',   metric: 'journal',    tiers: [1, 25, 100], unit: 'operaciones',      how: 'Registra operaciones cerradas en tu Bitácora de trading.' },
   { id: 'ganadora',  name: 'Mano Ganadora',      icon: 'trophy',   metric: 'wins',       tiers: [1, 10, 50],  unit: 'ganadas',          how: 'Cierra operaciones en ganancia en tu Bitácora.' },
+  // Constancia con el mes vencido: meses en que tuvo tiburon (user_exchange_volume_history propio,
+  // ver scripts/sql/rank_veterano.sql). No tienen que ser seguidos.
+  { id: 'veterano',  name: 'Tiburón Veterano',   icon: 'hourglass', metric: 'months',    tiers: [3, 6, 12],   unit: 'meses con tiburón', how: 'Ten tiburón varios meses (opera cada mes en Bitunix).' },
   { id: 'perfil',    name: 'Identidad Propia',   icon: 'user',     metric: 'profile',    tiers: [1],          unit: '',                 how: 'Completa tu perfil.' },
   { id: 'telegram',  name: 'Radio de la Manada', icon: 'send',     metric: 'telegram',   tiers: [1],          unit: '',                 how: 'Conecta tu Telegram.' },
   { id: 'bitunix',   name: 'Aguas Profundas',    icon: 'anchor',   metric: 'bitunix',    tiers: [1],          unit: '',                 how: 'Conecta tu cuenta de Bitunix.' },
@@ -76,11 +79,12 @@ async function skcFetchProgress(){
   const base = () => sbClient.from('user_colmillos_events').select('id', { count: 'exact', head: true }).eq('user_id', uid);
   const keys = type => sbClient.from('user_colmillos_events').select('period_key').eq('user_id', uid).eq('event_type', type)
     .order('period_key', { ascending: false }).limit(1000);
-  const [visits, shields, volRes, conn, visitsTotal, profile, telegram, bitunix, trivia, minigame, purchases, journal, wins] = await Promise.all([
+  const [visits, shields, volRes, conn, months, visitsTotal, profile, telegram, bitunix, trivia, minigame, purchases, journal, wins] = await Promise.all([
     keys('daily_visit'), keys('streak_shield'),
     sbClient.from('user_exchange_volume').select('month,month_volume_usd,trade_count,current_rank,live_rank,rank_source').eq('user_id', uid).maybeSingle()
       .then(r => r.error ? sbClient.from('user_exchange_volume').select('month,month_volume_usd,trade_count,current_rank').eq('user_id', uid).maybeSingle() : r),
     sbClient.from('user_exchange_connections').select('status,uid').eq('user_id', uid).eq('exchange', 'bitunix').maybeSingle(),
+    countOf(sbClient.from('user_exchange_volume_history').select('month', { count: 'exact', head: true }).eq('user_id', uid).neq('current_rank', 'sin_rango')),
     countOf(base().eq('event_type', 'daily_visit')),
     countOf(base().eq('event_type', 'profile_completed')),
     countOf(base().eq('event_type', 'telegram_connected')),
@@ -128,7 +132,7 @@ async function skcFetchProgress(){
 
   const metrics = {
     visits: Math.max(visitsTotal, visitDays.size), bestStreak: streak.best, trivia, minigame, purchases, journal, wins,
-    profile, telegram, bitunix: bitunix || (c && c.status === 'connected' ? 1 : 0),
+    months, profile, telegram, bitunix: bitunix || (c && c.status === 'connected' ? 1 : 0),
   };
   const scarsEarned = SKC_SCARS.reduce((n, s) => n + skcScarLevel(s, metrics), 0);
   skcProgressCache = {
@@ -247,7 +251,7 @@ function skcToast(text){
 }
 
 /* ===================== pagina "Tu Rango" (/herramientas/progreso) ===================== */
-function skcEnsureProgresoJs(){ return loadScriptOnce('/assets/js/progreso.js?v=05098624'); } // ?v= lo pone build_pages.py
+function skcEnsureProgresoJs(){ return loadScriptOnce('/assets/js/progreso.js?v=8eaecc75'); } // ?v= lo pone build_pages.py
 function skcProgressPageVisible(){ const el = document.getElementById('skcProgressPage'); return !!(el && el.offsetParent); }
 // "Tu Rango" del menu, la tarjeta de identidad, el aviso de cicatriz y "Ver mi progreso" de la
 // animacion llegan aqui: abrir la categoria 'progreso' (en una pagina que no la trae, eso es una

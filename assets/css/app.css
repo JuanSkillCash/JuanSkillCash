@@ -5231,6 +5231,31 @@ body:has(.sidebar.mobile-open) #pwaInstallBtn{display:none !important}
 .rank-step-dot svg{width:78%;height:auto;color:var(--accent)}
 .skc-ladder-step.is-locked .skc-shark-img{filter:grayscale(.7) brightness(1.25)}
 .rank-step.active .rank-step-dot svg{color:var(--gold)}
+/* La Guarida (Juan, dic-2026): tiburones grandes y sin la burbujita oscura (se veian chiquitos y
+   palidos), dentro de una placa "Vidrio Doble" (.skc-plate, misma identidad del sitio), y la linea
+   de la escala pasa por debajo de los tiburones. */
+#rankRuler.rank-ruler{align-items:flex-end;gap:6px;padding:30px 26px 18px;margin-bottom:12px;overflow:visible}
+#rankRuler.rank-ruler::before{top:auto;bottom:62px;left:36px;right:36px;opacity:.85;height:3px}
+#rankRuler .rank-step{min-width:0;gap:6px}
+#rankRuler .rank-step-dot{width:calc(80px + var(--i, 0) * 13px);height:auto;aspect-ratio:900/487;border:0;border-radius:0;background:none;
+  filter:drop-shadow(0 8px 14px rgba(0,0,0,.55));transition:transform .25s var(--ease-out),filter .25s}
+#rankRuler .rank-step-dot .skc-shark-img{width:100%}
+#rankRuler .rank-step:nth-child(1){--i:0}#rankRuler .rank-step:nth-child(2){--i:1}#rankRuler .rank-step:nth-child(3){--i:2}
+#rankRuler .rank-step:nth-child(4){--i:3}#rankRuler .rank-step:nth-child(5){--i:4}#rankRuler .rank-step:nth-child(6){--i:5}#rankRuler .rank-step:nth-child(7){--i:6}
+#rankRuler .rank-step:hover .rank-step-dot{transform:translateY(-4px)}
+#rankRuler .rank-step.active .rank-step-dot{background:none;transform:scale(1.08);animation:none;
+  filter:drop-shadow(0 0 14px color-mix(in srgb, var(--gold) 70%, transparent)) drop-shadow(0 8px 14px rgba(0,0,0,.55))}
+#rankRuler .rank-step-name{font-size:12.5px;color:var(--white);margin-top:10px}
+#rankRuler .rank-step-vol{font-size:10.5px}
+.rank-ruler-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 22px}
+.rank-ruler-foot .rank-ruler-cta{flex:none;width:auto;padding:10px 18px}
+@media(max-width:720px){
+  #rankRuler.rank-ruler{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));row-gap:16px;padding:22px 12px 14px}
+  #rankRuler.rank-ruler::before{display:none}
+  #rankRuler .rank-step{min-width:0}
+  #rankRuler .rank-step-dot{width:min(100%, calc(58px + var(--i, 0) * 4px))}
+  #rankRuler .rank-step-name{margin-top:4px;font-size:11.5px}
+}
 
 .skc-prog-page{position:relative;color:var(--white)}
 /* Juan (dic-2026): "Tu Rango" con la misma identidad del sitio - encabezado en .cat-hero-plate

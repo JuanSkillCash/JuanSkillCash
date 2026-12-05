@@ -15,6 +15,7 @@ const SKC_SCAR_ICONS = {
   send: '<path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4 20-7z"/>',
   anchor: '<circle cx="12" cy="5" r="2"/><path d="M12 7v14M5 12H2a10 10 0 0 0 20 0h-3"/>',
   target: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4"/>',
+  hourglass: '<path d="M6 2h12M6 22h12M7 2v4a5 5 0 0 0 10 0V2M7 22v-4a5 5 0 0 1 10 0v4"/>',
   trophy: '<path d="M8 21h8M12 17v4M7 4h10v4a5 5 0 0 1-10 0z"/><path d="M17 6h3v1a3 3 0 0 1-3 3M7 6H4v1a3 3 0 0 0 3 3"/>',
 };
 /* ===================== ventana "Mi Progreso" ===================== */
@@ -23,7 +24,7 @@ const SKC_HERO_RIVETS = '<span class="hp-rv hp-rv-t1" aria-hidden="true"></span>
 function skcGuestProgress(){
   return { guest: true, uid: null, rankIdx: -1, volume: 0, trades: 0, isAlfaFixed: false, conn: null,
     visitDays: new Set(), shieldDays: new Set(), streak: { current: 0, best: 0 }, shieldOffer: null, scarsEarned: 0,
-    metrics: { visits: 0, bestStreak: 0, trivia: 0, minigame: 0, purchases: 0, journal: 0, wins: 0, profile: 0, telegram: 0, bitunix: 0 } };
+    metrics: { months: 0, visits: 0, bestStreak: 0, trivia: 0, minigame: 0, purchases: 0, journal: 0, wins: 0, profile: 0, telegram: 0, bitunix: 0 } };
 }
 function skcRenderProgress(p){
   const body = document.getElementById('skcProgressPage');

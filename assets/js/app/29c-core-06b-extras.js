@@ -576,6 +576,11 @@ const rankStatusText = document.getElementById('rankStatusText');
 const rankConnectBitunixBtn = document.getElementById('rankConnectBitunixBtn');
 async function loadRankStatus(){
   if(!rankStatusText) return; // la caja vive en la categoria 'rangos' (no existe en paginas propias sin ella)
+  // Juan (dic-2026): con Bitunix ya conectado la caja "✅ Bitunix conectado..." sobra (se veia fea):
+  // solo se muestra cuando hay algo que hacer (conectar, revisar, en revision).
+  const statusBox = document.getElementById('rankStatusBox');
+  const showBox = on => { if(statusBox) statusBox.style.display = on ? '' : 'none'; };
+  showBox(true);
   if(!currentUser){
     rankStatusText.textContent = 'Inicia sesión y conecta tu cuenta de Bitunix para empezar a sumar rango.';
     rankConnectBitunixBtn.style.display = 'inline-flex';
@@ -586,6 +591,7 @@ async function loadRankStatus(){
     updateBitunixPillStatus('connected');
     rankConnectBitunixBtn.style.display = 'none';
     rankStatusText.textContent = '✅ Bitunix conectado — Megalodón (cuenta del dueño).';
+    showBox(false);
     document.querySelectorAll('#rankRuler .rank-step').forEach(step => {
       step.classList.toggle('active', step.dataset.rank === 'alfa');
     });
@@ -598,6 +604,7 @@ async function loadRankStatus(){
     updateBitunixPillStatus('connected');
     rankConnectBitunixBtn.style.display = 'none';
     rankStatusText.textContent = `✅ Bitunix conectado (UID ${data.uid}) — Megalodón (cuenta de prueba).`;
+    showBox(false);
     document.querySelectorAll('#rankRuler .rank-step').forEach(step => {
       step.classList.toggle('active', step.dataset.rank === 'alfa');
     });
@@ -610,6 +617,7 @@ async function loadRankStatus(){
     rankConnectBitunixBtn.textContent = '🦈 Conectar Bitunix';
   } else if(data.status === 'connected'){
     rankConnectBitunixBtn.style.display = 'none';
+    showBox(false);
     const { data: vol, error: volErr } = await sbClient.from('user_exchange_volume')
       .select('month,trade_count,month_volume_usd,current_rank').eq('user_id', currentUser.id).eq('exchange', 'bitunix').maybeSingle();
     if(volErr) console.warn('no se pudo leer el volumen de Bitunix', volErr);

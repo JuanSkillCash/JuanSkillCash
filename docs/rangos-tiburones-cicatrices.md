@@ -104,8 +104,21 @@ animación y la tarjeta para compartir en 1400px y 390px.
   Solo a quien tiene Telegram vinculado.
 
 ## Ideas para después
-- Marco visible en el ranking de otros usuarios (requiere SQL).
-- Cicatriz "Tiburón Veterano" por meses con rango (requiere dejar leer `user_exchange_volume_history` propio).
+- Marco visible en el ranking de otros usuarios. La clasificación ya muestra la foto de cada tiburón.
+
+## Hecho en dic-2026 (después de la clasificación)
+- **Cicatriz "Tiburón Veterano"**: niveles 3, 6 y 12 meses con tiburón (no hace falta que sean
+  seguidos). Sale de `user_exchange_volume_history`. La política para que cada persona lea SU
+  historial y la suma en la clasificación están en `scripts/sql/create_rank_leaderboard.sql`.
+  Ahora hay 27 cicatrices.
+- **Aviso de BAJADA por Telegram**: el día 1, si el tiburón bajó, el robot dice cuánto operar
+  ese mes para recuperarlo (`demotion_text` en `update_bitunix_volume.py`).
+- **La Guarida**:
+  - La escala de tiburones va dentro de una placa "Vidrio Doble" (`.skc-plate`), con tiburones
+    grandes que crecen de nivel en nivel y sin la burbuja oscura. En celular van en 2 filas.
+  - Tiene el botón "Ver Tu Rango →".
+  - La caja "✅ Bitunix conectado…" solo aparece si falta algo por hacer (conectar, en revisión,
+    rechazado). Juan pidió quitarla cuando ya está conectado.
 
 ## Clasificación mundial y diseño de la página (dic-2026)
 

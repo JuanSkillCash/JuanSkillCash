@@ -85,7 +85,7 @@
 <link rel="preconnect" href="https://skillcash-youtube-live.juanchodigital86.workers.dev">
 <link rel="preconnect" href="https://nbvgyouzjscwtfukzxok.supabase.co">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:ital,wght@0,600;0,700;0,800;0,900;1,900&family=Space+Grotesk:wght@300;400;500;600;700&family=Caveat:wght@600;700&family=Space+Mono:wght@400;700&family=Bungee&family=Press+Start+2P&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/css/app.css?v=e08110b4">
+<link rel="stylesheet" href="/assets/css/app.css?v=fdf95e93">
 <!-- (dic-2026, velocidad) los <script src> de abajo viven al FINAL del body, y medido en un
      celular gama media el navegador recien los descubria ~2 s despues de recibir el HTML (el
      preload scanner no alcanzaba a llegar hasta alla mientras se armaba la pagina). Estas
@@ -129,8 +129,8 @@
 <link rel="preload" as="script" href="/assets/js/app/28-core-05-panorama.js?v=bf3bf6a5">
 <link rel="preload" as="script" href="/assets/js/app/29-core-06-extras.js?v=45120b61">
 <link rel="preload" as="script" href="/assets/js/app/29b-milista.js?v=5ec865d7">
-<link rel="preload" as="script" href="/assets/js/app/29c-core-06b-extras.js?v=8df1e1ca">
-<link rel="preload" as="script" href="/assets/js/app/29d-core-06c-progreso.js?v=83b2d3f3">
+<link rel="preload" as="script" href="/assets/js/app/29c-core-06b-extras.js?v=abd423af">
+<link rel="preload" as="script" href="/assets/js/app/29d-core-06c-progreso.js?v=aed93af6">
 <link rel="preload" as="script" href="/assets/js/app/30-core-07-arranque.js?v=d29dc549">
 <!-- app-modules:preload:end -->
 <link rel="preload" as="script" href="/assets/js/arrecife.js?v=470624f8">
@@ -5911,7 +5911,7 @@
         <button type="button" class="a-btn" id="rankConnectBitunixBtn">🦈 Conectar Bitunix</button>
       </div>
 
-      <div class="rank-ruler" id="rankRuler">
+      <div class="rank-ruler skc-plate" id="rankRuler">
         <div class="rank-step" id="rankStepCria" data-rank="cria">
           <div class="rank-step-dot">🦈</div>
           <div class="rank-step-name">Tigre</div>
@@ -5948,7 +5948,10 @@
           <div class="rank-step-vol">$500,000</div>
         </div>
       </div>
-      <p class="auth-note" style="margin-top:-14px;margin-bottom:22px;border:none;padding:0;font-size:11.5px">🔄 Mes vencido: lo que operas en un mes es tu rango de todo el mes siguiente. En tu primer mes, el rango sube en vivo.</p>
+      <div class="rank-ruler-foot">
+        <p class="auth-note" style="border:none;padding:0;margin:0;font-size:11.5px">🔄 Mes vencido: lo que operas en un mes es tu rango de todo el mes siguiente. En tu primer mes, el rango sube en vivo.</p>
+        <button type="button" class="a-btn rank-ruler-cta" onclick="skcOpenProgress()">Ver Tu Rango →</button>
+      </div>
 
       <div class="locked-tools-head">
         <h3 style="margin:0;font-size:15px;color:var(--white)">Herramientas por desbloquear</h3>
@@ -10015,8 +10018,8 @@
 <script src="/assets/js/app/28-core-05-panorama.js?v=bf3bf6a5"></script>
 <script src="/assets/js/app/29-core-06-extras.js?v=45120b61"></script>
 <script src="/assets/js/app/29b-milista.js?v=5ec865d7"></script>
-<script src="/assets/js/app/29c-core-06b-extras.js?v=8df1e1ca"></script>
-<script src="/assets/js/app/29d-core-06c-progreso.js?v=83b2d3f3"></script>
+<script src="/assets/js/app/29c-core-06b-extras.js?v=abd423af"></script>
+<script src="/assets/js/app/29d-core-06c-progreso.js?v=aed93af6"></script>
 <script src="/assets/js/app/30-core-07-arranque.js?v=d29dc549"></script>
 <!-- app-modules:script:end -->
 <script>
