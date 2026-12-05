@@ -252,6 +252,61 @@ Hitos dibujados: 1 trade · 10.000 · 50.000 · 100.000 · 150.000 · 300.000 (c
 - Bloqueadas en mi cuenta: la tarjeta no abre nada ni dispara llamadas.
 - En el bundle existen `POST /telegram/users/indicators/deliver`, `GET .../indicators/delivery-status`, `.../indicators/clear`, `.../indicators/tv-invalid` y `/auth/tradingview/check` + el campo `tradingViewUser`. Inferencia (NO CONFIRMADO): estas dos herramientas son indicadores de TradingView que se entregan concediendo acceso al usuario de TradingView cuando el volumen supera el umbral.
 
+### 3.6b Su página pública de herramientas (capturas de Juan, 5-dic-2026)
+- **Radar en Vivo**: "Señales de trading en tiempo real agrupadas por temporalidad. Detecta patrones
+  antes que nadie".
+- **Bitácora de Trading**: "Tu diario de navegación".
+  - Pestañas: Puente / Operaciones / Calendario / Estadísticas / Anual, y selector de mes.
+  - "Capital: $10.000".
+  - Puente:
+    - P&L del mes grande (+$1.895), rentabilidad, capital actual / inicial, operaciones.
+    - "2/12 logros".
+    - Tarjetas: total ops, winrate, profit factor, max drawdown.
+    - Curva de capital.
+  - Columna derecha:
+    - Capital del mes vs. mes anterior.
+    - "Riesgo de cuenta" con medidor (1,0 % bajo).
+    - Mejor y peor trade, abiertas.
+    - Barras de P&L por activo.
+  - Calendario P&L: verde / rojo / BE por día.
+  - Operaciones:
+    - "+ Nueva operación".
+    - Filtros Todas / Abiertas / Cerradas y LONG / SHORT, buscador.
+    - Cada fila lleva margen, posición, riesgo, apertura y cierre, con botones Proteger / Cerrar.
+  - "Logros por rendimiento": 12 escudos.
+- **Mapa Tendencial ($50K)**: "Visualiza las tendenciales, soportes y resistencias dinámicas de
+  Bitcoin de un vistazo".
+  - Leyenda del gráfico: Bull, Bear, Long (1/3), Long (2/3), Short (1/3), Short (2/3).
+  - Abajo: "Tendencial activo · Timeframe: 1H · Actualización en vivo".
+  - Etiquetas "1h 0/3 78204.71", "1d 1/3 77484.72"… (ver 3.4).
+- **Indicador Tendencial ($150K)**: "Soportes y resistencias dinámicas directamente en TradingView.
+  Tu primer indicador propietario MLP".
+  - En la imagen es UNA línea escalonada que sigue al precio (por debajo en subida, por encima en
+    bajada), con triangulitos verdes y rojos donde el precio la toca o la cruza.
+  - Por la forma parece de la familia SuperTrend / trailing stop por ATR. Esto es DEDUCIDO de la
+    imagen.
+  - Lectura (DEDUCIDA): el `tendencial_price` de cada temporalidad en el Mapa Tendencial es el
+    valor de ESTA línea calculada en esa temporalidad.
+- **MLP Tactical Bridge ($300K)**, "El Arma Definitiva": más de 4.500 líneas de Pine Script.
+  - Triple confirmación (1/3 → 2/3 → 3/3, gris / naranja / verde).
+  - Winrate en tiempo real, multi-temporalidad (1m a 1M), TP/SL dinámico.
+  - DCA integrado y alertas JSON.
+  - De aquí salen las señales del Radar: `points "3/3"`, el DCA 20/30/50 y el winrate.
+- **TACTICAL STRIKE ($500K, "volumen del MES ANTERIOR": ellos también usan mes vencido arriba)**,
+  "Del gráfico a Bitunix en un clic".
+  - Es una app de escritorio para Windows y Mac. Lee el cuadro "GESTIÓN DCA" del Tactical en
+    TradingView.
+  - Al pulsar FUEGO abre la operación en Bitunix con sus entradas y su stop loss.
+  - Después la cuida sola: mueve el SL a break even, cierra el parcial y cancela las entradas
+    pendientes, "incluso con el PC apagado" (o sea, las órdenes viven en Bitunix / su servidor).
+  - Es un botón de ejecución automática.
+- **Otros**:
+  - Tarjeta para compartir operación ganada, con QR de referido (nosotros ya tenemos la tarjeta
+    de compartir tiburón).
+  - "Intercom": salas de audio en vivo (anfitrión, pedir la palabra, chat).
+  - Rangos actuales: Grumete $0, Marinero 10K, Cabo 50K, Sargento 100K, Suboficial 200K,
+    Teniente 300K, Mayor 500K, Comandante 1M, Contraalmirante 3M, Vicealmirante 5M, Almirante 10M.
+
 ### 3.8 Calculadora (unlockAt 0)
 - Botón flotante "Calculadora" siempre disponible. No se observó llamada API (cálculo local, NO CONFIRMADO).
 
