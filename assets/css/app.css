@@ -4967,3 +4967,122 @@ body:has(.sidebar.mobile-open) #pwaInstallBtn{display:none !important}
   .modal-overlay.inline-mode .modal-close{top:12px;right:12px}
   .modal-overlay.inline-mode .calc-head{padding-right:18px;padding-top:52px}
 }
+
+/* ============================================================
+   "TUS HERRAMIENTAS" CON FOTOS (Juan, dic-2026)
+   Las 6 tarjetas: foto ocupando la tarjeta a la derecha, fundida con degradé hacia el texto de
+   la izquierda. Orden: Mi Arrecife grande a todo el ancho, Sonar + La Guarida de a dos, abajo
+   las 3 pequeñas. Jerarquía dentro de cada una (de arriba a abajo):
+     ícono + título  →  etiqueta GRATIS/PRÓXIMAMENTE debajo del título  →  descripción (ancho
+     controlado)  →  botón "Acceder →" abajo del todo.
+   Colores: todo sale del tema activo (--sb-glow = celeste en Original, el acento en los demás);
+   nada de azul fijo, sin resplandores de neón. En celular la foto va arriba y el texto debajo.
+   Fotos: assets/img/categorias/<categoria>.webp
+   ============================================================ */
+.cat-overview-featured{grid-template-columns:1fr 1fr}
+.cat-flip-outer.arr-wide{grid-column:1/-1}
+
+/* --- la tarjeta (cristal) --- */
+.cat-overview-card.arr-hero{--arr-luz:var(--sb-glow, var(--accent));
+  display:flex;flex-direction:row;align-items:stretch;min-height:300px;padding:30px;overflow:hidden;text-align:left;
+  border-color:color-mix(in srgb, var(--arr-luz) 30%, transparent) !important;
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--arr-luz) 16%, transparent),
+    inset 0 -1.5px 0 rgba(0,0,0,.3),
+    0 0 20px -10px color-mix(in srgb, var(--arr-luz) 40%, transparent),
+    0 22px 44px -20px rgba(0,0,0,.8) !important}
+:root:not([data-tono="claro"]) .cat-overview-card.arr-hero{
+  background:
+    radial-gradient(70% 90% at 0% 0%, color-mix(in srgb, var(--arr-luz) 11%, transparent) 0%, transparent 60%),
+    radial-gradient(60% 70% at 30% 110%, color-mix(in srgb, var(--tema-a) 30%, transparent) 0%, transparent 70%),
+    linear-gradient(160deg,
+      color-mix(in srgb, color-mix(in srgb, var(--bg) 78%, var(--tema-a)) 82%, transparent) 0%,
+      color-mix(in srgb, var(--bg) 88%, transparent) 60%,
+      color-mix(in srgb, var(--bg) 94%, transparent) 100%) !important}
+
+/* --- columna de texto: arriba el encabezado, abajo el botón --- */
+.arr-hero .arr-txt{position:relative;z-index:3 !important;flex:0 0 54%;max-width:54%;display:flex;flex-direction:column;align-items:flex-start}
+/* sombra oscura localizada detrás del texto (no sobre toda la foto): protege la lectura donde
+   el texto pisa la ilustración, y se desvanece sola hacia los bordes */
+.arr-hero .arr-txt::before{content:'';position:absolute;z-index:-1;inset:-70px -110px -70px -80px;pointer-events:none;
+  background:radial-gradient(closest-side, color-mix(in srgb, var(--bg) 72%, transparent) 0%, color-mix(in srgb, var(--bg) 40%, transparent) 55%, transparent 100%)}
+/* encabezado: ícono a la izquierda, título arriba y la etiqueta justo debajo del título */
+.arr-hero .arr-top{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:14px;row-gap:7px;align-items:center;width:100%;margin:0}
+.arr-hero .arr-ico{grid-row:1/3;width:48px;height:48px;border-radius:13px;display:grid;place-items:center;flex-shrink:0;color:var(--arr-luz);
+  background:linear-gradient(180deg,color-mix(in srgb, var(--arr-luz) 20%, transparent),color-mix(in srgb, var(--arr-luz) 6%, transparent));
+  border:1px solid color-mix(in srgb, var(--arr-luz) 58%, transparent);box-shadow:0 0 12px -4px color-mix(in srgb, var(--arr-luz) 60%, transparent)}
+.arr-hero .arr-ico svg{width:24px;height:24px}
+.cat-overview-card.arr-hero .arr-title{align-self:end;font-size:22px;font-weight:700;line-height:1.15;white-space:nowrap;color:var(--white);
+  text-shadow:0 2px 12px color-mix(in srgb, var(--bg) 80%, transparent)}
+.arr-hero .arr-tag{align-self:start;justify-self:start;font-family:'Space Mono',monospace;font-size:9.5px;font-weight:800;letter-spacing:.08em;line-height:1;
+  padding:4px 9px;border-radius:999px;white-space:nowrap;color:var(--arr-luz);
+  border:1px solid color-mix(in srgb, var(--arr-luz) 62%, transparent);background:color-mix(in srgb, var(--bg) 82%, transparent)}
+.arr-hero .arr-desc{max-width:34ch;margin:18px 0 22px;color:var(--muted);font-size:14px;line-height:1.6;
+  text-shadow:0 1px 8px color-mix(in srgb, var(--bg) 85%, transparent)}
+.arr-hero .arr-btn{margin-top:auto;display:inline-flex;align-items:center;gap:8px;padding:9px 20px;border-radius:999px;font-weight:600;font-size:14px;color:var(--white);
+  border:1px solid color-mix(in srgb, var(--arr-luz) 72%, transparent);background:color-mix(in srgb, var(--arr-luz) 12%, transparent);
+  box-shadow:0 0 12px -5px color-mix(in srgb, var(--arr-luz) 65%, transparent);transition:background .2s}
+.arr-hero:hover .arr-btn{background:color-mix(in srgb, var(--arr-luz) 20%, transparent)}
+.cat-overview-card.wip-locked .arr-btn::after{content:' 🔒'}
+
+/* --- la foto: a la derecha, más viva, fundida con un degradé largo y suave --- */
+.arr-hero .arr-img{position:absolute !important;top:0;right:0;bottom:0;width:66%;z-index:1 !important;pointer-events:none;
+  -webkit-mask-image:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.5) 18%,#000 42%);mask-image:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.5) 18%,#000 42%)}
+.arr-hero .arr-img img{width:100%;height:100%;object-fit:cover;object-position:center 40%;display:block;filter:brightness(1.14) contrast(1.08) saturate(1.18)}
+.arr-hero .arr-img::after{content:'';position:absolute;inset:0;background:linear-gradient(0deg,color-mix(in srgb, var(--bg) 30%, transparent),transparent 34%)}
+/* botoncito de girar: arriba a la derecha */
+.cat-flip-outer:has(.arr-hero) .cat-flip-toggle{bottom:auto;top:16px;right:16px;background:color-mix(in srgb, var(--bg) 80%, transparent)}
+
+/* --- la grande (Mi Arrecife) --- */
+.cat-flip-outer.arr-wide .cat-overview-card.arr-hero{min-height:280px;padding:38px 42px 36px}
+.cat-flip-outer.arr-wide .arr-txt{flex-basis:44%;max-width:44%}
+.cat-flip-outer.arr-wide .arr-ico{width:54px;height:54px;border-radius:14px}
+.cat-flip-outer.arr-wide .arr-ico svg{width:27px;height:27px}
+.cat-flip-outer.arr-wide .cat-overview-card.arr-hero .arr-title{font-size:30px}
+.cat-flip-outer.arr-wide .arr-tag{font-size:10px}
+.cat-flip-outer.arr-wide .arr-desc{font-size:15px;max-width:40ch}
+.cat-flip-outer.arr-wide .arr-btn{padding:10px 22px}
+.cat-flip-outer.arr-wide .arr-img{width:62%;-webkit-mask-image:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.5) 16%,#000 38%);mask-image:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.5) 16%,#000 38%)}
+
+/* --- las 3 pequeñas: la foto un poco más estrecha para que el objeto quede a la derecha,
+   lejos del texto --- */
+.cat-overview-grid .cat-overview-card.arr-hero{min-height:310px;padding:26px 24px 24px}
+.cat-overview-grid .arr-txt{flex-basis:62%;max-width:62%}
+.cat-overview-grid .arr-top{column-gap:12px;row-gap:6px}
+.cat-overview-grid .arr-ico{width:42px;height:42px;border-radius:12px}
+.cat-overview-grid .arr-ico svg{width:21px;height:21px}
+.cat-overview-grid .cat-overview-card.arr-hero .arr-title{font-size:19px}
+.cat-overview-grid .arr-desc{font-size:13.5px;margin:16px 0 20px;max-width:26ch}
+.cat-overview-grid .arr-btn{font-size:13px;padding:8px 18px}
+.cat-overview-grid .arr-img{width:62%;-webkit-mask-image:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.5) 22%,#000 48%);mask-image:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.5) 22%,#000 48%)}
+
+/* --- La Guarida (PRÓXIMAMENTE): antes se apagaba TODA la tarjeta (gris + transparencia, regla
+   general .cat-overview-card.wip-locked). Ahora la tarjeta se ve completa y el estado se dice con
+   la etiqueta y un trato sutil: foto apenas menos saturada (el trofeo sigue dorado) y botón en
+   gris con candado. El bloqueo real (no deja entrar) es del código, no de este CSS. --- */
+.cat-overview-card.arr-hero.wip-locked{filter:none;opacity:1}
+.arr-hero.wip-locked .arr-img img{filter:brightness(1.08) contrast(1.06) saturate(.9)}
+.arr-hero.wip-locked .arr-desc{color:var(--muted2)}
+.arr-hero .arr-tag.soon{display:inline-flex;align-items:center;gap:6px;color:var(--white);letter-spacing:.1em;
+  background:color-mix(in srgb, color-mix(in srgb, var(--bg) 70%, var(--tema-a)) 92%, transparent);
+  border-color:color-mix(in srgb, var(--white) 30%, transparent);
+  box-shadow:inset 0 1px 0 color-mix(in srgb, var(--white) 10%, transparent),0 4px 12px -6px rgba(0,0,0,.7)}
+.arr-hero .arr-tag.soon::before{content:'';width:6px;height:6px;border-radius:50%;background:color-mix(in srgb, var(--white) 70%, transparent);
+  box-shadow:0 0 0 2px color-mix(in srgb, var(--white) 14%, transparent)}
+.arr-hero.wip-locked .arr-btn{color:var(--muted2);border-color:color-mix(in srgb, var(--white) 26%, transparent);
+  background:color-mix(in srgb, var(--white) 5%, transparent);box-shadow:none}
+.arr-hero.wip-locked:hover .arr-btn{background:color-mix(in srgb, var(--white) 8%, transparent)}
+
+@media(max-width:1100px){ .cat-overview-featured{grid-template-columns:1fr} }
+@media(max-width:720px){
+  .cat-overview-card.arr-hero,.cat-flip-outer.arr-wide .cat-overview-card.arr-hero,.cat-overview-grid .cat-overview-card.arr-hero{flex-direction:column;min-height:0;padding:0}
+  .arr-hero .arr-img,.cat-flip-outer.arr-wide .arr-img,.cat-overview-grid .arr-img{position:relative !important;order:-1;width:100%;height:190px;flex:0 0 auto;
+    -webkit-mask-image:linear-gradient(0deg,transparent 0%,#000 35%);mask-image:linear-gradient(0deg,transparent 0%,#000 35%)}
+  .arr-hero .arr-img::after{display:none}
+  .arr-hero .arr-txt,.cat-flip-outer.arr-wide .arr-txt,.cat-overview-grid .arr-txt{flex-basis:auto;max-width:none;padding:0 20px 24px;margin-top:-22px}
+  .arr-hero .arr-txt::before{display:none}
+  .cat-overview-card.arr-hero .arr-title,.cat-flip-outer.arr-wide .cat-overview-card.arr-hero .arr-title,.cat-overview-grid .cat-overview-card.arr-hero .arr-title{font-size:21px;white-space:normal}
+  .arr-hero .arr-ico,.cat-flip-outer.arr-wide .arr-ico,.cat-overview-grid .arr-ico{width:44px;height:44px}
+  .arr-hero .arr-desc,.cat-flip-outer.arr-wide .arr-desc,.cat-overview-grid .arr-desc{max-width:none;margin:14px 0 18px}
+  .cat-flip-outer:has(.arr-hero) .cat-flip-toggle{top:14px;right:14px}
+}
