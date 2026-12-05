@@ -1269,13 +1269,12 @@ document.querySelectorAll('[data-open-journal]').forEach(btn => btn.addEventList
     .then(() => { if(typeof window.openJournalPage === 'function') window.openJournalPage(); })
     .catch(() => showWipToast('⚠️ No se pudo cargar la Bitácora, revisa tu conexión e intenta de nuevo.'));
 }));
+// dic-2026: la tarjeta "Gráfico Pro" de La Guarida abre el Gráfico Pro nuevo (página propia a
+// pantalla completa, /herramientas/grafico-pro - código en assets/js/grafico-pro/). El "Gráfico en
+// Vivo" viejo (livechart.js) sigue existiendo por su ruta, pero ya no se abre desde aquí.
 document.querySelectorAll('[data-open-livechart]').forEach(btn => btn.addEventListener('click', async () => {
   if(!(await guaridaToolAllowed())) return;
-  document.getElementById('sidebar').classList.remove('mobile-open');
-  const bd = document.getElementById('sbBackdrop'); if(bd) bd.classList.remove('show');
-  ensureLiveChartLoaded()
-    .then(() => { if(typeof window.openLiveChartPage === 'function') window.openLiveChartPage(); })
-    .catch(() => showWipToast('⚠️ No se pudo cargar el Gráfico en Vivo, revisa tu conexión e intenta de nuevo.'));
+  location.href = '/herramientas/grafico-pro';
 }));
 {
   const colmBtn = document.getElementById('colmillosWalletBtn');
