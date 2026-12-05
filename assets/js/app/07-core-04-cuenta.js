@@ -423,6 +423,7 @@ sbClient.auth.onAuthStateChange((event, session) => {
   if(typeof loadBitunixStatus === 'function') loadBitunixStatus();
   if(typeof loadColmillosBalance === 'function') loadColmillosBalance();
   if(typeof awardColmillos === 'function' && currentUser) awardColmillos('daily_visit', todayKeyUTC(), 20);
+  if(typeof loadSidebarIdentityStats === 'function' && currentUser) loadSidebarIdentityStats();
   if(typeof updateWipLockVisuals === 'function') updateWipLockVisuals();
   renderAuthState();
 });
@@ -437,6 +438,7 @@ window.skcAuthReady = sbClient.auth.getSession().then(({ data }) => {
   if(typeof loadBitunixStatus === 'function') loadBitunixStatus();
   if(typeof loadColmillosBalance === 'function') loadColmillosBalance();
   if(typeof awardColmillos === 'function' && currentUser) awardColmillos('daily_visit', todayKeyUTC(), 20);
+  if(typeof loadSidebarIdentityStats === 'function' && currentUser) loadSidebarIdentityStats();
   if(typeof updateWipLockVisuals === 'function') updateWipLockVisuals();
 });
 

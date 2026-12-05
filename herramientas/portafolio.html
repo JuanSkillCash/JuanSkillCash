@@ -106,7 +106,7 @@
 <link rel="preload" as="script" href="/assets/js/app/05b-rentabilidad.js?v=22da62c6">
 <link rel="preload" as="script" href="/assets/js/app/06-core-supabase.js?v=f06fb824">
 <link rel="preload" as="script" href="/assets/js/app/06b-portafolio-sim.js?v=bac4a9fa">
-<link rel="preload" as="script" href="/assets/js/app/07-core-04-cuenta.js?v=fd52a032">
+<link rel="preload" as="script" href="/assets/js/app/07-core-04-cuenta.js?v=71bd2e18">
 <link rel="preload" as="script" href="/assets/js/app/08-portafolio.js?v=19e82f7d">
 <link rel="preload" as="script" href="/assets/js/app/09-checklist.js?v=b93025e1">
 <link rel="preload" as="script" href="/assets/js/app/10-herencia.js?v=0afc77e1">
@@ -131,7 +131,7 @@
 <link rel="preload" as="script" href="/assets/js/app/28-core-05-panorama.js?v=bf3bf6a5">
 <link rel="preload" as="script" href="/assets/js/app/29-core-06-extras.js?v=45120b61">
 <link rel="preload" as="script" href="/assets/js/app/29b-milista.js?v=5ec865d7">
-<link rel="preload" as="script" href="/assets/js/app/29c-core-06b-extras.js?v=2fca5fa5">
+<link rel="preload" as="script" href="/assets/js/app/29c-core-06b-extras.js?v=f1ecbeed">
 <link rel="preload" as="script" href="/assets/js/app/30-core-07-arranque.js?v=d29dc549">
 <!-- app-modules:preload:end -->
 <link rel="preload" as="script" href="/assets/js/arrecife.js?v=470624f8">
@@ -257,8 +257,9 @@
            puramente informativa: foto (profileAvatarCircle/sbIdentityAvatar, ver colmillos.js,
            mismo tiburón de siempre) + nombre + rango/racha/progreso/insignias, todo dentro de UNA
            sola placa de vidrio con remaches (mo-bolt, mismo motivo "Vidrio Doble" del resto del
-           sitio). Sin dato de rango real: "Tu Rango"/La Guarida sigue en construcción (ver
-           CLAUDE.md), así que no se inventa ningún número o nivel aquí todavía. -->
+           sitio). Datos reales desde dic-2026: los llena loadSidebarIdentityStats()
+           (29c-core-06b-extras.js) con el volumen del mes en Bitunix, la racha de días de
+           visita y las insignias que salen del ledger de Sharkoins. -->
 
       <div class="sb-identity" id="sbIdentity">
         <button type="button" class="sb-identity-row sb-identity-guest" id="sbIdentityGuest">
@@ -282,13 +283,13 @@
             </span>
           </div>
           <div class="sb-identity-meta" id="sbIdentityMeta">
-            <div class="sb-identity-meta-row"><span class="sb-identity-meta-label">Rango:</span><span class="sb-identity-meta-value">—</span></div>
-            <div class="sb-identity-meta-row"><span class="sb-identity-meta-label">Racha:</span><span class="sb-identity-meta-value">—</span></div>
+            <div class="sb-identity-meta-row"><span class="sb-identity-meta-label">Rango:</span><span class="sb-identity-meta-value" id="sbIdRank">—</span></div>
+            <div class="sb-identity-meta-row"><span class="sb-identity-meta-label">Racha:</span><span class="sb-identity-meta-value" id="sbIdStreak">—</span></div>
             <div class="sb-identity-progress">
-              <div class="sb-identity-progress-label">Progreso al siguiente rango</div>
-              <div class="sb-identity-progress-track"><div class="sb-identity-progress-fill"></div></div>
+              <div class="sb-identity-progress-label" id="sbIdProgressLabel">Progreso al siguiente rango</div>
+              <div class="sb-identity-progress-track"><div class="sb-identity-progress-fill" id="sbIdProgressFill"></div></div>
             </div>
-            <div class="sb-identity-meta-row"><span class="sb-identity-meta-label">Insignias:</span><span class="sb-identity-meta-value">—</span></div>
+            <div class="sb-identity-meta-row" id="sbIdBadgesRow"><span class="sb-identity-meta-label">Insignias:</span><span class="sb-identity-meta-value" id="sbIdBadges">—</span></div>
           </div>
         </div>
       </div>
@@ -9972,7 +9973,7 @@
 <script src="/assets/js/app/05b-rentabilidad.js?v=22da62c6"></script>
 <script src="/assets/js/app/06-core-supabase.js?v=f06fb824"></script>
 <script src="/assets/js/app/06b-portafolio-sim.js?v=bac4a9fa"></script>
-<script src="/assets/js/app/07-core-04-cuenta.js?v=fd52a032"></script>
+<script src="/assets/js/app/07-core-04-cuenta.js?v=71bd2e18"></script>
 <script src="/assets/js/app/08-portafolio.js?v=19e82f7d"></script>
 <script src="/assets/js/app/09-checklist.js?v=b93025e1"></script>
 <script src="/assets/js/app/10-herencia.js?v=0afc77e1"></script>
@@ -9997,7 +9998,7 @@
 <script src="/assets/js/app/28-core-05-panorama.js?v=bf3bf6a5"></script>
 <script src="/assets/js/app/29-core-06-extras.js?v=45120b61"></script>
 <script src="/assets/js/app/29b-milista.js?v=5ec865d7"></script>
-<script src="/assets/js/app/29c-core-06b-extras.js?v=2fca5fa5"></script>
+<script src="/assets/js/app/29c-core-06b-extras.js?v=f1ecbeed"></script>
 <script src="/assets/js/app/30-core-07-arranque.js?v=d29dc549"></script>
 <!-- app-modules:script:end -->
 <script>
