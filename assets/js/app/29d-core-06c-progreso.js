@@ -36,7 +36,8 @@ const SKC_REF_LINK = 'https://www.bitunix.com/es-es/register?vipCode=SKLL20';
    con dientes (megalodon). ---- */
 // Fase 2: ilustraciones pintadas (assets/img/rangos/<id>.webp, fondo transparente, mirando a la
 // derecha, proporcion 122:66 igual que los SVG). Un rango con imagen la usa; sin imagen, el SVG.
-const SKC_RANK_IMG = { 0: '/assets/img/rangos/cria.webp' };
+const SKC_RANK_IMG = Object.fromEntries(['cria', 'explorador', 'cazador', 'depredador', 'gran_blanco', 'ballena', 'alfa']
+  .map((id, i) => [i, `/assets/img/rangos/${id}.webp`])); // las 7 (originales de Juan en assets/img/rangos/originales/)
 function skcSharkSVG(idx, extraAttrs){
   if(SKC_RANK_IMG[idx]) return `<img class="skc-shark-img" src="${SKC_RANK_IMG[idx]}" alt="" width="900" height="487" loading="lazy" decoding="async" draggable="false">`;
   return skcSharkLines(idx, extraAttrs);
@@ -406,18 +407,30 @@ async function skcUseShield(p, btn){
 }
 
 /* ===================== animacion de evolucion ===================== */
+// Secuencia (~3 s, todo CSS, sin video: pesa 0 KB extra y sirve para los 7 rangos):
+// el tiburon anterior entra nadando chiquito -> destello y onda -> aparece el nuevo creciendo
+// con rayos de luz detras y chispas doradas -> titulo, dato y botones. Ver .skc-evo en app.css.
 function skcShowRankUp(fromIdx, toIdx){
   document.querySelector('.skc-evo')?.remove();
   const to = SKC_RANKS[toIdx];
+  const sparks = Array.from({ length: 16 }, (_, i) => {
+    const ang = (i / 16) * Math.PI * 2 + (i % 2 ? 0.2 : 0), dist = 150 + (i % 4) * 45;
+    return `<i style="--dx:${(Math.cos(ang) * dist).toFixed(0)}px;--dy:${(Math.sin(ang) * dist * 0.6).toFixed(0)}px;--d:${(i % 5) * 0.05}s"></i>`;
+  }).join('');
   const ov = document.createElement('div');
   ov.className = 'skc-evo';
   ov.innerHTML = '<div class="skc-evo-bubbles" aria-hidden="true">' + '<i></i>'.repeat(14) + '</div>' +
     '<div class="skc-evo-panel" role="dialog" aria-modal="true" aria-label="Tu tiburón evolucionó">' +
       '<div class="skc-evo-eyebrow">¡TU TIBURÓN CRECIÓ!</div>' +
       '<div class="skc-evo-stage">' +
+        '<div class="skc-evo-rays" aria-hidden="true"></div>' +
+        '<div class="skc-evo-ring" aria-hidden="true"></div>' +
+        '<div class="skc-evo-flash" aria-hidden="true"></div>' +
         (fromIdx >= 0 && fromIdx !== toIdx ? `<div class="skc-evo-old">${skcSharkSVG(fromIdx)}</div>` : '') +
-        `<div class="skc-evo-new">${skcSharkSVG(toIdx)}</div>` +
+        `<div class="skc-evo-new"><div class="skc-evo-swim">${skcSharkSVG(toIdx)}</div></div>` +
+        `<div class="skc-evo-sparks" aria-hidden="true">${sparks}</div>` +
       '</div>' +
+      `<div class="skc-evo-level">NIVEL ${toIdx + 1} DE ${SKC_RANKS.length}</div>` +
       `<h2 class="skc-evo-title">Ahora eres ${to.name}</h2>` +
       `<p class="skc-evo-fact">${to.fact}</p>` +
       '<div class="skc-evo-actions">' +

@@ -40,14 +40,14 @@ cambió el estilo de la piel en el Megalodón y Juan lo rechazó.
 2. Ventana: rango actual + barra + "¡Casi lo logras! Quedan N días del mes" (≥75%),
    escalera de 5 tiburones (tocar uno muestra su dato), calendario de racha de 5 semanas,
    salvavidas, vitrina de cicatrices con bronce/plata/oro y "cuánto falta".
-3. Animación "¡Tu tiburón creció!" al subir de rango (compara con lo último visto en ese
+3. Animación "¡Tu tiburón creció!" (sin video, todo CSS: el anterior entra nadando, destello + onda, el nuevo crece con rayos de luz y chispas doradas, "NIVEL X DE 7") al subir de rango (compara con lo último visto en ese
    navegador, localStorage; la 1ª vez solo guarda) + aviso abajo al ganar una cicatriz nueva.
    El dueño tiene un botón "Ver animación de evolución (prueba)" porque él siempre es Megalodón.
 4. Tarjeta para compartir 1080x1350 con QR al registro de Bitunix (vipCode SKLL20).
 5. La escalera de La Guarida usa los mismos tiburones dibujados.
 
 ## Fase 2 (pendiente): ilustraciones de los 5 tiburones
-Las imágenes que ya existen se registran en `SKC_RANK_IMG` (29d-core-06c-progreso.js); los rangos sin imagen siguen con el dibujo de líneas (`skcSharkLines`). Hecho: ✅ Tigre (cria.webp, venía mirando a la izquierda y se volteó). Recorte + fondo transparente: `scripts/recortar_tiburon_rango.py` (necesita scipy).
+HECHO: las 7 ilustraciones (originales de Juan, sin fondo desde Canva, en `assets/img/rangos/originales/`) normalizadas a `assets/img/rangos/<id>.webp` (900x487, transparente, mirando a la derecha) y registradas en `SKC_RANK_IMG`. Los dibujos de líneas (`skcSharkLines`) quedan solo de respaldo. Recorte desde una imagen CON fondo: `scripts/recortar_tiburon_rango.py`.
 una imagen por rango en `assets/img/rangos/<id>.webp` y que `skcSharkSVG` devuelva `<img>`.
 Juan genera las imágenes; se aprueba primero UNA (el Tigre) antes de las otras 4.
 
