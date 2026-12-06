@@ -118,7 +118,11 @@ async function skcFetchProgress(){
   const idxOf = id => SKC_RANKS.findIndex(r => r.id === id);
   const row = volRes.data || null;
   let rankIdx = -1, liveIdx = -1, volume = 0, trades = 0, welcome = !row;
-  if(isAlfaFixed){ rankIdx = liveIdx = SKC_RANKS.length - 1; welcome = false; }
+  if(isAlfaFixed){
+    rankIdx = liveIdx = SKC_RANKS.length - 1; welcome = false;
+    // el dueño/probadores son Megalodon fijo, pero su volumen del mes igual se muestra (resumen)
+    if(row && row.month === month){ volume = Number(row.month_volume_usd || 0); trades = row.trade_count || 0; }
+  }
   else if(row && row.month === month){
     volume = Number(row.month_volume_usd || 0); trades = row.trade_count || 0;
     rankIdx = idxOf(row.current_rank);
@@ -274,7 +278,7 @@ function skcToast(text){
 }
 
 /* ===================== pagina "Tu Rango" (/herramientas/progreso) ===================== */
-function skcEnsureProgresoJs(){ return loadScriptOnce('/assets/js/progreso.js?v=89a1f9f4'); } // ?v= lo pone build_pages.py
+function skcEnsureProgresoJs(){ return loadScriptOnce('/assets/js/progreso.js?v=7c903802'); } // ?v= lo pone build_pages.py
 function skcProgressPageVisible(){ const el = document.getElementById('skcProgressPage'); return !!(el && el.offsetParent); }
 // "Tu Rango" del menu, la tarjeta de identidad, el aviso de cicatriz y "Ver mi progreso" de la
 // animacion llegan aqui: abrir la categoria 'progreso' (en una pagina que no la trae, eso es una
