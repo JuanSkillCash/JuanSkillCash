@@ -5636,12 +5636,13 @@ body:has(.sidebar.mobile-open) #pwaInstallBtn{display:none !important}
 
 /* MAZO de cartas coleccionables (dic-2026): la carta activa al frente, las siguientes asomando
    detras (apiladas a la derecha) y las anteriores salen volando a la izquierda. */
-.skc-deck-panel{width:min(460px,100%)}
+.skc-deck-panel{width:min(560px,100%);overflow-x:hidden;scrollbar-width:none}
+.skc-deck-panel::-webkit-scrollbar{display:none}
 .skc-deck-head{display:flex;justify-content:space-between;align-items:baseline;margin:0 4px 10px}
 .skc-deck-head b{font-size:15px}
 .skc-deck-head span{font:700 12px 'Space Mono',monospace;color:var(--muted2)}
-.skc-deck{position:relative;display:flex;align-items:center;gap:6px}
-.skc-deck-stage{position:relative;flex:1;aspect-ratio:1080/1512;touch-action:pan-y;user-select:none}
+.skc-deck{position:relative;display:flex;align-items:center;justify-content:center;gap:10px;overflow:hidden;padding:6px 0 10px}
+.skc-deck-stage{position:relative;flex:0 1 auto;width:min(100% - 92px, (94vh - 300px) * 1080 / 1512);aspect-ratio:1080/1512;touch-action:pan-y;user-select:none}
 .skc-deck-card{position:absolute;inset:0;border-radius:22px;transition:transform .55s cubic-bezier(.2,.8,.2,1),opacity .45s ease,filter .45s ease;will-change:transform}
 .skc-deck-card.is-active{z-index:5;opacity:1;transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg))}
 .skc-deck-card.is-next{z-index:4;opacity:.9;filter:brightness(.55);transform:translateX(9%) rotate(4deg) scale(.93);cursor:pointer}
@@ -5680,3 +5681,7 @@ body:has(.sidebar.mobile-open) #pwaInstallBtn{display:none !important}
 .skc-season-months button{display:flex;flex-direction:column;align-items:center;line-height:1.15;padding:5px 11px;border-radius:12px;text-transform:capitalize}
 .skc-season-months button i{font-style:normal;font-size:10px;color:var(--muted)}
 .skc-seasons button.is-on{color:var(--white);border-color:var(--sb-glow,var(--accent));background:color-mix(in srgb, var(--sb-glow,var(--accent)) 16%, transparent)}
+
+/* mientras se dibuja una carta: dorso oscuro liso, sin icono de imagen rota ni brillo */
+.skc-deck-card.skc-holo-card:not([data-loaded]){background:linear-gradient(160deg,#121a2e,#060a14);border:6px solid #2a3244}
+.skc-deck-card.skc-holo-card:not([data-loaded]) img,.skc-deck-card.skc-holo-card:not([data-loaded]) .skc-holo-shine{visibility:hidden}

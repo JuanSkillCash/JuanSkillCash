@@ -515,11 +515,23 @@ async function skcBuildShareCanvas(rankIdx, season){
 // candado (aunque alguna vez las haya tenido). Cada carta lleva el sello de la temporada (mes/año).
 // Las cartas se dibujan a medida que se necesitan (cache por nivel).
 const skcCardCache = {};
-function skcCardFor(i, season){ const k = (season || '') + '|' + i; return skcCardCache[k] || (skcCardCache[k] = skcBuildShareCanvas(i, season).then(async canvas => ({
-  canvas, back: canvas.skcLayers.back.toDataURL('image/png'), front: canvas.skcLayers.front.toDataURL('image/png'),
-  url: canvas.toDataURL('image/png'), // data: y no blob: (CSP img-src)
-  file: new File([await new Promise(res => canvas.toBlob(res, 'image/png'))], `tiburon-${SKC_RANKS[i].short.toLowerCase().replace(/\s+/g, '-')}-${season || 'actual'}-skillcash.png`, { type: 'image/png' }),
-}))); }
+function skcCardFor(i, season){
+  const k = (season || '') + '|' + i;
+  return skcCardCache[k] || (skcCardCache[k] = skcBuildShareCanvas(i, season).then(canvas => ({
+    canvas,
+    // para mostrar en el mazo: webp (mucho mas rapido de generar que png); la imagen para
+    // descargar/compartir se hace SOLO cuando se pide (skcCardFile)
+    back: canvas.skcLayers.back.toDataURL('image/webp', .9), front: canvas.skcLayers.front.toDataURL('image/webp', .92),
+    name: `tiburon-${SKC_RANKS[i].short.toLowerCase().replace(/\s+/g, '-')}-${season || 'actual'}-skillcash.png`,
+  })));
+}
+async function skcCardFile(d){
+  if(!d.file){
+    d.url = d.canvas.toDataURL('image/png'); // data: y no blob: (CSP img-src)
+    d.file = new File([await new Promise(res => d.canvas.toBlob(res, 'image/png'))], d.name, { type: 'image/png' });
+  }
+  return d;
+}
 async function skcOpenShareCard(rankIdx){
   const p = skcProgressCache || {};
   const N = SKC_RANKS.length;
@@ -558,6 +570,7 @@ async function skcOpenShareCard(rankIdx){
     const key = season.month, d = await skcCardFor(i, key);
     if(key !== season.month) return; // cambio de temporada mientras se dibujaba
     el.querySelector('.skc-hc-back').src = d.back; el.querySelector('.skc-hc-front').src = d.front;
+    el.dataset.loaded = '1';
   };
   function show(i){
     cur = Math.max(0, Math.min(N - 1, i));
@@ -609,8 +622,8 @@ async function skcOpenShareCard(rankIdx){
     if(act === 'close') close();
     else if(act === 'prev') show(cur - 1);
     else if(act === 'next') show(cur + 1);
-    else if(act === 'download' && cur <= owned){ const d = await skcCardFor(cur, season.month); const a = document.createElement('a'); a.href = d.url; a.download = d.file.name; a.click(); }
-    else if(act === 'share' && cur <= owned){ const d = await skcCardFor(cur, season.month); try{ await navigator.share({ files: [d.file], text: `Soy ${SKC_RANKS[cur].name} en SkillCash 🦈 ${SKC_REF_LINK}` }); }catch(err){} }
+    else if(act === 'download' && cur <= owned){ const d = await skcCardFile(await skcCardFor(cur, season.month)); const a = document.createElement('a'); a.href = d.url; a.download = d.file.name; a.click(); }
+    else if(act === 'share' && cur <= owned){ const d = await skcCardFile(await skcCardFor(cur, season.month)); try{ await navigator.share({ files: [d.file], text: `Soy ${SKC_RANKS[cur].name} en SkillCash 🦈 ${SKC_REF_LINK}` }); }catch(err){} }
   });
   document.body.appendChild(ov);
   loadSeason(season);
