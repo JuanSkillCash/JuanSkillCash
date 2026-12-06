@@ -323,12 +323,19 @@ function makeHub(cfg){
 const BITGET = 'https://api.bitget.com';
 const BITGET_TF = { '1m': '1m', '3m': '3m', '5m': '5m', '15m': '15m', '30m': '30m', '1h': '1H', '2h': '2H', '4h': '4H',
   '6h': '6Hutc', '12h': '12Hutc', '1d': '1Dutc', '3d': '3Dutc', '1w': '1Wutc', '1M': '1Mutc' };
-const bitgetHub = makeHub({
-  url: 'wss://ws.bitget.com/v2/ws/public', batch: 20, pingMs: 25000, ping: 'ping',
-  subMsg: keys => ({ op: 'subscribe', args: keys.map(k => { const [channel, instId] = k.split('|'); return { instType: 'USDT-FUTURES', channel, instId }; }) }),
-  unsubMsg: k => { const [channel, instId] = k.split('|'); return { op: 'unsubscribe', args: [{ instType: 'USDT-FUTURES', channel, instId }] }; },
-  keyOf: m => m && m.arg && m.data ? m.arg.channel + '|' + m.arg.instId : null,
-});
+/* SPOT (dic-2026, comprobado con debug-spot-market.yml): mismas reglas, pero la API REST usa otros
+   nombres de temporalidad y NO tiene 2H (el grafico la arma con velas de 1H). Trae ~3.000 acciones y
+   ETFs de EE. UU. tokenizados con base "rAAPL", "rGOOG"... (se muestran como AAPL, GOOG). */
+const BITGET_SPOT_TF = { '1m': '1min', '3m': '3min', '5m': '5min', '15m': '15min', '30m': '30min', '1h': '1h', '4h': '4h',
+  '6h': '6Hutc', '12h': '12Hutc', '1d': '1Dutc', '3d': '3Dutc', '1w': '1Wutc', '1M': '1Mutc' };
+function bitgetHubFor(instType){
+  return makeHub({
+    url: 'wss://ws.bitget.com/v2/ws/public', batch: 20, pingMs: 25000, ping: 'ping',
+    subMsg: keys => ({ op: 'subscribe', args: keys.map(k => { const [channel, instId] = k.split('|'); return { instType, channel, instId }; }) }),
+    unsubMsg: k => { const [channel, instId] = k.split('|'); return { op: 'unsubscribe', args: [{ instType, channel, instId }] }; },
+    keyOf: m => m && m.arg && m.data ? m.arg.channel + '|' + m.arg.instId : null,
+  });
+}
 async function bitgetGet(path){
   const j = await withRetry(async () => {
     const r = await getJSON(BITGET + path);
@@ -337,45 +344,62 @@ async function bitgetGet(path){
   });
   return j.data;
 }
-const bitget = {
-  id: 'BITGET', name: 'Bitget', market: 'perp', tfs: Object.keys(BITGET_TF), maxLimit: 1000,
-  async getSymbols(){
-    const list = await bitgetGet('/api/v2/mix/market/contracts?productType=usdt-futures');
-    return list.filter(c => c.symbolStatus === 'normal' && c.symbolType === 'perpetual').map(c => ({
-      id: 'BITGET:' + c.symbol + '.P', ex: 'BITGET', sym: c.symbol, base: c.baseCoin, quote: c.quoteCoin, market: 'perp', prec: Number(c.pricePlace),
-    }));
-  },
-  async getBars(sym, tf, endMs, limit){
-    const g = BITGET_TF[tf];
-    const url = endMs
-      ? '/api/v2/mix/market/history-candles?symbol=' + sym + '&productType=usdt-futures&granularity=' + g + '&limit=' + Math.min(200, limit || 200) + '&endTime=' + (endMs - 1)
-      : '/api/v2/mix/market/candles?symbol=' + sym + '&productType=usdt-futures&granularity=' + g + '&limit=' + Math.min(1000, limit || 1000);
-    const rows = await bitgetGet(url);
-    return rows.map(k => ({ time: Math.floor(+k[0] / 1000), open: +k[1], high: +k[2], low: +k[3], close: +k[4], volume: +k[5] }))
-      .filter(b => !endMs || b.time * 1000 < endMs).sort((a, b) => a.time - b.time);
-  },
-  // en Bitget cada pagina vieja trae max 200: el grafico pide de a 200 hacia atras
-  pageLimit: endMs => endMs ? 200 : 1000,
-  subscribeBars(sym, tf, lastBar, onBar){
-    return bitgetHub.sub('candle' + BITGET_TF[tf] + '|' + sym, m => {
-      (m.data || []).forEach(k => onBar({ time: Math.floor(+k[0] / 1000), open: +k[1], high: +k[2], low: +k[3], close: +k[4], volume: +k[5] }));
-    });
-  },
-  subscribeTickers(syms, onTick){
-    const offs = syms.map(s => bitgetHub.sub('ticker|' + s, m => {
-      (m.data || []).forEach(d => onTick({ sym: d.instId || s, price: +d.lastPr, open: +d.open24h }));
-    }));
-    return () => offs.forEach(f => f());
-  },
-  async getInfo(sym){
-    const [t, ft] = await Promise.all([
-      bitgetGet('/api/v2/mix/market/ticker?symbol=' + sym + '&productType=usdt-futures'),
-      bitgetGet('/api/v2/mix/market/funding-time?symbol=' + sym + '&productType=usdt-futures').catch(() => []),
-    ]);
-    const d = t[0] || {};
-    return { mark: +d.markPrice, index: +d.indexPrice, funding: +d.fundingRate * 100, nextFunding: ft[0] ? Number(ft[0].nextFundingTime) : null };
-  },
-};
+function bitgetAdapter(spot){
+  const id = spot ? 'BITGETS' : 'BITGET';
+  const restTf = spot ? BITGET_SPOT_TF : BITGET_TF;
+  const hub = bitgetHubFor(spot ? 'SPOT' : 'USDT-FUTURES');
+  const mk = spot ? '/api/v2/spot/market/' : '/api/v2/mix/market/';
+  const extra = spot ? '' : '&productType=usdt-futures';
+  const parseK = k => ({ time: Math.floor(+k[0] / 1000), open: +k[1], high: +k[2], low: +k[3], close: +k[4], volume: +k[5] });
+  return {
+    id, name: spot ? 'Bitget Spot' : 'Bitget', market: spot ? 'spot' : 'perp', tfs: Object.keys(restTf), maxLimit: 1000,
+    async getSymbols(){
+      if(spot){
+        const list = await bitgetGet('/api/v2/spot/public/symbols');
+        return list.filter(c => c.status === 'online' && (c.quoteCoin === 'USDT' || c.quoteCoin === 'USDC') && /^[A-Z0-9]+$/.test(c.symbol)).map(c => {
+          const stock = /^r[A-Z]/.test(c.baseCoin);
+          return { id: 'BITGETS:' + c.symbol, ex: 'BITGETS', sym: c.symbol, base: (stock ? c.baseCoin.slice(1) : c.baseCoin).toUpperCase(),
+            quote: c.quoteCoin, market: 'spot', stock, prec: Number(c.pricePrecision) };
+        });
+      }
+      const list = await bitgetGet('/api/v2/mix/market/contracts?productType=usdt-futures');
+      return list.filter(c => c.symbolStatus === 'normal' && c.symbolType === 'perpetual').map(c => ({
+        id: 'BITGET:' + c.symbol + '.P', ex: 'BITGET', sym: c.symbol, base: c.baseCoin, quote: c.quoteCoin, market: 'perp', prec: Number(c.pricePlace),
+      }));
+    },
+    async getBars(sym, tf, endMs, limit){
+      const g = restTf[tf];
+      const url = endMs
+        ? mk + 'history-candles?symbol=' + sym + extra + '&granularity=' + g + '&limit=' + Math.min(200, limit || 200) + '&endTime=' + (endMs - 1)
+        : mk + 'candles?symbol=' + sym + extra + '&granularity=' + g + '&limit=' + Math.min(1000, limit || 1000);
+      const rows = await bitgetGet(url);
+      return rows.map(parseK).filter(b => !endMs || b.time * 1000 < endMs).sort((a, b) => a.time - b.time);
+    },
+    // en Bitget cada pagina vieja trae max 200: el grafico pide de a 200 hacia atras
+    pageLimit: endMs => endMs ? 200 : 1000,
+    subscribeBars(sym, tf, lastBar, onBar){
+      // el WebSocket usa los nombres de futuros (candle1H, candle1Dutc...) tambien en spot
+      return hub.sub('candle' + BITGET_TF[tf] + '|' + sym, m => { (m.data || []).forEach(k => onBar(parseK(k))); });
+    },
+    subscribeTickers(syms, onTick){
+      const offs = syms.map(s => hub.sub('ticker|' + s, m => {
+        (m.data || []).forEach(d => onTick({ sym: d.instId || s, price: +d.lastPr, open: +d.open24h }));
+      }));
+      return () => offs.forEach(f => f());
+    },
+    async getInfo(sym){
+      if(spot) return null;
+      const [t, ft] = await Promise.all([
+        bitgetGet('/api/v2/mix/market/ticker?symbol=' + sym + '&productType=usdt-futures'),
+        bitgetGet('/api/v2/mix/market/funding-time?symbol=' + sym + '&productType=usdt-futures').catch(() => []),
+      ]);
+      const d = t[0] || {};
+      return { mark: +d.markPrice, index: +d.indexPrice, funding: +d.fundingRate * 100, nextFunding: ft[0] ? Number(ft[0].nextFundingTime) : null };
+    },
+  };
+}
+const bitget = bitgetAdapter(false);
+const bitgetS = bitgetAdapter(true);
 
 /* ============================ BYBIT (perpetuos USDT) ============================
    Bybit bloquea EE. UU. y no se pudo comprobar desde los robots de GitHub (corren alla). Se le
@@ -402,51 +426,58 @@ async function bybitGet(path){
   }
   return withRetry(() => once(WORKER_ROOT + '/bybit'));
 }
-const bybitHub = makeHub({
-  url: 'wss://stream.bybit.com/v5/public/linear', batch: 10, pingMs: 20000, ping: { op: 'ping' },
-  subMsg: keys => ({ op: 'subscribe', args: keys }),
-  unsubMsg: k => ({ op: 'unsubscribe', args: [k] }),
-  keyOf: m => m && m.topic && m.data ? m.topic : null,
-});
 const bybitTickerState = {};
-const bybit = {
-  id: 'BYBIT', name: 'Bybit', market: 'perp', tfs: Object.keys(BYBIT_TF), maxLimit: 1000,
-  async getSymbols(){
-    const r = await bybitGet('/v5/market/instruments-info?category=linear&limit=1000');
-    return (r.list || []).filter(c => c.status === 'Trading' && c.contractType === 'LinearPerpetual').map(c => {
-      const tick = (c.priceFilter && c.priceFilter.tickSize) || '0.01';
-      const dec = tick.includes('.') ? tick.replace(/0+$/, '').split('.')[1].length : 0;
-      return { id: 'BYBIT:' + c.symbol + '.P', ex: 'BYBIT', sym: c.symbol, base: c.baseCoin, quote: c.quoteCoin, market: 'perp', prec: dec };
-    });
-  },
-  async getBars(sym, tf, endMs, limit){
-    let url = '/v5/market/kline?category=linear&symbol=' + sym + '&interval=' + BYBIT_TF[tf] + '&limit=' + Math.min(1000, limit || 1000);
-    if(endMs) url += '&end=' + (endMs - 1);
-    const r = await bybitGet(url);
-    return (r.list || []).map(k => ({ time: Math.floor(+k[0] / 1000), open: +k[1], high: +k[2], low: +k[3], close: +k[4], volume: +k[5] }))
-      .filter(b => !endMs || b.time * 1000 < endMs).sort((a, b) => a.time - b.time);
-  },
-  subscribeBars(sym, tf, lastBar, onBar){
-    return bybitHub.sub('kline.' + BYBIT_TF[tf] + '.' + sym, m => {
-      (m.data || []).forEach(k => onBar({ time: Math.floor(+k.start / 1000), open: +k.open, high: +k.high, low: +k.low, close: +k.close, volume: +k.volume }));
-    });
-  },
-  subscribeTickers(syms, onTick){
-    // Bybit manda primero la foto completa y despues solo los campos que cambian: se van juntando
-    const offs = syms.map(s => bybitHub.sub('tickers.' + s, m => {
-      const st = bybitTickerState[s] = Object.assign(bybitTickerState[s] || {}, m.data);
-      if(st.lastPrice) onTick({ sym: s, price: +st.lastPrice, open: +st.prevPrice24h });
-    }));
-    return () => offs.forEach(f => f());
-  },
-  async getInfo(sym){
-    const r = await bybitGet('/v5/market/tickers?category=linear&symbol=' + sym);
-    const d = (r.list || [])[0] || {};
-    return { mark: +d.markPrice, index: +d.indexPrice, funding: +d.fundingRate * 100, nextFunding: Number(d.nextFundingTime) || null };
-  },
-};
+function bybitAdapter(spot){
+  const cat = spot ? 'spot' : 'linear';
+  const id = spot ? 'BYBITS' : 'BYBIT';
+  const hub = makeHub({
+    url: 'wss://stream.bybit.com/v5/public/' + cat, batch: 10, pingMs: 20000, ping: { op: 'ping' },
+    subMsg: keys => ({ op: 'subscribe', args: keys }),
+    unsubMsg: k => ({ op: 'unsubscribe', args: [k] }),
+    keyOf: m => m && m.topic && m.data ? m.topic : null,
+  });
+  return {
+    id, name: spot ? 'Bybit Spot' : 'Bybit', market: spot ? 'spot' : 'perp', tfs: Object.keys(BYBIT_TF), maxLimit: 1000,
+    async getSymbols(){
+      const r = await bybitGet('/v5/market/instruments-info?category=' + cat + '&limit=1000');
+      return (r.list || []).filter(c => c.status === 'Trading' && (spot ? (c.quoteCoin === 'USDT' || c.quoteCoin === 'USDC') : c.contractType === 'LinearPerpetual')).map(c => {
+        const tick = (c.priceFilter && c.priceFilter.tickSize) || '0.01';
+        const dec = tick.includes('.') ? tick.replace(/0+$/, '').split('.')[1].length : 0;
+        return { id: id + ':' + c.symbol + (spot ? '' : '.P'), ex: id, sym: c.symbol, base: c.baseCoin, quote: c.quoteCoin, market: spot ? 'spot' : 'perp', prec: dec };
+      }).filter(s => /^[A-Z0-9]+$/.test(s.sym));
+    },
+    async getBars(sym, tf, endMs, limit){
+      let url = '/v5/market/kline?category=' + cat + '&symbol=' + sym + '&interval=' + BYBIT_TF[tf] + '&limit=' + Math.min(1000, limit || 1000);
+      if(endMs) url += '&end=' + (endMs - 1);
+      const r = await bybitGet(url);
+      return (r.list || []).map(k => ({ time: Math.floor(+k[0] / 1000), open: +k[1], high: +k[2], low: +k[3], close: +k[4], volume: +k[5] }))
+        .filter(b => !endMs || b.time * 1000 < endMs).sort((a, b) => a.time - b.time);
+    },
+    subscribeBars(sym, tf, lastBar, onBar){
+      return hub.sub('kline.' + BYBIT_TF[tf] + '.' + sym, m => {
+        (m.data || []).forEach(k => onBar({ time: Math.floor(+k.start / 1000), open: +k.open, high: +k.high, low: +k.low, close: +k.close, volume: +k.volume }));
+      });
+    },
+    subscribeTickers(syms, onTick){
+      // Bybit manda primero la foto completa y despues solo los campos que cambian: se van juntando
+      const offs = syms.map(s => hub.sub('tickers.' + s, m => {
+        const st = bybitTickerState[id + s] = Object.assign(bybitTickerState[id + s] || {}, m.data);
+        if(st.lastPrice) onTick({ sym: s, price: +st.lastPrice, open: +st.prevPrice24h });
+      }));
+      return () => offs.forEach(f => f());
+    },
+    async getInfo(sym){
+      if(spot) return null;
+      const r = await bybitGet('/v5/market/tickers?category=linear&symbol=' + sym);
+      const d = (r.list || [])[0] || {};
+      return { mark: +d.markPrice, index: +d.indexPrice, funding: +d.fundingRate * 100, nextFunding: Number(d.nextFundingTime) || null };
+    },
+  };
+}
+const bybit = bybitAdapter(false);
+const bybitS = bybitAdapter(true);
 
-const EXCHANGES = { BITUNIX: bitunix, BITGET: bitget, BYBIT: bybit, BINANCE: binance, BINANCEF: binanceF };
+const EXCHANGES = { BITUNIX: bitunix, BITGET: bitget, BYBIT: bybit, BINANCEF: binanceF, BITGETS: bitgetS, BYBITS: bybitS, BINANCE: binance };
 
 function parseSymbolId(id){
   const m = /^([A-Z]+):([A-Z0-9]+)(\.P)?$/.exec(id || '');
