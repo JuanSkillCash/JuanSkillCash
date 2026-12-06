@@ -117,6 +117,9 @@ animación y la tarjeta para compartir en 1400px y 390px.
   que creó la cuenta), Dominio del Océano (1/3/6 meses siendo Gran Blanco o más), Oráculo de la
   Manada (100/180/365 trivias). Total 45. Las reglas están en `SKC_SCARS` Y en
   `scripts/sql/create_rank_leaderboard.sql` (hay que correrlo de nuevo en Supabase).
+- **Nivel DIAMANTE** (Juan: "para las más difíciles, tipo rubí o diamante"): 4º nivel en las 14
+  cicatrices de varios niveles, más o menos el doble de Oro (ej. 200 días de visita, 60 días de racha,
+  2 años de Leyenda). Medalla de cristal celeste con destello (`.tier-4`). Total 59.
 - **Cicatrices como medallas** de metal hechas con CSS (`.skc-medal`: aro bronce/plata/oro, dientes,
   arañazos = niveles ganados) + barra de progreso. **Filtros**: Todas (por defecto) / Conseguidas /
   Me faltan / Bronce / Plata / Oro; en un metal, cada cicatriz se ve en ESE metal: brillante si ya

@@ -255,7 +255,7 @@ function skcScarsHTML(p, f){
     // medalla de metal hecha con CSS (dic-2026, Juan: "feas, no reales"): aro bronce/plata/oro
     // segun nivel, dientes alrededor y los arañazos (uno encendido por nivel ganado) abajo a la
     // derecha. Cuando lleguen las ilustraciones (docs/prompts-cicatrices.md) van dentro de .skc-medal-core.
-    const marks = s.tiers.map((_, i) => `<path class="${i < lvl ? 'on' : ''}" d="M${5 + i * 5} 5l5 12"/>`).join('');
+    const marks = s.tiers.map((_, i) => `<path class="${i < lvl ? 'on' : ''}" d="M${3 + i * 4.5} 5l4.5 12"/>`).join('');
     const pct = next !== undefined ? Math.round(Math.min(v, next) / next * 100) : 100;
     const tierTxt = k ? (got ? `${SKC_TIER_NAMES[k - 1]} ✓` : `${SKC_TIER_NAMES[k - 1]} · te falta`)
       : lvl === 0 ? 'Bloqueada' : multi ? SKC_TIER_NAMES[lvl - 1] : 'Conseguida';

@@ -5580,3 +5580,15 @@ body:has(.sidebar.mobile-open) #pwaInstallBtn{display:none !important}
 .skc-scar[class*="want-"] .skc-scar-bar i{background:var(--want)}
 .skc-scar-empty{grid-column:1/-1;text-align:center;color:var(--muted2);font-size:13px;padding:18px 0}
 @media(max-width:600px){.skc-scar-filters{gap:6px}.skc-scar-filter{padding:6px 11px;font-size:12px}}
+
+/* nivel DIAMANTE (dic-2026): aro de cristal celeste/blanco con destellos que titilan */
+.skc-scar.tier-4{--tc:#7dd3fc;--m1:#5fb4e6;--m2:#f0fbff;--m3:#1f5f8a}
+.skc-scar.tier-4 .skc-medal{background:conic-gradient(from 0deg, #a5e8ff, #f0fbff 8%, #5fb4e6 18%, #c4b5fd 30%, #f0fbff 40%, #38bdf8 52%, #e0f7ff 64%, #a78bfa 76%, #f0fbff 88%, #a5e8ff);
+  box-shadow:0 8px 16px -6px rgba(0,0,0,.7), 0 0 26px -6px #7dd3fc}
+.skc-scar.tier-4 .skc-medal-core{background:radial-gradient(circle at 38% 30%, #1e4a6e, #070c18 72%)}
+.skc-scar.tier-4 .skc-medal::before{border:2px dotted rgba(255,255,255,.55)}
+.skc-scar.tier-4 .skc-medal-core::after{content:'✦';position:absolute;top:6px;right:9px;font-size:10px;color:#fff;text-shadow:0 0 6px #7dd3fc;animation:skcSparkle 2.4s ease-in-out infinite}
+@keyframes skcSparkle{0%,100%{opacity:.2;transform:scale(.7)}50%{opacity:1;transform:scale(1.15)}}
+.skc-scar-filter.m-4{--fc:#7dd3fc}
+.skc-scar.want-4{--want:#7dd3fc}
+@media(prefers-reduced-motion:reduce){.skc-scar.tier-4 .skc-medal-core::after{animation:none;opacity:.8}}

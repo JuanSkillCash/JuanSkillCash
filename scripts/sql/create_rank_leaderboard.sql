@@ -10,7 +10,7 @@
 -- Entran todas las personas que han entrado al menos una vez (fila 'daily_visit').
 --
 -- OJO, si cambian las reglas en la pagina hay que cambiarlas AQUI TAMBIEN:
---   - niveles de cada cicatriz = SKC_SCARS en assets/js/app/29d-core-06c-progreso.js (45 en total desde las 6 de largo plazo, dic-2026)
+--   - niveles de cada cicatriz = SKC_SCARS en assets/js/app/29d-core-06c-progreso.js (59 en total desde el nivel Diamante, dic-2026)
 --   - el dueño y los probadores son Megalodon fijo = OWNER_USER_ID / TESTER_BITUNIX_UIDS
 --     en assets/js/app/29c-core-06b-extras.js
 --
@@ -20,6 +20,7 @@
 -- Ejecutar en el SQL editor de Supabase. Seguro de correr mas de una vez (volver a correrlo
 -- cada vez que cambie este archivo).
 --
+-- dic-2026 (3): + 4o nivel DIAMANTE en las 14 cicatrices de varios niveles (ver SKC_SCARS).
 -- dic-2026 (2): + 6 cicatrices de LARGO plazo: Leyenda del Arrecife (visitas 150/250/365), Racha de
 -- Hierro (mejor racha 60/120/365), Mes Perfecto (meses completos 1/3/6), Raices Profundas (meses desde
 -- que creo la cuenta 3/6/12), Dominio del Oceano (meses Gran Blanco+ 1/3/6), Oraculo de la Manada
@@ -140,6 +141,10 @@ begin
       + (b.age >= 3)::int + (b.age >= 6)::int + (b.age >= 12)::int
       + (b.big_months >= 1)::int + (b.big_months >= 3)::int + (b.big_months >= 6)::int
       + (b.trivia >= 100)::int + (b.trivia >= 180)::int + (b.trivia >= 365)::int
+      + (b.visits >= 200)::int + (b.best >= 60)::int + (b.trivia >= 100)::int + (b.minigame >= 100)::int
+      + (b.purchases >= 40)::int + (b.journal >= 500)::int + (b.wins >= 250)::int + (b.months >= 24)::int
+      + (b.visits >= 730)::int + (b.best >= 500)::int + (b.perfect_months >= 12)::int + (b.age >= 24)::int
+      + (b.big_months >= 12)::int + (b.trivia >= 730)::int
       + (b.profile >= 1)::int + (b.telegram >= 1)::int + (b.bitunix >= 1)::int )::int as sc,
       case b.rk when 'cria' then 1 when 'explorador' then 2 when 'cazador' then 3 when 'depredador' then 4
                 when 'gran_blanco' then 5 when 'ballena' then 6 when 'alfa' then 7 else 0 end as rk_ord

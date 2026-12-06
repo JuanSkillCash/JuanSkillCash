@@ -37,30 +37,32 @@ function skcSharkSVG(idx){
   return `<img class="skc-shark-img" src="${SKC_RANK_IMG[idx] || SKC_RANK_IMG[0]}" alt="" width="900" height="487" loading="lazy" decoding="async" draggable="false">`;
 }
 const SKC_SCARS = [
-  { id: 'fiel',      name: 'Fiel a la Manada',   icon: 'calendar', metric: 'visits',     tiers: [7, 30, 100], unit: 'días de visita',   how: 'Entra a la plataforma (cada día distinto cuenta).' },
-  { id: 'racha',     name: 'Racha Imparable',    icon: 'flame',    metric: 'bestStreak', tiers: [3, 7, 30],   unit: 'días seguidos',    how: 'Entra varios días seguidos sin fallar.' },
-  { id: 'cerebro',   name: 'Cerebro de Tiburón', icon: 'bulb',     metric: 'trivia',     tiers: [1, 10, 50],  unit: 'trivias acertadas', how: 'Acierta la trivia diaria de Sharkoins.' },
-  { id: 'arcade',    name: 'Cazador Arcade',     icon: 'pad',      metric: 'minigame',   tiers: [1, 10, 30],  unit: 'días +1.500 pts',  how: 'Pasa 1.500 puntos en el minijuego (una vez por día).' },
-  { id: 'coleccion', name: 'Coleccionista',      icon: 'bag',      metric: 'purchases',  tiers: [1, 5, 15],   unit: 'compras',          how: 'Compra en la tienda de Sharkoins.' },
+  { id: 'fiel',      name: 'Fiel a la Manada',   icon: 'calendar', metric: 'visits',     tiers: [7, 30, 100, 200], unit: 'días de visita',   how: 'Entra a la plataforma (cada día distinto cuenta).' },
+  { id: 'racha',     name: 'Racha Imparable',    icon: 'flame',    metric: 'bestStreak', tiers: [3, 7, 30, 60],   unit: 'días seguidos',    how: 'Entra varios días seguidos sin fallar.' },
+  { id: 'cerebro',   name: 'Cerebro de Tiburón', icon: 'bulb',     metric: 'trivia',     tiers: [1, 10, 50, 100],  unit: 'trivias acertadas', how: 'Acierta la trivia diaria de Sharkoins.' },
+  { id: 'arcade',    name: 'Cazador Arcade',     icon: 'pad',      metric: 'minigame',   tiers: [1, 10, 30, 100],  unit: 'días +1.500 pts',  how: 'Pasa 1.500 puntos en el minijuego (una vez por día).' },
+  { id: 'coleccion', name: 'Coleccionista',      icon: 'bag',      metric: 'purchases',  tiers: [1, 5, 15, 40],   unit: 'compras',          how: 'Compra en la tienda de Sharkoins.' },
   // Fase 3: Bitacora de trading (trade_journal_trades; la Bitacora vive en La Guarida)
-  { id: 'disparo',   name: 'Primer Disparo',     icon: 'target',   metric: 'journal',    tiers: [1, 25, 100], unit: 'operaciones',      how: 'Registra operaciones cerradas en tu Bitácora de trading.' },
-  { id: 'ganadora',  name: 'Mano Ganadora',      icon: 'trophy',   metric: 'wins',       tiers: [1, 10, 50],  unit: 'ganadas',          how: 'Cierra operaciones en ganancia en tu Bitácora.' },
+  { id: 'disparo',   name: 'Primer Disparo',     icon: 'target',   metric: 'journal',    tiers: [1, 25, 100, 500], unit: 'operaciones',      how: 'Registra operaciones cerradas en tu Bitácora de trading.' },
+  { id: 'ganadora',  name: 'Mano Ganadora',      icon: 'trophy',   metric: 'wins',       tiers: [1, 10, 50, 250],  unit: 'ganadas',          how: 'Cierra operaciones en ganancia en tu Bitácora.' },
   // Constancia con el mes vencido: meses en que tuvo tiburon (user_exchange_volume_history propio,
   // ver scripts/sql/rank_veterano.sql). No tienen que ser seguidos.
-  { id: 'veterano',  name: 'Tiburón Veterano',   icon: 'hourglass', metric: 'months',    tiers: [3, 6, 12],   unit: 'meses con tiburón', how: 'Ten tiburón varios meses (opera cada mes en Bitunix).' },
+  { id: 'veterano',  name: 'Tiburón Veterano',   icon: 'hourglass', metric: 'months',    tiers: [3, 6, 12, 24],   unit: 'meses con tiburón', how: 'Ten tiburón varios meses (opera cada mes en Bitunix).' },
   // dic-2026 (Juan: "que duren muchos meses o hasta un año en lograr"): cicatrices de LARGO plazo.
   // Las reglas estan repetidas en scripts/sql/create_rank_leaderboard.sql (clasificacion mundial).
-  { id: 'leyenda',   name: 'Leyenda del Arrecife', icon: 'crown',  metric: 'visits',     tiers: [150, 250, 365], unit: 'días de visita', how: 'Entra a la plataforma durante casi todo un año.' },
-  { id: 'hierro',    name: 'Racha de Hierro',    icon: 'shield',   metric: 'bestStreak', tiers: [60, 120, 365], unit: 'días seguidos',    how: 'Una racha larguísima: hasta un año entero sin fallar un día.' },
-  { id: 'perfecto',  name: 'Mes Perfecto',       icon: 'calcheck', metric: 'perfectMonths', tiers: [1, 3, 6], unit: 'meses completos', how: 'Entra TODOS los días de un mes (los salvavidas cuentan).' },
-  { id: 'raices',    name: 'Raíces Profundas',   icon: 'roots',    metric: 'age',        tiers: [3, 6, 12],     unit: 'meses en la manada', how: 'Sigue en la manada: cuenta desde el día en que creaste tu cuenta.' },
-  { id: 'dominio',   name: 'Dominio del Océano', icon: 'wave',     metric: 'bigMonths',  tiers: [1, 3, 6],      unit: 'meses Gran Blanco+', how: 'Cierra meses siendo Gran Blanco, Ballena o Megalodón.' },
-  { id: 'oraculo',   name: 'Oráculo de la Manada', icon: 'eye',    metric: 'trivia',     tiers: [100, 180, 365], unit: 'trivias acertadas', how: 'Acierta la trivia diaria durante meses.' },
+  { id: 'leyenda',   name: 'Leyenda del Arrecife', icon: 'crown',  metric: 'visits',     tiers: [150, 250, 365, 730], unit: 'días de visita', how: 'Entra a la plataforma durante casi todo un año.' },
+  { id: 'hierro',    name: 'Racha de Hierro',    icon: 'shield',   metric: 'bestStreak', tiers: [60, 120, 365, 500], unit: 'días seguidos',    how: 'Una racha larguísima: hasta un año entero sin fallar un día.' },
+  { id: 'perfecto',  name: 'Mes Perfecto',       icon: 'calcheck', metric: 'perfectMonths', tiers: [1, 3, 6, 12], unit: 'meses completos', how: 'Entra TODOS los días de un mes (los salvavidas cuentan).' },
+  { id: 'raices',    name: 'Raíces Profundas',   icon: 'roots',    metric: 'age',        tiers: [3, 6, 12, 24],     unit: 'meses en la manada', how: 'Sigue en la manada: cuenta desde el día en que creaste tu cuenta.' },
+  { id: 'dominio',   name: 'Dominio del Océano', icon: 'wave',     metric: 'bigMonths',  tiers: [1, 3, 6, 12],      unit: 'meses Gran Blanco+', how: 'Cierra meses siendo Gran Blanco, Ballena o Megalodón.' },
+  { id: 'oraculo',   name: 'Oráculo de la Manada', icon: 'eye',    metric: 'trivia',     tiers: [100, 180, 365, 730], unit: 'trivias acertadas', how: 'Acierta la trivia diaria durante meses.' },
   { id: 'perfil',    name: 'Identidad Propia',   icon: 'user',     metric: 'profile',    tiers: [1],          unit: '',                 how: 'Completa tu perfil.' },
   { id: 'telegram',  name: 'Radio de la Manada', icon: 'send',     metric: 'telegram',   tiers: [1],          unit: '',                 how: 'Conecta tu Telegram.' },
   { id: 'bitunix',   name: 'Aguas Profundas',    icon: 'anchor',   metric: 'bitunix',    tiers: [1],          unit: '',                 how: 'Conecta tu cuenta de Bitunix.' },
 ];
-const SKC_TIER_NAMES = ['Bronce', 'Plata', 'Oro'];
+// dic-2026 (Juan: "para las más difíciles una categoría tipo rubí o diamante"): 4º nivel Diamante,
+// mucho mas dificil que Oro (mas o menos el doble). Tambien en scripts/sql/create_rank_leaderboard.sql.
+const SKC_TIER_NAMES = ['Bronce', 'Plata', 'Oro', 'Diamante'];
 const SKC_SCAR_MAX = SKC_SCARS.reduce((n, s) => n + s.tiers.length, 0);
 function skcScarLevel(scar, m){ const v = m[scar.metric] || 0; return scar.tiers.filter(t => v >= t).length; }
 
@@ -272,7 +274,7 @@ function skcToast(text){
 }
 
 /* ===================== pagina "Tu Rango" (/herramientas/progreso) ===================== */
-function skcEnsureProgresoJs(){ return loadScriptOnce('/assets/js/progreso.js?v=c2c56129'); } // ?v= lo pone build_pages.py
+function skcEnsureProgresoJs(){ return loadScriptOnce('/assets/js/progreso.js?v=895682ee'); } // ?v= lo pone build_pages.py
 function skcProgressPageVisible(){ const el = document.getElementById('skcProgressPage'); return !!(el && el.offsetParent); }
 // "Tu Rango" del menu, la tarjeta de identidad, el aviso de cicatriz y "Ver mi progreso" de la
 // animacion llegan aqui: abrir la categoria 'progreso' (en una pagina que no la trae, eso es una
