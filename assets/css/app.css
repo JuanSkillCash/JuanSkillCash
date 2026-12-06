@@ -5597,6 +5597,9 @@ body:has(.sidebar.mobile-open) #pwaInstallBtn{display:none !important}
    arcoiris/plateado que se mueve solo y sigue el dedo/mouse, con leve inclinacion 3D */
 .skc-holo-card{--rx:0deg;--ry:0deg;--px:50%;--py:50%;position:relative;border-radius:22px;overflow:hidden;transform:perspective(900px) rotateX(var(--rx)) rotateY(var(--ry));transition:transform .15s ease-out;box-shadow:0 18px 40px -14px rgba(0,0,0,.8)}
 .share-card-panel .skc-holo-card img{display:block;width:100%;border:0;border-radius:22px}
+.share-card-panel .skc-holo-card .skc-hc-front{position:absolute;inset:0;height:100%;z-index:2}
+/* la luz va ENTRE el fondo (ciudad oscurecida) y el tiburon/textos: solo dentro del marco */
+.skc-holo-card .skc-holo-shine{z-index:1;inset:2.4%;border-radius:18px;mix-blend-mode:screen;opacity:.55}
 .skc-holo-shine{position:absolute;inset:0;pointer-events:none;border-radius:inherit;mix-blend-mode:color-dodge;opacity:.35;
   background:
     radial-gradient(circle at var(--px) var(--py), rgba(255,255,255,.55), transparent 38%),

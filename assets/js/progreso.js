@@ -381,9 +381,13 @@ function skcHolo(ctx, x0, y0, x1, y1, a){
   return g;
 }
 async function skcBuildShareCanvas(rankIdx){
-  const W = 1080, H = 1512, c = document.createElement('canvas'); // proporcion de carta (63x88)
-  c.width = W; c.height = H;
-  const ctx = c.getContext('2d');
+  // POR CAPAS (Juan): back = marco holo + ciudad + capa que oscurece; front = tiburon, textos y QR
+  // sobre transparente. En la ventana de compartir, entre las dos va la luz que se mueve
+  // (.skc-holo-shine); la imagen que se descarga es las dos juntas (c).
+  const W = 1080, H = 1512; // proporcion de carta (63x88)
+  const mk = () => { const k = document.createElement('canvas'); k.width = W; k.height = H; return k; };
+  const back = mk(), front = mk(), c = mk();
+  let ctx = back.getContext('2d');
   const r = SKC_RANKS[rankIdx], p = skcProgressCache;
   const name = typeof getDisplayName === 'function' ? getDisplayName(currentUser) : '';
   try{ await Promise.all(['700 40px "Space Grotesk"', '900 40px Poppins', '700 40px Caveat'].map(f => document.fonts.load(f))); }catch(e){}
@@ -411,6 +415,7 @@ async function skcBuildShareCanvas(rankIdx){
   ctx.strokeStyle = 'rgba(255,255,255,.35)'; ctx.lineWidth = 2;
   ctx.beginPath(); ctx.roundRect(ix + 6, iy + 6, iw - 12, ih - 12, R - 18); ctx.stroke();
 
+  ctx = front.getContext('2d');
   // 3) cabecera: logo SKILLCASH Tools (blanco + rojo) y "nivel" a la derecha, como el HP de la carta
   const hy = 118;
   ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left';
@@ -422,27 +427,16 @@ async function skcBuildShareCanvas(rankIdx){
   ctx.font = '600 24px ' + FONT; ctx.fillStyle = '#aeb6c6'; ctx.fillText('NIVEL', W - 74 - 100, hy);
   ctx.font = '800 58px ' + FONT; ctx.fillStyle = skcHolo(ctx, W - 180, hy - 50, W - 70, hy); ctx.fillText(`${rankIdx + 1}/${SKC_RANKS.length}`, W - 74, hy + 2); ctx.globalAlpha = 1;
 
-  // 4) ventana de la ilustracion con marco holo fino
-  const ax = 74, ay = 160, aw = W - 148, ah = 640;
-  ctx.save(); ctx.beginPath(); ctx.roundRect(ax - 8, ay - 8, aw + 16, ah + 16, 26); ctx.fillStyle = skcHolo(ctx, ax, ay, ax + aw, ay + ah); ctx.fill(); ctx.restore(); ctx.globalAlpha = 1;
-  ctx.save(); ctx.beginPath(); ctx.roundRect(ax, ay, aw, ah, 20); ctx.clip();
-  ctx.fillStyle = '#050a16'; ctx.fillRect(ax, ay, aw, ah);
-  if(bg){ const s = Math.max(aw / bg.width, ah / bg.height) * 1.5, w = bg.width * s, h = bg.height * s;
-    ctx.globalAlpha = .32; ctx.drawImage(bg, ax + (aw - w) / 2, ay + (ah - h) * .35, w, h); ctx.globalAlpha = 1; }
-  const glow = ctx.createRadialGradient(W / 2, ay + ah * .55, 40, W / 2, ay + ah * .55, aw * .62);
-  glow.addColorStop(0, 'rgba(56,189,248,.16)'); glow.addColorStop(1, 'rgba(3,6,14,.75)');
+  // 4) tiburon flotando directo sobre la carta (Juan: sin recuadro), con un halo suave detras
+  const ax = 74, ay = 150, aw = W - 148, ah = 660;
+  const glow = ctx.createRadialGradient(W / 2, ay + ah * .52, 30, W / 2, ay + ah * .52, aw * .5);
+  glow.addColorStop(0, 'rgba(56,189,248,.20)'); glow.addColorStop(1, 'rgba(56,189,248,0)');
   ctx.fillStyle = glow; ctx.fillRect(ax, ay, aw, ah);
-  // destellos holo diagonales muy suaves dentro de la ventana
-  ctx.fillStyle = skcHolo(ctx, ax, ay + ah, ax + aw, ay); // (skcHolo pone globalAlpha: ajustarlo DESPUES)
-  ctx.globalCompositeOperation = 'screen'; ctx.globalAlpha = .08; ctx.fillRect(ax, ay, aw, ah);
-  ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
-  // burbujas
   ctx.strokeStyle = 'rgba(160,220,255,.22)'; ctx.lineWidth = 3;
   [[150, 260, 16], [ax + aw - 90, 230, 24], [ax + aw - 140, 640, 11], [190, 700, 20], [560, 210, 9]].forEach(([bx, by, rad]) => { ctx.beginPath(); ctx.arc(bx, by, rad, 0, 7); ctx.stroke(); });
-  if(shark){ const w = aw * .94, h = w * shark.height / shark.width;
-    ctx.shadowColor = 'rgba(0,0,0,.6)'; ctx.shadowBlur = 40; ctx.shadowOffsetY = 24;
-    ctx.drawImage(shark, ax + (aw - w) / 2, ay + (ah - h) / 2 + 10, w, h); ctx.shadowColor = 'transparent'; }
-  ctx.restore();
+  if(shark){ const w = aw * 1.0, h = w * shark.height / shark.width;
+    ctx.shadowColor = 'rgba(0,0,0,.65)'; ctx.shadowBlur = 50; ctx.shadowOffsetY = 28;
+    ctx.drawImage(shark, ax + (aw - w) / 2, ay + (ah - h) / 2 + 10, w, h); ctx.shadowColor = 'transparent'; ctx.shadowBlur = 0; ctx.shadowOffsetY = 0; }
 
   // 5) nombre del tiburon en placa con letras plateadas
   ctx.textAlign = 'center';
@@ -481,6 +475,8 @@ async function skcBuildShareCanvas(rankIdx){
     ctx.fillStyle = '#050913';
     for(let y = 0; y < n; y++) for(let xx = 0; xx < n; xx++) if(qr.isDark(y, xx)) ctx.fillRect(qx + (xx + 1) * cell, qy + (y + 1) * cell, Math.ceil(cell), Math.ceil(cell));
   }
+  const cx2 = c.getContext('2d'); cx2.drawImage(back, 0, 0); cx2.drawImage(front, 0, 0);
+  c.skcLayers = { back, front };
   return c;
 }
 async function skcOpenShareCard(rankIdx){
@@ -490,11 +486,12 @@ async function skcOpenShareCard(rankIdx){
   const file = new File([blob], 'mi-rango-skillcash.png', { type: 'image/png' });
   const ov = document.createElement('div');
   ov.className = 'share-card-overlay skc-share-top';
-  ov.innerHTML = '<div class="share-card-panel" role="dialog" aria-label="Compartir mi rango"><div class="skc-holo-card"><img alt="Tarjeta para compartir"><span class="skc-holo-shine" aria-hidden="true"></span></div>' +
+  ov.innerHTML = '<div class="share-card-panel" role="dialog" aria-label="Compartir mi rango"><div class="skc-holo-card"><img class="skc-hc-back" alt="Tarjeta para compartir"><span class="skc-holo-shine" aria-hidden="true"></span><img class="skc-hc-front" alt=""></div>' +
     '<div class="share-card-actions"><button type="button" data-act="close">Cerrar</button><button type="button" data-act="download">Descargar</button>' +
     '<button type="button" class="primary" data-act="share">Compartir</button></div>' +
     '<p class="share-card-note">Súbela a tus historias o estados: el QR lleva al registro de Bitunix de la manada.</p></div>';
-  ov.querySelector('img').src = url;
+  ov.querySelector('.skc-hc-back').src = canvas.skcLayers.back.toDataURL('image/png');
+  ov.querySelector('.skc-hc-front').src = canvas.skcLayers.front.toDataURL('image/png');
   // efecto carta holo: se inclina y el brillo se mueve con el dedo/mouse
   const holo = ov.querySelector('.skc-holo-card');
   holo.addEventListener('pointermove', e => {
