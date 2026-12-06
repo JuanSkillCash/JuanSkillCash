@@ -52,8 +52,8 @@ const ALIAS = { XAU: 'GOLD', XAG: 'SILVER', PAXG: 'ORO GOLD', XAUT: 'ORO GOLD TE
   NG: 'NATGAS GAS', COPPER: 'HG', SPY: 'SP500 SPX SANDP INDICE', QQQ: 'NASDAQ NDX NAS100', DIA: 'DOW US30', IWM: 'RUSSELL',
   GOOGL: 'GOOG', META: 'FB', BRKB: 'BERKSHIRE BUFFETT', MSTR: 'SAYLOR', TSM: 'TAIWAN SEMICONDUCTOR', XPT: 'PLATINUM', XPD: 'PALLADIUM' };
 const plain = x => String(x || '').toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Z0-9]/g, '');
-const EX_LABEL = { BITUNIX: 'Bitunix', BITGET: 'Bitget', BYBIT: 'Bybit', BINANCE: 'Binance', BINANCEF: 'Binance Futuros' };
-function marketLabel(m){ return m === 'perp' ? 'Perpetuo' : 'Spot'; }
+const EX_LABEL = { BITUNIX: 'Bitunix', BITGET: 'Bitget', BYBIT: 'Bybit', BINANCE: 'Binance', BINANCEF: 'Binance Futuros', BITGETS: 'Bitget Spot', BYBITS: 'Bybit Spot' };
+function marketLabel(m, s){ return m === 'perp' ? 'Perpetuo' : s && s.stock ? 'Acción tokenizada' : 'Spot'; }
 function shortLabel(id){
   const p = parseSymbolId(id); if(!p) return id;
   return p.sym + (id.endsWith('.P') ? '.P' : '');
@@ -323,7 +323,7 @@ function showOverlay(msg, isError){
   if(rb) rb.addEventListener('click', () => loadSymbol());
 }
 function friendlyError(err, ex){
-  if((ex === 'BINANCEF' || ex === 'BYBIT') && (err.status === 451 || err.status === 403 || err instanceof TypeError))
+  if((ex === 'BINANCEF' || ex === 'BYBIT' || ex === 'BYBITS') && (err.status === 451 || err.status === 403 || err instanceof TypeError))
     return EX_LABEL[ex] + ' no responde desde tu país o red. Prueba el mismo par en Bitunix o Bitget.';
   if(/frequen|limit|busy/i.test(err && err.message || '') || (err && err.status === 429))
     return EX_LABEL[ex] + ' está recibiendo muchas consultas en este momento. Espera unos segundos y vuelve a intentar.';
@@ -735,7 +735,7 @@ function renderSymbolResults(){
   const exs = symFilter === 'ALL' ? Object.keys(EXCHANGES) : symFilter === 'TV' ? [] : [symFilter];
   let all = [];
   exs.forEach(ex => { (symbolCache[ex] || []).forEach(s => all.push(s)); });
-  const exOrder = { BITUNIX: 0, BITGET: 1, BYBIT: 2, BINANCEF: 3, BINANCE: 4 };
+  const exOrder = { BITUNIX: 0, BITGET: 1, BYBIT: 2, BINANCEF: 3, BINANCE: 4, BITGETS: 5, BYBITS: 6 };
   const scored = all.map(s => { const m = symbolMatches(s, q); return { s, score: m ? m + (s.quote === 'USDT' ? 0.2 : 0) : 0 }; }).filter(x => x.score > 0);
   scored.sort((a, b) => b.score - a.score || exOrder[a.s.ex] - exOrder[b.s.ex] || a.s.sym.localeCompare(b.s.sym));
   const top = scored.slice(0, 80);
@@ -743,7 +743,7 @@ function renderSymbolResults(){
   const errs = exs.filter(ex => symbolCache[ex + '_err'] && !(symbolCache[ex] || []).length);
   $('#gpSymList').innerHTML = top.map(({ s }) =>
     '<button data-id="' + s.id + '"><span class="gp-sym-main"><b>' + s.base + '</b>/' + s.quote + (s.market === 'perp' ? '<em>.P</em>' : '') +
-    (NOMBRES[s.base] ? '<small>' + NOMBRES[s.base] + '</small>' : '') + '</span><span class="gp-sym-ex">' + marketLabel(s.market) + ' · ' + EX_LABEL[s.ex] + '</span></button>').join('') +
+    (NOMBRES[s.base] ? '<small>' + NOMBRES[s.base] + '</small>' : '') + '</span><span class="gp-sym-ex">' + marketLabel(s.market, s) + ' · ' + EX_LABEL[s.ex].replace(/ (Spot|Futuros)$/, '') + '</span></button>').join('') +
     (loading ? '<p class="gp-muted">Cargando listas de los exchanges…</p>' : '') +
     (errs.length ? '<p class="gp-muted">No se pudo cargar la lista de ' + errs.map(e => EX_LABEL[e]).join(', ') + ' desde tu red.</p>' : '') +
     (!top.length && !loading ? '<p class="gp-muted">No está en los exchanges' + (q ? ' “' + escapeHtml($('#gpSymInput').value.trim()) + '”' : '') + '.</p>' : '') +

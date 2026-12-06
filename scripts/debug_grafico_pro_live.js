@@ -73,5 +73,36 @@ const { chromium } = require('playwright');
     }
     await page.screenshot({ path: 'grafico-pro-' + name + '.png' });
   }
+  // spot de Bitget: accion tokenizada (Apple) en 2H (armada con velas de 1H)
+  try {
+    const sp = await browser.newPage({ viewport: { width: 1400, height: 860 } });
+    const sperr = []; sp.on('pageerror', e => sperr.push(e.message));
+    for(let i = 0; i < 20; i++){
+      await sp.goto('https://juanskillcash.com/herramientas/grafico-pro?s=BITGETS:RAAPLUSDT&tf=2h&v=' + Date.now(), { waitUntil: 'domcontentloaded' });
+      await sp.waitForTimeout(9000);
+      const ok = await sp.evaluate(() => window.GP && GP.state.symbol === 'BITGETS:RAAPLUSDT');
+      if(ok) break; console.log('SPOT: aun version vieja, espero...'); await sp.waitForTimeout(20000);
+    }
+    await sp.waitForTimeout(6000);
+    console.log('SPOT rAAPL:', JSON.stringify(await sp.evaluate(() => ({ bars: GP.bars.length, step: GP.bars.length > 1 ? GP.bars[1].time - GP.bars[0].time : null, last: GP.bars.length ? GP.bars[GP.bars.length - 1].close : null, overlay: document.getElementById('gpOverlay').hidden ? '' : document.getElementById('gpOverlay').innerText, perp: document.getElementById('gpPerp').hidden, btn: document.getElementById('gpSymBtn').innerText.replace(/\n/g, ' ') }))), 'errores:', JSON.stringify(sperr));
+    await sp.click('#gpSymBtn'); await sp.fill('#gpSymInput', 'google'); await sp.waitForTimeout(6000);
+    console.log('SPOT buscar google:', (await sp.innerText('#gpSymList')).replace(/\n/g, ' | ').slice(0, 400));
+  } catch(e){ console.log('SPOT fallo:', e.message); }
+  // respaldo TradingView (indices/divisas): esperar a que aparezca su iframe
+  try {
+    const tvp = await browser.newPage({ viewport: { width: 1400, height: 860 } });
+    const tverr = [];
+    tvp.on('console', m => { if(m.type() === 'error') tverr.push(m.text().slice(0, 200)); });
+    // esperar a que GitHub Pages sirva la version nueva
+    for(let i = 0; i < 20; i++){
+      await tvp.goto('https://juanskillcash.com/herramientas/grafico-pro?tv=FX:EURUSD&v=' + Date.now(), { waitUntil: 'domcontentloaded' });
+      await tvp.waitForTimeout(8000);
+      if(await tvp.evaluate(() => document.body.classList.contains('gp-tv-mode'))) break;
+      console.log('TV: aun version vieja, espero...'); await tvp.waitForTimeout(20000);
+    }
+    const r = await tvp.evaluate(() => { const f = document.querySelector('#gpTv iframe'); const b = f && f.getBoundingClientRect(); return { iframe: !!f, src: f ? f.src.slice(0, 80) : '', w: b && b.width, h: b && b.height }; });
+    console.log('TV EURUSD:', JSON.stringify(r), 'errores:', JSON.stringify(tverr.filter(e => !/tradingview/i.test(e) || /Content Security|Refused/i.test(e)).slice(0, 5)));
+    await tvp.screenshot({ path: 'tv-live.png' });
+  } catch(e){ console.log('TV fallo:', e.message); }
   await browser.close();
 })();
