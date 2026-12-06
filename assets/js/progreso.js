@@ -16,6 +16,12 @@ const SKC_SCAR_ICONS = {
   anchor: '<circle cx="12" cy="5" r="2"/><path d="M12 7v14M5 12H2a10 10 0 0 0 20 0h-3"/>',
   target: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4"/>',
   hourglass: '<path d="M6 2h12M6 22h12M7 2v4a5 5 0 0 0 10 0V2M7 22v-4a5 5 0 0 1 10 0v4"/>',
+  crown: '<path d="M3 18h18M4 18 3 7l5 4 4-6 4 6 5-4-1 11"/>',
+  shield: '<path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6l-8-3z"/><path d="M9 12l2 2 4-4"/>',
+  calcheck: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M9 15l2 2 4-4"/>',
+  roots: '<path d="M12 3v10M12 13c-3 0-5 2-6 6M12 13c3 0 5 2 6 6M12 13v8M8 7c1 0 4 1 4 3M16 7c-1 0-4 1-4 3"/>',
+  wave: '<path d="M2 15c2.5-3 5-3 7.5 0s5 3 7.5 0 3.5-2 5-1"/><path d="M2 20c2.5-3 5-3 7.5 0s5 3 7.5 0 3.5-2 5-1"/><path d="M10 11 14 3l2 8"/>',
+  eye: '<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
   trophy: '<path d="M8 21h8M12 17v4M7 4h10v4a5 5 0 0 1-10 0z"/><path d="M17 6h3v1a3 3 0 0 1-3 3M7 6H4v1a3 3 0 0 0 3 3"/>',
 };
 /* ===================== ventana "Mi Progreso" ===================== */
@@ -139,30 +145,20 @@ function skcRenderProgress(p){
   html += '</div></div></section>';
 
   // ---- 4. cicatrices de batalla
-  html += `<section class="skc-plate"><h3 class="skc-prog-h is-first">Cicatrices de Batalla <span class="skc-prog-count">${p.scarsEarned} / ${SKC_SCAR_MAX}</span></h3><div class="skc-scars">`;
-  SKC_SCARS.forEach(s => {
-    const lvl = skcScarLevel(s, p.metrics), v = p.metrics[s.metric] || 0;
-    const multi = s.tiers.length > 1;
-    const next = s.tiers[lvl];
-    const tierCls = lvl === 0 ? 'is-locked' : multi ? `tier-${lvl}` : 'tier-3';
-    // medalla de metal hecha con CSS (dic-2026, Juan: "feas, no reales"): aro bronce/plata/oro
-    // segun nivel, dientes alrededor y los arañazos (uno encendido por nivel ganado) abajo a la
-    // derecha. Cuando lleguen las ilustraciones (docs/prompts-cicatrices.md) van dentro de .skc-medal-core.
-    const marks = s.tiers.map((_, i) => `<path class="${i < lvl ? 'on' : ''}" d="M${5 + i * 5} 5l5 12"/>`).join('');
-    const pct = next !== undefined ? Math.round(Math.min(v, next) / next * 100) : 100;
-    html += `<div class="skc-scar ${tierCls}">` +
-      `<span class="skc-medal"><span class="skc-medal-core"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${SKC_SCAR_ICONS[s.icon]}</svg></span>` +
-      `<svg class="skc-medal-claws" viewBox="0 0 24 24" fill="none" stroke-width="2.6" stroke-linecap="round" aria-hidden="true">${marks}</svg>` +
-      (lvl === 0 ? '<span class="skc-medal-lock" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span>' : '') +
-      '</span>' +
-      `<span class="skc-scar-name">${s.name}</span>` +
-      `<span class="skc-scar-tier">${lvl === 0 ? 'Bloqueada' : multi ? SKC_TIER_NAMES[lvl - 1] : 'Conseguida'}</span>` +
-      (next !== undefined
-        ? (multi ? `<span class="skc-scar-bar"><i style="width:${pct}%"></i></span><span class="skc-scar-next">${Math.min(v, next)} / ${next} ${s.unit}</span>` : '') + `<span class="skc-scar-how">${s.how}</span>`
-        : '<span class="skc-scar-how is-max">¡Nivel máximo!</span>') +
-      '</div>';
-  });
-  html += '</div></section>';
+  // filtros (Juan, dic-2026): Todas / Conseguidas / Me faltan / Bronce / Plata / Oro. En un metal
+  // se ve cada cicatriz de varios niveles EN ESE metal: brillante si ya lo tienes, oscura si falta.
+  const multiScars = SKC_SCARS.filter(x => x.tiers.length > 1);
+  const lvlOf = x => skcScarLevel(x, p.metrics);
+  const chips = [
+    ['all', 'Todas', `${p.scarsEarned}/${SKC_SCAR_MAX}`],
+    ['got', 'Conseguidas', SKC_SCARS.filter(x => lvlOf(x) > 0).length],
+    ['miss', 'Me faltan', SKC_SCARS.filter(x => lvlOf(x) < x.tiers.length).length],
+    ...SKC_TIER_NAMES.map((n, i) => [String(i + 1), n, `${multiScars.filter(x => lvlOf(x) > i).length}/${multiScars.length}`])
+  ];
+  html += `<section class="skc-plate"><h3 class="skc-prog-h is-first">Cicatrices de Batalla <span class="skc-prog-count">${p.scarsEarned} / ${SKC_SCAR_MAX}</span></h3>` +
+    '<div class="skc-scar-filters" role="tablist">' + chips.map(([k, n, c], i) =>
+      `<button type="button" class="skc-scar-filter${i === 0 ? ' is-on' : ''}${+k ? ' m-' + k : ''}" data-scar-filter="${k}" role="tab" aria-selected="${i === 0}">${n} <b>${c}</b></button>`).join('') +
+    `</div><div class="skc-scars" id="skcScars">${skcScarsHTML(p, 'all')}</div></section>`;
 
   // ---- 5. clasificacion mundial (rango, cicatrices y racha; NUNCA volumen). Se llena aparte
   // (skcLoadLeaderboard) para no frenar el resto de la pagina.
@@ -180,6 +176,13 @@ function skcRenderProgress(p){
     if(step){
       const i = Number(step.dataset.rank);
       skcHeroShow(p, i, heroHome);
+      return;
+    }
+    const sf = e.target.closest('[data-scar-filter]');
+    if(sf){
+      body.querySelectorAll('.skc-scar-filter').forEach(x => { const on = x === sf; x.classList.toggle('is-on', on); x.setAttribute('aria-selected', on); });
+      const grid = document.getElementById('skcScars');
+      if(grid) grid.innerHTML = skcScarsHTML(p, sf.dataset.scarFilter);
       return;
     }
     if(e.target.closest('[data-act="hero-back"]')){
@@ -229,6 +232,46 @@ async function skcLoadLeaderboard(p){
       '</div>';
   });
   box.innerHTML = html;
+}
+
+// Tarjetas de cicatrices segun el filtro: 'all' | 'got' | 'miss' | '1'..'3' (un metal).
+function skcScarsHTML(p, f){
+  const k = Number(f) || 0;
+  const list = SKC_SCARS.filter(s => {
+    const lvl = skcScarLevel(s, p.metrics);
+    if(f === 'got') return lvl > 0;
+    if(f === 'miss') return lvl < s.tiers.length;
+    if(k) return s.tiers.length > 1;
+    return true;
+  });
+  if(!list.length) return `<p class="skc-scar-empty">${f === 'got' ? 'Todavía no tienes cicatrices: entra cada día y usa la plataforma para ganar la primera.' : '¡Las tienes todas! Eres leyenda de la manada.'}</p>`;
+  return list.map(s => {
+    const lvl = skcScarLevel(s, p.metrics), v = p.metrics[s.metric] || 0;
+    const multi = s.tiers.length > 1;
+    // en vista de un metal: se mira SOLO ese nivel (k); si no, el nivel actual y el siguiente
+    const got = k ? lvl >= k : lvl > 0;
+    const next = k ? s.tiers[k - 1] : s.tiers[lvl];
+    const tierCls = !got ? 'is-locked' : k ? `tier-${k}` : multi ? `tier-${lvl}` : 'tier-3';
+    // medalla de metal hecha con CSS (dic-2026, Juan: "feas, no reales"): aro bronce/plata/oro
+    // segun nivel, dientes alrededor y los arañazos (uno encendido por nivel ganado) abajo a la
+    // derecha. Cuando lleguen las ilustraciones (docs/prompts-cicatrices.md) van dentro de .skc-medal-core.
+    const marks = s.tiers.map((_, i) => `<path class="${i < lvl ? 'on' : ''}" d="M${3 + i * 4.5} 5l4.5 12"/>`).join('');
+    const pct = next !== undefined ? Math.round(Math.min(v, next) / next * 100) : 100;
+    const tierTxt = k ? (got ? `${SKC_TIER_NAMES[k - 1]} ✓` : `${SKC_TIER_NAMES[k - 1]} · te falta`)
+      : lvl === 0 ? 'Bloqueada' : multi ? SKC_TIER_NAMES[lvl - 1] : 'Conseguida';
+    const showProgress = k ? !got : next !== undefined;
+    return `<div class="skc-scar ${tierCls}${k && !got ? ' want-' + k : ''}">` +
+      `<span class="skc-medal"><span class="skc-medal-core"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${SKC_SCAR_ICONS[s.icon]}</svg></span>` +
+      `<svg class="skc-medal-claws" viewBox="0 0 24 24" fill="none" stroke-width="2.6" stroke-linecap="round" aria-hidden="true">${marks}</svg>` +
+      (!got ? '<span class="skc-medal-lock" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span>' : '') +
+      '</span>' +
+      `<span class="skc-scar-name">${s.name}</span>` +
+      `<span class="skc-scar-tier">${tierTxt}</span>` +
+      (showProgress
+        ? (multi ? `<span class="skc-scar-bar"><i style="width:${pct}%"></i></span><span class="skc-scar-next">${Math.min(v, next)} / ${next} ${s.unit}</span>` : '') + `<span class="skc-scar-how">${s.how}</span>`
+        : `<span class="skc-scar-how is-max">${lvl >= s.tiers.length ? '¡Nivel máximo!' : lvl > k ? '¡Ya la subiste más!' : '¡Ya la tienes!'}</span>`) +
+      '</div>';
+  }).join('');
 }
 
 // Cambia el tiburon GRANDE de "Mi tiburón" por el que se toco en la escalera. El actual (o, sin

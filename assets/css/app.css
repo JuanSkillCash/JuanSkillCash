@@ -5564,3 +5564,31 @@ body:has(.sidebar.mobile-open) #pwaInstallBtn{display:none !important}
 #skcHeroInfo .skc-lp-level{display:block;margin:2px 0 4px}
 #skcHeroInfo [data-act="hero-back"]{margin-top:12px}
 @media(max-width:600px){#skcHeroInfo .skc-lp-tag{align-self:center}}
+
+/* filtros de Cicatrices (dic-2026): Todas / Conseguidas / Me faltan / Bronce / Plata / Oro */
+.skc-scar-filters{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 14px}
+.skc-scar-filter{--fc:var(--sb-glow,var(--accent));display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:999px;cursor:pointer;
+  font:600 12.5px 'Space Grotesk',sans-serif;color:var(--muted2);background:transparent;border:1px solid color-mix(in srgb, var(--white) 14%, transparent);transition:all .2s ease}
+.skc-scar-filter b{font:700 11px 'Space Mono',monospace;color:var(--muted)}
+.skc-scar-filter.m-1{--fc:#d08a4a}.skc-scar-filter.m-2{--fc:#c9d1dc}.skc-scar-filter.m-3{--fc:var(--gold)}
+.skc-scar-filter[class*=" m-"]::before{content:'';width:9px;height:9px;border-radius:50%;background:var(--fc);box-shadow:0 0 6px -1px var(--fc)}
+.skc-scar-filter:hover{color:var(--white);border-color:color-mix(in srgb, var(--fc) 55%, transparent)}
+.skc-scar-filter.is-on{color:var(--white);border-color:var(--fc);background:color-mix(in srgb, var(--fc) 16%, transparent)}
+.skc-scar-filter.is-on b{color:var(--white)}
+/* en vista de un metal, la que falta va oscura pero la barra se pinta del metal que se busca */
+.skc-scar.want-1{--want:#d08a4a}.skc-scar.want-2{--want:#c9d1dc}.skc-scar.want-3{--want:var(--gold)}
+.skc-scar[class*="want-"] .skc-scar-bar i{background:var(--want)}
+.skc-scar-empty{grid-column:1/-1;text-align:center;color:var(--muted2);font-size:13px;padding:18px 0}
+@media(max-width:600px){.skc-scar-filters{gap:6px}.skc-scar-filter{padding:6px 11px;font-size:12px}}
+
+/* nivel DIAMANTE (dic-2026): aro de cristal celeste/blanco con destellos que titilan */
+.skc-scar.tier-4{--tc:#7dd3fc;--m1:#5fb4e6;--m2:#f0fbff;--m3:#1f5f8a}
+.skc-scar.tier-4 .skc-medal{background:conic-gradient(from 0deg, #a5e8ff, #f0fbff 8%, #5fb4e6 18%, #c4b5fd 30%, #f0fbff 40%, #38bdf8 52%, #e0f7ff 64%, #a78bfa 76%, #f0fbff 88%, #a5e8ff);
+  box-shadow:0 8px 16px -6px rgba(0,0,0,.7), 0 0 26px -6px #7dd3fc}
+.skc-scar.tier-4 .skc-medal-core{background:radial-gradient(circle at 38% 30%, #1e4a6e, #070c18 72%)}
+.skc-scar.tier-4 .skc-medal::before{border:2px dotted rgba(255,255,255,.55)}
+.skc-scar.tier-4 .skc-medal-core::after{content:'✦';position:absolute;top:6px;right:9px;font-size:10px;color:#fff;text-shadow:0 0 6px #7dd3fc;animation:skcSparkle 2.4s ease-in-out infinite}
+@keyframes skcSparkle{0%,100%{opacity:.2;transform:scale(.7)}50%{opacity:1;transform:scale(1.15)}}
+.skc-scar-filter.m-4{--fc:#7dd3fc}
+.skc-scar.want-4{--want:#7dd3fc}
+@media(prefers-reduced-motion:reduce){.skc-scar.tier-4 .skc-medal-core::after{animation:none;opacity:.8}}

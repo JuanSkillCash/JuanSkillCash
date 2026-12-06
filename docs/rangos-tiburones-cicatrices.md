@@ -110,7 +110,22 @@ animación y la tarjeta para compartir en 1400px y 390px.
 - **Cicatriz "Tiburón Veterano"**: niveles 3, 6 y 12 meses con tiburón (no hace falta que sean
   seguidos). Sale de `user_exchange_volume_history`. La política para que cada persona lea SU
   historial y la suma en la clasificación están en `scripts/sql/create_rank_leaderboard.sql`.
-  Ahora hay 27 cicatrices.
+  Ahora hay 27 cicatrices (luego 45, ver abajo).
+- **6 cicatrices de largo plazo** (Juan: "que duren muchos meses o hasta un año"), 3 niveles c/u:
+  Leyenda del Arrecife (150/250/365 días de visita), Racha de Hierro (mejor racha 60/120/365),
+  Mes Perfecto (1/3/6 meses completos, salvavidas cuentan), Raíces Profundas (3/6/12 meses desde
+  que creó la cuenta), Dominio del Océano (1/3/6 meses siendo Gran Blanco o más), Oráculo de la
+  Manada (100/180/365 trivias). Total 45. Las reglas están en `SKC_SCARS` Y en
+  `scripts/sql/create_rank_leaderboard.sql` (hay que correrlo de nuevo en Supabase).
+- **Nivel DIAMANTE** (Juan: "para las más difíciles, tipo rubí o diamante"): 4º nivel en las 14
+  cicatrices de varios niveles, más o menos el doble de Oro (ej. 200 días de visita, 60 días de racha,
+  2 años de Leyenda). Medalla de cristal celeste con destello (`.tier-4`). Total 59.
+- **Cicatrices como medallas** de metal hechas con CSS (`.skc-medal`: aro bronce/plata/oro, dientes,
+  arañazos = niveles ganados) + barra de progreso. **Filtros**: Todas (por defecto) / Conseguidas /
+  Me faltan / Bronce / Plata / Oro; en un metal, cada cicatriz se ve en ESE metal: brillante si ya
+  lo tiene, oscura si falta (`skcScarsHTML` en `assets/js/progreso.js`).
+- **"Mi tiburón" + escalera en una sola placa**: tocar un tiburón de la fila cambia el tiburón grande
+  (`skcHeroShow`); ya no hay una vista previa aparte abajo.
 - **Aviso de BAJADA por Telegram**: el día 1, si el tiburón bajó, el robot dice cuánto operar
   ese mes para recuperarlo (`demotion_text` en `update_bitunix_volume.py`).
 - **La Guarida**:
