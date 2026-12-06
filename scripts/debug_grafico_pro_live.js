@@ -73,5 +73,21 @@ const { chromium } = require('playwright');
     }
     await page.screenshot({ path: 'grafico-pro-' + name + '.png' });
   }
+  // respaldo TradingView (indices/divisas): esperar a que aparezca su iframe
+  try {
+    const tvp = await browser.newPage({ viewport: { width: 1400, height: 860 } });
+    const tverr = [];
+    tvp.on('console', m => { if(m.type() === 'error') tverr.push(m.text().slice(0, 200)); });
+    // esperar a que GitHub Pages sirva la version nueva
+    for(let i = 0; i < 20; i++){
+      await tvp.goto('https://juanskillcash.com/herramientas/grafico-pro?tv=FX:EURUSD&v=' + Date.now(), { waitUntil: 'domcontentloaded' });
+      await tvp.waitForTimeout(8000);
+      if(await tvp.evaluate(() => document.body.classList.contains('gp-tv-mode'))) break;
+      console.log('TV: aun version vieja, espero...'); await tvp.waitForTimeout(20000);
+    }
+    const r = await tvp.evaluate(() => { const f = document.querySelector('#gpTv iframe'); const b = f && f.getBoundingClientRect(); return { iframe: !!f, src: f ? f.src.slice(0, 80) : '', w: b && b.width, h: b && b.height }; });
+    console.log('TV EURUSD:', JSON.stringify(r), 'errores:', JSON.stringify(tverr.filter(e => !/tradingview/i.test(e) || /Content Security|Refused/i.test(e)).slice(0, 5)));
+    await tvp.screenshot({ path: 'tv-live.png' });
+  } catch(e){ console.log('TV fallo:', e.message); }
   await browser.close();
 })();
