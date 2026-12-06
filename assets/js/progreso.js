@@ -368,50 +368,118 @@ function skcLoadQrLib(){
     document.head.appendChild(s);
   });
 }
+// dic-2026 (Juan): carta tipo Pokemon - fondo de la pagina (ciudad submarina) MUY oscurecido para
+// que no le robe protagonismo al tiburon, marco y detalles holograficos plateados, logo SKILLCASH
+// Tools en blanco y rojo, sin la mascota.
+function skcImg(src){ return new Promise(res => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = src; }); }
+function skcHolo(ctx, x0, y0, x1, y1, a){
+  // "lamina" plateada con reflejos de arcoiris suaves (como las cartas holo)
+  const g = ctx.createLinearGradient(x0, y0, x1, y1);
+  [['#8f9bb0', 0], ['#f4f7ff', .12], ['#b9c6dc', .22], ['#ffd6f0', .32], ['#e9f2ff', .42], ['#9fe8ff', .52],
+   ['#c7cfde', .62], ['#fff3c4', .72], ['#d9c8ff', .82], ['#f4f7ff', .9], ['#8f9bb0', 1]].forEach(([c, o]) => g.addColorStop(o, c));
+  ctx.globalAlpha = a == null ? 1 : a;
+  return g;
+}
 async function skcBuildShareCanvas(rankIdx){
-  const W = 1080, H = 1350, c = document.createElement('canvas');
+  const W = 1080, H = 1512, c = document.createElement('canvas'); // proporcion de carta (63x88)
   c.width = W; c.height = H;
   const ctx = c.getContext('2d');
   const r = SKC_RANKS[rankIdx], p = skcProgressCache;
   const name = typeof getDisplayName === 'function' ? getDisplayName(currentUser) : '';
-  try{ await document.fonts.load('700 40px "Space Grotesk"'); }catch(e){}
+  try{ await Promise.all(['700 40px "Space Grotesk"', '900 40px Poppins', '700 40px Caveat'].map(f => document.fonts.load(f))); }catch(e){}
   const FONT = '"Space Grotesk", Inter, sans-serif';
-  const g = ctx.createLinearGradient(0, 0, 0, H);
-  g.addColorStop(0, '#0b1a33'); g.addColorStop(1, '#050913');
-  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-  ctx.strokeStyle = 'rgba(124,196,255,.25)'; ctx.lineWidth = 3;
-  ctx.beginPath(); ctx.roundRect(24, 24, W - 48, H - 48, 36); ctx.stroke();
-  ctx.fillStyle = '#8b8f9a'; ctx.font = '600 30px ' + FONT;
-  ctx.fillText('SKILLCASH  ·  LA MANADA', 80, 110);
+  const [bg, shark] = await Promise.all([skcImg('/assets/fondo/ciudad-submarina-1920.webp'), skcImg(SKC_RANK_IMG[rankIdx])]);
+  const R = 54, B = 26; // radio de la carta y grosor del marco holo
+
+  // 1) marco holografico (toda la carta) + bisel
+  ctx.save(); ctx.beginPath(); ctx.roundRect(0, 0, W, H, R); ctx.clip();
+  ctx.fillStyle = skcHolo(ctx, 0, 0, W, H); ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1;
+  ctx.globalAlpha = .35; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 6;
+  for(let i = -H; i < W + H; i += 90){ ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i + H * .6, H); ctx.stroke(); }
+  ctx.globalAlpha = 1; ctx.restore();
+
+  // 2) interior: fondo de la pagina muy oscurecido
+  const ix = B, iy = B, iw = W - 2 * B, ih = H - 2 * B;
+  ctx.save(); ctx.beginPath(); ctx.roundRect(ix, iy, iw, ih, R - 14); ctx.clip();
+  ctx.fillStyle = '#04070f'; ctx.fillRect(ix, iy, iw, ih);
+  if(bg){ const s = Math.max(iw / bg.width, ih / bg.height), w = bg.width * s, h = bg.height * s;
+    ctx.globalAlpha = .55; ctx.drawImage(bg, ix + (iw - w) / 2, iy + (ih - h) / 2, w, h); ctx.globalAlpha = 1; }
+  const dk = ctx.createLinearGradient(0, iy, 0, iy + ih);
+  dk.addColorStop(0, 'rgba(3,6,14,.78)'); dk.addColorStop(.5, 'rgba(3,6,14,.62)'); dk.addColorStop(1, 'rgba(3,6,14,.9)');
+  ctx.fillStyle = dk; ctx.fillRect(ix, iy, iw, ih);
+  ctx.restore();
+  ctx.strokeStyle = 'rgba(255,255,255,.35)'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.roundRect(ix + 6, iy + 6, iw - 12, ih - 12, R - 18); ctx.stroke();
+
+  // 3) cabecera: logo SKILLCASH Tools (blanco + rojo) y "nivel" a la derecha, como el HP de la carta
+  const hy = 118;
+  ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left';
+  ctx.font = '900 54px Poppins, ' + FONT; ctx.fillStyle = '#ffffff'; ctx.fillText('SKILL', 74, hy);
+  let x = 74 + ctx.measureText('SKILL').width + 2;
+  ctx.fillStyle = '#ff2f4f'; ctx.fillText('CASH', x, hy); x += ctx.measureText('CASH').width + 10;
+  ctx.font = '700 62px Caveat, cursive'; ctx.fillText('Tools', x, hy + 2);
+  ctx.textAlign = 'right';
+  ctx.font = '600 24px ' + FONT; ctx.fillStyle = '#aeb6c6'; ctx.fillText('NIVEL', W - 74 - 100, hy);
+  ctx.font = '800 58px ' + FONT; ctx.fillStyle = skcHolo(ctx, W - 180, hy - 50, W - 70, hy); ctx.fillText(`${rankIdx + 1}/${SKC_RANKS.length}`, W - 74, hy + 2); ctx.globalAlpha = 1;
+
+  // 4) ventana de la ilustracion con marco holo fino
+  const ax = 74, ay = 160, aw = W - 148, ah = 640;
+  ctx.save(); ctx.beginPath(); ctx.roundRect(ax - 8, ay - 8, aw + 16, ah + 16, 26); ctx.fillStyle = skcHolo(ctx, ax, ay, ax + aw, ay + ah); ctx.fill(); ctx.restore(); ctx.globalAlpha = 1;
+  ctx.save(); ctx.beginPath(); ctx.roundRect(ax, ay, aw, ah, 20); ctx.clip();
+  ctx.fillStyle = '#050a16'; ctx.fillRect(ax, ay, aw, ah);
+  if(bg){ const s = Math.max(aw / bg.width, ah / bg.height) * 1.5, w = bg.width * s, h = bg.height * s;
+    ctx.globalAlpha = .32; ctx.drawImage(bg, ax + (aw - w) / 2, ay + (ah - h) * .35, w, h); ctx.globalAlpha = 1; }
+  const glow = ctx.createRadialGradient(W / 2, ay + ah * .55, 40, W / 2, ay + ah * .55, aw * .62);
+  glow.addColorStop(0, 'rgba(56,189,248,.16)'); glow.addColorStop(1, 'rgba(3,6,14,.75)');
+  ctx.fillStyle = glow; ctx.fillRect(ax, ay, aw, ah);
+  // destellos holo diagonales muy suaves dentro de la ventana
+  ctx.fillStyle = skcHolo(ctx, ax, ay + ah, ax + aw, ay); // (skcHolo pone globalAlpha: ajustarlo DESPUES)
+  ctx.globalCompositeOperation = 'screen'; ctx.globalAlpha = .08; ctx.fillRect(ax, ay, aw, ah);
+  ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
   // burbujas
-  ctx.strokeStyle = 'rgba(124,196,255,.18)'; ctx.lineWidth = 3;
-  [[160, 300, 18], [930, 260, 26], [880, 560, 12], [200, 640, 22], [540, 200, 10]].forEach(([x, y, rad]) => { ctx.beginPath(); ctx.arc(x, y, rad, 0, 7); ctx.stroke(); });
-  const img = await new Promise(res => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = SKC_RANK_IMG[rankIdx]; });
-  if(img){ const w = 760, h = w * 66 / 122; ctx.drawImage(img, (W - w) / 2, 200, w, h); }
+  ctx.strokeStyle = 'rgba(160,220,255,.22)'; ctx.lineWidth = 3;
+  [[150, 260, 16], [ax + aw - 90, 230, 24], [ax + aw - 140, 640, 11], [190, 700, 20], [560, 210, 9]].forEach(([bx, by, rad]) => { ctx.beginPath(); ctx.arc(bx, by, rad, 0, 7); ctx.stroke(); });
+  if(shark){ const w = aw * .94, h = w * shark.height / shark.width;
+    ctx.shadowColor = 'rgba(0,0,0,.6)'; ctx.shadowBlur = 40; ctx.shadowOffsetY = 24;
+    ctx.drawImage(shark, ax + (aw - w) / 2, ay + (ah - h) / 2 + 10, w, h); ctx.shadowColor = 'transparent'; }
+  ctx.restore();
+
+  // 5) nombre del tiburon en placa con letras plateadas
   ctx.textAlign = 'center';
-  ctx.fillStyle = '#8b8f9a'; ctx.font = '600 34px ' + FONT;
-  ctx.fillText((name || 'Mi tiburón').toUpperCase().slice(0, 22) + ' ES', W / 2, 740);
-  ctx.fillStyle = '#ffffff'; ctx.font = '700 84px ' + FONT;
-  ctx.fillText(r.name.toUpperCase(), W / 2, 840, W - 120);
+  ctx.fillStyle = '#aeb6c6'; ctx.font = '600 30px ' + FONT; ctx.letterSpacing = '4px';
+  ctx.fillText((name || 'Mi tiburón').toUpperCase().slice(0, 22) + ' ES', W / 2, 872);
+  ctx.letterSpacing = '0px';
+  ctx.font = '800 96px ' + FONT;
+  ctx.fillStyle = skcHolo(ctx, W / 2 - 330, 900, W / 2 + 330, 980); ctx.fillText(r.name.toUpperCase(), W / 2, 975, W - 160); ctx.globalAlpha = 1;
+  ctx.fillStyle = '#c8d0de'; ctx.font = 'italic 500 27px ' + FONT;
+  ctx.fillText(r.fact.length > 70 ? r.fact.slice(0, 68) + '…' : r.fact, W / 2, 1028, W - 170);
+
+  // 6) estadisticas en cajitas de vidrio con borde holo
   if(p){
     const cols = [['RACHA', p.streak.current + ' días'], ['CICATRICES', p.scarsEarned + '/' + SKC_SCAR_MAX], ['RANGO', (rankIdx + 1) + '/' + SKC_RANKS.length]];
+    const bw = 290, bh = 140, gap = 24, sx = (W - (bw * 3 + gap * 2)) / 2, sy = 1068;
     cols.forEach(([label, val], i) => {
-      const cx = W / 2 + (i - 1) * 300;
-      ctx.fillStyle = '#ffffff'; ctx.font = '700 56px ' + FONT; ctx.fillText(String(val), cx, 970);
-      ctx.fillStyle = '#8b8f9a'; ctx.font = '600 24px ' + FONT; ctx.fillText(label, cx, 1010);
+      const bx = sx + i * (bw + gap);
+      ctx.save(); ctx.beginPath(); ctx.roundRect(bx, sy, bw, bh, 20); ctx.fillStyle = 'rgba(10,18,36,.72)'; ctx.fill();
+      ctx.lineWidth = 3; ctx.strokeStyle = skcHolo(ctx, bx, sy, bx + bw, sy + bh, .9); ctx.stroke(); ctx.restore(); ctx.globalAlpha = 1;
+      ctx.fillStyle = '#ffffff'; ctx.font = '700 52px ' + FONT; ctx.fillText(String(val), bx + bw / 2, sy + 76);
+      ctx.fillStyle = '#9aa3b5'; ctx.font = '600 22px ' + FONT; ctx.fillText(label, bx + bw / 2, sy + 112);
     });
   }
+
+  // 7) pie: invitacion + QR
   ctx.textAlign = 'left';
-  ctx.fillStyle = '#ffffff'; ctx.font = '700 34px ' + FONT;
-  ctx.fillText('Crece conmigo en la manada', 80, 1220);
-  ctx.fillStyle = '#8b8f9a'; ctx.font = '500 28px ' + FONT;
-  ctx.fillText('Opera en Bitunix · juanskillcash.com', 80, 1262);
+  ctx.fillStyle = '#ffffff'; ctx.font = '700 36px ' + FONT;
+  ctx.fillText('Crece conmigo en la manada', 74, 1342);
+  ctx.fillStyle = '#9aa3b5'; ctx.font = '500 27px ' + FONT;
+  ctx.fillText('Opera en Bitunix · juanskillcash.com', 74, 1386);
   if(await skcLoadQrLib()){
     const qr = qrcode(0, 'M'); qr.addData(SKC_REF_LINK); qr.make();
-    const n = qr.getModuleCount(), box = 170, cell = box / (n + 2), qx = W - 80 - box, qy = 1120;
+    const n = qr.getModuleCount(), box = 176, cell = box / (n + 2), qx = W - 74 - box, qy = 1256;
+    ctx.save(); ctx.beginPath(); ctx.roundRect(qx - 6, qy - 6, box + 12, box + 12, 16); ctx.fillStyle = skcHolo(ctx, qx, qy, qx + box, qy + box); ctx.fill(); ctx.restore(); ctx.globalAlpha = 1;
     ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.roundRect(qx, qy, box, box, 12); ctx.fill();
     ctx.fillStyle = '#050913';
-    for(let y = 0; y < n; y++) for(let x = 0; x < n; x++) if(qr.isDark(y, x)) ctx.fillRect(qx + (x + 1) * cell, qy + (y + 1) * cell, Math.ceil(cell), Math.ceil(cell));
+    for(let y = 0; y < n; y++) for(let xx = 0; xx < n; xx++) if(qr.isDark(y, xx)) ctx.fillRect(qx + (xx + 1) * cell, qy + (y + 1) * cell, Math.ceil(cell), Math.ceil(cell));
   }
   return c;
 }
@@ -422,11 +490,19 @@ async function skcOpenShareCard(rankIdx){
   const file = new File([blob], 'mi-rango-skillcash.png', { type: 'image/png' });
   const ov = document.createElement('div');
   ov.className = 'share-card-overlay skc-share-top';
-  ov.innerHTML = '<div class="share-card-panel" role="dialog" aria-label="Compartir mi rango"><img alt="Tarjeta para compartir">' +
+  ov.innerHTML = '<div class="share-card-panel" role="dialog" aria-label="Compartir mi rango"><div class="skc-holo-card"><img alt="Tarjeta para compartir"><span class="skc-holo-shine" aria-hidden="true"></span></div>' +
     '<div class="share-card-actions"><button type="button" data-act="close">Cerrar</button><button type="button" data-act="download">Descargar</button>' +
     '<button type="button" class="primary" data-act="share">Compartir</button></div>' +
     '<p class="share-card-note">Súbela a tus historias o estados: el QR lleva al registro de Bitunix de la manada.</p></div>';
   ov.querySelector('img').src = url;
+  // efecto carta holo: se inclina y el brillo se mueve con el dedo/mouse
+  const holo = ov.querySelector('.skc-holo-card');
+  holo.addEventListener('pointermove', e => {
+    const b = holo.getBoundingClientRect(), px = (e.clientX - b.left) / b.width, py = (e.clientY - b.top) / b.height;
+    holo.style.setProperty('--rx', ((.5 - py) * 14).toFixed(2) + 'deg'); holo.style.setProperty('--ry', ((px - .5) * 14).toFixed(2) + 'deg');
+    holo.style.setProperty('--px', (px * 100).toFixed(1) + '%'); holo.style.setProperty('--py', (py * 100).toFixed(1) + '%');
+  });
+  holo.addEventListener('pointerleave', () => { ['--rx', '--ry', '--px', '--py'].forEach(k => holo.style.removeProperty(k)); });
   const shareBtn = ov.querySelector('[data-act="share"]');
   if(!(navigator.canShare && navigator.canShare({ files: [file] }))) shareBtn.style.display = 'none';
   ov.addEventListener('click', async e => {
