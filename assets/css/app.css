@@ -5606,3 +5606,17 @@ body:has(.sidebar.mobile-open) #pwaInstallBtn{display:none !important}
   background-size:250% 250%;animation:skcHoloMove 5s ease-in-out infinite alternate}
 @keyframes skcHoloMove{from{background-position:0% 0%}to{background-position:100% 100%}}
 @media(prefers-reduced-motion:reduce){.skc-holo-shine{animation:none}.skc-holo-card{transform:none}}
+
+/* "Mi tiburón" (dic-2026, Juan: "que no se vea solo azul de fondo"): mismo fondo de la carta para
+   compartir - ciudad submarina MUY oscurecida (mas clara del lado del tiburon, mas oscura del lado
+   del texto para que se lea) y la luz holo que pasa despacio POR DETRAS del tiburon. */
+:root:not([data-tono="claro"]) .skc-prog-hero{position:relative;overflow:hidden;isolation:isolate;
+  background:linear-gradient(90deg, rgba(3,6,14,.45) 0%, rgba(3,6,14,.7) 48%, rgba(3,6,14,.9) 100%),
+    url('/assets/fondo/ciudad-submarina-1920.webp') center 40% / cover no-repeat, #04070f}
+:root:not([data-tono="claro"]) .skc-prog-hero::before{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:linear-gradient(115deg, transparent 25%, rgba(255,120,200,.10) 36%, rgba(120,220,255,.12) 45%, rgba(255,240,150,.09) 54%, rgba(190,160,255,.10) 63%, transparent 74%);
+  background-size:250% 250%;mix-blend-mode:screen;animation:skcHoloMove 9s ease-in-out infinite alternate}
+:root:not([data-tono="claro"]) .skc-prog-hero > *{position:relative}
+@media(max-width:600px){:root:not([data-tono="claro"]) .skc-prog-hero{background:linear-gradient(180deg, rgba(3,6,14,.45) 0%, rgba(3,6,14,.72) 45%, rgba(3,6,14,.9) 100%),
+    url('/assets/fondo/ciudad-submarina-movil.webp') center 30% / cover no-repeat, #04070f}}
+@media(prefers-reduced-motion:reduce){.skc-prog-hero::before{animation:none}}
