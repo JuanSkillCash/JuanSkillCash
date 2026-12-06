@@ -10,7 +10,7 @@
 -- Entran todas las personas que han entrado al menos una vez (fila 'daily_visit').
 --
 -- OJO, si cambian las reglas en la pagina hay que cambiarlas AQUI TAMBIEN:
---   - niveles de cada cicatriz = SKC_SCARS en assets/js/app/29d-core-06c-progreso.js (27 en total desde Tiburón Veterano)
+--   - niveles de cada cicatriz = SKC_SCARS en assets/js/app/29d-core-06c-progreso.js (45 en total desde las 6 de largo plazo, dic-2026)
 --   - el dueño y los probadores son Megalodon fijo = OWNER_USER_ID / TESTER_BITUNIX_UIDS
 --     en assets/js/app/29c-core-06b-extras.js
 --
@@ -20,6 +20,10 @@
 -- Ejecutar en el SQL editor de Supabase. Seguro de correr mas de una vez (volver a correrlo
 -- cada vez que cambie este archivo).
 --
+-- dic-2026 (2): + 6 cicatrices de LARGO plazo: Leyenda del Arrecife (visitas 150/250/365), Racha de
+-- Hierro (mejor racha 60/120/365), Mes Perfecto (meses completos 1/3/6), Raices Profundas (meses desde
+-- que creo la cuenta 3/6/12), Dominio del Oceano (meses Gran Blanco+ 1/3/6), Oraculo de la Manada
+-- (trivias 100/180/365).
 -- dic-2026: + cicatriz "Tiburon Veterano" (meses con tiburon, niveles 3/6/12), que sale de
 -- user_exchange_volume_history. Por eso tambien se deja que cada persona lea SU PROPIO historial
 -- (la pagina cuenta sus meses; nadie ve el historial de otro).
@@ -76,9 +80,18 @@ begin
     where e.user_id in (select user_id from players)
     group by e.user_id
   ),
-  mo as (  -- meses con tiburon (cicatriz Tiburon Veterano)
-    select h.user_id, count(*) as months from user_exchange_volume_history h
-    where h.current_rank <> 'sin_rango' group by h.user_id
+  mo as (  -- meses con tiburon (Tiburon Veterano) y meses Gran Blanco o mas (Dominio del Oceano)
+    select h.user_id, count(*) filter (where h.current_rank <> 'sin_rango') as months,
+           count(*) filter (where h.current_rank in ('gran_blanco', 'ballena', 'alfa')) as big_months
+    from user_exchange_volume_history h group by h.user_id
+  ),
+  pm as (  -- meses completos pasados con todos sus dias (Mes Perfecto)
+    select x.user_id, count(*) as perfect_months from (
+      select user_id, date_trunc('month', d) as m, count(*) as n from days group by user_id, date_trunc('month', d)
+    ) x
+    where x.m < date_trunc('month', v_today::timestamp)
+      and x.n >= extract(day from (x.m + interval '1 month' - interval '1 day'))
+    group by x.user_id
   ),
   jr as (
     select t.user_id, count(*) as journal, count(*) filter (where t.pnl > 0) as wins
@@ -100,13 +113,16 @@ begin
       coalesce(ev.purchases, 0) as purchases, coalesce(ev.profile, 0) as profile, coalesce(ev.telegram, 0) as telegram,
       greatest(coalesce(ev.bitunix, 0), (select count(*) from user_exchange_connections c
                where c.user_id = p.user_id and c.exchange = 'bitunix' and c.status = 'connected')) as bitunix,
-      coalesce(jr.journal, 0) as journal, coalesce(jr.wins, 0) as wins, coalesce(mo.months, 0) as months
+      coalesce(jr.journal, 0) as journal, coalesce(jr.wins, 0) as wins, coalesce(mo.months, 0) as months,
+      coalesce(mo.big_months, 0) as big_months, coalesce(pm.perfect_months, 0) as perfect_months,
+      floor(extract(epoch from (now() - u.created_at)) / (30.44 * 86400))::int as age
     from players p
     join auth.users u on u.id = p.user_id
     left join streaks s on s.user_id = p.user_id
     left join ev on ev.user_id = p.user_id
     left join jr on jr.user_id = p.user_id
     left join mo on mo.user_id = p.user_id
+    left join pm on pm.user_id = p.user_id
   ),
   scored as (
     select b.*,
@@ -118,6 +134,12 @@ begin
       + (b.journal >= 1)::int + (b.journal >= 25)::int + (b.journal >= 100)::int
       + (b.wins >= 1)::int + (b.wins >= 10)::int + (b.wins >= 50)::int
       + (b.months >= 3)::int + (b.months >= 6)::int + (b.months >= 12)::int
+      + (b.visits >= 150)::int + (b.visits >= 250)::int + (b.visits >= 365)::int
+      + (b.best >= 60)::int + (b.best >= 120)::int + (b.best >= 365)::int
+      + (b.perfect_months >= 1)::int + (b.perfect_months >= 3)::int + (b.perfect_months >= 6)::int
+      + (b.age >= 3)::int + (b.age >= 6)::int + (b.age >= 12)::int
+      + (b.big_months >= 1)::int + (b.big_months >= 3)::int + (b.big_months >= 6)::int
+      + (b.trivia >= 100)::int + (b.trivia >= 180)::int + (b.trivia >= 365)::int
       + (b.profile >= 1)::int + (b.telegram >= 1)::int + (b.bitunix >= 1)::int )::int as sc,
       case b.rk when 'cria' then 1 when 'explorador' then 2 when 'cazador' then 3 when 'depredador' then 4
                 when 'gran_blanco' then 5 when 'ballena' then 6 when 'alfa' then 7 else 0 end as rk_ord

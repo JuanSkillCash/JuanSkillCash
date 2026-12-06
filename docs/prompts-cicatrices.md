@@ -4,7 +4,7 @@ Juan dijo que los íconos de línea se veían "feos, no reales". La idea es tene
 ilustrada por cicatriz, con el mismo estilo de los tiburones ("Semi-realistic painterly
 illustration", ver docs/estilo-banners-atlantis-tiburones.md).
 
-- **UNA imagen por cicatriz** (11 en total, no 33). El nivel bronce/plata/oro lo pinta la página
+- **UNA imagen por cicatriz** (17 en total desde dic-2026, no 51). El nivel bronce/plata/oro lo pinta la página
   con un aro de color y brillo alrededor. Bloqueada = en gris.
 - **Metal neutro** (bronce oscuro) para que el tinte de la página se lea bien.
 - **Formato**: cuadrada 1:1, sin texto. Juan le quita el fondo en Canva y la sube como PNG.
@@ -32,3 +32,9 @@ Semi-realistic painterly illustration of a single round battle medallion badge, 
 | perfil | Identidad Propia | `a shark silhouette inside an oval portrait frame` |
 | telegram | Radio de la Manada | `a paper plane flying through sonar radio waves` |
 | bitunix | Aguas Profundas | `a ship anchor with a shark circling it` |
+| leyenda | Leyenda del Arrecife | `a stone crown resting on top of a coral reef` |
+| hierro | Racha de Hierro | `an iron shield with a shark fin emblem and a burning flame behind it` |
+| perfecto | Mes Perfecto | `a full stone calendar with every day carved with a small check mark` |
+| raices | Raíces Profundas | `deep roots of an ancient coral tree wrapping around a shark tooth` |
+| dominio | Dominio del Océano | `a giant wave with a great white shark fin cutting through it` |
+| oraculo | Oráculo de la Manada | `a glowing all-seeing eye inside a shark jaw, like an ancient oracle` |

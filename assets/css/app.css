@@ -5564,3 +5564,19 @@ body:has(.sidebar.mobile-open) #pwaInstallBtn{display:none !important}
 #skcHeroInfo .skc-lp-level{display:block;margin:2px 0 4px}
 #skcHeroInfo [data-act="hero-back"]{margin-top:12px}
 @media(max-width:600px){#skcHeroInfo .skc-lp-tag{align-self:center}}
+
+/* filtros de Cicatrices (dic-2026): Todas / Conseguidas / Me faltan / Bronce / Plata / Oro */
+.skc-scar-filters{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 14px}
+.skc-scar-filter{--fc:var(--sb-glow,var(--accent));display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:999px;cursor:pointer;
+  font:600 12.5px 'Space Grotesk',sans-serif;color:var(--muted2);background:transparent;border:1px solid color-mix(in srgb, var(--white) 14%, transparent);transition:all .2s ease}
+.skc-scar-filter b{font:700 11px 'Space Mono',monospace;color:var(--muted)}
+.skc-scar-filter.m-1{--fc:#d08a4a}.skc-scar-filter.m-2{--fc:#c9d1dc}.skc-scar-filter.m-3{--fc:var(--gold)}
+.skc-scar-filter[class*=" m-"]::before{content:'';width:9px;height:9px;border-radius:50%;background:var(--fc);box-shadow:0 0 6px -1px var(--fc)}
+.skc-scar-filter:hover{color:var(--white);border-color:color-mix(in srgb, var(--fc) 55%, transparent)}
+.skc-scar-filter.is-on{color:var(--white);border-color:var(--fc);background:color-mix(in srgb, var(--fc) 16%, transparent)}
+.skc-scar-filter.is-on b{color:var(--white)}
+/* en vista de un metal, la que falta va oscura pero la barra se pinta del metal que se busca */
+.skc-scar.want-1{--want:#d08a4a}.skc-scar.want-2{--want:#c9d1dc}.skc-scar.want-3{--want:var(--gold)}
+.skc-scar[class*="want-"] .skc-scar-bar i{background:var(--want)}
+.skc-scar-empty{grid-column:1/-1;text-align:center;color:var(--muted2);font-size:13px;padding:18px 0}
+@media(max-width:600px){.skc-scar-filters{gap:6px}.skc-scar-filter{padding:6px 11px;font-size:12px}}
