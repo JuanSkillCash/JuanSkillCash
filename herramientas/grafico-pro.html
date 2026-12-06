@@ -7,7 +7,7 @@
      (es una app a pantalla completa, sin el menu del sitio). Codigo en assets/js/grafico-pro/ y
      assets/css/grafico-pro.css. noindex mientras sea beta. -->
 <meta name="robots" content="noindex">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://skillcash-mercados.juanchodigital86.workers.dev wss://fapi.bitunix.com https://api.bitget.com wss://ws.bitget.com https://api.bybit.com wss://stream.bybit.com https://data-api.binance.vision wss://data-stream.binance.vision https://fapi.binance.com wss://fstream.binance.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://s3.tradingview.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://skillcash-mercados.juanchodigital86.workers.dev wss://fapi.bitunix.com https://api.bitget.com wss://ws.bitget.com https://api.bybit.com wss://stream.bybit.com https://data-api.binance.vision wss://data-stream.binance.vision https://fapi.binance.com wss://fstream.binance.com; frame-src https://www.tradingview-widget.com https://s.tradingview.com https://www.tradingview.com https://s3.tradingview.com; object-src 'none'; base-uri 'self'; form-action 'self'">
 <title>Gráfico Pro – SkillCash Tools</title>
 <meta name="description" content="Gráfico profesional gratis: velas en vivo de Bitunix, Bitget, Bybit y Binance, indicadores sin límite, dibujos y lista de seguimiento.">
 <meta name="theme-color" content="#0b0e1a">
@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
 <link rel="preconnect" href="https://skillcash-mercados.juanchodigital86.workers.dev" crossorigin>
-<link rel="stylesheet" href="/assets/css/grafico-pro.css?v=a84a0e39">
+<link rel="stylesheet" href="/assets/css/grafico-pro.css?v=95b7d4c5">
 </head>
 <body>
 <div class="gp-app">
@@ -68,6 +68,7 @@
       <div id="gpPaneLegends"></div>
       <div class="gp-overlay" id="gpOverlay" hidden></div>
       <div class="gp-toast" id="gpToast" hidden></div>
+      <div class="gp-tv" id="gpTv" hidden></div>
     </main>
 
     <aside class="gp-watch" id="gpWatch">
@@ -104,7 +105,7 @@
 <div class="gp-modal" id="gpSymModal" hidden>
   <div class="gp-dialog gp-dialog-tall" role="dialog" aria-label="Buscar símbolo">
     <div class="gp-dialog-head"><b>Buscar</b><button class="gp-icon-btn" data-close title="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-    <input class="gp-search" id="gpSymInput" placeholder="Ej.: SOL, BTC, oro, SPY…" autocomplete="off" spellcheck="false">
+    <input class="gp-search" id="gpSymInput" placeholder="Ej.: SOL, oro, tesla, EURUSD, peso colombiano…" autocomplete="off" spellcheck="false">
     <div class="gp-tabs" id="gpSymTabs">
       <button data-ex="ALL" class="is-on">Todos</button>
       <button data-ex="BITUNIX">Bitunix</button>
@@ -112,6 +113,7 @@
       <button data-ex="BYBIT">Bybit</button>
       <button data-ex="BINANCEF">Binance Futuros</button>
       <button data-ex="BINANCE">Binance Spot</button>
+      <button data-ex="TV">Acciones, índices y divisas</button>
     </div>
     <div class="gp-sym-list" id="gpSymList"></div>
   </div>
@@ -134,6 +136,6 @@
 <script src="/assets/js/grafico-pro/datos.js?v=895a1e73"></script>
 <script src="/assets/js/grafico-pro/indicadores.js?v=e44e34d5"></script>
 <script src="/assets/js/grafico-pro/dibujos.js?v=94c18e8f"></script>
-<script src="/assets/js/grafico-pro/app.js?v=cf2a8c93"></script>
+<script src="/assets/js/grafico-pro/app.js?v=e70b2106"></script>
 </body>
 </html>

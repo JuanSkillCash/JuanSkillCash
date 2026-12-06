@@ -171,3 +171,10 @@ svg{width:18px;height:18px;flex:none}
   .gp-dialog{border-radius:0;max-height:none;height:100%;width:100%}
   .gp-dialog-sm{height:auto;margin:auto 12px;border-radius:14px}
 }
+
+/* ---- respaldo TradingView (acciones, indices, divisas) ---- */
+.gp-tv{position:absolute;inset:0;z-index:7;background:var(--gp-bg)}
+.gp-tv[hidden]{display:none}
+body.gp-tv-mode .gp-tools,body.gp-tv-mode .gp-top-ctrls,body.gp-tv-mode .gp-perp,body.gp-tv-mode #gpLegend,body.gp-tv-mode #gpPaneLegends{display:none}
+.gp-sym-sec{font-size:11px;letter-spacing:.5px;text-transform:uppercase;color:var(--gp-dim);padding:14px 10px 6px;border-top:1px solid var(--gp-border);margin-top:6px}
+.gp-sym-sec span{text-transform:none;letter-spacing:0}

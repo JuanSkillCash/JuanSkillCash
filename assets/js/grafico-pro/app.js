@@ -31,8 +31,27 @@ function saveState(){ try { localStorage.setItem(STORE, JSON.stringify(state)); 
 
 /* nombres amigables de los activos que no son cripto (Bitunix tiene perpetuos de oro, indices...) */
 const NOMBRES = { XAU: 'Oro', XAG: 'Plata', PAXG: 'Oro tokenizado (PAXG)', XAUT: 'Oro tokenizado (XAUT)', SPY: 'S&P 500 (ETF SPY)',
-  QQQ: 'Nasdaq 100 (ETF QQQ)', CL: 'Petróleo WTI', TSLA: 'Tesla', AAPL: 'Apple', NVDA: 'Nvidia', BTC: 'Bitcoin', ETH: 'Ethereum',
-  SOL: 'Solana', XRP: 'XRP', DOGE: 'Dogecoin', BNB: 'BNB' };
+  QQQ: 'Nasdaq 100 (ETF QQQ)', CL: 'Petróleo WTI', BZ: 'Petróleo Brent', NG: 'Gas natural', COPPER: 'Cobre', XPT: 'Platino', XPD: 'Paladio',
+  IWM: 'Russell 2000 (ETF IWM)', DIA: 'Dow Jones (ETF DIA)', GDX: 'Mineras de oro (ETF GDX)', IBIT: 'ETF de Bitcoin (IBIT)', BITO: 'ETF de futuros de Bitcoin (BITO)',
+  EWZ: 'Brasil (ETF EWZ)', EWJ: 'Japón (ETF EWJ)', EWY: 'Corea (ETF EWY)', EWT: 'Taiwán (ETF EWT)',
+  TSLA: 'Tesla', AAPL: 'Apple', NVDA: 'Nvidia', MSFT: 'Microsoft', AMZN: 'Amazon', GOOGL: 'Google / Alphabet', META: 'Meta / Facebook',
+  NFLX: 'Netflix', AMD: 'AMD', INTC: 'Intel', AVGO: 'Broadcom', ASML: 'ASML', TSM: 'TSMC', ARM: 'Arm', MU: 'Micron', QCOM: 'Qualcomm',
+  ORCL: 'Oracle', CRM: 'Salesforce', ADBE: 'Adobe', IBM: 'IBM', CSCO: 'Cisco', DELL: 'Dell', PLTR: 'Palantir', SNOW: 'Snowflake',
+  COIN: 'Coinbase', MSTR: 'MicroStrategy / Strategy', HOOD: 'Robinhood', CRCL: 'Circle', MARA: 'MARA (minera de Bitcoin)', RIOT: 'Riot (minera de Bitcoin)',
+  CLSK: 'CleanSpark (minera)', IREN: 'IREN (minera)', BMNR: 'BitMine', GME: 'GameStop', AMC: 'AMC', BABA: 'Alibaba', BIDU: 'Baidu',
+  JPM: 'JPMorgan', GS: 'Goldman Sachs', BAC: 'Bank of America', V: 'Visa', MA: 'Mastercard', PYPL: 'PayPal', BRKB: 'Berkshire Hathaway',
+  KO: 'Coca-Cola', MCD: "McDonald's", DIS: 'Disney', NKE: 'Nike', COST: 'Costco', WMT: 'Walmart', HD: 'Home Depot', LLY: 'Eli Lilly',
+  JNJ: 'Johnson & Johnson', PFE: 'Pfizer', MRK: 'Merck', ABBV: 'AbbVie', BA: 'Boeing', CAT: 'Caterpillar', UBER: 'Uber', ABNB: 'Airbnb',
+  SHOP: 'Shopify', MELI: 'Mercado Libre', SPOT: 'Spotify', RDDT: 'Reddit', DJT: 'Trump Media', IONQ: 'IonQ (cuántica)', RGTI: 'Rigetti (cuántica)',
+  SMCI: 'Super Micro', ANET: 'Arista', CRWD: 'CrowdStrike', NET: 'Cloudflare', DDOG: 'Datadog', APP: 'AppLovin', ASTS: 'AST SpaceMobile',
+  CVX: 'Chevron', XOM: 'Exxon', BP: 'BP', BYD: 'BYD', FUTU: 'Futu', IBKR: 'Interactive Brokers', EBAY: 'eBay', CPNG: 'Coupang', CCL: 'Carnival',
+  BTC: 'Bitcoin', ETH: 'Ethereum', SOL: 'Solana', XRP: 'XRP', DOGE: 'Dogecoin', BNB: 'BNB', ADA: 'Cardano', AVAX: 'Avalanche', LINK: 'Chainlink',
+  DOT: 'Polkadot', LTC: 'Litecoin', TRX: 'Tron', TON: 'Toncoin', SUI: 'Sui', PEPE: 'Pepe', SHIB: 'Shiba Inu' };
+/* palabras extra para encontrarlos (en español e inglés), no se muestran */
+const ALIAS = { XAU: 'GOLD', XAG: 'SILVER', PAXG: 'ORO GOLD', XAUT: 'ORO GOLD TETHER', CL: 'OIL CRUDO WTI USOIL', BZ: 'OIL CRUDO BRENT UKOIL',
+  NG: 'NATGAS GAS', COPPER: 'HG', SPY: 'SP500 SPX SANDP INDICE', QQQ: 'NASDAQ NDX NAS100', DIA: 'DOW US30', IWM: 'RUSSELL',
+  GOOGL: 'GOOG', META: 'FB', BRKB: 'BERKSHIRE BUFFETT', MSTR: 'SAYLOR', TSM: 'TAIWAN SEMICONDUCTOR', XPT: 'PLATINUM', XPD: 'PALLADIUM' };
+const plain = x => String(x || '').toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Z0-9]/g, '');
 const EX_LABEL = { BITUNIX: 'Bitunix', BITGET: 'Bitget', BYBIT: 'Bybit', BINANCE: 'Binance', BINANCEF: 'Binance Futuros' };
 function marketLabel(m){ return m === 'perp' ? 'Perpetuo' : 'Spot'; }
 function shortLabel(id){
@@ -330,6 +349,7 @@ async function fetchBack(adapter, sym, tf, endMs, count){
 function initialCount(){ return Math.min(3000, Math.max(400, 500 * tfInfo.factor)); }
 
 async function loadSymbol(){
+  closeTradingView();
   const token = ++loadToken;
   if(unsubBars){ unsubBars(); unsubBars = null; }
   // una vela en vivo del grafico anterior que todavia no se pinto NO debe caer en el nuevo
@@ -701,17 +721,18 @@ $('#gpSymInput').addEventListener('keydown', e => {
 });
 function symbolMatches(s, q){
   if(!q) return 1;
-  const name = (NOMBRES[s.base] || '').toUpperCase();
   if(s.base === q) return 4;
   if(s.sym === q) return 4;
   if(s.base.startsWith(q)) return 3;
-  if(name && name.normalize('NFD').replace(/[̀-ͯ]/g, '').includes(q)) return 2.5;
+  const name = plain(NOMBRES[s.base]);
+  if(name && name.includes(q)) return 2.5;
+  if(ALIAS[s.base] && ALIAS[s.base].split(' ').some(w => w.startsWith(q))) return 2.5;
   if(s.sym.includes(q)) return 1.5;
   return 0;
 }
 function renderSymbolResults(){
   const q = $('#gpSymInput').value.trim().toUpperCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[\/\-\s]/g, '').replace(/\.P$/, '');
-  const exs = symFilter === 'ALL' ? Object.keys(EXCHANGES) : [symFilter];
+  const exs = symFilter === 'ALL' ? Object.keys(EXCHANGES) : symFilter === 'TV' ? [] : [symFilter];
   let all = [];
   exs.forEach(ex => { (symbolCache[ex] || []).forEach(s => all.push(s)); });
   const exOrder = { BITUNIX: 0, BITGET: 1, BYBIT: 2, BINANCEF: 3, BINANCE: 4 };
@@ -725,14 +746,103 @@ function renderSymbolResults(){
     (NOMBRES[s.base] ? '<small>' + NOMBRES[s.base] + '</small>' : '') + '</span><span class="gp-sym-ex">' + marketLabel(s.market) + ' · ' + EX_LABEL[s.ex] + '</span></button>').join('') +
     (loading ? '<p class="gp-muted">Cargando listas de los exchanges…</p>' : '') +
     (errs.length ? '<p class="gp-muted">No se pudo cargar la lista de ' + errs.map(e => EX_LABEL[e]).join(', ') + ' desde tu red.</p>' : '') +
-    (!top.length && !loading ? '<p class="gp-muted">No hay resultados para “' + escapeHtml(q) + '”.</p>' : '');
+    (!top.length && !loading ? '<p class="gp-muted">No está en los exchanges' + (q ? ' “' + escapeHtml($('#gpSymInput').value.trim()) + '”' : '') + '.</p>' : '') +
+    (symFilter === 'ALL' || symFilter === 'TV' ? tvSectionHtml(q) : '');
 }
 $('#gpSymList').addEventListener('click', e => {
+  const tvb = e.target.closest('[data-tv]');
+  if(tvb){ closeModal(symModal); openTradingView(tvb.dataset.tv, tvb.dataset.tvname); return; }
   const b = e.target.closest('[data-id]'); if(!b) return;
   closeModal(symModal);
   state.symbol = b.dataset.id;
   loadSymbol();
 });
+
+
+/* ------------------------------ respaldo: grafico gratuito de TradingView ------------------------------
+   Para lo que NO esta en los exchanges (acciones en general, indices, divisas, bonos). Es el widget
+   gratuito "Advanced Chart" de TradingView (permitido en sitios con su marca visible, que el widget
+   ya trae); tiene su propio buscador para cambiar de activo. Ahi NO aplican nuestros indicadores
+   ni dibujos: es su grafico. Los datos de bolsa con licencia comercial son de pago (dic-2026). */
+const TV_POPULARES = [
+  { sym: 'SP:SPX', name: 'S&P 500 (índice)', k: 'SPX SP500 S&P SANDP INDICE' },
+  { sym: 'NASDAQ:NDX', name: 'Nasdaq 100 (índice)', k: 'NDX NASDAQ NAS100' },
+  { sym: 'DJ:DJI', name: 'Dow Jones', k: 'DJI DOW JONES DOWJONES US30' },
+  { sym: 'TVC:DXY', name: 'Índice del dólar (DXY)', k: 'DXY DOLAR DOLLAR INDICE' },
+  { sym: 'TVC:VIX', name: 'VIX (índice del miedo)', k: 'VIX MIEDO VOLATILIDAD' },
+  { sym: 'TVC:GOLD', name: 'Oro (contado)', k: 'GOLD ORO XAUUSD' },
+  { sym: 'TVC:SILVER', name: 'Plata (contado)', k: 'SILVER PLATA XAGUSD' },
+  { sym: 'TVC:USOIL', name: 'Petróleo WTI', k: 'USOIL WTI PETROLEO OIL CRUDO' },
+  { sym: 'TVC:US10Y', name: 'Bono EE. UU. 10 años', k: 'US10Y BONO BONOS TESORO TREASURY' },
+  { sym: 'FX:EURUSD', name: 'Euro / Dólar', k: 'EURUSD EURO EUR' },
+  { sym: 'FX:GBPUSD', name: 'Libra / Dólar', k: 'GBPUSD LIBRA GBP' },
+  { sym: 'FX:USDJPY', name: 'Dólar / Yen', k: 'USDJPY YEN JPY' },
+  { sym: 'FX_IDC:USDMXN', name: 'Dólar / Peso mexicano', k: 'USDMXN PESO MEXICANO MXN MEXICO' },
+  { sym: 'FX_IDC:USDCOP', name: 'Dólar / Peso colombiano', k: 'USDCOP PESO COLOMBIANO COP COLOMBIA' },
+  { sym: 'FX_IDC:USDARS', name: 'Dólar / Peso argentino', k: 'USDARS PESO ARGENTINO ARS ARGENTINA' },
+  { sym: 'FX_IDC:USDCLP', name: 'Dólar / Peso chileno', k: 'USDCLP PESO CHILENO CLP CHILE' },
+  { sym: 'FX_IDC:USDPEN', name: 'Dólar / Sol peruano', k: 'USDPEN SOL PERUANO PEN PERU' },
+  { sym: 'FX_IDC:USDBRL', name: 'Dólar / Real brasileño', k: 'USDBRL REAL BRL BRASIL' },
+  { sym: 'FX_IDC:USDVES', name: 'Dólar / Bolívar', k: 'USDVES BOLIVAR VES VENEZUELA' },
+  { sym: 'XETR:DAX', name: 'DAX (Alemania)', k: 'DAX ALEMANIA GER40' },
+  { sym: 'BME:IBC', name: 'IBEX 35 (España)', k: 'IBEX ESPANA IBC' },
+  { sym: 'TVC:NI225', name: 'Nikkei 225 (Japón)', k: 'NIKKEI NI225 JAPON' },
+  { sym: 'NASDAQ:AAPL', name: 'Apple (acción)', k: 'AAPL APPLE' },
+  { sym: 'NASDAQ:TSLA', name: 'Tesla (acción)', k: 'TSLA TESLA' },
+  { sym: 'NASDAQ:NVDA', name: 'Nvidia (acción)', k: 'NVDA NVIDIA' },
+  { sym: 'NASDAQ:MSFT', name: 'Microsoft (acción)', k: 'MSFT MICROSOFT' },
+  { sym: 'NASDAQ:AMZN', name: 'Amazon (acción)', k: 'AMZN AMAZON' },
+  { sym: 'NASDAQ:GOOGL', name: 'Google / Alphabet (acción)', k: 'GOOGL GOOG GOOGLE ALPHABET' },
+  { sym: 'NASDAQ:META', name: 'Meta / Facebook (acción)', k: 'META FACEBOOK' },
+  { sym: 'NASDAQ:MSTR', name: 'MicroStrategy / Strategy (acción)', k: 'MSTR MICROSTRATEGY STRATEGY SAYLOR' },
+  { sym: 'NASDAQ:COIN', name: 'Coinbase (acción)', k: 'COIN COINBASE' },
+  { sym: 'NASDAQ:IBIT', name: 'ETF de Bitcoin de BlackRock (IBIT)', k: 'IBIT ETF BLACKROCK' },
+];
+let tvActive = null;
+function tvMatches(q){
+  if(!q) return TV_POPULARES.slice(0, 8);
+  return TV_POPULARES.filter(t => t.k.split(' ').some(w => w.startsWith(q)) || (q.length >= 5 && t.k.replace(/\s/g, '').includes(q)) || t.sym.split(':')[1].startsWith(q)).slice(0, 8);
+}
+function tvSectionHtml(q){
+  const list = tvMatches(q);
+  const raw = $('#gpSymInput').value.trim();
+  const generic = raw && !list.length && /^[A-Za-z0-9.:_!&-]{1,20}$/.test(raw);
+  if(!list.length && !generic) return '';
+  return '<div class="gp-sym-sec">Acciones, índices y divisas <span>· gráfico de TradingView</span></div>' +
+    list.map(t => '<button data-tv="' + t.sym + '" data-tvname="' + escapeHtml(t.name) + '"><span class="gp-sym-main"><b>' + t.sym.split(':')[1] + '</b><small>' + t.name + '</small></span><span class="gp-sym-ex">TradingView</span></button>').join('') +
+    (generic ? '<button data-tv="' + escapeHtml(raw.toUpperCase()) + '" data-tvname="' + escapeHtml(raw.toUpperCase()) + '"><span class="gp-sym-main">Buscar <b>' + escapeHtml(raw.toUpperCase()) + '</b> en TradingView<small>cualquier acción, índice o divisa</small></span><span class="gp-sym-ex">TradingView</span></button>' : '');
+}
+function openTradingView(sym, name){
+  // se apaga nuestro grafico en vivo mientras se ve el de TradingView
+  loadToken++;
+  if(unsubBars){ unsubBars(); unsubBars = null; }
+  clearInterval(perpTimer);
+  tvActive = { sym, name: name || sym };
+  document.body.classList.add('gp-tv-mode');
+  showOverlay(null); toast('');
+  const host = $('#gpTv');
+  host.hidden = false;
+  host.innerHTML = '<div class="tradingview-widget-container" style="height:100%;width:100%"><div class="tradingview-widget-container__widget" style="height:100%;width:100%"></div></div>';
+  const sc = document.createElement('script');
+  sc.src = 'https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js';
+  sc.async = true;
+  sc.textContent = JSON.stringify({
+    autosize: true, symbol: sym, interval: '60', timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || 'Etc/UTC',
+    theme: 'dark', style: '1', locale: 'es', backgroundColor: '#0b0e1a', gridColor: 'rgba(35,42,64,0.6)',
+    allow_symbol_change: true, calendar: false, support_host: 'https://www.tradingview.com',
+  });
+  host.firstChild.appendChild(sc);
+  $('#gpSymBtn').innerHTML = '<b>' + escapeHtml(tvActive.name) + '</b><span>Gráfico de TradingView · toca para volver a buscar</span>';
+  document.title = tvActive.name + ' · Gráfico Pro – SkillCash';
+  history.replaceState(null, '', location.pathname + '?tv=' + encodeURIComponent(sym));
+}
+function closeTradingView(){
+  if(!tvActive) return;
+  tvActive = null;
+  document.body.classList.remove('gp-tv-mode');
+  const host = $('#gpTv');
+  host.innerHTML = ''; host.hidden = true;
+}
 
 /* ------------------------------ watchlist ------------------------------ */
 const watchPrices = {}; // id -> {price, open}
@@ -811,6 +921,10 @@ renderWatchlist();
     renderWatchlist();
   });
 });
-loadSymbol();
+const tvParam = new URLSearchParams(location.search).get('tv');
+if(tvParam && /^[A-Za-z0-9.:_!&-]{1,40}$/.test(tvParam)){
+  const known = TV_POPULARES.find(t => t.sym === tvParam);
+  openTradingView(tvParam, known ? known.name : tvParam);
+} else loadSymbol();
 window.GP = { chart, get bars(){ return bars; }, state, loadSymbol }; // para depurar desde la consola
 })();
