@@ -5705,3 +5705,16 @@ body:has(.sidebar.mobile-open) #pwaInstallBtn{display:none !important}
   .skc-me .skc-ladder::-webkit-scrollbar{display:none}
   .skc-me .skc-ladder-step{flex:0 0 86px;scroll-snap-align:start}
 }
+/* La Guarida en celular (dic-2026, Juan: "los vidrios andan como corridos y el botón de probar como
+   pegado"): en pantallas angostas el título + etiqueta EN CONSTRUCCIÓN obligaban a la tarjeta a ser
+   más ancha que el panel y se salía por la derecha. Columnas que se encogen, etiqueta debajo del
+   título si no cabe, recuadro del ícono dentro de la tarjeta y aire sobre el botón. */
+.guarida-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:900px){ .guarida-grid{grid-template-columns:repeat(2,minmax(0,1fr))} }
+@media(max-width:560px){ .guarida-grid{grid-template-columns:minmax(0,1fr)} }
+.guarida-tool{min-width:0}
+.guarida-tool .tool-card-head{flex-wrap:wrap;row-gap:8px}
+.guarida-tool .tool-card-headtitle{flex:1 1 calc(100% - 60px)}
+.guarida-tool .tool-card-tag{margin-left:36px}
+.guarida-tool .tool-card-banner.guarida-ph{margin:4px 0 14px}
+.guarida-tool .tool-card-btn{margin-top:14px}
