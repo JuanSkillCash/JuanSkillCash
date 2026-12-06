@@ -124,6 +124,12 @@ animación y la tarjeta para compartir en 1400px y 390px.
   arañazos = niveles ganados) + barra de progreso. **Filtros**: Todas (por defecto) / Conseguidas /
   Me faltan / Bronce / Plata / Oro; en un metal, cada cicatriz se ve en ESE metal: brillante si ya
   lo tiene, oscura si falta (`skcScarsHTML` en `assets/js/progreso.js`).
+- **Mazo de cartas** (al tocar Compartir): todas las cartas en un mazo, atrás/adelante (flechas,
+  deslizar, teclado) con animación. Regla de Juan: solo las cartas VIGENTES este mes (su tiburón del
+  mes y los de abajo) se ven y se pueden descargar/compartir; las demás bocabajo con candado aunque
+  las haya tenido antes. Cada carta lleva el sello "TEMPORADA · <MES AÑO>". Ver `skcOpenShareCard`.
+  La carta: fondo de ciudad oscurecido, marco holo, logo SKILLCASH Tools, SIN mascota, SIN recuadro
+  alrededor del tiburón y SIN foco circular que siga el mouse (Juan no los quiso).
 - **"Mi tiburón" + escalera en una sola placa**: tocar un tiburón de la fila cambia el tiburón grande
   (`skcHeroShow`); ya no hay una vista previa aparte abajo.
 - **Aviso de BAJADA por Telegram**: el día 1, si el tiburón bajó, el robot dice cuánto operar
