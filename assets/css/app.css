@@ -5685,3 +5685,23 @@ body:has(.sidebar.mobile-open) #pwaInstallBtn{display:none !important}
 /* mientras se dibuja una carta: dorso oscuro liso, sin icono de imagen rota ni brillo */
 .skc-deck-card.skc-holo-card:not([data-loaded]){background:linear-gradient(160deg,#121a2e,#060a14);border:6px solid #2a3244}
 .skc-deck-card.skc-holo-card:not([data-loaded]) img,.skc-deck-card.skc-holo-card:not([data-loaded]) .skc-holo-shine{visibility:hidden}
+
+/* CELULAR (dic-2026, Juan: "no se alcanza a ver el tiburón que uno va cambiando"): el tiburón grande
+   más compacto y la fila de tiburones JUSTO debajo, en una sola fila que se desliza de lado, para
+   ver los dos a la vez; el resumen pasa después de la fila. */
+@media (max-width:600px){
+  .skc-me{display:flex;flex-direction:column}
+  .skc-me > .skc-prog-h{order:0}
+  .skc-me > .skc-prog-hero{order:1;padding:12px 14px 14px;gap:6px}
+  .skc-me > .skc-ladder-cap{order:2;margin-top:14px}
+  .skc-me > .skc-ladder{order:3}
+  .skc-me > .skc-sum{order:4}
+  .skc-me > .skc-prog-note{order:5}
+  .skc-me > .skc-prog-actions{order:6}
+  .skc-me .skc-prog-hero-shark{max-width:210px}
+  .skc-me .skc-prog-rank{font-size:24px}
+  .skc-me .skc-prog-fact{font-size:13px;margin:4px 0 8px}
+  .skc-me .skc-ladder{display:flex;overflow-x:auto;gap:8px;padding:12px 2px 6px;scroll-snap-type:x proximity;scrollbar-width:none}
+  .skc-me .skc-ladder::-webkit-scrollbar{display:none}
+  .skc-me .skc-ladder-step{flex:0 0 86px;scroll-snap-align:start}
+}

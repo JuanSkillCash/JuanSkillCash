@@ -51,7 +51,7 @@ function skcRenderProgress(p){
       '<div><b>Todo esto está bloqueado.</b> Inicia sesión gratis para tener tu tiburón, sumar racha y ganar Cicatrices de Batalla.</div>' +
       '<button type="button" class="skc-prog-btn" data-act="login">Iniciar sesión</button></div>' : '') +
     '</div>' +
-    '<section class="skc-plate"><h3 class="skc-prog-h is-first">Mi tiburón</h3><div class="skc-prog-hero">' +
+    '<section class="skc-plate skc-me"><h3 class="skc-prog-h is-first">Mi tiburón</h3><div class="skc-prog-hero">' +
       `<div class="skc-prog-hero-shark ${cur ? '' : 'is-empty'}" id="skcHeroShark">${skcSharkSVG(Math.max(0, p.rankIdx))}</div>` +
       '<div class="skc-prog-hero-info" id="skcHeroInfo">' +
         '<div class="skc-prog-label">Rango de este mes</div>' +
@@ -312,8 +312,9 @@ function skcHeroShow(p, i, home, initial){
   }
   if(initial) return;
   shark.classList.remove('skc-hero-swap'); void shark.offsetWidth; shark.classList.add('skc-hero-swap');
-  const hero = shark.closest('.skc-prog-hero');
-  if(hero && hero.getBoundingClientRect().top < 0) hero.scrollIntoView({ behavior:'smooth', block:'start' });
+  // si el tiburon grande no se ve completo (en celular suele quedar arriba), subir hasta el
+  const r = shark.getBoundingClientRect();
+  if(r.top < 8 || r.bottom > innerHeight) window.scrollBy({ top: r.top - 16, behavior: 'smooth' });
 }
 
 async function skcUseShield(p, btn){
