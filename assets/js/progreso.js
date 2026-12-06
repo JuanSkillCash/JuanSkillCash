@@ -385,7 +385,9 @@ function skcLoadQrLib(){
 // dic-2026 (Juan): carta tipo Pokemon - fondo de la pagina (ciudad submarina) MUY oscurecido para
 // que no le robe protagonismo al tiburon, marco y detalles holograficos plateados, logo SKILLCASH
 // Tools en blanco y rojo, sin la mascota.
-function skcSeasonName(){ const d = new Date(); const m = SKC_MONTHS[d.getMonth()]; return m.charAt(0).toUpperCase() + m.slice(1) + ' ' + d.getFullYear(); }
+function skcSeasonName(key){ // key 'YYYY-MM' (por defecto, el mes actual)
+  const d = new Date(); const y = key ? +key.slice(0, 4) : d.getFullYear(), mi = key ? +key.slice(5, 7) - 1 : d.getMonth();
+  const m = SKC_MONTHS[mi]; return m.charAt(0).toUpperCase() + m.slice(1) + ' ' + y; }
 function skcImg(src){ return new Promise(res => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = src; }); }
 function skcHolo(ctx, x0, y0, x1, y1, a){
   // "lamina" plateada con reflejos de arcoiris suaves (como las cartas holo)
@@ -395,7 +397,7 @@ function skcHolo(ctx, x0, y0, x1, y1, a){
   ctx.globalAlpha = a == null ? 1 : a;
   return g;
 }
-async function skcBuildShareCanvas(rankIdx){
+async function skcBuildShareCanvas(rankIdx, season){
   // POR CAPAS (Juan): back = marco holo + ciudad + capa que oscurece; front = tiburon, textos y QR
   // sobre transparente. En la ventana de compartir, entre las dos va la luz que se mueve
   // (.skc-holo-shine); la imagen que se descarga es las dos juntas (c).
@@ -456,7 +458,7 @@ async function skcBuildShareCanvas(rankIdx){
   // 4b) sello de la temporada (Juan: "que aparezca la fecha, como diciembre 2026"): la carta vale
   // solo para el mes en que se tiene ese tiburon
   {
-    const txt = 'TEMPORADA · ' + skcSeasonName().toUpperCase();
+    const txt = 'TEMPORADA · ' + skcSeasonName(season).toUpperCase();
     ctx.font = '700 24px ' + FONT; ctx.letterSpacing = '3px';
     const tw = ctx.measureText(txt).width + 56, th = 46, tx = (W - tw) / 2, ty = 790;
     ctx.save(); ctx.beginPath(); ctx.roundRect(tx, ty, tw, th, 23);
@@ -507,85 +509,111 @@ async function skcBuildShareCanvas(rankIdx){
   return c;
 }
 // MAZO de cartas (Juan, dic-2026: "que uno pueda coleccionar las cartas... ver el mazo, atrás,
-// adelante, con animación"). Regla de Juan: solo las cartas VIGENTES este mes (su tiburon del mes
+// adelante, con animación"). TEMPORADAS: un mazo por mes (p.seasons, del historial) con filtro de
+// año y mes. Regla de Juan: solo las cartas VIGENTES este mes (su tiburon del mes
 // y los de abajo) se ven completas y se pueden descargar/compartir; las demas salen bocabajo con
 // candado (aunque alguna vez las haya tenido). Cada carta lleva el sello de la temporada (mes/año).
 // Las cartas se dibujan a medida que se necesitan (cache por nivel).
 const skcCardCache = {};
-function skcCardFor(i){ return skcCardCache[i] || (skcCardCache[i] = skcBuildShareCanvas(i).then(async canvas => ({
+function skcCardFor(i, season){ const k = (season || '') + '|' + i; return skcCardCache[k] || (skcCardCache[k] = skcBuildShareCanvas(i, season).then(async canvas => ({
   canvas, back: canvas.skcLayers.back.toDataURL('image/png'), front: canvas.skcLayers.front.toDataURL('image/png'),
   url: canvas.toDataURL('image/png'), // data: y no blob: (CSP img-src)
-  file: new File([await new Promise(res => canvas.toBlob(res, 'image/png'))], `tiburon-${SKC_RANKS[i].short.toLowerCase().replace(/\s+/g, '-')}-skillcash.png`, { type: 'image/png' }),
+  file: new File([await new Promise(res => canvas.toBlob(res, 'image/png'))], `tiburon-${SKC_RANKS[i].short.toLowerCase().replace(/\s+/g, '-')}-${season || 'actual'}-skillcash.png`, { type: 'image/png' }),
 }))); }
 async function skcOpenShareCard(rankIdx){
-  const owned = Math.max(0, rankIdx);
+  const p = skcProgressCache || {};
   const N = SKC_RANKS.length;
-  let cur = Math.max(0, Math.min(rankIdx, owned));
-  const first = await skcCardFor(cur);
+  const curMonth = p.month || new Date().toISOString().slice(0, 7);
+  // temporadas: la actual + los meses pasados en que tuvo tiburon (mas nuevo primero)
+  const seasons = [{ month: curMonth, rank: Math.max(0, rankIdx) }, ...(p.seasons || []).filter(x => x.month !== curMonth)]
+    .sort((x, y) => y.month.localeCompare(x.month));
+  let season = seasons[0], owned = season.rank, cur = owned, cards = [];
+  await skcCardFor(cur, season.month);
   const ov = document.createElement('div');
   ov.className = 'share-card-overlay skc-share-top';
-  const slots = SKC_RANKS.map((r, i) => i <= owned
-    ? `<div class="skc-deck-card skc-holo-card" data-i="${i}"><img class="skc-hc-back" alt="Carta ${r.name}"><span class="skc-holo-shine" aria-hidden="true"></span><img class="skc-hc-front" alt=""></div>`
-    : `<div class="skc-deck-card skc-card-locked" data-i="${i}"><div class="skc-cl-shark">${skcSharkSVG(i)}</div><div class="skc-cl-lock">🔒</div><b>${r.name}</b><span>Se desbloquea con ${r.need}</span></div>`).join('');
+  const years = [...new Set(seasons.map(x => x.month.slice(0, 4)))];
   ov.innerHTML = '<div class="share-card-panel skc-deck-panel" role="dialog" aria-label="Mi colección de cartas">' +
-    `<div class="skc-deck-head"><b>Mi colección · ${skcSeasonName()}</b><span>${owned + 1} de ${N} cartas</span></div>` +
-    `<div class="skc-deck"><button type="button" class="skc-deck-nav prev" data-act="prev" aria-label="Carta anterior">‹</button><div class="skc-deck-stage">${slots}</div><button type="button" class="skc-deck-nav next" data-act="next" aria-label="Carta siguiente">›</button></div>` +
-    `<div class="skc-deck-dots">${SKC_RANKS.map((r, i) => `<button type="button" class="${i <= owned ? 'is-owned' : ''}" data-dot="${i}" aria-label="${r.name}"></button>`).join('')}</div>` +
+    '<div class="skc-deck-head"><b>Mi colección</b><span class="skc-deck-count"></span></div>' +
+    (seasons.length > 1
+      ? '<div class="skc-seasons">' + (years.length > 1 ? `<div class="skc-season-years">${years.map((y, i) => `<button type="button" data-year="${y}" class="${i ? '' : 'is-on'}">${y}</button>`).join('')}</div>` : '') +
+        '<div class="skc-season-months"></div></div>'
+      : '') +
+    '<div class="skc-deck"><button type="button" class="skc-deck-nav prev" data-act="prev" aria-label="Carta anterior">‹</button><div class="skc-deck-stage"></div><button type="button" class="skc-deck-nav next" data-act="next" aria-label="Carta siguiente">›</button></div>' +
+    '<div class="skc-deck-dots"></div>' +
     '<div class="share-card-actions"><button type="button" data-act="close">Cerrar</button><button type="button" data-act="download">Descargar</button>' +
     '<button type="button" class="primary" data-act="share">Compartir</button></div>' +
     '<p class="share-card-note">Súbela a tus historias o estados: el QR lleva al registro de Bitunix de la manada.</p></div>';
-  const cards = [...ov.querySelectorAll('.skc-deck-card')];
+  const stage = ov.querySelector('.skc-deck-stage'), dots = ov.querySelector('.skc-deck-dots');
+  const dlBtn = ov.querySelector('[data-act="download"]'), shareBtn = ov.querySelector('[data-act="share"]');
+  const canShareFiles = !!(navigator.canShare && navigator.canShare({ files: [new File([''], 'x.png', { type: 'image/png' })] }));
+  const monthsBox = ov.querySelector('.skc-season-months');
+  function paintMonths(year){
+    if(!monthsBox) return;
+    monthsBox.innerHTML = seasons.filter(x => x.month.startsWith(year)).map(x =>
+      `<button type="button" data-season="${x.month}" class="${x.month === season.month ? 'is-on' : ''}">${SKC_MONTHS[+x.month.slice(5, 7) - 1].slice(0, 3)}<i>${SKC_RANKS[x.rank].short}</i></button>`).join('');
+  }
   const fill = async i => {
     const el = cards[i]; if(!el || i > owned || el.dataset.ready) return;
     el.dataset.ready = '1';
-    const d = await skcCardFor(i);
+    const key = season.month, d = await skcCardFor(i, key);
+    if(key !== season.month) return; // cambio de temporada mientras se dibujaba
     el.querySelector('.skc-hc-back').src = d.back; el.querySelector('.skc-hc-front').src = d.front;
   };
-  const dlBtn = ov.querySelector('[data-act="download"]'), shareBtn = ov.querySelector('[data-act="share"]');
-  const canShareFiles = !!(navigator.canShare && navigator.canShare({ files: [first.file] }));
-  function show(i, dir){
+  function show(i){
     cur = Math.max(0, Math.min(N - 1, i));
     cards.forEach((el, k) => {
       const off = k - cur;
       el.className = el.className.replace(/\s?is-(active|next|next2|prev|gone-left|gone-right)/g, '');
       el.classList.add(off === 0 ? 'is-active' : off === 1 ? 'is-next' : off === 2 ? 'is-next2' : off === -1 ? 'is-prev' : off < 0 ? 'is-gone-left' : 'is-gone-right');
     });
-    ov.querySelectorAll('[data-dot]').forEach(d => d.classList.toggle('is-on', +d.dataset.dot === cur));
+    dots.querySelectorAll('[data-dot]').forEach(d => d.classList.toggle('is-on', +d.dataset.dot === cur));
     ov.querySelector('.prev').disabled = cur === 0; ov.querySelector('.next').disabled = cur === N - 1;
     const mine = cur <= owned;
     dlBtn.disabled = !mine; shareBtn.disabled = !mine;
     shareBtn.style.display = canShareFiles ? '' : 'none';
     [cur, cur + 1, cur - 1].forEach(fill);
   }
-  // efecto holo: la carta de adelante se inclina con el dedo/mouse
-  ov.querySelector('.skc-deck-stage').addEventListener('pointermove', e => {
+  function loadSeason(sz){
+    season = sz; owned = sz.rank;
+    ov.querySelector('.skc-deck-count').textContent = `${skcSeasonName(sz.month)} · ${owned + 1} de ${N} cartas`;
+    stage.innerHTML = SKC_RANKS.map((r, i) => i <= owned
+      ? `<div class="skc-deck-card skc-holo-card" data-i="${i}"><img class="skc-hc-back" alt="Carta ${r.name}"><span class="skc-holo-shine" aria-hidden="true"></span><img class="skc-hc-front" alt=""></div>`
+      : `<div class="skc-deck-card skc-card-locked" data-i="${i}"><div class="skc-cl-shark">${skcSharkSVG(i)}</div><div class="skc-cl-lock">🔒</div><b>${r.name}</b><span>${sz.month === curMonth ? 'Se desbloquea con ' + r.need : 'No la tuviste en ' + skcSeasonName(sz.month)}</span></div>`).join('');
+    cards = [...stage.querySelectorAll('.skc-deck-card')];
+    dots.innerHTML = SKC_RANKS.map((r, i) => `<button type="button" class="${i <= owned ? 'is-owned' : ''}" data-dot="${i}" aria-label="${r.name}"></button>`).join('');
+    paintMonths(sz.month.slice(0, 4));
+    show(owned);
+  }
+  // inclinacion holo, deslizar y teclado
+  stage.addEventListener('pointermove', e => {
     const holo = cards[cur]; if(!holo || !holo.classList.contains('skc-holo-card')) return;
     const b = holo.getBoundingClientRect(), px = (e.clientX - b.left) / b.width, py = (e.clientY - b.top) / b.height;
     holo.style.setProperty('--rx', ((.5 - py) * 12).toFixed(2) + 'deg'); holo.style.setProperty('--ry', ((px - .5) * 12).toFixed(2) + 'deg');
   });
-  ov.querySelector('.skc-deck-stage').addEventListener('pointerleave', () => cards.forEach(c => { c.style.removeProperty('--rx'); c.style.removeProperty('--ry'); }));
-  // deslizar con el dedo
+  stage.addEventListener('pointerleave', () => cards.forEach(c => { c.style.removeProperty('--rx'); c.style.removeProperty('--ry'); }));
   let sx = null;
-  ov.querySelector('.skc-deck-stage').addEventListener('pointerdown', e => { sx = e.clientX; });
-  ov.querySelector('.skc-deck-stage').addEventListener('pointerup', e => { if(sx == null) return; const dx = e.clientX - sx; sx = null; if(Math.abs(dx) > 40) show(cur + (dx < 0 ? 1 : -1)); });
+  stage.addEventListener('pointerdown', e => { sx = e.clientX; });
+  stage.addEventListener('pointerup', e => { if(sx == null) return; const dx = e.clientX - sx; sx = null; if(Math.abs(dx) > 40) show(cur + (dx < 0 ? 1 : -1)); });
   const onKey = e => { if(e.key === 'ArrowRight') show(cur + 1); else if(e.key === 'ArrowLeft') show(cur - 1); else if(e.key === 'Escape') close(); };
   const close = () => { ov.remove(); document.removeEventListener('keydown', onKey); };
   document.addEventListener('keydown', onKey);
   ov.addEventListener('click', async e => {
-    const t = e.target.closest('[data-act],[data-dot],.skc-deck-card');
     if(e.target === ov) return close();
+    const t = e.target.closest('[data-act],[data-dot],[data-season],[data-year],.skc-deck-card');
     if(!t) return;
+    if(t.dataset.year){ ov.querySelectorAll('[data-year]').forEach(y => y.classList.toggle('is-on', y === t)); const first = seasons.find(x => x.month.startsWith(t.dataset.year)); if(first) loadSeason(first); return; }
+    if(t.dataset.season){ const sz = seasons.find(x => x.month === t.dataset.season); if(sz && sz !== season) loadSeason(sz); return; }
     if(t.dataset.dot != null) return show(+t.dataset.dot);
     if(t.classList.contains('skc-deck-card')){ const k = +t.dataset.i; if(k !== cur) show(k); return; }
     const act = t.dataset.act;
     if(act === 'close') close();
     else if(act === 'prev') show(cur - 1);
     else if(act === 'next') show(cur + 1);
-    else if(act === 'download' && cur <= owned){ const d = await skcCardFor(cur); const a = document.createElement('a'); a.href = d.url; a.download = d.file.name; a.click(); }
-    else if(act === 'share' && cur <= owned){ const d = await skcCardFor(cur); try{ await navigator.share({ files: [d.file], text: `Soy ${SKC_RANKS[cur].name} en SkillCash 🦈 ${SKC_REF_LINK}` }); }catch(err){} }
+    else if(act === 'download' && cur <= owned){ const d = await skcCardFor(cur, season.month); const a = document.createElement('a'); a.href = d.url; a.download = d.file.name; a.click(); }
+    else if(act === 'share' && cur <= owned){ const d = await skcCardFor(cur, season.month); try{ await navigator.share({ files: [d.file], text: `Soy ${SKC_RANKS[cur].name} en SkillCash 🦈 ${SKC_REF_LINK}` }); }catch(err){} }
   });
   document.body.appendChild(ov);
-  show(cur);
+  loadSeason(season);
 }
 
 /* ---- la tarjeta del menu abre "Mi Progreso" (y los tiburones de la escalera de La Guarida

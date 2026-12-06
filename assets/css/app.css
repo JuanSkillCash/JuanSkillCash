@@ -5671,3 +5671,12 @@ body:has(.sidebar.mobile-open) #pwaInstallBtn{display:none !important}
 .share-card-actions button:disabled{opacity:.4;cursor:default}
 @media(max-width:600px){.skc-deck-nav{width:30px;height:30px;font-size:20px}}
 @media(prefers-reduced-motion:reduce){.skc-deck-card{transition:opacity .2s}}
+
+/* temporadas del mazo: filtro por año y mes (cada mes muestra el tiburon que tuvo) */
+.skc-seasons{margin:0 0 12px}
+.skc-season-years,.skc-season-months{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.skc-season-years{margin-bottom:6px}
+.skc-seasons button{flex:none;border-radius:999px;cursor:pointer;font:600 12px 'Space Grotesk',sans-serif;color:var(--muted2);background:transparent;border:1px solid color-mix(in srgb, var(--white) 14%, transparent);padding:5px 11px}
+.skc-season-months button{display:flex;flex-direction:column;align-items:center;line-height:1.15;padding:5px 11px;border-radius:12px;text-transform:capitalize}
+.skc-season-months button i{font-style:normal;font-size:10px;color:var(--muted)}
+.skc-seasons button.is-on{color:var(--white);border-color:var(--sb-glow,var(--accent));background:color-mix(in srgb, var(--sb-glow,var(--accent)) 16%, transparent)}

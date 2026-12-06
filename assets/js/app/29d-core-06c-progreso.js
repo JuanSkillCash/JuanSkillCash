@@ -162,8 +162,12 @@ async function skcFetchProgress(){
     profile, telegram, bitunix: bitunix || (c && c.status === 'connected' ? 1 : 0),
   };
   const scarsEarned = SKC_SCARS.reduce((n, s) => n + skcScarLevel(s, metrics), 0);
+  // temporadas del mazo de cartas: un mazo por mes con el tiburon que TUVO ese mes (historial;
+  // el dueño/probadores siempre Megalodon). El mes actual se agrega aparte (rankIdx).
+  const seasons = hist.filter(h => h.month && h.month < month && h.current_rank && h.current_rank !== 'sin_rango')
+    .map(h => ({ month: h.month, rank: isAlfaFixed ? SKC_RANKS.length - 1 : idxOf(h.current_rank) })).filter(x => x.rank >= 0);
   skcProgressCache = {
-    uid, month, rankIdx, liveIdx, welcome, volume, trades, isAlfaFixed, conn: c, visitDays, shieldDays, streak, shieldOffer,
+    seasons, uid, month, rankIdx, liveIdx, welcome, volume, trades, isAlfaFixed, conn: c, visitDays, shieldDays, streak, shieldOffer,
     metrics, scarsEarned,
   };
   return skcProgressCache;
@@ -278,7 +282,7 @@ function skcToast(text){
 }
 
 /* ===================== pagina "Tu Rango" (/herramientas/progreso) ===================== */
-function skcEnsureProgresoJs(){ return loadScriptOnce('/assets/js/progreso.js?v=aa370868'); } // ?v= lo pone build_pages.py
+function skcEnsureProgresoJs(){ return loadScriptOnce('/assets/js/progreso.js?v=20c5ff7d'); } // ?v= lo pone build_pages.py
 function skcProgressPageVisible(){ const el = document.getElementById('skcProgressPage'); return !!(el && el.offsetParent); }
 // "Tu Rango" del menu, la tarjeta de identidad, el aviso de cicatriz y "Ver mi progreso" de la
 // animacion llegan aqui: abrir la categoria 'progreso' (en una pagina que no la trae, eso es una
