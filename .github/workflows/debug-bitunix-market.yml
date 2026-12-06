@@ -1,0 +1,22 @@
+name: Diagnostico API publica de mercado de Bitunix (Grafico Pro)
+
+# Muestra el formato real de las velas / lista de pares / tickers de Bitunix, si responden con
+# cabecera CORS (para saber si el navegador puede pedirlas directo) y prueba el WebSocket publico.
+on:
+  workflow_dispatch: {}
+  push:
+    branches: ["claude/**"]
+    paths: [".github/workflows/debug-bitunix-market.yml", "scripts/debug_bitunix_market.py"]
+
+jobs:
+  diagnose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install --no-cache-dir requests websocket-client
+      - name: Diagnostico
+        run: python scripts/debug_bitunix_market.py
