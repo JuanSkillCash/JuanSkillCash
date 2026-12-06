@@ -5614,7 +5614,8 @@ body:has(.sidebar.mobile-open) #pwaInstallBtn{display:none !important}
   background:linear-gradient(90deg, rgba(3,6,14,.62) 0%, rgba(3,6,14,.84) 45%, rgba(3,6,14,.94) 100%),
     url('/assets/fondo/ciudad-submarina-1920.webp') center 40% / cover no-repeat, #04070f}
 :root:not([data-tono="claro"]) .skc-prog-hero::before{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;
-  background:linear-gradient(115deg, transparent 25%, rgba(255,120,200,.10) 36%, rgba(120,220,255,.12) 45%, rgba(255,240,150,.09) 54%, rgba(190,160,255,.10) 63%, transparent 74%);
+  /* sin rosado ni amarillo (Juan: "ese resplandor rojo no me gustó"): solo azules */
+  background:linear-gradient(115deg, transparent 25%, rgba(56,189,248,.08) 38%, rgba(120,220,255,.12) 47%, rgba(91,141,239,.08) 58%, transparent 72%);
   background-size:250% 250%;mix-blend-mode:screen;animation:skcHoloMove 9s ease-in-out infinite alternate}
 :root:not([data-tono="claro"]) .skc-prog-hero > *{position:relative}
 @media(max-width:600px){:root:not([data-tono="claro"]) .skc-prog-hero{background:linear-gradient(180deg, rgba(3,6,14,.6) 0%, rgba(3,6,14,.86) 42%, rgba(3,6,14,.94) 100%),
