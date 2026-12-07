@@ -130,6 +130,51 @@ function toSeries(bars, values){
   return out;
 }
 
+/* ---- Medias Moviles SKILLCASH Tools: una media de cualquier tipo ---- */
+const MA_TYPES = [['EMA', 'EMA'], ['SMA', 'SMA'], ['WMA', 'WMA'], ['HMA', 'HMA (Hull)'], ['SMMA', 'SMMA (RMA)'],
+  ['VWMA', 'VWMA'], ['DEMA', 'DEMA'], ['TEMA', 'TEMA']];
+function maOf(type, vals, vols, n){
+  n = Math.max(1, Math.round(n));
+  switch(type){
+    case 'SMA': return sma(vals, n);
+    case 'WMA': return wma(vals, n);
+    case 'SMMA': return rma(vals, n);
+    case 'VWMA': return vwma(vals, vols, n);
+    case 'HMA': {
+      const a = wma(vals, Math.max(1, Math.floor(n / 2))), b = wma(vals, n);
+      return sparse(a.map((x, i) => x == null || b[i] == null ? null : 2 * x - b[i]), v => wma(v, Math.max(1, Math.round(Math.sqrt(n)))));
+    }
+    case 'DEMA': case 'TEMA': {
+      const e1 = ema(vals, n), e2 = sparse(e1, v => ema(v, n));
+      if(type === 'DEMA') return e1.map((x, i) => x == null || e2[i] == null ? null : 2 * x - e2[i]);
+      const e3 = sparse(e2, v => ema(v, n));
+      return e1.map((x, i) => x == null || e2[i] == null || e3[i] == null ? null : 3 * x - 3 * e2[i] + e3[i]);
+    }
+    default: return ema(vals, n);
+  }
+}
+const MA_TFS = [['chart', 'Gráfico'], ['5m', '5m'], ['15m', '15m'], ['30m', '30m'], ['1h', '1H'], ['2h', '2H'], ['4h', '4H'],
+  ['12h', '12H'], ['1d', '1D'], ['1w', '1S']];
+const MA_COLORS = ['#2962ff', '#0c3299', '#089981', '#f5c542', '#e040fb', '#ff9800', '#ef5350', '#00bcd4', '#ffffff', '#8bc34a', '#9c27b0', '#ff5722'];
+const MA_MAX = 12;
+/* lo que trae la ventana por defecto: la configuracion de Juan */
+const MA_DEFAULT = [
+  { on: true, type: 'EMA', len: 200, tf: 'chart', color: '#2962ff', fill: true },
+  { on: false, type: 'SMA', len: 200, tf: 'chart', color: '#0c3299', fill: false },
+  { on: false, type: 'SMA', len: 100, tf: 'chart', color: '#089981', fill: false },
+];
+const maLabel = l => l.type + ' ' + l.len + (l.tf && l.tf !== 'chart' ? ' ' + ((MA_TFS.find(x => x[0] === l.tf) || [, l.tf])[1]) : '');
+/* la serie "tf" mayor se lleva a las velas del grafico: cada vela toma el valor de la vela mayor que la contiene */
+function mapHtf(bars, h, hv){
+  const out = new Array(bars.length).fill(null);
+  let j = 0;
+  for(let k = 0; k < bars.length; k++){
+    while(j + 1 < h.length && h[j + 1].time <= bars[k].time) j++;
+    if(h[j] && h[j].time <= bars[k].time) out[k] = hv[j];
+  }
+  return out;
+}
+
 /* ---- Marea del Cazador (WaveTrend + flujo de dinero + RSI + Stoch RSI) ---- */
 function lowestHighest(vals, n, hi){
   return vals.map((_, i) => {
@@ -165,15 +210,449 @@ function fracLine(bars, vals, pts, isDiv, color){
 
 const UP = '#26a69a', DOWN = '#ef5350';
 
+/* Perfil de volumen (como el VPVR de TradingView): reparte el volumen de cada vela entre las
+   filas de precio que toca (proporcional a cuanto de su rango cae en cada fila), separado en
+   volumen de velas alcistas y bajistas. POC = fila con mas volumen; area de valor = las filas
+   alrededor del POC que suman el vaPct % del volumen (se va sumando la fila vecina mas grande). */
+function volumeProfile(bars, from, to, p){
+  from = Math.max(0, from); to = Math.min(bars.length - 1, to);
+  if(to < from) return null;
+  let lo = Infinity, hi = -Infinity;
+  for(let i = from; i <= to; i++){ const b = bars[i]; if(b.low < lo) lo = b.low; if(b.high > hi) hi = b.high; }
+  if(!isFinite(lo) || !(hi > lo)) return null;
+  const n = Math.max(2, Math.round(p.rows)), step = (hi - lo) / n;
+  const up = new Float64Array(n), dn = new Float64Array(n);
+  for(let i = from; i <= to; i++){
+    const b = bars[i], v = b.volume || 0; if(!v) continue;
+    const arr = b.close >= b.open ? up : dn;
+    const r0 = Math.min(n - 1, Math.floor((b.low - lo) / step)), r1 = Math.min(n - 1, Math.floor((b.high - lo) / step));
+    const range = b.high - b.low;
+    if(r0 === r1 || !(range > 0)){ arr[r0] += v; continue; }
+    for(let r = r0; r <= r1; r++){
+      const a = Math.max(b.low, lo + r * step), z = Math.min(b.high, lo + (r + 1) * step);
+      if(z > a) arr[r] += v * (z - a) / range;
+    }
+  }
+  let poc = 0, max = 0, total = 0;
+  for(let r = 0; r < n; r++){ const t = up[r] + dn[r]; total += t; if(t > max){ max = t; poc = r; } }
+  let vaLo = poc, vaHi = poc, acc = max;
+  const goal = total * p.vaPct / 100;
+  while(acc < goal && (vaLo > 0 || vaHi < n - 1)){
+    const below = vaLo > 0 ? up[vaLo - 1] + dn[vaLo - 1] : -1, above = vaHi < n - 1 ? up[vaHi + 1] + dn[vaHi + 1] : -1;
+    if(above >= below){ vaHi++; acc += above; } else { vaLo--; acc += below; }
+  }
+  return { lo, step, n, up, dn, max, poc, vaLo, vaHi };
+}
+
+/* ---- Smart Money Concepts: estructura (BOS/CHoCH), order blocks, EQH/EQL, maximos/minimos fuertes
+   y debiles, FVG, zonas premium/descuento. Devuelve objetos por INDICE de vela; los dibuja app.js. ---- */
+function smcCompute(bars, p){
+  const n = bars.length, H = bars.map(b => b.high), L = bars.map(b => b.low), C = bars.map(b => b.close), O = bars.map(b => b.open);
+  const tr = bars.map((b, i) => i ? Math.max(b.high - b.low, Math.abs(b.high - bars[i - 1].close), Math.abs(b.low - bars[i - 1].close)) : b.high - b.low);
+  const atr = rma(tr, 200);
+  // velas de mucha volatilidad: para los order blocks se usan "al reves" (su cuerpo no cuenta como zona)
+  const pH = new Array(n), pL = new Array(n);
+  let cumTr = 0;
+  for(let i = 0; i < n; i++){
+    cumTr += tr[i];
+    const vol = p.obFilter === 'range' ? (i ? cumTr / i : null) : atr[i];
+    const wild = vol != null && H[i] - L[i] >= 2 * vol;
+    pH[i] = wild ? L[i] : H[i]; pL[i] = wild ? H[i] : L[i];
+  }
+  const mk = () => ({ cur: null, last: null, crossed: false, idx: 0 });
+  const piv = { sw: { hi: mk(), lo: mk() }, it: { hi: mk(), lo: mk() }, eq: { hi: mk(), lo: mk() } };
+  const legs = { sw: -1, it: -1, eq: -1 }, trend = { sw: 0, it: 0 }; // -1: aun sin tramo (el primer giro ya cuenta)
+  const out = { structs: [], labels: [], eqs: [], obs: { it: [], sw: [] }, fvgs: [], trail: { top: null, bot: null, topIdx: 0, botIdx: 0, idx: 0 }, trend };
+  const tr0 = out.trail;
+  const needTrail = p.strongWeak || p.zones;
+  const pivotStep = (kind, size, i) => {
+    if(i < size) return;
+    const j = i - size; let mh = -Infinity, ml = Infinity;
+    for(let k = j + 1; k <= i; k++){ if(H[k] > mh) mh = H[k]; if(L[k] < ml) ml = L[k]; }
+    let leg = legs[kind];
+    if(H[j] > mh) leg = 0; else if(L[j] < ml) leg = 1;
+    if(leg === legs[kind]) return;
+    legs[kind] = leg;
+    const low = leg === 1, P = low ? piv[kind].lo : piv[kind].hi, price = low ? L[j] : H[j];
+    if(kind === 'eq' && P.cur != null && atr[i] != null && Math.abs(P.cur - price) < p.eqThr * atr[i])
+      out.eqs.push({ i0: P.idx, p0: P.cur, i1: j, p1: price, high: !low });
+    P.last = P.cur; P.cur = price; P.crossed = false; P.idx = j;
+    if(kind === 'sw'){
+      if(low){ tr0.bot = price; tr0.botIdx = j; } else { tr0.top = price; tr0.topIdx = j; }
+      tr0.idx = j;
+      out.labels.push({ i: j, price, high: !low, tag: low ? (P.last != null && price < P.last ? 'LL' : 'HL') : (P.last != null && price > P.last ? 'HH' : 'LH') });
+    }
+  };
+  const showOf = (sel, tag) => sel === 'all' || (sel === 'bos' && tag === 'BOS') || (sel === 'choch' && tag === 'CHoCH');
+  const breakStep = (kind, i) => {
+    const internal = kind === 'it';
+    const upW = H[i] - Math.max(C[i], O[i]), dnW = Math.min(C[i], O[i]) - L[i];
+    const bullBar = !p.confluence || upW > dnW, bearBar = !p.confluence || upW < dnW;
+    for(const bull of [true, false]){
+      const P = bull ? piv[kind].hi : piv[kind].lo;
+      if(P.cur == null || P.crossed || i < 1) continue;
+      if(internal && (P.cur === (bull ? piv.sw.hi.cur : piv.sw.lo.cur) || !(bull ? bullBar : bearBar))) continue;
+      const crossed = bull ? C[i] > P.cur && C[i - 1] <= P.cur : C[i] < P.cur && C[i - 1] >= P.cur;
+      if(!crossed) continue;
+      const tag = trend[kind] === (bull ? -1 : 1) ? 'CHoCH' : 'BOS';
+      P.crossed = true; trend[kind] = bull ? 1 : -1;
+      const show = internal ? p.showInternal && showOf(bull ? p.iBull : p.iBear, tag) : p.showSwing && showOf(bull ? p.sBull : p.sBear, tag);
+      if(show) out.structs.push({ i0: P.idx, i1: i, price: P.cur, tag, bull, internal });
+      if(internal ? p.iob : p.sob){
+        let k = P.idx;
+        for(let m = P.idx; m < i; m++) if(bull ? pL[m] < pL[k] : pH[m] > pH[k]) k = m;
+        const list = out.obs[kind];
+        list.unshift({ i: k, top: pH[k], bot: pL[k], bull, internal });
+        if(list.length > 100) list.pop();
+      }
+    }
+  };
+  let fvgSum = 0;
+  for(let i = 0; i < n; i++){
+    if(needTrail){
+      if(tr0.top != null && H[i] >= tr0.top){ tr0.top = H[i]; tr0.topIdx = i; }
+      if(tr0.bot != null && L[i] <= tr0.bot){ tr0.bot = L[i]; tr0.botIdx = i; }
+    }
+    if(p.fvg) out.fvgs = out.fvgs.filter(g => !(g.bull ? L[i] < g.bot : H[i] > g.top));
+    pivotStep('sw', p.swingLen, i);
+    pivotStep('it', 5, i);
+    if(p.eq) pivotStep('eq', p.eqLen, i);
+    if(p.showInternal || p.iob) breakStep('it', i);
+    if(p.showSwing || p.sob || p.strongWeak) breakStep('sw', i);
+    ['it', 'sw'].forEach(kind => {
+      out.obs[kind] = out.obs[kind].filter(ob => ob.bull ? (p.obMit === 'close' ? C[i] : L[i]) >= ob.bot : (p.obMit === 'close' ? C[i] : H[i]) <= ob.top);
+    });
+    if(p.fvg && i >= 2){
+      const d = (C[i - 1] - O[i - 1]) / (O[i - 1] * 100);
+      fvgSum += Math.abs(d);
+      const thr = p.fvgAuto ? fvgSum / i * 2 : 0;
+      if(L[i] > H[i - 2] && C[i - 1] > H[i - 2] && d > thr) out.fvgs.unshift({ i0: i - 1, i1: i + p.fvgExt, top: L[i], bot: H[i - 2], bull: true });
+      if(H[i] < L[i - 2] && C[i - 1] < L[i - 2] && -d > thr) out.fvgs.unshift({ i0: i - 1, i1: i + p.fvgExt, top: L[i - 2], bot: H[i], bull: false });
+    }
+  }
+  out.obs.it = p.iob ? out.obs.it.slice(0, p.iobN) : [];
+  out.obs.sw = p.sob ? out.obs.sw.slice(0, p.sobN) : [];
+  if(p.mode === 'present'){ // solo lo mas reciente de cada cosa
+    const lastOf = (arr, keyFn) => { const seen = new Map(); arr.forEach(x => seen.set(keyFn(x), x)); return [...seen.values()]; };
+    out.structs = lastOf(out.structs, s => s.internal + '|' + s.bull);
+    out.labels = lastOf(out.labels, s => s.high);
+    out.eqs = lastOf(out.eqs, s => s.high);
+  }
+  // maximos / minimos del dia, semana y mes ANTERIORES
+  const ym = t => { const d = new Date(t * 1000); return d.getUTCFullYear() * 12 + d.getUTCMonth(); };
+  const periods = { D: t => Math.floor(t / 86400), W: t => Math.floor((t - 4 * 86400) / 604800), M: ym };
+  out.levels = [];
+  [['D', p.lvD], ['W', p.lvW], ['M', p.lvM]].forEach(([k, on]) => {
+    if(!on || n < 2) return;
+    const key = periods[k], curK = key(bars[n - 1].time);
+    let j = n - 1; while(j >= 0 && key(bars[j].time) === curK) j--;
+    if(j < 0) return;
+    const prevK = key(bars[j].time); let hiI = j, loI = j;
+    while(j >= 0 && key(bars[j].time) === prevK){ if(H[j] > H[hiI]) hiI = j; if(L[j] < L[loI]) loI = j; j--; }
+    if(j < 0) return; // el periodo anterior no esta completo en lo cargado
+    out.levels.push({ k, hiI, hi: H[hiI], loI, lo: L[loI] });
+  });
+  return out;
+}
+
 const DEFS = {
+  vp: {
+    name: 'Perfil de volumen (rango visible)', short: 'Perfil Vol', pane: 'main', profile: true,
+    legendArgs: ['rows', 'vaPct'],
+    params: [
+      { key: 'rows', label: 'Número de filas', def: 70, min: 10, max: 400, group: 'Filas' },
+      { key: 'mode', label: 'Volumen', type: 'select', def: 'updown', group: 'Volumen', options: [['updown', 'Compras / ventas'], ['total', 'Total']] },
+      { key: 'vaPct', label: 'Área de valor (%)', def: 70, min: 10, max: 100, group: 'Volumen' },
+      { key: 'span', label: 'Velas que mide', type: 'select', def: 'visible', group: 'Volumen', options: [['visible', 'En pantalla'], ['all', 'Todas las cargadas']] },
+      { key: 'side', label: 'Lado', type: 'select', def: 'right', group: 'Apariencia', options: [['right', 'Derecha'], ['left', 'Izquierda']] },
+      { key: 'width', label: 'Ancho (% del gráfico)', def: 30, min: 5, max: 90, group: 'Apariencia' },
+      { key: 'cUp', label: 'Volumen alcista', type: 'color', def: '#b7d8e7', tab: 'style' },
+      { key: 'cDn', label: 'Volumen bajista', type: 'color', def: '#3e5e8d', tab: 'style' },
+      { key: 'cTot', label: 'Volumen total', type: 'color', def: '#5b8def', tab: 'style' },
+      { key: 'showPoc', label: 'POC (precio con más volumen)', type: 'bool', def: true, color: 'cPoc', tab: 'style' },
+      { key: 'cPoc', label: 'Color POC', type: 'color', def: '#f5c542', tab: 'style' },
+      { key: 'showVa', label: 'Líneas del área de valor (VAH / VAL)', type: 'bool', def: false, color: 'cVa', tab: 'style' },
+      { key: 'cVa', label: 'Color VAH / VAL', type: 'color', def: '#5b8def', tab: 'style' },
+      { key: 'opIn', label: 'Opacidad dentro del área de valor (%)', def: 60, min: 5, max: 100, tab: 'style' },
+      { key: 'opOut', label: 'Opacidad fuera del área de valor (%)', def: 28, min: 0, max: 100, tab: 'style' },
+    ],
+    plots: [],
+    calc: () => ({}),
+  },
+  svp: {
+    name: 'Perfil de volumen por sesión (día / semana / mes)', short: 'Perfil Sesión', pane: 'main', profile: 'session',
+    legendArgs: ['period', 'rows'],
+    params: [
+      { key: 'period', label: 'Un perfil por', type: 'select', def: 'auto', group: 'Sesión', options: [['auto', 'Automático (según la temporalidad)'], ['day', 'Día'], ['week', 'Semana'], ['month', 'Mes']] },
+      { key: 'rows', label: 'Filas por perfil', def: 24, min: 6, max: 120, group: 'Filas' },
+      { key: 'mode', label: 'Volumen', type: 'select', def: 'updown', group: 'Volumen', options: [['updown', 'Compras / ventas'], ['total', 'Total']] },
+      { key: 'vaPct', label: 'Área de valor (%)', def: 70, min: 10, max: 100, group: 'Volumen' },
+      { key: 'width', label: 'Ancho (% de la sesión)', def: 70, min: 10, max: 100, group: 'Apariencia' },
+      { key: 'cUp', label: 'Volumen alcista', type: 'color', def: '#b7d8e7', tab: 'style' },
+      { key: 'cDn', label: 'Volumen bajista', type: 'color', def: '#3e5e8d', tab: 'style' },
+      { key: 'cTot', label: 'Volumen total', type: 'color', def: '#5b8def', tab: 'style' },
+      { key: 'showPoc', label: 'POC (precio con más volumen)', type: 'bool', def: true, color: 'cPoc', tab: 'style' },
+      { key: 'cPoc', label: 'Color POC', type: 'color', def: '#f5c542', tab: 'style' },
+      { key: 'showVa', label: 'Líneas del área de valor (VAH / VAL)', type: 'bool', def: false, color: 'cVa', tab: 'style' },
+      { key: 'cVa', label: 'Color VAH / VAL', type: 'color', def: '#5b8def', tab: 'style' },
+      { key: 'showBox', label: 'Recuadro de cada sesión', type: 'bool', def: true, tab: 'style' },
+      { key: 'opIn', label: 'Opacidad dentro del área de valor (%)', def: 60, min: 5, max: 100, tab: 'style' },
+      { key: 'opOut', label: 'Opacidad fuera del área de valor (%)', def: 28, min: 0, max: 100, tab: 'style' },
+    ],
+    plots: [],
+    calc: () => ({}),
+  },
+  ethlog: {
+    name: 'ETH LogReg Fine-Tuned', short: 'ETH LogReg Fine-Tuned', pane: 'main',
+    legendArgs: [],
+    params: [
+      { key: 'basePrice', label: 'Precio de lanzamiento ($)', def: 0.16, min: 0.0001, max: 1e7, step: 0.01 },
+      { key: 'baseCoeff', label: 'Coeficiente base', def: 1.7, min: -100, max: 100, step: 0.01 },
+      { key: 'growthCoeff', label: 'Coeficiente de crecimiento', def: 3.22, min: -100, max: 100, step: 0.01 },
+      { key: 'startYear', label: 'Año de inicio', def: 2014, min: 2009, max: 2030 },
+      { key: 'startMonth', label: 'Mes de inicio', def: 12, min: 1, max: 12 },
+      { key: 'startDay', label: 'Día de inicio', def: 3, min: 1, max: 31 },
+      { key: 'mainMult', label: 'Multiplicador banda principal', def: 1, min: 0, max: 100, step: 0.01 },
+      { key: 'upperMult', label: 'Multiplicador banda superior', def: 1.35, min: 0, max: 100, step: 0.01 },
+      { key: 'lowerMult', label: 'Multiplicador banda inferior', def: 0.7, min: 0, max: 100, step: 0.01 },
+      { key: 'offset', label: 'Desplazamiento ($)', def: 0, min: -1e7, max: 1e7, step: 1 },
+      { key: 'showUp', label: 'Banda superior', type: 'bool', def: true, color: 'cUp', tab: 'style' },
+      { key: 'cUp', label: 'Color banda superior', type: 'color', def: '#ff5252', tab: 'style' },
+      { key: 'showMain', label: 'Banda principal', type: 'bool', def: true, color: 'cMain', tab: 'style' },
+      { key: 'cMain', label: 'Color banda principal', type: 'color', def: '#2962ff', tab: 'style' },
+      { key: 'showLo', label: 'Banda inferior', type: 'bool', def: true, color: 'cLo', tab: 'style' },
+      { key: 'cLo', label: 'Color banda inferior', type: 'color', def: '#4caf50', tab: 'style' },
+      { key: 'width', label: 'Grosor de las líneas', def: 2, min: 1, max: 4, tab: 'style' },
+      { key: 'showT1', label: 'Trazado del gráfico (línea fina de la banda inferior)', type: 'bool', def: true, color: 'cT1', tab: 'style' },
+      { key: 'cT1', label: 'Color', type: 'color', def: '#2962ff', tab: 'style' },
+      { key: 'showT2', label: 'Trazado del gráfico (línea fina de la banda superior)', type: 'bool', def: true, color: 'cT2', tab: 'style' },
+      { key: 'cT2', label: 'Color', type: 'color', def: '#2962ff', tab: 'style' },
+      { key: 'showFill', label: 'Fondo entre las bandas', type: 'bool', def: true, color: 'cFill', tab: 'style' },
+      { key: 'cFill', label: 'Color del fondo', type: 'color', def: '#4caf50', tab: 'style' },
+      { key: 'fillOp', label: 'Opacidad del fondo (%)', def: 10, min: 0, max: 80, tab: 'style' },
+      { key: 'labels', label: 'Etiquetas en la escala de precios', type: 'bool', def: true, tab: 'style' },
+      { key: 'visMin', label: 'Minutos (1m – 59m)', type: 'bool', def: true, tab: 'vis' },
+      { key: 'visHour', label: 'Horas (1H – 23H)', type: 'bool', def: true, tab: 'vis' },
+      { key: 'visDay', label: 'Días', type: 'bool', def: true, tab: 'vis' },
+      { key: 'visWeek', label: 'Semanas y meses', type: 'bool', def: true, tab: 'vis' },
+    ],
+    plots: p => [
+      { key: 'up', type: 'line', color: p.cUp, width: p.width, show: 'showUp', lastValue: p.labels },
+      { key: 'main', type: 'line', color: p.cMain, width: p.width, show: 'showMain', lastValue: p.labels },
+      { key: 'lo', type: 'line', color: p.cLo, width: p.width, show: 'showLo', lastValue: p.labels },
+      { key: 't1', type: 'line', color: p.cT1, width: 1, show: 'showT1', lastValue: p.labels },
+      { key: 't2', type: 'line', color: p.cT2, width: 1, show: 'showT2', lastValue: p.labels },
+    ],
+    visibleOn: (p, ms) => ms < 36e5 ? p.visMin : ms < 864e5 ? p.visHour : ms < 6048e5 ? p.visDay : p.visWeek,
+    fills: p => p.showFill ? [{ a: 'up', b: 'lo', ca: p.cFill, cb: p.cFill, op: p.fillOp / 100 }] : [],
+    calc: (bars, p) => {
+      const t0 = Date.UTC(p.startYear, p.startMonth - 1, p.startDay), yr = 1000 * 60 * 60 * 24 * 365.25;
+      const reg = bars.map(b => {
+        const years = Math.max(0.01, (b.time * 1000 - t0) / yr);
+        return Math.exp(Math.log(p.basePrice) + p.baseCoeff + p.growthCoeff * Math.log(years));
+      });
+      const up = reg.map(r => r * p.upperMult + p.offset), main = reg.map(r => r * p.mainMult + p.offset), lo = reg.map(r => r * p.lowerMult + p.offset);
+      return { up: toSeries(bars, up), main: toSeries(bars, main), lo: toSeries(bars, lo), t1: toSeries(bars, lo), t2: toSeries(bars, up), _raw: { up, main, lo } };
+    },
+  },
+  vwap: {
+    // valores por defecto = configuracion de Juan (dic-2026): oculto en 1D o mas, sesion, hlc3,
+    // 3 bandas encendidas, colores al 70%
+    name: 'VWAP (precio promedio ponderado por volumen)', short: 'VWAP', pane: 'main',
+    legendArgs: ['anchor', 'src'],
+    params: [
+      { key: 'hideDWM', label: 'Ocultar VWAP en 1D o superior', type: 'bool', def: true, group: 'Configuración de VWAP' },
+      { key: 'anchor', label: 'Periodo de referencia', type: 'select', def: 'session', group: 'Configuración de VWAP', options: [['session', 'Sesión'], ['week', 'Semana'], ['month', 'Mes'], ['quarter', 'Trimestre'], ['year', 'Año'], ['decade', 'Década'], ['century', 'Siglo']] },
+      { key: 'src', label: 'Fuente', type: 'select', def: 'hlc3', group: 'Configuración de VWAP', options: [['hlc3', '(H + L + C)/3'], ['close', 'Cierre'], ['open', 'Apertura'], ['high', 'Máximo'], ['low', 'Mínimo'], ['hl2', '(H + L)/2'], ['ohlc4', '(O + H + L + C)/4']] },
+      { key: 'offset', label: 'Compensación', def: 0, min: -500, max: 500, group: 'Configuración de VWAP' },
+      { key: 'mode', label: 'Modo de cálculo de bandas', type: 'select', def: 'sd', group: 'Configuración de bandas', options: [['sd', 'Desviación estándar'], ['pct', 'Porcentaje']] },
+      { key: 'band1', label: 'Bandas #1', type: 'bool', def: true, group: 'Configuración de bandas' },
+      { key: 'mult1', label: 'Multiplicador de bandas #1', def: 1, min: 0, max: 50, step: 0.5, group: 'Configuración de bandas' },
+      { key: 'band2', label: 'Bandas #2', type: 'bool', def: true, group: 'Configuración de bandas' },
+      { key: 'mult2', label: 'Multiplicador de bandas #2', def: 2, min: 0, max: 50, step: 0.5, group: 'Configuración de bandas' },
+      { key: 'band3', label: 'Bandas #3', type: 'bool', def: true, group: 'Configuración de bandas' },
+      { key: 'mult3', label: 'Multiplicador de bandas #3', def: 3, min: 0, max: 50, step: 0.5, group: 'Configuración de bandas' },
+      { key: 'sV', label: 'VWAP', type: 'bool', def: true, color: 'cV', tab: 'style' },
+      { key: 'cV', label: 'Color VWAP', type: 'color', def: '#2962ff', tab: 'style' },
+      { key: 'sU1', label: 'Banda superior #1', type: 'bool', def: true, color: 'cU1', tab: 'style' },
+      { key: 'cU1', label: 'Color', type: 'color', def: '#4caf50', tab: 'style' },
+      { key: 'sL1', label: 'Banda inferior #1', type: 'bool', def: true, color: 'cL1', tab: 'style' },
+      { key: 'cL1', label: 'Color', type: 'color', def: '#4caf50', tab: 'style' },
+      { key: 'sU2', label: 'Banda superior #2', type: 'bool', def: true, color: 'cU2', tab: 'style' },
+      { key: 'cU2', label: 'Color', type: 'color', def: '#ffeb3b', tab: 'style' },
+      { key: 'sL2', label: 'Banda inferior #2', type: 'bool', def: true, color: 'cL2', tab: 'style' },
+      { key: 'cL2', label: 'Color', type: 'color', def: '#ffeb3b', tab: 'style' },
+      { key: 'sU3', label: 'Banda superior #3', type: 'bool', def: true, color: 'cU3', tab: 'style' },
+      { key: 'cU3', label: 'Color', type: 'color', def: '#f23645', tab: 'style' },
+      { key: 'sL3', label: 'Banda inferior #3', type: 'bool', def: true, color: 'cL3', tab: 'style' },
+      { key: 'cL3', label: 'Color', type: 'color', def: '#f23645', tab: 'style' },
+      { key: 'lineOp', label: 'Opacidad de las líneas (%)', def: 70, min: 10, max: 100, tab: 'style' },
+      { key: 'f1', label: 'Relleno bandas #1', type: 'bool', def: false, color: 'cF1', tab: 'style' },
+      { key: 'cF1', label: 'Color', type: 'color', def: '#4caf50', tab: 'style' },
+      { key: 'f2', label: 'Relleno bandas #2', type: 'bool', def: false, color: 'cF2', tab: 'style' },
+      { key: 'cF2', label: 'Color', type: 'color', def: '#808000', tab: 'style' },
+      { key: 'f3', label: 'Relleno bandas #3', type: 'bool', def: false, color: 'cF3', tab: 'style' },
+      { key: 'cF3', label: 'Color', type: 'color', def: '#008080', tab: 'style' },
+      { key: 'fillOp', label: 'Opacidad de los rellenos (%)', def: 5, min: 1, max: 60, tab: 'style' },
+      { key: 'labels', label: 'Etiquetas en la escala de precios', type: 'bool', def: true, tab: 'style' },
+      { key: 'legendVals', label: 'Valores en la línea de estado', type: 'bool', def: true, tab: 'style' },
+      { key: 'visMin', label: 'Minutos (1m – 59m)', type: 'bool', def: true, tab: 'vis' },
+      { key: 'visHour', label: 'Horas (1H – 23H)', type: 'bool', def: true, tab: 'vis' },
+      { key: 'visDay', label: 'Días', type: 'bool', def: true, tab: 'vis' },
+      { key: 'visWeek', label: 'Semanas y meses', type: 'bool', def: true, tab: 'vis' },
+    ],
+    plots: p => {
+      const a = p.lineOp / 100, L = (key, c, show) => ({ key, type: 'line', color: hexA(p[c], a), width: 1, show, lastValue: p.labels, legend: p.legendVals });
+      const out = [L('v', 'cV', 'sV')];
+      [1, 2, 3].forEach(n => { if(p['band' + n]) out.push(L('u' + n, 'cU' + n, 'sU' + n), L('l' + n, 'cL' + n, 'sL' + n)); });
+      return out;
+    },
+    visibleOn: (p, ms) => !(p.hideDWM && ms >= 864e5) && (ms < 36e5 ? p.visMin : ms < 864e5 ? p.visHour : ms < 6048e5 ? p.visDay : p.visWeek),
+    fills: p => [1, 2, 3].filter(n => p['band' + n] && p['f' + n]).map(n => ({ a: 'u' + n, b: 'l' + n, ca: p['cF' + n], cb: p['cF' + n], op: p.fillOp / 100 })),
+    calc: (bars, p) => {
+      const ym = t => { const d = new Date(t * 1000); return [d.getUTCFullYear(), d.getUTCMonth()]; };
+      const key = { session: t => Math.floor(t / 86400), week: t => Math.floor((t - 4 * 86400) / 604800), month: t => { const [y, m] = ym(t); return y * 12 + m; },
+        quarter: t => { const [y, m] = ym(t); return y * 4 + Math.floor(m / 3); }, year: t => ym(t)[0], decade: t => Math.floor(ym(t)[0] / 10), century: t => Math.floor(ym(t)[0] / 100) }[p.anchor] || (t => Math.floor(t / 86400));
+      const s = src(bars, p.src), n = bars.length;
+      const v = new Array(n).fill(null), sd = new Array(n).fill(null);
+      let pv = 0, vv = 0, pv2 = 0, k = null;
+      for(let i = 0; i < n; i++){
+        const kk = key(bars[i].time);
+        if(kk !== k){ k = kk; pv = vv = pv2 = 0; } // periodo nuevo: el VWAP vuelve a empezar
+        const vol = bars[i].volume || 0;
+        pv += s[i] * vol; vv += vol; pv2 += s[i] * s[i] * vol;
+        if(vv > 0){ v[i] = pv / vv; sd[i] = Math.sqrt(Math.max(0, pv2 / vv - v[i] * v[i])); }
+      }
+      const off = Math.round(p.offset) || 0;
+      const shift = arr => off ? arr.map((_, i) => { const j = i - off; return j >= 0 && j < n ? arr[j] : null; }) : arr;
+      const out = {}, raw = {};
+      const put = (kk, arr) => { arr = shift(arr); raw[kk] = arr; out[kk] = toSeries(bars, arr); };
+      put('v', v);
+      [1, 2, 3].forEach(m => {
+        if(!p['band' + m]) return;
+        const mult = p['mult' + m], basis = i => p.mode === 'pct' ? v[i] * 0.01 : sd[i];
+        put('u' + m, v.map((x, i) => x == null ? null : x + basis(i) * mult));
+        put('l' + m, v.map((x, i) => x == null ? null : x - basis(i) * mult));
+      });
+      out._raw = raw;
+      return out;
+    },
+  },
+  smc: {
+    // valores por defecto = configuracion de Juan (sus capturas, dic-2026)
+    name: 'Smart Money Concepts', short: 'Smart Money Concepts', pane: 'main', profile: 'smc',
+    legendArgs: [],
+    params: [
+      { key: 'mode', label: 'Modo', type: 'select', def: 'historical', group: 'Smart Money Concepts', options: [['historical', 'Histórico (todo)'], ['present', 'Presente (solo lo último)']] },
+      { key: 'style', label: 'Estilo', type: 'select', def: 'colored', group: 'Smart Money Concepts', options: [['colored', 'A color'], ['mono', 'Monocromático']] },
+      { key: 'showInternal', label: 'Mostrar estructura interna', type: 'bool', def: true, group: 'Estructura interna (tiempo real)' },
+      { key: 'iBull', label: 'Estructura alcista', type: 'select', def: 'all', group: 'Estructura interna (tiempo real)', options: [['all', 'Todo'], ['bos', 'BOS'], ['choch', 'CHoCH']] },
+      { key: 'ciBull', label: 'Color alcista interna', type: 'color', def: '#2962ff', group: 'Estructura interna (tiempo real)' },
+      { key: 'iBear', label: 'Estructura bajista', type: 'select', def: 'all', group: 'Estructura interna (tiempo real)', options: [['all', 'Todo'], ['bos', 'BOS'], ['choch', 'CHoCH']] },
+      { key: 'ciBear', label: 'Color bajista interna', type: 'color', def: '#ec407a', group: 'Estructura interna (tiempo real)' },
+      { key: 'confluence', label: 'Filtro de confluencia', type: 'bool', def: false, group: 'Estructura interna (tiempo real)' },
+      { key: 'iSize', label: 'Tamaño de etiquetas internas', type: 'select', def: 'tiny', group: 'Estructura interna (tiempo real)', options: [['tiny', 'Diminuto'], ['small', 'Pequeño'], ['normal', 'Normal']] },
+      { key: 'showSwing', label: 'Mostrar estructura swing', type: 'bool', def: true, group: 'Estructura swing (tiempo real)' },
+      { key: 'sBull', label: 'Estructura alcista', type: 'select', def: 'all', group: 'Estructura swing (tiempo real)', options: [['all', 'Todo'], ['bos', 'BOS'], ['choch', 'CHoCH']] },
+      { key: 'csBull', label: 'Color alcista swing', type: 'color', def: '#089981', group: 'Estructura swing (tiempo real)' },
+      { key: 'sBear', label: 'Estructura bajista', type: 'select', def: 'all', group: 'Estructura swing (tiempo real)', options: [['all', 'Todo'], ['bos', 'BOS'], ['choch', 'CHoCH']] },
+      { key: 'csBear', label: 'Color bajista swing', type: 'color', def: '#f23645', group: 'Estructura swing (tiempo real)' },
+      { key: 'sSize', label: 'Tamaño de etiquetas swing', type: 'select', def: 'small', group: 'Estructura swing (tiempo real)', options: [['tiny', 'Diminuto'], ['small', 'Pequeño'], ['normal', 'Normal']] },
+      { key: 'showSwings', label: 'Mostrar puntos swing (HH / HL / LH / LL)', type: 'bool', def: false, group: 'Estructura swing (tiempo real)' },
+      { key: 'swingLen', label: 'Velas para un swing', def: 50, min: 10, max: 300, group: 'Estructura swing (tiempo real)' },
+      { key: 'strongWeak', label: 'Máximo / mínimo fuerte y débil', type: 'bool', def: true, group: 'Estructura swing (tiempo real)' },
+      { key: 'iob', label: 'Order blocks internos', type: 'bool', def: true, group: 'Order blocks' },
+      { key: 'iobN', label: 'Cuántos order blocks internos', def: 5, min: 1, max: 20, group: 'Order blocks' },
+      { key: 'sob', label: 'Order blocks swing', type: 'bool', def: false, group: 'Order blocks' },
+      { key: 'sobN', label: 'Cuántos order blocks swing', def: 5, min: 1, max: 20, group: 'Order blocks' },
+      { key: 'obFilter', label: 'Filtro de order blocks', type: 'select', def: 'atr', group: 'Order blocks', options: [['atr', 'ATR'], ['range', 'Rango medio acumulado']] },
+      { key: 'obMit', label: 'Mitigación de order blocks', type: 'select', def: 'hl', group: 'Order blocks', options: [['hl', 'Máximo / mínimo'], ['close', 'Cierre']] },
+      { key: 'cIobBull', label: 'OB interno alcista', type: 'color', def: '#3179f5', group: 'Order blocks' },
+      { key: 'cIobBear', label: 'OB interno bajista', type: 'color', def: '#f77c80', group: 'Order blocks' },
+      { key: 'cSobBull', label: 'OB alcista', type: 'color', def: '#1848cc', group: 'Order blocks' },
+      { key: 'cSobBear', label: 'OB bajista', type: 'color', def: '#b22833', group: 'Order blocks' },
+      { key: 'obOp', label: 'Opacidad de los order blocks (%)', def: 20, min: 5, max: 80, group: 'Order blocks' },
+      { key: 'eq', label: 'Máximos / mínimos iguales (EQH / EQL)', type: 'bool', def: true, group: 'EQH / EQL' },
+      { key: 'eqLen', label: 'Velas de confirmación', def: 3, min: 1, max: 50, group: 'EQH / EQL' },
+      { key: 'eqThr', label: 'Sensibilidad (0 – 0.5)', def: 0.1, min: 0, max: 0.5, step: 0.1, group: 'EQH / EQL' },
+      { key: 'eqSize', label: 'Tamaño de etiqueta', type: 'select', def: 'tiny', group: 'EQH / EQL', options: [['tiny', 'Diminuto'], ['small', 'Pequeño'], ['normal', 'Normal']] },
+      { key: 'fvg', label: 'Fair Value Gaps (FVG)', type: 'bool', def: false, group: 'Fair Value Gaps' },
+      { key: 'fvgAuto', label: 'Umbral automático', type: 'bool', def: true, group: 'Fair Value Gaps' },
+      { key: 'cFvgBull', label: 'FVG alcista', type: 'color', def: '#00ff68', group: 'Fair Value Gaps' },
+      { key: 'cFvgBear', label: 'FVG bajista', type: 'color', def: '#ff0008', group: 'Fair Value Gaps' },
+      { key: 'fvgExt', label: 'Extender FVG (velas)', def: 1, min: 0, max: 100, group: 'Fair Value Gaps' },
+      { key: 'lvD', label: 'Máximo / mínimo del día anterior', type: 'bool', def: false, color: 'cLvD', group: 'Máximos y mínimos de otras temporalidades' },
+      { key: 'cLvD', label: 'Color', type: 'color', def: '#2157f3', group: 'Máximos y mínimos de otras temporalidades' },
+      { key: 'lvW', label: 'Máximo / mínimo de la semana anterior', type: 'bool', def: false, color: 'cLvW', group: 'Máximos y mínimos de otras temporalidades' },
+      { key: 'cLvW', label: 'Color', type: 'color', def: '#2157f3', group: 'Máximos y mínimos de otras temporalidades' },
+      { key: 'lvM', label: 'Máximo / mínimo del mes anterior', type: 'bool', def: false, color: 'cLvM', group: 'Máximos y mínimos de otras temporalidades' },
+      { key: 'cLvM', label: 'Color', type: 'color', def: '#2157f3', group: 'Máximos y mínimos de otras temporalidades' },
+      { key: 'lvStyle', label: 'Estilo de esas líneas', type: 'select', def: 'solid', group: 'Máximos y mínimos de otras temporalidades', options: [['solid', 'Continua'], ['dashed', 'Guiones'], ['dotted', 'Puntos']] },
+      { key: 'zones', label: 'Zonas premium / descuento', type: 'bool', def: false, group: 'Zonas premium y descuento' },
+      { key: 'cPrem', label: 'Zona premium', type: 'color', def: '#f23645', group: 'Zonas premium y descuento' },
+      { key: 'cEqui', label: 'Zona de equilibrio', type: 'color', def: '#878b94', group: 'Zonas premium y descuento' },
+      { key: 'cDisc', label: 'Zona de descuento', type: 'color', def: '#089981', group: 'Zonas premium y descuento' },
+      { key: 'showBoxes', label: 'Recuadros', type: 'bool', def: true, tab: 'style' },
+      { key: 'showLabels', label: 'Etiquetas', type: 'bool', def: true, tab: 'style' },
+      { key: 'showLines', label: 'Líneas', type: 'bool', def: true, tab: 'style' },
+      { key: 'visMin', label: 'Minutos (1m – 59m)', type: 'bool', def: true, tab: 'vis' },
+      { key: 'visHour', label: 'Horas (1H – 23H)', type: 'bool', def: true, tab: 'vis' },
+      { key: 'visDay', label: 'Días', type: 'bool', def: true, tab: 'vis' },
+      { key: 'visWeek', label: 'Semanas y meses', type: 'bool', def: true, tab: 'vis' },
+    ],
+    visibleOn: (p, ms) => ms < 36e5 ? p.visMin : ms < 864e5 ? p.visHour : ms < 6048e5 ? p.visDay : p.visWeek,
+    plots: [],
+    calc: () => ({}),
+  },
+  mas: {
+    name: 'Medias Móviles SKILLCASH Tools', short: 'Medias', pane: 'main', lines: true,
+    params: [
+      { key: 'lines', type: 'lines', def: MA_DEFAULT },
+      { key: 'src', label: 'Fuente', type: 'select', def: 'close', group: 'Cálculo', options: [['close', 'Cierre'], ['open', 'Apertura'], ['high', 'Máximo'], ['low', 'Mínimo'], ['hl2', '(Máx+Mín)/2'], ['hlc3', '(Máx+Mín+Cierre)/3'], ['ohlc4', '(A+Máx+Mín+C)/4']] },
+      { key: 'width', label: 'Grosor de las líneas', def: 2, min: 1, max: 4, tab: 'style' },
+      { key: 'fillOp', label: 'Opacidad del relleno (%)', def: 18, min: 0, max: 80, tab: 'style' },
+      { key: 'labels', label: 'Precio de cada media en la escala', type: 'bool', def: true, tab: 'style' },
+      { key: 'legendVals', label: 'Valores en la leyenda', type: 'bool', def: true, tab: 'style' },
+      { key: 'visMin', label: 'Minutos (1m – 59m)', type: 'bool', def: true, tab: 'vis' },
+      { key: 'visHour', label: 'Horas (1H – 23H)', type: 'bool', def: true, tab: 'vis' },
+      { key: 'visDay', label: 'Días', type: 'bool', def: true, tab: 'vis' },
+      { key: 'visWeek', label: 'Semanas y meses', type: 'bool', def: true, tab: 'vis' },
+    ],
+    // una linea por cada media encendida (m0, m1...: el numero es su fila en la ventana)
+    plots: p => p.lines.map((l, i) => l.on ? { key: 'm' + i, type: 'line', color: l.color, width: p.width, label: maLabel(l),
+      legend: p.legendVals, lastValue: p.labels, opts: () => (l.tf && l.tf !== 'chart' ? { lineType: 1 } : {}) } : null).filter(Boolean),
+    legendText: p => { const on = p.lines.filter(l => l.on); return on.length ? '' : '(sin medias encendidas)'; },
+    visibleOn: (p, ms) => ms < 36e5 ? p.visMin : ms < 864e5 ? p.visHour : ms < 6048e5 ? p.visDay : p.visWeek,
+    // relleno entre una media y la SIGUIENTE encendida (como "Fill 1:2" de TradingView)
+    fills: p => {
+      const on = p.lines.map((l, i) => ({ l, i })).filter(x => x.l.on), out = [];
+      on.forEach((x, k) => { if(x.l.fill && on[k + 1]) out.push({ a: 'm' + x.i, b: 'm' + on[k + 1].i, ca: x.l.color, cb: on[k + 1].l.color }); });
+      return out;
+    },
+    calc: (bars, p, ctx) => {
+      const out = {}, raw = {};
+      const vals = src(bars, p.src), vols = bars.map(b => b.volume);
+      p.lines.forEach((l, i) => {
+        if(!l.on) return;
+        let v;
+        const h = l.tf && l.tf !== 'chart' && ctx && ctx.htf ? ctx.htf(l.tf) : 'chart';
+        if(h === 'chart') v = maOf(l.type, vals, vols, l.len);
+        else if(!h) v = new Array(bars.length).fill(null); // la temporalidad mayor todavia esta cargando
+        else v = mapHtf(bars, h, maOf(l.type, src(h, p.src), h.map(b => b.volume), l.len));
+        raw['m' + i] = v; out['m' + i] = toSeries(bars, v);
+      });
+      out._raw = raw;
+      return out;
+    },
+  },
   sma: {
-    name: 'Media móvil simple (SMA)', short: 'SMA', pane: 'main',
+    name: 'Media móvil simple (SMA)', short: 'SMA', pane: 'main', hidden: true,
     params: [{ key: 'length', label: 'Periodo', def: 20, min: 1, max: 500 }],
     plots: [{ key: 'v', type: 'line', color: '#f5c542', width: 2 }],
     calc: (bars, p) => ({ v: toSeries(bars, sma(src(bars), p.length)) }),
   },
   ema: {
-    name: 'Media móvil exponencial (EMA)', short: 'EMA', pane: 'main',
+    name: 'Media móvil exponencial (EMA)', short: 'EMA', pane: 'main', hidden: true,
     params: [{ key: 'length', label: 'Periodo', def: 21, min: 1, max: 500 }],
     plots: [{ key: 'v', type: 'line', color: '#5b8def', width: 2 }],
     calc: (bars, p) => ({ v: toSeries(bars, ema(src(bars), p.length)) }),
@@ -189,22 +668,6 @@ const DEFS = {
         up: toSeries(bars, m.map((v, i) => v == null ? null : v + p.mult * sd[i])),
         lo: toSeries(bars, m.map((v, i) => v == null ? null : v - p.mult * sd[i])),
       };
-    },
-  },
-  vwap: {
-    name: 'VWAP (se reinicia cada día UTC)', short: 'VWAP', pane: 'main',
-    params: [],
-    plots: [{ key: 'v', type: 'line', color: '#c77dff', width: 2 }],
-    calc(bars){
-      let day = null, pv = 0, vol = 0;
-      const vals = bars.map(b => {
-        const d = Math.floor(b.time / 86400);
-        if(d !== day){ day = d; pv = 0; vol = 0; }
-        const tp = (b.high + b.low + b.close) / 3;
-        pv += tp * b.volume; vol += b.volume;
-        return vol > 0 ? pv / vol : tp;
-      });
-      return { v: toSeries(bars, vals) };
     },
   },
   /* RSI con divergencias (dic-2026, Juan): version propia del "RSI Divergence" de TradingView
@@ -296,12 +759,11 @@ const DEFS = {
         bear: segSeries(bars, osc, pvHi, segs.bear, p.cBear), hbear: segSeries(bars, osc, pvHi, segs.hbear, p.cBear) };
     },
   },
-  /* Marea del Cazador (dic-2026, Juan): version propia del "VuManChu B Divergences" de TradingView
-     (WaveTrend de LazyBear + area MFI + RSI + Stoch RSI + divergencias), con su configuracion por
-     defecto. Nombre propio a pedido de Juan. NO trae lo que en el original depende de OTRA
-     temporalidad (banderas/diamantes Sommi y colores MACD de 4h), que ademas vienen apagados. */
+  /* VuManChu Cipher B + Divergences (clave interna 'marea'; en dic-2026 se llamo "Marea del Cazador").
+     WaveTrend + area MFI + RSI + Stoch RSI + divergencias, con su configuracion por defecto. NO trae
+     lo que depende de OTRA temporalidad (banderas/diamantes y colores MACD de 4h), que vienen apagados. */
   marea: {
-    name: 'Marea del Cazador (ondas + flujo de dinero)', short: 'Marea', pane: 'own', fullUpdate: true, legendArgs: ['wtChannelLen', 'wtAverageLen', 'wtMALen'],
+    name: 'VuManChu Cipher B + Divergences', short: 'VMC Cipher B', pane: 'own', fullUpdate: true, legendArgs: ['wtChannelLen', 'wtAverageLen', 'wtMALen'],
     params: [
       { key: 'wtShow', label: 'Mostrar ondas (WaveTrend)', type: 'bool', def: true, group: 'Ondas (WaveTrend)' },
       { key: 'wtBuyShow', label: 'Puntos de compra', type: 'bool', def: true, group: 'Ondas (WaveTrend)' },
@@ -556,5 +1018,5 @@ const DEFS = {
   },
 };
 
-window.GPIndicadores = { DEFS, UP, DOWN, hexA };
+window.GPIndicadores = { DEFS, UP, DOWN, hexA, volumeProfile, smcCompute, MA_TYPES, MA_TFS, MA_COLORS, MA_MAX, MA_DEFAULT, maLabel };
 })();

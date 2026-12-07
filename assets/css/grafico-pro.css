@@ -1,6 +1,6 @@
 /* Grafico Pro (dic-2026) - app a pantalla completa. Colores del tema "Original" del sitio. */
 :root{
-  --gp-bg:#0b0e1a; --gp-panel:#10142a; --gp-panel2:#151a33; --gp-border:#232a40; --gp-text:#e6e9f2; --gp-dim:#8a93ab;
+  --gp-bg:#101418; --gp-panel:#10142a; --gp-panel2:#151a33; --gp-border:#232a40; --gp-text:#e6e9f2; --gp-dim:#8a93ab;
   --gp-accent:#5b8def; --gp-up:#26a69a; --gp-dn:#ef5350;
 }
 *{box-sizing:border-box}
@@ -34,7 +34,7 @@ svg{width:18px;height:18px;flex:none}
 .gp-perp small{font-family:'Space Grotesk',sans-serif;font-size:10px;color:var(--gp-dim);text-transform:uppercase;letter-spacing:.5px}
 .gp-perp b{font-size:12.5px}
 .gp-beta{font-size:10px;font-weight:700;letter-spacing:1px;color:var(--gp-accent);border:1px solid rgba(91,141,239,.45);border-radius:20px;padding:2px 8px;flex:none}
-.gp-watch-toggle{display:none}
+.gp-watch-toggle{display:inline-flex}
 .gp-top-ctrls{display:contents}
 
 /* ---- cuerpo ---- */
@@ -80,7 +80,7 @@ svg{width:18px;height:18px;flex:none}
 .gp-watch{width:290px;flex:none;border-left:1px solid var(--gp-border);background:var(--gp-panel);display:flex;flex-direction:column;min-height:0}
 .gp-watch-head{display:flex;align-items:center;gap:8px;padding:10px 10px 6px}
 .gp-watch-head b{flex:1;font-size:14px}
-.gp-watch-close{display:none}
+.gp-watch-close{display:inline-flex}
 .gp-watch-cols{display:grid;grid-template-columns:1fr 86px 62px 22px;gap:4px;padding:4px 10px;font-size:11px;color:var(--gp-dim);text-transform:uppercase;letter-spacing:.4px}
 .gp-watch-cols span:nth-child(n+2){text-align:right}
 .gp-watch-list{flex:1;overflow-y:auto}
@@ -194,3 +194,74 @@ body.gp-tv-mode .gp-tools,body.gp-tv-mode .gp-top-ctrls,body.gp-tv-mode .gp-perp
 .gp-set-foot{display:flex;gap:8px;position:sticky;bottom:0;background:#11162d;padding-top:6px}
 .gp-set-foot .gp-primary{flex:1;margin-top:0}
 .gp-set-reset{border:1px solid var(--gp-border);border-radius:10px;padding:10px 12px;color:var(--gp-text)}
+
+/* ---- barra de dibujo con grupos (dic-2026) ---- */
+.gp-tools .gp-tg{position:relative}
+.gp-tg-more{position:absolute;right:3px;bottom:3px;width:0;height:0;border-left:4px solid transparent;border-bottom:4px solid #6c7590}
+.gp-toolmenu{position:fixed;z-index:60;min-width:250px;max-height:70vh;overflow-y:auto;background:var(--gp-panel);border:1px solid var(--gp-border);border-radius:10px;padding:6px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.gp-toolmenu[hidden]{display:none}
+.gp-tm-title{font-size:11px;letter-spacing:.5px;text-transform:uppercase;color:var(--gp-dim);padding:6px 8px 4px}
+.gp-toolmenu button{display:flex;align-items:center;gap:10px;width:100%;padding:8px;border-radius:7px;color:var(--gp-text);font:inherit;font-size:13.5px;text-align:left}
+.gp-toolmenu button:hover{background:var(--gp-panel2)}
+.gp-toolmenu button.is-on{background:rgba(91,141,239,.18);color:var(--gp-accent)}
+.gp-toolmenu svg{width:20px;height:20px;flex:none}
+.gp-draw-done{position:absolute;left:50%;top:12px;transform:translateX(-50%);z-index:8;background:var(--gp-accent);color:#fff;font:inherit;font-weight:600;font-size:13px;padding:8px 16px;border-radius:20px;box-shadow:0 4px 14px rgba(0,0,0,.4)}
+.gp-draw-done[hidden]{display:none}
+@media (max-width:720px){ .gp-toolmenu{max-height:55vh;min-width:0} }
+.gp-set-colors{display:flex;gap:6px}
+.gp-set-colors input[type=color]{width:38px!important;height:32px;padding:2px}
+
+/* ---- varias listas + ocultar el panel (dic-2026) ---- */
+@media (min-width:1101px){ body.gp-watch-hidden .gp-watch{display:none} }
+.gp-watch-head{position:relative}
+.gp-list-name{flex:1;display:flex;align-items:center;gap:6px;font:inherit;font-weight:700;font-size:14px;color:var(--gp-text);text-align:left;padding:4px 6px;margin-left:-6px;border-radius:6px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gp-list-name::after{content:'';border:4px solid transparent;border-top-color:var(--gp-dim);margin-top:4px;flex:none}
+.gp-list-name:hover{background:var(--gp-panel2)}
+.gp-list-menu{position:absolute;left:8px;top:44px;z-index:40;min-width:220px;max-height:60vh;overflow-y:auto;background:var(--gp-panel);border:1px solid var(--gp-border);border-radius:10px;padding:6px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.gp-list-menu[hidden]{display:none}
+.gp-list-menu button{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;padding:8px 10px;border-radius:7px;color:var(--gp-text);font:inherit;font-size:13.5px;text-align:left}
+.gp-list-menu button:hover{background:var(--gp-panel2)}
+.gp-list-menu button.is-on{background:rgba(91,141,239,.18);color:var(--gp-accent)}
+.gp-list-menu small{color:var(--gp-dim)}
+.gp-lm-sep{height:1px;background:var(--gp-border);margin:4px 2px}
+.gp-lm-danger{color:#ef5350!important}
+
+/* Medias Moviles SKILLCASH Tools: filas de medias en la ventana de ajustes */
+.gp-dialog.gp-dialog-ma{width:min(600px,100%)}
+.gp-set-tabs .gp-ma-plus{flex:0 0 38px;font-size:22px;font-weight:500;line-height:1;color:var(--gp-accent);border:1px solid var(--gp-border);border-radius:8px;margin:3px 0 5px 4px;padding:0}
+.gp-set-tabs .gp-ma-plus:hover{background:rgba(91,141,239,.12)}
+.gp-set-form{position:relative}
+.gp-ma-addmenu{position:absolute;right:0;top:44px;z-index:5;width:min(290px,100%);background:#161c38;border:1px solid var(--gp-border);border-radius:12px;padding:6px;box-shadow:0 14px 40px rgba(0,0,0,.6);display:flex;flex-direction:column;gap:2px}
+.gp-ma-addmenu[hidden]{display:none}
+.gp-ma-types{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:2px 2px 4px}
+.gp-ma-types button{border:1px solid var(--gp-border);border-radius:8px;padding:7px 2px;font-size:12px;font-weight:600;color:var(--gp-text)}
+.gp-ma-types button:hover,.gp-ma-pack:hover{background:rgba(91,141,239,.14)}
+.gp-ma-pack{text-align:left;padding:8px 10px;border-radius:8px;font-size:13px;color:var(--gp-text)}
+.gp-ma-list{display:flex;flex-direction:column;gap:6px}
+.gp-ma-head,.gp-ma-row{display:grid;grid-template-columns:22px 104px 66px 1fr 40px 74px 30px;gap:6px;align-items:center}
+.gp-ma-head span{font-size:10.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--gp-dim)}
+.gp-set-form .gp-ma-row select,.gp-set-form .gp-ma-row input[type=number]{width:100%;min-width:0;padding:7px 6px}
+.gp-set-form .gp-ma-row input[type=color]{width:40px;height:32px}
+.gp-set-form .gp-ma-row input[type=checkbox]{margin:0}
+.gp-ma-row.is-off > :not(input[data-f="on"]):not(.gp-ma-del){opacity:.45}
+.gp-set-form label.gp-ma-fill{display:flex;justify-content:flex-start;gap:5px;font-size:12px;color:var(--gp-dim)}
+.gp-ma-del{width:30px;height:30px;display:grid;place-items:center;border-radius:8px;color:var(--gp-dim)}
+.gp-ma-del:hover{color:#ef5350;background:rgba(239,83,80,.1)}
+.gp-ma-del svg{width:15px;height:15px}
+.gp-ma-addrow{align-self:flex-start;border:1px dashed var(--gp-border);border-radius:8px;padding:8px 12px;font-size:13px;color:var(--gp-accent);margin-top:2px}
+.gp-set-note{margin:2px 0;font-size:12px}
+.gp-lg-lbl{font-style:normal;opacity:.75;font-size:.92em}
+@media (max-width:640px){
+  .gp-dialog.gp-dialog-ma{margin:auto 8px;max-height:92vh}
+  .gp-ma-head{display:none}
+  .gp-ma-row{grid-template-columns:22px 1fr 64px 40px 30px;grid-template-areas:"on type len color del" ". tf tf fill fill";row-gap:6px;padding:8px 0;border-bottom:1px solid var(--gp-border)}
+  .gp-ma-row > [data-f=on]{grid-area:on}.gp-ma-row > [data-f=type]{grid-area:type}.gp-ma-row > [data-f=len]{grid-area:len}
+  .gp-ma-row > [data-f=tf]{grid-area:tf}.gp-ma-row > [data-f=color]{grid-area:color}.gp-ma-row > .gp-ma-fill{grid-area:fill}.gp-ma-row > .gp-ma-del{grid-area:del}
+}
+.gp-lg-row.gp-lg-multi{flex-wrap:wrap;white-space:normal;row-gap:0}
+.gp-lg-vals{display:inline-flex;flex-wrap:wrap;column-gap:10px;white-space:nowrap}
+/* barrita de carga (en vez del letrero encima del grafico) */
+.gp-loadbar{position:absolute;top:0;left:0;right:0;height:2px;z-index:6;overflow:hidden;pointer-events:none}
+.gp-loadbar[hidden]{display:none}
+.gp-loadbar::before{content:"";position:absolute;top:0;bottom:0;width:35%;background:linear-gradient(90deg,transparent,var(--gp-accent),transparent);animation:gpLoad 0.9s linear infinite}
+@keyframes gpLoad{from{left:-35%}to{left:100%}}
