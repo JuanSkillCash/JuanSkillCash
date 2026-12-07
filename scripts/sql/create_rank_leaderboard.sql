@@ -20,6 +20,7 @@
 -- Ejecutar en el SQL editor de Supabase. Seguro de correr mas de una vez (volver a correrlo
 -- cada vez que cambie este archivo).
 --
+-- dic-2026 (4): fuera de la clasificacion el dueño (Juan) y el probador (Jeison): solo usuarios reales.
 -- dic-2026 (3): + 4o nivel DIAMANTE en las 14 cicatrices de varios niveles (ver SKC_SCARS).
 -- dic-2026 (2): + 6 cicatrices de LARGO plazo: Leyenda del Arrecife (visitas 150/250/365), Racha de
 -- Hierro (mejor racha 60/120/365), Mes Perfecto (meses completos 1/3/6), Raices Profundas (meses desde
@@ -52,6 +53,9 @@ begin
   return query
   with players as (
     select distinct e.user_id from user_colmillos_events e where e.event_type = 'daily_visit'
+      -- dic-2026 (Juan): solo usuarios REALES. Fuera el dueño y el probador (WIP_UNLOCKED_USER_IDS
+      -- en assets/js/app/01-core-01-base.js). Si se agrega otro probador, sumarlo aqui tambien.
+      and e.user_id not in ('e4309251-6078-4233-aab3-6ab8d6c624e1'::uuid, '7fc2bf39-44e5-4055-aacb-e9f88bff6adc'::uuid)
   ),
   days as (  -- dias visitados + dias tapados con salvavidas (igual que la pagina)
     select distinct e.user_id, e.period_key::date as d
