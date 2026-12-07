@@ -353,12 +353,13 @@ const DEFS = {
         bear: segSeries(bars, osc, pvHi, segs.bear, p.cBear), hbear: segSeries(bars, osc, pvHi, segs.hbear, p.cBear) };
     },
   },
-  /* Marea del Cazador (dic-2026, Juan): version propia del "VuManChu B Divergences" de TradingView
+  /* VuManChu Cipher B + Divergences (clave interna 'marea'; dic-2026 se llamo "Marea del Cazador" y
+     Juan pidio volver al nombre real del script de TradingView): version propia del "VuManChu B Divergences" de TradingView
      (WaveTrend de LazyBear + area MFI + RSI + Stoch RSI + divergencias), con su configuracion por
      defecto. Nombre propio a pedido de Juan. NO trae lo que en el original depende de OTRA
      temporalidad (banderas/diamantes Sommi y colores MACD de 4h), que ademas vienen apagados. */
   marea: {
-    name: 'Marea del Cazador (ondas + flujo de dinero)', short: 'Marea', pane: 'own', fullUpdate: true, legendArgs: ['wtChannelLen', 'wtAverageLen', 'wtMALen'],
+    name: 'VuManChu Cipher B + Divergences', short: 'VMC Cipher B', pane: 'own', fullUpdate: true, legendArgs: ['wtChannelLen', 'wtAverageLen', 'wtMALen'],
     params: [
       { key: 'wtShow', label: 'Mostrar ondas (WaveTrend)', type: 'bool', def: true, group: 'Ondas (WaveTrend)' },
       { key: 'wtBuyShow', label: 'Puntos de compra', type: 'bool', def: true, group: 'Ondas (WaveTrend)' },
