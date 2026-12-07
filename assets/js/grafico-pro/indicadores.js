@@ -431,10 +431,6 @@ const DEFS = {
       { key: 'cFill', label: 'Color del fondo', type: 'color', def: '#4caf50', tab: 'style' },
       { key: 'fillOp', label: 'Opacidad del fondo (%)', def: 10, min: 0, max: 80, tab: 'style' },
       { key: 'labels', label: 'Etiquetas en la escala de precios', type: 'bool', def: true, tab: 'style' },
-      { key: 'visMin', label: 'Minutos (1m – 59m)', type: 'bool', def: true, tab: 'vis' },
-      { key: 'visHour', label: 'Horas (1H – 23H)', type: 'bool', def: true, tab: 'vis' },
-      { key: 'visDay', label: 'Días', type: 'bool', def: true, tab: 'vis' },
-      { key: 'visWeek', label: 'Semanas y meses', type: 'bool', def: true, tab: 'vis' },
     ],
     plots: p => [
       { key: 'up', type: 'line', color: p.cUp, width: p.width, show: 'showUp', lastValue: p.labels },
@@ -443,7 +439,6 @@ const DEFS = {
       { key: 't1', type: 'line', color: p.cT1, width: 1, show: 'showT1', lastValue: p.labels },
       { key: 't2', type: 'line', color: p.cT2, width: 1, show: 'showT2', lastValue: p.labels },
     ],
-    visibleOn: (p, ms) => ms < 36e5 ? p.visMin : ms < 864e5 ? p.visHour : ms < 6048e5 ? p.visDay : p.visWeek,
     fills: p => p.showFill ? [{ a: 'up', b: 'lo', ca: p.cFill, cb: p.cFill, op: p.fillOp / 100 }] : [],
     calc: (bars, p) => {
       const t0 = Date.UTC(p.startYear, p.startMonth - 1, p.startDay), yr = 1000 * 60 * 60 * 24 * 365.25;
@@ -496,10 +491,6 @@ const DEFS = {
       { key: 'fillOp', label: 'Opacidad de los rellenos (%)', def: 5, min: 1, max: 60, tab: 'style' },
       { key: 'labels', label: 'Etiquetas en la escala de precios', type: 'bool', def: true, tab: 'style' },
       { key: 'legendVals', label: 'Valores en la línea de estado', type: 'bool', def: true, tab: 'style' },
-      { key: 'visMin', label: 'Minutos (1m – 59m)', type: 'bool', def: true, tab: 'vis' },
-      { key: 'visHour', label: 'Horas (1H – 23H)', type: 'bool', def: true, tab: 'vis' },
-      { key: 'visDay', label: 'Días', type: 'bool', def: true, tab: 'vis' },
-      { key: 'visWeek', label: 'Semanas y meses', type: 'bool', def: true, tab: 'vis' },
     ],
     plots: p => {
       const a = p.lineOp / 100, L = (key, c, show) => ({ key, type: 'line', color: hexA(p[c], a), width: 1, show, lastValue: p.labels, legend: p.legendVals });
@@ -507,7 +498,7 @@ const DEFS = {
       [1, 2, 3].forEach(n => { if(p['band' + n]) out.push(L('u' + n, 'cU' + n, 'sU' + n), L('l' + n, 'cL' + n, 'sL' + n)); });
       return out;
     },
-    visibleOn: (p, ms) => !(p.hideDWM && ms >= 864e5) && (ms < 36e5 ? p.visMin : ms < 864e5 ? p.visHour : ms < 6048e5 ? p.visDay : p.visWeek),
+    visibleOn: (p, ms) => !(p.hideDWM && ms >= 864e5),
     fills: p => [1, 2, 3].filter(n => p['band' + n] && p['f' + n]).map(n => ({ a: 'u' + n, b: 'l' + n, ca: p['cF' + n], cb: p['cF' + n], op: p.fillOp / 100 })),
     calc: (bars, p) => {
       const ym = t => { const d = new Date(t * 1000); return [d.getUTCFullYear(), d.getUTCMonth()]; };
@@ -595,12 +586,7 @@ const DEFS = {
       { key: 'showBoxes', label: 'Recuadros', type: 'bool', def: true, tab: 'style' },
       { key: 'showLabels', label: 'Etiquetas', type: 'bool', def: true, tab: 'style' },
       { key: 'showLines', label: 'Líneas', type: 'bool', def: true, tab: 'style' },
-      { key: 'visMin', label: 'Minutos (1m – 59m)', type: 'bool', def: true, tab: 'vis' },
-      { key: 'visHour', label: 'Horas (1H – 23H)', type: 'bool', def: true, tab: 'vis' },
-      { key: 'visDay', label: 'Días', type: 'bool', def: true, tab: 'vis' },
-      { key: 'visWeek', label: 'Semanas y meses', type: 'bool', def: true, tab: 'vis' },
     ],
-    visibleOn: (p, ms) => ms < 36e5 ? p.visMin : ms < 864e5 ? p.visHour : ms < 6048e5 ? p.visDay : p.visWeek,
     plots: [],
     calc: () => ({}),
   },
@@ -613,16 +599,11 @@ const DEFS = {
       { key: 'fillOp', label: 'Opacidad del relleno (%)', def: 18, min: 0, max: 80, tab: 'style' },
       { key: 'labels', label: 'Precio de cada media en la escala', type: 'bool', def: true, tab: 'style' },
       { key: 'legendVals', label: 'Valores en la leyenda', type: 'bool', def: true, tab: 'style' },
-      { key: 'visMin', label: 'Minutos (1m – 59m)', type: 'bool', def: true, tab: 'vis' },
-      { key: 'visHour', label: 'Horas (1H – 23H)', type: 'bool', def: true, tab: 'vis' },
-      { key: 'visDay', label: 'Días', type: 'bool', def: true, tab: 'vis' },
-      { key: 'visWeek', label: 'Semanas y meses', type: 'bool', def: true, tab: 'vis' },
     ],
     // una linea por cada media encendida (m0, m1...: el numero es su fila en la ventana)
     plots: p => p.lines.map((l, i) => l.on ? { key: 'm' + i, type: 'line', color: l.color, width: p.width, label: maLabel(l),
       legend: p.legendVals, lastValue: p.labels, opts: () => (l.tf && l.tf !== 'chart' ? { lineType: 1 } : {}) } : null).filter(Boolean),
     legendText: p => { const on = p.lines.filter(l => l.on); return on.length ? '' : '(sin medias encendidas)'; },
-    visibleOn: (p, ms) => ms < 36e5 ? p.visMin : ms < 864e5 ? p.visHour : ms < 6048e5 ? p.visDay : p.visWeek,
     // relleno entre una media y la SIGUIENTE encendida (como "Fill 1:2" de TradingView)
     fills: p => {
       const on = p.lines.map((l, i) => ({ l, i })).filter(x => x.l.on), out = [];

@@ -247,3 +247,12 @@ en `.tc-holo` = más brillo a ilustraciones que se medían apagadas. Escala tipo
 categoría `clamp(26px,3.3vw,40px)`, `.calc-title` (título dentro de cada herramienta)
 `clamp(19px,2.6vw,26px)`. Sonar: pulido solo de CSS (bloque "SONAR DE MERCADO - pulido visual" en
 app.css): íconos con anillo cian, divisor + fundido al desplegar, "Ver indicador" relleno.
+- **Estilo y Visibilidad comunes (dic-2026)**: TODO indicador trae, además de sus propias opciones,
+  las de TradingView: por trazado (encender, color, opacidad, grosor, tipo de línea), "Valores de
+  salida" (precisión, etiquetas en la escala, valores/entradas en la leyenda) y Visibilidad por
+  temporalidad (Minutos/Horas/Días/Semanas/Meses con rango). Se guardan en `ind.style` / `ind.vis`
+  (app.js: `plotStyle`, `outOf`, `visOf`, `tfVisible`, `genStyleHtml`). Un indicador nuevo las
+  recibe solo; NO agregarle parámetros propios de visibilidad por temporalidad.
+- **Preferencias en la cuenta**: con sesión iniciada, el estado se sube a la tabla
+  `user_grafico_pro` (`scripts/sql/create_user_grafico_pro.sql`, Juan la corre una vez en Supabase).
+  Sin la tabla o sin sesión, todo sigue guardándose solo en el navegador.

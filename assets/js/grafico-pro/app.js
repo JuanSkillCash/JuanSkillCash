@@ -2,7 +2,7 @@
    TradingView Lightweight Charts 5.3 (assets/vendor/lightweight-charts-5.3.0, Apache 2.0: el logo
    de TradingView abajo a la izquierda es la atribucion que exige la licencia, NO quitarlo).
    Todo lo del usuario (simbolo, temporalidad, indicadores, watchlist, dibujos) se guarda en
-   localStorage de su navegador. Guardarlo en la nube (Supabase) es de una fase siguiente. */
+   localStorage de su navegador; con sesion iniciada los ajustes van tambien a la cuenta (ver el final). */
 (function(){
 'use strict';
 const LW = window.LightweightCharts;
@@ -69,7 +69,7 @@ if(!Array.isArray(state.lists) || !state.lists.length) state.lists = [{ id: 'l1'
 if(!state.lists.some(l => l.id === state.activeList)) state.activeList = state.lists[0].id;
 function activeList(){ return state.lists.find(l => l.id === state.activeList) || state.lists[0]; }
 state.watchlist = activeList().symbols;
-function saveState(){ try { localStorage.setItem(STORE, JSON.stringify(state)); } catch(e){} }
+function saveState(){ state._t = Date.now(); try { localStorage.setItem(STORE, JSON.stringify(state)); } catch(e){} if(window.gpCloudSave) window.gpCloudSave(); }
 // ?s=BINANCE:ETHUSDT&tf=4h en la direccion abre ese simbolo (para compartir un enlace)
 (function(){
   const q = new URLSearchParams(location.search);
@@ -255,15 +255,52 @@ function indicatorParams(ind){
 }
 const valOf = (x, p) => typeof x === 'function' ? x(p) : x;
 const plotsOf = (def, p) => (typeof def.plots === 'function' ? def.plots(p) : def.plots) || [];
-/* algunos indicadores solo se ven en ciertas temporalidades (pestana Visibilidad) */
-const tfVisible = (def, p) => !def.visibleOn || !!def.visibleOn(p, tfInfo ? tfInfo.ms : 36e5);
+/* ---- ajustes COMUNES a todos los indicadores (dic-2026, como TradingView):
+   ind.style = { plots: { <clave>: { on, color, op, width, dash } }, out: { prec, scale, vals, args } }
+   ind.vis   = { min|hour|day|week|month: { on, from, to } }  (pestana Visibilidad)
+   Se guardan con el resto del estado (por navegador y, con sesion iniciada, en la cuenta). ---- */
+const VIS_CATS = [['min', 'Minutos', 59], ['hour', 'Horas', 24], ['day', 'Días', 366], ['week', 'Semanas', 52], ['month', 'Meses', 12]];
+function visOf(ind){
+  const v = (ind && ind.vis) || {}, out = {};
+  VIS_CATS.forEach(([k, , max]) => { const x = v[k] || {}; out[k] = { on: x.on !== false, from: +x.from || 1, to: +x.to || max }; });
+  return out;
+}
+function tfCategory(){
+  const ms = tfInfo ? tfInfo.ms : 36e5;
+  if(state.tf === '1M' || ms >= 28 * 864e5) return ['month', Math.max(1, Math.round(ms / (30 * 864e5)))];
+  if(ms >= 6048e5) return ['week', ms / 6048e5];
+  if(ms >= 864e5) return ['day', ms / 864e5];
+  if(ms >= 36e5) return ['hour', ms / 36e5];
+  return ['min', ms / 6e4];
+}
+const tfVisible = (def, p, ind) => {
+  if(def && def.visibleOn && !def.visibleOn(p, tfInfo ? tfInfo.ms : 36e5)) return false;
+  const [k, n] = tfCategory(), v = visOf(ind)[k];
+  return v.on && n >= v.from && n <= v.to;
+};
+const outOf = ind => Object.assign({ prec: 'def', scale: true, vals: true, args: true }, ind && ind.style && ind.style.out);
+const plotStyle = (ind, key) => Object.assign({ on: true, op: 100, width: 0, dash: 'def', color: '' }, ind && ind.style && ind.style.plots && ind.style.plots[key]);
+/* opacidad sobre cualquier color (#hex, rgb, rgba) */
+function withOp(c, op){
+  if(op == null || op >= 100 || !c) return c;
+  const a = Math.max(0, op) / 100;
+  if(c[0] === '#') return hexA(c, a * (c.length === 9 ? parseInt(c.slice(7), 16) / 255 : 1));
+  const m = /rgba?\(([^)]+)\)/.exec(c); if(!m) return c;
+  const q = m[1].split(',').map(s => s.trim());
+  return 'rgba(' + q[0] + ',' + q[1] + ',' + q[2] + ',' + ((q[3] != null ? +q[3] : 1) * a) + ')';
+}
+/* color final de una linea: el del indicador (o el que el usuario eligio en Estilo) con su opacidad */
+const plotColor = (ind, pl, p) => { const st = plotStyle(ind, pl.key); return withOp(st.color || valOf(pl.color, p), st.op); };
+const DASH = { def: null, solid: 0, dotted: 1, dashed: 2 };
+const PLOT_NAMES = { v: 'Línea', mid: 'Media', up: 'Banda superior', lo: 'Banda inferior', main: 'Banda principal', hist: 'Histograma', macd: 'MACD',
+  sig: 'Señal', k: '%K', d: '%D', zero: 'Línea cero', ma: 'Media del RSI', t1: 'Trazado fino inferior', t2: 'Trazado fino superior' };
 /* relleno entre dos medias: el color es el de la media que va ARRIBA en cada tramo */
 function fillsPrimitive(ind, def, plots){
   let series = null;
   const renderer = { draw(target){
     if(!series || ind.hidden || !bars.length) return;
     const p = indicatorParams(ind), out = lastIndValues[ind.id];
-    if(!out || !out._raw || !tfVisible(def, p)) return;
+    if(!out || !out._raw || !tfVisible(def, p, ind)) return;
     const r = chart.timeScale().getVisibleLogicalRange(); if(!r) return;
     const from = Math.max(0, Math.floor(r.from) - 1), to = Math.min(bars.length - 1, Math.ceil(r.to) + 1);
     const ts = chart.timeScale();
@@ -354,7 +391,7 @@ let vpPrims = [];
 function volumeProfilePrimitive(ind){
   let series = null, cache = null, cacheKey = '';
   const renderer = { draw(target){
-    if(!series || ind.hidden || !bars.length) return;
+    if(!series || ind.hidden || !bars.length || !tfVisible(DEFS[ind.type], indicatorParams(ind), ind)) return;
     const p = indicatorParams(ind);
     let from = 0, to = bars.length - 1;
     if(p.span === 'visible'){
@@ -432,7 +469,7 @@ function sessionProfilePrimitive(ind){
   let series = null;
   const cache = new Map();
   const renderer = { draw(target){
-    if(!series || ind.hidden || bars.length < 2) return;
+    if(!series || ind.hidden || bars.length < 2 || !tfVisible(DEFS[ind.type], indicatorParams(ind), ind)) return;
     const p = indicatorParams(ind), period = sessionPeriod(p), keyOf = sessionKeyFn(period);
     const ts = chart.timeScale(), r = ts.getVisibleLogicalRange(); if(!r) return;
     let from = Math.max(0, Math.floor(r.from)), to = Math.min(bars.length - 1, Math.ceil(r.to));
@@ -490,7 +527,7 @@ function smcPrimitive(ind){
   const renderer = { draw(target){
     if(!series || ind.hidden || bars.length < 10) return;
     const def = DEFS[ind.type], p = indicatorParams(ind);
-    if(!tfVisible(def, p)) return;
+    if(!tfVisible(def, p, ind)) return;
     const last = bars[bars.length - 1];
     const key = bars.length + '|' + bars[0].time + '|' + last.close + '|' + last.high + '|' + last.low + '|' + JSON.stringify(p);
     if(key !== cacheKey){ cache = smcCompute(bars, p); cacheKey = key; }
@@ -607,15 +644,18 @@ function rebuildIndicators(){
     const plots = {};
     const p = indicatorParams(ind);
     const fixed = def.range ? { autoscaleInfoProvider: () => ({ priceRange: { minValue: def.range[0], maxValue: def.range[1] } }) } : {};
-    const tfOk = tfVisible(def, p);
+    const tfOk = tfVisible(def, p, ind), out = outOf(ind);
+    const pfmt = out.prec !== 'def' ? { priceFormat: { type: 'price', precision: +out.prec, minMove: Math.pow(10, -out.prec) } } : {};
     plotsOf(def, p).forEach(pl => {
-      const opts = { color: valOf(pl.color, p), lastValueVisible: pl.lastValue != null ? !!pl.lastValue : pl.legend !== false, priceLineVisible: false,
-        visible: !ind.hidden && tfOk && (!pl.show || !!p[pl.show]), title: '', ...fixed };
+      const st = plotStyle(ind, pl.key);
+      const opts = { color: plotColor(ind, pl, p), lastValueVisible: out.scale && (pl.lastValue != null ? !!pl.lastValue : pl.legend !== false), priceLineVisible: false,
+        visible: !ind.hidden && tfOk && st.on && (!pl.show || !!p[pl.show]), title: '', ...fixed, ...pfmt };
+      const lineSt = { ...(st.width ? { lineWidth: st.width } : {}), ...(DASH[st.dash] != null ? { lineStyle: DASH[st.dash] } : {}) };
       plots[pl.key] = pl.type === 'histogram'
         ? chart.addSeries(LW.HistogramSeries, { ...opts, ...(pl.opts ? pl.opts(p) : {}) }, pane)
         : pl.type === 'baseline'
         ? chart.addSeries(LW.BaselineSeries, { ...opts, lineVisible: false, lineWidth: 1, topLineColor: 'rgba(0,0,0,0)', bottomLineColor: 'rgba(0,0,0,0)', crosshairMarkerVisible: false, ...pl.opts(p) }, pane)
-        : chart.addSeries(LW.LineSeries, { ...opts, lineWidth: pl.width || 2, lineStyle: pl.dashed ? 2 : 0, crosshairMarkerVisible: false, ...(pl.opts ? pl.opts(p) : {}) }, pane);
+        : chart.addSeries(LW.LineSeries, { ...opts, lineWidth: pl.width || 2, lineStyle: pl.dashed ? 2 : 0, crosshairMarkerVisible: false, ...(pl.opts ? pl.opts(p) : {}), ...lineSt }, pane);
     });
     const pls = plotsOf(def, p);
     const firstPl = pls.find(pl => pl.levels) || pls[0];
@@ -679,13 +719,14 @@ const ICON = {
   x: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
 };
 function indLegendRow(s){
-  const p = indicatorParams(s.ind);
-  const args = s.def.legendText ? s.def.legendText(p) : s.def.params.filter(pp => s.def.legendArgs ? s.def.legendArgs.includes(pp.key) : pp.tab !== 'style' && pp.type !== 'bool' && pp.type !== 'color')
+  const p = indicatorParams(s.ind), o = outOf(s.ind);
+  const args = !o.args ? '' : s.def.legendText ? s.def.legendText(p) : s.def.params.filter(pp => s.def.legendArgs ? s.def.legendArgs.includes(pp.key) : pp.tab !== 'style' && pp.type !== 'bool' && pp.type !== 'color')
     .map(pp => pp.type === 'select' ? ((pp.options.find(o => o[0] === p[pp.key]) || [, p[pp.key]])[1]).replace(/ \(.*\)$/, '') : p[pp.key]).join(', ');
   const out = lastIndValues[s.ind.id] || {};
-  const vals = plotsOf(s.def, p).filter(pl => pl.legend !== false && (!pl.show || p[pl.show])).map(pl => '<span style="color:' + valOf(pl.color, p) + '">' + (pl.label ? '<i class="gp-lg-lbl">' + pl.label + '</i> ' : '') + fmtIndic(valueAt(out[pl.key], hoverTime)) + '</span>').join(' ');
+  const fmtV = v => o.prec === 'def' || v == null || !isFinite(v) ? fmtIndic(v) : (+v).toFixed(+o.prec);
+  const vals = !o.vals ? '' : plotsOf(s.def, p).filter(pl => pl.legend !== false && (!pl.show || p[pl.show]) && plotStyle(s.ind, pl.key).on).map(pl => '<span style="color:' + plotColor(s.ind, pl, p) + '">' + (pl.label ? '<i class="gp-lg-lbl">' + pl.label + '</i> ' : '') + fmtV(valueAt(out[pl.key], hoverTime)) + '</span>').join(' ');
   const btns = '<span class="gp-lg-btns"><button data-act="hide" title="Ocultar/mostrar">' + (s.ind.hidden ? ICON.eyeOff : ICON.eye) + '</button><button data-act="edit" title="Ajustes">' + ICON.gear + '</button><button data-act="del" title="Quitar">' + ICON.x + '</button></span>';
-  const head = '<div class="gp-lg-row' + (s.ind.hidden || !tfVisible(s.def, p) ? ' is-off' : '') + (s.def.lines ? ' gp-lg-multi' : '') + '" data-ind="' + s.ind.id + '"><span class="gp-lg-name">' + s.def.short + (args ? ' ' + args : '') + '</span> ';
+  const head = '<div class="gp-lg-row' + (s.ind.hidden || !tfVisible(s.def, p, s.ind) ? ' is-off' : '') + (s.def.lines ? ' gp-lg-multi' : '') + '" data-ind="' + s.ind.id + '"><span class="gp-lg-name">' + s.def.short + (args ? ' ' + args : '') + '</span> ';
   // varias medias: los botones van junto al nombre y los valores debajo/al lado, sin salirse de la pantalla
   return s.def.lines ? head + btns + '<span class="gp-lg-vals">' + vals + '</span></div>' : head + vals + btns + '</div>';
 }
@@ -1272,7 +1313,8 @@ const setModal = $('#gpSetModal');
 let editing = null; // { def, values, apply(params) }
 function openIndicatorSettings(ind){
   const def = DEFS[ind.type]; if(!def) return;
-  openSettings({ def, values: indicatorParams(ind), apply: params => { ind.params = params; saveState(); rebuildIndicators(); }, reopen: () => openIndicatorSettings(ind) });
+  openSettings({ def, ind, values: indicatorParams(ind), reopen: () => openIndicatorSettings(ind),
+    apply: (params, style, vis) => { ind.params = params; if(style) ind.style = style; else delete ind.style; if(vis) ind.vis = vis; else delete ind.vis; saveState(); rebuildIndicators(); } });
 }
 function openChartSettings(){
   openSettings({ def: CHART_DEF, values: chartStyle(), apply: params => { state.chartStyle = params; saveState(); applyChartStyle(); renderLegend(); }, reopen: openChartSettings });
@@ -1301,19 +1343,104 @@ function openSettings(ed){
     return html; };
   const linesP = def.params.find(pp => pp.type === 'lines');
   ed.lines = linesP ? p[linesP.key].map(l => ({ ...l })) : null;
-  const tabs = [['in', 'Entradas'], ['style', 'Estilo'], ['vis', 'Visibilidad']].filter(([k]) => def.params.some(pp => (pp.tab || 'in') === k && pp.type !== 'lines') || (k === 'in' && linesP));
+  const gen = !!ed.ind; // indicador: lleva Estilo y Visibilidad comunes (como TradingView)
+  const tabs = [['in', 'Entradas'], ['style', 'Estilo'], ['vis', 'Visibilidad']].filter(([k]) => gen || def.params.some(pp => (pp.tab || 'in') === k && pp.type !== 'lines') || (k === 'in' && linesP));
+  const own = k => def.params.filter(pp => (pp.tab || 'in') === k && pp.type !== 'lines');
   const paneHtml = k => (k === 'in' && linesP ? '<div class="gp-ma-list" id="gpMaList"></div>' : '') +
     (k === 'vis' ? '<p class="gp-muted gp-set-note">Mostrar el indicador en estas temporalidades:</p>' : '') +
-    rows(def.params.filter(pp => (pp.tab || 'in') === k && pp.type !== 'lines'));
+    rows(own(k)) +
+    (gen && k === 'in' && !linesP && !own('in').length ? '<p class="gp-muted gp-set-note">Este indicador no tiene entradas. Mira las pestañas Estilo y Visibilidad.</p>' : '') +
+    (gen && k === 'style' ? genStyleHtml(ed.ind, def, p, own('style').length > 0) : '') +
+    (gen && k === 'vis' ? genVisHtml(ed.ind) : '');
   $('#gpSetForm').innerHTML = (tabs.length > 1 || linesP ? '<div class="gp-set-tabs">' + tabs.map(([k, n], i) => '<button type="button"' + (i ? '' : ' class="is-on"') + ' data-tab="' + k + '">' + n + '</button>').join('') +
       (linesP ? '<button type="button" class="gp-ma-plus" data-ma-plus title="Agregar medias" aria-label="Agregar medias">+</button>' : '') + '</div>' : '') +
     (linesP ? '<div class="gp-ma-addmenu" id="gpMaAdd" hidden></div>' : '') +
     tabs.map(([k], i) => '<div class="gp-set-pane" data-pane="' + k + '"' + (i ? ' hidden' : '') + '>' + paneHtml(k) + '</div>').join('') +
-    (def.params.length ? '<div class="gp-set-foot"><button class="gp-set-reset" type="button" data-act="reset">Por defecto</button><button class="gp-primary" type="submit">Aplicar</button></div>'
+    (def.params.length || gen ? '<div class="gp-set-foot"><button class="gp-set-reset" type="button" data-act="reset">Por defecto</button><button class="gp-primary" type="submit">Aplicar</button></div>'
       : '<p class="gp-muted">Este indicador no tiene ajustes.</p>');
   setModal.querySelector('.gp-dialog').classList.toggle('gp-dialog-ma', !!linesP);
   if(linesP) renderMaRows();
   openModal(setModal);
+}
+/* ---- Estilo y Visibilidad comunes a TODOS los indicadores ---- */
+const optHtml = (list, v) => list.map(o => '<option value="' + o[0] + '"' + (String(o[0]) === String(v) ? ' selected' : '') + '>' + o[1] + '</option>').join('');
+function stylePlots(def, p){
+  return plotsOf(def, p).filter(pl => pl.legend !== false && pl.type !== 'baseline');
+}
+function plotName(def, pl){
+  const sp = pl.show && def.params.find(x => x.key === pl.show);
+  return (sp && sp.label) || pl.label || PLOT_NAMES[pl.key] || pl.key;
+}
+function genStyleHtml(ind, def, p, hasOwn){
+  const list = stylePlots(def, p), has = k => def.params.some(x => x.key === k);
+  let html = '';
+  if(list.length){
+    html += '<div class="gp-set-group">Trazados</div><div class="gp-pl-list">';
+    list.forEach(pl => {
+      const st = plotStyle(ind, pl.key), k = '_pl_' + pl.key, line = pl.type !== 'histogram';
+      const sp = pl.show && def.params.find(x => x.key === pl.show);
+      const base = valOf(pl.color, p);
+      const canColor = !sp && typeof pl.color === 'string' && /^#[0-9a-f]{6}$/i.test(pl.color);
+      html += '<div class="gp-pl-row">' +
+        '<span class="gp-pl-name">' + (sp ? '' : '<input type="checkbox" name="' + k + '_on"' + (st.on ? ' checked' : '') + ' aria-label="Mostrar ' + plotName(def, pl) + '">') +
+          '<i class="gp-pl-sw" style="background:' + withOp(st.color || base, st.op) + '"></i>' + plotName(def, pl) + '</span>' +
+        '<span class="gp-pl-ctl">' +
+          (canColor ? '<input type="color" name="' + k + '_color" value="' + (st.color || pl.color) + '" aria-label="Color">' : '') +
+          (has('lineOp') ? '' : '<label class="gp-pl-op" title="Opacidad"><input type="number" inputmode="numeric" name="' + k + '_op" value="' + st.op + '" min="0" max="100" step="5" aria-label="Opacidad">%</label>') +
+          (line ? '<select name="' + k + '_w" aria-label="Grosor" title="Grosor">' + optHtml([[1, '1 px'], [2, '2 px'], [3, '3 px'], [4, '4 px']], st.width || pl.width || 2) + '</select>' +
+            '<select name="' + k + '_dash" aria-label="Tipo de línea" title="Tipo de línea">' + optHtml([['solid', 'Continua'], ['dashed', 'Guiones'], ['dotted', 'Puntos']], st.dash !== 'def' ? st.dash : (pl.dashed ? 'dashed' : 'solid')) + '</select>' : '') +
+        '</span></div>';
+    });
+    html += '</div>';
+    if(list.some(pl => pl.show && def.params.find(x => x.key === pl.show))) html += '<p class="gp-muted gp-set-note">Encender/apagar y el color de cada trazado están arriba, junto a su nombre.</p>';
+  } else if(!hasOwn) html += '<p class="gp-muted gp-set-note">Este indicador se dibuja sobre el gráfico (zonas y niveles); su color se cambia en Entradas.</p>';
+  const o = outOf(ind);
+  html += '<div class="gp-set-group">Valores de salida</div>' +
+    '<label>Precisión<select name="_out_prec">' + optHtml([['def', 'Por defecto']].concat([0, 1, 2, 3, 4, 5, 6, 7, 8].map(n => [n, String(n)])), o.prec) + '</select></label>' +
+    // si el indicador ya trae estas casillas en su Estilo, no se repiten
+    (has('labels') ? '<input type="hidden" name="_out_scale" value="1">' : '<label class="gp-set-check"><span><input type="checkbox" name="_out_scale"' + (o.scale ? ' checked' : '') + '> Etiquetas en la escala de precios</span></label>') +
+    (has('legendVals') ? '<input type="hidden" name="_out_vals" value="1">' : '<label class="gp-set-check"><span><input type="checkbox" name="_out_vals"' + (o.vals ? ' checked' : '') + '> Valores en la línea de estado</span></label>') +
+    '<div class="gp-set-group">Entradas</div>' +
+    '<label class="gp-set-check"><span><input type="checkbox" name="_out_args"' + (o.args ? ' checked' : '') + '> Entradas en la línea de estado</span></label>';
+  return html;
+}
+function genVisHtml(ind){
+  const v = visOf(ind);
+  return '<div class="gp-vis-list">' + VIS_CATS.map(([k, name, max]) => '<div class="gp-vis-row">' +
+    '<label class="gp-vis-name"><input type="checkbox" name="_vis_' + k + '_on"' + (v[k].on ? ' checked' : '') + '> ' + name + '</label>' +
+    '<input type="number" inputmode="numeric" name="_vis_' + k + '_from" value="' + v[k].from + '" min="1" max="' + max + '" aria-label="' + name + ' desde">' +
+    '<span class="gp-vis-dash">—</span>' +
+    '<input type="number" inputmode="numeric" name="_vis_' + k + '_to" value="' + v[k].to + '" min="1" max="' + max + '" aria-label="' + name + ' hasta">' +
+    '</div>').join('') + '</div>';
+}
+/* lee del formulario el Estilo y la Visibilidad comunes; devuelve null si todo quedo como viene por defecto */
+function readGenStyle(fd, ind, def, p){
+  const plots = {};
+  stylePlots(def, p).forEach(pl => {
+    const k = '_pl_' + pl.key, s = {};
+    const op = Math.round(parseFloat(fd.get(k + '_op')));
+    if(isFinite(op) && op < 100) s.op = Math.max(0, op);
+    const c = fd.get(k + '_color'); if(c && c.toLowerCase() !== String(pl.color).toLowerCase()) s.color = c;
+    const w = +fd.get(k + '_w'); if(w && w !== (pl.width || 2)) s.width = w;
+    const d = fd.get(k + '_dash'); if(d && d !== (pl.dashed ? 'dashed' : 'solid')) s.dash = d;
+    if(fd.get(k + '_on') == null && !pl.show && fd.has(k + '_op')) s.on = false;
+    if(Object.keys(s).length) plots[pl.key] = s;
+  });
+  const out = {};
+  const prec = fd.get('_out_prec'); if(prec && prec !== 'def') out.prec = +prec;
+  ['scale', 'vals', 'args'].forEach(k => { if(fd.get('_out_' + k) == null) out[k] = false; });
+  const style = {};
+  if(Object.keys(plots).length) style.plots = plots;
+  if(Object.keys(out).length) style.out = out;
+  const vis = {};
+  VIS_CATS.forEach(([k, , max]) => {
+    const on = fd.get('_vis_' + k + '_on') != null;
+    let a = Math.round(+fd.get('_vis_' + k + '_from')), b = Math.round(+fd.get('_vis_' + k + '_to'));
+    a = Math.max(1, Math.min(max, isFinite(a) && a ? a : 1)); b = Math.max(1, Math.min(max, isFinite(b) && b ? b : max));
+    if(a > b) [a, b] = [b, a];
+    if(!on || a !== 1 || b !== max) vis[k] = { on, from: a, to: b };
+  });
+  return [Object.keys(style).length ? style : null, Object.keys(vis).length ? vis : null];
 }
 /* ---- editor de las filas de "Medias Moviles SKILLCASH Tools" ---- */
 const MA_PACKS = [
@@ -1412,7 +1539,8 @@ $('#gpSetForm').addEventListener('submit', e => {
     if(!isFinite(v)) v = pp.def;
     params[pp.key] = Math.max(pp.min, Math.min(pp.max, v));
   });
-  editing.apply(params);
+  if(editing.ind){ const [style, vis] = readGenStyle(fd, editing.ind, def, params); editing.apply(params, style, vis); }
+  else editing.apply(params);
   closeModal(setModal);
 });
 $('#gpChartSet').addEventListener('click', openChartSettings);
@@ -1712,4 +1840,56 @@ if(tvParam && /^[A-Za-z0-9.:_!&-]{1,40}$/.test(tvParam)){
   openTradingView(tvParam, known ? known.name : tvParam);
 } else loadSymbol();
 window.GP = { chart, get bars(){ return bars; }, state, loadSymbol }; // para depurar desde la consola
+
+/* ------------------------------ preferencias en la cuenta (dic-2026) ------------------------------
+   Con sesion iniciada en juanskillcash.com, los ajustes del grafico (indicadores con sus entradas,
+   estilo y visibilidad, listas, temporalidades favoritas, tipo de vela y estilo del grafico) se
+   guardan tambien en Supabase (tabla user_grafico_pro, scripts/sql/create_user_grafico_pro.sql), para
+   encontrarlos igual en otro navegador o celular. Sin sesion se queda todo en el navegador, como antes.
+   supabase-js solo se descarga si hay una sesion guardada (el resto de visitantes no paga nada). */
+(function(){
+  const SB_URL = 'https://nbvgyouzjscwtfukzxok.supabase.co', SB_KEY = 'sb_publishable_uxAz2gqnTnMQup_lonppvw_0_EdXlRz';
+  const SB_LIB = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2';
+  let hasSession = false;
+  try { hasSession = !!localStorage.getItem('sb-nbvgyouzjscwtfukzxok-auth-token'); } catch(e){}
+  if(!hasSession) return;
+  const SYNC_KEYS = ['indicators', 'lists', 'activeList', 'favTfs', 'type', 'scale', 'chartStyle'];
+  const pick = s => { const o = { _t: s._t || 0 }; SYNC_KEYS.forEach(k => { if(s[k] !== undefined) o[k] = s[k]; }); return o; };
+  let sb = null, uid = null, timer = null, ready = false;
+  const push = () => {
+    if(!sb || !uid) return;
+    sb.from('user_grafico_pro').upsert({ user_id: uid, state: pick(state) }).then(r => { if(r.error) console.warn('Gráfico Pro: no se guardó en la cuenta', r.error.message); });
+  };
+  window.gpCloudSave = () => { if(!ready) return; clearTimeout(timer); timer = setTimeout(push, 1500); };
+  window.addEventListener('pagehide', () => { if(timer){ clearTimeout(timer); push(); } });
+  function applyRemote(r){
+    SYNC_KEYS.forEach(k => { if(r[k] !== undefined) state[k] = r[k]; });
+    state._t = r._t;
+    if(!Array.isArray(state.lists) || !state.lists.length) state.lists = [{ id: 'l1', name: 'Mi lista', symbols: DEFAULT_STATE.watchlist.slice() }];
+    if(!state.lists.some(l => l.id === state.activeList)) state.activeList = state.lists[0].id;
+    state.watchlist = activeList().symbols;
+    try { localStorage.setItem(STORE, JSON.stringify(state)); } catch(e){}
+    applyChartStyle();
+    if(bars.length){ createMainSeries(); mainSeries.setData(seriesData()); }
+    rebuildIndicators(); renderTfBar(); renderWatchlist(); updateHeader(); renderLegend();
+  }
+  const s = document.createElement('script');
+  s.src = SB_LIB; s.async = true;
+  s.onload = async () => {
+    try {
+      if(typeof supabase === 'undefined') return;
+      sb = supabase.createClient(SB_URL, SB_KEY);
+      const { data } = await sb.auth.getSession();
+      uid = data && data.session && data.session.user && data.session.user.id;
+      if(!uid) return;
+      const { data: row, error } = await sb.from('user_grafico_pro').select('state').eq('user_id', uid).maybeSingle();
+      if(error){ console.warn('Gráfico Pro: preferencias en la cuenta no disponibles', error.message); return; }
+      ready = true;
+      const remote = row && row.state;
+      if(remote && (remote._t || 0) > (state._t || 0)) applyRemote(remote);
+      else if(!remote || (state._t || 0) > (remote._t || 0)) push();
+    } catch(e){ console.warn('Gráfico Pro: sin sincronizar con la cuenta', e); }
+  };
+  document.head.appendChild(s);
+})();
 })();
