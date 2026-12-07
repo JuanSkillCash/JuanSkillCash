@@ -5718,3 +5718,16 @@ body:has(.sidebar.mobile-open) #pwaInstallBtn{display:none !important}
 .guarida-tool .tool-card-tag{margin-left:36px}
 .guarida-tool .tool-card-banner.guarida-ph{margin:4px 0 14px}
 .guarida-tool .tool-card-btn{margin-top:14px}
+/* Mi colección (dic-2026, Juan: "que ocupe el espacio de arriba a abajo"): la ventana usa toda la
+   altura de la pantalla y la carta crece hasta llenar el espacio que queda (container query). */
+.skc-deck-panel{display:flex;flex-direction:column;height:calc(100dvh - 32px);max-height:none;overflow:hidden;
+  width:min(100%, max(560px, (100dvh - 250px) * 1080 / 1512 + 140px))}
+.skc-deck-panel > *{flex:none}
+.skc-deck-panel > .skc-deck{flex:1 1 auto;min-height:0;container-type:size;padding:0}
+.skc-deck-stage{width:min(100cqw - 92px, (100cqh - 16px) * 1080 / 1512)}
+@media(max-width:600px){
+  /* en celular manda el ancho: la ventana no se estira (no quedaría espacio vacío arriba/abajo) */
+  .skc-deck-panel{height:auto;max-height:calc(100dvh - 32px)}
+  .skc-deck-panel > .skc-deck{flex:none;container-type:inline-size}
+  .skc-deck-stage{width:min(100cqw - 72px, (100dvh - 330px) * 1080 / 1512)}
+}
