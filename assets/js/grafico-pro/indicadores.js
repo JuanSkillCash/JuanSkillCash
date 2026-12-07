@@ -130,6 +130,39 @@ function toSeries(bars, values){
   return out;
 }
 
+/* ---- Marea del Cazador (WaveTrend + flujo de dinero + RSI + Stoch RSI) ---- */
+function lowestHighest(vals, n, hi){
+  return vals.map((_, i) => {
+    if(i < n - 1) return null;
+    let m = hi ? -Infinity : Infinity;
+    for(let j = i - n + 1; j <= i; j++){ const v = vals[j]; if(v == null) return null; m = hi ? Math.max(m, v) : Math.min(m, v); }
+    return m;
+  });
+}
+/* fractales de 5 velas como f_findDivs: centro c = i-2, se confirma en i */
+function fractalDivs(vals, bars, top, bot, useLimits){
+  const tops = [], bots = [];
+  for(let c = 2; c + 2 < vals.length; c++){
+    const a = vals[c - 2], b = vals[c - 1], v = vals[c], d = vals[c + 1], e = vals[c + 2];
+    if([a, b, v, d, e].some(x => x == null)) continue;
+    if(a < v && b < v && v > d && v > e && (!useLimits || v >= top)) tops.push(c);
+    else if(a > v && b > v && v < d && v < e && (!useLimits || v <= bot)) bots.push(c);
+  }
+  const r = { tops, bots, bear: new Set(), bull: new Set(), hbear: new Set(), hbull: new Set(), prevBot: {} };
+  for(let k = 1; k < tops.length; k++){ const c = tops[k], c0 = tops[k - 1];
+    if(bars[c].high > bars[c0].high && vals[c] < vals[c0]) r.bear.add(c);
+    if(bars[c].high < bars[c0].high && vals[c] > vals[c0]) r.hbear.add(c); }
+  for(let k = 1; k < bots.length; k++){ const c = bots[k], c0 = bots[k - 1]; r.prevBot[c] = c0;
+    if(bars[c].low < bars[c0].low && vals[c] > vals[c0]) r.bull.add(c);
+    if(bars[c].low > bars[c0].low && vals[c] < vals[c0]) r.hbull.add(c); }
+  return r;
+}
+/* linea entre fractales: el tramo que llega a un fractal con divergencia se pinta (color en el punto
+   ANTERIOR, porque en Lightweight Charts el color de un punto pinta el tramo que sale de el) */
+function fracLine(bars, vals, pts, isDiv, color){
+  return pts.map((c, k) => ({ time: bars[c].time, value: vals[c], color: k + 1 < pts.length && isDiv(pts[k + 1]) ? color : 'rgba(0,0,0,0)' }));
+}
+
 const UP = '#26a69a', DOWN = '#ef5350';
 
 const DEFS = {
@@ -178,7 +211,7 @@ const DEFS = {
      (kingthies, MPL 2.0) con su configuracion por defecto (periodo 6, media SMA 14, divergencias
      normales prendidas y ocultas apagadas) + zonas extremas 80-90 y 10-20 difuminadas. */
   rsi: {
-    name: 'RSI con divergencias', short: 'RSI Div', pane: 'own', range: [0, 100],
+    name: 'RSI con divergencias', short: 'RSI Div', pane: 'own', range: [0, 100], fullUpdate: true,
     params: [
       { key: 'src', label: 'Fuente', type: 'select', def: 'close', group: 'Oscilador', options: [['close', 'Cierre'], ['open', 'Apertura'], ['high', 'Máximo'], ['low', 'Mínimo'], ['hl2', '(Máx+Mín)/2'], ['hlc3', '(Máx+Mín+Cierre)/3'], ['ohlc4', '(A+M+M+C)/4']] },
       { key: 'length', label: 'Periodo', def: 6, min: 1, max: 200, group: 'Oscilador' },
@@ -261,6 +294,215 @@ const DEFS = {
       return { v, ob: v, os: v, ma: toSeries(bars, ma),
         bull: segSeries(bars, osc, pvLo, segs.bull, p.cBull), hbull: segSeries(bars, osc, pvLo, segs.hbull, p.cBull),
         bear: segSeries(bars, osc, pvHi, segs.bear, p.cBear), hbear: segSeries(bars, osc, pvHi, segs.hbear, p.cBear) };
+    },
+  },
+  /* Marea del Cazador (dic-2026, Juan): version propia del "VuManChu B Divergences" de TradingView
+     (WaveTrend de LazyBear + area MFI + RSI + Stoch RSI + divergencias), con su configuracion por
+     defecto. Nombre propio a pedido de Juan. NO trae lo que en el original depende de OTRA
+     temporalidad (banderas/diamantes Sommi y colores MACD de 4h), que ademas vienen apagados. */
+  marea: {
+    name: 'Marea del Cazador (ondas + flujo de dinero)', short: 'Marea', pane: 'own', fullUpdate: true, legendArgs: ['wtChannelLen', 'wtAverageLen', 'wtMALen'],
+    params: [
+      { key: 'wtShow', label: 'Mostrar ondas (WaveTrend)', type: 'bool', def: true, group: 'Ondas (WaveTrend)' },
+      { key: 'wtBuyShow', label: 'Puntos de compra', type: 'bool', def: true, group: 'Ondas (WaveTrend)' },
+      { key: 'wtGoldShow', label: 'Puntos dorados', type: 'bool', def: true, group: 'Ondas (WaveTrend)' },
+      { key: 'wtSellShow', label: 'Puntos de venta', type: 'bool', def: true, group: 'Ondas (WaveTrend)' },
+      { key: 'wtDivShow', label: 'Puntos de divergencia', type: 'bool', def: true, group: 'Ondas (WaveTrend)' },
+      { key: 'vwapShow', label: 'Onda rápida', type: 'bool', def: true, group: 'Ondas (WaveTrend)' },
+      { key: 'wtChannelLen', label: 'Largo del canal', def: 9, min: 1, max: 200, group: 'Ondas (WaveTrend)' },
+      { key: 'wtAverageLen', label: 'Largo del promedio', def: 12, min: 1, max: 200, group: 'Ondas (WaveTrend)' },
+      { key: 'wtSrc', label: 'Fuente', type: 'select', def: 'hlc3', group: 'Ondas (WaveTrend)', options: [['hlc3', '(Máx+Mín+Cierre)/3'], ['close', 'Cierre'], ['open', 'Apertura'], ['high', 'Máximo'], ['low', 'Mínimo'], ['hl2', '(Máx+Mín)/2'], ['ohlc4', '(A+M+M+C)/4']] },
+      { key: 'wtMALen', label: 'Largo de la media', def: 3, min: 1, max: 50, group: 'Ondas (WaveTrend)' },
+      { key: 'obLevel', label: 'Sobrecompra nivel 1', def: 53, min: -200, max: 200, group: 'Ondas (WaveTrend)' },
+      { key: 'obLevel2', label: 'Sobrecompra nivel 2', def: 60, min: -200, max: 200, group: 'Ondas (WaveTrend)' },
+      { key: 'obLevel3', label: 'Sobrecompra nivel 3', def: 100, min: -200, max: 200, group: 'Ondas (WaveTrend)' },
+      { key: 'osLevel', label: 'Sobreventa nivel 1', def: -53, min: -200, max: 200, group: 'Ondas (WaveTrend)' },
+      { key: 'osLevel2', label: 'Sobreventa nivel 2', def: -60, min: -200, max: 200, group: 'Ondas (WaveTrend)' },
+      { key: 'osLevel3', label: 'Sobreventa nivel 3', def: -75, min: -200, max: 200, group: 'Ondas (WaveTrend)' },
+      { key: 'wtShowDiv', label: 'Divergencias normales', type: 'bool', def: true, group: 'Ondas (WaveTrend)' },
+      { key: 'wtShowHiddenDiv', label: 'Divergencias ocultas', type: 'bool', def: false, group: 'Ondas (WaveTrend)' },
+      { key: 'hiddenNoLimits', label: 'Ocultas sin límites de sobrecompra/venta', type: 'bool', def: true, group: 'Ondas (WaveTrend)' },
+      { key: 'wtDivOBLevel', label: 'Divergencia bajista desde', def: 45, min: -200, max: 200, group: 'Ondas (WaveTrend)' },
+      { key: 'wtDivOSLevel', label: 'Divergencia alcista desde', def: -65, min: -200, max: 200, group: 'Ondas (WaveTrend)' },
+      { key: 'wtDivAddShow', label: '2ª divergencias normales', type: 'bool', def: true, group: 'Ondas (WaveTrend)' },
+      { key: 'wtDivOBLevelAdd', label: '2ª divergencia bajista desde', def: 15, min: -200, max: 200, group: 'Ondas (WaveTrend)' },
+      { key: 'wtDivOSLevelAdd', label: '2ª divergencia alcista desde', def: -40, min: -200, max: 200, group: 'Ondas (WaveTrend)' },
+      { key: 'mfiShow', label: 'Mostrar flujo de dinero (MFI)', type: 'bool', def: true, group: 'Flujo de dinero (MFI)' },
+      { key: 'mfiPeriod', label: 'Periodo', def: 60, min: 1, max: 500, group: 'Flujo de dinero (MFI)' },
+      { key: 'mfiMult', label: 'Multiplicador del área', def: 150, min: 1, max: 1000, group: 'Flujo de dinero (MFI)' },
+      { key: 'mfiPosY', label: 'Posición Y del área', def: 2.5, min: -100, max: 100, step: 0.1, group: 'Flujo de dinero (MFI)' },
+      { key: 'rsiShow', label: 'Mostrar RSI', type: 'bool', def: true, group: 'RSI' },
+      { key: 'rsiSrc', label: 'Fuente', type: 'select', def: 'close', group: 'RSI', options: [['close', 'Cierre'], ['open', 'Apertura'], ['high', 'Máximo'], ['low', 'Mínimo'], ['hl2', '(Máx+Mín)/2'], ['hlc3', '(Máx+Mín+Cierre)/3'], ['ohlc4', '(A+M+M+C)/4']] },
+      { key: 'rsiLen', label: 'Periodo', def: 14, min: 1, max: 200, group: 'RSI' },
+      { key: 'rsiOversold', label: 'Sobreventa', def: 30, min: 0, max: 100, group: 'RSI' },
+      { key: 'rsiOverbought', label: 'Sobrecompra', def: 60, min: 0, max: 100, group: 'RSI' },
+      { key: 'rsiShowDiv', label: 'Divergencias normales', type: 'bool', def: false, group: 'RSI' },
+      { key: 'rsiShowHiddenDiv', label: 'Divergencias ocultas', type: 'bool', def: false, group: 'RSI' },
+      { key: 'rsiDivOBLevel', label: 'Divergencia bajista desde', def: 60, min: 0, max: 100, group: 'RSI' },
+      { key: 'rsiDivOSLevel', label: 'Divergencia alcista desde', def: 30, min: 0, max: 100, group: 'RSI' },
+      { key: 'stochShow', label: 'Mostrar Stoch RSI', type: 'bool', def: true, group: 'Stoch RSI' },
+      { key: 'stochUseLog', label: 'Usar logaritmo', type: 'bool', def: true, group: 'Stoch RSI' },
+      { key: 'stochAvg', label: 'Usar promedio de K y D', type: 'bool', def: false, group: 'Stoch RSI' },
+      { key: 'stochSrc', label: 'Fuente', type: 'select', def: 'close', group: 'Stoch RSI', options: [['close', 'Cierre'], ['open', 'Apertura'], ['high', 'Máximo'], ['low', 'Mínimo'], ['hl2', '(Máx+Mín)/2'], ['hlc3', '(Máx+Mín+Cierre)/3'], ['ohlc4', '(A+M+M+C)/4']] },
+      { key: 'stochLen', label: 'Largo estocástico', def: 14, min: 1, max: 200, group: 'Stoch RSI' },
+      { key: 'stochRsiLen', label: 'Largo del RSI', def: 14, min: 1, max: 200, group: 'Stoch RSI' },
+      { key: 'stochK', label: 'Suavizado K', def: 3, min: 1, max: 50, group: 'Stoch RSI' },
+      { key: 'stochD', label: 'Suavizado D', def: 3, min: 1, max: 50, group: 'Stoch RSI' },
+      { key: 'stochShowDiv', label: 'Divergencias normales', type: 'bool', def: false, group: 'Stoch RSI' },
+      { key: 'stochShowHiddenDiv', label: 'Divergencias ocultas', type: 'bool', def: false, group: 'Stoch RSI' },
+      { key: 'tcLine', label: 'Mostrar línea Schaff (STC)', type: 'bool', def: false, group: 'Ciclo de tendencia Schaff' },
+      { key: 'tcSrc', label: 'Fuente', type: 'select', def: 'close', group: 'Ciclo de tendencia Schaff', options: [['close', 'Cierre'], ['hlc3', '(Máx+Mín+Cierre)/3'], ['hl2', '(Máx+Mín)/2'], ['ohlc4', '(A+M+M+C)/4']] },
+      { key: 'tcLen', label: 'Largo', def: 10, min: 1, max: 200, group: 'Ciclo de tendencia Schaff' },
+      { key: 'tcFast', label: 'Largo rápido', def: 23, min: 1, max: 200, group: 'Ciclo de tendencia Schaff' },
+      { key: 'tcSlow', label: 'Largo lento', def: 50, min: 1, max: 400, group: 'Ciclo de tendencia Schaff' },
+      { key: 'tcFactor', label: 'Factor', def: 0.5, min: 0.01, max: 1, step: 0.01, group: 'Ciclo de tendencia Schaff' },
+      // pestana Estilo (los colores del original, con su transparencia ya aplicada al dibujar)
+      { key: 'cRsiOb', label: 'RSI en sobrecompra', type: 'color', def: '#e13e3e', tab: 'style' },
+      { key: 'cRsiOs', label: 'RSI en sobreventa', type: 'color', def: '#3ee145', tab: 'style' },
+      { key: 'cRsiMid', label: 'RSI en medio', type: 'color', def: '#c33ee1', tab: 'style' },
+      { key: 'cMfiUp', label: 'Flujo de dinero > 0', type: 'color', def: '#3ee145', tab: 'style' },
+      { key: 'cMfiDn', label: 'Flujo de dinero < 0', type: 'color', def: '#ff3d2e', tab: 'style' },
+      { key: 'cBearDiv', label: 'Divergencia bajista', type: 'color', def: '#e60000', tab: 'style' },
+      { key: 'cBullDiv', label: 'Divergencia alcista', type: 'color', def: '#00e676', tab: 'style' },
+      { key: 'cBuyDot', label: 'Punto de compra', type: 'color', def: '#00e676', tab: 'style' },
+      { key: 'cSellDot', label: 'Punto de venta', type: 'color', def: '#ff5252', tab: 'style' },
+      { key: 'cWt1', label: 'Onda 1', type: 'color', def: '#4994ec', tab: 'style' },
+      { key: 'cWt2', label: 'Onda 2', type: 'color', def: '#1f1559', tab: 'style' },
+      { key: 'cVwap', label: 'Onda rápida', type: 'color', def: '#ffffff', tab: 'style' },
+      { key: 'cStochK', label: 'Stoch K', type: 'color', def: '#21baf3', tab: 'style' },
+      { key: 'cStochD', label: 'Stoch D', type: 'color', def: '#673ab7', tab: 'style' },
+    ],
+    plots: [
+      { key: 'zero', type: 'line', color: 'rgba(255,255,255,0.5)', width: 1, legend: false, opts: () => ({ lastValueVisible: false }) },
+      { key: 'mfiBar', type: 'histogram', legend: false, show: 'mfiShow', opts: () => ({ base: -99, lastValueVisible: false }) },
+      { key: 'wt1', type: 'baseline', color: p => p.cWt1, show: 'wtShow', opts: p => { const c = hexA(p.cWt1, 0.7); return { baseValue: { type: 'price', price: 0 }, lineVisible: true, topLineColor: c, bottomLineColor: c, topFillColor1: c, topFillColor2: c, bottomFillColor1: c, bottomFillColor2: c }; } },
+      { key: 'wt2', type: 'baseline', color: p => p.cWt2, show: 'wtShow', opts: p => { const c = hexA(p.cWt2, 0.75); return { baseValue: { type: 'price', price: 0 }, lineVisible: true, topLineColor: c, bottomLineColor: c, topFillColor1: c, topFillColor2: c, bottomFillColor1: c, bottomFillColor2: c }; } },
+      { key: 'vwap', type: 'baseline', color: p => p.cVwap, show: 'vwapShow', legend: false, opts: p => { const c = hexA(p.cVwap, 0.28); return { baseValue: { type: 'price', price: 0 }, lineVisible: true, lineWidth: 2, topLineColor: c, bottomLineColor: c, topFillColor1: c, topFillColor2: c, bottomFillColor1: c, bottomFillColor2: c }; } },
+      { key: 'mfi', type: 'baseline', color: p => p.cMfiUp, show: 'mfiShow', legend: false, opts: p => ({ baseValue: { type: 'price', price: 0 }, lineVisible: true,
+        topLineColor: hexA(p.cMfiUp, 0.5), topFillColor1: hexA(p.cMfiUp, 0.5), topFillColor2: hexA(p.cMfiUp, 0.5),
+        bottomLineColor: hexA(p.cMfiDn, 0.5), bottomFillColor1: hexA(p.cMfiDn, 0.5), bottomFillColor2: hexA(p.cMfiDn, 0.5) }) },
+      { key: 'divBear', type: 'line', color: p => p.cBearDiv, width: 2, legend: false },
+      { key: 'divBull', type: 'line', color: p => p.cBullDiv, width: 2, legend: false },
+      { key: 'divBear2', type: 'line', color: p => p.cBearDiv, width: 2, legend: false },
+      { key: 'divBull2', type: 'line', color: p => p.cBullDiv, width: 2, legend: false },
+      { key: 'rsi', type: 'line', color: p => p.cRsiMid, width: 2, show: 'rsiShow' },
+      { key: 'rsiDivBear', type: 'line', color: '#e60000', width: 1, legend: false },
+      { key: 'rsiDivBull', type: 'line', color: '#38ff42', width: 1, legend: false },
+      { key: 'stochK', type: 'line', color: p => hexA(p.cStochK, 0.3), width: 2, show: 'stochShow' },
+      { key: 'stochD', type: 'line', color: p => hexA(p.cStochD, 0.1), width: 1, show: 'stochShow', legend: false },
+      { key: 'stochDivBear', type: 'line', color: '#e60000', width: 1, legend: false },
+      { key: 'stochDivBull', type: 'line', color: '#38ff42', width: 1, legend: false },
+      { key: 'tc1', type: 'line', color: 'rgba(103,58,183,0.75)', width: 2, show: 'tcLine', legend: false },
+      { key: 'tc2', type: 'line', color: 'rgba(255,255,255,0.5)', width: 1, show: 'tcLine', legend: false },
+      { key: 'crossDots', type: 'line', legend: false, opts: () => ({ lineVisible: false, pointMarkersVisible: true, pointMarkersRadius: 3, lastValueVisible: false }) },
+      { key: 'sigDots', type: 'line', legend: false, opts: () => ({ lineVisible: false, pointMarkersVisible: true, pointMarkersRadius: 3, lastValueVisible: false }) },
+      { key: 'divDots', type: 'line', legend: false, opts: () => ({ lineVisible: false, pointMarkersVisible: true, pointMarkersRadius: 3.5, lastValueVisible: false }) },
+      { key: 'goldDots', type: 'line', legend: false, opts: () => ({ lineVisible: false, pointMarkersVisible: true, pointMarkersRadius: 5, lastValueVisible: false }) },
+    ],
+    levels: p => [
+      { price: p.obLevel2, color: 'rgba(255,255,255,0.15)' }, { price: p.obLevel3, color: 'rgba(255,255,255,0.08)', style: 1 },
+      { price: p.osLevel2, color: 'rgba(255,255,255,0.15)' },
+    ],
+    calc(bars, p){
+      const N = bars.length, t = i => bars[i].time;
+      // ondas (WaveTrend de LazyBear)
+      const s0 = src(bars, p.wtSrc);
+      const esa = ema(s0, p.wtChannelLen);
+      const de = sparse(esa.map((e, i) => e == null ? null : Math.abs(s0[i] - e)), v => ema(v, p.wtChannelLen));
+      const ci = esa.map((e, i) => e == null || de[i] == null ? null : de[i] === 0 ? 0 : (s0[i] - e) / (0.015 * de[i]));
+      const wt1 = sparse(ci, v => ema(v, p.wtAverageLen));
+      const wt2 = sparse(wt1, v => sma(v, p.wtMALen));
+      const vw = wt1.map((v, i) => v == null || wt2[i] == null ? null : v - wt2[i]);
+      // flujo de dinero (area RSI+MFI)
+      const raw = bars.map(b => b.high === b.low ? 0 : (b.close - b.open) / (b.high - b.low) * p.mfiMult);
+      const mfi = sma(raw, p.mfiPeriod).map(v => v == null ? null : v - p.mfiPosY);
+      // RSI
+      const rsi = rsiValues(src(bars, p.rsiSrc), p.rsiLen);
+      // Stoch RSI
+      let ss = src(bars, p.stochSrc); if(p.stochUseLog) ss = ss.map(v => Math.log(v));
+      const srsi = rsiValues(ss, p.stochRsiLen);
+      const lo = lowestHighest(srsi, p.stochLen, false), hi = lowestHighest(srsi, p.stochLen, true);
+      const st = srsi.map((v, i) => v == null || lo[i] == null ? null : hi[i] === lo[i] ? 0 : (v - lo[i]) / (hi[i] - lo[i]) * 100);
+      const kk = sparse(st, v => sma(v, p.stochK)), dd = sparse(kk, v => sma(v, p.stochD));
+      const kVal = p.stochAvg ? kk.map((v, i) => v == null || dd[i] == null ? null : (v + dd[i]) / 2) : kk;
+      // Schaff
+      let tc = [];
+      if(p.tcLine){
+        const ts = src(bars, p.tcSrc), e1 = ema(ts, p.tcFast), e2 = ema(ts, p.tcSlow);
+        const m = e1.map((v, i) => v == null || e2[i] == null ? null : v - e2[i]);
+        const mLo = lowestHighest(m, p.tcLen, false), mHi = lowestHighest(m, p.tcLen, true);
+        let g = 0, dPrev = null, stc = null; const delta = [], out = [];
+        m.forEach((v, i) => { if(mLo[i] == null){ delta.push(null); return; } const beta = mHi[i] - mLo[i]; g = beta > 0 ? (v - mLo[i]) / beta * 100 : g;
+          dPrev = dPrev == null ? g : dPrev + p.tcFactor * (g - dPrev); delta.push(dPrev); });
+        const dLo = lowestHighest(delta, p.tcLen, false), dHi = lowestHighest(delta, p.tcLen, true);
+        let eta = 0;
+        delta.forEach((v, i) => { if(dLo[i] == null){ out.push(null); return; } const z = dHi[i] - dLo[i]; eta = z > 0 ? (v - dLo[i]) / z * 100 : eta;
+          stc = stc == null ? eta : stc + p.tcFactor * (eta - stc); out.push(stc); });
+        tc = toSeries(bars, out);
+      }
+      // divergencias
+      const wtD = fractalDivs(wt2, bars, p.wtDivOBLevel, p.wtDivOSLevel, true);
+      const wtD2 = fractalDivs(wt2, bars, p.wtDivOBLevelAdd, p.wtDivOSLevelAdd, true);
+      const wtNl = fractalDivs(wt2, bars, 0, 0, false);
+      const hidBear = c => (p.hiddenNoLimits ? wtNl : wtD).hbear.has(c), hidBull = c => (p.hiddenNoLimits ? wtNl : wtD).hbull.has(c);
+      const rD = fractalDivs(rsi, bars, p.rsiDivOBLevel, p.rsiDivOSLevel, true), rNl = fractalDivs(rsi, bars, 0, 0, false);
+      const sD = fractalDivs(kVal, bars, 0, 0, false);
+      const isBear = c => (p.wtShowDiv && wtD.bear.has(c)) || (p.wtShowHiddenDiv && hidBear(c));
+      const isBull = c => (p.wtShowDiv && wtD.bull.has(c)) || (p.wtShowHiddenDiv && hidBull(c));
+      const isBear2 = c => p.wtDivAddShow && ((p.wtShowDiv && wtD2.bear.has(c)) || (p.wtShowHiddenDiv && wtD2.hbear.has(c)));
+      const isBull2 = c => p.wtDivAddShow && ((p.wtShowDiv && wtD2.bull.has(c)) || (p.wtShowHiddenDiv && wtD2.hbull.has(c)));
+      const rHB = c => (p.hiddenNoLimits ? rNl : rD).hbear.has(c), rHL = c => (p.hiddenNoLimits ? rNl : rD).hbull.has(c);
+      // puntos: cruces de ondas, compra/venta en sobreventa/sobrecompra, divergencias y dorado
+      const crossDots = [], sigDots = [], divDots = [], goldDots = [];
+      const divAt = {};
+      const addDiv = (c, value, color) => { divAt[c + ':' + value] = { time: t(c), value, color }; };
+      for(let i = 1; i < N; i++){
+        if(wt1[i] == null || wt2[i] == null || wt1[i - 1] == null || wt2[i - 1] == null) continue;
+        const cross = Math.sign(wt1[i] - wt2[i]) !== Math.sign(wt1[i - 1] - wt2[i - 1]);
+        if(!cross) continue;
+        const up = wt2[i] - wt1[i] <= 0;
+        crossDots.push({ time: t(i), value: wt2[i], color: hexA(wt2[i] - wt1[i] > 0 ? p.cSellDot : p.cBuyDot, 0.85) });
+        if(p.wtBuyShow && up && wt2[i] <= p.osLevel) sigDots.push({ time: t(i), value: -107, color: 'rgba(63,255,0,0.5)' });
+        if(p.wtSellShow && !up && wt2[i] >= p.obLevel) sigDots.push({ time: t(i), value: 105, color: 'rgba(255,0,0,0.5)' });
+      }
+      if(p.wtDivShow){
+        new Set([...wtD.bots, ...wtD2.bots, ...rD.bots, ...sD.bots]).forEach(c => {
+          const w = p.wtShowDiv && wtD.bull.has(c), w2 = p.wtShowDiv && wtD2.bull.has(c);
+          if(w || w2 || (p.stochShowDiv && sD.bull.has(c)) || (p.rsiShowDiv && rD.bull.has(c)))
+            addDiv(c, -106, w ? '#3fff00' : w2 ? 'rgba(63,255,0,0.4)' : '#3fff00');
+        });
+        new Set([...wtD.tops, ...wtD2.tops, ...rD.tops, ...sD.tops]).forEach(c => {
+          const w = p.wtShowDiv && wtD.bear.has(c), w2 = p.wtShowDiv && wtD2.bear.has(c);
+          if(w || w2 || (p.stochShowDiv && sD.bear.has(c)) || (p.rsiShowDiv && rD.bear.has(c)))
+            addDiv(c, 106, w ? '#ff0000' : w2 ? 'rgba(255,0,0,0.4)' : '#ff0000');
+        });
+      }
+      if(p.wtGoldShow){
+        wtD.bots.forEach(c => {
+          const c0 = wtD.prevBot[c], i = c + 2;
+          if(c0 == null || i >= N) return;
+          const bull = (p.wtShowDiv && wtD.bull.has(c)) || (p.rsiShowDiv && rD.bull.has(c));
+          if(bull && wt2[c0] <= p.osLevel3 && wt2[i] > p.osLevel3 && wt2[c0] - wt2[i] <= -5 && rsi[c0] != null && rsi[c0] < 30)
+            goldDots.push({ time: t(c), value: -106, color: 'rgba(226,164,0,0.85)' });
+        });
+      }
+      Object.values(divAt).sort((a, b) => a.time - b.time || a.value - b.value).forEach(d => divDots.push(d));
+      const dedupe = arr => { const m = new Map(); arr.forEach(x => m.set(x.time, x)); return [...m.values()].sort((a, b) => a.time - b.time); };
+      return {
+        zero: bars.map(b => ({ time: b.time, value: 0 })),
+        mfiBar: mfi.map((v, i) => v == null ? null : { time: t(i), value: -95, color: hexA(v > 0 ? p.cMfiUp : p.cMfiDn, 0.25) }).filter(Boolean),
+        wt1: toSeries(bars, wt1), wt2: toSeries(bars, wt2), vwap: toSeries(bars, vw), mfi: toSeries(bars, mfi),
+        divBear: fracLine(bars, wt2, wtD.tops, isBear, p.cBearDiv), divBull: fracLine(bars, wt2, wtD.bots, isBull, p.cBullDiv),
+        divBear2: fracLine(bars, wt2, wtD2.tops, isBear2, p.cBearDiv), divBull2: fracLine(bars, wt2, wtD2.bots, isBull2, p.cBullDiv),
+        rsi: rsi.map((v, i) => v == null ? null : { time: t(i), value: v, color: hexA(v <= p.rsiOversold ? p.cRsiOs : v >= p.rsiOverbought ? p.cRsiOb : p.cRsiMid, 0.75) }).filter(Boolean),
+        rsiDivBear: fracLine(bars, rsi, rD.tops, c => (p.rsiShowDiv && rD.bear.has(c)) || (p.rsiShowHiddenDiv && rHB(c)), '#e60000'),
+        rsiDivBull: fracLine(bars, rsi, rD.bots, c => (p.rsiShowDiv && rD.bull.has(c)) || (p.rsiShowHiddenDiv && rHL(c)), '#38ff42'),
+        stochK: toSeries(bars, kVal), stochD: toSeries(bars, dd),
+        stochDivBear: fracLine(bars, kVal, sD.tops, c => (p.stochShowDiv && sD.bear.has(c)) || (p.stochShowHiddenDiv && sD.hbear.has(c)), '#e60000'),
+        stochDivBull: fracLine(bars, kVal, sD.bots, c => (p.stochShowDiv && sD.bull.has(c)) || (p.stochShowHiddenDiv && sD.hbull.has(c)), '#38ff42'),
+        tc1: tc, tc2: tc,
+        crossDots, sigDots: dedupe(sigDots), divDots: dedupe(divDots), goldDots,
+      };
     },
   },
   macd: {

@@ -241,14 +241,15 @@ function rebuildIndicators(){
       const opts = { color: valOf(pl.color, p), lastValueVisible: pl.legend !== false, priceLineVisible: false,
         visible: !ind.hidden && (!pl.show || !!p[pl.show]), title: '', ...fixed };
       plots[pl.key] = pl.type === 'histogram'
-        ? chart.addSeries(LW.HistogramSeries, opts, pane)
+        ? chart.addSeries(LW.HistogramSeries, { ...opts, ...(pl.opts ? pl.opts(p) : {}) }, pane)
         : pl.type === 'baseline'
-        ? chart.addSeries(LW.BaselineSeries, { ...opts, ...pl.opts(p), lineVisible: false, lineWidth: 1, topLineColor: 'rgba(0,0,0,0)', bottomLineColor: 'rgba(0,0,0,0)', crosshairMarkerVisible: false }, pane)
-        : chart.addSeries(LW.LineSeries, { ...opts, lineWidth: pl.width || 2, lineStyle: pl.dashed ? 2 : 0, crosshairMarkerVisible: false }, pane);
+        ? chart.addSeries(LW.BaselineSeries, { ...opts, lineVisible: false, lineWidth: 1, topLineColor: 'rgba(0,0,0,0)', bottomLineColor: 'rgba(0,0,0,0)', crosshairMarkerVisible: false, ...pl.opts(p) }, pane)
+        : chart.addSeries(LW.LineSeries, { ...opts, lineWidth: pl.width || 2, lineStyle: pl.dashed ? 2 : 0, crosshairMarkerVisible: false, ...(pl.opts ? pl.opts(p) : {}) }, pane);
     });
     const firstPl = def.plots.find(pl => pl.levels) || def.plots[0];
     const first = plots[firstPl.key];
-    (valOf(def.levels, p) || []).forEach(lv => first.createPriceLine({ price: lv, color: '#787b8699', lineWidth: 1, lineStyle: 2, axisLabelVisible: false }));
+    (valOf(def.levels, p) || []).forEach(lv => { const o = typeof lv === 'number' ? { price: lv } : lv;
+      first.createPriceLine({ price: o.price, color: o.color || '#787b8699', lineWidth: 1, lineStyle: o.style != null ? o.style : 2, axisLabelVisible: false }); });
     if(def.bands && !ind.hidden) first.attachPrimitive(bandsPrimitive(() => def.bands(indicatorParams(ind))));
     indSeries.push({ ind, def, plots, pane });
   });
@@ -271,7 +272,8 @@ function updateIndicatorData(full){
     Object.keys(s.plots).forEach(k => {
       const data = out[k] || [];
       const pl = s.def.plots.find(x => x.key === k);
-      if(full || (pl && pl.segments)) s.plots[k].setData(data);
+      // indicadores con puntos sueltos (divergencias, circulos): se redibujan enteros en cada vela
+      if(full || s.def.fullUpdate || (pl && pl.segments)) s.plots[k].setData(data);
       else if(data.length) s.plots[k].update(data[data.length - 1]);
     });
   });
@@ -301,7 +303,7 @@ const ICON = {
 };
 function indLegendRow(s){
   const p = indicatorParams(s.ind);
-  const args = s.def.params.filter(pp => pp.tab !== 'style' && pp.type !== 'bool' && pp.type !== 'color')
+  const args = s.def.params.filter(pp => s.def.legendArgs ? s.def.legendArgs.includes(pp.key) : pp.tab !== 'style' && pp.type !== 'bool' && pp.type !== 'color')
     .map(pp => pp.type === 'select' ? ((pp.options.find(o => o[0] === p[pp.key]) || [, p[pp.key]])[1]).replace(/ \(.*\)$/, '') : p[pp.key]).join(', ');
   const out = lastIndValues[s.ind.id] || {};
   const vals = s.def.plots.filter(pl => pl.legend !== false && (!pl.show || p[pl.show])).map(pl => '<span style="color:' + valOf(pl.color, p) + '">' + fmtIndic(valueAt(out[pl.key], hoverTime)) + '</span>').join(' ');
