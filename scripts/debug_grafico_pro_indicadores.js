@@ -1,0 +1,52 @@
+// Diagnostico: RSI con divergencias y Marea del Cazador en el sitio REAL (datos de verdad),
+// computador y celular. Imprime capturas JPEG en base64 entre marcas IMG para revisarlas.
+const { chromium, devices } = require('playwright');
+const STATE = { symbol: 'BITUNIX:BTCUSDT.P', tf: '4h', type: 'candles', scale: 'normal',
+  indicators: [{ id: 'vol', type: 'vol', params: {} }, { id: 'e1', type: 'ema', params: { length: 21 } }, { id: 'r1', type: 'rsi', params: {} }, { id: 'm1', type: 'marea', params: {} }] };
+async function shot(page, name){
+  const b = (await page.screenshot({ type: 'jpeg', quality: 55 })).toString('base64');
+  console.log('IMG ' + name + ' START');
+  for(let i = 0; i < b.length; i += 8000) console.log('IMGDATA ' + b.slice(i, i + 8000));
+  console.log('IMG ' + name + ' END');
+}
+(async () => {
+  const browser = await chromium.launch();
+  const cases = [['desk', { viewport: { width: 1400, height: 900 } }], ['cel', { ...devices['iPhone 13'] }]];
+  for(const [name, opts] of cases){
+    const ctx = await browser.newContext(opts);
+    await ctx.addInitScript(s => { if(!sessionStorage.getItem('x')){ localStorage.setItem('skc-gp-estado-v1', s); sessionStorage.setItem('x', 1); } }, JSON.stringify(STATE));
+    const page = await ctx.newPage();
+    const errors = [];
+    page.on('pageerror', e => errors.push('pageerror: ' + e.message));
+    page.on('console', m => { if(m.type() === 'error' || m.type() === 'warning') errors.push(m.type() + ': ' + m.text().slice(0, 200)); });
+    await page.goto('https://juanskillcash.com/herramientas/grafico-pro?v=' + Date.now(), { waitUntil: 'domcontentloaded' });
+    await page.waitForTimeout(14000);
+    const info = await page.evaluate(() => ({
+      sym: GP.state.symbol, tf: GP.state.tf, bars: GP.bars.length, panes: GP.chart.panes().length,
+      paneH: GP.chart.panes().map(p => Math.round(p.getHeight())),
+      legends: [...document.querySelectorAll('#gpPaneLegends > *, #gpLegend [data-ind]')].map(e => e.innerText.replace(/\n/g, ' ').slice(0, 140)),
+      overlay: document.getElementById('gpOverlay').hidden ? '' : document.getElementById('gpOverlay').innerText,
+      overflow: document.documentElement.scrollWidth > innerWidth,
+    }));
+    console.log(name, 'INFO', JSON.stringify(info));
+    await shot(page, name + '-grafico');
+    for(const id of ['r1', 'm1']){
+      const gear = page.locator('[data-ind="' + id + '"] button[data-act="edit"]').first();
+      if(!(await gear.count())){ console.log(name, id, 'sin rueda'); continue; }
+      await gear.click({ force: true }); await page.waitForTimeout(800);
+      await shot(page, name + '-' + id + '-entradas');
+      const st = page.locator('#gpSetForm [data-tab="style"]');
+      if(await st.count()){ await st.click(); await page.waitForTimeout(500); await shot(page, name + '-' + id + '-estilo'); }
+      await page.keyboard.press('Escape'); await page.waitForTimeout(300);
+      if(!(await page.locator('#gpSetModal').isHidden())) await page.click('#gpSetModal', { position: { x: 3, y: 3 } });
+    }
+    // otro par y temporalidad: Bitget ETH 15m
+    await page.evaluate(() => { GP.state.symbol = 'BITGET:ETHUSDT.P'; GP.state.tf = '15m'; GP.loadSymbol(); });
+    await page.waitForTimeout(9000);
+    console.log(name, 'ETH 15m', JSON.stringify(await page.evaluate(() => ({ bars: GP.bars.length, overlay: document.getElementById('gpOverlay').hidden ? '' : document.getElementById('gpOverlay').innerText }))));
+    await shot(page, name + '-eth15m');
+    console.log(name, 'ERRORES', JSON.stringify(errors.filter(e => !/unload is not allowed/.test(e)).slice(0, 15)));
+    await ctx.close();
+  }
+  await browser.close(); process.exit(0);
+})();

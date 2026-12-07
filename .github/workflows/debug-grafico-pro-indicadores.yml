@@ -1,0 +1,19 @@
+name: Diagnostico Grafico Pro (indicadores en el sitio real)
+
+on:
+  workflow_dispatch: {}
+  push:
+    branches: ["claude/**"]
+    paths: [".github/workflows/debug-grafico-pro-indicadores.yml", "scripts/debug_grafico_pro_indicadores.js"]
+
+jobs:
+  diagnose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: npm install --no-save playwright@1 && npx playwright install --with-deps chromium
+      - run: node scripts/debug_grafico_pro_indicadores.js
