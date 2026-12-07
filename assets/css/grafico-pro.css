@@ -208,3 +208,5 @@ body.gp-tv-mode .gp-tools,body.gp-tv-mode .gp-top-ctrls,body.gp-tv-mode .gp-perp
 .gp-draw-done{position:absolute;left:50%;top:12px;transform:translateX(-50%);z-index:8;background:var(--gp-accent);color:#fff;font:inherit;font-weight:600;font-size:13px;padding:8px 16px;border-radius:20px;box-shadow:0 4px 14px rgba(0,0,0,.4)}
 .gp-draw-done[hidden]{display:none}
 @media (max-width:720px){ .gp-toolmenu{max-height:55vh;min-width:0} }
+.gp-set-colors{display:flex;gap:6px}
+.gp-set-colors input[type=color]{width:38px!important;height:32px;padding:2px}

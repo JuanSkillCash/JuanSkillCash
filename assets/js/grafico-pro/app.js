@@ -12,7 +12,26 @@ const { DEFS, UP, DOWN, hexA, volumeProfile } = window.GPIndicadores;
    cierre ANTERIOR (como "Color de barras en funcion del cierre anterior" de TradingView): clara si
    cerro igual o mas arriba que la vela de antes, oscura si cerro mas abajo. */
 const CANDLE_UP = '#b7d8e7', CANDLE_DN = '#3e5e8d', CHART_BG = '#101418';
-const barUp = (b, i, arr) => b.close >= (i > 0 ? arr[i - 1].close : b.open);
+/* "Configuracion del grafico" (doble clic en las velas o engranaje de arriba). Por defecto = lo de Juan. */
+const CHART_DEF = { name: 'Configuración del gráfico', params: [
+  { key: 'prevClose', label: 'Color de barras en función del cierre anterior', type: 'bool', def: true, group: 'Velas' },
+  { key: 'body', label: 'Cuerpo', type: 'bool', def: true, color: ['upBody', 'dnBody'], group: 'Velas' },
+  { key: 'upBody', label: 'Cuerpo alcista', type: 'color', def: CANDLE_UP }, { key: 'dnBody', label: 'Cuerpo bajista', type: 'color', def: CANDLE_DN },
+  { key: 'border', label: 'Bordes', type: 'bool', def: true, color: ['upBorder', 'dnBorder'], group: 'Velas' },
+  { key: 'upBorder', label: 'Borde alcista', type: 'color', def: CANDLE_UP }, { key: 'dnBorder', label: 'Borde bajista', type: 'color', def: CANDLE_DN },
+  { key: 'wick', label: 'Mecha', type: 'bool', def: true, color: ['upWick', 'dnWick'], group: 'Velas' },
+  { key: 'upWick', label: 'Mecha alcista', type: 'color', def: CANDLE_UP }, { key: 'dnWick', label: 'Mecha bajista', type: 'color', def: CANDLE_DN },
+  { key: 'bg', label: 'Fondo', type: 'color', def: CHART_BG, group: 'Lienzo' },
+  { key: 'grid', label: 'Cuadrícula', type: 'bool', def: true, color: ['gridColor'], group: 'Lienzo' },
+  { key: 'gridColor', label: 'Color de la cuadrícula', type: 'color', def: '#1b2027' },
+] };
+function chartStyle(){
+  const st = state.chartStyle || {}, p = {};
+  CHART_DEF.params.forEach(pp => { p[pp.key] = st[pp.key] != null ? st[pp.key] : pp.def; });
+  return p;
+}
+const NONE = 'rgba(0,0,0,0)';
+const barUp = (b, i, arr) => chartStyle().prevClose ? b.close >= (i > 0 ? arr[i - 1].close : b.open) : b.close >= b.open;
 const $ = s => document.querySelector(s);
 
 /* ------------------------------ estado guardado ------------------------------ */
@@ -176,9 +195,18 @@ function seriesData(){
     case 'line': case 'area': return bars.map(b => ({ time: b.time, value: b.close }));
     case 'ha': return heikinAshi(bars);
     case 'hollow': return bars.map(b => ({ time: b.time, open: b.open, high: b.high, low: b.low, close: b.close }));
-    default: return bars.map((b, i, arr) => { const c = barUp(b, i, arr) ? CANDLE_UP : CANDLE_DN;
-      return { time: b.time, open: b.open, high: b.high, low: b.low, close: b.close, color: c, borderColor: c, wickColor: c }; });
+    default: { const cs = chartStyle();
+      return bars.map((b, i, arr) => { const u = cs.prevClose ? b.close >= (i > 0 ? arr[i - 1].close : b.open) : b.close >= b.open;
+        return { time: b.time, open: b.open, high: b.high, low: b.low, close: b.close,
+          color: cs.body ? (u ? cs.upBody : cs.dnBody) : NONE, borderColor: cs.border ? (u ? cs.upBorder : cs.dnBorder) : NONE,
+          wickColor: cs.wick ? (u ? cs.upWick : cs.dnWick) : NONE }; }); }
   }
+}
+function applyChartStyle(){
+  const cs = chartStyle();
+  chart.applyOptions({ layout: { background: { type: 'solid', color: cs.bg } },
+    grid: { vertLines: { visible: cs.grid, color: cs.gridColor }, horzLines: { visible: cs.grid, color: cs.gridColor } } });
+  if(mainSeries && bars.length){ createMainSeries(); mainSeries.setData(seriesData()); }
 }
 function createMainSeries(){
   if(mainSeries) chart.removeSeries(mainSeries);
@@ -408,7 +436,7 @@ function renderLegend(){
   if(b){
     // como TradingView: cambio contra el cierre de la vela anterior, con el color de la vela
     const bi = bars.indexOf(b), prevC = bi > 0 ? bars[bi - 1].close : b.open, ch = b.close - prevC;
-    const st = ' style="color:' + (ch >= 0 ? CANDLE_UP : '#6f95c9') + '"';
+    const cs0 = chartStyle(), st = ' style="color:' + (ch >= 0 ? cs0.upBody : cs0.dnBody === CANDLE_DN ? '#6f95c9' : cs0.dnBody) + '"';
     html += '<div class="gp-lg-ohlc">O <span' + st + '>' + fmt(b.open) + '</span> H <span' + st + '>' + fmt(b.high) +
       '</span> L <span' + st + '>' + fmt(b.low) + '</span> C <span' + st + '>' + fmt(b.close) + '</span> <span' + st + '>' +
       (ch >= 0 ? '+' : '') + (ch / prevC * 100).toFixed(2) + '%</span>' + (volSeries ? ' <span class="gp-lg-dim">Vol ' + fmtVol(b.volume) + '</span>' : '') + '</div>';
@@ -883,7 +911,7 @@ $('#gpShot').addEventListener('click', () => {
   const out = document.createElement('canvas');
   out.width = canvas.width; out.height = canvas.height + 36;
   const c = out.getContext('2d');
-  c.fillStyle = CHART_BG; c.fillRect(0, 0, out.width, out.height);
+  c.fillStyle = chartStyle().bg; c.fillRect(0, 0, out.width, out.height);
   c.drawImage(canvas, 0, 36);
   c.fillStyle = '#e6e9f2'; c.font = '600 16px "Space Grotesk", sans-serif'; c.textBaseline = 'middle';
   c.fillText(shortLabel(state.symbol) + ' · ' + tfLabel(state.tf) + ' · ' + EX_LABEL[symInfo.ex], 12, 18);
@@ -919,24 +947,33 @@ $('#gpIndList').addEventListener('click', e => {
   toast((def ? def.name : 'Volumen') + ' agregado. Toca el engranaje en la leyenda para ajustarlo.');
 });
 const setModal = $('#gpSetModal');
-let editing = null;
+let editing = null; // { def, values, apply(params) }
 function openIndicatorSettings(ind){
   const def = DEFS[ind.type]; if(!def) return;
-  editing = ind;
+  openSettings({ def, values: indicatorParams(ind), apply: params => { ind.params = params; saveState(); rebuildIndicators(); }, reopen: () => openIndicatorSettings(ind) });
+}
+function openChartSettings(){
+  openSettings({ def: CHART_DEF, values: chartStyle(), apply: params => { state.chartStyle = params; saveState(); applyChartStyle(); renderLegend(); }, reopen: openChartSettings });
+}
+function openSettings(ed){
+  const def = ed.def;
+  editing = ed;
   $('#gpSetTitle').textContent = def.name;
-  const p = indicatorParams(ind);
+  const p = ed.values;
   const field = pp => {
     const v = p[pp.key];
     if(pp.type === 'select') return '<select name="' + pp.key + '">' + pp.options.map(o => '<option value="' + o[0] + '"' + (o[0] === v ? ' selected' : '') + '>' + o[1] + '</option>').join('') + '</select>';
-    if(pp.type === 'color') return '<input type="color" name="' + pp.key + '" value="' + v + '">';
+    if(pp.type === 'color') return '<input type="color" name="' + pp.key + '" value="' + v + '" title="' + pp.label + '">';
     return '<input type="number" inputmode="decimal" name="' + pp.key + '" value="' + v + '" min="' + pp.min + '" max="' + pp.max + '" step="' + (pp.step || 1) + '">';
   };
   const byKey = k => def.params.find(x => x.key === k);
+  const colorsOf = pp => [].concat(pp.color || []);
   const rows = list => { let html = '', group = null;
     list.forEach(pp => {
-      if(pp.type === 'color' && list.some(x => x.color === pp.key)) return; // va en la fila de su casilla
+      if(pp.type === 'color' && list.some(x => colorsOf(x).includes(pp.key))) return; // va en la fila de su casilla
       if(pp.group && pp.group !== group){ group = pp.group; html += '<div class="gp-set-group">' + pp.group + '</div>'; }
-      if(pp.type === 'bool') html += '<label class="gp-set-check"><span><input type="checkbox" name="' + pp.key + '"' + (p[pp.key] ? ' checked' : '') + '> ' + pp.label + '</span>' + (pp.color ? field(byKey(pp.color)) : '') + '</label>';
+      if(pp.type === 'bool') html += '<label class="gp-set-check"><span><input type="checkbox" name="' + pp.key + '"' + (p[pp.key] ? ' checked' : '') + '> ' + pp.label + '</span>' +
+        (pp.color ? '<span class="gp-set-colors">' + colorsOf(pp).map(k => field(byKey(k))).join('') + '</span>' : '') + '</label>';
       else html += '<label>' + pp.label + field(pp) + '</label>';
     });
     return html; };
@@ -955,22 +992,40 @@ $('#gpSetForm').addEventListener('click', e => {
     e.currentTarget.querySelectorAll('[data-pane]').forEach(pn => { pn.hidden = pn.dataset.pane !== t.dataset.tab; });
     return;
   }
-  if(e.target.closest('[data-act="reset"]') && editing){ editing.params = {}; saveState(); rebuildIndicators(); openIndicatorSettings(editing); }
+  if(e.target.closest('[data-act="reset"]') && editing){ const ed = editing; ed.apply({}); ed.reopen(); }
 });
 $('#gpSetForm').addEventListener('submit', e => {
   e.preventDefault();
   if(!editing) return;
-  const def = DEFS[editing.type];
+  const def = editing.def;
   const fd = new FormData(e.target);
-  editing.params = {};
+  const params = {};
   def.params.forEach(pp => {
-    if(pp.type === 'bool'){ editing.params[pp.key] = fd.get(pp.key) != null; return; }
-    if(pp.type === 'select' || pp.type === 'color'){ editing.params[pp.key] = fd.get(pp.key) || pp.def; return; }
+    if(pp.type === 'bool'){ params[pp.key] = fd.get(pp.key) != null; return; }
+    if(pp.type === 'select' || pp.type === 'color'){ params[pp.key] = fd.get(pp.key) || pp.def; return; }
     let v = parseFloat(fd.get(pp.key));
     if(!isFinite(v)) v = pp.def;
-    editing.params[pp.key] = Math.max(pp.min, Math.min(pp.max, v));
+    params[pp.key] = Math.max(pp.min, Math.min(pp.max, v));
   });
-  saveState(); rebuildIndicators(); closeModal(setModal);
+  editing.apply(params);
+  closeModal(setModal);
+});
+$('#gpChartSet').addEventListener('click', openChartSettings);
+/* doble clic, como en TradingView: sobre una linea de indicador abre sus ajustes; sobre las velas,
+   la configuracion del grafico; en un panel de abajo, los ajustes del indicador de ese panel */
+chart.subscribeDblClick(param => {
+  if(!param || !param.point) return;
+  if(window.gpDraw && window.gpDraw.getTool() !== 'cursor') return;
+  if(window.gpDraw && window.gpDraw.hasSelection()) return; // doble clic sobre un dibujo
+  const hs = param.hoveredSeries;
+  if(hs){
+    const owner = indSeries.find(x => Object.values(x.plots).includes(hs));
+    if(owner){ openIndicatorSettings(owner.ind); return; }
+    if(hs === mainSeries){ openChartSettings(); return; }
+  }
+  const pane = param.paneIndex || 0;
+  if(pane > 0){ const owner = indSeries.find(x => x.pane === pane); if(owner) openIndicatorSettings(owner.ind); return; }
+  openChartSettings();
 });
 
 /* ------------------------------ buscador de simbolos ------------------------------ */
@@ -1195,6 +1250,7 @@ $('#gpWatchClose').addEventListener('click', () => { document.body.classList.rem
 new ResizeObserver(() => renderLegend()).observe(container);
 
 /* ------------------------------ arranque ------------------------------ */
+applyChartStyle();
 createMainSeries();
 initDrawings();
 updateToolbar();
