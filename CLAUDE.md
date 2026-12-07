@@ -219,9 +219,23 @@ mover el mouse sobre una tarjeta (no `"none"`).
   código traiga otros. Si la captura y el código no coinciden, manda la captura.
 - **No poner en ningún lado de dónde sale un indicador** (ni autor, ni "de TradingView", ni el nombre
   del script original) — ni en comentarios del código ni en la página. Solo el nombre que Juan pida.
-- **Orden de exchanges**: Binance Spot, Binance Futuros, Bitget, Bybit y Bitunix de último (pestañas,
-  resultados del buscador y lista inicial). Bitunix pasa por el Worker de Cloudflare
-  (`workers/mercados`, límite diario de pedidos); los demás van directo desde el navegador.
+- **Orden de exchanges**: Binance Spot, Binance Futuros, Bitget, Bybit, luego OKX, Coinbase, Kraken,
+  Gate, HTX, Crypto.com y Bitunix de último (buscador, "Todas las fuentes" y lista inicial;
+  el orden sale de `ORDER` en `assets/js/grafico-pro/datos-mas.js`). Bitunix pasa por el Worker de
+  Cloudflare (`workers/mercados`, límite diario de pedidos); los demás van directo desde el navegador.
+- **Exchanges (dic-2026)**: los 7 originales en `datos.js`; OKX, Coinbase, Kraken, Gate, HTX
+  y Crypto.com en `datos-mas.js` (comprobados con `debug-exchanges-cors*.yml`: mandan CORS). KuCoin,
+  MEXC, Bitfinex, Deribit, BingX, BitMEX y Bitstamp (su API de velas no manda CORS; se probó y se quitó) NO mandan CORS (necesitarían el Worker). Kraken y HTX solo
+  dan las últimas 720/2000 velas; Coinbase trae historial desde 2015 (base para el
+  futuro índice propio que Juan quiere armar). Logos de exchanges en `assets/img/exchanges/`; nombres,
+  logos y capitalización de monedas salen de CoinGecko (top 250, guardado 12 h en el navegador).
+  Al agregar un host nuevo, sumarlo a la CSP de `herramientas/grafico-pro.html`.
+- **Buscador / lista / escala (dic-2026, como TradingView)**: escribir sobre el gráfico abre el
+  buscador; filas agrupadas por par con "+N" exchanges; lista con Última/Cbo/Cbo% y panel de detalle
+  debajo (se arrastra, pliega o quita); botones A/L abajo de la escala; clic derecho en la escala de
+  precio abre su menú (Alt+R/I/P/L). `grafico-pro.html` es a mano: sus `?v=` se actualizan con el hash
+  (sha1, 8 caracteres) de cada archivo, igual que `build_pages.py`.
+- Probar exchanges con datos reales: `debug-grafico-pro-exchanges.yml` (sirve la rama en local).
 - Tras publicar, verificar en el sitio real con `debug-grafico-pro-indicadores.yml` /
   `scripts/debug_grafico_pro_indicadores.js` (actualizar su condición de espera al nuevo indicador).
 

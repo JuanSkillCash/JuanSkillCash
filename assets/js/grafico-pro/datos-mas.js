@@ -10,14 +10,12 @@
      historial desde 2015. NO tiene canal de velas en el WebSocket: la vela en curso se arma con el
      canal "ticker" (cada operacion).
    - Kraken (spot): solo las ULTIMAS 720 velas (no deja pedir mas viejas). WebSocket v2 con velas.
-   - Bitstamp (spot): historial desde 2011 (BTC/USD), max 1000 por pedido. La vela en curso se arma
-     con las operaciones del WebSocket (live_trades).
    - Gate (spot + perpetuos USDT): max 1000 por pedido; el historial muy viejo de velas chicas lo
      rechaza (el grafico deja de pedir). WebSocket con velas y tickers.
    - HTX (spot): solo las ultimas 2000 velas; WebSocket comprimido (gzip).
    - Crypto.com (spot + perpetuos): max 300 por pedido, paginas viejas con end_ts.
    NO mandan CORS (no se pueden pedir desde el navegador sin pasar por el Worker): KuCoin, MEXC,
-   Bitfinex, Deribit, BingX, BitMEX, Phemex, Bitso.
+   Bitfinex, Deribit, BingX, BitMEX, Phemex, Bitso, Bitstamp (velas y lista sin CORS desde una pagina real).
 
    ID propio: EXCHANGE:BASEQUOTE[.P] (ej. OKX:BTCUSDT, OKXF:BTCUSDT.P, COINBASE:BTCUSD). Cada
    adaptador guarda el nombre nativo del par (BTC-USDT, BTC_USDT, XBTUSD...) en su lista. */
@@ -271,66 +269,6 @@ const kraken = (function(){
       const d = r[Object.keys(r)[0]] || {};
       const last = +(d.c || [])[0];
       return stat({ last, open: +d.o, high: +(d.h || [])[1], low: +(d.l || [])[1], vol: +(d.v || [])[1], qvol: +(d.v || [])[1] * +(d.p || [])[1] });
-    },
-    async getInfo(){ return null; },
-  };
-})();
-
-/* ======================================== BITSTAMP ======================================== */
-const BS = 'https://www.bitstamp.net';
-const BS_TF = { '1m': 60, '3m': 180, '5m': 300, '15m': 900, '30m': 1800, '1h': 3600, '2h': 7200, '4h': 14400, '6h': 21600, '12h': 43200, '1d': 86400, '3d': 259200 };
-const bsHub = makeHub({
-  url: 'wss://ws.bitstamp.net', batch: 1, pingMs: 25000, ping: { event: 'bts:heartbeat' },
-  subMsg: keys => ({ event: 'bts:subscribe', data: { channel: keys[0] } }),
-  unsubMsg: k => ({ event: 'bts:unsubscribe', data: { channel: k } }),
-  keyOf: m => m && m.event === 'trade' && m.channel ? m.channel : null,
-});
-let bsTickCache = null;
-function bsTickers(){
-  if(bsTickCache && Date.now() - bsTickCache.t < 8000) return bsTickCache.p;
-  const p = getJSON(BS + '/api/v2/ticker/').catch(e => { bsTickCache = null; throw e; });
-  bsTickCache = { t: Date.now(), p };
-  return p;
-}
-const bitstamp = (function(){
-  const syms = memoSymbols(async () => {
-    const list = await withRetry(() => getJSON(BS + '/api/v2/trading-pairs-info/'));
-    return list.filter(c => c.trading === 'Enabled' && c.instant_and_market_orders !== 'Disabled').map(c => {
-      const [base, quote] = c.name.split('/');
-      if(!['USD', 'USDT', 'USDC', 'EUR'].includes(quote)) return null;
-      const sym = base + quote;
-      return cleanPair(base, sym) ? { id: 'BITSTAMP:' + sym, ex: 'BITSTAMP', sym, base, quote, market: 'spot', prec: +c.counter_decimals, nat: c.url_symbol, pair: c.name } : null;
-    }).filter(Boolean);
-  });
-  const nat = async sym => (await syms.nat(sym, s => ({ nat: s.toLowerCase() }))).nat;
-  const pairName = async sym => (await syms.nat(sym, s => { const p = splitSym(s); return { pair: p.base + '/' + p.quote }; })).pair;
-  return {
-    id: 'BITSTAMP', name: 'Bitstamp', brand: 'Bitstamp', market: 'spot', tfs: Object.keys(BS_TF), maxLimit: 1000,
-    getSymbols: syms.get,
-    async getBars(sym, tf, endMs, limit){
-      let url = BS + '/api/v2/ohlc/' + (await nat(sym)) + '/?step=' + BS_TF[tf] + '&limit=' + Math.min(1000, limit || 1000);
-      if(endMs) url += '&end=' + Math.floor((endMs - 1) / 1000);
-      const j = await withRetry(() => getJSON(url));
-      return ((j.data && j.data.ohlc) || []).map(b => ({ time: +b.timestamp, open: +b.open, high: +b.high, low: +b.low, close: +b.close, volume: +b.volume }))
-        .filter(b => !endMs || b.time * 1000 < endMs).sort((a, b) => a.time - b.time);
-    },
-    subscribeBars(sym, tf, lastBar, onBar){
-      const push = tradeBarBuilder(tf, lastBar, onBar);
-      return lateSub(nat(sym), n => bsHub.sub('live_trades_' + n, m => { const d = m.data || {}; push(+d.price, +d.amount, d.microtimestamp ? +d.microtimestamp / 1000 : +d.timestamp * 1000); }));
-    },
-    subscribeTickers(list, onTick){
-      const offs = list.map(s => lateSub(nat(s), n => bsHub.sub('live_trades_' + n, m => { const d = m.data || {}; if(d.price) onTick({ sym: s, price: +d.price }); })));
-      const snap = () => bsTickers().then(all => Promise.all(list.map(async s => {
-        const pn = await pairName(s), d = all.find(x => x.pair === pn);
-        if(d) onTick({ sym: s, price: +d.last, open: +d.open });
-      }))).catch(() => {});
-      if(list.length) snap();
-      const t = list.length ? setInterval(snap, 60000) : null;
-      return () => { clearInterval(t); offs.forEach(f => f()); };
-    },
-    async getStats(sym){
-      const d = await getJSON(BS + '/api/v2/ticker/' + (await nat(sym)) + '/');
-      return stat({ last: +d.last, open: +d.open, high: +d.high, low: +d.low, vol: +d.volume, qvol: +d.volume * +d.vwap });
     },
     async getInfo(){ return null; },
   };
@@ -600,9 +538,9 @@ EXCHANGES.BITUNIX.getStats = async sym => {
 
 /* registro: el orden de este objeto = el orden en el buscador y en "Todas las fuentes" (pedido de
    Juan: Binance Spot, Binance Futuros, Bitget, Bybit ... y Bitunix de ultimo, por el Worker) */
-const ADD = { OKX: okxAdapter(false), OKXF: okxAdapter(true), COINBASE: coinbase, KRAKEN: kraken, BITSTAMP: bitstamp, GATE: gateAdapter(false), GATEF: gateAdapter(true),
+const ADD = { OKX: okxAdapter(false), OKXF: okxAdapter(true), COINBASE: coinbase, KRAKEN: kraken, GATE: gateAdapter(false), GATEF: gateAdapter(true),
   HTX: htx, CDC: cdcAdapter(false), CDCF: cdcAdapter(true) };
-const ORDER = ['BINANCE', 'BINANCEF', 'BITGETS', 'BITGET', 'BYBITS', 'BYBIT', 'OKX', 'OKXF', 'COINBASE', 'KRAKEN', 'BITSTAMP', 'GATE', 'GATEF', 'HTX', 'CDC', 'CDCF', 'BITUNIX'];
+const ORDER = ['BINANCE', 'BINANCEF', 'BITGETS', 'BITGET', 'BYBITS', 'BYBIT', 'OKX', 'OKXF', 'COINBASE', 'KRAKEN', 'GATE', 'GATEF', 'HTX', 'CDC', 'CDCF', 'BITUNIX'];
 const old = { ...EXCHANGES };
 Object.keys(EXCHANGES).forEach(k => delete EXCHANGES[k]);
 ORDER.forEach(k => { const a = ADD[k] || old[k]; if(a) EXCHANGES[k] = a; });

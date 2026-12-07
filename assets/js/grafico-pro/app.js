@@ -1663,7 +1663,9 @@ function openSymbolSearch(initial){
   const inp = $('#gpSymInput');
   inp.value = initial || '';
   symOpen = new Set(); symSel = 0;
-  setTimeout(() => { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); }, 30);
+  // foco inmediato: si se enfoca tarde, las letras que siguen (escribiendo rapido) se pierden
+  const toEnd = () => { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); };
+  toEnd(); setTimeout(() => { if(document.activeElement !== inp) toEnd(); }, 30);
   renderSymbolFilters();
   renderSymbolResults();
   Object.keys(EXCHANGES).forEach(ex => loadSymbols(ex).then(renderSymbolResultsSoon));
@@ -1805,6 +1807,7 @@ document.addEventListener('keydown', e => {
   if(e.ctrlKey || e.metaKey || e.altKey || e.key.length !== 1 || !/[a-z0-9]/i.test(e.key)) return;
   const t = e.target;
   if(t && (t.closest('input, textarea, select, [contenteditable="true"]'))) return;
+  if(!symModal.hidden){ const inp = $('#gpSymInput'); e.preventDefault(); inp.value += e.key.toUpperCase(); inp.focus(); inp.dispatchEvent(new Event('input', { bubbles: true })); return; }
   if(document.querySelector('.gp-modal:not([hidden])')) return;
   e.preventDefault();
   openSymbolSearch(e.key.toUpperCase());

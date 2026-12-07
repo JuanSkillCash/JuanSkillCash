@@ -5,14 +5,14 @@ const { chromium } = require('playwright');
 const BASE = 'http://localhost:8080/herramientas/grafico-pro.html';
 const SYMS = [
   ['OKX:BTCUSDT', '1h'], ['OKXF:BTCUSDT.P', '15m'], ['COINBASE:BTCUSD', '1h'], ['COINBASE:BTCUSD', '1M'], ['KRAKEN:BTCUSD', '4h'],
-  ['BITSTAMP:BTCUSD', '1d'], ['GATE:BTCUSDT', '1h'], ['GATEF:BTCUSDT.P', '1h'], ['HTX:BTCUSDT', '1h'], ['CDC:BTCUSD', '1h'], ['CDCF:BTCUSD.P', '5m'],
+  ['GATE:BTCUSDT', '1h'], ['GATEF:BTCUSDT.P', '1h'], ['HTX:BTCUSDT', '1h'], ['CDC:BTCUSD', '1h'], ['CDCF:BTCUSD.P', '5m'],
   ['BITGETS:BTCUSDT', '1h'],
 ];
 (async () => {
   const browser = await chromium.launch();
   const ctx = await browser.newContext({ viewport: { width: 1400, height: 860 } });
   await ctx.addInitScript(() => {
-    if(!localStorage.getItem('skc-gp-estado-v1')) localStorage.setItem('skc-gp-estado-v1', JSON.stringify({ watchlist: ['OKX:BTCUSDT', 'OKXF:ETHUSDT.P', 'COINBASE:BTCUSD', 'KRAKEN:ETHUSD', 'BITSTAMP:BTCUSD', 'GATE:SOLUSDT', 'GATEF:BTCUSDT.P', 'HTX:BTCUSDT', 'CDC:BTCUSD', 'CDCF:BTCUSD.P'] }));
+    if(!localStorage.getItem('skc-gp-estado-v1')) localStorage.setItem('skc-gp-estado-v1', JSON.stringify({ watchlist: ['OKX:BTCUSDT', 'OKXF:ETHUSDT.P', 'COINBASE:BTCUSD', 'KRAKEN:ETHUSD', 'GATE:SOLUSDT', 'GATEF:BTCUSDT.P', 'HTX:BTCUSDT', 'CDC:BTCUSD', 'CDCF:BTCUSD.P'] }));
   });
   const page = await ctx.newPage();
   const errors = [];
