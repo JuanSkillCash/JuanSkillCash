@@ -85,7 +85,7 @@
 <link rel="preconnect" href="https://skillcash-youtube-live.juanchodigital86.workers.dev">
 <link rel="preconnect" href="https://nbvgyouzjscwtfukzxok.supabase.co">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:ital,wght@0,600;0,700;0,800;0,900;1,900&family=Space+Grotesk:wght@300;400;500;600;700&family=Caveat:wght@600;700&family=Space+Mono:wght@400;700&family=Bungee&family=Press+Start+2P&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/css/app.css?v=a7058375">
+<link rel="stylesheet" href="/assets/css/app.css?v=9cb59402">
 <!-- (dic-2026, velocidad) los <script src> de abajo viven al FINAL del body, y medido en un
      celular gama media el navegador recien los descubria ~2 s despues de recibir el HTML (el
      preload scanner no alcanzaba a llegar hasta alla mientras se armaba la pagina). Estas
@@ -5615,98 +5615,351 @@
       <p class="section-intro-text">Todas las calculadoras para cazar oportunidades: liquidación, break-even, comisiones y ganancia real en futuros, DCA de compra/venta, y las utilidades rápidas (conversor, porcentajes, zona horaria) que antes andaban sueltas.</p>
       </div>
       <div class="tool-grid">
-<button class="tool-card" id="openCalcCard" data-tool="calculadora">
+<button class="tool-card tc-premium" id="openCalcCard" data-tool="calculadora">
           <div class="tool-card-head">
             <div class="tool-card-num">1</div>
             <div class="tool-card-headtitle"><span class="tool-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><line x1="8" y1="7" x2="16" y2="7"/><line x1="8" y1="12" x2="8" y2="12.01"/><line x1="12" y1="12" x2="12" y2="12.01"/><line x1="16" y1="12" x2="16" y2="12.01"/><line x1="8" y1="16" x2="8" y2="16.01"/><line x1="12" y1="16" x2="12" y2="16.01"/><line x1="16" y1="16" x2="16" y2="16.01"/></svg></span><h3>Calculadora de Futuros</h3></div>
             <div class="tool-card-tag">GRATIS</div>
           </div>
           <div class="tool-card-sub">USDT-M Y COIN-M</div>
-          <div class="tool-card-banner icon-bleed"><span class="ibb-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><line x1="8" y1="7" x2="16" y2="7"/><line x1="8" y1="12" x2="8" y2="12.01"/><line x1="12" y1="12" x2="12" y2="12.01"/><line x1="16" y1="12" x2="16" y2="12.01"/><line x1="8" y1="16" x2="8" y2="16.01"/><line x1="12" y1="16" x2="12" y2="16.01"/><line x1="16" y1="16" x2="16" y2="16.01"/></svg></span></div>
+          <div class="tool-card-banner tc-holo" aria-hidden="true"><svg class="tch-art" viewBox="0 0 400 140" preserveAspectRatio="xMaxYMid slice" focusable="false"><defs>
+<linearGradient id="tchFace" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:color-mix(in srgb,var(--sb-glow) 30%,#0b1226)"/><stop offset=".45" style="stop-color:#0b1328"/><stop offset="1" style="stop-color:#060a18"/></linearGradient>
+<linearGradient id="tchSide" x1="0" y1="0" x2="1" y2="0"><stop offset="0" style="stop-color:#152446"/><stop offset="1" style="stop-color:#050812"/></linearGradient>
+<linearGradient id="tchRim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:#e8f6ff;stop-opacity:.9"/><stop offset=".35" style="stop-color:var(--sb-glow);stop-opacity:.7"/><stop offset=".7" style="stop-color:#3a4a6e;stop-opacity:.6"/><stop offset="1" style="stop-color:var(--sb-glow);stop-opacity:.5"/></linearGradient>
+<linearGradient id="tchScreen" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:color-mix(in srgb,var(--sb-glow) 26%,#04101f)"/><stop offset="1" style="stop-color:#030815"/></linearGradient>
+<linearGradient id="tchKey" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:#22325a"/><stop offset="1" style="stop-color:#0c1430"/></linearGradient>
+<linearGradient id="tchGlass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--sb-glow);stop-opacity:.22"/><stop offset="1" style="stop-color:var(--sb-glow);stop-opacity:.02"/></linearGradient>
+<linearGradient id="tchShine" x1="0" y1="0" x2="1" y2="0"><stop offset="0" style="stop-color:#fff;stop-opacity:0"/><stop offset=".5" style="stop-color:#fff;stop-opacity:.16"/><stop offset="1" style="stop-color:#fff;stop-opacity:0"/></linearGradient>
+<linearGradient id="tchFade" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".45" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff"/></linearGradient>
+<linearGradient id="tchArea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--sb-glow);stop-opacity:.28"/><stop offset="1" style="stop-color:var(--sb-glow);stop-opacity:0"/></linearGradient>
+<mask id="tchLeft"><rect width="400" height="140" fill="url(#tchFade)"/></mask>
+<radialGradient id="tchPool" cx=".5" cy=".5" r=".5"><stop offset="0" style="stop-color:var(--sb-glow);stop-opacity:.55"/><stop offset="1" style="stop-color:var(--sb-glow);stop-opacity:0"/></radialGradient>
+<filter id="tchBlur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.2"/></filter>
+</defs>
+<g class="tch-floor" mask="url(#tchLeft)" fill="none" style="stroke:var(--sb-glow)" stroke-width=".6">
+<path opacity=".35" d="M0 104H400"/><path opacity=".22" d="M0 116H400"/><path opacity=".14" d="M0 132H400"/>
+<path opacity=".18" d="M310 96 120 140M310 96 210 140M310 96 300 140M310 96 390 140M310 96 480 140M310 96 30 140"/>
+</g>
+<g class="tch-chart" mask="url(#tchLeft)">
+<path d="M8 78 L34 70 L58 74 L84 58 L108 63 L132 47 L156 52 L178 38 L204 44 L226 30 L226 104 L8 104Z" fill="url(#tchArea)"/>
+<polyline points="8,78 34,70 58,74 84,58 108,63 132,47 156,52 178,38 204,44 226,30" fill="none" style="stroke:var(--sb-glow)" stroke-width="5" opacity=".45" filter="url(#tchBlur)"/>
+<polyline points="8,78 34,70 58,74 84,58 108,63 132,47 156,52 178,38 204,44 226,30" fill="none" style="stroke:color-mix(in srgb,var(--sb-glow) 70%,#fff)" stroke-width="1.6" opacity="1" stroke-linejoin="round"/>
+<g style="fill:var(--sb-glow)" opacity=".72"><rect x="44" y="80" width="5" height="12" rx="1"/><rect x="70" y="72" width="5" height="16" rx="1"/><rect x="96" y="76" width="5" height="10" rx="1"/><rect x="120" y="62" width="5" height="18" rx="1"/><rect x="146" y="66" width="5" height="11" rx="1"/><rect x="170" y="52" width="5" height="17" rx="1"/><rect x="194" y="56" width="5" height="12" rx="1"/></g>
+<g style="stroke:var(--sb-glow)" stroke-width=".8" opacity=".7"><path d="M46.5 76v20M72.5 68v24M98.5 72v18M122.5 57v27M148.5 62v19M172.5 47v26M196.5 52v20"/></g>
+<path d="M0 94H250" stroke="#ff5a6e" stroke-width="1.1" stroke-dasharray="4 4" opacity=".9"/>
+<circle cx="226" cy="30" r="2.6" fill="#e8f6ff"/><circle cx="226" cy="30" r="8" style="fill:var(--sb-glow)" opacity=".35"/>
+</g>
+<g class="tch-panel"><path d="M228 24 270 18 274 82 232 88Z" fill="url(#tchGlass)" style="stroke:var(--sb-glow)" stroke-opacity=".45" stroke-width=".8"/>
+<g style="fill:var(--sb-glow)" opacity=".7"><rect x="236" y="32" width="26" height="2.4" rx="1.2" transform="rotate(-7 236 32)"/><rect x="237" y="42" width="18" height="2" rx="-5" opacity=".6" transform="rotate(-7 237 42)"/><rect x="238" y="51" width="30" height="2" rx="-5" opacity=".45" transform="rotate(-7 238 51)"/></g>
+<rect x="239" y="64" width="22" height="2.2" rx="1.1" fill="#ff5a6e" opacity=".8" transform="rotate(-7 239 64)"/><rect x="240" y="74" width="14" height="2" rx="-5" fill="#ff5a6e" opacity=".45" transform="rotate(-7 240 74)"/></g>
+<ellipse class="tch-pool" cx="318" cy="125" rx="74" ry="11" fill="url(#tchPool)"/>
+<g transform="translate(330 31.1) scale(1.1) translate(-330 -31.1)"><g class="tch-device">
+<path d="M338 10.1 349 15 354 106 344 110.1Z" fill="url(#tchSide)"/>
+<g transform="matrix(1,-.12,.06,1,272,18)">
+<rect x="0" y="0" width="66" height="100" rx="7" fill="url(#tchFace)"/>
+<rect x=".5" y=".5" width="65" height="99" rx="6.5" fill="none" stroke="url(#tchRim)" stroke-width="1.2"/>
+<rect x="7" y="8" width="52" height="26" rx="3" fill="url(#tchScreen)" style="stroke:var(--sb-glow)" stroke-opacity=".55" stroke-width=".7"/>
+<polyline points="10,28 17,24 23,26 30,18 37,21 44,14 51,16 56,11" fill="none" style="stroke:var(--sb-glow)" stroke-width="1.1" stroke-linejoin="round"/>
+<path d="M9 30.5H57" stroke="#ff5a6e" stroke-width=".8" stroke-dasharray="2.5 2"/>
+<g fill="url(#tchKey)" style="stroke:var(--sb-glow)" stroke-opacity=".28" stroke-width=".5">
+<rect x="7" y="42" width="14" height="10" rx="2"/><rect x="26" y="42" width="14" height="10" rx="2"/><rect x="45" y="42" width="14" height="10" rx="2"/>
+<rect x="7" y="57" width="14" height="10" rx="2"/><rect x="26" y="57" width="14" height="10" rx="2"/><rect x="45" y="57" width="14" height="10" rx="2"/>
+<rect x="7" y="72" width="14" height="10" rx="2"/><rect x="26" y="72" width="14" height="10" rx="2"/></g>
+<rect x="45" y="72" width="14" height="21" rx="2" style="fill:var(--sb-glow)" opacity=".9"/>
+<rect x="7" y="87" width="33" height="6" rx="2" fill="url(#tchKey)" style="stroke:var(--sb-glow)" stroke-opacity=".28" stroke-width=".5"/>
+<g fill="#fff" opacity=".1"><rect x="8" y="42.6" width="12" height="1.4" rx=".7"/><rect x="27" y="42.6" width="12" height="1.4" rx=".7"/><rect x="46" y="42.6" width="12" height="1.4" rx=".7"/><rect x="8" y="57.6" width="12" height="1.4" rx=".7"/><rect x="27" y="57.6" width="12" height="1.4" rx=".7"/><rect x="46" y="57.6" width="12" height="1.4" rx=".7"/><rect x="8" y="72.6" width="12" height="1.4" rx=".7"/><rect x="27" y="72.6" width="12" height="1.4" rx=".7"/></g>
+<path d="M4 3 30 3 10 60 4 60Z" fill="url(#tchShine)" opacity=".55"/>
+</g></g></g>
+<g class="tch-sparks" style="fill:var(--sb-glow)"><circle cx="372" cy="30" r="1.3" opacity=".8"/><circle cx="384" cy="62" r=".9" opacity=".5"/><circle cx="262" cy="104" r="1.1" opacity=".6"/><circle cx="196" cy="18" r=".8" opacity=".45"/></g>
+</svg></div>
           <p>Calcula liquidación, SL, TP, riesgo/beneficio y tamaño de posición — para futuros lineales (USDT-M) o inversos (Coin-M), con un botón para cambiar entre ambos.</p>
           <div class="tool-card-btn">Explorar →</div>
         </button>
 
-        <button class="tool-card" id="openBreakevenCard" data-tool="breakeven">
+        <button class="tool-card tc-premium" id="openBreakevenCard" data-tool="breakeven">
           <div class="tool-card-head">
             <div class="tool-card-num">2</div>
             <div class="tool-card-headtitle"><span class="tool-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="3" x2="12" y2="21"/><line x1="5" y1="7" x2="19" y2="7"/><path d="M5 7 2 13a4 4 0 0 0 6 0z"/><path d="M19 7 16 13a4 4 0 0 0 6 0z"/><line x1="8" y1="21" x2="16" y2="21"/></svg></span><h3>Calculadora de Break-even</h3></div>
             <div class="tool-card-tag">GRATIS</div>
           </div>
           <div class="tool-card-sub">COMISIONES Y CASHBACK</div>
-          <div class="tool-card-banner icon-bleed"><span class="ibb-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="3" x2="12" y2="21"/><line x1="5" y1="7" x2="19" y2="7"/><path d="M5 7 2 13a4 4 0 0 0 6 0z"/><path d="M19 7 16 13a4 4 0 0 0 6 0z"/><line x1="8" y1="21" x2="16" y2="21"/></svg></span></div>
+          <div class="tool-card-banner tc-holo" aria-hidden="true"><svg class="tch-art" viewBox="0 0 400 140" preserveAspectRatio="xMaxYMid slice" focusable="false"><defs>
+<linearGradient id="tbeFace" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:color-mix(in srgb,var(--sb-glow) 30%,#0b1226)"/><stop offset=".45" style="stop-color:#0b1328"/><stop offset="1" style="stop-color:#060a18"/></linearGradient>
+<linearGradient id="tbeSide" x1="0" y1="0" x2="1" y2="0"><stop offset="0" style="stop-color:#152446"/><stop offset="1" style="stop-color:#050812"/></linearGradient>
+<linearGradient id="tbeRim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:#e8f6ff;stop-opacity:.9"/><stop offset=".35" style="stop-color:var(--sb-glow);stop-opacity:.7"/><stop offset=".7" style="stop-color:#3a4a6e;stop-opacity:.6"/><stop offset="1" style="stop-color:var(--sb-glow);stop-opacity:.5"/></linearGradient>
+<linearGradient id="tbeKey" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:#22325a"/><stop offset="1" style="stop-color:#0c1430"/></linearGradient>
+<linearGradient id="tbeGlass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--sb-glow);stop-opacity:.22"/><stop offset="1" style="stop-color:var(--sb-glow);stop-opacity:.02"/></linearGradient>
+<linearGradient id="tbeTop" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:color-mix(in srgb,var(--sb-glow) 75%,#fff)"/><stop offset="1" style="stop-color:var(--sb-glow);stop-opacity:.55"/></linearGradient>
+<linearGradient id="tbeShine" x1="0" y1="0" x2="1" y2="0"><stop offset="0" style="stop-color:#fff;stop-opacity:0"/><stop offset=".5" style="stop-color:#fff;stop-opacity:.16"/><stop offset="1" style="stop-color:#fff;stop-opacity:0"/></linearGradient>
+<linearGradient id="tbeArea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--sb-glow);stop-opacity:.28"/><stop offset="1" style="stop-color:var(--sb-glow);stop-opacity:0"/></linearGradient>
+<radialGradient id="tbeOrb" cx=".35" cy=".3" r=".75"><stop offset="0" style="stop-color:color-mix(in srgb,var(--sb-glow) 55%,#fff);stop-opacity:.75"/><stop offset=".35" style="stop-color:color-mix(in srgb,var(--sb-glow) 35%,#0b1328)"/><stop offset="1" style="stop-color:#060a18"/></radialGradient>
+<linearGradient id="tbeFade" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".45" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff"/></linearGradient>
+<mask id="tbeLeft"><rect width="400" height="140" fill="url(#tbeFade)"/></mask>
+<radialGradient id="tbePool" cx=".5" cy=".5" r=".5"><stop offset="0" style="stop-color:var(--sb-glow);stop-opacity:.55"/><stop offset="1" style="stop-color:var(--sb-glow);stop-opacity:0"/></radialGradient>
+<filter id="tbeBlur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.2"/></filter>
+</defs>
+<g class="tch-floor" mask="url(#tbeLeft)" fill="none" style="stroke:var(--sb-glow)" stroke-width=".6">
+<path opacity=".35" d="M0 104H400"/><path opacity=".22" d="M0 116H400"/><path opacity=".14" d="M0 132H400"/>
+<path opacity=".18" d="M310 96 120 140M310 96 210 140M310 96 300 140M310 96 390 140M310 96 480 140M310 96 30 140"/>
+</g>
+<g class="tch-chart" mask="url(#tbeLeft)">
+<path d="M0 62H250" style="stroke:var(--sb-glow)" stroke-width="1" stroke-dasharray="5 4" opacity=".75"/>
+<path d="M8 96 L40 88 L70 92 L100 80 L130 74 L160 62 L160 104 L8 104Z" fill="#ff5a6e" opacity=".08"/>
+<path d="M8 96 L40 88 L70 92 L100 80 L130 74 L160 62 L190 56 L220 44 L244 38 L244 104 L8 104Z" fill="url(#tbeArea)"/>
+<polyline points="8,96 40,88 70,92 100,80 130,74 160,62 190,56 220,44 244,38" fill="none" style="stroke:var(--sb-glow)" stroke-width="5" opacity=".45" filter="url(#tbeBlur)"/>
+<polyline points="8,96 40,88 70,92 100,80 130,74 160,62 190,56 220,44 244,38" fill="none" style="stroke:color-mix(in srgb,var(--sb-glow) 70%,#fff)" stroke-width="1.6" stroke-linejoin="round"/>
+<circle cx="160" cy="62" r="8" style="fill:var(--sb-glow)" opacity=".35"/><circle cx="160" cy="62" r="2.6" fill="#e8f6ff"/>
+</g>
+<ellipse class="tch-pool" cx="318" cy="125" rx="74" ry="11" fill="url(#tbePool)"/>
+<g class="tch-device">
+<ellipse cx="318" cy="114" rx="34" ry="7.5" fill="url(#tbeSide)"/><rect x="284" y="106" width="68" height="8" fill="url(#tbeSide)"/><ellipse cx="318" cy="106" rx="34" ry="7.5" fill="url(#tbeFace)" stroke="url(#tbeRim)" stroke-width="1"/><ellipse cx="318" cy="106" rx="20" ry="4" fill="none" style="stroke:var(--sb-glow)" stroke-opacity=".45" stroke-width=".7"/><rect x="314.5" y="22" width="7" height="84" rx="3.5" fill="url(#tbeFace)" stroke="url(#tbeRim)" stroke-width="1"/><rect x="316" y="26" width="2" height="74" rx="1" fill="#fff" opacity=".18"/><rect x="266" y="27" width="104" height="5" rx="2.5" fill="url(#tbeRim)"/><circle cx="318" cy="22" r="7" fill="url(#tbeOrb)" stroke="url(#tbeRim)" stroke-width=".8"/><g style="stroke:var(--sb-glow)" stroke-width=".8" opacity=".6"><path d="M271 31 258 68M271 31 284 68M365 31 352 68M365 31 378 68"/></g><ellipse cx="271" cy="63.6" rx="9" ry="2.8" fill="url(#tbeSide)" style="stroke:var(--sb-glow)" stroke-opacity=".35" stroke-width=".5"/><ellipse cx="271" cy="62.0" rx="9" ry="2.8" fill="url(#tbeTop)" opacity=".85"/><ellipse cx="271" cy="60.4" rx="9" ry="2.8" fill="url(#tbeSide)" style="stroke:var(--sb-glow)" stroke-opacity=".35" stroke-width=".5"/><ellipse cx="271" cy="58.8" rx="9" ry="2.8" fill="url(#tbeTop)" opacity=".85"/><ellipse cx="271" cy="57.2" rx="9" ry="2.8" fill="url(#tbeSide)" style="stroke:var(--sb-glow)" stroke-opacity=".35" stroke-width=".5"/><ellipse cx="271" cy="55.6" rx="9" ry="2.8" fill="url(#tbeTop)" opacity=".85"/><path d="M253 68H289Q285 82 271 82Q257 82 253 68Z" fill="url(#tbeGlass)" stroke="url(#tbeRim)" stroke-width=".9"/><ellipse cx="271" cy="68" rx="18" ry="3.4" fill="url(#tbeGlass)" style="stroke:var(--sb-glow)" stroke-opacity=".6" stroke-width=".7"/><ellipse cx="365" cy="63.6" rx="8" ry="2.6" fill="#ff5a6e" opacity=".55"/><ellipse cx="365" cy="60.4" rx="8" ry="2.6" fill="#ff5a6e" opacity=".8"/><ellipse cx="365" cy="58.6" rx="8" ry="2.6" fill="url(#tbeSide)" style="stroke:var(--sb-glow)" stroke-opacity=".35" stroke-width=".5"/><ellipse cx="365" cy="57.0" rx="8" ry="2.6" fill="url(#tbeTop)" opacity=".85"/><path d="M347 68H383Q379 82 365 82Q351 82 347 68Z" fill="url(#tbeGlass)" stroke="url(#tbeRim)" stroke-width=".9"/><ellipse cx="365" cy="68" rx="18" ry="3.4" fill="url(#tbeGlass)" style="stroke:var(--sb-glow)" stroke-opacity=".6" stroke-width=".7"/>
+</g>
+<g class="tch-sparks" style="fill:var(--sb-glow)"><circle cx="372" cy="22" r="1.3" opacity=".8"/><circle cx="390" cy="60" r=".9" opacity=".5"/><circle cx="252" cy="108" r="1.1" opacity=".6"/><circle cx="196" cy="16" r=".8" opacity=".45"/></g>
+</svg></div>
           <p>Cuánto tiene que moverse el precio solo para cubrir las comisiones — y cuánto bajas ese número con el cashback de Bitunix.</p>
           <div class="tool-card-btn">Explorar →</div>
         </button>
 
-        <button class="tool-card" id="openFeesCard" data-tool="fees">
+        <button class="tool-card tc-premium" id="openFeesCard" data-tool="fees">
           <div class="tool-card-head">
             <div class="tool-card-num">3</div>
             <div class="tool-card-headtitle"><span class="tool-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v16.5l-1.5-1-1.5 1-1.5-1-1.5 1-1.5-1-1.5 1-1.5-1-1.5 1z"/><line x1="8.5" y1="8" x2="15.5" y2="8"/><line x1="8.5" y1="12" x2="15.5" y2="12"/></svg></span><h3>Calculadora de Comisiones</h3></div>
             <div class="tool-card-tag">GRATIS</div>
           </div>
           <div class="tool-card-sub">MAKER Y TAKER</div>
-          <div class="tool-card-banner icon-bleed"><span class="ibb-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v16.5l-1.5-1-1.5 1-1.5-1-1.5 1-1.5-1-1.5 1-1.5-1-1.5 1z"/><line x1="8.5" y1="8" x2="15.5" y2="8"/><line x1="8.5" y1="12" x2="15.5" y2="12"/></svg></span></div>
+          <div class="tool-card-banner tc-holo" aria-hidden="true"><svg class="tch-art" viewBox="0 0 400 140" preserveAspectRatio="xMaxYMid slice" focusable="false"><defs>
+<linearGradient id="tfeFace" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:color-mix(in srgb,var(--sb-glow) 30%,#0b1226)"/><stop offset=".45" style="stop-color:#0b1328"/><stop offset="1" style="stop-color:#060a18"/></linearGradient>
+<linearGradient id="tfeSide" x1="0" y1="0" x2="1" y2="0"><stop offset="0" style="stop-color:#152446"/><stop offset="1" style="stop-color:#050812"/></linearGradient>
+<linearGradient id="tfeRim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:#e8f6ff;stop-opacity:.9"/><stop offset=".35" style="stop-color:var(--sb-glow);stop-opacity:.7"/><stop offset=".7" style="stop-color:#3a4a6e;stop-opacity:.6"/><stop offset="1" style="stop-color:var(--sb-glow);stop-opacity:.5"/></linearGradient>
+<linearGradient id="tfeKey" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:#22325a"/><stop offset="1" style="stop-color:#0c1430"/></linearGradient>
+<linearGradient id="tfeGlass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--sb-glow);stop-opacity:.22"/><stop offset="1" style="stop-color:var(--sb-glow);stop-opacity:.02"/></linearGradient>
+<linearGradient id="tfeTop" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:color-mix(in srgb,var(--sb-glow) 75%,#fff)"/><stop offset="1" style="stop-color:var(--sb-glow);stop-opacity:.55"/></linearGradient>
+<linearGradient id="tfeShine" x1="0" y1="0" x2="1" y2="0"><stop offset="0" style="stop-color:#fff;stop-opacity:0"/><stop offset=".5" style="stop-color:#fff;stop-opacity:.16"/><stop offset="1" style="stop-color:#fff;stop-opacity:0"/></linearGradient>
+<linearGradient id="tfeArea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--sb-glow);stop-opacity:.28"/><stop offset="1" style="stop-color:var(--sb-glow);stop-opacity:0"/></linearGradient>
+<radialGradient id="tfeOrb" cx=".35" cy=".3" r=".75"><stop offset="0" style="stop-color:color-mix(in srgb,var(--sb-glow) 55%,#fff);stop-opacity:.75"/><stop offset=".35" style="stop-color:color-mix(in srgb,var(--sb-glow) 35%,#0b1328)"/><stop offset="1" style="stop-color:#060a18"/></radialGradient>
+<linearGradient id="tfeFade" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".45" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff"/></linearGradient>
+<mask id="tfeLeft"><rect width="400" height="140" fill="url(#tfeFade)"/></mask>
+<radialGradient id="tfePool" cx=".5" cy=".5" r=".5"><stop offset="0" style="stop-color:var(--sb-glow);stop-opacity:.55"/><stop offset="1" style="stop-color:var(--sb-glow);stop-opacity:0"/></radialGradient>
+<filter id="tfeBlur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.2"/></filter>
+</defs>
+<g class="tch-floor" mask="url(#tfeLeft)" fill="none" style="stroke:var(--sb-glow)" stroke-width=".6">
+<path opacity=".35" d="M0 104H400"/><path opacity=".22" d="M0 116H400"/><path opacity=".14" d="M0 132H400"/>
+<path opacity=".18" d="M310 96 120 140M310 96 210 140M310 96 300 140M310 96 390 140M310 96 480 140M310 96 30 140"/>
+</g>
+<g class="tch-chart" mask="url(#tfeLeft)">
+<rect x="14" y="60" width="11" height="44" rx="1.5" fill="url(#tfeArea)" style="stroke:var(--sb-glow)" stroke-opacity=".35" stroke-width=".6"/><rect x="14" y="60" width="11" height="2.2" rx="1" fill="#ff5a6e" opacity=".85"/><rect x="41" y="66" width="11" height="38" rx="1.5" fill="url(#tfeArea)" style="stroke:var(--sb-glow)" stroke-opacity=".35" stroke-width=".6"/><rect x="41" y="66" width="11" height="2.2" rx="1" fill="#ff5a6e" opacity=".85"/><rect x="68" y="64" width="11" height="40" rx="1.5" fill="url(#tfeArea)" style="stroke:var(--sb-glow)" stroke-opacity=".35" stroke-width=".6"/><rect x="68" y="64" width="11" height="2.2" rx="1" fill="#ff5a6e" opacity=".85"/><rect x="95" y="73" width="11" height="31" rx="1.5" fill="url(#tfeArea)" style="stroke:var(--sb-glow)" stroke-opacity=".35" stroke-width=".6"/><rect x="95" y="73" width="11" height="2.2" rx="1" fill="var(--sb-glow)" opacity=".85"/><rect x="122" y="77" width="11" height="27" rx="1.5" fill="url(#tfeArea)" style="stroke:var(--sb-glow)" stroke-opacity=".35" stroke-width=".6"/><rect x="122" y="77" width="11" height="2.2" rx="1" fill="var(--sb-glow)" opacity=".85"/><rect x="149" y="82" width="11" height="22" rx="1.5" fill="url(#tfeArea)" style="stroke:var(--sb-glow)" stroke-opacity=".35" stroke-width=".6"/><rect x="149" y="82" width="11" height="2.2" rx="1" fill="var(--sb-glow)" opacity=".85"/><rect x="176" y="86" width="11" height="18" rx="1.5" fill="url(#tfeArea)" style="stroke:var(--sb-glow)" stroke-opacity=".35" stroke-width=".6"/><rect x="176" y="86" width="11" height="2.2" rx="1" fill="var(--sb-glow)" opacity=".85"/><rect x="203" y="91" width="11" height="13" rx="1.5" fill="url(#tfeArea)" style="stroke:var(--sb-glow)" stroke-opacity=".35" stroke-width=".6"/><rect x="203" y="91" width="11" height="2.2" rx="1" fill="var(--sb-glow)" opacity=".85"/>
+<polyline points="19,58 46,64 73,62 100,71 127,75 154,80 181,84 208,89 235,92" fill="none" style="stroke:var(--sb-glow)" stroke-width="5" opacity=".45" filter="url(#tfeBlur)"/>
+<polyline points="19,58 46,64 73,62 100,71 127,75 154,80 181,84 208,89 235,92" fill="none" style="stroke:color-mix(in srgb,var(--sb-glow) 70%,#fff)" stroke-width="1.6" stroke-linejoin="round"/>
+</g>
+<g class="tch-panel"><ellipse cx="258" cy="58" rx="12.5" ry="15" fill="url(#tfeSide)"/><ellipse cx="254" cy="57" rx="12.5" ry="15" fill="url(#tfeOrb)" stroke="url(#tfeRim)" stroke-width=".9"/><ellipse cx="254" cy="57" rx="7.5" ry="9.5" fill="none" style="stroke:var(--sb-glow)" stroke-opacity=".7" stroke-width=".8"/><path d="M250 53 254 49 258 53M254 49V65" fill="none" style="stroke:color-mix(in srgb,var(--sb-glow) 70%,#fff)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M238 34Q258 18 278 30" fill="none" style="stroke:var(--sb-glow)" stroke-width="1.1" opacity=".75"/><path d="M273 25.5 279 30.5 272 32" fill="none" style="stroke:var(--sb-glow)" stroke-width="1.1" opacity=".75"/></g>
+<ellipse class="tch-pool" cx="318" cy="125" rx="74" ry="11" fill="url(#tfePool)"/>
+<g class="tch-device">
+<path d="M341 11.5 352 16 357 104 347 103Z" fill="url(#tfeSide)"/><g transform="matrix(1.1,-.13,.066,1.1,275,18)"><path d="M6 0H54Q60 0 60 6V92L55 98 50 92 45 98 40 92 35 98 30 92 25 98 20 92 15 98 10 92 5 98 0 92V6Q0 0 6 0Z" fill="url(#tfeFace)" stroke="url(#tfeRim)" stroke-width="1.1"/><rect x="8" y="9" width="30" height="4" rx="2" style="fill:var(--sb-glow)" opacity=".9"/><rect x="8" y="22" width="22" height="2.4" rx="1.2" fill="#fff" opacity=".28"/><rect x="40" y="22" width="12" height="2.4" rx="1.2" style="fill:var(--sb-glow)" opacity=".75"/><rect x="8" y="31" width="18" height="2.4" rx="1.2" fill="#fff" opacity=".28"/><rect x="38" y="31" width="14" height="2.4" rx="1.2" style="fill:var(--sb-glow)" opacity=".75"/><rect x="8" y="40" width="24" height="2.4" rx="1.2" fill="#fff" opacity=".28"/><rect x="42" y="40" width="10" height="2.4" rx="1.2" style="fill:var(--sb-glow)" opacity=".75"/><path d="M8 50H52" style="stroke:var(--sb-glow)" stroke-opacity=".5" stroke-width=".7" stroke-dasharray="2 2"/><rect x="8" y="57" width="18" height="3" rx="1.5" fill="#fff" opacity=".45"/><rect x="34" y="57" width="18" height="3" rx="1.5" fill="#ff5a6e" opacity=".9"/><rect x="8" y="68" width="44" height="13" rx="6.5" fill="url(#tfeGlass)" style="stroke:var(--sb-glow)" stroke-opacity=".7" stroke-width=".7"/><rect x="20" y="73.4" width="26" height="2.4" rx="1.2" style="fill:var(--sb-glow)"/><circle cx="14" cy="74.6" r="2.4" style="fill:var(--sb-glow)"/><path d="M4 3 30 3 10 60 4 60Z" fill="url(#tfeShine)" opacity=".55"/></g>
+</g>
+<g class="tch-sparks" style="fill:var(--sb-glow)"><circle cx="372" cy="22" r="1.3" opacity=".8"/><circle cx="390" cy="60" r=".9" opacity=".5"/><circle cx="252" cy="108" r="1.1" opacity=".6"/><circle cx="196" cy="16" r=".8" opacity=".45"/></g>
+</svg></div>
           <p>Cuánto te come el exchange en maker/taker según tu volumen mensual — y cuánto recuperas con cashback.</p>
           <div class="tool-card-btn">Explorar →</div>
         </button>
 
-        <button class="tool-card" id="openProfitCard" data-tool="rentabilidad">
+        <button class="tool-card tc-premium" id="openProfitCard" data-tool="rentabilidad">
           <div class="tool-card-head">
             <div class="tool-card-num">4</div>
             <div class="tool-card-headtitle"><span class="tool-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3,17 9,11 13,15 21,6"/><polyline points="15,6 21,6 21,12"/></svg></span><h3>Calculadora de Rentabilidad</h3></div>
             <div class="tool-card-tag">GRATIS</div>
           </div>
           <div class="tool-card-sub">PRECIOS EN VIVO</div>
-          <div class="tool-card-banner icon-bleed"><span class="ibb-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3,17 9,11 13,15 21,6"/><polyline points="15,6 21,6 21,12"/></svg></span></div>
+          <div class="tool-card-banner tc-holo" aria-hidden="true"><svg class="tch-art" viewBox="0 0 400 140" preserveAspectRatio="xMaxYMid slice" focusable="false"><defs>
+<linearGradient id="tprFace" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:color-mix(in srgb,var(--sb-glow) 30%,#0b1226)"/><stop offset=".45" style="stop-color:#0b1328"/><stop offset="1" style="stop-color:#060a18"/></linearGradient>
+<linearGradient id="tprSide" x1="0" y1="0" x2="1" y2="0"><stop offset="0" style="stop-color:#152446"/><stop offset="1" style="stop-color:#050812"/></linearGradient>
+<linearGradient id="tprRim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:#e8f6ff;stop-opacity:.9"/><stop offset=".35" style="stop-color:var(--sb-glow);stop-opacity:.7"/><stop offset=".7" style="stop-color:#3a4a6e;stop-opacity:.6"/><stop offset="1" style="stop-color:var(--sb-glow);stop-opacity:.5"/></linearGradient>
+<linearGradient id="tprKey" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:#22325a"/><stop offset="1" style="stop-color:#0c1430"/></linearGradient>
+<linearGradient id="tprGlass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--sb-glow);stop-opacity:.22"/><stop offset="1" style="stop-color:var(--sb-glow);stop-opacity:.02"/></linearGradient>
+<linearGradient id="tprTop" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:color-mix(in srgb,var(--sb-glow) 75%,#fff)"/><stop offset="1" style="stop-color:var(--sb-glow);stop-opacity:.55"/></linearGradient>
+<linearGradient id="tprShine" x1="0" y1="0" x2="1" y2="0"><stop offset="0" style="stop-color:#fff;stop-opacity:0"/><stop offset=".5" style="stop-color:#fff;stop-opacity:.16"/><stop offset="1" style="stop-color:#fff;stop-opacity:0"/></linearGradient>
+<linearGradient id="tprArea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--sb-glow);stop-opacity:.28"/><stop offset="1" style="stop-color:var(--sb-glow);stop-opacity:0"/></linearGradient>
+<radialGradient id="tprOrb" cx=".35" cy=".3" r=".75"><stop offset="0" style="stop-color:color-mix(in srgb,var(--sb-glow) 55%,#fff);stop-opacity:.75"/><stop offset=".35" style="stop-color:color-mix(in srgb,var(--sb-glow) 35%,#0b1328)"/><stop offset="1" style="stop-color:#060a18"/></radialGradient>
+<linearGradient id="tprFade" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".45" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff"/></linearGradient>
+<mask id="tprLeft"><rect width="400" height="140" fill="url(#tprFade)"/></mask>
+<radialGradient id="tprPool" cx=".5" cy=".5" r=".5"><stop offset="0" style="stop-color:var(--sb-glow);stop-opacity:.55"/><stop offset="1" style="stop-color:var(--sb-glow);stop-opacity:0"/></radialGradient>
+<filter id="tprBlur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.2"/></filter>
+</defs>
+<g class="tch-floor" mask="url(#tprLeft)" fill="none" style="stroke:var(--sb-glow)" stroke-width=".6">
+<path opacity=".35" d="M0 104H400"/><path opacity=".22" d="M0 116H400"/><path opacity=".14" d="M0 132H400"/>
+<path opacity=".18" d="M310 96 120 140M310 96 210 140M310 96 300 140M310 96 390 140M310 96 480 140M310 96 30 140"/>
+</g>
+<g class="tch-chart" mask="url(#tprLeft)">
+<path d="M6 92 L30 86 L54 89 L80 76 L104 80 L128 64 L152 68 L176 52 L200 56 L226 40 L226 106 L6 106Z" fill="url(#tprArea)"/>
+<polyline points="6,92 30,86 54,89 80,76 104,80 128,64 152,68 176,52 200,56 226,40" fill="none" style="stroke:var(--sb-glow)" stroke-width="5" opacity=".45" filter="url(#tprBlur)"/>
+<polyline points="6,92 30,86 54,89 80,76 104,80 128,64 152,68 176,52 200,56 226,40" fill="none" style="stroke:color-mix(in srgb,var(--sb-glow) 70%,#fff)" stroke-width="1.6" stroke-linejoin="round"/>
+<circle cx="54" cy="89" r="3" fill="none" style="stroke:var(--sb-glow)" stroke-width="1.2"/><circle cx="54" cy="89" r="1.3" style="fill:var(--sb-glow)"/><circle cx="200" cy="56" r="3" fill="none" stroke="#e8f6ff" stroke-width="1.2" opacity=".8"/><circle cx="200" cy="56" r="1.3" fill="#e8f6ff"/>
+</g>
+<g class="tch-panel"><rect x="222" y="16" width="34" height="16" rx="8" fill="url(#tprGlass)" style="stroke:var(--sb-glow)" stroke-opacity=".6" stroke-width=".8"/><path d="M229 27 233 21 237 27Z" style="fill:var(--sb-glow)"/><rect x="240" y="22.8" width="10" height="2.4" rx="1.2" style="fill:var(--sb-glow)" opacity=".8"/></g>
+<ellipse class="tch-pool" cx="318" cy="125" rx="74" ry="11" fill="url(#tprPool)"/>
+<g class="tch-device">
+<path d="M280 92 289 87 289 111 280 116Z" fill="url(#tprSide)"/><path d="M262 92 271 87 289 87 280 92Z" fill="url(#tprTop)" opacity="0.55"/><rect x="262" y="92" width="18" height="24" rx="1.5" fill="url(#tprFace)" stroke="url(#tprRim)" stroke-width=".9"/><rect x="264" y="94" width="5.0" height="18" rx="1" fill="url(#tprShine)" opacity=".7"/><path d="M306 76 315 71 315 111 306 116Z" fill="url(#tprSide)"/><path d="M288 76 297 71 315 71 306 76Z" fill="url(#tprTop)" opacity="0.7000000000000001"/><rect x="288" y="76" width="18" height="40" rx="1.5" fill="url(#tprFace)" stroke="url(#tprRim)" stroke-width=".9"/><rect x="290" y="78" width="5.0" height="34" rx="1" fill="url(#tprShine)" opacity=".7"/><path d="M332 58 341 53 341 111 332 116Z" fill="url(#tprSide)"/><path d="M314 58 323 53 341 53 332 58Z" fill="url(#tprTop)" opacity="0.8500000000000001"/><rect x="314" y="58" width="18" height="58" rx="1.5" fill="url(#tprFace)" stroke="url(#tprRim)" stroke-width=".9"/><rect x="316" y="60" width="5.0" height="52" rx="1" fill="url(#tprShine)" opacity=".7"/><path d="M358 36 367 31 367 111 358 116Z" fill="url(#tprSide)"/><path d="M340 36 349 31 367 31 358 36Z" fill="url(#tprTop)" opacity="1.0"/><rect x="340" y="36" width="18" height="80" rx="1.5" fill="url(#tprFace)" stroke="url(#tprRim)" stroke-width=".9"/><rect x="342" y="38" width="5.0" height="74" rx="1" fill="url(#tprShine)" opacity=".7"/><polyline points="258,92 286,72 312,78 338,48 372,22" fill="none" style="stroke:var(--sb-glow)" stroke-width="5" opacity=".5" filter="url(#tprBlur)"/><polyline points="258,92 286,72 312,78 338,48 370,23" fill="none" style="stroke:color-mix(in srgb,var(--sb-glow) 70%,#fff)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M378 17 364 20 374 31Z" fill="#e8f6ff"/>
+</g>
+<g class="tch-sparks" style="fill:var(--sb-glow)"><circle cx="372" cy="22" r="1.3" opacity=".8"/><circle cx="390" cy="60" r=".9" opacity=".5"/><circle cx="252" cy="108" r="1.1" opacity=".6"/><circle cx="196" cy="16" r=".8" opacity=".45"/></g>
+</svg></div>
           <p>Simula cuánto ganarías comprando y vendiendo un activo, con precios de cripto en vivo.</p>
           <div class="tool-card-btn">Explorar →</div>
         </button>
 
-        <button class="tool-card" id="openDcaCard" data-tool="dca">
+        <button class="tool-card tc-premium" id="openDcaCard" data-tool="dca">
           <div class="tool-card-head">
             <div class="tool-card-num">5</div>
             <div class="tool-card-headtitle"><span class="tool-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5.2"/></svg></span><h3>Simulador de DCA</h3></div>
             <div class="tool-card-tag">GRATIS</div>
           </div>
           <div class="tool-card-sub">COMPRA Y VENTA POR PARTES</div>
-          <div class="tool-card-banner icon-bleed"><span class="ibb-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5.2"/></svg></span></div>
+          <div class="tool-card-banner tc-holo" aria-hidden="true"><svg class="tch-art" viewBox="0 0 400 140" preserveAspectRatio="xMaxYMid slice" focusable="false"><defs>
+<linearGradient id="tdcFace" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:color-mix(in srgb,var(--sb-glow) 30%,#0b1226)"/><stop offset=".45" style="stop-color:#0b1328"/><stop offset="1" style="stop-color:#060a18"/></linearGradient>
+<linearGradient id="tdcSide" x1="0" y1="0" x2="1" y2="0"><stop offset="0" style="stop-color:#152446"/><stop offset="1" style="stop-color:#050812"/></linearGradient>
+<linearGradient id="tdcRim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:#e8f6ff;stop-opacity:.9"/><stop offset=".35" style="stop-color:var(--sb-glow);stop-opacity:.7"/><stop offset=".7" style="stop-color:#3a4a6e;stop-opacity:.6"/><stop offset="1" style="stop-color:var(--sb-glow);stop-opacity:.5"/></linearGradient>
+<linearGradient id="tdcKey" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:#22325a"/><stop offset="1" style="stop-color:#0c1430"/></linearGradient>
+<linearGradient id="tdcGlass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--sb-glow);stop-opacity:.22"/><stop offset="1" style="stop-color:var(--sb-glow);stop-opacity:.02"/></linearGradient>
+<linearGradient id="tdcTop" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:color-mix(in srgb,var(--sb-glow) 75%,#fff)"/><stop offset="1" style="stop-color:var(--sb-glow);stop-opacity:.55"/></linearGradient>
+<linearGradient id="tdcShine" x1="0" y1="0" x2="1" y2="0"><stop offset="0" style="stop-color:#fff;stop-opacity:0"/><stop offset=".5" style="stop-color:#fff;stop-opacity:.16"/><stop offset="1" style="stop-color:#fff;stop-opacity:0"/></linearGradient>
+<linearGradient id="tdcArea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--sb-glow);stop-opacity:.28"/><stop offset="1" style="stop-color:var(--sb-glow);stop-opacity:0"/></linearGradient>
+<radialGradient id="tdcOrb" cx=".35" cy=".3" r=".75"><stop offset="0" style="stop-color:color-mix(in srgb,var(--sb-glow) 55%,#fff);stop-opacity:.75"/><stop offset=".35" style="stop-color:color-mix(in srgb,var(--sb-glow) 35%,#0b1328)"/><stop offset="1" style="stop-color:#060a18"/></radialGradient>
+<linearGradient id="tdcFade" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".45" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff"/></linearGradient>
+<mask id="tdcLeft"><rect width="400" height="140" fill="url(#tdcFade)"/></mask>
+<radialGradient id="tdcPool" cx=".5" cy=".5" r=".5"><stop offset="0" style="stop-color:var(--sb-glow);stop-opacity:.55"/><stop offset="1" style="stop-color:var(--sb-glow);stop-opacity:0"/></radialGradient>
+<filter id="tdcBlur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.2"/></filter>
+</defs>
+<g class="tch-floor" mask="url(#tdcLeft)" fill="none" style="stroke:var(--sb-glow)" stroke-width=".6">
+<path opacity=".35" d="M0 104H400"/><path opacity=".22" d="M0 116H400"/><path opacity=".14" d="M0 132H400"/>
+<path opacity=".18" d="M310 96 120 140M310 96 210 140M310 96 300 140M310 96 390 140M310 96 480 140M310 96 30 140"/>
+</g>
+<g class="tch-chart" mask="url(#tdcLeft)">
+<path d="M6 60 L30 72 L54 64 L78 84 L102 76 L126 90 L150 74 L174 80 L198 62 L226 54 L226 106 L6 106Z" fill="url(#tdcArea)"/>
+<polyline points="6,60 30,72 54,64 78,84 102,76 126,90 150,74 174,80 198,62 226,54" fill="none" style="stroke:var(--sb-glow)" stroke-width="5" opacity=".45" filter="url(#tdcBlur)"/>
+<polyline points="6,60 30,72 54,64 78,84 102,76 126,90 150,74 174,80 198,62 226,54" fill="none" style="stroke:color-mix(in srgb,var(--sb-glow) 70%,#fff)" stroke-width="1.6" stroke-linejoin="round"/>
+<circle cx="30" cy="72" r="4.5" fill="none" style="stroke:var(--sb-glow)" stroke-width="1" opacity=".8"/><circle cx="30" cy="72" r="1.8" fill="#e8f6ff"/><circle cx="78" cy="84" r="4.5" fill="none" style="stroke:var(--sb-glow)" stroke-width="1" opacity=".8"/><circle cx="78" cy="84" r="1.8" fill="#e8f6ff"/><circle cx="126" cy="90" r="4.5" fill="none" style="stroke:var(--sb-glow)" stroke-width="1" opacity=".8"/><circle cx="126" cy="90" r="1.8" fill="#e8f6ff"/><circle cx="174" cy="80" r="4.5" fill="none" style="stroke:var(--sb-glow)" stroke-width="1" opacity=".8"/><circle cx="174" cy="80" r="1.8" fill="#e8f6ff"/><path d="M0 78H240" stroke="#e8f6ff" stroke-width=".8" stroke-dasharray="3 4" opacity=".45"/>
+</g>
+<ellipse class="tch-pool" cx="318" cy="125" rx="74" ry="11" fill="url(#tdcPool)"/>
+<g class="tch-device">
+<path d="M280 98 290 92 290 110 280 116Z" fill="url(#tdcSide)"/><path d="M258 98 268 92 290 92 280 98Z" fill="url(#tdcTop)" opacity="0.55"/><rect x="258" y="98" width="22" height="18" rx="1.5" fill="url(#tdcFace)" stroke="url(#tdcRim)" stroke-width=".9"/><rect x="260" y="100" width="6.2" height="12" rx="1" fill="url(#tdcShine)" opacity=".7"/><ellipse cx="274" cy="95.6" rx="7" ry="2.4" fill="url(#tdcSide)" style="stroke:var(--sb-glow)" stroke-opacity=".35" stroke-width=".5"/><ellipse cx="274" cy="94.0" rx="7" ry="2.4" fill="url(#tdcTop)" opacity=".85"/><path d="M308 82 318 76 318 110 308 116Z" fill="url(#tdcSide)"/><path d="M286 82 296 76 318 76 308 82Z" fill="url(#tdcTop)" opacity="0.67"/><rect x="286" y="82" width="22" height="34" rx="1.5" fill="url(#tdcFace)" stroke="url(#tdcRim)" stroke-width=".9"/><rect x="288" y="84" width="6.2" height="28" rx="1" fill="url(#tdcShine)" opacity=".7"/><ellipse cx="302" cy="79.6" rx="7" ry="2.4" fill="url(#tdcSide)" style="stroke:var(--sb-glow)" stroke-opacity=".35" stroke-width=".5"/><ellipse cx="302" cy="78.0" rx="7" ry="2.4" fill="url(#tdcTop)" opacity=".85"/><path d="M336 66 346 60 346 110 336 116Z" fill="url(#tdcSide)"/><path d="M314 66 324 60 346 60 336 66Z" fill="url(#tdcTop)" opacity="0.79"/><rect x="314" y="66" width="22" height="50" rx="1.5" fill="url(#tdcFace)" stroke="url(#tdcRim)" stroke-width=".9"/><rect x="316" y="68" width="6.2" height="44" rx="1" fill="url(#tdcShine)" opacity=".7"/><ellipse cx="330" cy="63.6" rx="7" ry="2.4" fill="url(#tdcSide)" style="stroke:var(--sb-glow)" stroke-opacity=".35" stroke-width=".5"/><ellipse cx="330" cy="62.0" rx="7" ry="2.4" fill="url(#tdcTop)" opacity=".85"/><ellipse cx="330" cy="60.4" rx="7" ry="2.4" fill="url(#tdcSide)" style="stroke:var(--sb-glow)" stroke-opacity=".35" stroke-width=".5"/><ellipse cx="330" cy="58.8" rx="7" ry="2.4" fill="url(#tdcTop)" opacity=".85"/><path d="M364 50 374 44 374 110 364 116Z" fill="url(#tdcSide)"/><path d="M342 50 352 44 374 44 364 50Z" fill="url(#tdcTop)" opacity="0.91"/><rect x="342" y="50" width="22" height="66" rx="1.5" fill="url(#tdcFace)" stroke="url(#tdcRim)" stroke-width=".9"/><rect x="344" y="52" width="6.2" height="60" rx="1" fill="url(#tdcShine)" opacity=".7"/><ellipse cx="358" cy="47.6" rx="7" ry="2.4" fill="url(#tdcSide)" style="stroke:var(--sb-glow)" stroke-opacity=".35" stroke-width=".5"/><ellipse cx="358" cy="46.0" rx="7" ry="2.4" fill="url(#tdcTop)" opacity=".85"/><ellipse cx="358" cy="44.4" rx="7" ry="2.4" fill="url(#tdcSide)" style="stroke:var(--sb-glow)" stroke-opacity=".35" stroke-width=".5"/><ellipse cx="358" cy="42.8" rx="7" ry="2.4" fill="url(#tdcTop)" opacity=".85"/><ellipse cx="370" cy="20" rx="9" ry="9" fill="url(#tdcOrb)" stroke="url(#tdcRim)" stroke-width=".8"/><ellipse cx="370" cy="20" rx="5" ry="5" fill="none" style="stroke:var(--sb-glow)" stroke-opacity=".7" stroke-width=".7"/><path d="M370 31V40M366.5 37 370 41 373.5 37" fill="none" style="stroke:color-mix(in srgb,var(--sb-glow) 70%,#fff)" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" opacity=".8"/>
+</g>
+<g class="tch-sparks" style="fill:var(--sb-glow)"><circle cx="372" cy="22" r="1.3" opacity=".8"/><circle cx="390" cy="60" r=".9" opacity=".5"/><circle cx="252" cy="108" r="1.1" opacity=".6"/><circle cx="196" cy="16" r=".8" opacity=".45"/></g>
+</svg></div>
           <p>Simula cuánto acumularías comprando por partes con precios reales, o cómo ir retirando ganancias vendiendo por tramos — con un botón para cambiar entre Compra y Venta.</p>
           <div class="tool-card-btn">Explorar →</div>
         </button>
 
-        <button class="tool-card" id="openUnitConverterCard" data-tool="unitconverter">
+        <button class="tool-card tc-premium" id="openUnitConverterCard" data-tool="unitconverter">
           <div class="tool-card-head">
             <div class="tool-card-num">6</div>
             <div class="tool-card-headtitle"><span class="tool-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17,2 21,6 17,10"/><path d="M3 11V9a2 2 0 0 1 2-2h16"/><polyline points="7,22 3,18 7,14"/><path d="M21 13v2a2 2 0 0 1-2 2H3"/></svg></span><h3>Conversor de Unidades</h3></div>
             <div class="tool-card-tag">GRATIS</div>
           </div>
           <div class="tool-card-sub">SATS · GWEI · WEI</div>
-          <div class="tool-card-banner icon-bleed"><span class="ibb-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17,2 21,6 17,10"/><path d="M3 11V9a2 2 0 0 1 2-2h16"/><polyline points="7,22 3,18 7,14"/><path d="M21 13v2a2 2 0 0 1-2 2H3"/></svg></span></div>
+          <div class="tool-card-banner tc-holo" aria-hidden="true"><svg class="tch-art" viewBox="0 0 400 140" preserveAspectRatio="xMaxYMid slice" focusable="false"><defs>
+<linearGradient id="tucFace" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:color-mix(in srgb,var(--sb-glow) 30%,#0b1226)"/><stop offset=".45" style="stop-color:#0b1328"/><stop offset="1" style="stop-color:#060a18"/></linearGradient>
+<linearGradient id="tucSide" x1="0" y1="0" x2="1" y2="0"><stop offset="0" style="stop-color:#152446"/><stop offset="1" style="stop-color:#050812"/></linearGradient>
+<linearGradient id="tucRim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:#e8f6ff;stop-opacity:.9"/><stop offset=".35" style="stop-color:var(--sb-glow);stop-opacity:.7"/><stop offset=".7" style="stop-color:#3a4a6e;stop-opacity:.6"/><stop offset="1" style="stop-color:var(--sb-glow);stop-opacity:.5"/></linearGradient>
+<linearGradient id="tucKey" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:#22325a"/><stop offset="1" style="stop-color:#0c1430"/></linearGradient>
+<linearGradient id="tucGlass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--sb-glow);stop-opacity:.22"/><stop offset="1" style="stop-color:var(--sb-glow);stop-opacity:.02"/></linearGradient>
+<linearGradient id="tucTop" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:color-mix(in srgb,var(--sb-glow) 75%,#fff)"/><stop offset="1" style="stop-color:var(--sb-glow);stop-opacity:.55"/></linearGradient>
+<linearGradient id="tucShine" x1="0" y1="0" x2="1" y2="0"><stop offset="0" style="stop-color:#fff;stop-opacity:0"/><stop offset=".5" style="stop-color:#fff;stop-opacity:.16"/><stop offset="1" style="stop-color:#fff;stop-opacity:0"/></linearGradient>
+<linearGradient id="tucArea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--sb-glow);stop-opacity:.28"/><stop offset="1" style="stop-color:var(--sb-glow);stop-opacity:0"/></linearGradient>
+<radialGradient id="tucOrb" cx=".35" cy=".3" r=".75"><stop offset="0" style="stop-color:color-mix(in srgb,var(--sb-glow) 55%,#fff);stop-opacity:.75"/><stop offset=".35" style="stop-color:color-mix(in srgb,var(--sb-glow) 35%,#0b1328)"/><stop offset="1" style="stop-color:#060a18"/></radialGradient>
+<linearGradient id="tucFade" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".45" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff"/></linearGradient>
+<mask id="tucLeft"><rect width="400" height="140" fill="url(#tucFade)"/></mask>
+<radialGradient id="tucPool" cx=".5" cy=".5" r=".5"><stop offset="0" style="stop-color:var(--sb-glow);stop-opacity:.55"/><stop offset="1" style="stop-color:var(--sb-glow);stop-opacity:0"/></radialGradient>
+<filter id="tucBlur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.2"/></filter>
+</defs>
+<g class="tch-floor" mask="url(#tucLeft)" fill="none" style="stroke:var(--sb-glow)" stroke-width=".6">
+<path opacity=".35" d="M0 104H400"/><path opacity=".22" d="M0 116H400"/><path opacity=".14" d="M0 132H400"/>
+<path opacity=".18" d="M310 96 120 140M310 96 210 140M310 96 300 140M310 96 390 140M310 96 480 140M310 96 30 140"/>
+</g>
+<g class="tch-chart" mask="url(#tucLeft)">
+<rect x="4" y="34" width="6" height="2.6" rx="1.3" style="fill:var(--sb-glow)" opacity="0.65"/><rect x="17" y="34" width="21" height="2.6" rx="1.3" style="fill:var(--sb-glow)" opacity="0.45"/><rect x="45" y="34" width="21" height="2.6" rx="1.3" style="fill:var(--sb-glow)" opacity="0.25"/><rect x="73" y="34" width="21" height="2.6" rx="1.3" style="fill:var(--sb-glow)" opacity="0.55"/><rect x="101" y="34" width="21" height="2.6" rx="1.3" style="fill:var(--sb-glow)" opacity="0.35"/><rect x="129" y="34" width="21" height="2.6" rx="1.3" style="fill:var(--sb-glow)" opacity="0.65"/><rect x="157" y="34" width="21" height="2.6" rx="1.3" style="fill:var(--sb-glow)" opacity="0.45"/><rect x="185" y="34" width="21" height="2.6" rx="1.3" style="fill:var(--sb-glow)" opacity="0.25"/><rect x="213" y="34" width="21" height="2.6" rx="1.3" style="fill:var(--sb-glow)" opacity="0.55"/><rect x="17" y="48" width="16" height="2.6" rx="1.3" style="fill:var(--sb-glow)" opacity="0.45"/><rect x="40" y="48" width="21" height="2.6" rx="1.3" style="fill:var(--sb-glow)" opacity="0.25"/><rect x="68" y="48" width="21" height="2.6" rx="1.3" style="fill:var(--sb-glow)" opacity="0.55"/><rect x="96" y="48" width="21" height="2.6" rx="1.3" style="fill:var(--sb-glow)" opacity="0.35"/><rect x="124" y="48" width="21" height="2.6" rx="1.3" style="fill:var(--sb-glow)" opacity="0.65"/><rect x="152" y="48" width="21" height="2.6" rx="1.3" style="fill:var(--sb-glow)" opacity="0.45"/><rect x="180" y="48" width="21" height="2.6" rx="1.3" style="fill:var(--sb-glow)" opacity="0.25"/><rect x="208" y="48" width="21" height="2.6" rx="1.3" style="fill:var(--sb-glow)" opacity="0.55"/><rect x="8" y="62" width="16" height="2.6" rx="1.3" style="fill:var(--sb-glow)" opacity="0.55"/><rect x="31" y="62" width="21" height="2.6" rx="1.3" style="fill:var(--sb-glow)" opacity="0.35"/><rect x="59" y="62" width="21" height="2.6" rx="1.3" style="fill:var(--sb-glow)" opacity="0.65"/><rect x="87" y="62" width="21" height="2.6" rx="1.3" style="fill:var(--sb-glow)" opacity="0.45"/><rect x="115" y="62" width="21" height="2.6" rx="1.3" style="fill:var(--sb-glow)" opacity="0.25"/><rect x="143" y="62" width="21" height="2.6" rx="1.3" style="fill:var(--sb-glow)" opacity="0.55"/><rect x="171" y="62" width="21" height="2.6" rx="1.3" style="fill:var(--sb-glow)" opacity="0.35"/><rect x="199" y="62" width="21" height="2.6" rx="1.3" style="fill:var(--sb-glow)" opacity="0.65"/><rect x="227" y="62" width="21" height="2.6" rx="1.3" style="fill:var(--sb-glow)" opacity="0.45"/><rect x="21" y="76" width="6" height="2.6" rx="1.3" style="fill:var(--sb-glow)" opacity="0.35"/><rect x="34" y="76" width="21" height="2.6" rx="1.3" style="fill:var(--sb-glow)" opacity="0.65"/><rect x="62" y="76" width="21" height="2.6" rx="1.3" style="fill:var(--sb-glow)" opacity="0.45"/><rect x="90" y="76" width="21" height="2.6" rx="1.3" style="fill:var(--sb-glow)" opacity="0.25"/><rect x="118" y="76" width="21" height="2.6" rx="1.3" style="fill:var(--sb-glow)" opacity="0.55"/><rect x="146" y="76" width="21" height="2.6" rx="1.3" style="fill:var(--sb-glow)" opacity="0.35"/><rect x="174" y="76" width="21" height="2.6" rx="1.3" style="fill:var(--sb-glow)" opacity="0.65"/><rect x="202" y="76" width="21" height="2.6" rx="1.3" style="fill:var(--sb-glow)" opacity="0.45"/><rect x="230" y="76" width="21" height="2.6" rx="1.3" style="fill:var(--sb-glow)" opacity="0.25"/><rect x="12" y="90" width="6" height="2.6" rx="1.3" style="fill:var(--sb-glow)" opacity="0.45"/><rect x="25" y="90" width="21" height="2.6" rx="1.3" style="fill:var(--sb-glow)" opacity="0.25"/><rect x="53" y="90" width="21" height="2.6" rx="1.3" style="fill:var(--sb-glow)" opacity="0.55"/><rect x="81" y="90" width="21" height="2.6" rx="1.3" style="fill:var(--sb-glow)" opacity="0.35"/><rect x="109" y="90" width="21" height="2.6" rx="1.3" style="fill:var(--sb-glow)" opacity="0.65"/><rect x="137" y="90" width="21" height="2.6" rx="1.3" style="fill:var(--sb-glow)" opacity="0.45"/><rect x="165" y="90" width="21" height="2.6" rx="1.3" style="fill:var(--sb-glow)" opacity="0.25"/><rect x="193" y="90" width="21" height="2.6" rx="1.3" style="fill:var(--sb-glow)" opacity="0.55"/><rect x="221" y="90" width="21" height="2.6" rx="1.3" style="fill:var(--sb-glow)" opacity="0.35"/><circle cx="232" cy="62" r="2.6" fill="#e8f6ff"/><circle cx="232" cy="62" r="8" style="fill:var(--sb-glow)" opacity=".35"/>
+</g>
+<ellipse class="tch-pool" cx="318" cy="125" rx="74" ry="11" fill="url(#tucPool)"/>
+<g class="tch-device">
+<ellipse cx="287" cy="60" rx="20" ry="25" fill="url(#tucSide)"/><ellipse cx="282" cy="58" rx="20" ry="25" fill="url(#tucOrb)" stroke="url(#tucRim)" stroke-width="1.1"/><ellipse cx="282" cy="58" rx="14" ry="18" fill="none" style="stroke:var(--sb-glow)" stroke-opacity=".55" stroke-width=".8"/><g style="fill:var(--sb-glow)"><rect x="275" y="50" width="14" height="3" rx="1.5"/><rect x="275" y="56.5" width="14" height="3" rx="1.5" opacity=".75"/><rect x="275" y="63" width="14" height="3" rx="1.5" opacity=".5"/></g><ellipse cx="355" cy="80" rx="20" ry="25" fill="url(#tucSide)"/><ellipse cx="350" cy="78" rx="20" ry="25" fill="url(#tucOrb)" stroke="url(#tucRim)" stroke-width="1.1"/><ellipse cx="350" cy="78" rx="14" ry="18" fill="none" style="stroke:var(--sb-glow)" stroke-opacity=".55" stroke-width=".8"/><path d="M350 64 359 78 350 92 341 78Z" fill="none" style="stroke:color-mix(in srgb,var(--sb-glow) 70%,#fff)" stroke-width="1.4" stroke-linejoin="round"/><path d="M341 78 350 82 359 78" fill="none" style="stroke:var(--sb-glow)" stroke-width="1"/><path d="M292 30Q322 12 346 46" fill="none" style="stroke:var(--sb-glow)" stroke-width="5" opacity=".4" filter="url(#tucBlur)"/><path d="M292 30Q322 12 345 44" fill="none" style="stroke:color-mix(in srgb,var(--sb-glow) 70%,#fff)" stroke-width="1.6" stroke-linecap="round"/><path d="M348 49 346 39 340 45Z" fill="#e8f6ff"/><path d="M340 110Q310 124 286 88" fill="none" style="stroke:var(--sb-glow)" stroke-width="5" opacity=".4" filter="url(#tucBlur)"/><path d="M340 110Q310 124 287 90" fill="none" style="stroke:color-mix(in srgb,var(--sb-glow) 70%,#fff)" stroke-width="1.6" stroke-linecap="round"/><path d="M284 85 286 95 292 89Z" fill="#e8f6ff"/>
+</g>
+<g class="tch-sparks" style="fill:var(--sb-glow)"><circle cx="372" cy="22" r="1.3" opacity=".8"/><circle cx="390" cy="60" r=".9" opacity=".5"/><circle cx="252" cy="108" r="1.1" opacity=".6"/><circle cx="196" cy="16" r=".8" opacity=".45"/></g>
+</svg></div>
           <p>Sats↔BTC, gwei↔ETH, wei↔ETH — las conversiones que se buscan en Google todo el tiempo, en un solo lugar.</p>
           <div class="tool-card-btn">Explorar →</div>
         </button>
 
-        <button class="tool-card" id="openPctCalcCard" data-tool="pctcalc">
+        <button class="tool-card tc-premium" id="openPctCalcCard" data-tool="pctcalc">
           <div class="tool-card-head">
             <div class="tool-card-num">7</div>
             <div class="tool-card-headtitle"><span class="tool-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="19" x2="19" y2="5"/><circle cx="7" cy="7" r="2.2"/><circle cx="17" cy="17" r="2.2"/></svg></span><h3>Calculadora de Porcentajes</h3></div>
             <div class="tool-card-tag">GRATIS</div>
           </div>
           <div class="tool-card-sub">CÁLCULO RÁPIDO</div>
-          <div class="tool-card-banner icon-bleed"><span class="ibb-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="19" x2="19" y2="5"/><circle cx="7" cy="7" r="2.2"/><circle cx="17" cy="17" r="2.2"/></svg></span></div>
+          <div class="tool-card-banner tc-holo" aria-hidden="true"><svg class="tch-art" viewBox="0 0 400 140" preserveAspectRatio="xMaxYMid slice" focusable="false"><defs>
+<linearGradient id="tpcFace" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:color-mix(in srgb,var(--sb-glow) 30%,#0b1226)"/><stop offset=".45" style="stop-color:#0b1328"/><stop offset="1" style="stop-color:#060a18"/></linearGradient>
+<linearGradient id="tpcSide" x1="0" y1="0" x2="1" y2="0"><stop offset="0" style="stop-color:#152446"/><stop offset="1" style="stop-color:#050812"/></linearGradient>
+<linearGradient id="tpcRim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:#e8f6ff;stop-opacity:.9"/><stop offset=".35" style="stop-color:var(--sb-glow);stop-opacity:.7"/><stop offset=".7" style="stop-color:#3a4a6e;stop-opacity:.6"/><stop offset="1" style="stop-color:var(--sb-glow);stop-opacity:.5"/></linearGradient>
+<linearGradient id="tpcKey" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:#22325a"/><stop offset="1" style="stop-color:#0c1430"/></linearGradient>
+<linearGradient id="tpcGlass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--sb-glow);stop-opacity:.22"/><stop offset="1" style="stop-color:var(--sb-glow);stop-opacity:.02"/></linearGradient>
+<linearGradient id="tpcTop" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:color-mix(in srgb,var(--sb-glow) 75%,#fff)"/><stop offset="1" style="stop-color:var(--sb-glow);stop-opacity:.55"/></linearGradient>
+<linearGradient id="tpcShine" x1="0" y1="0" x2="1" y2="0"><stop offset="0" style="stop-color:#fff;stop-opacity:0"/><stop offset=".5" style="stop-color:#fff;stop-opacity:.16"/><stop offset="1" style="stop-color:#fff;stop-opacity:0"/></linearGradient>
+<linearGradient id="tpcArea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--sb-glow);stop-opacity:.28"/><stop offset="1" style="stop-color:var(--sb-glow);stop-opacity:0"/></linearGradient>
+<radialGradient id="tpcOrb" cx=".35" cy=".3" r=".75"><stop offset="0" style="stop-color:color-mix(in srgb,var(--sb-glow) 55%,#fff);stop-opacity:.75"/><stop offset=".35" style="stop-color:color-mix(in srgb,var(--sb-glow) 35%,#0b1328)"/><stop offset="1" style="stop-color:#060a18"/></radialGradient>
+<linearGradient id="tpcFade" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".45" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff"/></linearGradient>
+<mask id="tpcLeft"><rect width="400" height="140" fill="url(#tpcFade)"/></mask>
+<radialGradient id="tpcPool" cx=".5" cy=".5" r=".5"><stop offset="0" style="stop-color:var(--sb-glow);stop-opacity:.55"/><stop offset="1" style="stop-color:var(--sb-glow);stop-opacity:0"/></radialGradient>
+<filter id="tpcBlur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.2"/></filter>
+</defs>
+<g class="tch-floor" mask="url(#tpcLeft)" fill="none" style="stroke:var(--sb-glow)" stroke-width=".6">
+<path opacity=".35" d="M0 104H400"/><path opacity=".22" d="M0 116H400"/><path opacity=".14" d="M0 132H400"/>
+<path opacity=".18" d="M310 96 120 140M310 96 210 140M310 96 300 140M310 96 390 140M310 96 480 140M310 96 30 140"/>
+</g>
+<g class="tch-chart" mask="url(#tpcLeft)">
+<rect x="0" y="44" width="240" height="5" rx="2.5" style="fill:var(--sb-glow)" opacity=".1"/><rect x="0" y="44" width="150" height="5" rx="2.5" style="fill:var(--sb-glow)" opacity="0.45" filter="url(#tpcBlur)"/><rect x="0" y="44" width="150" height="5" rx="2.5" fill="url(#tpcTop)" opacity="0.9"/><circle cx="150" cy="46.5" r="3.4" fill="#e8f6ff"/><rect x="0" y="62" width="240" height="5" rx="2.5" style="fill:var(--sb-glow)" opacity=".1"/><rect x="0" y="62" width="205" height="5" rx="2.5" style="fill:var(--sb-glow)" opacity="0.38" filter="url(#tpcBlur)"/><rect x="0" y="62" width="205" height="5" rx="2.5" fill="url(#tpcTop)" opacity="0.75"/><circle cx="205" cy="64.5" r="3.4" fill="#e8f6ff"/><rect x="0" y="80" width="240" height="5" rx="2.5" style="fill:var(--sb-glow)" opacity=".1"/><rect x="0" y="80" width="110" height="5" rx="2.5" style="fill:var(--sb-glow)" opacity="0.30" filter="url(#tpcBlur)"/><rect x="0" y="80" width="110" height="5" rx="2.5" fill="url(#tpcTop)" opacity="0.6"/><circle cx="110" cy="82.5" r="3.4" fill="#e8f6ff"/>
+</g>
+<ellipse class="tch-pool" cx="318" cy="125" rx="74" ry="11" fill="url(#tpcPool)"/>
+<g class="tch-device">
+<circle cx="296" cy="69" r="36" fill="url(#tpcSide)"/><circle cx="292" cy="66" r="36" fill="url(#tpcFace)" stroke="url(#tpcRim)" stroke-width="1"/><circle cx="292" cy="66" r="30" fill="none" style="stroke:var(--sb-glow)" stroke-opacity=".15" stroke-width="7"/><circle cx="292" cy="66" r="30" fill="none" style="stroke:var(--sb-glow)" stroke-width="7" stroke-opacity=".5" stroke-dasharray="135.7 188.5" transform="rotate(-90 292 66)" filter="url(#tpcBlur)"/><circle cx="292" cy="66" r="30" fill="none" style="stroke:color-mix(in srgb,var(--sb-glow) 70%,#fff)" stroke-width="5" stroke-linecap="round" stroke-dasharray="135.7 188.5" transform="rotate(-90 292 66)"/><circle cx="292" cy="66" r="19" fill="url(#tpcOrb)" opacity=".7"/><path d="M262 46Q270 34 286 32" fill="none" stroke="#fff" stroke-opacity=".25" stroke-width="2" stroke-linecap="round"/><g transform="translate(4 3)" fill="url(#tpcSide)"><path d="M346 110H357L384 26H373Z"/><circle cx="350" cy="40" r="11"/><circle cx="380" cy="96" r="11"/></g><path d="M346 110H357L384 26H373Z" fill="url(#tpcFace)" stroke="url(#tpcRim)" stroke-width="1"/><circle cx="350" cy="40" r="11" fill="url(#tpcFace)" stroke="url(#tpcRim)" stroke-width="1"/><circle cx="350" cy="40" r="4.5" fill="#060a18" style="stroke:var(--sb-glow)" stroke-opacity=".7" stroke-width=".8"/><circle cx="380" cy="96" r="11" fill="url(#tpcFace)" stroke="url(#tpcRim)" stroke-width="1"/><circle cx="380" cy="96" r="4.5" fill="#060a18" style="stroke:var(--sb-glow)" stroke-opacity=".7" stroke-width=".8"/><path d="M348 107 372 30" stroke="#fff" stroke-opacity=".2" stroke-width="1.5" stroke-linecap="round"/>
+</g>
+<g class="tch-sparks" style="fill:var(--sb-glow)"><circle cx="372" cy="22" r="1.3" opacity=".8"/><circle cx="390" cy="60" r=".9" opacity=".5"/><circle cx="252" cy="108" r="1.1" opacity=".6"/><circle cx="196" cy="16" r=".8" opacity=".45"/></g>
+</svg></div>
           <p>Qué % es un número de otro, cuánto es el X%, o cuál es el precio nuevo tras subir o bajar un %.</p>
           <div class="tool-card-btn">Explorar →</div>
         </button>
 
-        <button class="tool-card" id="openTzClockCard" data-tool="tzclock">
+        <button class="tool-card tc-premium" id="openTzClockCard" data-tool="tzclock">
           <div class="tool-card-head">
             <div class="tool-card-num">8</div>
             <div class="tool-card-headtitle"><span class="tool-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12,7 12,12 16,14"/></svg></span><h3>Reloj de Zona Horaria</h3></div>
             <div class="tool-card-tag">GRATIS</div>
           </div>
           <div class="tool-card-sub">DOS ZONAS HORARIAS</div>
-          <div class="tool-card-banner icon-bleed"><span class="ibb-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12,7 12,12 16,14"/></svg></span></div>
+          <div class="tool-card-banner tc-holo" aria-hidden="true"><svg class="tch-art" viewBox="0 0 400 140" preserveAspectRatio="xMaxYMid slice" focusable="false"><defs>
+<linearGradient id="ttzFace" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:color-mix(in srgb,var(--sb-glow) 30%,#0b1226)"/><stop offset=".45" style="stop-color:#0b1328"/><stop offset="1" style="stop-color:#060a18"/></linearGradient>
+<linearGradient id="ttzSide" x1="0" y1="0" x2="1" y2="0"><stop offset="0" style="stop-color:#152446"/><stop offset="1" style="stop-color:#050812"/></linearGradient>
+<linearGradient id="ttzRim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:#e8f6ff;stop-opacity:.9"/><stop offset=".35" style="stop-color:var(--sb-glow);stop-opacity:.7"/><stop offset=".7" style="stop-color:#3a4a6e;stop-opacity:.6"/><stop offset="1" style="stop-color:var(--sb-glow);stop-opacity:.5"/></linearGradient>
+<linearGradient id="ttzKey" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:#22325a"/><stop offset="1" style="stop-color:#0c1430"/></linearGradient>
+<linearGradient id="ttzGlass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--sb-glow);stop-opacity:.22"/><stop offset="1" style="stop-color:var(--sb-glow);stop-opacity:.02"/></linearGradient>
+<linearGradient id="ttzTop" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:color-mix(in srgb,var(--sb-glow) 75%,#fff)"/><stop offset="1" style="stop-color:var(--sb-glow);stop-opacity:.55"/></linearGradient>
+<linearGradient id="ttzShine" x1="0" y1="0" x2="1" y2="0"><stop offset="0" style="stop-color:#fff;stop-opacity:0"/><stop offset=".5" style="stop-color:#fff;stop-opacity:.16"/><stop offset="1" style="stop-color:#fff;stop-opacity:0"/></linearGradient>
+<linearGradient id="ttzArea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--sb-glow);stop-opacity:.28"/><stop offset="1" style="stop-color:var(--sb-glow);stop-opacity:0"/></linearGradient>
+<radialGradient id="ttzOrb" cx=".35" cy=".3" r=".75"><stop offset="0" style="stop-color:color-mix(in srgb,var(--sb-glow) 55%,#fff);stop-opacity:.75"/><stop offset=".35" style="stop-color:color-mix(in srgb,var(--sb-glow) 35%,#0b1328)"/><stop offset="1" style="stop-color:#060a18"/></radialGradient>
+<linearGradient id="ttzFade" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".45" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff"/></linearGradient>
+<mask id="ttzLeft"><rect width="400" height="140" fill="url(#ttzFade)"/></mask>
+<radialGradient id="ttzPool" cx=".5" cy=".5" r=".5"><stop offset="0" style="stop-color:var(--sb-glow);stop-opacity:.55"/><stop offset="1" style="stop-color:var(--sb-glow);stop-opacity:0"/></radialGradient>
+<filter id="ttzBlur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.2"/></filter>
+</defs>
+<g class="tch-floor" mask="url(#ttzLeft)" fill="none" style="stroke:var(--sb-glow)" stroke-width=".6">
+<path opacity=".35" d="M0 104H400"/><path opacity=".22" d="M0 116H400"/><path opacity=".14" d="M0 132H400"/>
+<path opacity=".18" d="M310 96 120 140M310 96 210 140M310 96 300 140M310 96 390 140M310 96 480 140M310 96 30 140"/>
+</g>
+<g class="tch-chart" mask="url(#ttzLeft)">
+<path d="M0 70H240" style="stroke:var(--sb-glow)" stroke-width="1" opacity=".6"/><path d="M0 66.0V74.0" style="stroke:var(--sb-glow)" stroke-width="1" opacity=".6"/><path d="M20 68.0V72.0" style="stroke:var(--sb-glow)" stroke-width="1" opacity=".6"/><path d="M40 68.0V72.0" style="stroke:var(--sb-glow)" stroke-width="1" opacity=".6"/><path d="M60 66.0V74.0" style="stroke:var(--sb-glow)" stroke-width="1" opacity=".6"/><path d="M80 68.0V72.0" style="stroke:var(--sb-glow)" stroke-width="1" opacity=".6"/><path d="M100 68.0V72.0" style="stroke:var(--sb-glow)" stroke-width="1" opacity=".6"/><path d="M120 66.0V74.0" style="stroke:var(--sb-glow)" stroke-width="1" opacity=".6"/><path d="M140 68.0V72.0" style="stroke:var(--sb-glow)" stroke-width="1" opacity=".6"/><path d="M160 68.0V72.0" style="stroke:var(--sb-glow)" stroke-width="1" opacity=".6"/><path d="M180 66.0V74.0" style="stroke:var(--sb-glow)" stroke-width="1" opacity=".6"/><path d="M200 68.0V72.0" style="stroke:var(--sb-glow)" stroke-width="1" opacity=".6"/><path d="M220 68.0V72.0" style="stroke:var(--sb-glow)" stroke-width="1" opacity=".6"/><rect x="80" y="64" width="100" height="12" rx="3" fill="url(#ttzArea)" style="stroke:var(--sb-glow)" stroke-opacity=".5" stroke-width=".7"/><path d="M80 40V100" style="stroke:color-mix(in srgb,var(--sb-glow) 70%,#fff)" stroke-width="1.4"/><circle cx="80" cy="40" r="3" fill="#e8f6ff"/><circle cx="80" cy="40" r="8" style="fill:var(--sb-glow)" opacity=".35"/><path d="M180 46V100" stroke="#ff5a6e" stroke-width="1.4" opacity=".85"/><circle cx="180" cy="46" r="3" fill="#ff5a6e"/><path d="M84 52H176" style="stroke:var(--sb-glow)" stroke-width=".9" stroke-dasharray="3 3" opacity=".8"/>
+</g>
+<ellipse class="tch-pool" cx="318" cy="125" rx="74" ry="11" fill="url(#ttzPool)"/>
+<g class="tch-device">
+<circle cx="300" cy="60" r="36" fill="url(#ttzOrb)" stroke="url(#ttzRim)" stroke-width="1.1"/><g fill="none" style="stroke:var(--sb-glow)" stroke-width=".7" opacity=".45"><ellipse cx="300" cy="60" rx="13" ry="36"/><ellipse cx="300" cy="60" rx="26" ry="36"/><path d="M300 24V96"/><ellipse cx="300" cy="60" rx="36" ry="7"/><path d="M269 42H331M269 78H331"/></g><path d="M274 40Q284 28 300 26" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="2.2" stroke-linecap="round"/><ellipse cx="300" cy="60" rx="52" ry="13" fill="none" style="stroke:var(--sb-glow)" stroke-width="1" opacity=".7" transform="rotate(-18 300 60)"/><circle cx="251" cy="77" r="2.6" fill="#e8f6ff"/><circle cx="251" cy="77" r="7" style="fill:var(--sb-glow)" opacity=".35"/><circle cx="362" cy="91" r="26" fill="url(#ttzSide)"/><circle cx="358" cy="88" r="26" fill="url(#ttzFace)" stroke="url(#ttzRim)" stroke-width="1.1"/><circle cx="358" cy="88" r="21" fill="none" style="stroke:var(--sb-glow)" stroke-opacity=".4" stroke-width=".7"/><path d="M358.0 69.0L358.0 72.0" style="stroke:var(--sb-glow)" stroke-width="1.4"/><path d="M367.5 71.5L366.8 72.8" style="stroke:var(--sb-glow)" stroke-width="0.8"/><path d="M374.5 78.5L373.2 79.2" style="stroke:var(--sb-glow)" stroke-width="0.8"/><path d="M377.0 88.0L374.0 88.0" style="stroke:var(--sb-glow)" stroke-width="1.4"/><path d="M374.5 97.5L373.2 96.8" style="stroke:var(--sb-glow)" stroke-width="0.8"/><path d="M367.5 104.5L366.8 103.2" style="stroke:var(--sb-glow)" stroke-width="0.8"/><path d="M358.0 107.0L358.0 104.0" style="stroke:var(--sb-glow)" stroke-width="1.4"/><path d="M348.5 104.5L349.2 103.2" style="stroke:var(--sb-glow)" stroke-width="0.8"/><path d="M341.5 97.5L342.8 96.8" style="stroke:var(--sb-glow)" stroke-width="0.8"/><path d="M339.0 88.0L342.0 88.0" style="stroke:var(--sb-glow)" stroke-width="1.4"/><path d="M341.5 78.5L342.8 79.2" style="stroke:var(--sb-glow)" stroke-width="0.8"/><path d="M348.5 71.5L349.2 72.8" style="stroke:var(--sb-glow)" stroke-width="0.8"/><path d="M358 88 350 80" style="stroke:color-mix(in srgb,var(--sb-glow) 70%,#fff)" stroke-width="2" stroke-linecap="round"/><path d="M358 88 369 77" style="stroke:color-mix(in srgb,var(--sb-glow) 70%,#fff)" stroke-width="1.5" stroke-linecap="round"/><path d="M358 88 362 102" stroke="#ff5a6e" stroke-width="1" stroke-linecap="round"/><circle cx="358" cy="88" r="2" fill="#e8f6ff"/><path d="M340 74Q346 68 354 66" fill="none" stroke="#fff" stroke-opacity=".25" stroke-width="1.6" stroke-linecap="round"/>
+</g>
+<g class="tch-sparks" style="fill:var(--sb-glow)"><circle cx="372" cy="22" r="1.3" opacity=".8"/><circle cx="390" cy="60" r=".9" opacity=".5"/><circle cx="252" cy="108" r="1.1" opacity=".6"/><circle cx="196" cy="16" r=".8" opacity=".45"/></g>
+</svg></div>
           <p>Compara la hora de dos países que elijas — útil para coordinar un live o llamada con tu comunidad.</p>
           <div class="tool-card-btn">Explorar →</div>
         </button>

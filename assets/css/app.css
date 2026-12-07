@@ -5731,3 +5731,90 @@ body:has(.sidebar.mobile-open) #pwaInstallBtn{display:none !important}
   .skc-deck-panel > .skc-deck{flex:none;container-type:inline-size}
   .skc-deck-stage{width:min(100cqw - 72px, (100dvh - 330px) * 1080 / 1512)}
 }
+
+/* ===================== TARJETA "PREMIUM" DE HERRAMIENTA - PRUEBA (dic-2026) =====================
+   Pedido de Juan: las tarjetas internas de Zona de Caza se veian planas (franja con un icono de
+   linea grande + "iconos fantasma"). Aprobado primero en Calculadora de Futuros y luego aplicado a
+   las 8 de Zona de Caza (.tc-premium; cada una con su propia ilustracion): misma estructura (numero, titulo, GRATIS, subtitulo, descripcion, Explorar, estrella),
+   pero la franja central es una ilustracion tecnologica en SVG (.tc-holo: dispositivo de cristal en
+   3D, grafico con linea de liquidacion, piso en perspectiva) fundida con mascaras, y la tarjeta gana
+   capas de cristal: linea de luz arriba, reflejo localizado y halo cian. Todo el cian sale de
+   --sb-glow (celeste en Original, el acento en los demas temas). La franja NO lleva .icon-bleed, asi
+   que el script de "iconos fantasma" no la toca. */
+.tool-card.tc-premium{
+  border-top:1px solid color-mix(in srgb, var(--sb-glow) 30%, transparent);
+  background-image:
+    radial-gradient(60% 45% at 85% 42%, color-mix(in srgb, var(--sb-glow) 11%, transparent) 0%, transparent 70%),
+    radial-gradient(75% 65% at 20% -10%, color-mix(in srgb, var(--accent) 15%, transparent) 0%, transparent 55%),
+    radial-gradient(80% 80% at 102% 120%, rgba(0,0,0,.38) 0%, transparent 55%),
+    linear-gradient(165deg,
+      color-mix(in srgb, var(--bg) 38%, transparent) 0%,
+      color-mix(in srgb, var(--bg) 66%, transparent) 55%,
+      color-mix(in srgb, var(--bg) 85%, transparent) 100%);
+  overflow:hidden;
+}
+/* linea de luz superior: reemplaza el borde plano de 3px por un filo que se enciende al centro */
+.tool-card.tc-premium::before{
+  content:'';position:absolute;left:8%;right:8%;top:-1px;height:2px;border-radius:2px;pointer-events:none;
+  background:linear-gradient(90deg, transparent, color-mix(in srgb, var(--sb-glow) 85%, #fff) 50%, transparent);
+  box-shadow:0 0 14px 1px color-mix(in srgb, var(--sb-glow) 55%, transparent);
+  opacity:.85;transition:opacity .25s ease, left .35s ease, right .35s ease;
+}
+/* marco interior de cristal: filo fino con luz en la esquina superior izquierda y la inferior derecha */
+.tool-card.tc-premium::after{
+  content:'';position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;
+  background:linear-gradient(135deg, color-mix(in srgb, var(--sb-glow) 45%, transparent) 0%, transparent 28%, transparent 72%, color-mix(in srgb, var(--sb-glow) 30%, transparent) 100%);
+  -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite:xor;mask-composite:exclude;
+  opacity:.7;transition:opacity .25s ease;
+}
+.tool-card.tc-premium:hover::before{opacity:1;left:3%;right:3%}
+.tool-card.tc-premium:hover::after{opacity:1}
+.tool-card.tc-premium:hover{
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--white) 13%, transparent),
+    inset 0 -1.5px 0 rgba(0,0,0,.34),
+    0 22px 44px -18px rgba(2,4,12,.7),
+    0 0 38px -12px color-mix(in srgb, var(--sb-glow) 45%, transparent);
+}
+/* los contenidos de texto quedan por encima de las capas decorativas */
+.tool-card.tc-premium > :not(.tc-holo){position:relative;z-index:1}
+.tool-card.tc-premium .tool-card-actions{position:absolute;z-index:2}
+
+/* franja ilustrada */
+.tool-card-banner.tc-holo{
+  /* sin caja propia: solo un halo cian detras del dispositivo, y la franja se desvanece por los
+     4 lados (vertical + horizontal combinados) para que la ilustracion parezca pintada en la
+     tarjeta. margin-top negativo: se acerca al subtitulo (el desvanecido de arriba evita choques) */
+  height:132px;margin:-10px -20px 10px;
+  background:radial-gradient(40% 62% at 80% 52%, color-mix(in srgb, var(--sb-glow) 17%, transparent) 0%, transparent 72%);
+  -webkit-mask-image:linear-gradient(180deg, transparent 0%, #000 9%, #000 80%, transparent 100%), linear-gradient(90deg, transparent 0%, #000 14%, #000 97%, transparent 100%);
+  -webkit-mask-composite:source-in;
+  mask-image:linear-gradient(180deg, transparent 0%, #000 9%, #000 80%, transparent 100%), linear-gradient(90deg, transparent 0%, #000 14%, #000 97%, transparent 100%);
+  mask-composite:intersect;
+}
+.tool-card.tc-premium .tool-card-sub{margin-bottom:6px}
+.tool-card-banner.tc-holo::after{display:none}
+.tc-holo .tch-art{position:absolute;inset:0;width:100%;height:100%;display:block;overflow:visible}
+.tc-holo .tch-device,.tc-holo .tch-panel,.tc-holo .tch-pool,.tc-holo .tch-chart{transition:transform .45s cubic-bezier(.23,1,.32,1), opacity .35s ease}
+.tc-holo .tch-device{filter:drop-shadow(0 6px 10px rgba(0,0,0,.55)) drop-shadow(0 0 8px color-mix(in srgb, var(--sb-glow) 30%, transparent))}
+.tc-holo .tch-panel{opacity:.85}
+.tool-card.tc-premium:hover .tch-device{transform:translateY(-3px)}
+.tool-card.tc-premium:hover .tch-panel{transform:translate(-3px,-2px);opacity:1}
+.tool-card.tc-premium:hover .tch-pool{opacity:1.0;transform:scaleX(1.06);transform-origin:318px 125px}
+.tc-holo .tch-sparks circle{animation:tchTwinkle 3.2s ease-in-out infinite}
+.tc-holo .tch-sparks circle:nth-child(2){animation-delay:.8s}
+.tc-holo .tch-sparks circle:nth-child(3){animation-delay:1.6s}
+.tc-holo .tch-sparks circle:nth-child(4){animation-delay:2.4s}
+@keyframes tchTwinkle{0%,100%{opacity:.15}50%{opacity:.9}}
+/* descripcion: el espacio que gana la franja no se lo come el texto */
+.tool-card.tc-premium p{color:color-mix(in srgb, var(--muted2) 88%, var(--white))}
+.tool-card.tc-premium .tool-card-btn{box-shadow:0 6px 18px -8px color-mix(in srgb, var(--sb-glow) 70%, transparent)}
+@media(max-width:560px){
+  .tool-card-banner.tc-holo{height:124px}
+}
+@media(prefers-reduced-motion: reduce){
+  .tc-holo .tch-sparks circle{animation:none}
+  .tool-card.tc-premium:hover .tch-device,.tool-card.tc-premium:hover .tch-panel,.tool-card.tc-premium:hover .tch-pool{transform:none}
+}
+.tool-card.tc-premium p{margin-bottom:14px}
