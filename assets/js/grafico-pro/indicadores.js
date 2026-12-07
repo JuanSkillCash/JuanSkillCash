@@ -2,6 +2,10 @@
    Cada definicion: { name, pane:'main'|'own', params:[{key,label,def,min,max,step}],
      plots:[{key, type:'line'|'histogram', color, width?}], levels?:[valores],
      calc(bars, p) -> { <plotKey>: [{time, value, color?}], ... } }
+   Opcional (ver el RSI): params con type 'select'|'bool'|'color', group (titulo) y tab:'style'
+   (pestana Estilo); plots con color en funcion de p, show (clave bool que lo muestra), legend:false,
+   type 'baseline' + opts(p) (degradados), segments (lineas sueltas); levels(p); bands(p) (franjas
+   horizontales de fondo, fade 'up'|'down' = difuminadas); range [min,max] (escala fija).
    Para agregar uno nuevo basta con sumarlo a DEFS: el menu, la leyenda y la ventana de ajustes
    salen solos de esta descripcion. */
 (function(){
@@ -64,10 +68,61 @@ function stdev(values, n, means){
 }
 function src(bars, kind){
   switch(kind){
+    case 'open': return bars.map(b => b.open);
+    case 'high': return bars.map(b => b.high);
+    case 'low': return bars.map(b => b.low);
     case 'hl2': return bars.map(b => (b.high + b.low) / 2);
     case 'hlc3': return bars.map(b => (b.high + b.low + b.close) / 3);
+    case 'ohlc4': return bars.map(b => (b.open + b.high + b.low + b.close) / 4);
     default: return bars.map(b => b.close);
   }
+}
+/* aplica una media a una serie con nulls al principio (p.ej. la media del RSI) */
+function sparse(values, fn){
+  const f = values.findIndex(v => v != null);
+  if(f < 0) return values.map(() => null);
+  return values.slice(0, f).map(() => null).concat(fn(values.slice(f)));
+}
+function wma(values, n){
+  const out = new Array(values.length).fill(null), den = n * (n + 1) / 2;
+  for(let i = n - 1; i < values.length; i++){ let s = 0; for(let j = 0; j < n; j++) s += values[i - j] * (n - j); out[i] = s / den; }
+  return out;
+}
+function vwma(values, vols, n){
+  const out = new Array(values.length).fill(null);
+  for(let i = n - 1; i < values.length; i++){ let a = 0, b = 0; for(let j = i - n + 1; j <= i; j++){ a += values[j] * vols[j]; b += vols[j]; } out[i] = b ? a / b : values[i]; }
+  return out;
+}
+function rsiValues(c, n){
+  const gains = c.map((v, i) => i ? Math.max(0, v - c[i - 1]) : 0).slice(1);
+  const losses = c.map((v, i) => i ? Math.max(0, c[i - 1] - v) : 0).slice(1);
+  const ag = rma(gains, n), al = rma(losses, n);
+  return [null].concat(ag.map((g, i) => g == null ? null : (al[i] === 0 ? 100 : 100 - 100 / (1 + g / al[i]))));
+}
+const hexA = (hex, a) => { const h = String(hex || '#000000').replace('#', ''); const n = parseInt(h.length === 3 ? h.replace(/./g, '$&$&') : h.slice(0, 6), 16);
+  return 'rgba(' + (n >> 16 & 255) + ',' + (n >> 8 & 255) + ',' + (n & 255) + ',' + a + ')'; };
+/* pivotes como ta.pivotlow/pivothigh de TradingView: el punto j es pivote si es el menor (mayor) de
+   los lb velas a cada lado; se CONFIRMA en la vela j + lb (por eso la senal llega lb velas tarde) */
+function pivots(vals, lb, low){
+  const out = [];
+  for(let j = lb; j + lb < vals.length; j++){
+    const v = vals[j]; if(v == null) continue;
+    let ok = true;
+    for(let k = j - lb; k <= j + lb && ok; k++){
+      if(k === j) continue;
+      const w = vals[k]; if(w == null){ ok = false; break; }
+      if(low ? (k < j ? w <= v : w < v) : (k < j ? w >= v : w > v)) ok = false;
+    }
+    if(ok) out.push(j);
+  }
+  return out;
+}
+/* lineas de divergencia: una serie con TODOS los pivotes de ese lado; en Lightweight Charts el color
+   de un punto pinta el tramo que SALE de el, asi que solo se le da color al pivote que abre una
+   divergencia (el resto queda transparente). Los huecos (whitespace) NO cortan la linea. */
+function segSeries(bars, vals, pv, segs, color){
+  const starts = new Set(segs.map(sg => sg[0]));
+  return pv.map(j => ({ time: bars[j].time, value: vals[j], color: starts.has(j) ? color : 'rgba(0,0,0,0)' }));
 }
 function toSeries(bars, values){
   const out = [];
@@ -119,18 +174,93 @@ const DEFS = {
       return { v: toSeries(bars, vals) };
     },
   },
+  /* RSI con divergencias (dic-2026, Juan): version propia del "RSI Divergence" de TradingView
+     (kingthies, MPL 2.0) con su configuracion por defecto (periodo 6, media SMA 14, divergencias
+     normales prendidas y ocultas apagadas) + zonas extremas 80-90 y 10-20 difuminadas. */
   rsi: {
-    name: 'RSI (fuerza relativa)', short: 'RSI', pane: 'own',
-    params: [{ key: 'length', label: 'Periodo', def: 14, min: 2, max: 200 }],
-    plots: [{ key: 'v', type: 'line', color: '#b388ff', width: 2 }],
-    levels: [70, 30],
+    name: 'RSI con divergencias', short: 'RSI Div', pane: 'own', range: [0, 100],
+    params: [
+      { key: 'src', label: 'Fuente', type: 'select', def: 'close', group: 'Oscilador', options: [['close', 'Cierre'], ['open', 'Apertura'], ['high', 'Máximo'], ['low', 'Mínimo'], ['hl2', '(Máx+Mín)/2'], ['hlc3', '(Máx+Mín+Cierre)/3'], ['ohlc4', '(A+M+M+C)/4']] },
+      { key: 'length', label: 'Periodo', def: 6, min: 1, max: 200, group: 'Oscilador' },
+      { key: 'maType', label: 'Tipo', type: 'select', def: 'SMA', group: 'Media móvil', options: [['SMA', 'SMA'], ['EMA', 'EMA'], ['RMA', 'SMMA (RMA)'], ['WMA', 'WMA'], ['VWMA', 'VWMA']] },
+      { key: 'maLength', label: 'Periodo', def: 14, min: 1, max: 500, group: 'Media móvil' },
+      { key: 'bull', label: 'Alcista', type: 'bool', def: true, group: 'Divergencias' },
+      { key: 'bear', label: 'Bajista', type: 'bool', def: true, group: 'Divergencias' },
+      { key: 'hbull', label: 'Alcista oculta', type: 'bool', def: false, group: 'Divergencias' },
+      { key: 'hbear', label: 'Bajista oculta', type: 'bool', def: false, group: 'Divergencias' },
+      // pestana Estilo
+      { key: 'showRsi', label: 'RSI', type: 'bool', def: true, tab: 'style', color: 'cRsi' },
+      { key: 'cRsi', type: 'color', def: '#d1d4dc', tab: 'style' },
+      { key: 'showMa', label: 'Media móvil', type: 'bool', def: true, tab: 'style', color: 'cMa' },
+      { key: 'cMa', type: 'color', def: '#f5d33d', tab: 'style' },
+      { key: 'showBull', label: 'Divergencia alcista', type: 'bool', def: true, tab: 'style', color: 'cBull' },
+      { key: 'cBull', type: 'color', def: '#4caf50', tab: 'style' },
+      { key: 'showBear', label: 'Divergencia bajista', type: 'bool', def: true, tab: 'style', color: 'cBear' },
+      { key: 'cBear', type: 'color', def: '#f23645', tab: 'style' },
+      { key: 'upper', label: 'Límite superior', def: 70, min: 0, max: 100, tab: 'style' },
+      { key: 'middle', label: 'Línea media', def: 50, min: 0, max: 100, tab: 'style' },
+      { key: 'lower', label: 'Límite inferior', def: 30, min: 0, max: 100, tab: 'style' },
+      { key: 'bgFill', label: 'Fondo entre límites', type: 'bool', def: true, tab: 'style', color: 'cBg' },
+      { key: 'cBg', type: 'color', def: '#7e57c2', tab: 'style' },
+      { key: 'obFill', label: 'Degradado sobrecompra', type: 'bool', def: true, tab: 'style', color: 'cOb' },
+      { key: 'cOb', type: 'color', def: '#f23645', tab: 'style' },
+      { key: 'osFill', label: 'Degradado sobreventa', type: 'bool', def: true, tab: 'style', color: 'cOs' },
+      { key: 'cOs', type: 'color', def: '#4caf50', tab: 'style' },
+      { key: 'zoneHi', label: 'Zona extrema 80–90', type: 'bool', def: true, tab: 'style', color: 'cZoneHi' },
+      { key: 'cZoneHi', type: 'color', def: '#f23645', tab: 'style' },
+      { key: 'zoneLo', label: 'Zona extrema 10–20', type: 'bool', def: true, tab: 'style', color: 'cZoneLo' },
+      { key: 'cZoneLo', type: 'color', def: '#4caf50', tab: 'style' },
+    ],
+    plots: [
+      // degradados de sobrecompra/sobreventa (como los fill() del original): van primero para quedar debajo
+      { key: 'ob', type: 'baseline', legend: false, show: 'obFill', opts: p => ({ baseValue: { type: 'price', price: p.upper },
+        topFillColor1: hexA(p.cOb, 0.85), topFillColor2: hexA(p.cOb, 0), bottomFillColor1: 'rgba(0,0,0,0)', bottomFillColor2: 'rgba(0,0,0,0)' }) },
+      { key: 'os', type: 'baseline', legend: false, show: 'osFill', opts: p => ({ baseValue: { type: 'price', price: p.lower },
+        topFillColor1: 'rgba(0,0,0,0)', topFillColor2: 'rgba(0,0,0,0)', bottomFillColor1: hexA(p.cOs, 0), bottomFillColor2: hexA(p.cOs, 0.85) }) },
+      { key: 'ma', type: 'line', color: p => p.cMa, width: 1, show: 'showMa' },
+      { key: 'v', type: 'line', color: p => p.cRsi, width: 1, show: 'showRsi', levels: true },
+      { key: 'bull', type: 'line', color: p => p.cBull, width: 2, show: 'showBull', legend: false, segments: true },
+      { key: 'hbull', type: 'line', color: p => p.cBull, width: 2, show: 'showBull', legend: false, segments: true, dashed: true },
+      { key: 'bear', type: 'line', color: p => p.cBear, width: 2, show: 'showBear', legend: false, segments: true },
+      { key: 'hbear', type: 'line', color: p => p.cBear, width: 2, show: 'showBear', legend: false, segments: true, dashed: true },
+    ],
+    levels: p => [p.upper, p.middle, p.lower],
+    bands: p => [
+      p.bgFill && { from: p.lower, to: p.upper, color: hexA(p.cBg, 0.10) },
+      // las 2 zonas nuevas que pidio Juan: difuminadas, mas fuertes hacia el extremo (90 / 10)
+      p.zoneHi && { from: 80, to: 90, fade: 'up', color: hexA(p.cZoneHi, 0.42), clear: hexA(p.cZoneHi, 0) },
+      p.zoneLo && { from: 10, to: 20, fade: 'down', color: hexA(p.cZoneLo, 0.42), clear: hexA(p.cZoneLo, 0) },
+    ].filter(Boolean),
     calc(bars, p){
-      const c = src(bars);
-      const gains = c.map((v, i) => i ? Math.max(0, v - c[i - 1]) : 0).slice(1);
-      const losses = c.map((v, i) => i ? Math.max(0, c[i - 1] - v) : 0).slice(1);
-      const ag = rma(gains, p.length), al = rma(losses, p.length);
-      const vals = [null].concat(ag.map((g, i) => g == null ? null : (al[i] === 0 ? 100 : 100 - 100 / (1 + g / al[i]))));
-      return { v: toSeries(bars, vals) };
+      const osc = rsiValues(src(bars, p.src), p.length);
+      const vols = bars.map(b => b.volume || 0);
+      const n = p.maLength;
+      const ma = p.maType === 'EMA' ? sparse(osc, v => ema(v, n)) : p.maType === 'RMA' ? sparse(osc, v => rma(v, n))
+        : p.maType === 'WMA' ? sparse(osc, v => wma(v, n)) : p.maType === 'VWMA' ? (() => { const f = osc.findIndex(v => v != null); return f < 0 ? osc : osc.slice(0, f).concat(vwma(osc.slice(f), vols.slice(f), n)); })()
+        : sparse(osc, v => sma(v, n));
+      // divergencias (misma logica del script: lb 5 velas a cada lado, entre 5 y 60 velas entre pivotes)
+      const LB = 5, RMIN = 5, RMAX = 60;
+      const segs = { bull: [], hbull: [], bear: [], hbear: [] };
+      const pvLo = pivots(osc, LB, true), pvHi = pivots(osc, LB, false);
+      [true, false].forEach(low => {
+        const pv = low ? pvLo : pvHi;
+        for(let k = 1; k < pv.length; k++){
+          const a = pv[k - 1], b = pv[k];
+          const gap = (b + LB) - (a + LB) - 1; // ta.barssince(pivote[1]) en la vela en que se confirma b
+          if(gap < RMIN || gap > RMAX) continue;
+          if(low){
+            if(p.bull && bars[b].low < bars[a].low && osc[b] > osc[a]) segs.bull.push([a, b]);
+            if(p.hbull && bars[b].low > bars[a].low && osc[b] < osc[a]) segs.hbull.push([a, b]);
+          } else {
+            if(p.bear && bars[b].high > bars[a].high && osc[b] < osc[a]) segs.bear.push([a, b]);
+            if(p.hbear && bars[b].high < bars[a].high && osc[b] > osc[a]) segs.hbear.push([a, b]);
+          }
+        }
+      });
+      const v = toSeries(bars, osc);
+      return { v, ob: v, os: v, ma: toSeries(bars, ma),
+        bull: segSeries(bars, osc, pvLo, segs.bull, p.cBull), hbull: segSeries(bars, osc, pvLo, segs.hbull, p.cBull),
+        bear: segSeries(bars, osc, pvHi, segs.bear, p.cBear), hbear: segSeries(bars, osc, pvHi, segs.hbear, p.cBear) };
     },
   },
   macd: {
@@ -184,5 +314,5 @@ const DEFS = {
   },
 };
 
-window.GPIndicadores = { DEFS, UP, DOWN };
+window.GPIndicadores = { DEFS, UP, DOWN, hexA };
 })();

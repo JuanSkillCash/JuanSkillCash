@@ -14,13 +14,16 @@ const $ = s => document.querySelector(s);
 const STORE = 'skc-gp-estado-v1';
 const DEFAULT_STATE = {
   symbol: 'BITUNIX:BTCUSDT.P', tf: '1h', type: 'candles', scale: 'normal',
-  indicators: [{ id: 'vol', type: 'vol', params: {} }, { id: 'e1', type: 'ema', params: { length: 21 } }, { id: 'r1', type: 'rsi', params: { length: 14 } }],
+  indicators: [{ id: 'vol', type: 'vol', params: {} }, { id: 'e1', type: 'ema', params: { length: 21 } }, { id: 'r1', type: 'rsi', params: {} }],
   watchlist: ['BITUNIX:BTCUSDT.P', 'BITUNIX:ETHUSDT.P', 'BITUNIX:SOLUSDT.P', 'BITUNIX:XRPUSDT.P', 'BITUNIX:DOGEUSDT.P',
     'BITUNIX:XAUUSDT.P', 'BITUNIX:SPYUSDT.P', 'BINANCE:BTCUSDT'],
   favTfs: ['1m', '5m', '15m', '1h', '4h', '1d'],
 };
 let state;
 try { state = Object.assign({}, DEFAULT_STATE, JSON.parse(localStorage.getItem(STORE) || '{}')); } catch(e){ state = { ...DEFAULT_STATE }; }
+// dic-2026: el RSI paso a ser el "RSI con divergencias" (periodo 6...). Un RSI guardado con el
+// formato viejo (solo {length}) arranca con la configuracion nueva por defecto.
+(state.indicators || []).forEach(i => { if(i.type === 'rsi' && i.params && !('maType' in i.params)) i.params = {}; });
 function saveState(){ try { localStorage.setItem(STORE, JSON.stringify(state)); } catch(e){} }
 // ?s=BINANCE:ETHUSDT&tf=4h en la direccion abre ese simbolo (para compartir un enlace)
 (function(){
@@ -186,8 +189,35 @@ function createMainSeries(){
 function indicatorParams(ind){
   const def = DEFS[ind.type];
   const p = {};
-  (def ? def.params : []).forEach(pp => { p[pp.key] = ind.params && ind.params[pp.key] != null ? +ind.params[pp.key] : pp.def; });
+  (def ? def.params : []).forEach(pp => {
+    const v = ind.params ? ind.params[pp.key] : null;
+    p[pp.key] = v == null ? pp.def : pp.type === 'bool' ? !!v : (pp.type === 'select' || pp.type === 'color') ? String(v) : +v;
+  });
   return p;
+}
+const valOf = (x, p) => typeof x === 'function' ? x(p) : x;
+/* franjas horizontales de fondo de un panel (zonas del RSI): primitive pegado a la serie principal */
+function bandsPrimitive(getBands){
+  let series = null;
+  const renderer = { draw(target){
+    if(!series) return;
+    target.useMediaCoordinateSpace(({ context: c, mediaSize }) => {
+      getBands().forEach(b => {
+        const yTo = series.priceToCoordinate(b.to), yFrom = series.priceToCoordinate(b.from);
+        if(yTo == null || yFrom == null) return;
+        const top = Math.min(yTo, yFrom), h = Math.abs(yFrom - yTo);
+        if(b.fade){
+          const g = c.createLinearGradient(0, top, 0, top + h);
+          g.addColorStop(0, b.fade === 'up' ? b.color : b.clear);
+          g.addColorStop(1, b.fade === 'up' ? b.clear : b.color);
+          c.fillStyle = g;
+        } else c.fillStyle = b.color;
+        c.fillRect(0, top, mediaSize.width, h);
+      });
+    });
+  } };
+  const view = { renderer: () => renderer, zOrder: () => 'bottom' };
+  return { attached(prm){ series = prm.series; }, detached(){ series = null; }, paneViews(){ return [view]; }, updateAllViews(){} };
 }
 function rebuildIndicators(){
   indSeries.forEach(s => Object.values(s.plots).forEach(se => chart.removeSeries(se)));
@@ -205,20 +235,28 @@ function rebuildIndicators(){
     if(!def) return;
     const pane = def.pane === 'main' ? 0 : ++paneIdx;
     const plots = {};
+    const p = indicatorParams(ind);
+    const fixed = def.range ? { autoscaleInfoProvider: () => ({ priceRange: { minValue: def.range[0], maxValue: def.range[1] } }) } : {};
     def.plots.forEach(pl => {
-      const opts = { color: pl.color, lastValueVisible: true, priceLineVisible: false, visible: !ind.hidden, title: '' };
+      const opts = { color: valOf(pl.color, p), lastValueVisible: pl.legend !== false, priceLineVisible: false,
+        visible: !ind.hidden && (!pl.show || !!p[pl.show]), title: '', ...fixed };
       plots[pl.key] = pl.type === 'histogram'
         ? chart.addSeries(LW.HistogramSeries, opts, pane)
-        : chart.addSeries(LW.LineSeries, { ...opts, lineWidth: pl.width || 2, crosshairMarkerVisible: false }, pane);
+        : pl.type === 'baseline'
+        ? chart.addSeries(LW.BaselineSeries, { ...opts, ...pl.opts(p), lineVisible: false, lineWidth: 1, topLineColor: 'rgba(0,0,0,0)', bottomLineColor: 'rgba(0,0,0,0)', crosshairMarkerVisible: false }, pane)
+        : chart.addSeries(LW.LineSeries, { ...opts, lineWidth: pl.width || 2, lineStyle: pl.dashed ? 2 : 0, crosshairMarkerVisible: false }, pane);
     });
-    const first = plots[def.plots[0].key];
-    (def.levels || []).forEach(lv => first.createPriceLine({ price: lv, color: '#787b8699', lineWidth: 1, lineStyle: 2, axisLabelVisible: false }));
+    const firstPl = def.plots.find(pl => pl.levels) || def.plots[0];
+    const first = plots[firstPl.key];
+    (valOf(def.levels, p) || []).forEach(lv => first.createPriceLine({ price: lv, color: '#787b8699', lineWidth: 1, lineStyle: 2, axisLabelVisible: false }));
+    if(def.bands && !ind.hidden) first.attachPrimitive(bandsPrimitive(() => def.bands(indicatorParams(ind))));
     indSeries.push({ ind, def, plots, pane });
   });
   const panes = chart.panes();
   panes.forEach((p, i) => p.setStretchFactor(i === 0 ? (panes.length > 2 ? 2.6 : 3) : 1));
   updateIndicatorData(true);
   renderLegend();
+  requestAnimationFrame(() => requestAnimationFrame(renderLegend)); // los paneles nuevos aun no tenian su posicion
 }
 let lastIndValues = {};
 function updateIndicatorData(full){
@@ -232,7 +270,8 @@ function updateIndicatorData(full){
     lastIndValues[s.ind.id] = out;
     Object.keys(s.plots).forEach(k => {
       const data = out[k] || [];
-      if(full) s.plots[k].setData(data);
+      const pl = s.def.plots.find(x => x.key === k);
+      if(full || (pl && pl.segments)) s.plots[k].setData(data);
       else if(data.length) s.plots[k].update(data[data.length - 1]);
     });
   });
@@ -262,9 +301,10 @@ const ICON = {
 };
 function indLegendRow(s){
   const p = indicatorParams(s.ind);
-  const args = s.def.params.map(pp => p[pp.key]).join(', ');
+  const args = s.def.params.filter(pp => pp.tab !== 'style' && pp.type !== 'bool' && pp.type !== 'color')
+    .map(pp => pp.type === 'select' ? ((pp.options.find(o => o[0] === p[pp.key]) || [, p[pp.key]])[1]).replace(/ \(.*\)$/, '') : p[pp.key]).join(', ');
   const out = lastIndValues[s.ind.id] || {};
-  const vals = s.def.plots.map(pl => '<span style="color:' + pl.color + '">' + fmtIndic(valueAt(out[pl.key], hoverTime)) + '</span>').join(' ');
+  const vals = s.def.plots.filter(pl => pl.legend !== false && (!pl.show || p[pl.show])).map(pl => '<span style="color:' + valOf(pl.color, p) + '">' + fmtIndic(valueAt(out[pl.key], hoverTime)) + '</span>').join(' ');
   return '<div class="gp-lg-row' + (s.ind.hidden ? ' is-off' : '') + '" data-ind="' + s.ind.id + '"><span class="gp-lg-name">' + s.def.short + (args ? ' ' + args : '') + '</span> ' + vals +
     '<span class="gp-lg-btns"><button data-act="hide" title="Ocultar/mostrar">' + (s.ind.hidden ? ICON.eyeOff : ICON.eye) + '</button><button data-act="edit" title="Ajustes">' + ICON.gear + '</button><button data-act="del" title="Quitar">' + ICON.x + '</button></span></div>';
 }
@@ -669,10 +709,38 @@ function openIndicatorSettings(ind){
   editing = ind;
   $('#gpSetTitle').textContent = def.name;
   const p = indicatorParams(ind);
-  $('#gpSetForm').innerHTML = def.params.map(pp => '<label>' + pp.label + '<input type="number" inputmode="decimal" name="' + pp.key + '" value="' + p[pp.key] + '" min="' + pp.min + '" max="' + pp.max + '" step="' + (pp.step || 1) + '"></label>').join('') +
-    (def.params.length ? '' : '<p class="gp-muted">Este indicador no tiene ajustes.</p>') + '<button class="gp-primary" type="submit">Aplicar</button>';
+  const field = pp => {
+    const v = p[pp.key];
+    if(pp.type === 'select') return '<select name="' + pp.key + '">' + pp.options.map(o => '<option value="' + o[0] + '"' + (o[0] === v ? ' selected' : '') + '>' + o[1] + '</option>').join('') + '</select>';
+    if(pp.type === 'color') return '<input type="color" name="' + pp.key + '" value="' + v + '">';
+    return '<input type="number" inputmode="decimal" name="' + pp.key + '" value="' + v + '" min="' + pp.min + '" max="' + pp.max + '" step="' + (pp.step || 1) + '">';
+  };
+  const byKey = k => def.params.find(x => x.key === k);
+  const rows = list => { let html = '', group = null;
+    list.forEach(pp => {
+      if(pp.type === 'color' && list.some(x => x.color === pp.key)) return; // va en la fila de su casilla
+      if(pp.group && pp.group !== group){ group = pp.group; html += '<div class="gp-set-group">' + pp.group + '</div>'; }
+      if(pp.type === 'bool') html += '<label class="gp-set-check"><span><input type="checkbox" name="' + pp.key + '"' + (p[pp.key] ? ' checked' : '') + '> ' + pp.label + '</span>' + (pp.color ? field(byKey(pp.color)) : '') + '</label>';
+      else html += '<label>' + pp.label + field(pp) + '</label>';
+    });
+    return html; };
+  const inputs = def.params.filter(pp => pp.tab !== 'style'), style = def.params.filter(pp => pp.tab === 'style');
+  $('#gpSetForm').innerHTML = (style.length ? '<div class="gp-set-tabs"><button type="button" class="is-on" data-tab="in">Entradas</button><button type="button" data-tab="style">Estilo</button></div>' : '') +
+    '<div class="gp-set-pane" data-pane="in">' + rows(inputs) + '</div>' +
+    (style.length ? '<div class="gp-set-pane" data-pane="style" hidden>' + rows(style) + '</div>' : '') +
+    (def.params.length ? '<div class="gp-set-foot"><button class="gp-set-reset" type="button" data-act="reset">Por defecto</button><button class="gp-primary" type="submit">Aplicar</button></div>'
+      : '<p class="gp-muted">Este indicador no tiene ajustes.</p>');
   openModal(setModal);
 }
+$('#gpSetForm').addEventListener('click', e => {
+  const t = e.target.closest('[data-tab]');
+  if(t){
+    e.currentTarget.querySelectorAll('[data-tab]').forEach(b => b.classList.toggle('is-on', b === t));
+    e.currentTarget.querySelectorAll('[data-pane]').forEach(pn => { pn.hidden = pn.dataset.pane !== t.dataset.tab; });
+    return;
+  }
+  if(e.target.closest('[data-act="reset"]') && editing){ editing.params = {}; saveState(); rebuildIndicators(); openIndicatorSettings(editing); }
+});
 $('#gpSetForm').addEventListener('submit', e => {
   e.preventDefault();
   if(!editing) return;
@@ -680,6 +748,8 @@ $('#gpSetForm').addEventListener('submit', e => {
   const fd = new FormData(e.target);
   editing.params = {};
   def.params.forEach(pp => {
+    if(pp.type === 'bool'){ editing.params[pp.key] = fd.get(pp.key) != null; return; }
+    if(pp.type === 'select' || pp.type === 'color'){ editing.params[pp.key] = fd.get(pp.key) || pp.def; return; }
     let v = parseFloat(fd.get(pp.key));
     if(!isFinite(v)) v = pp.def;
     editing.params[pp.key] = Math.max(pp.min, Math.min(pp.max, v));
