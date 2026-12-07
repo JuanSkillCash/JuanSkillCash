@@ -70,6 +70,10 @@ if(!state.lists.some(l => l.id === state.activeList)) state.activeList = state.l
 function activeList(){ return state.lists.find(l => l.id === state.activeList) || state.lists[0]; }
 state.watchlist = activeList().symbols;
 function saveState(){ try { localStorage.setItem(STORE, JSON.stringify(state)); } catch(e){} }
+/* opciones de la escala de precio (menu de clic derecho sobre los precios, como TradingView) */
+state.scaleOpts = Object.assign({ invert: false, onlyMain: false, left: false, lastLabel: true, lastLine: true, indLabels: true }, state.scaleOpts || {});
+const SCALE_MODE = { normal: 0, log: 1, pct: 2, idx: 3 };
+const scaleSide = () => state.scaleOpts.left ? 'left' : 'right';
 // ?s=BINANCE:ETHUSDT&tf=4h en la direccion abre ese simbolo (para compartir un enlace)
 (function(){
   const q = new URLSearchParams(location.search);
@@ -100,7 +104,13 @@ const ALIAS = { XAU: 'GOLD', XAG: 'SILVER', PAXG: 'ORO GOLD', XAUT: 'ORO GOLD TE
   NG: 'NATGAS GAS', COPPER: 'HG', SPY: 'SP500 SPX SANDP INDICE', QQQ: 'NASDAQ NDX NAS100', DIA: 'DOW US30', IWM: 'RUSSELL',
   GOOGL: 'GOOG', META: 'FB', BRKB: 'BERKSHIRE BUFFETT', MSTR: 'SAYLOR', TSM: 'TAIWAN SEMICONDUCTOR', XPT: 'PLATINUM', XPD: 'PALLADIUM' };
 const plain = x => String(x || '').toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Z0-9]/g, '');
-const EX_LABEL = { BITUNIX: 'Bitunix', BITGET: 'Bitget', BYBIT: 'Bybit', BINANCE: 'Binance', BINANCEF: 'Binance Futuros', BITGETS: 'Bitget Spot', BYBITS: 'Bybit Spot' };
+const EX_LABEL = {};
+Object.keys(EXCHANGES).forEach(k => { EX_LABEL[k] = EXCHANGES[k].name; });
+/* marca del exchange (sin "Spot"/"Futuros") y su logo guardado en assets/img/exchanges/ */
+const EX_BRAND = k => (EXCHANGES[k] && EXCHANGES[k].brand) || EX_LABEL[k] || k;
+const EX_LOGO = k => '/assets/img/exchanges/' + String(EX_BRAND(k)).toLowerCase().replace(/[^a-z]/g, '').replace('cryptocom', 'cryptocom') + '.png';
+const EX_ORDER = {};
+(window.GPDatos.EX_ORDER || Object.keys(EXCHANGES)).forEach((k, i) => { EX_ORDER[k] = i; });
 function marketLabel(m, s){ return m === 'perp' ? 'Perpetuo' : s && s.stock ? 'Acción tokenizada' : 'Spot'; }
 function shortLabel(id){
   const p = parseSymbolId(id); if(!p) return id;
@@ -122,17 +132,22 @@ function parseTf(tf, adapter){
     if(!m) return null;
     ms = +m[1] * { m: 6e4, h: 36e5, d: 864e5, w: 6048e5 }[m[2]];
   }
-  if(tf === '1M') return null;
+  if(tf === '1M') return tfs.includes('1d') ? { tf, ms: TF_MS['1M'], base: '1d', factor: 31, monthly: true } : null;
   if(ms < 6e4 || ms > 6048e5 * 8) return null;
   const base = tfs.filter(t => t !== '1M' && t !== '1w' && t !== '3d' && ms % TF_MS[t] === 0).sort((a, b) => TF_MS[b] - TF_MS[a])[0];
   if(!base) return null;
   return { tf, ms, base, factor: ms / TF_MS[base] };
 }
 function tfLabel(tf){ return TF_LABEL[tf] || tf.replace(/h$/, 'H').replace(/d$/, 'D').replace(/w$/, 'S'); }
+/* inicio del grupo (seg) de una vela: meses de calendario UTC para 1M, si no tramos fijos */
+function bucketOf(tSec, ms){
+  if(ms === TF_MS['1M']){ const d = new Date(tSec * 1000); return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1) / 1000; }
+  return Math.floor(tSec * 1000 / ms) * ms / 1000;
+}
 function aggregate(baseBars, ms){
   const out = [];
   for(const b of baseBars){
-    const t = Math.floor(b.time * 1000 / ms) * ms / 1000;
+    const t = bucketOf(b.time, ms);
     const last = out[out.length - 1];
     if(last && last.time === t){
       last.high = Math.max(last.high, b.high); last.low = Math.min(last.low, b.low); last.close = b.close; last.volume += b.volume;
@@ -230,13 +245,14 @@ function applyChartStyle(){
 function createMainSeries(){
   if(mainSeries) chart.removeSeries(mainSeries);
   const pf = { type: 'price', precision: Math.min(prec, 8), minMove: Math.pow(10, -Math.min(prec, 8)) };
-  const common = { priceFormat: pf, priceLineVisible: true, lastValueVisible: true };
+  const so = state.scaleOpts;
+  const common = { priceFormat: pf, priceLineVisible: so.lastLine, lastValueVisible: so.lastLabel, priceScaleId: scaleSide() };
   if(state.type === 'line') mainSeries = chart.addSeries(LW.LineSeries, { ...common, color: '#5b8def', lineWidth: 2 }, 0);
   else if(state.type === 'area') mainSeries = chart.addSeries(LW.AreaSeries, { ...common, lineColor: '#5b8def', topColor: '#5b8def55', bottomColor: '#5b8def05', lineWidth: 2 }, 0);
   else if(state.type === 'bars') mainSeries = chart.addSeries(LW.BarSeries, { ...common, upColor: CANDLE_UP, downColor: CANDLE_DN }, 0);
   else mainSeries = chart.addSeries(LW.CandlestickSeries, { ...common, upColor: state.type === 'hollow' ? 'rgba(0,0,0,0)' : CANDLE_UP, downColor: CANDLE_DN,
     borderUpColor: CANDLE_UP, borderDownColor: CANDLE_DN, wickUpColor: CANDLE_UP, wickDownColor: CANDLE_DN }, 0);
-  mainSeries.priceScale().applyOptions({ mode: { normal: 0, log: 1, pct: 2 }[state.scale] || 0 });
+  mainSeries.priceScale().applyOptions({ mode: SCALE_MODE[state.scale] || 0, invertScale: !!so.invert });
   if(window.gpDraw) window.gpDraw.setSeries(mainSeries);
   if(typeof attachVolumeProfiles === 'function' && vpPrims.length) attachVolumeProfiles();
   return mainSeries;
@@ -606,10 +622,12 @@ function rebuildIndicators(){
     const pane = def.pane === 'main' ? 0 : ++paneIdx;
     const plots = {};
     const p = indicatorParams(ind);
-    const fixed = def.range ? { autoscaleInfoProvider: () => ({ priceRange: { minValue: def.range[0], maxValue: def.range[1] } }) } : {};
+    const fixed = def.range ? { autoscaleInfoProvider: () => ({ priceRange: { minValue: def.range[0], maxValue: def.range[1] } }) }
+      // "Solo grafico de precios a escala": las lineas sobre el precio (medias...) no estiran la escala
+      : pane === 0 ? { autoscaleInfoProvider: base => state.scaleOpts.onlyMain ? null : base() } : {};
     const tfOk = tfVisible(def, p);
     plotsOf(def, p).forEach(pl => {
-      const opts = { color: valOf(pl.color, p), lastValueVisible: pl.lastValue != null ? !!pl.lastValue : pl.legend !== false, priceLineVisible: false,
+      const opts = { color: valOf(pl.color, p), lastValueVisible: state.scaleOpts.indLabels && (pl.lastValue != null ? !!pl.lastValue : pl.legend !== false), priceLineVisible: false, priceScaleId: scaleSide(),
         visible: !ind.hidden && tfOk && (!pl.show || !!p[pl.show]), title: '', ...fixed };
       plots[pl.key] = pl.type === 'histogram'
         ? chart.addSeries(LW.HistogramSeries, { ...opts, ...(pl.opts ? pl.opts(p) : {}) }, pane)
@@ -705,6 +723,9 @@ function renderLegend(){
   if(volInd) html += '<div class="gp-lg-row' + (volInd.hidden ? ' is-off' : '') + '" data-ind="' + volInd.id + '"><span class="gp-lg-name">Volumen</span><span class="gp-lg-btns"><button data-act="hide" title="Ocultar/mostrar">' + (volInd.hidden ? ICON.eyeOff : ICON.eye) + '</button><button data-act="del" title="Quitar">' + ICON.x + '</button></span></div>';
   indSeries.filter(s => s.pane === 0).forEach(s => { html += indLegendRow(s); });
   legendMain.innerHTML = html;
+  // con la escala de precio a la izquierda, la leyenda se corre para no taparla
+  let lw = 0; if(state.scaleOpts.left){ try { lw = chart.priceScale('left').width(); } catch(e){} }
+  legendMain.style.left = (lw + 8) + 'px';
   // leyendas de los paneles de abajo (RSI, MACD...)
   const host = $('#gpPaneLegends');
   const cRect = container.getBoundingClientRect();
@@ -712,7 +733,7 @@ function renderLegend(){
   host.innerHTML = indSeries.filter(s => s.pane > 0).map(s => {
     const el = panes[s.pane] && panes[s.pane].getHTMLElement();
     const top = el ? el.getBoundingClientRect().top - cRect.top + 4 : 0;
-    return '<div class="gp-legend gp-legend-pane" style="top:' + top + 'px">' + indLegendRow(s) + '</div>';
+    return '<div class="gp-legend gp-legend-pane" style="top:' + top + 'px;left:' + (lw + 8) + 'px">' + indLegendRow(s) + '</div>';
   }).join('');
 }
 function onLegendClick(e){
@@ -746,8 +767,8 @@ function showOverlay(msg, isError){
   if(rb) rb.addEventListener('click', () => loadSymbol());
 }
 function friendlyError(err, ex){
-  if((ex === 'BINANCEF' || ex === 'BYBIT' || ex === 'BYBITS') && (err.status === 451 || err.status === 403 || err instanceof TypeError))
-    return EX_LABEL[ex] + ' no responde desde tu país o red. Prueba el mismo par en Bitunix o Bitget.';
+  if(err.status === 451 || err.status === 403 || err instanceof TypeError)
+    return EX_LABEL[ex] + ' no responde desde tu país o red. Prueba el mismo par en otro exchange (toca el nombre arriba y elige otra fuente).';
   if(/frequen|limit|busy/i.test(err && err.message || '') || (err && err.status === 429))
     return EX_LABEL[ex] + ' está recibiendo muchas consultas en este momento. Espera unos segundos y vuelve a intentar.';
   return 'No se pudieron cargar las velas (' + (err && err.message || 'error') + '). Revisa tu conexión e intenta de nuevo.';
@@ -811,6 +832,7 @@ async function loadSymbol(){
   history.replaceState(null, '', location.pathname + '?s=' + encodeURIComponent(state.symbol) + '&tf=' + encodeURIComponent(state.tf));
   symInfo = { ...parsed, meta: (symbolCache[parsed.ex] || []).find(s => s.id === parsed.id) || null };
   updateHeader();
+  if(typeof refreshDetail === 'function') refreshDetail();
   showOverlay(null);
   setLoading(true);
   noMoreHistory = false;
@@ -824,6 +846,7 @@ async function loadSymbol(){
     rebuildIndicators();
     if(window.gpDraw) window.gpDraw.setDrawings(loadDrawings());
     chart.timeScale().setVisibleLogicalRange({ from: Math.max(0, bars.length - 150), to: bars.length + 8 });
+    requestAnimationFrame(() => requestAnimationFrame(placeScaleBtns));
   };
   try {
     const cached = barCache.get(key);
@@ -890,7 +913,7 @@ function applyLive(){
   if(last && bar.time === last.time) baseBars[baseBars.length - 1] = bar; else baseBars.push(bar);
   let isNew;
   if(tfInfo.factor > 1){
-    const bucket = Math.floor(bar.time * 1000 / tfInfo.ms) * tfInfo.ms / 1000;
+    const bucket = bucketOf(bar.time, tfInfo.ms);
     const inBucket = aggregate(baseBars.filter(b => b.time >= bucket), tfInfo.ms)[0];
     isNew = !bars.length || bars[bars.length - 1].time < bucket;
     if(isNew) bars.push(inBucket); else bars[bars.length - 1] = inBucket;
@@ -903,6 +926,7 @@ function applyLive(){
   updateIndicatorData(false);
   if(hoverTime == null) renderLegend();
   updateWatchPrice(symInfo.ex, symInfo.sym, bar.close);
+  paintDetailPrice();
   document.title = fmt(bar.close) + ' ' + shortLabel(symInfo.id) + ' · Gráfico Pro – SkillCash';
 }
 
@@ -1156,6 +1180,7 @@ function updateHeader(){
   document.querySelectorAll('#gpTypeMenu [data-type]').forEach(b => b.classList.toggle('is-on', b.dataset.type === state.type));
   $('#gpTypeBtn').innerHTML = TYPE_ICON[state.type] || TYPE_ICON.candles;
   document.querySelectorAll('[data-scale]').forEach(b => b.classList.toggle('is-on', b.dataset.scale === state.scale));
+  if(typeof paintScaleBtns === 'function') paintScaleBtns();
 }
 const TYPE_ICON = {
   candles: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 3v4M7 17v4M17 3v6M17 17v4"/><rect x="4.5" y="7" width="5" height="10" rx="1" fill="currentColor"/><rect x="14.5" y="9" width="5" height="8" rx="1"/></svg>',
@@ -1228,9 +1253,140 @@ $('#gpTypeMenu').addEventListener('click', e => {
 document.querySelectorAll('[data-scale]').forEach(b => b.addEventListener('click', () => {
   state.scale = state.scale === b.dataset.scale ? 'normal' : b.dataset.scale;
   saveState();
-  if(mainSeries) mainSeries.priceScale().applyOptions({ mode: { normal: 0, log: 1, pct: 2 }[state.scale] });
+  if(mainSeries) mainSeries.priceScale().applyOptions({ mode: SCALE_MODE[state.scale] });
   updateHeader();
 }));
+/* botones A / L en la esquina de la escala de precio (como TradingView). A = escala automatica: se
+   apaga sola cuando uno arrastra la escala de precio a mano, y al tocarla vuelve a ajustarse a las
+   velas. L = logaritmica (la misma que el chip "log" de arriba). */
+const scaleBtns = $('#gpScaleBtns');
+function placeScaleBtns(){
+  if(!scaleBtns) return;
+  let w = 0, h = 0;
+  try { w = chart.priceScale(scaleSide()).width(); h = chart.timeScale().height(); } catch(e){}
+  if(!w || !h){ scaleBtns.style.display = 'none'; return; }
+  scaleBtns.style.display = '';
+  scaleBtns.style.left = state.scaleOpts.left ? '0' : 'auto'; scaleBtns.style.right = state.scaleOpts.left ? 'auto' : '0';
+  scaleBtns.style.width = w + 'px'; scaleBtns.style.height = h + 'px';
+  scaleBtns.style.flexDirection = w < 52 ? 'column' : 'row';
+  paintScaleBtns();
+}
+function paintScaleBtns(){
+  if(!scaleBtns) return;
+  let auto = true;
+  try { auto = mainSeries ? mainSeries.priceScale().options().autoScale !== false : true; } catch(e){}
+  scaleBtns.querySelector('[data-sb="auto"]').classList.toggle('is-on', auto);
+  scaleBtns.querySelector('[data-sb="log"]').classList.toggle('is-on', state.scale === 'log');
+}
+if(scaleBtns){
+  scaleBtns.addEventListener('click', e => {
+    const b = e.target.closest('[data-sb]'); if(!b || !mainSeries) return;
+    if(b.dataset.sb === 'auto'){
+      const on = mainSeries.priceScale().options().autoScale !== false;
+      mainSeries.priceScale().applyOptions({ autoScale: !on });
+    } else {
+      state.scale = state.scale === 'log' ? 'normal' : 'log';
+      saveState();
+      mainSeries.priceScale().applyOptions({ mode: SCALE_MODE[state.scale] });
+      updateHeader();
+    }
+    paintScaleBtns();
+  });
+  // al soltar un arrastre sobre la escala, la libreria apaga la escala automatica
+  ['pointerup', 'wheel', 'dblclick'].forEach(ev => container.addEventListener(ev, () => setTimeout(paintScaleBtns, 30), { passive: true }));
+}
+/* ------------------------------ menu de clic derecho sobre la escala de precio ------------------------------
+   Como TradingView: restablecer, automatico, solo precios a escala, invertir, Normal / Porcentaje /
+   Indexado a 100 / Logaritmico, mover la escala a la izquierda, etiquetas y lineas, mas ajustes.
+   Atajos: Alt+R restablecer, Alt+I invertir, Alt+P porcentaje, Alt+L logaritmica. */
+function applyScaleSide(){
+  const left = state.scaleOpts.left;
+  chart.applyOptions({
+    rightPriceScale: { visible: !left, borderColor: '#232a40', scaleMargins: { top: 0.08, bottom: 0.08 } },
+    leftPriceScale: { visible: left, borderColor: '#232a40', scaleMargins: { top: 0.08, bottom: 0.08 } },
+  });
+}
+function setScaleMode(m){
+  state.scale = state.scale === m && m !== 'normal' ? 'normal' : m;
+  saveState();
+  if(mainSeries) mainSeries.priceScale().applyOptions({ mode: SCALE_MODE[state.scale] || 0 });
+  updateHeader();
+}
+function resetPriceScale(){
+  if(!mainSeries) return;
+  mainSeries.priceScale().applyOptions({ autoScale: true });
+  chart.timeScale().scrollToRealTime();
+  paintScaleBtns();
+}
+function scaleAction(act){
+  const so = state.scaleOpts;
+  if(act === 'reset') resetPriceScale();
+  else if(act === 'auto'){ const on = mainSeries && mainSeries.priceScale().options().autoScale !== false; mainSeries && mainSeries.priceScale().applyOptions({ autoScale: !on }); }
+  else if(act === 'invert'){ so.invert = !so.invert; mainSeries && mainSeries.priceScale().applyOptions({ invertScale: so.invert }); }
+  else if(act === 'onlyMain'){ so.onlyMain = !so.onlyMain; rebuildIndicators(); }
+  else if(/^mode-/.test(act)) setScaleMode(act.slice(5));
+  else if(act === 'left'){ so.left = !so.left; applyScaleSide(); createMainSeries(); if(bars.length) mainSeries.setData(seriesData()); rebuildIndicators(); requestAnimationFrame(placeScaleBtns); }
+  else if(act === 'lastLabel' || act === 'lastLine'){ so[act] = !so[act]; mainSeries && mainSeries.applyOptions(act === 'lastLabel' ? { lastValueVisible: so.lastLabel } : { priceLineVisible: so.lastLine }); }
+  else if(act === 'indLabels'){ so.indLabels = !so.indLabels; rebuildIndicators(); }
+  else if(act === 'more'){ openChartSettings(); }
+  saveState(); paintScaleBtns();
+}
+const scaleMenu = $('#gpScaleMenu');
+function renderScaleMenu(){
+  const so = state.scaleOpts, auto = mainSeries ? mainSeries.priceScale().options().autoScale !== false : true;
+  const ICK = '<svg class="gp-ck" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>';
+  const it = (act, label, on, key, icon) => '<button type="button" data-sact="' + act + '">' + (on ? ICK : '<span class="gp-ck"></span>') + (icon || '') +
+    '<span class="gp-cx-l">' + label + '</span>' + (key ? '<kbd>' + key + '</kbd>' : '') + '</button>';
+  const sub = (label, inner) => '<div class="gp-cx-sub"><button type="button" class="gp-cx-subbtn"><span class="gp-ck"></span><span class="gp-cx-l">' + label + '</span><svg class="gp-cx-arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button><div class="gp-cx-fly">' + inner + '</div></div>';
+  const RESET = '<svg class="gp-cx-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 3-6.3"/><path d="M4 4v5h5"/></svg>';
+  scaleMenu.innerHTML =
+    it('reset', 'Restablecer escala de precios', false, 'Alt + R') + '<div class="gp-cx-sep"></div>' +
+    it('auto', 'Automático (adapta los datos a la pantalla)', auto) +
+    it('onlyMain', 'Solo gráfico de precios a escala', so.onlyMain) +
+    it('invert', 'Invertir escala', so.invert, 'Alt + I') + '<div class="gp-cx-sep"></div>' +
+    it('mode-normal', 'Normal', state.scale === 'normal' || !state.scale) +
+    it('mode-pct', 'Porcentaje', state.scale === 'pct', 'Alt + P') +
+    it('mode-idx', 'Indexado a 100', state.scale === 'idx') +
+    it('mode-log', 'Logarítmico', state.scale === 'log', 'Alt + L') + '<div class="gp-cx-sep"></div>' +
+    it('left', so.left ? 'Mover escala hacia la derecha' : 'Mover escala hacia la izquierda', false) + '<div class="gp-cx-sep"></div>' +
+    sub('Etiquetas', it('lastLabel', 'Etiqueta del último precio', so.lastLabel) + it('indLabels', 'Valores de los indicadores', so.indLabels)) +
+    sub('Líneas', it('lastLine', 'Línea del último precio', so.lastLine)) + '<div class="gp-cx-sep"></div>' +
+    '<button type="button" data-sact="more"><span class="gp-ck"></span><svg class="gp-cx-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l8.7 5v10L12 22l-8.7-5V7z"/><circle cx="12" cy="12" r="3"/></svg><span class="gp-cx-l">Más ajustes…</span></button>';
+  scaleMenu.querySelector('[data-sact="reset"] .gp-ck').outerHTML = RESET;
+}
+function openScaleMenu(x, y){
+  renderScaleMenu();
+  scaleMenu.hidden = false;
+  const w = scaleMenu.offsetWidth, h = scaleMenu.offsetHeight;
+  scaleMenu.style.left = Math.max(8, Math.min(x, innerWidth - w - 8)) + 'px';
+  scaleMenu.style.top = Math.max(8, Math.min(y, innerHeight - h - 8)) + 'px';
+  scaleMenu.classList.toggle('gp-cx-flip', x + w + 230 > innerWidth);
+}
+function closeScaleMenu(){ if(scaleMenu) scaleMenu.hidden = true; }
+if(scaleMenu){
+  container.addEventListener('contextmenu', e => {
+    const r = container.getBoundingClientRect(), x = e.clientX - r.left;
+    let w = 0; try { w = chart.priceScale(scaleSide()).width(); } catch(err){}
+    const onScale = state.scaleOpts.left ? x <= w : x >= r.width - w;
+    if(!onScale) return;
+    e.preventDefault();
+    openScaleMenu(e.clientX, e.clientY);
+  });
+  scaleMenu.addEventListener('click', e => {
+    const sb = e.target.closest('.gp-cx-subbtn');
+    if(sb){ sb.parentElement.classList.toggle('is-open'); return; }
+    const b = e.target.closest('[data-sact]'); if(!b) return;
+    closeScaleMenu(); scaleAction(b.dataset.sact);
+  });
+  document.addEventListener('pointerdown', e => { if(!scaleMenu.hidden && !e.target.closest('#gpScaleMenu')) closeScaleMenu(); }, true);
+  document.addEventListener('keydown', e => {
+    if(e.key === 'Escape') closeScaleMenu();
+    if(!e.altKey || e.ctrlKey || e.metaKey) return;
+    if(e.target && e.target.closest && e.target.closest('input, textarea, select')) return;
+    const k = { KeyR: 'reset', KeyI: 'invert', KeyP: 'mode-pct', KeyL: 'mode-log' }[e.code];
+    if(k){ e.preventDefault(); scaleAction(k); }
+  });
+}
 $('#gpShot').addEventListener('click', () => {
   const canvas = chart.takeScreenshot(true);
   const out = document.createElement('canvas');
@@ -1433,7 +1589,60 @@ chart.subscribeDblClick(param => {
   openChartSettings();
 });
 
-/* ------------------------------ buscador de simbolos ------------------------------ */
+/* ------------------------------ monedas: nombre, logo y datos de mercado ------------------------------
+   Lista de las ~250 monedas mas grandes de CoinGecko (un solo pedido, CORS abierto, se guarda 12 h en
+   el navegador): nombre ("Bitcoin"), logo, capitalizacion, oferta... para el buscador, la lista y el
+   panel de detalle. Lo que no esta ahi usa el logo de CoinCap y, si tampoco hay, una letra. */
+const COINS = {};
+const COIN_STORE = 'skc-gp-monedas-v1';
+function setCoins(list){
+  (list || []).forEach(c => { const k = String(c.symbol || '').toUpperCase(); if(k && !COINS[k]) COINS[k] = c; });
+}
+(function(){
+  let cached = null;
+  try { cached = JSON.parse(localStorage.getItem(COIN_STORE) || 'null'); } catch(e){}
+  if(cached && cached.list) setCoins(cached.list);
+  if(cached && Date.now() - cached.t < 12 * 36e5) return;
+  fetch('https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&order=market_cap_desc&per_page=250&page=1')
+    .then(r => r.ok ? r.json() : Promise.reject(r.status)).then(list => {
+      const slim = list.map(c => ({ symbol: c.symbol, name: c.name, image: c.image, market_cap: c.market_cap, fully_diluted_valuation: c.fully_diluted_valuation,
+        circulating_supply: c.circulating_supply, total_supply: c.total_supply, max_supply: c.max_supply, market_cap_rank: c.market_cap_rank, total_volume: c.total_volume }));
+      Object.keys(COINS).forEach(k => delete COINS[k]); setCoins(slim);
+      try { localStorage.setItem(COIN_STORE, JSON.stringify({ t: Date.now(), list: slim })); } catch(e){}
+      if(!symModal.hidden) renderSymbolResults();
+      renderWatchlist(); renderDetail();
+    }).catch(() => {});
+})();
+const coinName = base => NOMBRES[base] || (COINS[base] && COINS[base].name) || '';
+const coinRank = base => (COINS[base] && COINS[base].market_cap_rank) || 9999;
+function hueOf(str){ let h = 0; for(const ch of String(str)) h = (h * 31 + ch.charCodeAt(0)) % 360; return h; }
+function letterLogo(base, cls){
+  const t = String(base || '?').replace(/^1000+/, '').slice(0, 1) || '?';
+  return '<span class="gp-logo gp-logo-txt ' + (cls || '') + '" style="background:hsl(' + hueOf(base) + ',45%,38%)">' + escapeHtml(t) + '</span>';
+}
+function coinLogo(base, cls){
+  const b = String(base || '').replace(/^1000+/, '');
+  const cg = COINS[b] && COINS[b].image ? COINS[b].image.replace('/large/', '/small/') : '';
+  const cc = /^[A-Z0-9]{1,12}$/.test(b) ? 'https://assets.coincap.io/assets/icons/' + b.toLowerCase() + '@2x.png' : '';
+  if(!cg && !cc) return letterLogo(b, cls);
+  return '<img class="gp-logo ' + (cls || '') + '" alt="" loading="lazy" decoding="async" src="' + escapeHtml(cg || cc) + '"' +
+    (cg && cc ? ' data-alt="' + escapeHtml(cc) + '"' : '') + ' data-base="' + escapeHtml(b) + '">';
+}
+/* si un logo no existe: el segundo intento y luego la letra (sin onerror en linea: lo prohibe la CSP) */
+document.addEventListener('error', e => {
+  const im = e.target;
+  if(!im || im.tagName !== 'IMG' || !im.classList.contains('gp-logo')) return;
+  if(im.dataset.alt){ const a = im.dataset.alt; delete im.dataset.alt; im.src = a; return; }
+  const span = document.createElement('span');
+  span.innerHTML = letterLogo(im.dataset.base || '?', [...im.classList].filter(c => c !== 'gp-logo').join(' '));
+  im.replaceWith(span.firstChild);
+}, true);
+const exLogo = (ex, cls) => '<img class="gp-exlogo ' + (cls || '') + '" alt="" src="' + EX_LOGO(ex) + '" title="' + escapeHtml(EX_LABEL[ex] || ex) + '">';
+
+/* ------------------------------ buscador de simbolos (como TradingView) ------------------------------
+   Arriba: tipo (Todo / Cripto / Spot / Futuros / Acciones, indices y divisas) y fuente (exchange).
+   Cada fila es un par (ej. BTC/USDT spot) en el primer exchange que lo tiene, con "+N" para ver
+   los demas exchanges donde tambien esta. Se abre tambien escribiendo directo sobre el grafico. */
 const symbolCache = {};
 const symbolLoading = {};
 function loadSymbols(ex){
@@ -1445,65 +1654,160 @@ function loadSymbols(ex){
   return symbolLoading[ex];
 }
 const symModal = $('#gpSymModal');
-let symFilter = 'ALL';
-$('#gpSymBtn').addEventListener('click', openSymbolSearch);
-function openSymbolSearch(){
+let symType = 'all', symSrc = 'ALL', symOpen = new Set(), symSel = 0;
+$('#gpSymBtn').addEventListener('click', () => openSymbolSearch(''));
+let symRenderTimer = null;
+function renderSymbolResultsSoon(){ clearTimeout(symRenderTimer); symRenderTimer = setTimeout(renderSymbolResults, 60); }
+function openSymbolSearch(initial){
   openModal(symModal);
   const inp = $('#gpSymInput');
-  inp.value = '';
-  setTimeout(() => inp.focus(), 50);
+  inp.value = initial || '';
+  symOpen = new Set(); symSel = 0;
+  setTimeout(() => { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); }, 30);
+  renderSymbolFilters();
   renderSymbolResults();
-  Object.keys(EXCHANGES).forEach(ex => loadSymbols(ex).then(renderSymbolResults));
+  Object.keys(EXCHANGES).forEach(ex => loadSymbols(ex).then(renderSymbolResultsSoon));
 }
-$('#gpSymTabs').addEventListener('click', e => {
-  const b = e.target.closest('[data-ex]'); if(!b) return;
-  symFilter = b.dataset.ex;
-  $('#gpSymTabs').querySelectorAll('button').forEach(x => x.classList.toggle('is-on', x === b));
-  renderSymbolResults();
+const SYM_TYPES = [['all', 'Todo'], ['crypto', 'Cripto'], ['spot', 'Spot'], ['perp', 'Futuros perpetuos'], ['tv', 'Acciones, índices y divisas']];
+function renderSymbolFilters(){
+  $('#gpSymTypes').innerHTML = SYM_TYPES.map(([k, n]) => '<button type="button" data-st="' + k + '" class="' + (k === symType ? 'is-on' : '') + '">' + n +
+    (k === symType && k !== 'all' ? '<i aria-hidden="true">✕</i>' : '') + '</button>').join('');
+  const src = symSrc === 'ALL' ? 'Todas las fuentes' : EX_LABEL[symSrc];
+  $('#gpSymSrcBtn').innerHTML = (symSrc === 'ALL' ? '' : exLogo(symSrc, 'gp-exlogo-sm')) + '<span>' + src + '</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';
+  $('#gpSymSrcBtn').classList.toggle('is-on', symSrc !== 'ALL');
+  $('#gpSymSrcMenu').innerHTML = '<button type="button" data-src="ALL" class="' + (symSrc === 'ALL' ? 'is-on' : '') + '"><span class="gp-ss-all">∗</span><span>Todas las fuentes</span></button>' +
+    Object.keys(EXCHANGES).map(ex => '<button type="button" data-src="' + ex + '" class="' + (ex === symSrc ? 'is-on' : '') + '">' + exLogo(ex, 'gp-exlogo-sm') + '<span>' + EX_LABEL[ex] + '</span><small>' +
+      (EXCHANGES[ex].market === 'perp' ? 'Perpetuos' : 'Spot') + '</small></button>').join('');
+}
+$('#gpSymTypes').addEventListener('click', e => {
+  const b = e.target.closest('[data-st]'); if(!b) return;
+  symType = b.dataset.st === symType ? 'all' : b.dataset.st; symSel = 0;
+  renderSymbolFilters(); renderSymbolResults(); $('#gpSymInput').focus();
 });
-$('#gpSymInput').addEventListener('input', renderSymbolResults);
+$('#gpSymSrcBtn').addEventListener('click', e => { e.stopPropagation(); $('#gpSymSrcMenu').hidden = !$('#gpSymSrcMenu').hidden; });
+$('#gpSymSrcMenu').addEventListener('click', e => {
+  const b = e.target.closest('[data-src]'); if(!b) return;
+  symSrc = b.dataset.src; $('#gpSymSrcMenu').hidden = true; symSel = 0;
+  if(symSrc !== 'ALL' && symType === 'tv') symType = 'all';
+  renderSymbolFilters(); renderSymbolResults(); $('#gpSymInput').focus();
+});
+symModal.addEventListener('click', e => { if(!e.target.closest('.gp-ss-src')) $('#gpSymSrcMenu').hidden = true; });
+$('#gpSymClear').addEventListener('click', () => { $('#gpSymInput').value = ''; symSel = 0; renderSymbolResults(); $('#gpSymInput').focus(); });
+$('#gpSymInput').addEventListener('input', () => { symSel = 0; symOpen = new Set(); renderSymbolResults(); });
 $('#gpSymInput').addEventListener('keydown', e => {
-  if(e.key === 'Enter'){ const first = $('#gpSymList [data-id]'); if(first) first.click(); }
+  const rows = [...$('#gpSymList').querySelectorAll('.gp-ss-row')];
+  if(e.key === 'ArrowDown' || e.key === 'ArrowUp'){
+    e.preventDefault();
+    if(!rows.length) return;
+    symSel = (symSel + (e.key === 'ArrowDown' ? 1 : -1) + rows.length) % rows.length;
+    rows.forEach((r, i) => r.classList.toggle('is-sel', i === symSel));
+    rows[symSel].scrollIntoView({ block: 'nearest' });
+  } else if(e.key === 'Enter'){
+    const r = rows[symSel] || rows[0]; if(r) pickSymbolRow(r);
+  } else if(e.key === 'Escape') closeModal(symModal);
 });
+function normQuery(v){ return String(v || '').trim().toUpperCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[\/\-\s_:]/g, '').replace(/\.P$/, ''); }
 function symbolMatches(s, q){
-  if(!q) return 1;
-  if(s.base === q) return 4;
-  if(s.sym === q) return 4;
+  if(!q) return COINS[s.base] ? 1 + (300 - Math.min(300, coinRank(s.base))) / 300 : 0;
+  if(s.sym === q) return 5;
+  if(s.base === q) return 4.5;
+  if((s.base + s.quote) === q) return 5;
+  if(q.startsWith(s.base) && (s.base + s.quote).startsWith(q)) return 4.2; // "BTCUS" -> BTCUSD / BTCUSDT
   if(s.base.startsWith(q)) return 3;
-  const name = plain(NOMBRES[s.base]);
-  if(name && name.includes(q)) return 2.5;
+  const name = plain(coinName(s.base));
+  if(name && name.startsWith(q)) return 2.8;
+  if(name && name.includes(q)) return 2.3;
   if(ALIAS[s.base] && ALIAS[s.base].split(' ').some(w => w.startsWith(q))) return 2.5;
   if(s.sym.includes(q)) return 1.5;
   return 0;
 }
+const QUOTE_RANK = { USDT: 0, USD: 1, USDC: 2, FDUSD: 3, EUR: 4 };
+function typeTag(s){ return s.market === 'perp' ? 'PERPETUO' : s.stock ? 'ACCIÓN TOKENIZADA' : 'SPOT CRIPTO'; }
+function hiLite(txt, q){
+  const t = String(txt);
+  if(q && t.toUpperCase().startsWith(q)) return '<mark>' + escapeHtml(t.slice(0, q.length)) + '</mark>' + escapeHtml(t.slice(q.length));
+  return escapeHtml(t);
+}
+function symRowHtml(s, q, more, groupKey, sub){
+  const name = coinName(s.base);
+  const label = s.base + s.quote + (s.market === 'perp' ? '.P' : '');
+  return '<div class="gp-ss-row' + (sub ? ' gp-ss-subrow' : '') + '" role="button" tabindex="-1" data-id="' + s.id + '">' +
+    (sub ? '<span class="gp-ss-indent"></span>' : coinLogo(s.base)) +
+    '<span class="gp-ss-main"><b>' + hiLite(label, q) + '</b><small>' + (name ? escapeHtml(name) : escapeHtml(s.base + ' / ' + s.quote)) +
+      ' <em class="gp-ss-tag">' + typeTag(s) + '</em></small></span>' +
+    '<span class="gp-ss-ex">' + escapeHtml(EX_LABEL[s.ex]) + '</span>' +
+    (more ? '<button type="button" class="gp-ss-more' + (symOpen.has(groupKey) ? ' is-open' : '') + '" data-more="' + escapeHtml(groupKey) + '" title="Ver en otros exchanges">+' + more +
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>' : '<span class="gp-ss-more-ph"></span>') +
+    exLogo(s.ex) + '</div>';
+}
 function renderSymbolResults(){
-  const q = $('#gpSymInput').value.trim().toUpperCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[\/\-\s]/g, '').replace(/\.P$/, '');
-  const exs = symFilter === 'ALL' ? Object.keys(EXCHANGES) : symFilter === 'TV' ? [] : [symFilter];
-  let all = [];
-  exs.forEach(ex => { (symbolCache[ex] || []).forEach(s => all.push(s)); });
-  // dic-2026 (pedido de Juan): Binance primero (Spot y luego Futuros); Bitunix de ultimo porque sus
-  // velas pasan por el Worker de Cloudflare (limite de pedidos diarios) y las de Binance van directo
-  const exOrder = { BINANCE: 0, BINANCEF: 1, BITGETS: 2, BITGET: 3, BYBITS: 4, BYBIT: 5, BITUNIX: 6 };
-  const scored = all.map(s => { const m = symbolMatches(s, q); return { s, score: m ? m + (s.quote === 'USDT' ? 0.2 : 0) : 0 }; }).filter(x => x.score > 0);
-  scored.sort((a, b) => b.score - a.score || exOrder[a.s.ex] - exOrder[b.s.ex] || a.s.sym.localeCompare(b.s.sym));
-  const top = scored.slice(0, 80);
+  const raw = $('#gpSymInput').value;
+  const q = normQuery(raw);
+  const exs = symType === 'tv' ? [] : symSrc === 'ALL' ? Object.keys(EXCHANGES) : [symSrc];
+  const okType = s => symType === 'all' || symType === 'tv' ? true : symType === 'crypto' ? !s.stock : symType === 'spot' ? s.market === 'spot' : s.market === 'perp';
+  const scored = [];
+  exs.forEach(ex => (symbolCache[ex] || []).forEach(s => {
+    if(!okType(s)) return;
+    const m = symbolMatches(s, q);
+    if(m > 0) scored.push({ s, score: m });
+  }));
+  // agrupar el mismo par (moneda + cotizacion + tipo) de varios exchanges en una sola fila
+  const groups = new Map();
+  scored.forEach(x => {
+    const k = x.s.base + '|' + x.s.quote + '|' + x.s.market + '|' + (x.s.stock ? 1 : 0);
+    let g = groups.get(k);
+    if(!g){ g = { key: k, score: x.score, items: [] }; groups.set(k, g); }
+    g.score = Math.max(g.score, x.score); g.items.push(x.s);
+  });
+  const list = [...groups.values()];
+  list.forEach(g => g.items.sort((a, b) => EX_ORDER[a.ex] - EX_ORDER[b.ex]));
+  list.sort((a, b) => b.score - a.score || coinRank(a.items[0].base) - coinRank(b.items[0].base) ||
+    (QUOTE_RANK[a.items[0].quote] ?? 9) - (QUOTE_RANK[b.items[0].quote] ?? 9) || (a.items[0].market === 'spot' ? 0 : 1) - (b.items[0].market === 'spot' ? 0 : 1) ||
+    b.items.length - a.items.length || a.items[0].sym.localeCompare(b.items[0].sym));
+  const top = list.slice(0, 60);
   const loading = exs.some(ex => !symbolCache[ex] && !symbolCache[ex + '_err']);
   const errs = exs.filter(ex => symbolCache[ex + '_err'] && !(symbolCache[ex] || []).length);
-  $('#gpSymList').innerHTML = top.map(({ s }) =>
-    '<button data-id="' + s.id + '"><span class="gp-sym-main"><b>' + s.base + '</b>/' + s.quote + (s.market === 'perp' ? '<em>.P</em>' : '') +
-    (NOMBRES[s.base] ? '<small>' + NOMBRES[s.base] + '</small>' : '') + '</span><span class="gp-sym-ex">' + marketLabel(s.market, s) + ' · ' + EX_LABEL[s.ex].replace(/ (Spot|Futuros)$/, '') + '</span></button>').join('') +
-    (loading ? '<p class="gp-muted">Cargando listas de los exchanges…</p>' : '') +
-    (errs.length ? '<p class="gp-muted">No se pudo cargar la lista de ' + errs.map(e => EX_LABEL[e]).join(', ') + ' desde tu red.</p>' : '') +
-    (!top.length && !loading ? '<p class="gp-muted">No está en los exchanges' + (q ? ' “' + escapeHtml($('#gpSymInput').value.trim()) + '”' : '') + '.</p>' : '') +
-    (symFilter === 'ALL' || symFilter === 'TV' ? tvSectionHtml(q) : '');
+  let html = top.map(g => {
+    const first = g.items[0], rest = g.items.slice(1);
+    return symRowHtml(first, q, rest.length, g.key) + (symOpen.has(g.key) ? rest.map(s => symRowHtml(s, q, 0, '', true)).join('') : '');
+  }).join('');
+  if(symType === 'all' || symType === 'tv') html += tvSectionHtml(q, top.length > 0);
+  html += (loading ? '<p class="gp-muted gp-ss-note">Cargando listas de los exchanges…</p>' : '') +
+    (errs.length ? '<p class="gp-muted gp-ss-note">No se pudo cargar la lista de ' + errs.map(e => EX_LABEL[e]).join(', ') + ' desde tu red.</p>' : '') +
+    (!top.length && !loading && symType !== 'tv' ? '<p class="gp-muted gp-ss-note">No está en los exchanges' + (raw.trim() ? ' “' + escapeHtml(raw.trim()) + '”' : '') + '.</p>' : '');
+  const box = $('#gpSymList');
+  box.innerHTML = html;
+  const rows = box.querySelectorAll('.gp-ss-row');
+  if(symSel >= rows.length) symSel = 0;
+  if(rows[symSel]) rows[symSel].classList.add('is-sel');
+}
+function pickSymbolRow(r){
+  if(r.dataset.tv){ closeModal(symModal); openTradingView(r.dataset.tv, r.dataset.tvname); return; }
+  closeModal(symModal);
+  state.symbol = r.dataset.id;
+  loadSymbol();
 }
 $('#gpSymList').addEventListener('click', e => {
-  const tvb = e.target.closest('[data-tv]');
-  if(tvb){ closeModal(symModal); openTradingView(tvb.dataset.tv, tvb.dataset.tvname); return; }
-  const b = e.target.closest('[data-id]'); if(!b) return;
-  closeModal(symModal);
-  state.symbol = b.dataset.id;
-  loadSymbol();
+  const more = e.target.closest('[data-more]');
+  if(more){
+    e.stopPropagation();
+    const k = more.dataset.more;
+    if(symOpen.has(k)) symOpen.delete(k); else symOpen.add(k);
+    renderSymbolResults(); return;
+  }
+  const r = e.target.closest('.gp-ss-row'); if(r) pickSymbolRow(r);
+});
+$('#gpSymList').addEventListener('pointerover', e => {
+  const r = e.target.closest('.gp-ss-row[data-id]'); if(r && r.dataset.id !== state.symbol) prefetchBars(r.dataset.id, state.tf);
+});
+/* escribir sobre el grafico (sin estar en una casilla) abre el buscador con esa letra, como TradingView */
+document.addEventListener('keydown', e => {
+  if(e.ctrlKey || e.metaKey || e.altKey || e.key.length !== 1 || !/[a-z0-9]/i.test(e.key)) return;
+  const t = e.target;
+  if(t && (t.closest('input, textarea, select, [contenteditable="true"]'))) return;
+  if(document.querySelector('.gp-modal:not([hidden])')) return;
+  e.preventDefault();
+  openSymbolSearch(e.key.toUpperCase());
 });
 
 
@@ -1551,14 +1855,17 @@ function tvMatches(q){
   if(!q) return TV_POPULARES.slice(0, 8);
   return TV_POPULARES.filter(t => t.k.split(' ').some(w => w.startsWith(q)) || (q.length >= 5 && t.k.replace(/\s/g, '').includes(q)) || t.sym.split(':')[1].startsWith(q)).slice(0, 8);
 }
-function tvSectionHtml(q){
+function tvSectionHtml(q, hasCrypto){
   const list = tvMatches(q);
   const raw = $('#gpSymInput').value.trim();
-  const generic = raw && !list.length && /^[A-Za-z0-9.:_!&-]{1,20}$/.test(raw);
+  const generic = raw && !list.length && !hasCrypto && /^[A-Za-z0-9.:_!&-]{1,20}$/.test(raw);
   if(!list.length && !generic) return '';
-  return '<div class="gp-sym-sec">Acciones, índices y divisas <span>· gráfico de TradingView</span></div>' +
-    list.map(t => '<button data-tv="' + t.sym + '" data-tvname="' + escapeHtml(t.name) + '"><span class="gp-sym-main"><b>' + t.sym.split(':')[1] + '</b><small>' + t.name + '</small></span><span class="gp-sym-ex">TradingView</span></button>').join('') +
-    (generic ? '<button data-tv="' + escapeHtml(raw.toUpperCase()) + '" data-tvname="' + escapeHtml(raw.toUpperCase()) + '"><span class="gp-sym-main">Buscar <b>' + escapeHtml(raw.toUpperCase()) + '</b> en TradingView<small>cualquier acción, índice o divisa</small></span><span class="gp-sym-ex">TradingView</span></button>' : '');
+  const row = (sym, name, label, tag) => '<div class="gp-ss-row" role="button" tabindex="-1" data-tv="' + escapeHtml(sym) + '" data-tvname="' + escapeHtml(name) + '">' +
+    letterLogo(label) + '<span class="gp-ss-main"><b>' + hiLite(label, q) + '</b><small>' + escapeHtml(name) + ' <em class="gp-ss-tag">' + tag + '</em></small></span>' +
+    '<span class="gp-ss-ex">TradingView</span><span class="gp-ss-more-ph"></span><span class="gp-exlogo gp-exlogo-tv">TV</span></div>';
+  return '<div class="gp-sym-sec">Acciones, índices y divisas <span>· gráfico de TradingView (sin nuestros indicadores)</span></div>' +
+    list.map(t => row(t.sym, t.name, t.sym.split(':')[1], t.sym.startsWith('FX') ? 'DIVISA' : /acción|ETF/.test(t.name) ? 'ACCIÓN' : 'ÍNDICE')).join('') +
+    (generic ? row(raw.toUpperCase(), raw.toUpperCase(), raw.toUpperCase(), 'BUSCAR EN TRADINGVIEW') : '');
 }
 function openTradingView(sym, name){
   // se apaga nuestro grafico en vivo mientras se ve el de TradingView
@@ -1602,18 +1909,30 @@ function updateWatchPrice(ex, sym, price){
   w.price = price;
   paintWatchRow(id);
 }
+function fmtPx(v){ return v == null || !isFinite(v) ? '—' : v.toLocaleString('en-US', { maximumFractionDigits: precFromPrice(Math.abs(v) || 1), minimumFractionDigits: Math.abs(v) >= 1 ? 2 : 0 }); }
 function paintWatchRow(id){
   const row = document.querySelector('#gpWatchList [data-id="' + CSS.escape(id) + '"]');
   const w = watchPrices[id];
   if(!row || !w || w.price == null) return;
-  const chg = w.open ? (w.price - w.open) / w.open * 100 : null;
+  const diff = w.open ? w.price - w.open : null, chg = w.open ? diff / w.open * 100 : null;
   const pEl = row.querySelector('.gp-w-price');
   const old = parseFloat(pEl.dataset.v);
-  pEl.textContent = w.price.toLocaleString('en-US', { maximumFractionDigits: precFromPrice(w.price) });
+  pEl.textContent = fmtPx(w.price);
   pEl.dataset.v = w.price;
   if(isFinite(old) && old !== w.price){ pEl.classList.remove('flash-up', 'flash-dn'); void pEl.offsetWidth; pEl.classList.add(w.price > old ? 'flash-up' : 'flash-dn'); }
-  const cEl = row.querySelector('.gp-w-chg');
-  if(chg != null){ cEl.textContent = (chg >= 0 ? '+' : '') + chg.toFixed(2) + '%'; cEl.className = 'gp-w-chg ' + (chg >= 0 ? 'up' : 'dn'); }
+  if(chg != null){
+    const cls = chg >= 0 ? 'up' : 'dn';
+    pEl.className = 'gp-w-price ' + cls + (pEl.classList.contains('flash-up') ? ' flash-up' : pEl.classList.contains('flash-dn') ? ' flash-dn' : '');
+    const dEl = row.querySelector('.gp-w-diff'), cEl = row.querySelector('.gp-w-chg');
+    dEl.textContent = (diff >= 0 ? '' : '−') + fmtPx(Math.abs(diff)); dEl.className = 'gp-w-diff ' + cls;
+    cEl.textContent = (chg >= 0 ? '' : '−') + Math.abs(chg).toFixed(2) + '%'; cEl.className = 'gp-w-chg ' + cls;
+  }
+  if(id === state.symbol) paintDetailPrice();
+}
+function symMeta(id){ const p = parseSymbolId(id); return p ? (symbolCache[p.ex] || []).find(s => s.id === id) || null : null; }
+function baseOf(id){
+  const m = symMeta(id); if(m) return m.base;
+  const p = parseSymbolId(id); return p ? (window.GPDatos.splitSym ? window.GPDatos.splitSym(p.sym).base : p.sym) : '';
 }
 function renderWatchlist(){
   watchUnsubs.forEach(f => f()); watchUnsubs = [];
@@ -1621,11 +1940,12 @@ function renderWatchlist(){
   const list = $('#gpWatchList');
   list.innerHTML = state.watchlist.map(id => {
     const p = parseSymbolId(id); if(!p) return '';
-    const base = (symbolCache[p.ex] || []).find(s => s.id === id);
-    const nm = (base && NOMBRES[base.base] ? NOMBRES[base.base] + ' · ' : '') + EX_LABEL[p.ex];
-    return '<div class="gp-w-row' + (id === state.symbol ? ' is-on' : '') + '" data-id="' + id + '"><button class="gp-w-open"><b>' + shortLabel(id) + '</b><small>' + nm + '</small></button>' +
-      '<span class="gp-w-price" data-v="">—</span><span class="gp-w-chg">—</span><button class="gp-w-del" title="Quitar de la lista">' + ICON.x + '</button></div>';
-  }).join('') || '<p class="gp-muted">Tu lista está vacía. Usa “+ Agregar” para sumar el gráfico actual.</p>';
+    const base = baseOf(id), nm = coinName(base);
+    return '<div class="gp-w-row' + (id === state.symbol ? ' is-on' : '') + '" data-id="' + id + '" title="' + escapeHtml((nm ? nm + ' · ' : '') + EX_LABEL[p.ex]) + '">' +
+      '<button class="gp-w-open"><span class="gp-w-logo">' + coinLogo(base, 'gp-logo-sm') + exLogo(p.ex, 'gp-w-exbadge') + '</span><b>' + shortLabel(id) + '</b></button>' +
+      '<span class="gp-w-price" data-v="">—</span><span class="gp-w-diff">—</span><span class="gp-w-chg">—</span>' +
+      '<button class="gp-w-del" title="Quitar de la lista">' + ICON.x + '</button></div>';
+  }).join('') || '<p class="gp-muted gp-w-empty">Tu lista está vacía. Toca el <b>+</b> de arriba para sumar el gráfico actual.</p>';
   const byEx = {};
   state.watchlist.forEach(id => { const p = parseSymbolId(id); if(p) (byEx[p.ex] = byEx[p.ex] || []).push(p.sym); });
   Object.keys(byEx).forEach(ex => {
@@ -1636,6 +1956,126 @@ function renderWatchlist(){
     }));
   });
   state.watchlist.forEach(paintWatchRow);
+}
+
+/* ------------------------------ panel de detalle (debajo de la lista, como TradingView) ------------------------------
+   Muestra el simbolo del grafico: nombre, exchange, precio en vivo y cambio de 24 h, rango del dia y
+   "Estadisticas clave" (volumen, maximo/minimo 24h, capitalizacion, oferta, interes abierto,
+   financiacion). Se agranda/achica arrastrando la rayita de arriba, se pliega con la flecha y se
+   quita con la X (se vuelve a mostrar con el boton de la cabecera de la lista). */
+const detailEl = $('#gpDetail');
+let detailStats = null, detailFor = null, detailTimer = null;
+function fmtBig(v, cur){
+  if(v == null || !isFinite(v)) return '—';
+  const a = Math.abs(v), s = cur ? ' ' + cur : '';
+  if(a >= 1e12) return (v / 1e12).toFixed(2) + ' T' + s;
+  if(a >= 1e9) return (v / 1e9).toFixed(2) + ' B' + s;
+  if(a >= 1e6) return (v / 1e6).toFixed(2) + ' M' + s;
+  if(a >= 1e3) return (v / 1e3).toFixed(2) + ' K' + s;
+  return v.toFixed(a >= 10 ? 0 : 2) + s;
+}
+function applyDetailLayout(){
+  if(!detailEl) return;
+  document.body.classList.toggle('gp-detail-off', !!state.detailHidden);
+  detailEl.classList.toggle('is-collapsed', !!state.detailCollapsed);
+  detailEl.style.height = state.detailCollapsed ? '' : (state.detailH || 330) + 'px';
+  $('#gpDetailToggle') && $('#gpDetailToggle').classList.toggle('is-on', !state.detailHidden);
+}
+function renderDetail(){
+  if(!detailEl || !state.symbol) return;
+  const id = state.symbol, p = parseSymbolId(id); if(!p) return;
+  if(detailFor !== id){ detailFor = id; detailStats = null; }
+  const m = symMeta(id), base = baseOf(id), quote = m ? m.quote : '';
+  const nm = coinName(base);
+  const perp = id.endsWith('.P');
+  $('#gpDetailHead').innerHTML = '<span class="gp-w-logo">' + coinLogo(base, 'gp-logo-sm') + '</span><b>' + escapeHtml(shortLabel(id)) + '</b>' +
+    '<span class="gp-grow"></span><button type="button" class="gp-icon-btn gp-d-btn" data-dact="fold" title="' + (state.detailCollapsed ? 'Desplegar' : 'Plegar') + '">' +
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="' + (state.detailCollapsed ? 'M6 15l6-6 6 6' : 'M6 9l6 6 6-6') + '"/></svg></button>' +
+    '<button type="button" class="gp-icon-btn gp-d-btn" data-dact="hide" title="Quitar el panel de detalle">' + ICON.x + '</button>';
+  const st = detailStats || {}, c = COINS[base] || null;
+  const live = (watchPrices[id] && watchPrices[id].price) || (bars.length && symInfo && symInfo.id === id ? bars[bars.length - 1].close : null) || st.last;
+  const rows = [
+    ['Volumen 24h', st.qvol != null ? fmtBig(st.qvol, quote && /USD/.test(quote) ? 'USD' : quote) : '—'],
+    ['Volumen 24h (' + escapeHtml(base) + ')', fmtBig(st.vol)],
+    ['Máximo 24h', fmtPx(st.high)], ['Mínimo 24h', fmtPx(st.low)],
+  ];
+  if(perp){
+    rows.push(['Interés abierto', st.oi != null ? fmtBig(st.oi, base) + (live ? ' · ' + fmtBig(st.oi * live, 'USD') : '') : '—']);
+    rows.push(['Tasa de financiación', st.funding != null && isFinite(st.funding) ? (st.funding >= 0 ? '+' : '') + st.funding.toFixed(4) + '%' : '—']);
+  }
+  if(c){
+    rows.push(['Capitalización de mercado', fmtBig(c.market_cap, 'USD')]);
+    rows.push(['Cap. totalmente diluida', fmtBig(c.fully_diluted_valuation, 'USD')]);
+    if(c.market_cap && c.total_volume) rows.push(['Volumen / Cap. de mercado', (c.total_volume / c.market_cap).toFixed(4)]);
+    rows.push(['Oferta circulante', fmtBig(c.circulating_supply, base)]);
+    if(c.max_supply) rows.push(['Oferta máxima', fmtBig(c.max_supply, base)]);
+    if(c.market_cap_rank) rows.push(['Puesto por capitalización', '#' + c.market_cap_rank]);
+  }
+  $('#gpDetailBody').innerHTML =
+    '<div class="gp-d-name">' + escapeHtml(nm ? nm + (quote ? ' / ' + (coinName(quote) || quote) : '') : base + (quote ? ' / ' + quote : '')) + ' <span>· ' + escapeHtml(EX_BRAND(p.ex)) + '</span></div>' +
+    '<div class="gp-d-kind">' + (perp ? 'Perpetuo' : m && m.stock ? 'Acción tokenizada' : 'Spot') + ' · Cripto</div>' +
+    '<div class="gp-d-price"><b id="gpDPrice">' + fmtPx(live) + '</b><small>' + escapeHtml(quote || '') + '</small><span id="gpDChg"></span></div>' +
+    '<div class="gp-d-live"><i></i>Mercado abierto · en vivo</div>' +
+    '<div class="gp-d-range"><div class="gp-d-range-lbl"><span>Mín. 24h</span><span>Rango del día</span><span>Máx. 24h</span></div>' +
+      '<div class="gp-d-bar"><i id="gpDRangeFill"></i><b id="gpDRangeDot"></b></div>' +
+      '<div class="gp-d-range-lbl gp-d-range-val"><span>' + fmtPx(st.low) + '</span><span></span><span>' + fmtPx(st.high) + '</span></div></div>' +
+    '<h4 class="gp-d-h">Estadísticas clave</h4>' +
+    '<div class="gp-d-stats">' + rows.map(([k, v]) => '<div><span>' + k + '</span><b>' + v + '</b></div>').join('') + '</div>' +
+    (detailStats ? '' : '<p class="gp-muted gp-d-wait">' + (detailStats === false ? 'Este exchange no entregó las estadísticas de 24 h desde tu red.' : 'Cargando estadísticas…') + '</p>');
+  paintDetailPrice();
+}
+function paintDetailPrice(){
+  const pe = $('#gpDPrice'); if(!pe || !state.symbol) return;
+  const id = state.symbol, st = detailStats || {};
+  const live = (watchPrices[id] && watchPrices[id].price) || (bars.length && symInfo && symInfo.id === id ? bars[bars.length - 1].close : null) || st.last;
+  const open = (watchPrices[id] && watchPrices[id].open) || st.open;
+  pe.textContent = fmtPx(live);
+  const ce = $('#gpDChg');
+  if(live && open){
+    const d = live - open, pc = d / open * 100;
+    ce.textContent = (d >= 0 ? '+' : '−') + fmtPx(Math.abs(d)) + '  ' + (pc >= 0 ? '+' : '−') + Math.abs(pc).toFixed(2) + '%';
+    ce.className = d >= 0 ? 'up' : 'dn'; pe.className = d >= 0 ? 'up' : 'dn';
+  }
+  if(st.high > st.low && live){
+    const f = Math.max(0, Math.min(1, (live - st.low) / (st.high - st.low)));
+    $('#gpDRangeFill').style.width = (f * 100) + '%'; $('#gpDRangeDot').style.left = (f * 100) + '%';
+  }
+}
+async function loadDetailStats(){
+  clearTimeout(detailTimer);
+  if(!detailEl || state.detailHidden || state.detailCollapsed || !state.symbol) return;
+  const id = state.symbol, p = parseSymbolId(id);
+  if(!p || !p.adapter.getStats){ detailStats = false; renderDetail(); return; }
+  try {
+    const st = await p.adapter.getStats(p.sym);
+    if(state.symbol !== id) return;
+    detailStats = st; renderDetail();
+  } catch(e){ if(state.symbol === id && !detailStats){ detailStats = false; renderDetail(); } }
+  if(state.symbol === id) detailTimer = setTimeout(loadDetailStats, 20000);
+}
+function refreshDetail(){ detailFor = null; renderDetail(); loadDetailStats(); }
+if(detailEl){
+  $('#gpDetailHead').addEventListener('click', e => {
+    const b = e.target.closest('[data-dact]'); if(!b) return;
+    if(b.dataset.dact === 'fold'){ state.detailCollapsed = !state.detailCollapsed; }
+    else state.detailHidden = true;
+    saveState(); applyDetailLayout(); renderDetail(); loadDetailStats();
+  });
+  $('#gpDetailToggle').addEventListener('click', () => {
+    state.detailHidden = !state.detailHidden; if(!state.detailHidden) state.detailCollapsed = false;
+    saveState(); applyDetailLayout(); renderDetail(); loadDetailStats();
+  });
+  // arrastrar la rayita de arriba: agranda / achica el panel
+  $('#gpDetailGrip').addEventListener('pointerdown', e => {
+    if(state.detailCollapsed) return;
+    e.preventDefault();
+    const y0 = e.clientY, h0 = detailEl.getBoundingClientRect().height;
+    const max = $('#gpWatch').getBoundingClientRect().height - 140;
+    const move = ev => { state.detailH = Math.round(Math.max(150, Math.min(max, h0 + (y0 - ev.clientY)))); detailEl.style.height = state.detailH + 'px'; };
+    const up = () => { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); saveState(); };
+    window.addEventListener('pointermove', move); window.addEventListener('pointerup', up);
+  });
+  applyDetailLayout();
 }
 $('#gpWatchList').addEventListener('click', e => {
   const row = e.target.closest('[data-id]'); if(!row) return;
@@ -1648,7 +2088,7 @@ $('#gpWatchList').addEventListener('click', e => {
   document.body.classList.remove('gp-watch-open');
 });
 $('#gpWatchAdd').addEventListener('click', () => {
-  if(!state.watchlist.includes(state.symbol)){ state.watchlist.push(state.symbol); saveState(); renderWatchlist(); toast(shortLabel(state.symbol) + ' agregado a tu lista.'); }
+  if(!state.watchlist.includes(state.symbol)){ state.watchlist.push(state.symbol); saveState(); renderWatchlist(); toast(shortLabel(state.symbol) + ' (' + EX_LABEL[parseSymbolId(state.symbol).ex] + ') agregado a tu lista.'); }
   else toast('Ya está en tu lista.');
 });
 /* en computador el panel se oculta (el grafico se agranda); en tablet/celular se abre encima */
@@ -1690,9 +2130,11 @@ listMenu.addEventListener('click', e => {
 });
 
 /* las leyendas de los paneles de abajo se reubican si cambia el tamano */
-new ResizeObserver(() => renderLegend()).observe(container);
+new ResizeObserver(() => { renderLegend(); placeScaleBtns(); }).observe(container);
+chart.timeScale().subscribeSizeChange(() => placeScaleBtns());
 
 /* ------------------------------ arranque ------------------------------ */
+applyScaleSide();
 applyChartStyle();
 createMainSeries();
 initDrawings();
@@ -1702,7 +2144,7 @@ renderWatchlist();
 // listas de simbolos: la del exchange abierto (nombre y decimales del encabezado) y las de la lista
 [...new Set([(parseSymbolId(state.symbol) || {}).ex || 'BINANCE'].concat(state.watchlist.map(id => (parseSymbolId(id) || {}).ex).filter(Boolean)))].forEach(ex => {
   loadSymbols(ex).then(list => {
-    if(symInfo && symInfo.ex === ex && !symInfo.meta){ symInfo.meta = list.find(s => s.id === symInfo.id) || null; updateHeader(); }
+    if(symInfo && symInfo.ex === ex && !symInfo.meta){ symInfo.meta = list.find(s => s.id === symInfo.id) || null; updateHeader(); renderDetail(); }
     renderWatchlist();
   });
 });

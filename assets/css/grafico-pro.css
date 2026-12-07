@@ -265,3 +265,155 @@ body.gp-tv-mode .gp-tools,body.gp-tv-mode .gp-top-ctrls,body.gp-tv-mode .gp-perp
 .gp-loadbar[hidden]{display:none}
 .gp-loadbar::before{content:"";position:absolute;top:0;bottom:0;width:35%;background:linear-gradient(90deg,transparent,var(--gp-accent),transparent);animation:gpLoad 0.9s linear infinite}
 @keyframes gpLoad{from{left:-35%}to{left:100%}}
+/* botones A (automatico) y L (logaritmica) en la esquina de la escala de precio, como TradingView */
+.gp-scale-btns{position:absolute;right:0;bottom:0;z-index:4;display:flex;align-items:center;justify-content:center;gap:4px;pointer-events:none}
+.gp-scale-btns button{pointer-events:auto;width:22px;height:20px;border-radius:5px;font-size:11.5px;font-weight:700;color:#8a93ab;border:1px solid transparent;background:rgba(16,20,24,.9);line-height:1}
+.gp-scale-btns button:hover{color:var(--gp-text);border-color:var(--gp-border)}
+.gp-scale-btns button.is-on{color:var(--gp-accent);background:rgba(91,141,239,.16);border-color:rgba(91,141,239,.35)}
+body.gp-tv-mode .gp-scale-btns{display:none}
+
+/* ---- buscador de simbolos como TradingView (dic-2026): mas ancho, logos, filtros y "+N" ---- */
+.gp-modal-sym{padding-top:6vh}
+.gp-dialog-sym{position:relative;width:min(1000px,100%);height:min(780px,88vh);padding:0;overflow:hidden;background:#0f1320}
+.gp-ss-head{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--gp-border)}
+.gp-ss-glass{width:24px;height:24px;color:#8a93ab}
+.gp-ss-input{text-transform:uppercase;flex:1;min-width:0;background:none;border:0;outline:none;color:var(--gp-text);font:inherit;font-size:20px;font-weight:500;letter-spacing:.3px;padding:4px 0}
+.gp-ss-input::placeholder{text-transform:none;color:#5c6480;font-weight:400}
+.gp-ss-clear{color:var(--gp-dim);font-size:14px;padding:6px 8px;border-radius:6px}
+.gp-ss-clear:hover{color:var(--gp-text);background:var(--gp-panel2)}
+.gp-ss-vsep{width:1px;height:22px;background:var(--gp-border)}
+.gp-ss-filters{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--gp-border);flex-wrap:wrap}
+.gp-ss-types{display:flex;gap:6px;flex-wrap:wrap}
+.gp-ss-types button,.gp-ss-srcbtn{display:inline-flex;align-items:center;gap:8px;padding:7px 14px;border-radius:20px;font-size:13.5px;font-weight:500;color:#c3c9d9;background:#1a2033;border:1px solid transparent;white-space:nowrap}
+.gp-ss-types button:hover,.gp-ss-srcbtn:hover{background:#232a40}
+.gp-ss-types button.is-on{background:#e6e9f2;color:#10131d;font-weight:600}
+.gp-ss-types button i{font-style:normal;font-size:12px;opacity:.7;padding-left:8px;border-left:1px solid rgba(16,19,29,.3)}
+.gp-ss-src{position:relative}
+.gp-ss-srcbtn svg{width:15px;height:15px}
+.gp-ss-srcbtn.is-on{border-color:rgba(91,141,239,.55);color:#fff}
+.gp-ss-srcmenu{position:absolute;left:0;top:calc(100% + 6px);z-index:5;min-width:250px;max-height:min(420px,60vh);overflow-y:auto;background:#151a2c;border:1px solid var(--gp-border);border-radius:12px;padding:6px;box-shadow:0 14px 40px rgba(0,0,0,.6)}
+.gp-ss-srcmenu[hidden]{display:none}
+.gp-ss-srcmenu button{display:flex;align-items:center;gap:10px;width:100%;padding:8px 10px;border-radius:8px;font-size:13.5px;text-align:left}
+.gp-ss-srcmenu button span{flex:1}
+.gp-ss-srcmenu button small{color:var(--gp-dim);font-size:11.5px}
+.gp-ss-srcmenu button:hover{background:var(--gp-panel2)}
+.gp-ss-srcmenu button.is-on{background:rgba(91,141,239,.16);color:#fff}
+.gp-ss-all{flex:0 0 22px!important;height:22px;border-radius:50%;background:#232a40;display:grid;place-items:center;font-size:13px;color:var(--gp-dim)}
+.gp-dialog-sym .gp-sym-list{margin:0;padding:6px 8px}
+.gp-ss-row{display:flex;align-items:center;gap:14px;padding:10px 12px;border-radius:10px;cursor:pointer;min-height:58px}
+.gp-ss-row:hover,.gp-ss-row.is-sel{background:#1a2033}
+.gp-ss-subrow{min-height:44px;padding-top:6px;padding-bottom:6px;background:rgba(255,255,255,.015)}
+.gp-ss-indent{width:32px;flex:none}
+.gp-logo{width:32px;height:32px;border-radius:50%;flex:none;object-fit:cover;background:#1a2033}
+.gp-logo-txt{display:grid;place-items:center;color:#fff;font-weight:700;font-size:14px}
+.gp-ss-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;line-height:1.25}
+.gp-ss-main b{font-size:16px;font-weight:600;color:#6f9bff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gp-ss-main b mark{background:none;color:#a9c4ff;font-weight:700}
+.gp-ss-main small{font-size:13px;color:#7f95d6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gp-ss-tag{font-style:normal;font-size:10px;font-weight:700;letter-spacing:.5px;color:#aeb6cc;background:#262d42;border-radius:4px;padding:2px 6px;margin-left:6px;vertical-align:1px}
+.gp-ss-ex{font-size:13.5px;color:#c3c9d9;white-space:nowrap;text-align:right;min-width:90px}
+.gp-ss-more,.gp-ss-more-ph{flex:none;width:62px}
+.gp-ss-more{display:inline-flex;align-items:center;justify-content:center;gap:2px;height:30px;border-radius:16px;background:#232a40;font-size:13px;font-weight:600;color:#e6e9f2}
+.gp-ss-more:hover{background:#2c3550}
+.gp-ss-more svg{width:14px;height:14px;transition:transform .15s}
+.gp-ss-more.is-open svg{transform:rotate(180deg)}
+.gp-exlogo{width:26px;height:26px;border-radius:50%;flex:none;object-fit:cover;background:#1a2033}
+.gp-exlogo-sm{width:20px;height:20px}
+.gp-exlogo-tv{display:grid;place-items:center;font-size:9.5px;font-weight:800;color:#c3c9d9;background:#262d42}
+.gp-ss-note{padding:4px 12px}
+.gp-dialog-sym .gp-sym-sec{margin:8px 4px 2px}
+.gp-ss-foot{font-size:11.5px;color:#5c6480;padding:8px 16px;border-top:1px solid var(--gp-border)}
+@media (max-width:720px){
+  .gp-modal-sym{padding:0}
+  .gp-dialog-sym{height:100%;border-radius:0}
+  .gp-ss-head{padding:10px 12px}
+  .gp-ss-input{font-size:17px}
+  .gp-ss-filters{padding:8px 12px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+  .gp-ss-filters::-webkit-scrollbar{display:none}
+  .gp-ss-types{flex-wrap:nowrap}
+  .gp-ss-types button,.gp-ss-srcbtn{padding:6px 11px;font-size:13px}
+  .gp-ss-src{position:static}
+  .gp-ss-srcmenu{left:12px;right:12px;top:118px;min-width:0}
+  .gp-ss-row{gap:10px;padding:8px;min-height:52px}
+  .gp-ss-ex{display:none}
+  .gp-ss-main b{font-size:15px}
+  .gp-ss-main small{font-size:12px}
+  .gp-ss-more,.gp-ss-more-ph{width:52px}
+  .gp-ss-foot{display:none}
+}
+.gp-sym-list .gp-ss-more{width:62px;justify-content:center;padding:0}
+@media (max-width:720px){ .gp-sym-list .gp-ss-more{width:52px} }
+
+/* ---- lista de seguimiento como TradingView + panel de detalle (dic-2026) ---- */
+.gp-watch{width:340px}
+.gp-watch-head{padding:8px 8px 6px 10px;gap:2px}
+.gp-watch-head .gp-icon-btn{width:32px;height:32px}
+#gpDetailToggle.is-on{color:var(--gp-accent)}
+.gp-watch-cols{grid-template-columns:1fr 84px 66px 60px;padding:4px 10px 6px;text-transform:none;letter-spacing:0;font-size:12px;border-bottom:1px solid var(--gp-border)}
+.gp-w-row{position:relative;grid-template-columns:1fr 84px 66px 60px;padding:6px 10px;min-height:38px}
+.gp-w-open{flex-direction:row;align-items:center;gap:8px}
+.gp-w-open b{font-size:13.5px;font-weight:600}
+.gp-w-logo{position:relative;flex:none;display:inline-flex}
+.gp-logo-sm{width:22px;height:22px;font-size:11px}
+.gp-w-exbadge{position:absolute;right:-4px;bottom:-3px;width:12px;height:12px;border:1.5px solid var(--gp-panel)}
+.gp-w-diff{font-family:'Space Mono',monospace;font-size:11.5px;text-align:right;white-space:nowrap}
+.gp-w-price{font-size:12.5px}
+.gp-w-chg{font-size:11.5px}
+.gp-w-del{position:absolute;right:4px;top:50%;transform:translateY(-50%);background:var(--gp-panel2);border-radius:6px}
+.gp-w-empty{padding:10px}
+/* detalle */
+.gp-detail{flex:none;display:flex;flex-direction:column;min-height:0;border-top:1px solid var(--gp-border);background:#0e1225;position:relative}
+body.gp-detail-off .gp-detail{display:none}
+.gp-detail-grip{height:8px;cursor:ns-resize;flex:none;position:relative}
+.gp-detail-grip::after{content:'';position:absolute;left:50%;top:3px;width:34px;height:3px;margin-left:-17px;border-radius:2px;background:#2a3250}
+.gp-detail-grip:hover::after{background:var(--gp-accent)}
+.gp-detail.is-collapsed .gp-detail-grip{cursor:default}
+.gp-detail.is-collapsed .gp-detail-body{display:none}
+.gp-detail-head{display:flex;align-items:center;gap:8px;padding:0 6px 6px 12px;flex:none}
+.gp-detail-head b{font-size:15px}
+.gp-d-btn{width:28px!important;height:28px!important;color:var(--gp-dim)}
+.gp-d-btn svg{width:16px;height:16px}
+.gp-detail-body{flex:1;overflow-y:auto;padding:0 14px 14px;min-height:0}
+.gp-d-name{font-size:13px;color:#c3c9d9}
+.gp-d-name span{color:var(--gp-dim)}
+.gp-d-kind{font-size:12px;color:var(--gp-dim);margin-top:2px}
+.gp-d-price{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 8px;margin-top:10px}
+.gp-d-price b{font-size:28px;font-weight:700;font-family:'Space Grotesk',sans-serif;letter-spacing:-.3px;color:var(--gp-text)}
+.gp-d-price b.up{color:var(--gp-up)} .gp-d-price b.dn{color:var(--gp-dn)}
+.gp-d-price small{font-size:12px;color:var(--gp-dim)}
+.gp-d-price span{font-family:'Space Mono',monospace;font-size:13px;white-space:pre}
+.gp-d-live{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--gp-up);margin-top:4px}
+.gp-d-live i{width:7px;height:7px;border-radius:50%;background:var(--gp-up);box-shadow:0 0 0 3px rgba(38,166,154,.18)}
+.gp-d-range{margin-top:14px}
+.gp-d-range-lbl{display:flex;justify-content:space-between;font-size:11px;color:var(--gp-dim)}
+.gp-d-range-val{font-family:'Space Mono',monospace;color:#c3c9d9;font-size:11.5px}
+.gp-d-bar{position:relative;height:4px;border-radius:3px;background:#232a40;margin:6px 0}
+.gp-d-bar i{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:linear-gradient(90deg,#3e5e8d,var(--gp-accent))}
+.gp-d-bar b{position:absolute;top:50%;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:#e6e9f2;box-shadow:0 0 0 2px #0e1225}
+.gp-d-h{font-size:13px;font-weight:700;margin:16px 0 6px;color:var(--gp-text)}
+.gp-d-stats > div{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid rgba(35,42,64,.6);font-size:12.5px}
+.gp-d-stats span{color:var(--gp-dim)}
+.gp-d-stats b{font-weight:600;font-family:'Space Mono',monospace;font-size:12px;text-align:right}
+.gp-d-wait{font-size:12px}
+@media (max-width:720px){ .gp-watch{width:min(360px,92vw)} }
+
+/* ---- menu de clic derecho de la escala de precio (como TradingView) ---- */
+.gp-ctx{min-width:330px;padding:6px 0;background:#151a2c;border-radius:10px}
+.gp-ctx button{display:flex;align-items:center;gap:10px;width:100%;padding:8px 14px;border-radius:0;font-size:13.5px;text-align:left;color:var(--gp-text)}
+.gp-ctx button:hover{background:#1f2640}
+.gp-ck{width:16px;height:16px;flex:none;color:var(--gp-text)}
+span.gp-ck{display:inline-block}
+.gp-cx-ic{width:16px;height:16px;flex:none;color:#c3c9d9}
+.gp-cx-l{flex:1;white-space:nowrap}
+.gp-ctx kbd{font-family:inherit;font-size:11.5px;color:var(--gp-dim);white-space:nowrap}
+.gp-cx-sep{height:1px;background:var(--gp-border);margin:5px 0}
+.gp-cx-sub{position:relative}
+.gp-cx-arr{width:15px;height:15px;color:var(--gp-dim)}
+.gp-cx-fly{display:none;position:absolute;left:100%;top:-6px;min-width:250px;background:#151a2c;border:1px solid var(--gp-border);border-radius:10px;padding:6px 0;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.gp-ctx.gp-cx-flip .gp-cx-fly{left:auto;right:100%}
+.gp-cx-sub:hover > .gp-cx-fly,.gp-cx-sub.is-open > .gp-cx-fly{display:block}
+@media (max-width:720px){ .gp-ctx{min-width:0;width:calc(100vw - 16px)} .gp-cx-fly{position:static;border:0;box-shadow:none;padding:0 0 0 18px} .gp-ctx kbd{display:none} }
+.gp-watch-cols,.gp-w-row{grid-template-columns:1fr 76px 60px 54px;gap:4px}
+.gp-w-open b{font-size:13px;letter-spacing:-.1px}
+.gp-w-price{font-size:12px}
+.gp-w-diff,.gp-w-chg{font-size:11px}

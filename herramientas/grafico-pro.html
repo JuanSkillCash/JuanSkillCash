@@ -7,9 +7,9 @@
      (es una app a pantalla completa, sin el menu del sitio). Codigo en assets/js/grafico-pro/ y
      assets/css/grafico-pro.css. noindex mientras sea beta. -->
 <meta name="robots" content="noindex">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://s3.tradingview.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://skillcash-mercados.juanchodigital86.workers.dev wss://fapi.bitunix.com https://api.bitget.com wss://ws.bitget.com https://api.bybit.com wss://stream.bybit.com https://data-api.binance.vision wss://data-stream.binance.vision https://fapi.binance.com wss://fstream.binance.com; frame-src https://www.tradingview-widget.com https://s.tradingview.com https://www.tradingview.com https://s3.tradingview.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://s3.tradingview.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https://assets.coincap.io https://coin-images.coingecko.com; connect-src 'self' https://skillcash-mercados.juanchodigital86.workers.dev wss://fapi.bitunix.com https://api.bitget.com wss://ws.bitget.com https://api.bybit.com wss://stream.bybit.com https://data-api.binance.vision wss://data-stream.binance.vision https://fapi.binance.com wss://fstream.binance.com https://www.okx.com wss://ws.okx.com https://api.exchange.coinbase.com wss://ws-feed.exchange.coinbase.com https://api.kraken.com wss://ws.kraken.com https://www.bitstamp.net wss://ws.bitstamp.net https://api.gateio.ws wss://api.gateio.ws wss://fx-ws.gateio.ws https://api.huobi.pro wss://api.huobi.pro https://api.crypto.com wss://stream.crypto.com https://api.coingecko.com; frame-src https://www.tradingview-widget.com https://s.tradingview.com https://www.tradingview.com https://s3.tradingview.com; object-src 'none'; base-uri 'self'; form-action 'self'">
 <title>Gráfico Pro – SkillCash Tools</title>
-<meta name="description" content="Gráfico profesional gratis: velas en vivo de Bitunix, Bitget, Bybit y Binance, indicadores sin límite, dibujos y lista de seguimiento.">
+<meta name="description" content="Gráfico profesional gratis: velas en vivo de Binance, Bitget, Bybit, OKX, Coinbase, Kraken, Bitstamp, Gate, HTX, Crypto.com y Bitunix, indicadores sin límite, dibujos y lista de seguimiento.">
 <meta name="theme-color" content="#101418">
 <link rel="icon" type="image/png" href="/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -63,6 +63,10 @@
       <div class="gp-toast" id="gpToast" hidden></div>
       <button class="gp-draw-done" id="gpDrawDone" type="button" hidden>✓ Terminar</button>
       <div class="gp-toolmenu" id="gpToolMenu" hidden></div>
+      <div class="gp-scale-btns" id="gpScaleBtns">
+        <button type="button" data-sb="auto" title="Automático (adapta los datos a la pantalla)">A</button>
+        <button type="button" data-sb="log" title="Escala logarítmica">L</button>
+      </div>
       <div class="gp-tv" id="gpTv" hidden></div>
     </main>
 
@@ -70,12 +74,18 @@
       <div class="gp-watch-head">
         <button class="gp-list-name" id="gpWatchName" title="Cambiar de lista, crear o renombrar">Mi lista</button>
         <div class="gp-list-menu" id="gpListMenu" hidden></div>
-        <button class="gp-btn gp-btn-sm" id="gpWatchAdd" title="Agregar el gráfico actual">+ Agregar</button>
+        <button class="gp-icon-btn" id="gpWatchAdd" title="Agregar el gráfico actual a la lista"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+        <button class="gp-icon-btn" id="gpDetailToggle" title="Mostrar u ocultar el detalle del activo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 13h16"/></svg></button>
         <button class="gp-icon-btn gp-watch-close" id="gpWatchClose" title="Ocultar el panel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
       </div>
-      <div class="gp-watch-cols"><span>Símbolo</span><span>Último</span><span>24h</span></div>
+      <div class="gp-watch-cols"><span>Símbolo</span><span>Última</span><span>Cbo</span><span>Cbo%</span></div>
       <div class="gp-watch-list" id="gpWatchList"></div>
-      <p class="gp-watch-foot">Datos: Bitunix, Bitget, Bybit y Binance, en vivo. Gráfico: TradingView Lightweight Charts™.</p>
+      <section class="gp-detail" id="gpDetail" aria-label="Detalle del activo">
+        <div class="gp-detail-grip" id="gpDetailGrip" title="Arrastra para agrandar o achicar"></div>
+        <div class="gp-detail-head" id="gpDetailHead"></div>
+        <div class="gp-detail-body" id="gpDetailBody"></div>
+      </section>
+      <p class="gp-watch-foot">Datos en vivo de 11 exchanges (Binance, Bitget, Bybit, OKX, Coinbase, Kraken, Bitstamp, Gate, HTX, Crypto.com, Bitunix) y CoinGecko. Gráfico: TradingView Lightweight Charts™.</p>
     </aside>
   </div>
 </div>
@@ -88,6 +98,7 @@
     <button type="submit">Ir</button>
   </form>
 </div>
+<div class="gp-menu gp-ctx" id="gpScaleMenu" role="menu" hidden></div>
 <div class="gp-menu" id="gpTypeMenu" hidden>
   <button data-type="candles">Velas</button>
   <button data-type="hollow">Velas huecas</button>
@@ -98,22 +109,24 @@
 </div>
 
 <!-- ventanas -->
-<div class="gp-modal" id="gpSymModal" hidden>
-  <div class="gp-dialog gp-dialog-tall" role="dialog" aria-label="Buscar símbolo">
-    <div class="gp-dialog-head"><b>Buscar</b><button class="gp-icon-btn" data-close title="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-    <input class="gp-search" id="gpSymInput" placeholder="Ej.: SOL, oro, tesla, EURUSD, peso colombiano…" autocomplete="off" spellcheck="false">
-    <div class="gp-tabs" id="gpSymTabs">
-      <button data-ex="ALL" class="is-on">Todos</button>
-      <button data-ex="BINANCE">Binance Spot</button>
-      <button data-ex="BINANCEF">Binance Futuros</button>
-      <button data-ex="BITGETS">Bitget Spot</button>
-      <button data-ex="BITGET">Bitget</button>
-      <button data-ex="BYBITS">Bybit Spot</button>
-      <button data-ex="BYBIT">Bybit</button>
-      <button data-ex="BITUNIX">Bitunix</button>
-      <button data-ex="TV">Acciones, índices y divisas</button>
+<div class="gp-modal gp-modal-sym" id="gpSymModal" hidden>
+  <div class="gp-dialog gp-dialog-sym" role="dialog" aria-label="Buscar símbolo">
+    <div class="gp-ss-head">
+      <svg class="gp-ss-glass" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M20 20l-4.6-4.6"/></svg>
+      <input class="gp-ss-input" id="gpSymInput" placeholder="Buscar: BTC, SOL, oro, tesla, EURUSD…" autocomplete="off" spellcheck="false" aria-label="Buscar símbolo">
+      <button type="button" class="gp-ss-clear" id="gpSymClear">Borrar</button>
+      <span class="gp-ss-vsep"></span>
+      <button class="gp-icon-btn" data-close title="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <div class="gp-ss-filters">
+      <div class="gp-ss-types" id="gpSymTypes"></div>
+      <div class="gp-ss-src">
+        <button type="button" class="gp-ss-srcbtn" id="gpSymSrcBtn"></button>
+        <div class="gp-ss-srcmenu" id="gpSymSrcMenu" hidden></div>
+      </div>
     </div>
     <div class="gp-sym-list" id="gpSymList"></div>
+    <div class="gp-ss-foot">Escribe sobre el gráfico para buscar · ↑ ↓ para moverte · Enter para abrir</div>
   </div>
 </div>
 <div class="gp-modal" id="gpIndModal" hidden>
@@ -132,6 +145,7 @@
 
 <script src="/assets/vendor/lightweight-charts-5.3.0/lightweight-charts.standalone.production.js"></script>
 <script src="/assets/js/grafico-pro/datos.js?v=7253015c"></script>
+<script src="/assets/js/grafico-pro/datos-mas.js?v=1"></script>
 <script src="/assets/js/grafico-pro/indicadores.js?v=b646a8b3"></script>
 <script src="/assets/js/grafico-pro/dibujos.js?v=de40ee1c"></script>
 <script src="/assets/js/grafico-pro/app.js?v=5701f8c0"></script>

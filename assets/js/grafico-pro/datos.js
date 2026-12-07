@@ -292,11 +292,12 @@ function makeHub(cfg){
         for(let i = 0; i < keys.length; i += cfg.batch) send(cfg.subMsg(keys.slice(i, i + cfg.batch)));
       },
       onMessage(m){
+        if(cfg.onRaw && cfg.onRaw(m, x => sock && sock.send(x))) return; // ej. responder el "heartbeat"
         const k = cfg.keyOf(m); if(!k) return;
         const set = handlers.get(k);
         if(set) set.forEach(fn => { try { fn(m); } catch(e){ console.error(e); } });
       },
-      pingMs: cfg.pingMs, ping: () => cfg.ping,
+      pingMs: cfg.pingMs, ping: () => (typeof cfg.ping === 'function' ? cfg.ping() : cfg.ping),
     });
   }
   return {
@@ -485,5 +486,7 @@ function parseSymbolId(id){
   return { id, ex: m[1], sym: m[2], adapter: EXCHANGES[m[1]] };
 }
 
-window.GPDatos = { sleep, EXCHANGES, TF_MS, NATIVE_TFS, nextBarStart, parseSymbolId, precFromPrice };
+/* datos-mas.js agrega mas exchanges (OKX, Coinbase, Kraken...) a este mismo objeto EXCHANGES */
+window.GPDatos = { sleep, EXCHANGES, TF_MS, NATIVE_TFS, nextBarStart, parseSymbolId, precFromPrice,
+  getJSON, withRetry, makeSocket, makeHub, WORKER_ROOT, bybitGet, bitgetGet };
 })();
