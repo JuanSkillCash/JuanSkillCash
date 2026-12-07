@@ -148,6 +148,9 @@ animación y la tarjeta para compartir en 1400px y 390px.
   "Vidrio Doble" (`.skc-plate`). `.skc-plate` comparte las reglas de `.tool-detail-card` en `app.css`:
   4 remaches y las cajitas de adentro en `--glass-2`. Lo nuevo debe seguir esta misma identidad.
 - **Clasificación mundial** (Juan pidió rango, cicatrices y racha, NUNCA el volumen):
+  **Solo usuarios reales**: el SQL deja FUERA al dueño (Juan) y al probador (Jeison Velandia) por
+  su user_id (mismos de `WIP_UNLOCKED_USER_IDS`). Un probador nuevo hay que sumarlo también en el SQL.
+  Por eso a Juan el cuadro "Puesto en la manada" le muestra "—".
   - Viene de la función `get_rank_leaderboard()` en `scripts/sql/create_rank_leaderboard.sql`, que
     se corre una vez en el SQL editor de Supabase.
   - Devuelve el top 50 más la fila de quien la mira.
