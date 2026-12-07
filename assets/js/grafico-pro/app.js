@@ -272,9 +272,12 @@ function volumeProfilePrimitive(ind){
         line(pocPrice, hexA(p.cPoc, 0.9), [], true);
         const y = series.priceToCoordinate(pocPrice);
         if(y != null){
-          c.font = '600 10px system-ui, sans-serif'; c.fillStyle = p.cPoc; c.textBaseline = 'bottom';
-          c.textAlign = right ? 'right' : 'left';
-          c.fillText('POC ' + fmt(pocPrice), right ? mediaSize.width - W - 4 : W + 4, y - 2);
+          c.font = '600 10px system-ui, sans-serif'; c.textBaseline = 'middle';
+          const txt = 'POC ' + fmt(pocPrice), tw = c.measureText(txt).width + 10;
+          const x0 = right ? mediaSize.width - W - tw - 4 : W + 4;
+          c.fillStyle = 'rgba(11,14,26,0.85)'; c.fillRect(x0, y - 8, tw, 16);
+          c.strokeStyle = hexA(p.cPoc, 0.9); c.lineWidth = 1; c.strokeRect(x0 + 0.5, y - 7.5, tw - 1, 15);
+          c.fillStyle = p.cPoc; c.textAlign = 'left'; c.fillText(txt, x0 + 5, y);
         }
       }
       if(p.showVa){
