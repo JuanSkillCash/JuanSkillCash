@@ -29,6 +29,8 @@ try { state = Object.assign({}, DEFAULT_STATE, JSON.parse(localStorage.getItem(S
 // dic-2026: el RSI paso a ser el "RSI con divergencias" (periodo 6...). Un RSI guardado con el
 // formato viejo (solo {length}) arranca con la configuracion nueva por defecto.
 (state.indicators || []).forEach(i => { if(i.type === 'rsi' && i.params && !('maType' in i.params)) i.params = {}; });
+// dic-2026: el perfil de volumen paso de verde/rojo a los colores de las velas de Juan
+(state.indicators || []).forEach(i => { if(i.type === 'vp' && i.params && i.params.cUp === '#26a69a' && i.params.cDn === '#ef5350'){ i.params.cUp = '#b7d8e7'; i.params.cDn = '#3e5e8d'; } });
 function saveState(){ try { localStorage.setItem(STORE, JSON.stringify(state)); } catch(e){} }
 // ?s=BINANCE:ETHUSDT&tf=4h en la direccion abre ese simbolo (para compartir un enlace)
 (function(){
@@ -351,7 +353,7 @@ function rebuildIndicators(){
 let lastIndValues = {};
 function updateIndicatorData(full){
   if(volSeries){
-    const vol = bars.map((b, i, arr) => ({ time: b.time, value: b.volume, color: barUp(b, i, arr) ? CANDLE_UP + '55' : CANDLE_DN + '88' }));
+    const vol = bars.map(b => ({ time: b.time, value: b.volume, color: b.close >= b.open ? UP + '66' : DOWN + '66' }));
     if(full) volSeries.setData(vol); else if(vol.length) volSeries.update(vol[vol.length - 1]);
   }
   lastIndValues = {};
