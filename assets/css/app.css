@@ -5818,3 +5818,97 @@ body:has(.sidebar.mobile-open) #pwaInstallBtn{display:none !important}
   .tool-card.tc-premium:hover .tch-device,.tool-card.tc-premium:hover .tch-panel,.tool-card.tc-premium:hover .tch-pool{transform:none}
 }
 .tool-card.tc-premium p{margin-bottom:14px}
+
+/* ---- revision visual final de las 26 tarjetas .tc-premium (dic-2026) ----
+   1) Titulos: la etiqueta (GRATIS / EN CONSTRUCCION) baja debajo del titulo en las 4 categorias,
+      como ya estaba en La Guarida. Antes, al lado del titulo le robaba casi la mitad del ancho y
+      partia "Calculadora / de / Futuros" en 3-4 renglones entre 900 y 1280px y en celular. El alto
+      de la cabecera queda casi igual (2 renglones de titulo + etiqueta = antes 3 renglones).
+   2) Boton siempre anclado abajo (La Guarida lo tenia con margin-top fijo y quedaba desalineado
+      entre tarjetas de una misma fila) y subtitulo/etiqueta con alto de linea fijo (el candado
+      emoji cambiaba la altura segun la tarjeta).
+   3) tl-h* / tl-l*: un poco mas de luz solo en las ilustraciones que la medicion dio apagadas
+      (h = objeto central, l = grafico de la izquierda). */
+.tool-card.tc-premium .tool-card-head{flex-wrap:wrap;row-gap:8px}
+.tool-card.tc-premium .tool-card-headtitle{flex:1 1 calc(100% - 60px)}
+.tool-card.tc-premium .tool-card-tag{margin-left:36px;line-height:14px}
+.tool-card.tc-premium .tool-card-head h3{min-height:2.5em}
+.tool-card.tc-premium .tool-card-sub{line-height:16px;margin-top:6px}
+.tool-card.tc-premium .tool-card-btn{margin-top:auto}
+.tc-holo.tl-h1 .tch-device{filter:brightness(1.16) drop-shadow(0 6px 10px rgba(0,0,0,.55)) drop-shadow(0 0 8px color-mix(in srgb, var(--sb-glow) 32%, transparent))}
+.tc-holo.tl-h2 .tch-device{filter:brightness(1.3) drop-shadow(0 6px 10px rgba(0,0,0,.55)) drop-shadow(0 0 9px color-mix(in srgb, var(--sb-glow) 36%, transparent))}
+.tc-holo.tl-l1 .tch-chart{filter:brightness(1.3)}
+.tc-holo.tl-l2 .tch-chart{filter:brightness(1.6)}
+
+/* ---- Escala tipografica global (Juan, dic-2026: "los titulos siguen siendo demasiado grandes") ----
+   Niveles: titulo de categoria (placa de arriba, 5 categorias + Sonar + las demas que usan la
+   misma clase) > bienvenida de la placa > titulo de tarjeta > subtitulo/etiquetas > descripcion.
+   - Titulo de categoria: antes clamp(32px,5.4vw,56px) -> llegaba a 56px en escritorio.
+   - Titulo de tarjeta: antes 17px fijo; ahora depende del ancho de CADA tarjeta (cqi), de 14.5 a
+     16px, para que nombres largos ("Calculadora de Comisiones") queden en 2 renglones parejos. */
+.tool-section-banner-title,.indic-index-banner-title{font-size:clamp(26px,3.3vw,40px) !important;letter-spacing:.005em}
+.section-intro-title{font-size:18px;margin-bottom:6px}
+.tool-card:has(.tool-card-head){container-type:inline-size}
+.tool-card .tool-card-head h3{font-size:clamp(14.5px,5cqi,16px);line-height:1.28;letter-spacing:-.005em}
+.tool-card.tc-premium p{font-size:13px;line-height:1.58}
+/* laptops pequenas con el menu lateral abierto (901-1150px): en 3 columnas las tarjetas bajaban a
+   182-228px de ancho y los titulos/descripciones quedaban apretados; ahi pasan a 2 columnas (de 900
+   para abajo ya eran 2, y desde 1151px siguen las 3 de escritorio). */
+@media(min-width:901px) and (max-width:1150px){
+  .tool-grid:has(> .tool-card.tc-premium){grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+.tool-card.tc-premium .tool-card-btn{line-height:18px}
+
+/* ===================== SONAR DE MERCADO - pulido visual (dic-2026) =====================
+   Misma estructura (placas por categoria, 2 columnas, tarjetas compactas que se despliegan con el
+   chevron). Solo acabado: mas aire contra la placa, iconos con anillo cian visible, borde que se
+   enciende al pasar/abrir, divisor fino entre cabecera y detalle, detalle que aparece con un
+   fundido corto (sin JS: la clase .open la sigue poniendo renderIndicIndexList) y "Ver indicador"
+   relleno para que se identifique de un vistazo. */
+.indic-index-cards{gap:14px 16px;padding:2px 22px 24px}
+.indic-index-header{padding-left:22px;padding-right:22px}
+.indic-index-card{transition:border-color .22s ease, box-shadow .22s ease}
+.indic-index-card:hover{border-color:color-mix(in srgb, var(--sb-glow) 28%, transparent)}
+.indic-index-card.open{
+  border-color:color-mix(in srgb, var(--sb-glow) 34%, transparent);
+  box-shadow:inset 0 1px 0 color-mix(in srgb, var(--white) 9%, transparent), 0 18px 38px -18px rgba(2,4,12,.7), 0 0 26px -12px color-mix(in srgb, var(--sb-glow) 40%, transparent);
+}
+.indic-index-card-main{padding:17px 8px 17px 16px;gap:12px}
+.indic-index-card .indic-index-row-icon{width:34px;height:34px;
+  background:radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--sb-glow) 22%, var(--bg2)) 0%, var(--bg2) 75%);
+  border:1px solid color-mix(in srgb, var(--sb-glow) 32%, transparent);
+  box-shadow:0 0 12px -4px color-mix(in srgb, var(--sb-glow) 45%, transparent);
+  color:var(--sb-glow)}
+.indic-index-card-title{font-size:15px;letter-spacing:-.005em}
+.indic-index-card-short{font-size:12px;color:color-mix(in srgb, var(--muted2) 85%, var(--white))}
+.indic-index-card-chevron{transition:border-color .2s ease, background .2s ease, color .2s ease}
+.indic-index-card-chevron:hover,.indic-index-card.open .indic-index-card-chevron{border-color:color-mix(in srgb, var(--sb-glow) 45%, transparent);color:var(--sb-glow);background:color-mix(in srgb, var(--sb-glow) 8%, var(--bg2))}
+/* detalle: separado por un filo de luz, con mas aire, alineado con el texto (no con el icono) */
+.indic-index-card-detail{padding:14px 18px 18px 62px;position:relative}
+.indic-index-card.open .indic-index-card-detail{min-height:176px;animation:idxReveal .26s cubic-bezier(.23,1,.32,1)}
+.indic-index-card-detail::before{content:'';position:absolute;top:0;left:16px;right:16px;height:1px;
+  background:linear-gradient(90deg, transparent, color-mix(in srgb, var(--sb-glow) 40%, transparent) 20%, color-mix(in srgb, var(--sb-glow) 40%, transparent) 80%, transparent)}
+@keyframes idxReveal{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+.indic-index-card-tags{margin-bottom:12px}
+.indic-index-card-tag{color:color-mix(in srgb, var(--sb-glow) 70%, var(--white));border-color:color-mix(in srgb, var(--sb-glow) 22%, transparent);background:color-mix(in srgb, var(--sb-glow) 7%, transparent)}
+.indic-index-card-long{font-size:13px;line-height:1.62;color:color-mix(in srgb, var(--muted2) 88%, var(--white));margin-bottom:16px}
+.indic-index-card-cta{color:#000;background:var(--accent);border-color:var(--accent);padding:8px 16px;box-shadow:0 6px 18px -8px color-mix(in srgb, var(--sb-glow) 70%, transparent);transition:filter .15s ease}
+.indic-index-card-cta:hover{filter:brightness(1.12)}
+@media(max-width:640px){
+  .indic-index-cards{padding:2px 14px 18px}
+  .indic-index-header{padding-left:14px;padding-right:14px}
+  .indic-index-card-detail{padding:14px 16px 16px}
+  .indic-index-card.open .indic-index-card-detail{min-height:0}
+}
+@media(prefers-reduced-motion: reduce){ .indic-index-card.open .indic-index-card-detail{animation:none} }
+@media(max-width:640px){
+  .indic-index-card-main{padding:14px 4px 14px 12px;gap:10px}
+  .indic-index-card .indic-index-row-icon{width:30px;height:30px}
+  .indic-index-card-chevron{margin:auto 10px auto 6px}
+  .indic-index-cards{padding:2px 10px 16px}
+}
+/* escala tipografica (cont.): titulo dentro de cada herramienta (72 .calc-title, mayusculas con
+   degradado) - antes clamp(22px,4.5vw,32px) peso 900, competia con el titulo de la categoria;
+   ahora un escalon por debajo. Y el nombre de cada grupo de Sonar ("BTC", "Macro"...) un poco menor. */
+.calc-title{font-size:clamp(19px,2.6vw,26px);font-weight:800;letter-spacing:0}
+.indic-index-header-label{font-size:19px}

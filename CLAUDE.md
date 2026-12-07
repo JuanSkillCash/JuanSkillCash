@@ -238,3 +238,12 @@ por tarjeta: Zona de Caza `tch tbe tfe tpr tdc tuc tpc ttz`; El Banco `brq bpf b
 categorías, usar prefijos nuevos para no repetir IDs. En La Guarida reemplazaron el ícono
 provisional `.guarida-ph` (sin fotos de tiburones, como pidió Juan); el bloqueo sigue igual. El hover mueve `.tch-device`/`.tch-panel`
 con CSS `transform`: un escalado fijo va en un `<g transform>` ENVOLVENTE, no en ese mismo `<g>`.
+
+**Revisión final (dic-2026)**: en las 26 tarjetas `.tc-premium` la etiqueta (GRATIS / EN
+CONSTRUCCIÓN) va DEBAJO del título en las 4 categorías (antes solo en La Guarida); el título usa
+`cqi` (14,5–16px según el ancho de cada tarjeta); botón anclado abajo; entre 901 y 1150px la
+cuadrícula pasa a 2 columnas (en 3 las tarjetas bajaban a ~180px). Clases `tl-h1/tl-h2/tl-l1/tl-l2`
+en `.tc-holo` = más brillo a ilustraciones que se medían apagadas. Escala tipográfica: título de
+categoría `clamp(26px,3.3vw,40px)`, `.calc-title` (título dentro de cada herramienta)
+`clamp(19px,2.6vw,26px)`. Sonar: pulido solo de CSS (bloque "SONAR DE MERCADO - pulido visual" en
+app.css): íconos con anillo cian, divisor + fundido al desplegar, "Ver indicador" relleno.
