@@ -194,3 +194,17 @@ body.gp-tv-mode .gp-tools,body.gp-tv-mode .gp-top-ctrls,body.gp-tv-mode .gp-perp
 .gp-set-foot{display:flex;gap:8px;position:sticky;bottom:0;background:#11162d;padding-top:6px}
 .gp-set-foot .gp-primary{flex:1;margin-top:0}
 .gp-set-reset{border:1px solid var(--gp-border);border-radius:10px;padding:10px 12px;color:var(--gp-text)}
+
+/* ---- barra de dibujo con grupos (dic-2026) ---- */
+.gp-tools .gp-tg{position:relative}
+.gp-tg-more{position:absolute;right:3px;bottom:3px;width:0;height:0;border-left:4px solid transparent;border-bottom:4px solid #6c7590}
+.gp-toolmenu{position:fixed;z-index:60;min-width:250px;max-height:70vh;overflow-y:auto;background:var(--gp-panel);border:1px solid var(--gp-border);border-radius:10px;padding:6px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.gp-toolmenu[hidden]{display:none}
+.gp-tm-title{font-size:11px;letter-spacing:.5px;text-transform:uppercase;color:var(--gp-dim);padding:6px 8px 4px}
+.gp-toolmenu button{display:flex;align-items:center;gap:10px;width:100%;padding:8px;border-radius:7px;color:var(--gp-text);font:inherit;font-size:13.5px;text-align:left}
+.gp-toolmenu button:hover{background:var(--gp-panel2)}
+.gp-toolmenu button.is-on{background:rgba(91,141,239,.18);color:var(--gp-accent)}
+.gp-toolmenu svg{width:20px;height:20px;flex:none}
+.gp-draw-done{position:absolute;left:50%;top:12px;transform:translateX(-50%);z-index:8;background:var(--gp-accent);color:#fff;font:inherit;font-weight:600;font-size:13px;padding:8px 16px;border-radius:20px;box-shadow:0 4px 14px rgba(0,0,0,.4)}
+.gp-draw-done[hidden]{display:none}
+@media (max-width:720px){ .gp-toolmenu{max-height:55vh;min-width:0} }

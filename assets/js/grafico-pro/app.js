@@ -634,17 +634,117 @@ function initDrawings(){
     onChange(list){ try { localStorage.setItem(drawingsKey(), JSON.stringify(list)); } catch(e){} updateToolbar(); },
     onSelect(){ updateToolbar(); },
     onToolDone(){ updateToolbar(); },
+    onMulti(on){ $('#gpDrawDone').hidden = !on; },
   });
 }
+/* ------------------------------ barra de dibujo: grupos con menu (como TradingView) ------------------------------ */
+const SVG = inner => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + inner + '</svg>';
+const TOOL_ICON = {
+  cursor: "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 3l14 8-6 1.5L10 19z\"/></svg>",
+  trend: "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"><path d=\"M5 19L19 5\"/><circle cx=\"5\" cy=\"19\" r=\"2\"/><circle cx=\"19\" cy=\"5\" r=\"2\"/></svg>",
+  ray: "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"><path d=\"M5 18L21 6\"/><circle cx=\"5\" cy=\"18\" r=\"2\"/><path d=\"M17 5l4 1-1 4\"/></svg>",
+  hline: "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"><path d=\"M3 12h18\"/><circle cx=\"12\" cy=\"12\" r=\"2\"/></svg>",
+  rect: "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linejoin=\"round\"><rect x=\"4\" y=\"6\" width=\"16\" height=\"12\" rx=\"1\"/></svg>",
+  fib: "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"><path d=\"M3 5h18M3 10h18M3 14h18M3 19h18\"/><path d=\"M5 19L19 5\" stroke-dasharray=\"2 2\"/></svg>",
+  fibext: "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 20l6-12 5 7\"/><path d=\"M14 4h7M14 8h7M14 12h7\" /><circle cx=\"3\" cy=\"20\" r=\"1.2\"/><circle cx=\"9\" cy=\"8\" r=\"1.2\"/><circle cx=\"14\" cy=\"15\" r=\"1.2\"/></svg>",
+  long: "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"4\" y=\"4\" width=\"16\" height=\"8\" rx=\"1\" stroke=\"#26a69a\"/><rect x=\"4\" y=\"12\" width=\"16\" height=\"6\" rx=\"1\" stroke=\"#ef5350\"/><path d=\"M12 10V6M10 8l2-2 2 2\" stroke=\"#26a69a\"/></svg>",
+  short: "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"4\" y=\"6\" width=\"16\" height=\"6\" rx=\"1\" stroke=\"#ef5350\"/><rect x=\"4\" y=\"12\" width=\"16\" height=\"8\" rx=\"1\" stroke=\"#26a69a\"/><path d=\"M12 14v4M10 16l2 2 2-2\" stroke=\"#26a69a\"/></svg>",
+  text: "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"><path d=\"M5 6h14M12 6v13\"/></svg>",
+  measure: "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 17L17 4l3 3L7 20z\"/><path d=\"M8 13l2 2M11 10l2 2M14 7l2 2\"/></svg>",
+  hray: SVG('<circle cx="5" cy="12" r="2"/><path d="M7 12h14"/>'),
+  vline: SVG('<path d="M12 3v18"/><circle cx="12" cy="12" r="2"/>'),
+  forecast: SVG('<path d="M4 18l10-9"/><path d="M14 9l-1 4M14 9l-4 1"/><path d="M4 18h16" stroke-dasharray="2 2"/><circle cx="18" cy="6" r="2.5"/>'),
+  barpattern: SVG('<path d="M5 4v16M10 7v10M15 5v14M20 9v8"/><rect x="3.5" y="8" width="3" height="7"/><rect x="13.5" y="8" width="3" height="6"/>'),
+  ghost: SVG('<path d="M4 17v-4M8 14V9M12 12V6M16 10V5M20 8V3" stroke-dasharray="2 1.5"/><path d="M3 20l5-6 4 2 8-11"/>'),
+  sector: SVG('<path d="M5 19V6"/><path d="M5 19h13"/><path d="M5 6a13 13 0 0 1 13 13"/>'),
+  avwap: SVG('<path d="M4 20V8M9 18V6M14 16V9M19 14V5" opacity=".55"/><path d="M3 15c4-1 7-6 18-7"/><circle cx="3.5" cy="15" r="1.5"/>'),
+  fixedvp: SVG('<path d="M4 3v18M20 3v18"/><path d="M4 7h7M4 10h11M4 13h14M4 16h8M4 19h5"/>'),
+  anchoredvp: SVG('<path d="M4 3v18"/><circle cx="4" cy="12" r="2"/><path d="M7 7h6M7 10h10M7 13h13M7 16h7"/>'),
+  pricerange: SVG('<path d="M5 4h14M5 20h14M12 6v12M9 9l3-3 3 3M9 15l3 3 3-3"/>'),
+  daterange: SVG('<path d="M4 5v14M20 5v14M6 12h12M9 9l-3 3 3 3M15 9l3 3-3 3"/>'),
+  datepricerange: SVG('<rect x="4" y="4" width="16" height="16" rx="1"/><path d="M12 7v10M7 12h10"/>'),
+  brush: SVG('<path d="M18 4l2 2-9 9-3-1-1-3z"/><path d="M7 15c-2 0-3 1.5-3 3.5V20h1.5C7.5 20 9 19 9 17"/>'),
+  highlighter: SVG('<path d="M14 4l6 6-8 8H8v-4z"/><path d="M4 21h8" stroke-width="3" opacity=".6"/>'),
+  arrowmarker: SVG('<path d="M4 20l9-9"/><path d="M10 8h7v7z" fill="currentColor"/>'),
+  arrow: SVG('<path d="M4 20L19 5"/><path d="M12 5h7v7"/>'),
+  arrowup: SVG('<path d="M12 4l7 8h-4v8H9v-8H5z"/>'),
+  arrowdown: SVG('<path d="M12 20l7-8h-4V4H9v8H5z"/>'),
+  rotrect: SVG('<path d="M4 14l8-10 8 6-8 10z"/>'),
+  path: SVG('<path d="M3 17l5-7 5 4 7-9"/><path d="M15 5h5v5"/>'),
+  circle: SVG('<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="1"/>'),
+  ellipse: SVG('<ellipse cx="12" cy="12" rx="9" ry="6"/>'),
+  polyline: SVG('<path d="M4 8l6-4 9 5-3 10-11-2z"/><circle cx="4" cy="8" r="1.4"/><circle cx="10" cy="4" r="1.4"/><circle cx="19" cy="9" r="1.4"/><circle cx="16" cy="19" r="1.4"/><circle cx="5" cy="17" r="1.4"/>'),
+  triangle: SVG('<path d="M5 19L12 5l7 14z"/>'),
+  arc: SVG('<path d="M4 18c2-9 14-9 16 0z"/>'),
+  curve: SVG('<path d="M4 19C6 6 18 6 20 19"/><circle cx="4" cy="19" r="1.4"/><circle cx="20" cy="19" r="1.4"/>'),
+  dcurve: SVG('<path d="M3 18c4-14 8 0 9-6s5 8 9-6"/>'),
+};
+const TOOL_GROUPS = [
+  { id: 'cursor', tools: ['cursor'] },
+  { id: 'lineas', name: 'Líneas', tools: ['trend', 'ray', 'hray', 'hline', 'vline'] },
+  { id: 'fib', name: 'Fibonacci', tools: ['fib', 'fibext'] },
+  { id: 'prevision', name: 'Previsión', tools: ['long', 'short', 'forecast', 'barpattern', 'ghost', 'sector'] },
+  { id: 'volumen', name: 'En función del volumen', tools: ['avwap', 'fixedvp', 'anchoredvp'] },
+  { id: 'medidores', name: 'Medidores', tools: ['pricerange', 'daterange', 'datepricerange'] },
+  { id: 'pinceles', name: 'Pinceles', tools: ['brush', 'highlighter'] },
+  { id: 'flechas', name: 'Flechas', tools: ['arrowmarker', 'arrow', 'arrowup', 'arrowdown'] },
+  { id: 'figuras', name: 'Figuras', tools: ['rect', 'rotrect', 'path', 'circle', 'ellipse', 'polyline', 'triangle', 'arc', 'curve', 'dcurve'] },
+  { id: 'texto', tools: ['text'] },
+  { id: 'regla', tools: ['measure'] },
+];
+const TOOL_LABEL = Object.assign({}, window.GPDibujos.TOOL_NAMES, { cursor: 'Cursor', measure: 'Medir (regla)', fibext: 'Extensión de Fibonacci en función de las tendencias' });
+state.toolPick = state.toolPick || {};
+function groupOf(tool){ return TOOL_GROUPS.find(g => g.tools.includes(tool)); }
+function renderToolGroups(){
+  $('#gpToolGroups').innerHTML = TOOL_GROUPS.map(g => {
+    const cur = g.tools.includes(state.toolPick[g.id]) ? state.toolPick[g.id] : g.tools[0];
+    if(g.tools.length === 1) return '<button data-tool="' + cur + '" title="' + TOOL_LABEL[cur] + '">' + TOOL_ICON[cur] + '</button>';
+    return '<button class="gp-tg" data-group="' + g.id + '" data-cur="' + cur + '" title="' + g.name + ': ' + TOOL_LABEL[cur] + '">' + TOOL_ICON[cur] + '<i class="gp-tg-more"></i></button>';
+  }).join('');
+}
+renderToolGroups();
+const toolMenu = $('#gpToolMenu');
+function openToolMenu(btn){
+  const g = TOOL_GROUPS.find(x => x.id === btn.dataset.group);
+  if(!toolMenu.hidden && toolMenu.dataset.group === g.id){ closeToolMenu(); return; }
+  const active = window.gpDraw ? window.gpDraw.getTool() : '';
+  toolMenu.dataset.group = g.id;
+  toolMenu.innerHTML = '<div class="gp-tm-title">' + g.name + '</div>' + g.tools.map(t =>
+    '<button data-pick="' + t + '"' + (t === active ? ' class="is-on"' : '') + '>' + TOOL_ICON[t] + '<span>' + TOOL_LABEL[t] + '</span></button>').join('');
+  toolMenu.hidden = false;
+  const r = btn.getBoundingClientRect();
+  if(innerWidth <= 720){
+    toolMenu.style.left = '8px'; toolMenu.style.right = '8px'; toolMenu.style.top = 'auto';
+    toolMenu.style.bottom = (innerHeight - $('#gpTools').getBoundingClientRect().top + 6) + 'px';
+  } else {
+    toolMenu.style.right = 'auto'; toolMenu.style.bottom = 'auto';
+    toolMenu.style.left = (r.right + 6) + 'px';
+    toolMenu.style.top = Math.max(8, Math.min(r.top, innerHeight - toolMenu.offsetHeight - 8)) + 'px';
+  }
+}
+function closeToolMenu(){ toolMenu.hidden = true; toolMenu.dataset.group = ''; }
+toolMenu.addEventListener('click', e => {
+  const b = e.target.closest('[data-pick]'); if(!b || !window.gpDraw) return;
+  const t = b.dataset.pick, g = groupOf(t);
+  state.toolPick[g.id] = t; saveState(); renderToolGroups();
+  window.gpDraw.setTool(t); toast(HINTS[t] || '');
+  closeToolMenu(); updateToolbar();
+});
+document.addEventListener('pointerdown', e => { if(!toolMenu.hidden && !e.target.closest('#gpToolMenu') && !e.target.closest('[data-group]')) closeToolMenu(); }, true);
+document.addEventListener('keydown', e => { if(e.key === 'Escape') closeToolMenu(); });
+$('#gpDrawDone').addEventListener('click', () => { window.gpDraw && window.gpDraw.finish(); });
+
 function updateToolbar(){
   if(!window.gpDraw) return;
   const t = window.gpDraw.getTool();
   toolbar.querySelectorAll('[data-tool]').forEach(b => b.classList.toggle('is-on', b.dataset.tool === t));
+  toolbar.querySelectorAll('[data-group]').forEach(b => { const g = TOOL_GROUPS.find(x => x.id === b.dataset.group); b.classList.toggle('is-on', g.tools.includes(t)); });
   $('#gpDelSel').disabled = !window.gpDraw.hasSelection();
 }
 toolbar.addEventListener('click', e => {
   const b = e.target.closest('button');
   if(!b || !window.gpDraw) return;
+  if(b.dataset.group){ openToolMenu(b); return; }
   if(b.dataset.tool){
     const cur = window.gpDraw.getTool();
     window.gpDraw.setTool(cur === b.dataset.tool ? 'cursor' : b.dataset.tool);
@@ -668,6 +768,25 @@ const HINTS = {
   short: 'Toca tu entrada y luego tu objetivo. El stop queda a la mitad: arrástralo para ajustarlo.',
   text: 'Toca donde quieres el texto.',
   measure: 'Toca dos puntos para medir cuánto se movió el precio.',
+  hray: 'Toca el punto: la línea sigue hacia la derecha.',
+  vline: 'Toca la vela donde quieres la línea vertical.',
+  forecast: 'Toca el punto de partida y luego el precio objetivo. Te dice si se cumplió a tiempo.',
+  barpattern: 'Toca la primera y la última vela del patrón: se copia a la derecha para que lo arrastres.',
+  ghost: 'Toca varios puntos para dibujar velas proyectadas. Termina con doble toque o “✓ Terminar”.',
+  sector: 'Tres toques: centro, inicio del arco y final del arco.',
+  avwap: 'Toca la vela desde donde quieres el VWAP.',
+  fixedvp: 'Toca la vela de inicio y la de final del rango.',
+  anchoredvp: 'Toca la vela desde donde quieres medir el volumen.',
+  pricerange: 'Toca dos precios.', daterange: 'Toca dos velas.', datepricerange: 'Toca dos puntos.',
+  brush: 'Arrastra para dibujar a mano alzada.', highlighter: 'Arrastra para resaltar.',
+  arrowmarker: 'Toca el inicio y la punta de la flecha.', arrow: 'Toca el inicio y la punta de la flecha.',
+  arrowup: 'Toca donde va la flecha.', arrowdown: 'Toca donde va la flecha.',
+  rotrect: 'Tres toques: dos esquinas de un lado y luego el ancho.',
+  path: 'Toca varios puntos. Termina con doble toque o “✓ Terminar”.',
+  circle: 'Toca el centro y luego el borde.', ellipse: 'Toca una esquina y luego la opuesta.',
+  polyline: 'Toca varios puntos; para cerrar la figura toca el primero (o “✓ Terminar”).',
+  triangle: 'Toca las tres esquinas.', arc: 'Toca el inicio, el final y la altura del arco.',
+  curve: 'Toca el inicio, el final y por dónde pasa la curva.', dcurve: 'Toca el inicio, el final y la forma de la curva.',
 };
 let toastTimer = null;
 function toast(msg){
