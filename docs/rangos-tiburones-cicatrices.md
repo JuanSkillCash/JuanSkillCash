@@ -182,6 +182,14 @@ animación y la tarjeta para compartir en 1400px y 390px.
 
 ## Qué desbloquea cada tiburón (aprobado por Juan, dic-2026)
 
+**Nombres de las 8 herramientas de La Guarida (Juan, dic-2026, definitivos por ahora):** 1 Gráfico Pro
+(Juan pidió conservarlo), 2 Olfato del Cazador (señales), 3 Bitácora del Cazador (diario de
+operaciones, nombre elegido por Juan), 4 Brújula del Océano (tendencia multitemporal), 5 Barreras de
+Coral (soportes/resistencias dinámicos), 6 Laboratorio Submarino (backtesting), 7 Ojo del Depredador
+(súper indicador), 8 Mordida Final (indicador máximo + operar en un clic; Juan pidió conservar este nombre). Juan quiere temática
+de tiburón/océano pero con palabras que combinen bien; NO usar los nombres de Melapela/MLP
+(Radar, La Cubierta, Mapa BTC, Sniper, Tendencial, Tactical). Viven solo en index.html.
+
 | Tiburón | Volumen del mes anterior | Desbloquea |
 |---|---|---|
 | Tigre | 1ª operación | Gráfico Pro + Radar de Señales |
