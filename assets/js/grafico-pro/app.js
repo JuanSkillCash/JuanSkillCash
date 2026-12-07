@@ -7,7 +7,7 @@
 'use strict';
 const LW = window.LightweightCharts;
 const { EXCHANGES, TF_MS, NATIVE_TFS, nextBarStart, parseSymbolId, precFromPrice } = window.GPDatos;
-const { DEFS, UP, DOWN } = window.GPIndicadores;
+const { DEFS, UP, DOWN, hexA, volumeProfile } = window.GPIndicadores;
 const $ = s => document.querySelector(s);
 
 /* ------------------------------ estado guardado ------------------------------ */
@@ -182,6 +182,7 @@ function createMainSeries(){
     borderUpColor: UP, borderDownColor: DOWN, wickUpColor: UP, wickDownColor: DOWN }, 0);
   mainSeries.priceScale().applyOptions({ mode: { normal: 0, log: 1, pct: 2 }[state.scale] || 0 });
   if(window.gpDraw) window.gpDraw.setSeries(mainSeries);
+  if(typeof attachVolumeProfiles === 'function' && vpPrims.length) attachVolumeProfiles();
   return mainSeries;
 }
 
@@ -219,6 +220,82 @@ function bandsPrimitive(getBands){
   const view = { renderer: () => renderer, zOrder: () => 'bottom' };
   return { attached(prm){ series = prm.series; }, detached(){ series = null; }, paneViews(){ return [view]; }, updateAllViews(){} };
 }
+/* Perfil de volumen: se dibuja pegado a la serie principal (la de velas). Se recalcula solo si
+   cambia lo que se ve (rango visible, velas, ajustes). */
+let vpPrims = [];
+function volumeProfilePrimitive(ind){
+  let series = null, cache = null, cacheKey = '';
+  const renderer = { draw(target){
+    if(!series || ind.hidden || !bars.length) return;
+    const p = indicatorParams(ind);
+    let from = 0, to = bars.length - 1;
+    if(p.span === 'visible'){
+      const r = chart.timeScale().getVisibleLogicalRange();
+      if(r){ from = Math.max(0, Math.ceil(r.from)); to = Math.min(bars.length - 1, Math.floor(r.to)); }
+    }
+    const last = bars[bars.length - 1];
+    const key = from + '|' + to + '|' + bars.length + '|' + last.close + '|' + last.volume + '|' + JSON.stringify(p);
+    if(key !== cacheKey){ cache = volumeProfile(bars, from, to, p); cacheKey = key; }
+    const vp = cache; if(!vp || !vp.max) return;
+    target.useMediaCoordinateSpace(({ context: c, mediaSize }) => {
+      const W = mediaSize.width * p.width / 100, right = p.side !== 'left';
+      const opIn = p.opIn / 100, opOut = p.opOut / 100;
+      for(let r = 0; r < vp.n; r++){
+        const tot = vp.up[r] + vp.dn[r]; if(!tot) continue;
+        const y1 = series.priceToCoordinate(vp.lo + (r + 1) * vp.step), y0 = series.priceToCoordinate(vp.lo + r * vp.step);
+        if(y1 == null || y0 == null) continue;
+        let top = Math.min(y0, y1), h = Math.abs(y0 - y1);
+        if(h > 3){ top += 0.5; h -= 1; }
+        if(top > mediaSize.height || top + h < 0) continue;
+        const a = r >= vp.vaLo && r <= vp.vaHi ? opIn : opOut;
+        const len = tot / vp.max * W;
+        const parts = p.mode === 'total' ? [[len, p.cTot]] : [[vp.up[r] / vp.max * W, p.cUp], [vp.dn[r] / vp.max * W, p.cDn]];
+        let x = right ? mediaSize.width : 0;
+        parts.forEach(([w, col]) => {
+          if(w <= 0) return;
+          c.fillStyle = r === vp.poc && p.showPoc ? hexA(col, Math.min(1, a + 0.25)) : hexA(col, a);
+          c.fillRect(right ? x - w : x, top, w, Math.max(1, h));
+          x += right ? -w : w;
+        });
+      }
+      const line = (price, col, dash, full) => {
+        const y = series.priceToCoordinate(price); if(y == null) return;
+        c.save(); c.strokeStyle = col; c.lineWidth = 1; c.setLineDash(dash);
+        c.beginPath(); const yy = Math.round(y) + 0.5;
+        if(full){ c.moveTo(0, yy); c.lineTo(mediaSize.width, yy); }
+        else if(right){ c.moveTo(mediaSize.width - W, yy); c.lineTo(mediaSize.width, yy); }
+        else { c.moveTo(0, yy); c.lineTo(W, yy); }
+        c.stroke(); c.restore();
+      };
+      if(p.showPoc){
+        const pocPrice = vp.lo + (vp.poc + 0.5) * vp.step;
+        line(pocPrice, hexA(p.cPoc, 0.9), [], true);
+        const y = series.priceToCoordinate(pocPrice);
+        if(y != null){
+          c.font = '600 10px system-ui, sans-serif'; c.fillStyle = p.cPoc; c.textBaseline = 'bottom';
+          c.textAlign = right ? 'right' : 'left';
+          c.fillText('POC ' + fmt(pocPrice), right ? mediaSize.width - W - 4 : W + 4, y - 2);
+        }
+      }
+      if(p.showVa){
+        line(vp.lo + (vp.vaHi + 1) * vp.step, hexA(p.cVa, 0.9), [4, 3], false);
+        line(vp.lo + vp.vaLo * vp.step, hexA(p.cVa, 0.9), [4, 3], false);
+      }
+    });
+  } };
+  const view = { renderer: () => renderer, zOrder: () => 'bottom' };
+  return { attached(prm){ series = prm.series; }, detached(){ series = null; }, paneViews(){ return [view]; }, updateAllViews(){} };
+}
+function attachVolumeProfiles(){
+  vpPrims.forEach(v => { try { v.series.detachPrimitive(v.prim); } catch(e){} });
+  vpPrims = [];
+  if(!mainSeries) return;
+  state.indicators.filter(i => DEFS[i.type] && DEFS[i.type].profile).forEach(ind => {
+    const prim = volumeProfilePrimitive(ind);
+    mainSeries.attachPrimitive(prim);
+    vpPrims.push({ series: mainSeries, prim });
+  });
+}
 function rebuildIndicators(){
   indSeries.forEach(s => Object.values(s.plots).forEach(se => chart.removeSeries(se)));
   indSeries = [];
@@ -233,6 +310,7 @@ function rebuildIndicators(){
     }
     const def = DEFS[ind.type];
     if(!def) return;
+    if(def.profile){ indSeries.push({ ind, def, plots: {}, pane: 0 }); return; }
     const pane = def.pane === 'main' ? 0 : ++paneIdx;
     const plots = {};
     const p = indicatorParams(ind);
@@ -256,6 +334,7 @@ function rebuildIndicators(){
   const panes = chart.panes();
   panes.forEach((p, i) => p.setStretchFactor(i === 0 ? (panes.length > 2 ? 2.6 : 3) : 1));
   updateIndicatorData(true);
+  attachVolumeProfiles();
   renderLegend();
   requestAnimationFrame(() => requestAnimationFrame(renderLegend)); // los paneles nuevos aun no tenian su posicion
 }

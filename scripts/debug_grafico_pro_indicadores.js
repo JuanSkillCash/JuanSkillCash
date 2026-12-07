@@ -2,7 +2,7 @@
 // computador y celular. Imprime capturas JPEG en base64 entre marcas IMG para revisarlas.
 const { chromium, devices } = require('playwright');
 const STATE = { symbol: 'BITUNIX:BTCUSDT.P', tf: '4h', type: 'candles', scale: 'normal',
-  indicators: [{ id: 'vol', type: 'vol', params: {} }, { id: 'e1', type: 'ema', params: { length: 21 } }, { id: 'r1', type: 'rsi', params: {} }, { id: 'm1', type: 'marea', params: {} }] };
+  indicators: [{ id: 'vol', type: 'vol', params: {} }, { id: 'e1', type: 'ema', params: { length: 21 } }, { id: 'v1', type: 'vp', params: {} }, { id: 'r1', type: 'rsi', params: {} }] };
 async function shot(page, name){
   const b = (await page.screenshot({ type: 'jpeg', quality: 55 })).toString('base64');
   console.log('IMG ' + name + ' START');
@@ -19,8 +19,12 @@ async function shot(page, name){
     const errors = [];
     page.on('pageerror', e => errors.push('pageerror: ' + e.message));
     page.on('console', m => { if(m.type() === 'error' || m.type() === 'warning') errors.push(m.type() + ': ' + m.text().slice(0, 200)); });
-    await page.goto('https://juanskillcash.com/herramientas/grafico-pro?v=' + Date.now(), { waitUntil: 'domcontentloaded' });
-    await page.waitForTimeout(14000);
+    for(let k = 0; k < 20; k++){
+      await page.goto('https://juanskillcash.com/herramientas/grafico-pro?v=' + Date.now(), { waitUntil: 'domcontentloaded' });
+      await page.waitForTimeout(14000);
+      if(await page.evaluate(() => !!(window.GPIndicadores && GPIndicadores.DEFS.vp))) break;
+      console.log('aun version vieja, espero...'); await page.waitForTimeout(20000);
+    }
     const info = await page.evaluate(() => ({
       sym: GP.state.symbol, tf: GP.state.tf, bars: GP.bars.length, panes: GP.chart.panes().length,
       paneH: GP.chart.panes().map(p => Math.round(p.getHeight())),
@@ -30,7 +34,7 @@ async function shot(page, name){
     }));
     console.log(name, 'INFO', JSON.stringify(info));
     await shot(page, name + '-grafico');
-    for(const id of ['r1', 'm1']){
+    for(const id of ['v1']){
       const gear = page.locator('[data-ind="' + id + '"] button[data-act="edit"]').first();
       if(!(await gear.count())){ console.log(name, id, 'sin rueda'); continue; }
       await gear.click({ force: true }); await page.waitForTimeout(800);

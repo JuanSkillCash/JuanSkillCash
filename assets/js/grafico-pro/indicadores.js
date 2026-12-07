@@ -165,7 +165,64 @@ function fracLine(bars, vals, pts, isDiv, color){
 
 const UP = '#26a69a', DOWN = '#ef5350';
 
+/* Perfil de volumen (como el VPVR de TradingView): reparte el volumen de cada vela entre las
+   filas de precio que toca (proporcional a cuanto de su rango cae en cada fila), separado en
+   volumen de velas alcistas y bajistas. POC = fila con mas volumen; area de valor = las filas
+   alrededor del POC que suman el vaPct % del volumen (se va sumando la fila vecina mas grande). */
+function volumeProfile(bars, from, to, p){
+  from = Math.max(0, from); to = Math.min(bars.length - 1, to);
+  if(to < from) return null;
+  let lo = Infinity, hi = -Infinity;
+  for(let i = from; i <= to; i++){ const b = bars[i]; if(b.low < lo) lo = b.low; if(b.high > hi) hi = b.high; }
+  if(!isFinite(lo) || !(hi > lo)) return null;
+  const n = Math.max(2, Math.round(p.rows)), step = (hi - lo) / n;
+  const up = new Float64Array(n), dn = new Float64Array(n);
+  for(let i = from; i <= to; i++){
+    const b = bars[i], v = b.volume || 0; if(!v) continue;
+    const arr = b.close >= b.open ? up : dn;
+    const r0 = Math.min(n - 1, Math.floor((b.low - lo) / step)), r1 = Math.min(n - 1, Math.floor((b.high - lo) / step));
+    const range = b.high - b.low;
+    if(r0 === r1 || !(range > 0)){ arr[r0] += v; continue; }
+    for(let r = r0; r <= r1; r++){
+      const a = Math.max(b.low, lo + r * step), z = Math.min(b.high, lo + (r + 1) * step);
+      if(z > a) arr[r] += v * (z - a) / range;
+    }
+  }
+  let poc = 0, max = 0, total = 0;
+  for(let r = 0; r < n; r++){ const t = up[r] + dn[r]; total += t; if(t > max){ max = t; poc = r; } }
+  let vaLo = poc, vaHi = poc, acc = max;
+  const goal = total * p.vaPct / 100;
+  while(acc < goal && (vaLo > 0 || vaHi < n - 1)){
+    const below = vaLo > 0 ? up[vaLo - 1] + dn[vaLo - 1] : -1, above = vaHi < n - 1 ? up[vaHi + 1] + dn[vaHi + 1] : -1;
+    if(above >= below){ vaHi++; acc += above; } else { vaLo--; acc += below; }
+  }
+  return { lo, step, n, up, dn, max, poc, vaLo, vaHi };
+}
+
 const DEFS = {
+  vp: {
+    name: 'Perfil de volumen (rango visible)', short: 'Perfil Vol', pane: 'main', profile: true,
+    legendArgs: ['rows', 'vaPct'],
+    params: [
+      { key: 'rows', label: 'Número de filas', def: 70, min: 10, max: 400, group: 'Filas' },
+      { key: 'mode', label: 'Volumen', type: 'select', def: 'updown', group: 'Volumen', options: [['updown', 'Compras / ventas'], ['total', 'Total']] },
+      { key: 'vaPct', label: 'Área de valor (%)', def: 70, min: 10, max: 100, group: 'Volumen' },
+      { key: 'span', label: 'Velas que mide', type: 'select', def: 'visible', group: 'Volumen', options: [['visible', 'En pantalla'], ['all', 'Todas las cargadas']] },
+      { key: 'side', label: 'Lado', type: 'select', def: 'right', group: 'Apariencia', options: [['right', 'Derecha'], ['left', 'Izquierda']] },
+      { key: 'width', label: 'Ancho (% del gráfico)', def: 30, min: 5, max: 90, group: 'Apariencia' },
+      { key: 'cUp', label: 'Volumen alcista', type: 'color', def: '#26a69a', tab: 'style' },
+      { key: 'cDn', label: 'Volumen bajista', type: 'color', def: '#ef5350', tab: 'style' },
+      { key: 'cTot', label: 'Volumen total', type: 'color', def: '#5b8def', tab: 'style' },
+      { key: 'showPoc', label: 'POC (precio con más volumen)', type: 'bool', def: true, color: 'cPoc', tab: 'style' },
+      { key: 'cPoc', label: 'Color POC', type: 'color', def: '#f5c542', tab: 'style' },
+      { key: 'showVa', label: 'Líneas del área de valor (VAH / VAL)', type: 'bool', def: false, color: 'cVa', tab: 'style' },
+      { key: 'cVa', label: 'Color VAH / VAL', type: 'color', def: '#5b8def', tab: 'style' },
+      { key: 'opIn', label: 'Opacidad dentro del área de valor (%)', def: 60, min: 5, max: 100, tab: 'style' },
+      { key: 'opOut', label: 'Opacidad fuera del área de valor (%)', def: 28, min: 0, max: 100, tab: 'style' },
+    ],
+    plots: [],
+    calc: () => ({}),
+  },
   sma: {
     name: 'Media móvil simple (SMA)', short: 'SMA', pane: 'main',
     params: [{ key: 'length', label: 'Periodo', def: 20, min: 1, max: 500 }],
@@ -556,5 +613,5 @@ const DEFS = {
   },
 };
 
-window.GPIndicadores = { DEFS, UP, DOWN, hexA };
+window.GPIndicadores = { DEFS, UP, DOWN, hexA, volumeProfile };
 })();
