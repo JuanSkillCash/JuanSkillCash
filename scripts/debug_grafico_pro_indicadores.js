@@ -22,7 +22,7 @@ async function shot(page, name){
     for(let k = 0; k < 20; k++){
       await page.goto('https://juanskillcash.com/herramientas/grafico-pro?v=' + Date.now(), { waitUntil: 'domcontentloaded' });
       await page.waitForTimeout(14000);
-      if(await page.evaluate(() => [...document.scripts].some(s => s.src.includes('app.js?v=e5080c9e')))) break;
+      if(await page.evaluate(() => [...document.scripts].some(s => s.src.includes('app.js?v=f2eeb2fc')))) break;
       console.log('aun version vieja, espero...'); await page.waitForTimeout(20000);
     }
     const info = await page.evaluate(() => ({

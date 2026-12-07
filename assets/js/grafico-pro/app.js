@@ -1380,7 +1380,7 @@ function genStyleHtml(ind, def, p, hasOwn){
       const st = plotStyle(ind, pl.key), k = '_pl_' + pl.key, line = pl.type !== 'histogram';
       const sp = pl.show && def.params.find(x => x.key === pl.show);
       const base = valOf(pl.color, p);
-      const canColor = !sp && typeof pl.color === 'string' && /^#[0-9a-f]{6}$/i.test(pl.color);
+      const canColor = !sp && !def.lines && typeof pl.color === 'string' && /^#[0-9a-f]{6}$/i.test(pl.color);
       html += '<div class="gp-pl-row">' +
         '<span class="gp-pl-name">' + (sp ? '' : '<input type="checkbox" name="' + k + '_on"' + (st.on ? ' checked' : '') + ' aria-label="Mostrar ' + plotName(def, pl) + '">') +
           '<i class="gp-pl-sw" style="background:' + withOp(st.color || base, st.op) + '"></i>' + plotName(def, pl) + '</span>' +
