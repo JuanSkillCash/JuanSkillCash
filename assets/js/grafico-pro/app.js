@@ -7,7 +7,7 @@
 'use strict';
 const LW = window.LightweightCharts;
 const { EXCHANGES, TF_MS, NATIVE_TFS, nextBarStart, parseSymbolId, precFromPrice } = window.GPDatos;
-const { DEFS, UP, DOWN, hexA, volumeProfile, MA_TYPES, MA_TFS, MA_COLORS, MA_MAX, MA_DEFAULT, maLabel } = window.GPIndicadores;
+const { DEFS, UP, DOWN, hexA, volumeProfile, smcCompute, MA_TYPES, MA_TFS, MA_COLORS, MA_MAX, MA_DEFAULT, maLabel } = window.GPIndicadores;
 /* colores de las velas y fondo (los de Juan en TradingView, dic-2026). Las velas se pintan segun el
    cierre ANTERIOR (como "Color de barras en funcion del cierre anterior" de TradingView): clara si
    cerro igual o mas arriba que la vela de antes, oscura si cerro mas abajo. */
@@ -483,12 +483,107 @@ function sessionProfilePrimitive(ind){
   const view = { renderer: () => renderer, zOrder: () => 'bottom' };
   return { attached(prm){ series = prm.series; }, detached(){ series = null; }, paneViews(){ return [view]; }, updateAllViews(){} };
 }
+/* Smart Money Concepts: se calcula sobre las velas y se dibuja (lineas, etiquetas, cajas) en el panel */
+function smcPrimitive(ind){
+  let series = null, cache = null, cacheKey = '';
+  const FS = { tiny: 9, small: 11, normal: 13 };
+  const renderer = { draw(target){
+    if(!series || ind.hidden || bars.length < 10) return;
+    const def = DEFS[ind.type], p = indicatorParams(ind);
+    if(!tfVisible(def, p)) return;
+    const last = bars[bars.length - 1];
+    const key = bars.length + '|' + bars[0].time + '|' + last.close + '|' + last.high + '|' + last.low + '|' + JSON.stringify(p);
+    if(key !== cacheKey){ cache = smcCompute(bars, p); cacheKey = key; }
+    const S = cache, ts = chart.timeScale(), r = ts.getVisibleLogicalRange(); if(!r) return;
+    const mono = p.style === 'mono', MB = '#b2b5be', MD = '#5d606b';
+    const col = (bull, internal) => mono ? (bull ? MB : MD) : internal ? (bull ? p.ciBull : p.ciBear) : (bull ? p.csBull : p.csBear);
+    const X = i => ts.logicalToCoordinate(i), Y = v => series.priceToCoordinate(v);
+    const lastI = bars.length - 1, vis = (a, b) => b >= r.from - 1 && a <= r.to + 1;
+    target.useMediaCoordinateSpace(({ context: c, mediaSize }) => {
+      const line = (x0, y0, x1, y1, color, dash) => { c.save(); c.strokeStyle = color; c.lineWidth = 1; c.setLineDash(dash || []); c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1); c.stroke(); c.restore(); };
+      const text = (s, x, y, color, size, above, align) => { c.font = '600 ' + size + 'px system-ui, sans-serif'; c.fillStyle = color; c.textAlign = align || 'center'; c.textBaseline = above ? 'bottom' : 'top'; c.fillText(s, x, above ? y - 2 : y + 2); };
+      const box = (i0, i1, top, bot, fill, border) => {
+        const x0 = X(i0), x1 = X(i1), y0 = Y(top), y1 = Y(bot); if(x0 == null || x1 == null || y0 == null || y1 == null) return;
+        c.fillStyle = fill; c.fillRect(Math.min(x0, x1), Math.min(y0, y1), Math.abs(x1 - x0), Math.max(1, Math.abs(y1 - y0)));
+        if(border){ c.strokeStyle = border; c.lineWidth = 1; c.strokeRect(Math.round(Math.min(x0, x1)) + 0.5, Math.round(Math.min(y0, y1)) + 0.5, Math.round(Math.abs(x1 - x0)), Math.round(Math.abs(y1 - y0))); }
+      };
+      const right = Math.max(lastI + 20, r.to + 1);
+      // cajas: zonas, order blocks, FVG
+      if(p.showBoxes){
+        if(p.zones && S.trail.top != null && S.trail.bot != null){
+          const T = S.trail.top, B = S.trail.bot, i0 = S.trail.idx;
+          const zs = [[T, 0.95 * T + 0.05 * B, mono ? MD : p.cPrem, 'Premium', true], [0.525 * T + 0.475 * B, 0.525 * B + 0.475 * T, p.cEqui, 'Equilibrium', null], [0.95 * B + 0.05 * T, B, mono ? MB : p.cDisc, 'Discount', false]];
+          zs.forEach(([a, b, cc, tag, above]) => {
+            box(i0, lastI, a, b, hexA(cc, 0.2));
+            if(p.showLabels){ const xm = X(above === null ? lastI : Math.round((i0 + lastI) / 2)), y = Y(above === null ? (a + b) / 2 : above ? a : b);
+              if(xm != null && y != null){ if(above === null){ c.font = '600 11px system-ui, sans-serif'; c.fillStyle = cc; c.textAlign = 'left'; c.textBaseline = 'middle'; c.fillText(tag, xm + 4, y); } else text(tag, xm, y, cc, 11, above); } }
+          });
+        }
+        const obOp = p.obOp / 100;
+        [['sw', false], ['it', true]].forEach(([k, internal]) => S.obs[k].forEach(ob => {
+          const cc = mono ? (ob.bull ? MB : MD) : internal ? (ob.bull ? p.cIobBull : p.cIobBear) : (ob.bull ? p.cSobBull : p.cSobBear);
+          box(ob.i, right, ob.top, ob.bot, hexA(cc, obOp), internal ? null : hexA(cc, Math.min(1, obOp + 0.3)));
+        }));
+        if(p.fvg) S.fvgs.forEach(g => {
+          if(!vis(g.i0, g.i1)) return;
+          const cc = mono ? (g.bull ? MB : MD) : g.bull ? p.cFvgBull : p.cFvgBear, mid = (g.top + g.bot) / 2;
+          box(g.i0, g.i1, g.top, mid, hexA(cc, 0.3), hexA(cc, 0.3)); box(g.i0, g.i1, mid, g.bot, hexA(cc, 0.3), hexA(cc, 0.3));
+        });
+      }
+      // estructura: BOS / CHoCH
+      S.structs.forEach(s => {
+        if(!vis(s.i0, s.i1)) return;
+        const x0 = X(s.i0), x1 = X(s.i1), y = Y(s.price); if(x0 == null || x1 == null || y == null) return;
+        const cc = col(s.bull, s.internal);
+        if(p.showLines) line(x0, Math.round(y) + 0.5, x1, Math.round(y) + 0.5, cc, s.internal ? [4, 3] : []);
+        if(p.showLabels) text(s.tag, (x0 + x1) / 2, y, cc, FS[s.internal ? p.iSize : p.sSize], s.bull);
+      });
+      // maximos / minimos iguales
+      S.eqs.forEach(e => {
+        if(!vis(e.i0, e.i1)) return;
+        const x0 = X(e.i0), x1 = X(e.i1), y0 = Y(e.p0), y1 = Y(e.p1); if(x0 == null || x1 == null || y0 == null || y1 == null) return;
+        const cc = mono ? (e.high ? MD : MB) : e.high ? p.csBear : p.csBull;
+        if(p.showLines) line(x0, y0, x1, y1, cc, [1, 3]);
+        if(p.showLabels) text(e.high ? 'EQH' : 'EQL', (x0 + x1) / 2, (y0 + y1) / 2, cc, FS[p.eqSize], e.high);
+      });
+      // puntos swing
+      if(p.showSwings && p.showLabels) S.labels.forEach(l => {
+        if(!vis(l.i, l.i)) return; const x = X(l.i), y = Y(l.price); if(x == null || y == null) return;
+        text(l.tag, x, y, mono ? (l.high ? MD : MB) : l.high ? p.csBear : p.csBull, 11, l.high);
+      });
+      // maximo / minimo fuerte y debil
+      if(p.strongWeak && S.trail.top != null && S.trail.bot != null){
+        const xr = X(lastI + 20);
+        [[S.trail.topIdx, S.trail.top, true], [S.trail.botIdx, S.trail.bot, false]].forEach(([i0, price, top]) => {
+          const x0 = X(i0), y = Y(price); if(x0 == null || xr == null || y == null) return;
+          const cc = mono ? (top ? MD : MB) : top ? p.csBear : p.csBull;
+          if(p.showLines) line(x0, Math.round(y) + 0.5, xr, Math.round(y) + 0.5, cc);
+          const tag = top ? (S.trend.sw === -1 ? 'Strong High' : 'Weak High') : (S.trend.sw === 1 ? 'Strong Low' : 'Weak Low');
+          if(p.showLabels) text(tag, Math.min(xr, mediaSize.width - 40), y, cc, 9, top);
+        });
+      }
+      // maximos / minimos de dia, semana y mes anteriores
+      const xr = X(lastI + 20), dash = { solid: [], dashed: [6, 4], dotted: [1, 3] }[p.lvStyle];
+      if(xr != null) S.levels.forEach(lv => {
+        const cc = p['cLv' + lv.k];
+        [[lv.hiI, lv.hi, 'H'], [lv.loI, lv.lo, 'L']].forEach(([i0, price, hl]) => {
+          const x0 = X(i0), y = Y(price); if(x0 == null || y == null) return;
+          if(p.showLines) line(x0, Math.round(y) + 0.5, xr, Math.round(y) + 0.5, cc, dash);
+          if(p.showLabels){ c.font = '600 11px system-ui, sans-serif'; c.fillStyle = cc; c.textAlign = 'left'; c.textBaseline = 'middle'; c.fillText('P' + lv.k + hl, Math.min(xr + 4, mediaSize.width - 30), y); }
+        });
+      });
+    });
+  } };
+  const view = { renderer: () => renderer, zOrder: () => 'top' };
+  return { attached(prm){ series = prm.series; }, detached(){ series = null; }, paneViews(){ return [view]; }, updateAllViews(){} };
+}
 function attachVolumeProfiles(){
   vpPrims.forEach(v => { try { v.series.detachPrimitive(v.prim); } catch(e){} });
   vpPrims = [];
   if(!mainSeries) return;
   state.indicators.filter(i => DEFS[i.type] && DEFS[i.type].profile).forEach(ind => {
-    const prim = DEFS[ind.type].profile === 'session' ? sessionProfilePrimitive(ind) : volumeProfilePrimitive(ind);
+    const kind = DEFS[ind.type].profile;
+    const prim = kind === 'session' ? sessionProfilePrimitive(ind) : kind === 'smc' ? smcPrimitive(ind) : volumeProfilePrimitive(ind);
     mainSeries.attachPrimitive(prim);
     vpPrims.push({ series: mainSeries, prim });
   });
