@@ -2,7 +2,7 @@
 // computador y celular. Imprime capturas JPEG en base64 entre marcas IMG para revisarlas.
 const { chromium, devices } = require('playwright');
 const STATE = { symbol: 'BITUNIX:BTCUSDT.P', tf: '4h', type: 'candles', scale: 'normal',
-  indicators: [{ id: 'vol', type: 'vol', params: {} }, { id: 'e1', type: 'ema', params: { length: 21 } }, { id: 'v1', type: 'vp', params: {} }, { id: 'r1', type: 'rsi', params: {} }] };
+  indicators: [{ id: 'vol', type: 'vol', params: {} }, { id: 'ma1', type: 'mas', params: { lines: [{ on: true, type: 'EMA', len: 21, tf: 'chart', color: '#5b8def', fill: true }, { on: true, type: 'EMA', len: 200, tf: 'chart', color: '#2962ff', fill: false }, { on: true, type: 'SMA', len: 50, tf: '1d', color: '#f5c542', fill: false }, { on: true, type: 'HMA', len: 55, tf: 'chart', color: '#e040fb', fill: false }] } }, { id: 'r1', type: 'rsi', params: {} }] };
 async function shot(page, name){
   const b = (await page.screenshot({ type: 'jpeg', quality: 55 })).toString('base64');
   console.log('IMG ' + name + ' START');
@@ -22,7 +22,7 @@ async function shot(page, name){
     for(let k = 0; k < 20; k++){
       await page.goto('https://juanskillcash.com/herramientas/grafico-pro?v=' + Date.now(), { waitUntil: 'domcontentloaded' });
       await page.waitForTimeout(14000);
-      if(await page.evaluate(() => !!(window.GPIndicadores && GPIndicadores.DEFS.vp))) break;
+      if(await page.evaluate(() => !!(window.GPIndicadores && GPIndicadores.DEFS.mas))) break;
       console.log('aun version vieja, espero...'); await page.waitForTimeout(20000);
     }
     const info = await page.evaluate(() => ({
@@ -34,7 +34,7 @@ async function shot(page, name){
     }));
     console.log(name, 'INFO', JSON.stringify(info));
     await shot(page, name + '-grafico');
-    for(const id of ['v1']){
+    for(const id of ['ma1']){
       const gear = page.locator('[data-ind="' + id + '"] button[data-act="edit"]').first();
       if(!(await gear.count())){ console.log(name, id, 'sin rueda'); continue; }
       await gear.click({ force: true }); await page.waitForTimeout(800);

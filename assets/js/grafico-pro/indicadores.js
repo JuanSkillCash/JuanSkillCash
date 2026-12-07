@@ -130,6 +130,51 @@ function toSeries(bars, values){
   return out;
 }
 
+/* ---- Medias Moviles SKILLCASH Tools: una media de cualquier tipo ---- */
+const MA_TYPES = [['EMA', 'EMA'], ['SMA', 'SMA'], ['WMA', 'WMA'], ['HMA', 'HMA (Hull)'], ['SMMA', 'SMMA (RMA)'],
+  ['VWMA', 'VWMA'], ['DEMA', 'DEMA'], ['TEMA', 'TEMA']];
+function maOf(type, vals, vols, n){
+  n = Math.max(1, Math.round(n));
+  switch(type){
+    case 'SMA': return sma(vals, n);
+    case 'WMA': return wma(vals, n);
+    case 'SMMA': return rma(vals, n);
+    case 'VWMA': return vwma(vals, vols, n);
+    case 'HMA': {
+      const a = wma(vals, Math.max(1, Math.floor(n / 2))), b = wma(vals, n);
+      return sparse(a.map((x, i) => x == null || b[i] == null ? null : 2 * x - b[i]), v => wma(v, Math.max(1, Math.round(Math.sqrt(n)))));
+    }
+    case 'DEMA': case 'TEMA': {
+      const e1 = ema(vals, n), e2 = sparse(e1, v => ema(v, n));
+      if(type === 'DEMA') return e1.map((x, i) => x == null || e2[i] == null ? null : 2 * x - e2[i]);
+      const e3 = sparse(e2, v => ema(v, n));
+      return e1.map((x, i) => x == null || e2[i] == null || e3[i] == null ? null : 3 * x - 3 * e2[i] + e3[i]);
+    }
+    default: return ema(vals, n);
+  }
+}
+const MA_TFS = [['chart', 'Gráfico'], ['5m', '5m'], ['15m', '15m'], ['30m', '30m'], ['1h', '1H'], ['2h', '2H'], ['4h', '4H'],
+  ['12h', '12H'], ['1d', '1D'], ['1w', '1S']];
+const MA_COLORS = ['#2962ff', '#0c3299', '#089981', '#f5c542', '#e040fb', '#ff9800', '#ef5350', '#00bcd4', '#ffffff', '#8bc34a', '#9c27b0', '#ff5722'];
+const MA_MAX = 12;
+/* lo que trae la ventana por defecto: igual al indicador que Juan tenia armado en TradingView */
+const MA_DEFAULT = [
+  { on: true, type: 'EMA', len: 200, tf: 'chart', color: '#2962ff', fill: true },
+  { on: false, type: 'SMA', len: 200, tf: 'chart', color: '#0c3299', fill: false },
+  { on: false, type: 'SMA', len: 100, tf: 'chart', color: '#089981', fill: false },
+];
+const maLabel = l => l.type + ' ' + l.len + (l.tf && l.tf !== 'chart' ? ' ' + ((MA_TFS.find(x => x[0] === l.tf) || [, l.tf])[1]) : '');
+/* la serie "tf" mayor se lleva a las velas del grafico: cada vela toma el valor de la vela mayor que la contiene */
+function mapHtf(bars, h, hv){
+  const out = new Array(bars.length).fill(null);
+  let j = 0;
+  for(let k = 0; k < bars.length; k++){
+    while(j + 1 < h.length && h[j + 1].time <= bars[k].time) j++;
+    if(h[j] && h[j].time <= bars[k].time) out[k] = hv[j];
+  }
+  return out;
+}
+
 /* ---- Marea del Cazador (WaveTrend + flujo de dinero + RSI + Stoch RSI) ---- */
 function lowestHighest(vals, n, hi){
   return vals.map((_, i) => {
@@ -223,14 +268,55 @@ const DEFS = {
     plots: [],
     calc: () => ({}),
   },
+  mas: {
+    name: 'Medias Móviles SKILLCASH Tools', short: 'Medias', pane: 'main', lines: true,
+    params: [
+      { key: 'lines', type: 'lines', def: MA_DEFAULT },
+      { key: 'src', label: 'Fuente', type: 'select', def: 'close', group: 'Cálculo', options: [['close', 'Cierre'], ['open', 'Apertura'], ['high', 'Máximo'], ['low', 'Mínimo'], ['hl2', '(Máx+Mín)/2'], ['hlc3', '(Máx+Mín+Cierre)/3'], ['ohlc4', '(A+Máx+Mín+C)/4']] },
+      { key: 'width', label: 'Grosor de las líneas', def: 2, min: 1, max: 4, tab: 'style' },
+      { key: 'fillOp', label: 'Opacidad del relleno (%)', def: 18, min: 0, max: 80, tab: 'style' },
+      { key: 'labels', label: 'Precio de cada media en la escala', type: 'bool', def: true, tab: 'style' },
+      { key: 'legendVals', label: 'Valores en la leyenda', type: 'bool', def: true, tab: 'style' },
+      { key: 'visMin', label: 'Minutos (1m – 59m)', type: 'bool', def: true, tab: 'vis' },
+      { key: 'visHour', label: 'Horas (1H – 23H)', type: 'bool', def: true, tab: 'vis' },
+      { key: 'visDay', label: 'Días', type: 'bool', def: true, tab: 'vis' },
+      { key: 'visWeek', label: 'Semanas y meses', type: 'bool', def: true, tab: 'vis' },
+    ],
+    // una linea por cada media encendida (m0, m1...: el numero es su fila en la ventana)
+    plots: p => p.lines.map((l, i) => l.on ? { key: 'm' + i, type: 'line', color: l.color, width: p.width, label: maLabel(l),
+      legend: p.legendVals, lastValue: p.labels, opts: () => (l.tf && l.tf !== 'chart' ? { lineType: 1 } : {}) } : null).filter(Boolean),
+    legendText: p => { const on = p.lines.filter(l => l.on); return on.length ? '' : '(sin medias encendidas)'; },
+    visibleOn: (p, ms) => ms < 36e5 ? p.visMin : ms < 864e5 ? p.visHour : ms < 6048e5 ? p.visDay : p.visWeek,
+    // relleno entre una media y la SIGUIENTE encendida (como "Fill 1:2" de TradingView)
+    fills: p => {
+      const on = p.lines.map((l, i) => ({ l, i })).filter(x => x.l.on), out = [];
+      on.forEach((x, k) => { if(x.l.fill && on[k + 1]) out.push({ a: 'm' + x.i, b: 'm' + on[k + 1].i, ca: x.l.color, cb: on[k + 1].l.color }); });
+      return out;
+    },
+    calc: (bars, p, ctx) => {
+      const out = {}, raw = {};
+      const vals = src(bars, p.src), vols = bars.map(b => b.volume);
+      p.lines.forEach((l, i) => {
+        if(!l.on) return;
+        let v;
+        const h = l.tf && l.tf !== 'chart' && ctx && ctx.htf ? ctx.htf(l.tf) : 'chart';
+        if(h === 'chart') v = maOf(l.type, vals, vols, l.len);
+        else if(!h) v = new Array(bars.length).fill(null); // la temporalidad mayor todavia esta cargando
+        else v = mapHtf(bars, h, maOf(l.type, src(h, p.src), h.map(b => b.volume), l.len));
+        raw['m' + i] = v; out['m' + i] = toSeries(bars, v);
+      });
+      out._raw = raw;
+      return out;
+    },
+  },
   sma: {
-    name: 'Media móvil simple (SMA)', short: 'SMA', pane: 'main',
+    name: 'Media móvil simple (SMA)', short: 'SMA', pane: 'main', hidden: true,
     params: [{ key: 'length', label: 'Periodo', def: 20, min: 1, max: 500 }],
     plots: [{ key: 'v', type: 'line', color: '#f5c542', width: 2 }],
     calc: (bars, p) => ({ v: toSeries(bars, sma(src(bars), p.length)) }),
   },
   ema: {
-    name: 'Media móvil exponencial (EMA)', short: 'EMA', pane: 'main',
+    name: 'Media móvil exponencial (EMA)', short: 'EMA', pane: 'main', hidden: true,
     params: [{ key: 'length', label: 'Periodo', def: 21, min: 1, max: 500 }],
     plots: [{ key: 'v', type: 'line', color: '#5b8def', width: 2 }],
     calc: (bars, p) => ({ v: toSeries(bars, ema(src(bars), p.length)) }),
@@ -614,5 +700,5 @@ const DEFS = {
   },
 };
 
-window.GPIndicadores = { DEFS, UP, DOWN, hexA, volumeProfile };
+window.GPIndicadores = { DEFS, UP, DOWN, hexA, volumeProfile, MA_TYPES, MA_TFS, MA_COLORS, MA_MAX, MA_DEFAULT, maLabel };
 })();

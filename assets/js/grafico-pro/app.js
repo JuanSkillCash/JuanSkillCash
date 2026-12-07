@@ -7,7 +7,7 @@
 'use strict';
 const LW = window.LightweightCharts;
 const { EXCHANGES, TF_MS, NATIVE_TFS, nextBarStart, parseSymbolId, precFromPrice } = window.GPDatos;
-const { DEFS, UP, DOWN, hexA, volumeProfile } = window.GPIndicadores;
+const { DEFS, UP, DOWN, hexA, volumeProfile, MA_TYPES, MA_TFS, MA_COLORS, MA_MAX, MA_DEFAULT, maLabel } = window.GPIndicadores;
 /* colores de las velas y fondo (los de Juan en TradingView, dic-2026). Las velas se pintan segun el
    cierre ANTERIOR (como "Color de barras en funcion del cierre anterior" de TradingView): clara si
    cerro igual o mas arriba que la vela de antes, oscura si cerro mas abajo. */
@@ -38,7 +38,7 @@ const $ = s => document.querySelector(s);
 const STORE = 'skc-gp-estado-v1';
 const DEFAULT_STATE = {
   symbol: 'BITUNIX:BTCUSDT.P', tf: '1h', type: 'candles', scale: 'normal',
-  indicators: [{ id: 'vol', type: 'vol', params: {} }, { id: 'e1', type: 'ema', params: { length: 21 } }, { id: 'r1', type: 'rsi', params: {} }],
+  indicators: [{ id: 'vol', type: 'vol', params: {} }, { id: 'ma1', type: 'mas', params: {} }, { id: 'r1', type: 'rsi', params: {} }],
   watchlist: ['BITUNIX:BTCUSDT.P', 'BITUNIX:ETHUSDT.P', 'BITUNIX:SOLUSDT.P', 'BITUNIX:XRPUSDT.P', 'BITUNIX:DOGEUSDT.P',
     'BITUNIX:XAUUSDT.P', 'BITUNIX:SPYUSDT.P', 'BINANCE:BTCUSDT'],
   favTfs: ['1m', '5m', '15m', '1h', '4h', '1d'],
@@ -50,6 +50,18 @@ try { state = Object.assign({}, DEFAULT_STATE, JSON.parse(localStorage.getItem(S
 (state.indicators || []).forEach(i => { if(i.type === 'rsi' && i.params && !('maType' in i.params)) i.params = {}; });
 // dic-2026: el perfil de volumen paso de verde/rojo a los colores de las velas de Juan
 (state.indicators || []).forEach(i => { if(i.type === 'vp' && i.params && i.params.cUp === '#26a69a' && i.params.cDn === '#ef5350'){ i.params.cUp = '#b7d8e7'; i.params.cDn = '#3e5e8d'; } });
+/* dic-2026: las EMA/SMA sueltas pasan a ser lineas de "Medias Moviles SKILLCASH Tools" (un solo
+   indicador con varias medias). Se conservan sus periodos y se suman las 3 medias de la plantilla. */
+(function(){
+  const list = state.indicators || [], olds = list.filter(i => i.type === 'ema' || i.type === 'sma');
+  if(!olds.length) return;
+  const lines = olds.map(o => ({ on: !o.hidden, type: o.type.toUpperCase(), len: +(o.params && o.params.length) || (o.type === 'ema' ? 21 : 20),
+    tf: 'chart', color: o.type === 'ema' ? '#5b8def' : '#f5c542', fill: false }));
+  MA_DEFAULT.forEach(d => { if(!lines.some(l => l.type === d.type && l.len === d.len)) lines.push({ ...d }); });
+  const at = list.indexOf(olds[0]);
+  state.indicators = list.filter(i => !olds.includes(i));
+  if(!state.indicators.some(i => i.type === 'mas')) state.indicators.splice(Math.min(at, state.indicators.length), 0, { id: 'ma' + Date.now().toString(36), type: 'mas', params: { lines: lines.slice(0, MA_MAX) } });
+})();
 /* dic-2026: varias listas (como TradingView). state.watchlist es SIEMPRE la lista abierta
    (el mismo arreglo que state.lists[i].symbols). Una lista vieja sola pasa a ser "Mi lista". */
 if(!Array.isArray(state.lists) || !state.lists.length) state.lists = [{ id: 'l1', name: 'Mi lista', symbols: (state.watchlist || DEFAULT_STATE.watchlist).slice() }];
@@ -235,11 +247,82 @@ function indicatorParams(ind){
   const p = {};
   (def ? def.params : []).forEach(pp => {
     const v = ind.params ? ind.params[pp.key] : null;
+    if(pp.type === 'lines'){ p[pp.key] = JSON.parse(JSON.stringify(Array.isArray(v) ? v : pp.def)); return; }
     p[pp.key] = v == null ? pp.def : pp.type === 'bool' ? !!v : (pp.type === 'select' || pp.type === 'color') ? String(v) : +v;
   });
   return p;
 }
 const valOf = (x, p) => typeof x === 'function' ? x(p) : x;
+const plotsOf = (def, p) => (typeof def.plots === 'function' ? def.plots(p) : def.plots) || [];
+/* algunos indicadores solo se ven en ciertas temporalidades (pestana Visibilidad) */
+const tfVisible = (def, p) => !def.visibleOn || !!def.visibleOn(p, tfInfo ? tfInfo.ms : 36e5);
+/* relleno entre dos medias: el color es el de la media que va ARRIBA en cada tramo */
+function fillsPrimitive(ind, def, plots){
+  let series = null;
+  const renderer = { draw(target){
+    if(!series || ind.hidden || !bars.length) return;
+    const p = indicatorParams(ind), out = lastIndValues[ind.id];
+    if(!out || !out._raw || !p.fillOp || !tfVisible(def, p)) return;
+    const r = chart.timeScale().getVisibleLogicalRange(); if(!r) return;
+    const from = Math.max(0, Math.floor(r.from) - 1), to = Math.min(bars.length - 1, Math.ceil(r.to) + 1);
+    const ts = chart.timeScale(), op = p.fillOp / 100;
+    target.useMediaCoordinateSpace(({ context: c }) => {
+      def.fills(p).forEach(f => {
+        const A = out._raw[f.a], B = out._raw[f.b], sa = plots[f.a], sb = plots[f.b];
+        if(!A || !B || !sa || !sb) return;
+        const up = new Path2D(), dn = new Path2D(); let any = false;
+        let prev = null;
+        for(let i = from; i <= to; i++){
+          const a = A[i], b = B[i];
+          if(a == null || b == null){ prev = null; continue; }
+          const x = ts.logicalToCoordinate(i), ya = sa.priceToCoordinate(a), yb = sb.priceToCoordinate(b);
+          if(x == null || ya == null || yb == null){ prev = null; continue; }
+          if(prev){
+            const path = (a + prev.a) >= (b + prev.b) ? up : dn;
+            path.moveTo(prev.x, prev.ya); path.lineTo(x, ya); path.lineTo(x, yb); path.lineTo(prev.x, prev.yb); path.closePath(); any = true;
+          }
+          prev = { x, ya, yb, a, b };
+        }
+        if(!any) return;
+        c.fillStyle = hexA(f.ca, op); c.fill(up);
+        c.fillStyle = hexA(f.cb, op); c.fill(dn);
+      });
+    });
+  } };
+  const view = { renderer: () => renderer, zOrder: () => 'bottom' };
+  return { attached(prm){ series = prm.series; }, detached(){ series = null; }, paneViews(){ return [view]; }, updateAllViews(){} };
+}
+/* medias de otra temporalidad ("Per" 4H, 1D...): se piden aparte y se guardan por simbolo */
+const htfCache = {};
+function htfBars(tf){
+  if(!symInfo || !bars.length || !tfInfo) return 'chart';
+  const info = parseTf(tf, symInfo.adapter);
+  if(!info || info.ms <= tfInfo.ms) return 'chart'; // igual o menor que el grafico: se calcula sobre el grafico
+  const key = symInfo.id + '|' + tf;
+  let c = htfCache[key];
+  const need = Math.min(1500, Math.ceil((bars[bars.length - 1].time - bars[0].time) * 1000 / info.ms) + 260);
+  if(!c || (!c.loading && c.want < need && c.tries < 4)){
+    c = htfCache[key] = { bars: c ? c.bars : null, loading: true, want: need, tries: c ? c.tries + 1 : 1 };
+    const sym = symInfo.sym, adapter = symInfo.adapter, id = symInfo.id;
+    fetchBack(adapter, sym, info.base, null, Math.min(3000, need * info.factor)).then(nb => {
+      c.bars = info.factor > 1 ? aggregate(nb, info.ms) : nb; c.ms = info.ms;
+    }).catch(e => { console.warn('[Grafico Pro] media de ' + tf, e); c.tries = 9; }).finally(() => {
+      c.loading = false;
+      if(symInfo && symInfo.id === id){ updateIndicatorData(true); renderLegend(); }
+    });
+  }
+  if(!c.bars || !c.bars.length) return null;
+  // la vela mayor que esta en curso se actualiza con el precio en vivo del grafico
+  const lb = bars[bars.length - 1], h = c.bars, last = h[h.length - 1];
+  if(lb.time >= last.time + c.ms){
+    const t0 = last.time + Math.floor((lb.time - last.time) * 1000 / c.ms) * c.ms / 1000;
+    h.push({ time: t0, open: lb.close, high: lb.close, low: lb.close, close: lb.close, volume: 0 });
+  } else if(lb.time >= last.time){
+    last.close = lb.close; last.high = Math.max(last.high, lb.close); last.low = Math.min(last.low, lb.close);
+  }
+  return h;
+}
+const indCtx = { htf: htfBars };
 /* franjas horizontales de fondo de un panel (zonas del RSI): primitive pegado a la serie principal */
 function bandsPrimitive(getBands){
   let series = null;
@@ -361,17 +444,21 @@ function rebuildIndicators(){
     const plots = {};
     const p = indicatorParams(ind);
     const fixed = def.range ? { autoscaleInfoProvider: () => ({ priceRange: { minValue: def.range[0], maxValue: def.range[1] } }) } : {};
-    def.plots.forEach(pl => {
-      const opts = { color: valOf(pl.color, p), lastValueVisible: pl.legend !== false, priceLineVisible: false,
-        visible: !ind.hidden && (!pl.show || !!p[pl.show]), title: '', ...fixed };
+    const tfOk = tfVisible(def, p);
+    plotsOf(def, p).forEach(pl => {
+      const opts = { color: valOf(pl.color, p), lastValueVisible: pl.lastValue != null ? !!pl.lastValue : pl.legend !== false, priceLineVisible: false,
+        visible: !ind.hidden && tfOk && (!pl.show || !!p[pl.show]), title: '', ...fixed };
       plots[pl.key] = pl.type === 'histogram'
         ? chart.addSeries(LW.HistogramSeries, { ...opts, ...(pl.opts ? pl.opts(p) : {}) }, pane)
         : pl.type === 'baseline'
         ? chart.addSeries(LW.BaselineSeries, { ...opts, lineVisible: false, lineWidth: 1, topLineColor: 'rgba(0,0,0,0)', bottomLineColor: 'rgba(0,0,0,0)', crosshairMarkerVisible: false, ...pl.opts(p) }, pane)
         : chart.addSeries(LW.LineSeries, { ...opts, lineWidth: pl.width || 2, lineStyle: pl.dashed ? 2 : 0, crosshairMarkerVisible: false, ...(pl.opts ? pl.opts(p) : {}) }, pane);
     });
-    const firstPl = def.plots.find(pl => pl.levels) || def.plots[0];
+    const pls = plotsOf(def, p);
+    const firstPl = pls.find(pl => pl.levels) || pls[0];
+    if(!firstPl){ indSeries.push({ ind, def, plots, pane }); return; }
     const first = plots[firstPl.key];
+    if(def.fills) first.attachPrimitive(fillsPrimitive(ind, def, plots));
     (valOf(def.levels, p) || []).forEach(lv => { const o = typeof lv === 'number' ? { price: lv } : lv;
       first.createPriceLine({ price: o.price, color: o.color || '#787b8699', lineWidth: 1, lineStyle: o.style != null ? o.style : 2, axisLabelVisible: false }); });
     if(def.bands && !ind.hidden) first.attachPrimitive(bandsPrimitive(() => def.bands(indicatorParams(ind))));
@@ -392,11 +479,13 @@ function updateIndicatorData(full){
   }
   lastIndValues = {};
   indSeries.forEach(s => {
-    const out = s.def.calc(bars, indicatorParams(s.ind));
+    const prm = indicatorParams(s.ind);
+    const out = s.def.calc(bars, prm, indCtx);
     lastIndValues[s.ind.id] = out;
+    const pls = plotsOf(s.def, prm);
     Object.keys(s.plots).forEach(k => {
       const data = out[k] || [];
-      const pl = s.def.plots.find(x => x.key === k);
+      const pl = pls.find(x => x.key === k);
       // indicadores con puntos sueltos (divergencias, circulos): se redibujan enteros en cada vela
       if(full || s.def.fullUpdate || (pl && pl.segments)) s.plots[k].setData(data);
       else if(data.length) s.plots[k].update(data[data.length - 1]);
@@ -428,12 +517,14 @@ const ICON = {
 };
 function indLegendRow(s){
   const p = indicatorParams(s.ind);
-  const args = s.def.params.filter(pp => s.def.legendArgs ? s.def.legendArgs.includes(pp.key) : pp.tab !== 'style' && pp.type !== 'bool' && pp.type !== 'color')
+  const args = s.def.legendText ? s.def.legendText(p) : s.def.params.filter(pp => s.def.legendArgs ? s.def.legendArgs.includes(pp.key) : pp.tab !== 'style' && pp.type !== 'bool' && pp.type !== 'color')
     .map(pp => pp.type === 'select' ? ((pp.options.find(o => o[0] === p[pp.key]) || [, p[pp.key]])[1]).replace(/ \(.*\)$/, '') : p[pp.key]).join(', ');
   const out = lastIndValues[s.ind.id] || {};
-  const vals = s.def.plots.filter(pl => pl.legend !== false && (!pl.show || p[pl.show])).map(pl => '<span style="color:' + valOf(pl.color, p) + '">' + fmtIndic(valueAt(out[pl.key], hoverTime)) + '</span>').join(' ');
-  return '<div class="gp-lg-row' + (s.ind.hidden ? ' is-off' : '') + '" data-ind="' + s.ind.id + '"><span class="gp-lg-name">' + s.def.short + (args ? ' ' + args : '') + '</span> ' + vals +
-    '<span class="gp-lg-btns"><button data-act="hide" title="Ocultar/mostrar">' + (s.ind.hidden ? ICON.eyeOff : ICON.eye) + '</button><button data-act="edit" title="Ajustes">' + ICON.gear + '</button><button data-act="del" title="Quitar">' + ICON.x + '</button></span></div>';
+  const vals = plotsOf(s.def, p).filter(pl => pl.legend !== false && (!pl.show || p[pl.show])).map(pl => '<span style="color:' + valOf(pl.color, p) + '">' + (pl.label ? '<i class="gp-lg-lbl">' + pl.label + '</i> ' : '') + fmtIndic(valueAt(out[pl.key], hoverTime)) + '</span>').join(' ');
+  const btns = '<span class="gp-lg-btns"><button data-act="hide" title="Ocultar/mostrar">' + (s.ind.hidden ? ICON.eyeOff : ICON.eye) + '</button><button data-act="edit" title="Ajustes">' + ICON.gear + '</button><button data-act="del" title="Quitar">' + ICON.x + '</button></span>';
+  const head = '<div class="gp-lg-row' + (s.ind.hidden || !tfVisible(s.def, p) ? ' is-off' : '') + (s.def.lines ? ' gp-lg-multi' : '') + '" data-ind="' + s.ind.id + '"><span class="gp-lg-name">' + s.def.short + (args ? ' ' + args : '') + '</span> ';
+  // varias medias: los botones van junto al nombre y los valores debajo/al lado, sin salirse de la pantalla
+  return s.def.lines ? head + btns + '<span class="gp-lg-vals">' + vals + '</span></div>' : head + vals + btns + '</div>';
 }
 function renderLegend(){
   if(!symInfo) return;
@@ -934,7 +1025,7 @@ function openModal(m){ m.hidden = false; document.body.classList.add('gp-modal-o
 function closeModal(m){ m.hidden = true; document.body.classList.remove('gp-modal-open'); }
 document.querySelectorAll('.gp-modal').forEach(m => m.addEventListener('click', e => { if(e.target === m || e.target.closest('[data-close]')) closeModal(m); }));
 $('#gpIndBtn').addEventListener('click', () => {
-  const list = [{ type: 'vol', name: 'Volumen', pane: 'main' }].concat(Object.keys(DEFS).map(k => ({ type: k, name: DEFS[k].name, pane: DEFS[k].pane })));
+  const list = [{ type: 'vol', name: 'Volumen', pane: 'main' }].concat(Object.keys(DEFS).filter(k => !DEFS[k].hidden).map(k => ({ type: k, name: DEFS[k].name, pane: DEFS[k].pane })));
   $('#gpIndList').innerHTML = list.map(d => '<button data-add="' + d.type + '"><span>' + d.name + '</span><small>' + (d.pane === 'main' ? 'sobre el precio' : 'panel propio') + '</small></button>').join('');
   openModal(indModal);
 });
@@ -944,10 +1035,7 @@ $('#gpIndList').addEventListener('click', e => {
   if(type === 'vol' && state.indicators.some(i => i.type === 'vol')){ closeModal(indModal); return; }
   const def = DEFS[type];
   const params = {};
-  if(def) def.params.forEach(p => { params[p.key] = p.def; });
-  // la segunda EMA/SMA sale con otro periodo y otro color, para que no quede encima de la primera
-  const same = state.indicators.filter(i => i.type === type).length;
-  if(same && (type === 'ema' || type === 'sma')) params.length = [50, 100, 200, 9, 13][same - 1] || params.length + 10 * same;
+  if(def) def.params.forEach(p => { params[p.key] = p.type === 'lines' ? JSON.parse(JSON.stringify(p.def)) : p.def; });
   state.indicators.push({ id: type + Date.now().toString(36), type, params });
   saveState(); rebuildIndicators(); closeModal(indModal);
   toast((def ? def.name : 'Volumen') + ' agregado. Toca el engranaje en la leyenda para ajustarlo.');
@@ -983,15 +1071,97 @@ function openSettings(ed){
       else html += '<label>' + pp.label + field(pp) + '</label>';
     });
     return html; };
-  const inputs = def.params.filter(pp => pp.tab !== 'style'), style = def.params.filter(pp => pp.tab === 'style');
-  $('#gpSetForm').innerHTML = (style.length ? '<div class="gp-set-tabs"><button type="button" class="is-on" data-tab="in">Entradas</button><button type="button" data-tab="style">Estilo</button></div>' : '') +
-    '<div class="gp-set-pane" data-pane="in">' + rows(inputs) + '</div>' +
-    (style.length ? '<div class="gp-set-pane" data-pane="style" hidden>' + rows(style) + '</div>' : '') +
+  const linesP = def.params.find(pp => pp.type === 'lines');
+  ed.lines = linesP ? p[linesP.key].map(l => ({ ...l })) : null;
+  const tabs = [['in', 'Entradas'], ['style', 'Estilo'], ['vis', 'Visibilidad']].filter(([k]) => def.params.some(pp => (pp.tab || 'in') === k && pp.type !== 'lines') || (k === 'in' && linesP));
+  const paneHtml = k => (k === 'in' && linesP ? '<div class="gp-ma-list" id="gpMaList"></div>' : '') +
+    (k === 'vis' ? '<p class="gp-muted gp-set-note">Mostrar el indicador en estas temporalidades:</p>' : '') +
+    rows(def.params.filter(pp => (pp.tab || 'in') === k && pp.type !== 'lines'));
+  $('#gpSetForm').innerHTML = (tabs.length > 1 || linesP ? '<div class="gp-set-tabs">' + tabs.map(([k, n], i) => '<button type="button"' + (i ? '' : ' class="is-on"') + ' data-tab="' + k + '">' + n + '</button>').join('') +
+      (linesP ? '<button type="button" class="gp-ma-plus" data-ma-plus title="Agregar medias" aria-label="Agregar medias">+</button>' : '') + '</div>' : '') +
+    (linesP ? '<div class="gp-ma-addmenu" id="gpMaAdd" hidden></div>' : '') +
+    tabs.map(([k], i) => '<div class="gp-set-pane" data-pane="' + k + '"' + (i ? ' hidden' : '') + '>' + paneHtml(k) + '</div>').join('') +
     (def.params.length ? '<div class="gp-set-foot"><button class="gp-set-reset" type="button" data-act="reset">Por defecto</button><button class="gp-primary" type="submit">Aplicar</button></div>'
       : '<p class="gp-muted">Este indicador no tiene ajustes.</p>');
+  setModal.querySelector('.gp-dialog').classList.toggle('gp-dialog-ma', !!linesP);
+  if(linesP) renderMaRows();
   openModal(setModal);
 }
+/* ---- editor de las filas de "Medias Moviles SKILLCASH Tools" ---- */
+const MA_PACKS = [
+  { name: 'EMAs 9 · 21 · 50 · 200', lines: [['EMA', 9], ['EMA', 21], ['EMA', 50], ['EMA', 200]] },
+  { name: 'SMAs 20 · 50 · 100 · 200', lines: [['SMA', 20], ['SMA', 50], ['SMA', 100], ['SMA', 200]] },
+  { name: 'Cinta de EMAs 8 · 13 · 21 · 34 · 55', lines: [['EMA', 8], ['EMA', 13], ['EMA', 21], ['EMA', 34], ['EMA', 55]] },
+  { name: 'Cruce dorado: SMA 50 + SMA 200', lines: [['SMA', 50, true], ['SMA', 200]] },
+  { name: 'EMA 200 de 4H y de Diario', lines: [['EMA', 200, false, '4h'], ['EMA', 200, false, '1d']] },
+];
+const MA_LENS = [9, 21, 50, 100, 200, 20, 34, 55, 13, 8, 89, 144];
+function maNewLine(lines, type, len, fill, tf){
+  const usedC = lines.map(l => l.color);
+  const color = MA_COLORS.find(c => !usedC.includes(c)) || MA_COLORS[lines.length % MA_COLORS.length];
+  if(!len) len = MA_LENS.find(n => !lines.some(l => l.type === type && l.len === n)) || 20;
+  return { on: true, type, len, tf: tf || 'chart', color, fill: !!fill };
+}
+function renderMaRows(){
+  const box = $('#gpMaList'); if(!box || !editing || !editing.lines) return;
+  const L = editing.lines;
+  const opt = (list, v) => list.map(o => '<option value="' + o[0] + '"' + (o[0] === v ? ' selected' : '') + '>' + o[1] + '</option>').join('');
+  box.innerHTML = (L.length ? '<div class="gp-ma-head"><span></span><span>Tipo</span><span>Periodo</span><span>Temporalidad</span><span>Color</span><span title="Rellena el espacio hasta la siguiente media encendida">Relleno</span><span></span></div>' : '') +
+    L.map((l, i) => '<div class="gp-ma-row' + (l.on ? '' : ' is-off') + '" data-ma="' + i + '">' +
+      '<input type="checkbox" data-f="on"' + (l.on ? ' checked' : '') + ' title="Encender / apagar" aria-label="Media ' + (i + 1) + ' encendida">' +
+      '<select data-f="type" aria-label="Tipo">' + opt(MA_TYPES, l.type) + '</select>' +
+      '<input type="number" inputmode="numeric" data-f="len" value="' + l.len + '" min="1" max="1000" aria-label="Periodo">' +
+      '<select data-f="tf" aria-label="Temporalidad" title="Temporalidad de la media (Gráfico = la misma que estás viendo)">' + opt(MA_TFS, l.tf) + '</select>' +
+      '<input type="color" data-f="color" value="' + l.color + '" aria-label="Color">' +
+      '<label class="gp-ma-fill" title="Relleno hasta la siguiente media encendida"><input type="checkbox" data-f="fill"' + (l.fill ? ' checked' : '') + '><span>Relleno</span></label>' +
+      '<button type="button" class="gp-ma-del" data-ma-del title="Quitar esta media" aria-label="Quitar">' + ICON.x + '</button></div>').join('') +
+    (L.length ? '' : '<p class="gp-muted">No hay medias. Toca el <b>+</b> de arriba para agregar.</p>') +
+    '<button type="button" class="gp-ma-addrow" data-ma-plus>+ Agregar media</button>' +
+    '<p class="gp-muted gp-set-note">Hasta ' + MA_MAX + ' medias. "Relleno" pinta el espacio entre esa media y la siguiente encendida.</p>';
+}
+function renderMaAddMenu(){
+  const m = $('#gpMaAdd'); if(!m) return;
+  m.innerHTML = '<div class="gp-tm-title">Agregar una media</div><div class="gp-ma-types">' + MA_TYPES.map(o => '<button type="button" data-ma-add="' + o[0] + '">' + o[1] + '</button>').join('') + '</div>' +
+    '<div class="gp-tm-title">Paquetes</div>' + MA_PACKS.map((pk, i) => '<button type="button" class="gp-ma-pack" data-ma-pack="' + i + '">' + pk.name + '</button>').join('');
+}
+function maAdd(newLines){
+  const L = editing.lines;
+  const room = MA_MAX - L.length;
+  if(room <= 0){ toast('Máximo ' + MA_MAX + ' medias. Quita alguna para agregar otra.'); return; }
+  newLines.slice(0, room).forEach(fn => L.push(fn(L)));
+  if(newLines.length > room) toast('Solo cabían ' + room + ' (máximo ' + MA_MAX + ' medias).');
+  // volver a "Entradas" para que se vea lo agregado
+  const form = $('#gpSetForm');
+  form.querySelectorAll('[data-tab]').forEach(b => b.classList.toggle('is-on', b.dataset.tab === 'in'));
+  form.querySelectorAll('[data-pane]').forEach(pn => { pn.hidden = pn.dataset.pane !== 'in'; });
+  renderMaRows();
+  const box = $('#gpMaList'); const last = box && box.querySelector('.gp-ma-row:last-of-type');
+  if(last) last.scrollIntoView({ block: 'nearest' });
+}
+function onMaField(e){
+  const row = e.target.closest('[data-ma]'); const f = e.target.dataset.f;
+  if(!row || !f || !editing || !editing.lines) return;
+  const l = editing.lines[+row.dataset.ma]; if(!l) return;
+  if(f === 'on' || f === 'fill') l[f] = e.target.checked;
+  else if(f === 'len'){ const v = Math.round(parseFloat(e.target.value)); if(isFinite(v)) l.len = Math.max(1, Math.min(1000, v)); }
+  else l[f] = e.target.value;
+  if(f === 'on') row.classList.toggle('is-off', !l.on);
+}
+$('#gpSetForm').addEventListener('input', onMaField);
+$('#gpSetForm').addEventListener('change', onMaField);
 $('#gpSetForm').addEventListener('click', e => {
+  const menu = $('#gpMaAdd');
+  if(e.target.closest('[data-ma-plus]')){ if(menu){ if(menu.hidden) renderMaAddMenu(); menu.hidden = !menu.hidden; } return; }
+  const add = e.target.closest('[data-ma-add]'), pack = e.target.closest('[data-ma-pack]');
+  if(add || pack){
+    if(menu) menu.hidden = true;
+    if(add) maAdd([L => maNewLine(L, add.dataset.maAdd)]);
+    else maAdd(MA_PACKS[+pack.dataset.maPack].lines.map(([type, len, fill, tf]) => L => maNewLine(L, type, len, fill, tf)));
+    return;
+  }
+  if(menu && !menu.hidden && !e.target.closest('#gpMaAdd')) menu.hidden = true;
+  const del = e.target.closest('[data-ma-del]');
+  if(del && editing && editing.lines){ editing.lines.splice(+del.closest('[data-ma]').dataset.ma, 1); renderMaRows(); return; }
   const t = e.target.closest('[data-tab]');
   if(t){
     e.currentTarget.querySelectorAll('[data-tab]').forEach(b => b.classList.toggle('is-on', b === t));
@@ -1007,6 +1177,7 @@ $('#gpSetForm').addEventListener('submit', e => {
   const fd = new FormData(e.target);
   const params = {};
   def.params.forEach(pp => {
+    if(pp.type === 'lines'){ params[pp.key] = (editing.lines || []).slice(0, MA_MAX); return; }
     if(pp.type === 'bool'){ params[pp.key] = fd.get(pp.key) != null; return; }
     if(pp.type === 'select' || pp.type === 'color'){ params[pp.key] = fd.get(pp.key) || pp.def; return; }
     let v = parseFloat(fd.get(pp.key));
