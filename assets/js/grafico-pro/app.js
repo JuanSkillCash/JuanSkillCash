@@ -262,14 +262,15 @@ function fillsPrimitive(ind, def, plots){
   const renderer = { draw(target){
     if(!series || ind.hidden || !bars.length) return;
     const p = indicatorParams(ind), out = lastIndValues[ind.id];
-    if(!out || !out._raw || !p.fillOp || !tfVisible(def, p)) return;
+    if(!out || !out._raw || !tfVisible(def, p)) return;
     const r = chart.timeScale().getVisibleLogicalRange(); if(!r) return;
     const from = Math.max(0, Math.floor(r.from) - 1), to = Math.min(bars.length - 1, Math.ceil(r.to) + 1);
-    const ts = chart.timeScale(), op = p.fillOp / 100;
+    const ts = chart.timeScale();
     target.useMediaCoordinateSpace(({ context: c }) => {
       def.fills(p).forEach(f => {
         const A = out._raw[f.a], B = out._raw[f.b], sa = plots[f.a], sb = plots[f.b];
-        if(!A || !B || !sa || !sb) return;
+        const op = f.op != null ? f.op : (p.fillOp || 0) / 100;
+        if(!A || !B || !sa || !sb || !op) return;
         const up = new Path2D(), dn = new Path2D(); let any = false;
         let prev = null;
         for(let i = from; i <= to; i++){

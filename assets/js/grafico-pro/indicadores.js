@@ -291,6 +291,54 @@ const DEFS = {
     plots: [],
     calc: () => ({}),
   },
+  ethlog: {
+    // "Ethereum Logarithmic Regression Bands (Fine-Tuned)" (script de Pine que paso Juan, dic-2026)
+    name: 'ETH LogReg Fine-Tuned', short: 'ETH LogReg Fine-Tuned', pane: 'main',
+    legendArgs: [],
+    params: [
+      { key: 'basePrice', label: 'Precio de lanzamiento ($)', def: 0.16, min: 0.0001, max: 1e7, step: 0.01 },
+      { key: 'baseCoeff', label: 'Coeficiente base', def: 1.7, min: -100, max: 100, step: 0.01 },
+      { key: 'growthCoeff', label: 'Coeficiente de crecimiento', def: 3.22, min: -100, max: 100, step: 0.01 },
+      { key: 'startYear', label: 'Año de inicio', def: 2014, min: 2009, max: 2030 },
+      { key: 'startMonth', label: 'Mes de inicio', def: 12, min: 1, max: 12 },
+      { key: 'startDay', label: 'Día de inicio', def: 3, min: 1, max: 31 },
+      { key: 'mainMult', label: 'Multiplicador banda principal', def: 1, min: 0, max: 100, step: 0.01 },
+      { key: 'upperMult', label: 'Multiplicador banda superior', def: 1.35, min: 0, max: 100, step: 0.01 },
+      { key: 'lowerMult', label: 'Multiplicador banda inferior', def: 0.7, min: 0, max: 100, step: 0.01 },
+      { key: 'offset', label: 'Desplazamiento ($)', def: 0, min: -1e7, max: 1e7, step: 1 },
+      { key: 'showUp', label: 'Banda superior', type: 'bool', def: true, color: 'cUp', tab: 'style' },
+      { key: 'cUp', label: 'Color banda superior', type: 'color', def: '#ff5252', tab: 'style' },
+      { key: 'showMain', label: 'Banda principal', type: 'bool', def: true, color: 'cMain', tab: 'style' },
+      { key: 'cMain', label: 'Color banda principal', type: 'color', def: '#2962ff', tab: 'style' },
+      { key: 'showLo', label: 'Banda inferior', type: 'bool', def: true, color: 'cLo', tab: 'style' },
+      { key: 'cLo', label: 'Color banda inferior', type: 'color', def: '#4caf50', tab: 'style' },
+      { key: 'width', label: 'Grosor de las líneas', def: 2, min: 1, max: 4, tab: 'style' },
+      { key: 'showFill', label: 'Fondo entre las bandas', type: 'bool', def: true, color: 'cFill', tab: 'style' },
+      { key: 'cFill', label: 'Color del fondo', type: 'color', def: '#4caf50', tab: 'style' },
+      { key: 'fillOp', label: 'Opacidad del fondo (%)', def: 10, min: 0, max: 80, tab: 'style' },
+      { key: 'labels', label: 'Etiquetas en la escala de precios', type: 'bool', def: true, tab: 'style' },
+      { key: 'visMin', label: 'Minutos (1m – 59m)', type: 'bool', def: true, tab: 'vis' },
+      { key: 'visHour', label: 'Horas (1H – 23H)', type: 'bool', def: true, tab: 'vis' },
+      { key: 'visDay', label: 'Días', type: 'bool', def: true, tab: 'vis' },
+      { key: 'visWeek', label: 'Semanas y meses', type: 'bool', def: true, tab: 'vis' },
+    ],
+    plots: p => [
+      { key: 'up', type: 'line', color: p.cUp, width: p.width, show: 'showUp', lastValue: p.labels },
+      { key: 'main', type: 'line', color: p.cMain, width: p.width, show: 'showMain', lastValue: p.labels },
+      { key: 'lo', type: 'line', color: p.cLo, width: p.width, show: 'showLo', lastValue: p.labels },
+    ],
+    visibleOn: (p, ms) => ms < 36e5 ? p.visMin : ms < 864e5 ? p.visHour : ms < 6048e5 ? p.visDay : p.visWeek,
+    fills: p => p.showFill ? [{ a: 'up', b: 'lo', ca: p.cFill, cb: p.cFill, op: p.fillOp / 100 }] : [],
+    calc: (bars, p) => {
+      const t0 = Date.UTC(p.startYear, p.startMonth - 1, p.startDay), yr = 1000 * 60 * 60 * 24 * 365.25;
+      const reg = bars.map(b => {
+        const years = Math.max(0.01, (b.time * 1000 - t0) / yr);
+        return Math.exp(Math.log(p.basePrice) + p.baseCoeff + p.growthCoeff * Math.log(years));
+      });
+      const up = reg.map(r => r * p.upperMult + p.offset), main = reg.map(r => r * p.mainMult + p.offset), lo = reg.map(r => r * p.lowerMult + p.offset);
+      return { up: toSeries(bars, up), main: toSeries(bars, main), lo: toSeries(bars, lo), _raw: { up, main, lo } };
+    },
+  },
   mas: {
     name: 'Medias Móviles SKILLCASH Tools', short: 'Medias', pane: 'main', lines: true,
     params: [
