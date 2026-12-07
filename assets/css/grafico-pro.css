@@ -1,6 +1,6 @@
 /* Grafico Pro (dic-2026) - app a pantalla completa. Colores del tema "Original" del sitio. */
 :root{
-  --gp-bg:#0b0e1a; --gp-panel:#10142a; --gp-panel2:#151a33; --gp-border:#232a40; --gp-text:#e6e9f2; --gp-dim:#8a93ab;
+  --gp-bg:#101418; --gp-panel:#10142a; --gp-panel2:#151a33; --gp-border:#232a40; --gp-text:#e6e9f2; --gp-dim:#8a93ab;
   --gp-accent:#5b8def; --gp-up:#26a69a; --gp-dn:#ef5350;
 }
 *{box-sizing:border-box}

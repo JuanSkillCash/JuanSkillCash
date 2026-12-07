@@ -8,6 +8,11 @@
 const LW = window.LightweightCharts;
 const { EXCHANGES, TF_MS, NATIVE_TFS, nextBarStart, parseSymbolId, precFromPrice } = window.GPDatos;
 const { DEFS, UP, DOWN, hexA, volumeProfile } = window.GPIndicadores;
+/* colores de las velas y fondo (los de Juan en TradingView, dic-2026). Las velas se pintan segun el
+   cierre ANTERIOR (como "Color de barras en funcion del cierre anterior" de TradingView): clara si
+   cerro igual o mas arriba que la vela de antes, oscura si cerro mas abajo. */
+const CANDLE_UP = '#b7d8e7', CANDLE_DN = '#3e5e8d', CHART_BG = '#101418';
+const barUp = (b, i, arr) => b.close >= (i > 0 ? arr[i - 1].close : b.open);
 const $ = s => document.querySelector(s);
 
 /* ------------------------------ estado guardado ------------------------------ */
@@ -125,9 +130,9 @@ const container = $('#gpChart');
 const pad = n => String(n).padStart(2, '0');
 const chart = LW.createChart(container, {
   autoSize: true,
-  layout: { background: { type: 'solid', color: '#0b0e1a' }, textColor: '#9aa3b8', fontFamily: "'Space Grotesk', sans-serif",
+  layout: { background: { type: 'solid', color: CHART_BG }, textColor: '#9aa3b8', fontFamily: "'Space Grotesk', sans-serif",
     attributionLogo: true, panes: { separatorColor: '#232a40', separatorHoverColor: '#5b8def55', enableResize: true } },
-  grid: { vertLines: { color: '#151a2c' }, horzLines: { color: '#151a2c' } },
+  grid: { vertLines: { color: '#1b2027' }, horzLines: { color: '#1b2027' } },
   rightPriceScale: { borderColor: '#232a40', scaleMargins: { top: 0.08, bottom: 0.08 } },
   timeScale: { borderColor: '#232a40', rightOffset: 8, barSpacing: 8, timeVisible: true, secondsVisible: false,
     tickMarkFormatter: (t, type) => {
@@ -168,7 +173,9 @@ function seriesData(){
   switch(state.type){
     case 'line': case 'area': return bars.map(b => ({ time: b.time, value: b.close }));
     case 'ha': return heikinAshi(bars);
-    default: return bars.map(b => ({ time: b.time, open: b.open, high: b.high, low: b.low, close: b.close }));
+    case 'hollow': return bars.map(b => ({ time: b.time, open: b.open, high: b.high, low: b.low, close: b.close }));
+    default: return bars.map((b, i, arr) => { const c = barUp(b, i, arr) ? CANDLE_UP : CANDLE_DN;
+      return { time: b.time, open: b.open, high: b.high, low: b.low, close: b.close, color: c, borderColor: c, wickColor: c }; });
   }
 }
 function createMainSeries(){
@@ -177,9 +184,9 @@ function createMainSeries(){
   const common = { priceFormat: pf, priceLineVisible: true, lastValueVisible: true };
   if(state.type === 'line') mainSeries = chart.addSeries(LW.LineSeries, { ...common, color: '#5b8def', lineWidth: 2 }, 0);
   else if(state.type === 'area') mainSeries = chart.addSeries(LW.AreaSeries, { ...common, lineColor: '#5b8def', topColor: '#5b8def55', bottomColor: '#5b8def05', lineWidth: 2 }, 0);
-  else if(state.type === 'bars') mainSeries = chart.addSeries(LW.BarSeries, { ...common, upColor: UP, downColor: DOWN }, 0);
-  else mainSeries = chart.addSeries(LW.CandlestickSeries, { ...common, upColor: state.type === 'hollow' ? 'rgba(0,0,0,0)' : UP, downColor: DOWN,
-    borderUpColor: UP, borderDownColor: DOWN, wickUpColor: UP, wickDownColor: DOWN }, 0);
+  else if(state.type === 'bars') mainSeries = chart.addSeries(LW.BarSeries, { ...common, upColor: CANDLE_UP, downColor: CANDLE_DN }, 0);
+  else mainSeries = chart.addSeries(LW.CandlestickSeries, { ...common, upColor: state.type === 'hollow' ? 'rgba(0,0,0,0)' : CANDLE_UP, downColor: CANDLE_DN,
+    borderUpColor: CANDLE_UP, borderDownColor: CANDLE_DN, wickUpColor: CANDLE_UP, wickDownColor: CANDLE_DN }, 0);
   mainSeries.priceScale().applyOptions({ mode: { normal: 0, log: 1, pct: 2 }[state.scale] || 0 });
   if(window.gpDraw) window.gpDraw.setSeries(mainSeries);
   if(typeof attachVolumeProfiles === 'function' && vpPrims.length) attachVolumeProfiles();
@@ -344,7 +351,7 @@ function rebuildIndicators(){
 let lastIndValues = {};
 function updateIndicatorData(full){
   if(volSeries){
-    const vol = bars.map(b => ({ time: b.time, value: b.volume, color: b.close >= b.open ? UP + '66' : DOWN + '66' }));
+    const vol = bars.map((b, i, arr) => ({ time: b.time, value: b.volume, color: barUp(b, i, arr) ? CANDLE_UP + '55' : CANDLE_DN + '88' }));
     if(full) volSeries.setData(vol); else if(vol.length) volSeries.update(vol[vol.length - 1]);
   }
   lastIndValues = {};
@@ -397,10 +404,12 @@ function renderLegend(){
   const b = barAt(hoverTime);
   let html = '<div class="gp-lg-top"><b>' + escapeHtml(shortLabel(symInfo.id)) + '</b><span class="gp-lg-dim"> · ' + tfLabel(state.tf) + ' · ' + EX_LABEL[symInfo.ex] + '</span></div>';
   if(b){
-    const ch = b.close - b.open, cls = ch >= 0 ? 'up' : 'dn';
-    html += '<div class="gp-lg-ohlc">O <span class="' + cls + '">' + fmt(b.open) + '</span> H <span class="' + cls + '">' + fmt(b.high) +
-      '</span> L <span class="' + cls + '">' + fmt(b.low) + '</span> C <span class="' + cls + '">' + fmt(b.close) + '</span> <span class="' + cls + '">' +
-      (ch >= 0 ? '+' : '') + (ch / b.open * 100).toFixed(2) + '%</span>' + (volSeries ? ' <span class="gp-lg-dim">Vol ' + fmtVol(b.volume) + '</span>' : '') + '</div>';
+    // como TradingView: cambio contra el cierre de la vela anterior, con el color de la vela
+    const bi = bars.indexOf(b), prevC = bi > 0 ? bars[bi - 1].close : b.open, ch = b.close - prevC;
+    const st = ' style="color:' + (ch >= 0 ? CANDLE_UP : '#6f95c9') + '"';
+    html += '<div class="gp-lg-ohlc">O <span' + st + '>' + fmt(b.open) + '</span> H <span' + st + '>' + fmt(b.high) +
+      '</span> L <span' + st + '>' + fmt(b.low) + '</span> C <span' + st + '>' + fmt(b.close) + '</span> <span' + st + '>' +
+      (ch >= 0 ? '+' : '') + (ch / prevC * 100).toFixed(2) + '%</span>' + (volSeries ? ' <span class="gp-lg-dim">Vol ' + fmtVol(b.volume) + '</span>' : '') + '</div>';
   }
   const volInd = state.indicators.find(i => i.type === 'vol');
   if(volInd) html += '<div class="gp-lg-row' + (volInd.hidden ? ' is-off' : '') + '" data-ind="' + volInd.id + '"><span class="gp-lg-name">Volumen</span><span class="gp-lg-btns"><button data-act="hide" title="Ocultar/mostrar">' + (volInd.hidden ? ICON.eyeOff : ICON.eye) + '</button><button data-act="del" title="Quitar">' + ICON.x + '</button></span></div>';
@@ -751,7 +760,7 @@ $('#gpShot').addEventListener('click', () => {
   const out = document.createElement('canvas');
   out.width = canvas.width; out.height = canvas.height + 36;
   const c = out.getContext('2d');
-  c.fillStyle = '#0b0e1a'; c.fillRect(0, 0, out.width, out.height);
+  c.fillStyle = CHART_BG; c.fillRect(0, 0, out.width, out.height);
   c.drawImage(canvas, 0, 36);
   c.fillStyle = '#e6e9f2'; c.font = '600 16px "Space Grotesk", sans-serif'; c.textBaseline = 'middle';
   c.fillText(shortLabel(state.symbol) + ' · ' + tfLabel(state.tf) + ' · ' + EX_LABEL[symInfo.ex], 12, 18);
@@ -982,7 +991,7 @@ function openTradingView(sym, name){
   sc.async = true;
   sc.textContent = JSON.stringify({
     autosize: true, symbol: sym, interval: '60', timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || 'Etc/UTC',
-    theme: 'dark', style: '1', locale: 'es', backgroundColor: '#0b0e1a', gridColor: 'rgba(35,42,64,0.6)',
+    theme: 'dark', style: '1', locale: 'es', backgroundColor: CHART_BG, gridColor: 'rgba(42,48,58,0.6)',
     allow_symbol_change: true, calendar: false, support_host: 'https://www.tradingview.com',
   });
   host.firstChild.appendChild(sc);
