@@ -50,6 +50,12 @@ try { state = Object.assign({}, DEFAULT_STATE, JSON.parse(localStorage.getItem(S
 (state.indicators || []).forEach(i => { if(i.type === 'rsi' && i.params && !('maType' in i.params)) i.params = {}; });
 // dic-2026: el perfil de volumen paso de verde/rojo a los colores de las velas de Juan
 (state.indicators || []).forEach(i => { if(i.type === 'vp' && i.params && i.params.cUp === '#26a69a' && i.params.cDn === '#ef5350'){ i.params.cUp = '#b7d8e7'; i.params.cDn = '#3e5e8d'; } });
+/* dic-2026: varias listas (como TradingView). state.watchlist es SIEMPRE la lista abierta
+   (el mismo arreglo que state.lists[i].symbols). Una lista vieja sola pasa a ser "Mi lista". */
+if(!Array.isArray(state.lists) || !state.lists.length) state.lists = [{ id: 'l1', name: 'Mi lista', symbols: (state.watchlist || DEFAULT_STATE.watchlist).slice() }];
+if(!state.lists.some(l => l.id === state.activeList)) state.activeList = state.lists[0].id;
+function activeList(){ return state.lists.find(l => l.id === state.activeList) || state.lists[0]; }
+state.watchlist = activeList().symbols;
 function saveState(){ try { localStorage.setItem(STORE, JSON.stringify(state)); } catch(e){} }
 // ?s=BINANCE:ETHUSDT&tf=4h en la direccion abre ese simbolo (para compartir un enlace)
 (function(){
@@ -1210,6 +1216,7 @@ function paintWatchRow(id){
 }
 function renderWatchlist(){
   watchUnsubs.forEach(f => f()); watchUnsubs = [];
+  $('#gpWatchName').textContent = activeList().name;
   const list = $('#gpWatchList');
   list.innerHTML = state.watchlist.map(id => {
     const p = parseSymbolId(id); if(!p) return '';
@@ -1233,7 +1240,7 @@ $('#gpWatchList').addEventListener('click', e => {
   const row = e.target.closest('[data-id]'); if(!row) return;
   const id = row.dataset.id;
   if(e.target.closest('.gp-w-del')){
-    state.watchlist = state.watchlist.filter(x => x !== id); saveState(); renderWatchlist(); return;
+    const i = state.watchlist.indexOf(id); if(i >= 0) state.watchlist.splice(i, 1); saveState(); renderWatchlist(); return;
   }
   state.symbol = id; loadSymbol();
   document.querySelectorAll('#gpWatchList .gp-w-row').forEach(r => r.classList.toggle('is-on', r.dataset.id === id));
@@ -1243,8 +1250,43 @@ $('#gpWatchAdd').addEventListener('click', () => {
   if(!state.watchlist.includes(state.symbol)){ state.watchlist.push(state.symbol); saveState(); renderWatchlist(); toast(shortLabel(state.symbol) + ' agregado a tu lista.'); }
   else toast('Ya está en tu lista.');
 });
-$('#gpWatchToggle').addEventListener('click', () => { document.body.classList.toggle('gp-watch-open'); });
-$('#gpWatchClose').addEventListener('click', () => { document.body.classList.remove('gp-watch-open'); });
+/* en computador el panel se oculta (el grafico se agranda); en tablet/celular se abre encima */
+const WIDE = () => innerWidth > 1100;
+function setWatchHidden(h){ state.watchHidden = h; saveState(); document.body.classList.toggle('gp-watch-hidden', h); }
+document.body.classList.toggle('gp-watch-hidden', !!state.watchHidden);
+$('#gpWatchToggle').addEventListener('click', () => { if(WIDE()) setWatchHidden(!state.watchHidden); else document.body.classList.toggle('gp-watch-open'); });
+$('#gpWatchClose').addEventListener('click', () => { if(WIDE()) setWatchHidden(true); else document.body.classList.remove('gp-watch-open'); });
+/* menu de listas */
+const listMenu = $('#gpListMenu');
+function renderListMenu(){
+  listMenu.innerHTML = state.lists.map(l => '<button data-list="' + l.id + '"' + (l.id === state.activeList ? ' class="is-on"' : '') + '><span>' + escapeHtml(l.name) + '</span><small>' + l.symbols.length + '</small></button>').join('') +
+    '<div class="gp-lm-sep"></div><button data-lact="new">+ Nueva lista</button><button data-lact="rename">Renombrar esta lista</button>' +
+    (state.lists.length > 1 ? '<button data-lact="del" class="gp-lm-danger">Eliminar esta lista</button>' : '');
+}
+function switchList(id){
+  state.activeList = id; state.watchlist = activeList().symbols; saveState(); renderWatchlist();
+  [...new Set(state.watchlist.map(x => (parseSymbolId(x) || {}).ex).filter(Boolean))].forEach(ex => loadSymbols(ex).then(() => renderWatchlist()).catch(() => {}));
+}
+$('#gpWatchName').addEventListener('click', e => { e.stopPropagation(); renderListMenu(); listMenu.hidden = !listMenu.hidden; });
+document.addEventListener('click', e => { if(!listMenu.hidden && !e.target.closest('#gpListMenu')) listMenu.hidden = true; });
+listMenu.addEventListener('click', e => {
+  const b = e.target.closest('button'); if(!b) return;
+  listMenu.hidden = true;
+  if(b.dataset.list){ switchList(b.dataset.list); return; }
+  const act = b.dataset.lact;
+  if(act === 'new'){
+    const name = (prompt('Nombre de la nueva lista:', 'Lista ' + (state.lists.length + 1)) || '').trim().slice(0, 40);
+    if(!name) return;
+    const l = { id: 'l' + Date.now().toString(36), name, symbols: [] };
+    state.lists.push(l); switchList(l.id); toast('Lista “' + name + '” creada. Usa “+ Agregar” para sumar el gráfico actual.');
+  } else if(act === 'rename'){
+    const name = (prompt('Nuevo nombre:', activeList().name) || '').trim().slice(0, 40);
+    if(name){ activeList().name = name; saveState(); renderWatchlist(); }
+  } else if(act === 'del' && state.lists.length > 1){
+    if(!confirm('¿Eliminar la lista “' + activeList().name + '”?')) return;
+    state.lists = state.lists.filter(l => l.id !== state.activeList); switchList(state.lists[0].id);
+  }
+});
 
 /* las leyendas de los paneles de abajo se reubican si cambia el tamano */
 new ResizeObserver(() => renderLegend()).observe(container);
