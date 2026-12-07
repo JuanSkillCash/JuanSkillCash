@@ -415,12 +415,78 @@ function volumeProfilePrimitive(ind){
   const view = { renderer: () => renderer, zOrder: () => 'bottom' };
   return { attached(prm){ series = prm.series; }, detached(){ series = null; }, paneViews(){ return [view]; }, updateAllViews(){} };
 }
+/* Perfil de volumen por sesion: un perfil por cada dia / semana / mes, pegado al inicio de su sesion */
+function sessionKeyFn(period){
+  if(period === 'month') return t => { const d = new Date(t * 1000); return d.getUTCFullYear() * 12 + d.getUTCMonth(); };
+  if(period === 'week') return t => Math.floor((t - 4 * 86400) / 604800); // semanas de lunes a domingo
+  return t => Math.floor(t / 86400); // dia UTC (00:00 UTC, como TradingView en cripto)
+}
+function sessionPeriod(p){
+  if(p.period !== 'auto') return p.period;
+  const ms = tfInfo ? tfInfo.ms : 36e5;
+  return ms <= 36e5 ? 'day' : ms < 864e5 ? 'week' : 'month';
+}
+function sessionProfilePrimitive(ind){
+  let series = null;
+  const cache = new Map();
+  const renderer = { draw(target){
+    if(!series || ind.hidden || bars.length < 2) return;
+    const p = indicatorParams(ind), period = sessionPeriod(p), keyOf = sessionKeyFn(period);
+    const ts = chart.timeScale(), r = ts.getVisibleLogicalRange(); if(!r) return;
+    let from = Math.max(0, Math.floor(r.from)), to = Math.min(bars.length - 1, Math.ceil(r.to));
+    if(to < from) return;
+    const k0 = keyOf(bars[from].time); while(from > 0 && keyOf(bars[from - 1].time) === k0) from--; // sesion entera aunque empiece fuera de pantalla
+    const sessions = [];
+    for(let i = from; i <= to; ){
+      const k = keyOf(bars[i].time); let j = i;
+      while(j + 1 < bars.length && keyOf(bars[j + 1].time) === k) j++;
+      sessions.push([i, j]); i = j + 1;
+    }
+    if(sessions.length > 200) return; // demasiadas en pantalla (zoom muy lejos): no se ve nada util
+    const half = (ts.options().barSpacing || 6) / 2, last = bars[bars.length - 1];
+    const pkey = JSON.stringify(p) + period;
+    const opIn = p.opIn / 100, opOut = p.opOut / 100;
+    target.useMediaCoordinateSpace(({ context: c }) => {
+      sessions.forEach(([i0, i1]) => {
+        const ck = i0 + '|' + i1 + '|' + bars[i0].time + '|' + pkey + (i1 === bars.length - 1 ? '|' + last.close + '|' + last.volume : '');
+        let vp = cache.get(ck);
+        if(vp === undefined){ vp = volumeProfile(bars, i0, i1, p); cache.set(ck, vp); if(cache.size > 600) cache.delete(cache.keys().next().value); }
+        if(!vp || !vp.max) return;
+        const xa0 = ts.logicalToCoordinate(i0), xb0 = ts.logicalToCoordinate(i1);
+        if(xa0 == null || xb0 == null) return;
+        const xa = xa0 - half, xb = xb0 + half, W = Math.max(4, (xb - xa) * p.width / 100);
+        for(let rr = 0; rr < vp.n; rr++){
+          const tot = vp.up[rr] + vp.dn[rr]; if(!tot) continue;
+          const y1 = series.priceToCoordinate(vp.lo + (rr + 1) * vp.step), y0 = series.priceToCoordinate(vp.lo + rr * vp.step);
+          if(y1 == null || y0 == null) continue;
+          let top = Math.min(y0, y1), h = Math.abs(y0 - y1);
+          if(h > 3){ top += 0.5; h -= 1; }
+          const a = rr >= vp.vaLo && rr <= vp.vaHi ? opIn : opOut;
+          const parts = p.mode === 'total' ? [[tot / vp.max * W, p.cTot]] : [[vp.up[rr] / vp.max * W, p.cUp], [vp.dn[rr] / vp.max * W, p.cDn]];
+          let x = xa;
+          parts.forEach(([w, col]) => { if(w <= 0) return; c.fillStyle = rr === vp.poc && p.showPoc ? hexA(col, Math.min(1, a + 0.25)) : hexA(col, a); c.fillRect(x, top, w, Math.max(1, h)); x += w; });
+        }
+        const hl = (price, col, dash) => { const y = series.priceToCoordinate(price); if(y == null) return;
+          c.save(); c.strokeStyle = col; c.lineWidth = 1; c.setLineDash(dash); c.beginPath(); const yy = Math.round(y) + 0.5; c.moveTo(xa, yy); c.lineTo(xb, yy); c.stroke(); c.restore(); };
+        if(p.showPoc) hl(vp.lo + (vp.poc + 0.5) * vp.step, hexA(p.cPoc, 0.9), []);
+        if(p.showVa){ hl(vp.lo + (vp.vaHi + 1) * vp.step, hexA(p.cVa, 0.9), [4, 3]); hl(vp.lo + vp.vaLo * vp.step, hexA(p.cVa, 0.9), [4, 3]); }
+        if(p.showBox){
+          const yt = series.priceToCoordinate(vp.lo + vp.n * vp.step), yb = series.priceToCoordinate(vp.lo);
+          if(yt != null && yb != null){ c.save(); c.strokeStyle = 'rgba(120,123,134,.35)'; c.lineWidth = 1; c.setLineDash([3, 3]);
+            c.strokeRect(Math.round(xa) + 0.5, Math.round(Math.min(yt, yb)) + 0.5, Math.round(xb - xa), Math.round(Math.abs(yb - yt))); c.restore(); }
+        }
+      });
+    });
+  } };
+  const view = { renderer: () => renderer, zOrder: () => 'bottom' };
+  return { attached(prm){ series = prm.series; }, detached(){ series = null; }, paneViews(){ return [view]; }, updateAllViews(){} };
+}
 function attachVolumeProfiles(){
   vpPrims.forEach(v => { try { v.series.detachPrimitive(v.prim); } catch(e){} });
   vpPrims = [];
   if(!mainSeries) return;
   state.indicators.filter(i => DEFS[i.type] && DEFS[i.type].profile).forEach(ind => {
-    const prim = volumeProfilePrimitive(ind);
+    const prim = DEFS[ind.type].profile === 'session' ? sessionProfilePrimitive(ind) : volumeProfilePrimitive(ind);
     mainSeries.attachPrimitive(prim);
     vpPrims.push({ series: mainSeries, prim });
   });

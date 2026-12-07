@@ -245,19 +245,30 @@ function create(opts){
         drawCandles(c, ghostBars(d), 0.55); return true;
       }
       case 'avwap': {
+        // como el "VWAP anclado" de TradingView: linea VWAP + banda de 1 desviacion estandar
         const bars = barsNow(), i0 = idxAtOrAfter(d.points[0].t);
         if(i0 < 0) return true;
-        let pv = 0, vv = 0; c.strokeStyle = '#ff9800'; c.lineWidth = selected ? 2.5 : 2; c.beginPath();
-        let started = false, lx = 0, ly = 0, lv = 0;
+        let pv = 0, vv = 0, pv2 = 0;
+        const pts = [];
         for(let i = i0; i < bars.length; i++){
-          const b = bars[i], tp = (b.high + b.low + b.close) / 3; pv += tp * (b.volume || 0); vv += b.volume || 0;
-          const v = vv ? pv / vv : tp, x = timeToX(b.time), y = yOf(v);
-          if(x == null || y == null) continue;
-          if(!started){ c.moveTo(x, y); started = true; } else c.lineTo(x, y);
-          lx = x; ly = y; lv = v;
+          const b = bars[i], tp = (b.high + b.low + b.close) / 3, vol = b.volume || 0;
+          pv += tp * vol; vv += vol; pv2 += tp * tp * vol;
+          const v = vv ? pv / vv : tp, sd = vv ? Math.sqrt(Math.max(0, pv2 / vv - v * v)) : 0;
+          const x = timeToX(b.time), y = yOf(v), yu = yOf(v + sd), yd = yOf(v - sd);
+          if(x == null || y == null || yu == null || yd == null) continue;
+          pts.push({ x, y, yu, yd, v });
         }
-        c.stroke();
-        if(started) label(c, 'VWAP ' + opts.fmt(lv), lx + 6, ly, '#ff9800', '#000', 'left');
+        if(!pts.length) return true;
+        c.fillStyle = 'rgba(76,175,80,0.08)'; c.beginPath();
+        pts.forEach((q, k) => k ? c.lineTo(q.x, q.yu) : c.moveTo(q.x, q.yu));
+        for(let k = pts.length - 1; k >= 0; k--) c.lineTo(pts[k].x, pts[k].yd);
+        c.closePath(); c.fill();
+        const line = (key, col, w) => { c.strokeStyle = col; c.lineWidth = w; c.beginPath(); pts.forEach((q, k) => k ? c.lineTo(q.x, q[key]) : c.moveTo(q.x, q[key])); c.stroke(); };
+        line('yu', '#4caf50', 1); line('yd', '#4caf50', 1);
+        line('y', '#2962ff', selected ? 2.5 : 2);
+        const lq = pts[pts.length - 1];
+        if(lq.x + 110 > W) label(c, 'VWAP ' + opts.fmt(lq.v), lq.x - 6, lq.y - 14, '#2962ff', '#fff', 'right'); // pegado al borde: la etiqueta va por dentro
+        else label(c, 'VWAP ' + opts.fmt(lq.v), lq.x + 6, lq.y, '#2962ff', '#fff', 'left');
         return true;
       }
       case 'fixedvp': case 'anchoredvp': {
