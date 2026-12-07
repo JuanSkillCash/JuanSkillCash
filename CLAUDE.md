@@ -211,3 +211,16 @@ mover el mouse sobre una tarjeta (no `"none"`).
   desborde horizontal en escritorio (1400px) y celular (390px), y revisar la
   captura antes de hacer commit — Juan no puede leer el código, solo ve el
   resultado en su navegador.
+
+## Gráfico Pro (`herramientas/grafico-pro.html`, `assets/js/grafico-pro/*`)
+
+- **Indicadores que Juan manda (captura y/o código)**: los valores POR DEFECTO deben ser exactamente
+  los de SU captura (entradas, colores con su opacidad, casillas encendidas/apagadas), aunque el
+  código traiga otros. Si la captura y el código no coinciden, manda la captura.
+- **No poner en ningún lado de dónde sale un indicador** (ni autor, ni "de TradingView", ni el nombre
+  del script original) — ni en comentarios del código ni en la página. Solo el nombre que Juan pida.
+- **Orden de exchanges**: Binance Spot, Binance Futuros, Bitget, Bybit y Bitunix de último (pestañas,
+  resultados del buscador y lista inicial). Bitunix pasa por el Worker de Cloudflare
+  (`workers/mercados`, límite diario de pedidos); los demás van directo desde el navegador.
+- Tras publicar, verificar en el sitio real con `debug-grafico-pro-indicadores.yml` /
+  `scripts/debug_grafico_pro_indicadores.js` (actualizar su condición de espera al nuevo indicador).

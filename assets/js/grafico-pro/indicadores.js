@@ -157,7 +157,7 @@ const MA_TFS = [['chart', 'Gráfico'], ['5m', '5m'], ['15m', '15m'], ['30m', '30
   ['12h', '12H'], ['1d', '1D'], ['1w', '1S']];
 const MA_COLORS = ['#2962ff', '#0c3299', '#089981', '#f5c542', '#e040fb', '#ff9800', '#ef5350', '#00bcd4', '#ffffff', '#8bc34a', '#9c27b0', '#ff5722'];
 const MA_MAX = 12;
-/* lo que trae la ventana por defecto: igual al indicador que Juan tenia armado en TradingView */
+/* lo que trae la ventana por defecto: la configuracion de Juan */
 const MA_DEFAULT = [
   { on: true, type: 'EMA', len: 200, tf: 'chart', color: '#2962ff', fill: true },
   { on: false, type: 'SMA', len: 200, tf: 'chart', color: '#0c3299', fill: false },
@@ -292,7 +292,6 @@ const DEFS = {
     calc: () => ({}),
   },
   ethlog: {
-    // "Ethereum Logarithmic Regression Bands (Fine-Tuned)" (script de Pine que paso Juan, dic-2026)
     name: 'ETH LogReg Fine-Tuned', short: 'ETH LogReg Fine-Tuned', pane: 'main',
     legendArgs: [],
     params: [
@@ -313,6 +312,10 @@ const DEFS = {
       { key: 'showLo', label: 'Banda inferior', type: 'bool', def: true, color: 'cLo', tab: 'style' },
       { key: 'cLo', label: 'Color banda inferior', type: 'color', def: '#4caf50', tab: 'style' },
       { key: 'width', label: 'Grosor de las líneas', def: 2, min: 1, max: 4, tab: 'style' },
+      { key: 'showT1', label: 'Trazado del gráfico (línea fina de la banda inferior)', type: 'bool', def: true, color: 'cT1', tab: 'style' },
+      { key: 'cT1', label: 'Color', type: 'color', def: '#2962ff', tab: 'style' },
+      { key: 'showT2', label: 'Trazado del gráfico (línea fina de la banda superior)', type: 'bool', def: true, color: 'cT2', tab: 'style' },
+      { key: 'cT2', label: 'Color', type: 'color', def: '#2962ff', tab: 'style' },
       { key: 'showFill', label: 'Fondo entre las bandas', type: 'bool', def: true, color: 'cFill', tab: 'style' },
       { key: 'cFill', label: 'Color del fondo', type: 'color', def: '#4caf50', tab: 'style' },
       { key: 'fillOp', label: 'Opacidad del fondo (%)', def: 10, min: 0, max: 80, tab: 'style' },
@@ -326,6 +329,8 @@ const DEFS = {
       { key: 'up', type: 'line', color: p.cUp, width: p.width, show: 'showUp', lastValue: p.labels },
       { key: 'main', type: 'line', color: p.cMain, width: p.width, show: 'showMain', lastValue: p.labels },
       { key: 'lo', type: 'line', color: p.cLo, width: p.width, show: 'showLo', lastValue: p.labels },
+      { key: 't1', type: 'line', color: p.cT1, width: 1, show: 'showT1', lastValue: p.labels },
+      { key: 't2', type: 'line', color: p.cT2, width: 1, show: 'showT2', lastValue: p.labels },
     ],
     visibleOn: (p, ms) => ms < 36e5 ? p.visMin : ms < 864e5 ? p.visHour : ms < 6048e5 ? p.visDay : p.visWeek,
     fills: p => p.showFill ? [{ a: 'up', b: 'lo', ca: p.cFill, cb: p.cFill, op: p.fillOp / 100 }] : [],
@@ -336,7 +341,90 @@ const DEFS = {
         return Math.exp(Math.log(p.basePrice) + p.baseCoeff + p.growthCoeff * Math.log(years));
       });
       const up = reg.map(r => r * p.upperMult + p.offset), main = reg.map(r => r * p.mainMult + p.offset), lo = reg.map(r => r * p.lowerMult + p.offset);
-      return { up: toSeries(bars, up), main: toSeries(bars, main), lo: toSeries(bars, lo), _raw: { up, main, lo } };
+      return { up: toSeries(bars, up), main: toSeries(bars, main), lo: toSeries(bars, lo), t1: toSeries(bars, lo), t2: toSeries(bars, up), _raw: { up, main, lo } };
+    },
+  },
+  vwap: {
+    // valores por defecto = configuracion de Juan (dic-2026): oculto en 1D o mas, sesion, hlc3,
+    // 3 bandas encendidas, colores al 70%
+    name: 'VWAP (precio promedio ponderado por volumen)', short: 'VWAP', pane: 'main',
+    legendArgs: ['anchor', 'src'],
+    params: [
+      { key: 'hideDWM', label: 'Ocultar VWAP en 1D o superior', type: 'bool', def: true, group: 'Configuración de VWAP' },
+      { key: 'anchor', label: 'Periodo de referencia', type: 'select', def: 'session', group: 'Configuración de VWAP', options: [['session', 'Sesión'], ['week', 'Semana'], ['month', 'Mes'], ['quarter', 'Trimestre'], ['year', 'Año'], ['decade', 'Década'], ['century', 'Siglo']] },
+      { key: 'src', label: 'Fuente', type: 'select', def: 'hlc3', group: 'Configuración de VWAP', options: [['hlc3', '(H + L + C)/3'], ['close', 'Cierre'], ['open', 'Apertura'], ['high', 'Máximo'], ['low', 'Mínimo'], ['hl2', '(H + L)/2'], ['ohlc4', '(O + H + L + C)/4']] },
+      { key: 'offset', label: 'Compensación', def: 0, min: -500, max: 500, group: 'Configuración de VWAP' },
+      { key: 'mode', label: 'Modo de cálculo de bandas', type: 'select', def: 'sd', group: 'Configuración de bandas', options: [['sd', 'Desviación estándar'], ['pct', 'Porcentaje']] },
+      { key: 'band1', label: 'Bandas #1', type: 'bool', def: true, group: 'Configuración de bandas' },
+      { key: 'mult1', label: 'Multiplicador de bandas #1', def: 1, min: 0, max: 50, step: 0.5, group: 'Configuración de bandas' },
+      { key: 'band2', label: 'Bandas #2', type: 'bool', def: true, group: 'Configuración de bandas' },
+      { key: 'mult2', label: 'Multiplicador de bandas #2', def: 2, min: 0, max: 50, step: 0.5, group: 'Configuración de bandas' },
+      { key: 'band3', label: 'Bandas #3', type: 'bool', def: true, group: 'Configuración de bandas' },
+      { key: 'mult3', label: 'Multiplicador de bandas #3', def: 3, min: 0, max: 50, step: 0.5, group: 'Configuración de bandas' },
+      { key: 'sV', label: 'VWAP', type: 'bool', def: true, color: 'cV', tab: 'style' },
+      { key: 'cV', label: 'Color VWAP', type: 'color', def: '#2962ff', tab: 'style' },
+      { key: 'sU1', label: 'Banda superior #1', type: 'bool', def: true, color: 'cU1', tab: 'style' },
+      { key: 'cU1', label: 'Color', type: 'color', def: '#4caf50', tab: 'style' },
+      { key: 'sL1', label: 'Banda inferior #1', type: 'bool', def: true, color: 'cL1', tab: 'style' },
+      { key: 'cL1', label: 'Color', type: 'color', def: '#4caf50', tab: 'style' },
+      { key: 'sU2', label: 'Banda superior #2', type: 'bool', def: true, color: 'cU2', tab: 'style' },
+      { key: 'cU2', label: 'Color', type: 'color', def: '#ffeb3b', tab: 'style' },
+      { key: 'sL2', label: 'Banda inferior #2', type: 'bool', def: true, color: 'cL2', tab: 'style' },
+      { key: 'cL2', label: 'Color', type: 'color', def: '#ffeb3b', tab: 'style' },
+      { key: 'sU3', label: 'Banda superior #3', type: 'bool', def: true, color: 'cU3', tab: 'style' },
+      { key: 'cU3', label: 'Color', type: 'color', def: '#f23645', tab: 'style' },
+      { key: 'sL3', label: 'Banda inferior #3', type: 'bool', def: true, color: 'cL3', tab: 'style' },
+      { key: 'cL3', label: 'Color', type: 'color', def: '#f23645', tab: 'style' },
+      { key: 'lineOp', label: 'Opacidad de las líneas (%)', def: 70, min: 10, max: 100, tab: 'style' },
+      { key: 'f1', label: 'Relleno bandas #1', type: 'bool', def: false, color: 'cF1', tab: 'style' },
+      { key: 'cF1', label: 'Color', type: 'color', def: '#4caf50', tab: 'style' },
+      { key: 'f2', label: 'Relleno bandas #2', type: 'bool', def: false, color: 'cF2', tab: 'style' },
+      { key: 'cF2', label: 'Color', type: 'color', def: '#808000', tab: 'style' },
+      { key: 'f3', label: 'Relleno bandas #3', type: 'bool', def: false, color: 'cF3', tab: 'style' },
+      { key: 'cF3', label: 'Color', type: 'color', def: '#008080', tab: 'style' },
+      { key: 'fillOp', label: 'Opacidad de los rellenos (%)', def: 5, min: 1, max: 60, tab: 'style' },
+      { key: 'labels', label: 'Etiquetas en la escala de precios', type: 'bool', def: true, tab: 'style' },
+      { key: 'legendVals', label: 'Valores en la línea de estado', type: 'bool', def: true, tab: 'style' },
+      { key: 'visMin', label: 'Minutos (1m – 59m)', type: 'bool', def: true, tab: 'vis' },
+      { key: 'visHour', label: 'Horas (1H – 23H)', type: 'bool', def: true, tab: 'vis' },
+      { key: 'visDay', label: 'Días', type: 'bool', def: true, tab: 'vis' },
+      { key: 'visWeek', label: 'Semanas y meses', type: 'bool', def: true, tab: 'vis' },
+    ],
+    plots: p => {
+      const a = p.lineOp / 100, L = (key, c, show) => ({ key, type: 'line', color: hexA(p[c], a), width: 1, show, lastValue: p.labels, legend: p.legendVals });
+      const out = [L('v', 'cV', 'sV')];
+      [1, 2, 3].forEach(n => { if(p['band' + n]) out.push(L('u' + n, 'cU' + n, 'sU' + n), L('l' + n, 'cL' + n, 'sL' + n)); });
+      return out;
+    },
+    visibleOn: (p, ms) => !(p.hideDWM && ms >= 864e5) && (ms < 36e5 ? p.visMin : ms < 864e5 ? p.visHour : ms < 6048e5 ? p.visDay : p.visWeek),
+    fills: p => [1, 2, 3].filter(n => p['band' + n] && p['f' + n]).map(n => ({ a: 'u' + n, b: 'l' + n, ca: p['cF' + n], cb: p['cF' + n], op: p.fillOp / 100 })),
+    calc: (bars, p) => {
+      const ym = t => { const d = new Date(t * 1000); return [d.getUTCFullYear(), d.getUTCMonth()]; };
+      const key = { session: t => Math.floor(t / 86400), week: t => Math.floor((t - 4 * 86400) / 604800), month: t => { const [y, m] = ym(t); return y * 12 + m; },
+        quarter: t => { const [y, m] = ym(t); return y * 4 + Math.floor(m / 3); }, year: t => ym(t)[0], decade: t => Math.floor(ym(t)[0] / 10), century: t => Math.floor(ym(t)[0] / 100) }[p.anchor] || (t => Math.floor(t / 86400));
+      const s = src(bars, p.src), n = bars.length;
+      const v = new Array(n).fill(null), sd = new Array(n).fill(null);
+      let pv = 0, vv = 0, pv2 = 0, k = null;
+      for(let i = 0; i < n; i++){
+        const kk = key(bars[i].time);
+        if(kk !== k){ k = kk; pv = vv = pv2 = 0; } // periodo nuevo: el VWAP vuelve a empezar
+        const vol = bars[i].volume || 0;
+        pv += s[i] * vol; vv += vol; pv2 += s[i] * s[i] * vol;
+        if(vv > 0){ v[i] = pv / vv; sd[i] = Math.sqrt(Math.max(0, pv2 / vv - v[i] * v[i])); }
+      }
+      const off = Math.round(p.offset) || 0;
+      const shift = arr => off ? arr.map((_, i) => { const j = i - off; return j >= 0 && j < n ? arr[j] : null; }) : arr;
+      const out = {}, raw = {};
+      const put = (kk, arr) => { arr = shift(arr); raw[kk] = arr; out[kk] = toSeries(bars, arr); };
+      put('v', v);
+      [1, 2, 3].forEach(m => {
+        if(!p['band' + m]) return;
+        const mult = p['mult' + m], basis = i => p.mode === 'pct' ? v[i] * 0.01 : sd[i];
+        put('u' + m, v.map((x, i) => x == null ? null : x + basis(i) * mult));
+        put('l' + m, v.map((x, i) => x == null ? null : x - basis(i) * mult));
+      });
+      out._raw = raw;
+      return out;
     },
   },
   mas: {
@@ -403,22 +491,6 @@ const DEFS = {
         up: toSeries(bars, m.map((v, i) => v == null ? null : v + p.mult * sd[i])),
         lo: toSeries(bars, m.map((v, i) => v == null ? null : v - p.mult * sd[i])),
       };
-    },
-  },
-  vwap: {
-    name: 'VWAP (se reinicia cada día UTC)', short: 'VWAP', pane: 'main',
-    params: [],
-    plots: [{ key: 'v', type: 'line', color: '#c77dff', width: 2 }],
-    calc(bars){
-      let day = null, pv = 0, vol = 0;
-      const vals = bars.map(b => {
-        const d = Math.floor(b.time / 86400);
-        if(d !== day){ day = d; pv = 0; vol = 0; }
-        const tp = (b.high + b.low + b.close) / 3;
-        pv += tp * b.volume; vol += b.volume;
-        return vol > 0 ? pv / vol : tp;
-      });
-      return { v: toSeries(bars, vals) };
     },
   },
   /* RSI con divergencias (dic-2026, Juan): version propia del "RSI Divergence" de TradingView
@@ -510,11 +582,9 @@ const DEFS = {
         bear: segSeries(bars, osc, pvHi, segs.bear, p.cBear), hbear: segSeries(bars, osc, pvHi, segs.hbear, p.cBear) };
     },
   },
-  /* VuManChu Cipher B + Divergences (clave interna 'marea'; dic-2026 se llamo "Marea del Cazador" y
-     Juan pidio volver al nombre real del script de TradingView): version propia del "VuManChu B Divergences" de TradingView
-     (WaveTrend de LazyBear + area MFI + RSI + Stoch RSI + divergencias), con su configuracion por
-     defecto. Nombre propio a pedido de Juan. NO trae lo que en el original depende de OTRA
-     temporalidad (banderas/diamantes Sommi y colores MACD de 4h), que ademas vienen apagados. */
+  /* VuManChu Cipher B + Divergences (clave interna 'marea'; en dic-2026 se llamo "Marea del Cazador").
+     WaveTrend + area MFI + RSI + Stoch RSI + divergencias, con su configuracion por defecto. NO trae
+     lo que depende de OTRA temporalidad (banderas/diamantes y colores MACD de 4h), que vienen apagados. */
   marea: {
     name: 'VuManChu Cipher B + Divergences', short: 'VMC Cipher B', pane: 'own', fullUpdate: true, legendArgs: ['wtChannelLen', 'wtAverageLen', 'wtMALen'],
     params: [

@@ -37,10 +37,11 @@ const $ = s => document.querySelector(s);
 /* ------------------------------ estado guardado ------------------------------ */
 const STORE = 'skc-gp-estado-v1';
 const DEFAULT_STATE = {
-  symbol: 'BITUNIX:BTCUSDT.P', tf: '1h', type: 'candles', scale: 'normal',
+  symbol: 'BINANCE:BTCUSDT', tf: '1h', type: 'candles', scale: 'normal',
   indicators: [{ id: 'vol', type: 'vol', params: {} }, { id: 'ma1', type: 'mas', params: {} }, { id: 'r1', type: 'rsi', params: {} }],
-  watchlist: ['BITUNIX:BTCUSDT.P', 'BITUNIX:ETHUSDT.P', 'BITUNIX:SOLUSDT.P', 'BITUNIX:XRPUSDT.P', 'BITUNIX:DOGEUSDT.P',
-    'BITUNIX:XAUUSDT.P', 'BITUNIX:SPYUSDT.P', 'BINANCE:BTCUSDT'],
+  // lista inicial de quien entra por primera vez: todo Binance (va directo, no gasta el Worker)
+  watchlist: ['BINANCE:BTCUSDT', 'BINANCE:ETHUSDT', 'BINANCE:SOLUSDT', 'BINANCE:XRPUSDT', 'BINANCE:DOGEUSDT', 'BINANCE:BNBUSDT',
+    'BINANCE:PAXGUSDT', 'BINANCEF:BTCUSDT.P', 'BINANCEF:ETHUSDT.P'],
   favTfs: ['1m', '5m', '15m', '1h', '4h', '1d'],
 };
 let state;
@@ -1385,7 +1386,9 @@ function renderSymbolResults(){
   const exs = symFilter === 'ALL' ? Object.keys(EXCHANGES) : symFilter === 'TV' ? [] : [symFilter];
   let all = [];
   exs.forEach(ex => { (symbolCache[ex] || []).forEach(s => all.push(s)); });
-  const exOrder = { BITUNIX: 0, BITGET: 1, BYBIT: 2, BINANCEF: 3, BINANCE: 4, BITGETS: 5, BYBITS: 6 };
+  // dic-2026 (pedido de Juan): Binance primero (Spot y luego Futuros); Bitunix de ultimo porque sus
+  // velas pasan por el Worker de Cloudflare (limite de pedidos diarios) y las de Binance van directo
+  const exOrder = { BINANCE: 0, BINANCEF: 1, BITGETS: 2, BITGET: 3, BYBITS: 4, BYBIT: 5, BITUNIX: 6 };
   const scored = all.map(s => { const m = symbolMatches(s, q); return { s, score: m ? m + (s.quote === 'USDT' ? 0.2 : 0) : 0 }; }).filter(x => x.score > 0);
   scored.sort((a, b) => b.score - a.score || exOrder[a.s.ex] - exOrder[b.s.ex] || a.s.sym.localeCompare(b.s.sym));
   const top = scored.slice(0, 80);
@@ -1602,7 +1605,7 @@ updateToolbar();
 updateHeader();
 renderWatchlist();
 // listas de simbolos: la del exchange abierto (nombre y decimales del encabezado) y las de la lista
-[...new Set([(parseSymbolId(state.symbol) || {}).ex || 'BITUNIX'].concat(state.watchlist.map(id => (parseSymbolId(id) || {}).ex).filter(Boolean)))].forEach(ex => {
+[...new Set([(parseSymbolId(state.symbol) || {}).ex || 'BINANCE'].concat(state.watchlist.map(id => (parseSymbolId(id) || {}).ex).filter(Boolean)))].forEach(ex => {
   loadSymbols(ex).then(list => {
     if(symInfo && symInfo.ex === ex && !symInfo.meta){ symInfo.meta = list.find(s => s.id === symInfo.id) || null; updateHeader(); }
     renderWatchlist();
