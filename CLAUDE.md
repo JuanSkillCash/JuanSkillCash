@@ -225,14 +225,16 @@ mover el mouse sobre una tarjeta (no `"none"`).
 - Tras publicar, verificar en el sitio real con `debug-grafico-pro-indicadores.yml` /
   `scripts/debug_grafico_pro_indicadores.js` (actualizar su condición de espera al nuevo indicador).
 
-## Tarjetas internas "premium" de Zona de Caza (dic-2026)
+## Tarjetas internas "premium" (dic-2026)
 
-Las 8 `.tool-card` de Zona de Caza llevan la clase `.tc-premium` y, en vez del banner
+Las `.tool-card` de Zona de Caza (8), El Banco (5), La Coraza (5) y La Guarida (8) llevan la clase `.tc-premium` y, en vez del banner
 `.icon-bleed` (ícono grande + "iconos fantasma"), una franja `.tc-holo` con una ilustración 3D
 en SVG hecha a mano (calculadora, balanza, recibo, barras, escalera DCA, monedas, %, globo+reloj).
 Juan aprobó el estilo tras retoques: ilustración fundida con máscaras por los 4 lados (sin
 recuadro), cian de `--sb-glow`, filo de luz arriba, marco de cristal, y la descripción + botón
 SIEMPRE sobre fondo limpio debajo. Los SVG se generaron con un script de Python (IDs con prefijo
-por tarjeta: `tch`, `tbe`, `tfe`, `tpr`, `tdc`, `tuc`, `tpc`, `ttz`); si se extiende a otras
-categorías, usar prefijos nuevos para no repetir IDs. El hover mueve `.tch-device`/`.tch-panel`
+por tarjeta: Zona de Caza `tch tbe tfe tpr tdc tuc tpc ttz`; El Banco `brq bpf bco bmc bff`; La Coraza
+`sck swc sap sih stk`; La Guarida `ggp gol gbi gbr gba gla gojo gmf`); si se extiende a otras
+categorías, usar prefijos nuevos para no repetir IDs. En La Guarida reemplazaron el ícono
+provisional `.guarida-ph` (sin fotos de tiburones, como pidió Juan); el bloqueo sigue igual. El hover mueve `.tch-device`/`.tch-panel`
 con CSS `transform`: un escalado fijo va en un `<g transform>` ENVOLVENTE, no en ese mismo `<g>`.
