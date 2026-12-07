@@ -606,10 +606,36 @@ async function fetchBack(adapter, sym, tf, endMs, count){
   const seen = new Set();
   return out.filter(b => !seen.has(b.time) && seen.add(b.time));
 }
-function initialCount(){ return Math.min(3000, Math.max(400, 500 * tfInfo.factor)); }
+function initialCount(info){ info = info || tfInfo; return Math.min(3000, Math.max(400, 500 * info.factor)); }
+/* dic-2026, velocidad: (1) se pinta apenas llega la PRIMERA pagina de velas y el resto del historial
+   se completa por detras; (2) las velas ya vistas se guardan en memoria por simbolo|temporalidad,
+   asi que volver a una temporalidad es instantaneo (solo se piden las ultimas para ponerse al dia);
+   (3) al pasar el mouse / tocar una temporalidad o un simbolo de la lista ya se empieza a pedir.
+   Sin letrero encima del grafico: solo una barrita fina arriba mientras carga. */
+const barCache = new Map(), prefetches = new Map();
+let loadedKey = null;
+const barKey = (id, tf) => id + '|' + tf;
+function rememberBars(){
+  if(!loadedKey || !baseBars.length) return;
+  barCache.delete(loadedKey); barCache.set(loadedKey, baseBars.slice(-4000));
+  while(barCache.size > 16) barCache.delete(barCache.keys().next().value);
+}
+const firstPage = (adapter, info) => Math.min(initialCount(info), adapter.pageLimit ? adapter.pageLimit(null) : adapter.maxLimit);
+function prefetchBars(id, tf){
+  const parsed = parseSymbolId(id); if(!parsed) return;
+  const info = parseTf(tf, parsed.adapter); if(!info) return;
+  const k = barKey(parsed.id, info.tf);
+  if(k === loadedKey || barCache.has(k) || prefetches.has(k)) return;
+  const pr = fetchBack(parsed.adapter, parsed.sym, info.base, null, firstPage(parsed.adapter, info));
+  prefetches.set(k, pr);
+  pr.catch(() => {}).finally(() => setTimeout(() => { if(prefetches.get(k) === pr) prefetches.delete(k); }, 15000));
+}
+const loadBar = $('#gpLoadBar');
+function setLoading(on){ if(loadBar) loadBar.hidden = !on; }
 
 async function loadSymbol(){
   closeTradingView();
+  rememberBars();
   const token = ++loadToken;
   if(unsubBars){ unsubBars(); unsubBars = null; }
   // una vela en vivo del grafico anterior que todavia no se pinto NO debe caer en el nuevo
@@ -622,13 +648,12 @@ async function loadSymbol(){
   history.replaceState(null, '', location.pathname + '?s=' + encodeURIComponent(state.symbol) + '&tf=' + encodeURIComponent(state.tf));
   symInfo = { ...parsed, meta: (symbolCache[parsed.ex] || []).find(s => s.id === parsed.id) || null };
   updateHeader();
-  showOverlay('Cargando velas de ' + EX_LABEL[parsed.ex] + '…');
+  showOverlay(null);
+  setLoading(true);
   noMoreHistory = false;
-  try {
-    const nb = await fetchBack(parsed.adapter, parsed.sym, tfInfo.base, null, initialCount());
-    if(token !== loadToken) return;
-    if(!nb.length) throw new Error('el exchange no devolvió velas');
-    baseBars = nb;
+  const key = barKey(parsed.id, tfInfo.tf);
+  const show = nb => {
+    baseBars = nb; loadedKey = key;
     bars = tfInfo.factor > 1 ? aggregate(baseBars, tfInfo.ms) : baseBars.slice();
     prec = symInfo.meta && isFinite(symInfo.meta.prec) ? Math.max(0, symInfo.meta.prec) : precFromPrice(bars[bars.length - 1].close);
     createMainSeries();
@@ -636,15 +661,51 @@ async function loadSymbol(){
     rebuildIndicators();
     if(window.gpDraw) window.gpDraw.setDrawings(loadDrawings());
     chart.timeScale().setVisibleLogicalRange({ from: Math.max(0, bars.length - 150), to: bars.length + 8 });
-    showOverlay(null);
+  };
+  try {
+    const cached = barCache.get(key);
+    if(cached){
+      show(cached.slice());
+      renderLegend();
+      // ponerse al dia: solo la ultima pagina
+      const fresh = await parsed.adapter.getBars(parsed.sym, tfInfo.base, null, Math.min(200, parsed.adapter.maxLimit || 200));
+      if(token !== loadToken) return;
+      if(fresh.length){
+        const f0 = fresh[0].time, cl = baseBars[baseBars.length - 1].time;
+        baseBars = f0 <= cl ? baseBars.filter(b => b.time < f0).concat(fresh) : fresh; // si hay un hueco, se empieza de nuevo
+        bars = tfInfo.factor > 1 ? aggregate(baseBars, tfInfo.ms) : baseBars.slice();
+        if(f0 > cl) show(baseBars); else { mainSeries.setData(seriesData()); updateIndicatorData(true); if(window.gpDraw) window.gpDraw.refresh(); }
+      }
+    } else {
+      const pf = prefetches.get(key); prefetches.delete(key);
+      let nb = pf ? await pf.catch(() => null) : null;
+      if(!nb || !nb.length) nb = await fetchBack(parsed.adapter, parsed.sym, tfInfo.base, null, firstPage(parsed.adapter, tfInfo));
+      if(token !== loadToken) return;
+      if(!nb.length) throw new Error('el exchange no devolvió velas');
+      show(nb);
+    }
+    setLoading(false);
     subscribeLive(parsed, token);
     loadPerpInfo();
+    fillHistory(token);
   } catch(err){
     if(token !== loadToken) return;
+    setLoading(false);
     console.warn('[Grafico Pro]', err);
-    showOverlay(friendlyError(err, parsed.ex), true);
+    if(loadedKey === key && bars.length){ toast('No se pudieron actualizar las velas. Reintentando…'); subscribeLive(parsed, token); }
+    else { loadedKey = null; showOverlay(friendlyError(err, parsed.ex), true); }
   }
   renderLegend();
+}
+/* completa el historial inicial por detras, sin bloquear el grafico */
+async function fillHistory(token){
+  const want = initialCount();
+  for(let i = 0; i < 6 && token === loadToken && !noMoreHistory && baseBars.length < want; i++){
+    await window.GPDatos.sleep(250);
+    if(token !== loadToken) return;
+    if(loadingOlder){ i--; continue; }
+    await loadOlder();
+  }
 }
 
 let pendingLive = null, liveTimer = null;
@@ -953,6 +1014,10 @@ function setTf(tf){
   state.tf = tf; closeMenus(); loadSymbol();
 }
 $('#gpTfs').addEventListener('click', e => { const b = e.target.closest('[data-tf]'); if(b) setTf(b.dataset.tf); });
+['#gpTfs', '#gpTfMenuList'].forEach(sel => ['pointerover', 'pointerdown'].forEach(ev => $(sel).addEventListener(ev, e => {
+  const b = e.target.closest('[data-tf]'); if(b && b.dataset.tf !== state.tf) prefetchBars(state.symbol, b.dataset.tf); })));
+['pointerover', 'pointerdown'].forEach(ev => $('#gpWatchList').addEventListener(ev, e => {
+  const r = e.target.closest('.gp-w-row[data-id]'); if(r && r.dataset.id !== state.symbol) prefetchBars(r.dataset.id, state.tf); }));
 $('#gpTfMenuList').addEventListener('click', e => {
   const star = e.target.closest('[data-fav]');
   if(star){

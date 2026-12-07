@@ -22,7 +22,7 @@ async function shot(page, name){
     for(let k = 0; k < 20; k++){
       await page.goto('https://juanskillcash.com/herramientas/grafico-pro?v=' + Date.now(), { waitUntil: 'domcontentloaded' });
       await page.waitForTimeout(14000);
-      if(await page.evaluate(() => !!(window.GPIndicadores && GPIndicadores.DEFS.mas))) break;
+      if(await page.evaluate(() => !!(window.GPIndicadores && GPIndicadores.DEFS.mas && document.getElementById('gpLoadBar')))) break;
       console.log('aun version vieja, espero...'); await page.waitForTimeout(20000);
     }
     const info = await page.evaluate(() => ({
@@ -43,6 +43,21 @@ async function shot(page, name){
       if(await st.count()){ await st.click(); await page.waitForTimeout(500); await shot(page, name + '-' + id + '-estilo'); }
       await page.keyboard.press('Escape'); await page.waitForTimeout(300);
       if(!(await page.locator('#gpSetModal').isHidden())) await page.click('#gpSetModal', { position: { x: 3, y: 3 } });
+    }
+    // velocidad al cambiar de temporalidad (la vuelta a una ya vista debe ser casi instantanea)
+    for(const tf of ['1h', '15m', '1d', '4h', '1h', '15m']){
+      const before = await page.evaluate(() => GP.bars[GP.bars.length - 1].time - GP.bars[GP.bars.length - 2].time);
+      const t0 = Date.now(); let ov = false;
+      await page.evaluate(tf => { const b = document.querySelector('#gpTfs [data-tf="' + tf + '"]'); b.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); b.click(); }, tf);
+      for(let i = 0; i < 300; i++){
+        const r = await page.evaluate(() => ({ step: GP.bars[GP.bars.length - 1].time - GP.bars[GP.bars.length - 2].time, ov: !document.getElementById('gpOverlay').hidden }));
+        if(r.ov) ov = true;
+        if(r.step !== before) break;
+        await page.waitForTimeout(25);
+      }
+      const ms = Date.now() - t0;
+      await page.waitForTimeout(2500);
+      console.log(name, 'CAMBIO', tf, ms + 'ms', 'letrero:', ov, 'barras:', await page.evaluate(() => GP.bars.length));
     }
     // otro par y temporalidad: Bitget ETH 15m
     await page.evaluate(() => { GP.state.symbol = 'BITGET:ETHUSDT.P'; GP.state.tf = '15m'; GP.loadSymbol(); });

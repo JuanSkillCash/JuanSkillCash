@@ -260,3 +260,8 @@ body.gp-tv-mode .gp-tools,body.gp-tv-mode .gp-top-ctrls,body.gp-tv-mode .gp-perp
 }
 .gp-lg-row.gp-lg-multi{flex-wrap:wrap;white-space:normal;row-gap:0}
 .gp-lg-vals{display:inline-flex;flex-wrap:wrap;column-gap:10px;white-space:nowrap}
+/* barrita de carga (en vez del letrero encima del grafico) */
+.gp-loadbar{position:absolute;top:0;left:0;right:0;height:2px;z-index:6;overflow:hidden;pointer-events:none}
+.gp-loadbar[hidden]{display:none}
+.gp-loadbar::before{content:"";position:absolute;top:0;bottom:0;width:35%;background:linear-gradient(90deg,transparent,var(--gp-accent),transparent);animation:gpLoad 0.9s linear infinite}
+@keyframes gpLoad{from{left:-35%}to{left:100%}}
