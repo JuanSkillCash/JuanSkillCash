@@ -662,6 +662,8 @@ const HINTS = {
   hline: 'Toca el precio donde quieres la línea.',
   rect: 'Toca una esquina y luego la opuesta.',
   fib: 'Toca el inicio del movimiento y luego el final.',
+  fibext: 'Tres toques: inicio del impulso, final del impulso y final del retroceso. Los niveles salen desde el tercer punto.',
+  regression: 'Toca la vela de inicio y la de final: se dibuja la regresión del precio con su canal.',
   long: 'Toca tu entrada y luego tu objetivo. El stop queda a la mitad: arrástralo para ajustarlo.',
   short: 'Toca tu entrada y luego tu objetivo. El stop queda a la mitad: arrástralo para ajustarlo.',
   text: 'Toca donde quieres el texto.',

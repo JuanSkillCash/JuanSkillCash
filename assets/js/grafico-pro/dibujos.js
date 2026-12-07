@@ -4,7 +4,8 @@
    escalan solas con el grafico. Cada dibujo guarda sus puntos en TIEMPO (seg UTC) + PRECIO, no en
    pixeles: siguen en su lugar al cambiar de temporalidad o de zoom.
    Tipos: trend (linea), ray (rayo), hline (horizontal), rect (rectangulo), fib (retroceso de
-   Fibonacci), long / short (posicion con riesgo/beneficio), text (texto), measure (medir, temporal).
+   Fibonacci), fibext (extension de Fibonacci basada en tendencia, 3 puntos), regression (tendencia
+   de regresion lineal con canal de +-2 desviaciones), long / short (posicion con riesgo/beneficio), text (texto), measure (medir, temporal).
 
    Uso: const d = GPDibujos.create({ chart, series, container, getBars, tfSec, fmt, onChange, onToolDone })
         d.setTool('trend') | d.setDrawings([...]) | d.deleteSelected() | d.clear() */
@@ -14,9 +15,12 @@
 const COLOR = '#5b8def';
 const FIB_LEVELS = [0, 0.236, 0.382, 0.5, 0.618, 0.786, 1];
 const FIB_COLORS = ['#787b86', '#f23645', '#ff9800', '#4caf50', '#089981', '#00bcd4', '#787b86'];
-const POINTS_NEEDED = { trend: 2, ray: 2, hline: 1, rect: 2, fib: 2, long: 2, short: 2, text: 1, measure: 2 };
+const EXT_LEVELS = [0, 0.382, 0.5, 0.618, 1, 1.272, 1.618, 2, 2.618];
+const EXT_COLORS = ['#787b86', '#ff9800', '#4caf50', '#089981', '#5b8def', '#00bcd4', '#f23645', '#9c27b0', '#e91e63'];
+const POINTS_NEEDED = { trend: 2, ray: 2, hline: 1, rect: 2, fib: 2, fibext: 3, regression: 2, long: 2, short: 2, text: 1, measure: 2 };
 const TOOL_NAMES = { trend: 'Línea de tendencia', ray: 'Rayo', hline: 'Línea horizontal', rect: 'Rectángulo',
-  fib: 'Retroceso de Fibonacci', long: 'Posición larga', short: 'Posición corta', text: 'Texto', measure: 'Medir' };
+  fib: 'Retroceso de Fibonacci', fibext: 'Extensión de Fibonacci (3 clics: inicio, fin del impulso, fin del retroceso)',
+  regression: 'Tendencia de regresión', long: 'Posición larga', short: 'Posición corta', text: 'Texto', measure: 'Medir' };
 
 function distToSeg(px, py, x1, y1, x2, y2){
   const dx = x2 - x1, dy = y2 - y1;
@@ -93,6 +97,18 @@ function create(opts){
         if(x < x1 || x > x2) return false;
         return FIB_LEVELS.some(l => Math.abs(y - yOf(fibPrice(d, l))) <= tol);
       }
+      case 'fibext': {
+        if(s.length < 3) return false;
+        if(distToSeg(x, y, s[0].x, s[0].y, s[1].x, s[1].y) <= tol || distToSeg(x, y, s[1].x, s[1].y, s[2].x, s[2].y) <= tol) return true;
+        const { x1, x2 } = extX(d);
+        if(x < x1 - tol || x > x2 + tol) return false;
+        return EXT_LEVELS.some(l => Math.abs(y - yOf(extPrice(d, l))) <= tol);
+      }
+      case 'regression': {
+        const g = regGeom(d); if(!g) return false;
+        const xa = timeToX(g.t0), xb = timeToX(g.t1);
+        return [0, g.dev, -g.dev].some(o => { const ya = yOf(g.p0 + o), yb = yOf(g.p1 + o); return ya != null && yb != null && distToSeg(x, y, xa, ya, xb, yb) <= tol; });
+      }
       case 'long': case 'short': {
         const g = posGeom(d);
         return x >= g.x1 - tol && x <= g.x2 + tol && y >= Math.min(g.yTp, g.ySl) - tol && y <= Math.max(g.yTp, g.ySl) + tol;
@@ -104,6 +120,32 @@ function create(opts){
     }
     return false;
   }
+  /* extension: A = inicio del impulso, B = fin del impulso, C = fin del retroceso; nivel = C + (B - A) * n */
+  function extPrice(d, level){ const [a, b, c] = d.points; return c.p + (b.p - a.p) * level; }
+  function extX(d){
+    const s = screenPts(d);
+    const x1 = s[2].x, span = Math.max(80, Math.abs(s[1].x - s[0].x));
+    return { x1, x2: x1 + span };
+  }
+  /* regresion lineal del cierre entre las dos velas elegidas */
+  function regGeom(d){
+    const bars = opts.getBars();
+    if(!bars.length) return null;
+    const ta = Math.min(d.points[0].t, d.points[1].t), tb = Math.max(d.points[0].t, d.points[1].t);
+    let i0 = bars.findIndex(b => b.time >= ta), i1 = -1;
+    for(let i = bars.length - 1; i >= 0; i--) if(bars[i].time <= tb){ i1 = i; break; }
+    if(i0 < 0 || i1 < 0 || i1 - i0 < 1) return null;
+    const n = i1 - i0 + 1;
+    let sx = 0, sy = 0, sxy = 0, sxx = 0;
+    for(let k = 0; k < n; k++){ const y = bars[i0 + k].close; sx += k; sy += y; sxy += k * y; sxx += k * k; }
+    const slope = (n * sxy - sx * sy) / (n * sxx - sx * sx || 1), icpt = (sy - slope * sx) / n;
+    let ss = 0, syy = 0;
+    const my = sy / n;
+    for(let k = 0; k < n; k++){ const y = bars[i0 + k].close, f = icpt + slope * k; ss += (y - f) * (y - f); syy += (y - my) * (y - my); }
+    const dev = Math.sqrt(ss / n) * 2;
+    const r = syy ? Math.sign(slope) * Math.sqrt(Math.max(0, 1 - ss / syy)) : 0;
+    return { t0: bars[i0].time, t1: bars[i1].time, p0: icpt, p1: icpt + slope * (n - 1), dev, r };
+  }
   function fibPrice(d, level){ return d.points[1].p + (d.points[0].p - d.points[1].p) * level; }
   /* posicion: points[0] = entrada (t inicio), points[1] = objetivo (t fin), points[2] = stop */
   function posGeom(d){
@@ -112,6 +154,12 @@ function create(opts){
   }
   function handlesOf(d){
     if(d.type === 'hline') { const s = screenPts(d); return [{ x: container.clientWidth / 2, y: s[0].y }]; }
+    if(d.type === 'regression'){
+      const g = regGeom(d); if(!g) return screenPts(d);
+      // los puntos de agarre van sobre la linea central, en el orden en que se guardaron
+      const ends = [{ x: timeToX(g.t0), y: yOf(g.p0) }, { x: timeToX(g.t1), y: yOf(g.p1) }];
+      return d.points[0].t <= d.points[1].t ? ends : [ends[1], ends[0]];
+    }
     return screenPts(d);
   }
 
@@ -176,6 +224,41 @@ function create(opts){
         });
         c.setLineDash([4, 4]); c.strokeStyle = '#787b86';
         c.beginPath(); c.moveTo(s[0].x, s[0].y); c.lineTo(s[1].x, s[1].y); c.stroke(); c.setLineDash([]);
+        break;
+      }
+      case 'fibext': {
+        c.lineWidth = 1; c.setLineDash([4, 4]); c.strokeStyle = '#787b86';
+        c.beginPath(); c.moveTo(s[0].x, s[0].y); c.lineTo(s[1].x, s[1].y); if(d.points.length > 2) c.lineTo(s[2].x, s[2].y); c.stroke(); c.setLineDash([]);
+        if(d.points.length < 3) break; // aun colocando el segundo punto
+        const { x1, x2 } = extX(d);
+        EXT_LEVELS.forEach((l, i) => {
+          const price = extPrice(d, l), y = yOf(price);
+          if(y == null) return;
+          if(i < EXT_LEVELS.length - 1){
+            const yn = yOf(extPrice(d, EXT_LEVELS[i + 1]));
+            if(yn != null){ c.fillStyle = EXT_COLORS[i + 1] + '1a'; c.fillRect(x1, Math.min(y, yn), x2 - x1, Math.abs(yn - y)); }
+          }
+          c.strokeStyle = EXT_COLORS[i];
+          c.beginPath(); c.moveTo(x1, y); c.lineTo(x2, y); c.stroke();
+          c.font = '600 11px "Space Grotesk", sans-serif';
+          c.fillStyle = EXT_COLORS[i]; c.textBaseline = 'bottom';
+          c.fillText(l + ' (' + opts.fmt(price) + ')', x1 + 3, y - 2);
+        });
+        break;
+      }
+      case 'regression': {
+        const g = regGeom(d);
+        if(!g){ c.setLineDash([4, 4]); c.beginPath(); c.moveTo(s[0].x, s[0].y); c.lineTo(s[1].x, s[1].y); c.stroke(); c.setLineDash([]); break; }
+        const xa = timeToX(g.t0), xb = timeToX(g.t1);
+        const ya = yOf(g.p0), yb = yOf(g.p1), yua = yOf(g.p0 + g.dev), yub = yOf(g.p1 + g.dev), yla = yOf(g.p0 - g.dev), ylb = yOf(g.p1 - g.dev);
+        if([xa, xb, ya, yb, yua, yub, yla, ylb].some(v => v == null)) break;
+        c.fillStyle = color + '1c';
+        c.beginPath(); c.moveTo(xa, yua); c.lineTo(xb, yub); c.lineTo(xb, ylb); c.lineTo(xa, yla); c.closePath(); c.fill();
+        c.lineWidth = selected ? 2 : 1.5; c.strokeStyle = color;
+        c.beginPath(); c.moveTo(xa, yua); c.lineTo(xb, yub); c.moveTo(xa, yla); c.lineTo(xb, ylb); c.stroke();
+        c.strokeStyle = '#f23645'; c.setLineDash([6, 4]);
+        c.beginPath(); c.moveTo(xa, ya); c.lineTo(xb, yb); c.stroke(); c.setLineDash([]);
+        label(c, 'R ' + g.r.toFixed(2), xb + 6, yb, '#2a2e39', '#fff', 'left');
         break;
       }
       case 'long': case 'short': {
@@ -266,7 +349,7 @@ function create(opts){
 
   function newDrawing(type, pt){
     const d = { id: uid(), type, points: [{ ...pt }] };
-    if(POINTS_NEEDED[type] === 2) d.points.push({ ...pt });
+    if(POINTS_NEEDED[type] >= 2) d.points.push({ ...pt });
     return d;
   }
   /* la posicion larga/corta se arma con 2 toques: entrada y objetivo; el stop sale a la mitad
@@ -307,7 +390,8 @@ function create(opts){
         downInfo = { x, y, kind: 'place' };
       } else {
         placing.points[placing.points.length - 1] = pt;
-        commitPlacing();
+        advancePlacing(pt);
+        if(placing) downInfo = { x, y, kind: 'place' };
       }
       requestUpdate();
       return;
@@ -383,12 +467,17 @@ function create(opts){
       const far = Math.hypot(x - downInfo.x, y - downInfo.y) > 12;
       downInfo = null;
       if(far){
-        if(placing){ const pt = pointAt(x, y); if(pt) placing.points[placing.points.length - 1] = pt; commitPlacing(); }
+        if(placing){ const pt = pointAt(x, y); if(pt) placing.points[placing.points.length - 1] = pt; advancePlacing(pt || placing.points[placing.points.length - 1]); }
         else if(measure){ measure._done = true; requestUpdate(); }
       }
     }
   }
 
+  /* termina el dibujo, o (en los de 3 puntos) agrega el siguiente punto */
+  function advancePlacing(pt){
+    if(placing.points.length < POINTS_NEEDED[placing.type]){ placing.points.push({ ...pt }); requestUpdate(); return; }
+    commitPlacing();
+  }
   function commitPlacing(){
     const d = placing;
     placing = null;
