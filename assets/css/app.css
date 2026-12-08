@@ -5912,3 +5912,33 @@ body:has(.sidebar.mobile-open) #pwaInstallBtn{display:none !important}
    ahora un escalon por debajo. Y el nombre de cada grupo de Sonar ("BTC", "Macro"...) un poco menor. */
 .calc-title{font-size:clamp(19px,2.6vw,26px);font-weight:800;letter-spacing:0}
 .indic-index-header-label{font-size:19px}
+
+/* ===== Bitacora de trading con "Vidrio Doble" (Juan, dic-2026: "se ve todo transparente y no se lee")
+   Encabezado, filtros y el bloque de pestañas+contenido van cada uno en su placa .skc-plate (tinte
+   solido, reflejo, sombra y 4 remaches, ver las reglas de .tool-detail-card); las cajitas de adentro
+   llevan el vidrio de encima (--glass-2), igual que Tu Rango / las herramientas. */
+.jr-plate{margin:0 0 16px}
+.skc-plate.jr-head{margin:6px 0 16px;align-items:center;padding:26px 30px 24px}
+.skc-plate.jr-filters{border-radius:22px;padding:24px 26px 22px;gap:12px}
+.skc-plate.jr-main{padding:18px 26px 24px}
+.jr-main .jr-tabs{margin-top:6px}
+#jrPane>.jr-card:last-child,#jrPane>:last-child{margin-bottom:0}
+:where(:root:not([data-tono="claro"])) :is(.jr-hero,.jr-kpi,.jr-card,.jr-headline-card,.jr-cal-cell:not(.jr-cal-blank),.jr-conn,.jr-empty,
+  .jr-chip,.jr-btn:not(.jr-btn-primary),.jr-select,.jr-search,.jr-custom input,.jr-form-grid input,.jr-form-grid select,.jr-form-grid textarea){
+  background:
+    radial-gradient(75% 65% at 20% -10%, color-mix(in srgb, var(--accent) 10%, transparent) 0%, transparent 55%),
+    linear-gradient(165deg, color-mix(in srgb, var(--glass-2) 72%, transparent) 0%, color-mix(in srgb, var(--glass-2) 92%, transparent) 100%);
+  border-color:color-mix(in srgb, var(--accent) 22%, transparent);
+  box-shadow:inset 0 1px 0 color-mix(in srgb, var(--white) 7%, transparent), inset 0 -1px 0 rgba(0,0,0,.3), 0 10px 24px -16px rgba(2,4,12,.55)}
+:where(:root:not([data-tono="claro"])) .jr-chip.on{background:color-mix(in srgb, var(--accent) 26%, var(--glass-2));border-color:var(--accent)}
+:where(:root:not([data-tono="claro"])) .jr-headline-card{background:
+    linear-gradient(165deg, color-mix(in srgb, var(--hc, var(--accent)) 8%, transparent), transparent 70%),
+    linear-gradient(165deg, color-mix(in srgb, var(--glass-2) 72%, transparent) 0%, color-mix(in srgb, var(--glass-2) 92%, transparent) 100%)}
+:where(:root:not([data-tono="claro"])) .jr-cal-week{background:color-mix(in srgb, var(--glass-2) 92%, transparent)}
+:where(:root:not([data-tono="claro"])) .jr-cal-cell.today{border-color:var(--accent)}
+/* los popups (pares, "?") y la ventana de operacion: fondo del tema en solido, nunca transparentes */
+.jr-ms-pop,.jr-help-pop{background:color-mix(in srgb, var(--bg) 92%, #12345f)}
+.jr-modal-panel{background:linear-gradient(165deg, color-mix(in srgb, var(--bg) 88%, #12345f), var(--bg));box-shadow:0 30px 70px -26px rgba(1,6,14,.7)}
+@media(max-width:540px){
+  .skc-plate.jr-head,.skc-plate.jr-filters,.skc-plate.jr-main{padding:16px 14px}
+}

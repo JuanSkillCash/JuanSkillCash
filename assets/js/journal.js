@@ -461,10 +461,10 @@ const TABS = [['resumen','Resumen'],['operaciones','Operaciones'],['calendario',
 function renderShell(){
   const r = root();
   if(!r) return;
-  if(!S.loaded){ r.innerHTML = '<div class="jr-loading">Cargando tu bitácora…</div>'; return; }
+  if(!S.loaded){ r.innerHTML = '<div class="skc-plate jr-plate"><div class="jr-loading">Cargando tu bitácora…</div></div>'; return; }
   if(S.error){
-    r.innerHTML = `<div class="jr-head"><div><div class="section-eyebrow" style="margin-top:0">Rango de Manada</div><h2 class="jr-title">Bitácora de trading</h2></div></div>
-      <div class="jr-empty jr-big">No se pudo cargar la bitácora (${esc(S.error.message || S.error)}). Si es la primera vez, falta correr <b>scripts/sql/create_trade_journal.sql</b> en Supabase.</div>`;
+    r.innerHTML = `<div class="skc-plate jr-plate"><div class="jr-head"><div><div class="section-eyebrow" style="margin-top:0">Rango de Manada</div><h2 class="jr-title">Bitácora de trading</h2></div></div>
+      <div class="jr-empty jr-big">No se pudo cargar la bitácora (${esc(S.error.message || S.error)}). Si es la primera vez, falta correr <b>scripts/sql/create_trade_journal.sql</b> en Supabase.</div></div>`;
     return;
   }
   const symbols = uniq(S.trades.map(t => t.symbol)), tags = uniq(S.trades.flatMap(t => t.tags)), setups = uniq(S.trades.map(t => t.setup));
@@ -473,7 +473,7 @@ function renderShell(){
     ? `<span class="jr-sync-dot on"></span>Bitunix conectado · ${S.sync.last_sync_at ? 'sincronizado ' + fmtDateTime(new Date(S.sync.last_sync_at)) : 'sin sincronizar'}`
     : (S.sync && S.sync.status === 'error' ? `<span class="jr-sync-dot err"></span>Error de sincronización` : `<span class="jr-sync-dot"></span>Solo registro manual`);
   r.innerHTML = `
-    <div class="jr-head">
+    <div class="skc-plate jr-plate jr-head">
       <div>
         <div class="section-eyebrow" style="margin-top:0">Rango de Manada · Bitácora</div>
         <h2 class="jr-title">Bitácora de trading</h2>
@@ -485,7 +485,7 @@ function renderShell(){
         <button type="button" class="jr-btn jr-btn-primary" data-act="new">+ Nueva operación</button>
       </div>
     </div>
-    <div class="jr-filters">
+    <div class="skc-plate jr-plate jr-filters">
       <div class="jr-presets">${PRESETS.map(([k, l]) => `<button type="button" class="jr-chip ${f.preset === k ? 'on' : ''}" data-preset="${k}">${l}</button>`).join('')}</div>
       <div class="jr-custom" style="display:${f.preset === 'custom' ? 'flex' : 'none'}">
         <label>Desde <input type="date" id="jrFrom" value="${toDateInput(f.from)}"></label>
@@ -507,8 +507,8 @@ function renderShell(){
         <button type="button" class="jr-link" data-act="clear">Limpiar filtros</button>
       </div>
     </div>
-    <div class="jr-tabs">${TABS.map(([k, l]) => `<span class="jr-tab-wrap"><button type="button" class="jr-tab ${S.tab === k ? 'on' : ''}" data-tab="${k}">${l}</button>${helpBtn(l)}</span>`).join('')}</div>
-    <div id="jrPane"></div>`;
+    <div class="skc-plate jr-plate jr-main"><div class="jr-tabs">${TABS.map(([k, l]) => `<span class="jr-tab-wrap"><button type="button" class="jr-tab ${S.tab === k ? 'on' : ''}" data-tab="${k}">${l}</button>${helpBtn(l)}</span>`).join('')}</div>
+    <div id="jrPane"></div></div>`;
   renderPane();
 }
 
