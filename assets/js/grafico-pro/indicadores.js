@@ -77,6 +77,35 @@ function src(bars, kind){
     default: return bars.map(b => b.close);
   }
 }
+/* ---- C3 (dic-2026): velas de "calentamiento" ----
+   Las medias recursivas (EMA, RMA/Wilder, DEMA, TEMA) arrancan sembradas con una media simple y
+   tardan en olvidar esa semilla: el peso que le queda despues de k velas es (1-a)^k. Se pide
+   historial suficiente para que ese peso baje de 1/1000 (0,1 %) y los valores ANTERIORES no se
+   dibujan (no son estables). Las formulas NO cambian. warmup(p) = velas desde el inicio de los datos
+   hasta el primer valor estable. Medias simples, WMA, Bollinger, Estocastico: exactas apenas tienen
+   sus n velas (no necesitan mas). */
+const LN1000 = Math.log(1000);
+const wEma = n => { n = Math.max(1, Math.round(n)); return n - 1 + Math.ceil(LN1000 / -Math.log(1 - 2 / (n + 1))); };
+const wRma = n => { n = Math.max(1, Math.round(n)); return n <= 1 ? 0 : n - 1 + Math.ceil(LN1000 / -Math.log(1 - 1 / n)); };
+function wMa(type, n){
+  n = Math.max(1, Math.round(n));
+  switch(type){
+    case 'SMA': case 'WMA': case 'VWMA': return n - 1;
+    case 'HMA': return n - 1 + Math.round(Math.sqrt(n));
+    case 'SMMA': case 'RMA': return wRma(n);
+    case 'DEMA': return 2 * wEma(n);
+    case 'TEMA': return 3 * wEma(n);
+    default: return wEma(n); // EMA
+  }
+}
+
+/* periodo de referencia de la VWAP (sesion UTC, semana desde el lunes, mes...) */
+function vwapKey(anchor){
+  const ym = t => { const d = new Date(t * 1000); return [d.getUTCFullYear(), d.getUTCMonth()]; };
+  return { session: t => Math.floor(t / 86400), week: t => Math.floor((t - 4 * 86400) / 604800), month: t => { const [y, m] = ym(t); return y * 12 + m; },
+    quarter: t => { const [y, m] = ym(t); return y * 4 + Math.floor(m / 3); }, year: t => ym(t)[0], decade: t => Math.floor(ym(t)[0] / 10), century: t => Math.floor(ym(t)[0] / 100) }[anchor] || (t => Math.floor(t / 86400));
+}
+
 /* aplica una media a una serie con nulls al principio (p.ej. la media del RSI) */
 function sparse(values, fn){
   const f = values.findIndex(v => v != null);
@@ -184,22 +213,28 @@ function lowestHighest(vals, n, hi){
     return m;
   });
 }
-/* fractales de 5 velas como f_findDivs: centro c = i-2, se confirma en i */
+/* fractales de 5 velas como f_findDivs: centro c = i-2, se confirma en i.
+   D7 (dic-2026): las comparaciones del oscilador usan una tolerancia minima (DIV_EPS). El Stoch RSI se
+   queda muchas veces clavado EXACTO en 0 o 100: dos valores "iguales" diferian en 1e-7 segun cuanto
+   historial se habia cargado (resto del calentamiento) y eso hacia aparecer o desaparecer un fractal o
+   una divergencia en la misma zona. Con la tolerancia, "igual" es igual (como con aritmetica exacta). */
+const DIV_EPS = 1e-6;
+const gtE = (x, y) => x > y + DIV_EPS, ltE = (x, y) => x < y - DIV_EPS;
 function fractalDivs(vals, bars, top, bot, useLimits){
   const tops = [], bots = [];
   for(let c = 2; c + 2 < vals.length; c++){
     const a = vals[c - 2], b = vals[c - 1], v = vals[c], d = vals[c + 1], e = vals[c + 2];
     if([a, b, v, d, e].some(x => x == null)) continue;
-    if(a < v && b < v && v > d && v > e && (!useLimits || v >= top)) tops.push(c);
-    else if(a > v && b > v && v < d && v < e && (!useLimits || v <= bot)) bots.push(c);
+    if(ltE(a, v) && ltE(b, v) && gtE(v, d) && gtE(v, e) && (!useLimits || v >= top - DIV_EPS)) tops.push(c);
+    else if(gtE(a, v) && gtE(b, v) && ltE(v, d) && ltE(v, e) && (!useLimits || v <= bot + DIV_EPS)) bots.push(c);
   }
   const r = { tops, bots, bear: new Set(), bull: new Set(), hbear: new Set(), hbull: new Set(), prevBot: {} };
   for(let k = 1; k < tops.length; k++){ const c = tops[k], c0 = tops[k - 1];
-    if(bars[c].high > bars[c0].high && vals[c] < vals[c0]) r.bear.add(c);
-    if(bars[c].high < bars[c0].high && vals[c] > vals[c0]) r.hbear.add(c); }
+    if(bars[c].high > bars[c0].high && ltE(vals[c], vals[c0])) r.bear.add(c);
+    if(bars[c].high < bars[c0].high && gtE(vals[c], vals[c0])) r.hbear.add(c); }
   for(let k = 1; k < bots.length; k++){ const c = bots[k], c0 = bots[k - 1]; r.prevBot[c] = c0;
-    if(bars[c].low < bars[c0].low && vals[c] > vals[c0]) r.bull.add(c);
-    if(bars[c].low > bars[c0].low && vals[c] < vals[c0]) r.hbull.add(c); }
+    if(bars[c].low < bars[c0].low && gtE(vals[c], vals[c0])) r.bull.add(c);
+    if(bars[c].low > bars[c0].low && ltE(vals[c], vals[c0])) r.hbull.add(c); }
   return r;
 }
 /* linea entre fractales: el tramo que llega a un fractal con divergencia se pinta (color en el punto
@@ -509,10 +544,17 @@ const DEFS = {
     },
     visibleOn: (p, ms) => !(p.hideDWM && ms >= 864e5) && (ms < 36e5 ? p.visMin : ms < 864e5 ? p.visHour : ms < 6048e5 ? p.visDay : p.visWeek),
     fills: p => [1, 2, 3].filter(n => p['band' + n] && p['f' + n]).map(n => ({ a: 'u' + n, b: 'l' + n, ca: p['cF' + n], cb: p['cF' + n], op: p.fillOp / 100 })),
+    /* C3: el primer periodo cargado suele estar incompleto (empieza a la mitad): su VWAP no es el
+       real. Se dibuja desde el primer cambio de periodo. Solo sesion/semana/mes: en periodos largos
+       (trimestre, ano...) esconderlo dejaria la linea casi vacia; ahi se mantiene como antes. */
+    stableFrom: (bars, p) => {
+      if(!['session', 'week', 'month'].includes(p.anchor) || !bars.length) return 0;
+      const key = vwapKey(p.anchor), k0 = key(bars[0].time);
+      for(let i = 1; i < bars.length; i++) if(key(bars[i].time) !== k0) return i;
+      return bars.length;
+    },
     calc: (bars, p) => {
-      const ym = t => { const d = new Date(t * 1000); return [d.getUTCFullYear(), d.getUTCMonth()]; };
-      const key = { session: t => Math.floor(t / 86400), week: t => Math.floor((t - 4 * 86400) / 604800), month: t => { const [y, m] = ym(t); return y * 12 + m; },
-        quarter: t => { const [y, m] = ym(t); return y * 4 + Math.floor(m / 3); }, year: t => ym(t)[0], decade: t => Math.floor(ym(t)[0] / 10), century: t => Math.floor(ym(t)[0] / 100) }[p.anchor] || (t => Math.floor(t / 86400));
+      const key = vwapKey(p.anchor);
       const s = src(bars, p.src), n = bars.length;
       const v = new Array(n).fill(null), sd = new Array(n).fill(null);
       let pv = 0, vv = 0, pv2 = 0, k = null;
@@ -629,16 +671,21 @@ const DEFS = {
       on.forEach((x, k) => { if(x.l.fill && on[k + 1]) out.push({ a: 'm' + x.i, b: 'm' + on[k + 1].i, ca: x.l.color, cb: on[k + 1].l.color }); });
       return out;
     },
+    warmup: p => Math.max(0, ...p.lines.filter(l => l.on && (!l.tf || l.tf === 'chart')).map(l => wMa(l.type, l.len))),
     calc: (bars, p, ctx) => {
       const out = {}, raw = {};
       const vals = src(bars, p.src), vols = bars.map(b => b.volume);
       p.lines.forEach((l, i) => {
         if(!l.on) return;
         let v;
-        const h = l.tf && l.tf !== 'chart' && ctx && ctx.htf ? ctx.htf(l.tf) : 'chart';
+        const h = l.tf && l.tf !== 'chart' && ctx && ctx.htf ? ctx.htf(l.tf, wMa(l.type, l.len)) : 'chart';
         if(h === 'chart') v = maOf(l.type, vals, vols, l.len);
         else if(!h) v = new Array(bars.length).fill(null); // la temporalidad mayor todavia esta cargando
-        else v = mapHtf(bars, h, maOf(l.type, src(h, p.src), h.map(b => b.volume), l.len));
+        else {
+          // C3: en la temporalidad mayor, los valores antes del calentamiento no se usan
+          const hv = maOf(l.type, src(h, p.src), h.map(b => b.volume), l.len), w = wMa(l.type, l.len);
+          v = mapHtf(bars, h, hv.map((x, j) => j < w && !(ctx.htfComplete && ctx.htfComplete(l.tf)) ? null : x));
+        }
         raw['m' + i] = v; out['m' + i] = toSeries(bars, v);
       });
       out._raw = raw;
@@ -652,7 +699,7 @@ const DEFS = {
     calc: (bars, p) => ({ v: toSeries(bars, sma(src(bars), p.length)) }),
   },
   ema: {
-    name: 'Media móvil exponencial (EMA)', short: 'EMA', pane: 'main', hidden: true,
+    name: 'Media móvil exponencial (EMA)', short: 'EMA', pane: 'main', hidden: true, warmup: p => wEma(p.length),
     params: [{ key: 'length', label: 'Periodo', def: 21, min: 1, max: 500 }],
     plots: [{ key: 'v', type: 'line', color: '#5b8def', width: 2 }],
     calc: (bars, p) => ({ v: toSeries(bars, ema(src(bars), p.length)) }),
@@ -675,6 +722,7 @@ const DEFS = {
      normales prendidas y ocultas apagadas) + zonas extremas 80-90 y 10-20 difuminadas. */
   rsi: {
     name: 'RSI con divergencias', short: 'RSI Div', pane: 'own', range: [0, 100], fullUpdate: true,
+    warmup: p => 1 + wRma(p.length) + wMa(p.maType, p.maLength),
     params: [
       { key: 'src', label: 'Fuente', type: 'select', def: 'close', group: 'Oscilador', options: [['close', 'Cierre'], ['open', 'Apertura'], ['high', 'Máximo'], ['low', 'Mínimo'], ['hl2', '(Máx+Mín)/2'], ['hlc3', '(Máx+Mín+Cierre)/3'], ['ohlc4', '(A+M+M+C)/4']] },
       { key: 'length', label: 'Periodo', def: 6, min: 1, max: 200, group: 'Oscilador' },
@@ -764,6 +812,9 @@ const DEFS = {
      lo que depende de OTRA temporalidad (banderas/diamantes y colores MACD de 4h), que vienen apagados. */
   marea: {
     name: 'VuManChu Cipher B + Divergences', short: 'VMC Cipher B', pane: 'own', fullUpdate: true, legendArgs: ['wtChannelLen', 'wtAverageLen', 'wtMALen'],
+    // la parte mas lenta de sus calculos (ondas: EMA de EMA; RSI y Stoch RSI de Wilder; Schaff: EMAs + 2 suavizados al 50 %)
+    warmup: p => Math.max(2 * wEma(p.wtChannelLen) + wEma(p.wtAverageLen) + p.wtMALen, 1 + wRma(p.rsiLen),
+      1 + wRma(p.stochRsiLen) + p.stochLen + p.stochK + p.stochD, p.mfiPeriod, wEma(p.tcSlow) + 2 * p.tcLen + 20),
     params: [
       { key: 'wtShow', label: 'Mostrar ondas (WaveTrend)', type: 'bool', def: true, group: 'Ondas (WaveTrend)' },
       { key: 'wtBuyShow', label: 'Puntos de compra', type: 'bool', def: true, group: 'Ondas (WaveTrend)' },
@@ -968,7 +1019,7 @@ const DEFS = {
     },
   },
   macd: {
-    name: 'MACD', short: 'MACD', pane: 'own',
+    name: 'MACD', short: 'MACD', pane: 'own', warmup: p => wEma(p.slow) + wEma(p.signal),
     params: [{ key: 'fast', label: 'Rápida', def: 12, min: 1, max: 200 }, { key: 'slow', label: 'Lenta', def: 26, min: 2, max: 400 }, { key: 'signal', label: 'Señal', def: 9, min: 1, max: 100 }],
     plots: [{ key: 'hist', type: 'histogram', color: UP }, { key: 'macd', type: 'line', color: '#2962ff', width: 2 }, { key: 'sig', type: 'line', color: '#ff6d00', width: 2 }],
     calc(bars, p){
@@ -987,7 +1038,7 @@ const DEFS = {
     },
   },
   atr: {
-    name: 'ATR (rango verdadero medio)', short: 'ATR', pane: 'own',
+    name: 'ATR (rango verdadero medio)', short: 'ATR', pane: 'own', warmup: p => 1 + wRma(p.length),
     params: [{ key: 'length', label: 'Periodo', def: 14, min: 1, max: 200 }],
     plots: [{ key: 'v', type: 'line', color: '#ef5350', width: 2 }],
     calc(bars, p){

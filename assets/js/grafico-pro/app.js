@@ -122,8 +122,12 @@ const TF_LABEL = { '1m': '1m', '3m': '3m', '5m': '5m', '15m': '15m', '30m': '30m
   '8h': '8H', '12h': '12H', '1d': '1D', '3d': '3D', '1w': '1S', '1M': '1M' };
 /* temporalidad personalizada (ej. 7m, 10h, 2d): se arma juntando velas de la nativa mas grande que
    la divida exacto. Devuelve {tf, ms, base, factor} o null */
+/* D5: exchanges cuya vela semanal NATIVA no empieza el lunes (se detecta al cargarla): ahi la semana se
+   arma juntando velas diarias desde el lunes 00:00 UTC */
+const NON_MONDAY = new Set((() => { try { return JSON.parse(localStorage.getItem('skc-gp-semana') || '[]'); } catch(e){ return []; } })());
 function parseTf(tf, adapter){
-  const tfs = adapter && adapter.tfs ? adapter.tfs : NATIVE_TFS;
+  let tfs = adapter && adapter.tfs ? adapter.tfs : NATIVE_TFS;
+  if(adapter && NON_MONDAY.has(adapter.id)) tfs = tfs.filter(t => t !== '1w');
   if(tfs.includes(tf)) return { tf, ms: TF_MS[tf], base: tf, factor: 1 };
   let ms;
   if(TF_MS[tf]) ms = TF_MS[tf]; // nativa en otros exchanges pero no en este (ej. 8H en Bybit): se arma juntando velas
@@ -139,11 +143,24 @@ function parseTf(tf, adapter){
   return { tf, ms, base, factor: ms / TF_MS[base] };
 }
 function tfLabel(tf){ return TF_LABEL[tf] || tf.replace(/h$/, 'H').replace(/d$/, 'D').replace(/w$/, 'S'); }
-/* inicio del grupo (seg) de una vela: meses de calendario UTC para 1M, si no tramos fijos */
+/* inicio del grupo (seg) de una vela: meses de calendario UTC para 1M, si no tramos fijos.
+   D5 (dic-2026): las semanas (1S, 2S...) empiezan el LUNES 00:00 UTC, como TradingView en cripto. Sin
+   esto quedaban alineadas al 1-ene-1970, que fue jueves. */
+const WEEK_MS = 6048e5, MONDAY_MS = 4 * 864e5; // 5-ene-1970 = primer lunes
 function bucketOf(tSec, ms){
   if(ms === TF_MS['1M']){ const d = new Date(tSec * 1000); return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1) / 1000; }
+  if(ms % WEEK_MS === 0) return (Math.floor((tSec * 1000 - MONDAY_MS) / ms) * ms + MONDAY_MS) / 1000;
   return Math.floor(tSec * 1000 / ms) * ms / 1000;
 }
+/* D4 (dic-2026): velas de la temporalidad del grafico a partir de las nativas. Si la PRIMERA vela nativa
+   cargada no es el inicio de su grupo (ej. 2D que empieza a mitad), ese primer grupo esta incompleto
+   (apertura y volumen falsos) y se descarta; salvo que sea el inicio real del par (historial completo). */
+function aggComplete(list, ms, keepFirst){
+  const out = aggregate(list, ms);
+  if(!keepFirst && out.length > 1 && list.length && out[0].time < list[0].time) out.shift();
+  return out;
+}
+function buildBars(){ return tfInfo.factor > 1 ? aggComplete(baseBars, tfInfo.ms, historyEnd === 'market') : baseBars.slice(); }
 function aggregate(baseBars, ms){
   const out = [];
   for(const b of baseBars){
@@ -157,11 +174,11 @@ function aggregate(baseBars, ms){
 }
 
 /* ------------------------------ formato de numeros ------------------------------ */
-let prec = 2;
+let prec = 2, precExact = false; // precExact: decimales reales del par (tick), no adivinados por el precio
 function fmt(v){
   if(v == null || !isFinite(v)) return '—';
   const a = Math.abs(v);
-  const p = a >= 1 ? prec : Math.max(prec, precFromPrice(a));
+  const p = a >= 1 || precExact ? prec : Math.max(prec, precFromPrice(a));
   return v.toLocaleString('en-US', { minimumFractionDigits: Math.min(p, 8), maximumFractionDigits: Math.min(p, 8) });
 }
 function fmtVol(v){
@@ -211,6 +228,12 @@ let indSeries = [];     // [{ind, def, plots:{key: series}, pane}]
 let unsubBars = null;
 let loadToken = 0;
 let loadingOlder = false, noMoreHistory = false;
+/* D1/R5 (dic-2026): POR QUE se termino el historial. 'market' = se llego al inicio real del par (el exchange
+   entrega todo su historial: Binance, Bitget, Coinbase); 'limit' = el exchange no da mas velas viejas
+   (Gate: 10.000; Kraken: 720; o uno cuyo limite no se conoce). Solo con 'market' se muestran completos
+   los indicadores que necesitan calentamiento (igual que TradingView desde la primera vela). */
+let historyEnd = null;
+function endHistory(kind){ noMoreHistory = true; historyEnd = kind; }
 let symInfo = null;     // {id, ex, sym, adapter, meta}
 let tfInfo = parseTf(state.tf) || parseTf('1h');
 
@@ -242,9 +265,25 @@ function applyChartStyle(){
     grid: { vertLines: { visible: cs.grid, color: cs.gridColor }, horzLines: { visible: cs.grid, color: cs.gridColor } } });
   if(mainSeries && bars.length){ createMainSeries(); mainSeries.setData(seriesData()); }
 }
+/* C7: si los datos del par (decimales reales) llegan despues de pintar, se corrige la escala y la leyenda */
+/* D6 (dic-2026): el paso minimo de la escala es el TICK real del par cuando el exchange lo informa (ej. Gate
+   BNB perpetuo: 0,05), no 10^-decimales (que daria 0,01) */
+function priceFormat(){
+  const t = precExact && symInfo && symInfo.meta && symInfo.meta.tick > 0 ? +symInfo.meta.tick : null;
+  const p = Math.min(prec, 8);
+  return { type: 'price', precision: p, minMove: t && t >= Math.pow(10, -p) - 1e-15 ? t : Math.pow(10, -p) };
+}
+function applySymbolPrec(){
+  if(!symInfo || !symInfo.meta || !isFinite(symInfo.meta.prec)) return;
+  const np = Math.max(0, symInfo.meta.prec);
+  if(np === prec && precExact) return;
+  prec = np; precExact = true;
+  if(mainSeries) mainSeries.applyOptions({ priceFormat: priceFormat() });
+  renderLegend();
+}
 function createMainSeries(){
   if(mainSeries) chart.removeSeries(mainSeries);
-  const pf = { type: 'price', precision: Math.min(prec, 8), minMove: Math.pow(10, -Math.min(prec, 8)) };
+  const pf = priceFormat();
   const so = state.scaleOpts;
   const common = { priceFormat: pf, priceLineVisible: so.lastLine, lastValueVisible: so.lastLabel, priceScaleId: scaleSide() };
   if(state.type === 'line') mainSeries = chart.addSeries(LW.LineSeries, { ...common, color: '#5b8def', lineWidth: 2 }, 0);
@@ -312,18 +351,21 @@ function fillsPrimitive(ind, def, plots){
 }
 /* medias de otra temporalidad ("Per" 4H, 1D...): se piden aparte y se guardan por simbolo */
 const htfCache = {};
-function htfBars(tf){
+function htfBars(tf, warm){
   if(!symInfo || !bars.length || !tfInfo) return 'chart';
   const info = parseTf(tf, symInfo.adapter);
   if(!info || info.ms <= tfInfo.ms) return 'chart'; // igual o menor que el grafico: se calcula sobre el grafico
   const key = symInfo.id + '|' + tf;
   let c = htfCache[key];
-  const need = Math.min(1500, Math.ceil((bars[bars.length - 1].time - bars[0].time) * 1000 / info.ms) + 260);
+  // C3: ademas del tramo del grafico, el calentamiento de esa media en la temporalidad mayor
+  const need = Math.min(1500 + WARM_CAP, Math.ceil((bars[bars.length - 1].time - bars[0].time) * 1000 / info.ms) + Math.max(260, (warm || 0) + 20));
   if(!c || (!c.loading && c.want < need && c.tries < 4)){
     c = htfCache[key] = { bars: c ? c.bars : null, loading: true, want: need, tries: c ? c.tries + 1 : 1 };
     const sym = symInfo.sym, adapter = symInfo.adapter, id = symInfo.id;
-    fetchBack(adapter, sym, info.base, null, Math.min(3000, need * info.factor)).then(nb => {
-      c.bars = info.factor > 1 ? aggregate(nb, info.ms) : nb; c.ms = info.ms;
+    const ask = Math.min(3000 + WARM_CAP, need * info.factor);
+    fetchBack(adapter, sym, info.base, null, ask).then(nb => {
+      c.complete = nb.length < ask && !!adapter.fullHistory && !adapter.historyLimit; // trajo menos de lo pedido: es todo lo que existe
+      c.bars = info.factor > 1 ? aggComplete(nb, info.ms, c.complete) : nb; c.ms = info.ms;
     }).catch(e => { console.warn('[Grafico Pro] media de ' + tf, e); c.tries = 9; }).finally(() => {
       c.loading = false;
       if(symInfo && symInfo.id === id){ updateIndicatorData(true); renderLegend(); }
@@ -340,7 +382,7 @@ function htfBars(tf){
   }
   return h;
 }
-const indCtx = { htf: htfBars };
+const indCtx = { htf: htfBars, htfComplete: tf => { const c = symInfo && htfCache[symInfo.id + '|' + tf]; return !!(c && c.complete); } };
 /* franjas horizontales de fondo de un panel (zonas del RSI): primitive pegado a la serie principal */
 function bandsPrimitive(getBands){
   let series = null;
@@ -651,8 +693,46 @@ function rebuildIndicators(){
   attachVolumeProfiles();
   renderLegend();
   requestAnimationFrame(() => requestAnimationFrame(renderLegend)); // los paneles nuevos aun no tenian su posicion
+  setTimeout(ensureWarmHistory, 0); // C3: un indicador nuevo o con periodo mas largo puede pedir mas historial
 }
 let lastIndValues = {};
+/* ------------------------------ C3 (dic-2026): calentamiento de indicadores ------------------------------
+   Cada indicador recursivo declara cuantas velas necesita antes de dar valores estables (warmup en
+   indicadores.js). Se pide ese historial extra y lo anterior NO se dibuja. Excepcion: si ya se cargo
+   TODO el historial que existe del par (el exchange no tiene mas), el calculo arranca en el mismo
+   punto que en cualquier otra plataforma y se muestra completo. Kraken y HTX no dan historial viejo
+   (historyLimit): ahi siempre se oculta el tramo inestable. */
+const WARM_CAP = 4000; // tope de velas extra que se piden por calentamiento
+function warmOf(def, p){ try { return def.warmup ? Math.max(0, Math.ceil(def.warmup(p))) : 0; } catch(e){ return 0; } }
+function historyComplete(){ return historyEnd === 'market' && !!symInfo && !symInfo.adapter.historyLimit; }
+function stableIndex(def, p){
+  if(historyComplete()) return 0;
+  let i = warmOf(def, p);
+  if(def.stableFrom) i = Math.max(i, def.stableFrom(bars, p) || 0);
+  return i;
+}
+function hideUnstable(def, p, out){
+  const si = stableIndex(def, p);
+  if(!si || !out) return out;
+  const cut = si < bars.length ? bars[si].time : Infinity;
+  Object.keys(out).forEach(k => {
+    const v = out[k];
+    if(k === '_raw' && v && typeof v === 'object') Object.keys(v).forEach(r => { if(Array.isArray(v[r])) v[r] = v[r].map((x, i) => i < si ? null : x); });
+    else if(Array.isArray(v) && (!v.length || (v[0] && v[0].time != null))) out[k] = v.filter(pt => pt.time >= cut);
+  });
+  return out;
+}
+/* velas (de la temporalidad del grafico) que piden los indicadores activos para estabilizarse */
+function warmNeed(){
+  let w = 0;
+  state.indicators.forEach(ind => { const d = DEFS[ind.type]; if(d && !ind.hidden) w = Math.max(w, warmOf(d, indicatorParams(ind))); });
+  return Math.min(WARM_CAP, w);
+}
+let fillingToken = null;
+function ensureWarmHistory(){
+  if(!symInfo || !baseBars.length || noMoreHistory || fillingToken === loadToken) return;
+  if(baseBars.length < initialCount()) fillHistory(loadToken);
+}
 function updateIndicatorData(full){
   if(volSeries){
     const vol = bars.map(b => ({ time: b.time, value: b.volume, color: b.close >= b.open ? UP + '66' : DOWN + '66' }));
@@ -661,7 +741,7 @@ function updateIndicatorData(full){
   lastIndValues = {};
   indSeries.forEach(s => {
     const prm = indicatorParams(s.ind);
-    const out = s.def.calc(bars, prm, indCtx);
+    const out = hideUnstable(s.def, prm, s.def.calc(bars, prm, indCtx));
     lastIndValues[s.ind.id] = out;
     const pls = plotsOf(s.def, prm);
     Object.keys(s.plots).forEach(k => {
@@ -696,14 +776,33 @@ const ICON = {
   gear: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>',
   x: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
 };
+/* D8 (dic-2026): estado del calentamiento de cada indicador, a la vista en la leyenda.
+   completo = se cargo desde el inicio del par (igual que cualquier plataforma) o ya tiene su calentamiento;
+   parcial = el exchange no da mas historial (Gate, Kraken...): se muestra solo el tramo ya estable;
+   calculando = todavia se esta trayendo historial; insuficiente = no alcanza para ningun valor estable. */
+function warmState(s){
+  const p = indicatorParams(s.ind);
+  if(!warmOf(s.def, p) || historyComplete()) return 'completo';
+  const si = stableIndex(s.def, p);
+  if(si >= bars.length) return fillingToken === loadToken ? 'calculando' : 'insuficiente';
+  if(fillingToken === loadToken && bars.length < si + 50) return 'calculando';
+  return historyEnd === 'limit' ? 'parcial' : 'completo';
+}
+const WARM_TXT = {
+  calculando: ['calculando…', 'Cargando el historial que este indicador necesita para dar valores exactos'],
+  insuficiente: ['historial insuficiente', 'Este exchange no da suficientes velas viejas para calcular este indicador con exactitud en esta temporalidad'],
+  parcial: ['parcial', 'El exchange no da más historial: se muestran solo los valores ya estables (los primeros se ocultan)'],
+};
 function indLegendRow(s){
   const p = indicatorParams(s.ind);
+  const ws = WARM_TXT[warmState(s)];
+  const warmTag = ws ? ' <span class="gp-lg-dim" title="' + ws[1] + '">(' + ws[0] + ')</span>' : '';
   const args = s.def.legendText ? s.def.legendText(p) : s.def.params.filter(pp => s.def.legendArgs ? s.def.legendArgs.includes(pp.key) : pp.tab !== 'style' && pp.type !== 'bool' && pp.type !== 'color')
     .map(pp => pp.type === 'select' ? ((pp.options.find(o => o[0] === p[pp.key]) || [, p[pp.key]])[1]).replace(/ \(.*\)$/, '') : p[pp.key]).join(', ');
   const out = lastIndValues[s.ind.id] || {};
   const vals = plotsOf(s.def, p).filter(pl => pl.legend !== false && (!pl.show || p[pl.show])).map(pl => '<span style="color:' + valOf(pl.color, p) + '">' + (pl.label ? '<i class="gp-lg-lbl">' + pl.label + '</i> ' : '') + fmtIndic(valueAt(out[pl.key], hoverTime)) + '</span>').join(' ');
   const btns = '<span class="gp-lg-btns"><button data-act="hide" title="Ocultar/mostrar">' + (s.ind.hidden ? ICON.eyeOff : ICON.eye) + '</button><button data-act="edit" title="Ajustes">' + ICON.gear + '</button><button data-act="del" title="Quitar">' + ICON.x + '</button></span>';
-  const head = '<div class="gp-lg-row' + (s.ind.hidden || !tfVisible(s.def, p) ? ' is-off' : '') + (s.def.lines ? ' gp-lg-multi' : '') + '" data-ind="' + s.ind.id + '"><span class="gp-lg-name">' + s.def.short + (args ? ' ' + args : '') + '</span> ';
+  const head = '<div class="gp-lg-row' + (s.ind.hidden || !tfVisible(s.def, p) ? ' is-off' : '') + (s.def.lines ? ' gp-lg-multi' : '') + '" data-ind="' + s.ind.id + '"><span class="gp-lg-name">' + s.def.short + (args ? ' ' + args : '') + warmTag + '</span> ';
   // varias medias: los botones van junto al nombre y los valores debajo/al lado, sin salirse de la pantalla
   return s.def.lines ? head + btns + '<span class="gp-lg-vals">' + vals + '</span></div>' : head + vals + btns + '</div>';
 }
@@ -790,7 +889,11 @@ async function fetchBack(adapter, sym, tf, endMs, count){
   const seen = new Set();
   return out.filter(b => !seen.has(b.time) && seen.add(b.time));
 }
-function initialCount(info){ info = info || tfInfo; return Math.min(3000, Math.max(400, 500 * info.factor)); }
+function initialCount(info){
+  info = info || tfInfo;
+  // ~300 velas en pantalla + el calentamiento de los indicadores (C3), en velas nativas
+  return Math.min(3000 + WARM_CAP, Math.max(400, 500 * info.factor, (warmNeed() + 300) * info.factor));
+}
 /* dic-2026, velocidad: (1) se pinta apenas llega la PRIMERA pagina de velas y el resto del historial
    se completa por detras; (2) las velas ya vistas se guardan en memoria por simbolo|temporalidad,
    asi que volver a una temporalidad es instantaneo (solo se piden las ultimas para ponerse al dia);
@@ -802,8 +905,50 @@ const barKey = (id, tf) => id + '|' + tf;
 function rememberBars(){
   if(!loadedKey || !baseBars.length) return;
   barCache.delete(loadedKey); barCache.set(loadedKey, baseBars.slice(-4000));
+  pcSave();
   while(barCache.size > 16) barCache.delete(barCache.keys().next().value);
 }
+/* D8 (dic-2026): las velas CERRADAS que llegaron por REST se guardan en este navegador (localStorage) solo
+   para los exchanges que pasan por el Worker de Cloudflare (Bitunix y Bybit en modo Worker), que tiene
+   limite diario. Al volver a abrir el mismo par/temporalidad solo se piden las velas que faltan desde la
+   ultima guardada. Las que vinieron del WebSocket no se guardan (se vuelven a pedir por REST, que es la
+   fuente oficial). Maximo 12 pares, 1500 velas cada uno, y se descartan a los 7 dias. */
+const PC_KEY = 'skc-gp-velas', PC_MAX = 12, PC_BARS = 1500, PC_AGE = 7 * 864e5;
+function pcAll(){ try { return JSON.parse(localStorage.getItem(PC_KEY) || '{}') || {}; } catch(e){ return {}; } }
+function pcSave(){
+  if(!symInfo || !loadedKey || !viaWorker(symInfo.adapter) || baseBars.length < 2) return;
+  // solo velas cerradas que vinieron por REST: las anteriores a la primera del WebSocket y a la ultima (en curso)
+  const lim = Math.min(liveSince == null ? Infinity : liveSince, baseBars[baseBars.length - 1].time);
+  const list = baseBars.filter(b => b.time < lim).slice(-PC_BARS);
+  if(list.length < 50) return;
+  const all = pcAll();
+  all[loadedKey] = { at: Date.now(), end: historyEnd === 'market' && list[0].time === baseBars[0].time ? 1 : 0,
+    b: list.map(b => [b.time, b.open, b.high, b.low, b.close, b.volume]) };
+  const keys = Object.keys(all).sort((a, b) => all[b].at - all[a].at);
+  keys.slice(PC_MAX).forEach(k => delete all[k]);
+  try { localStorage.setItem(PC_KEY, JSON.stringify(all)); }
+  catch(e){ try { delete all[keys[keys.length - 1]]; localStorage.setItem(PC_KEY, JSON.stringify(all)); } catch(e2){} }
+}
+async function pcRestore(parsed, key, token){
+  if(!viaWorker(parsed.adapter)) return null;
+  const all = pcAll(), e = all[key];
+  if(!e || !e.b || Date.now() - e.at > PC_AGE) return null;
+  const old = e.b.map(a => ({ time: a[0], open: a[1], high: a[2], low: a[3], close: a[4], volume: a[5] }));
+  const lastT = old[old.length - 1].time, step = TF_MS[tfInfo.base];
+  const missing = Math.ceil((window.GPDatos.serverNow() - lastT * 1000) / step) + 2;
+  if(missing > 1000) return null; // demasiado viejo: carga normal
+  const ad = parsed.adapter, ps = pageOf(ad, null);
+  const fresh = await fetchBack(ad, parsed.sym, tfInfo.base, null, Math.ceil(missing / ps) * ps);
+  if(token !== loadToken || !fresh.length) return null;
+  if(fresh[0].time > lastT) return null; // no empalma: carga normal
+  if(e.end) historyEnd = 'market', noMoreHistory = true;
+  return old.filter(b => b.time < fresh[0].time).concat(fresh);
+}
+document.addEventListener('visibilitychange', () => { if(document.hidden) pcSave(); });
+window.addEventListener('pagehide', pcSave);
+/* D8: tamano de pagina del exchange (los pedidos se redondean a paginas completas: misma cantidad de
+   consultas, mas velas por consulta) */
+const pageOf = (ad, endMs) => (ad.pageLimit ? ad.pageLimit(endMs) : ad.maxLimit) || 200;
 const firstPage = (adapter, info) => Math.min(initialCount(info), adapter.pageLimit ? adapter.pageLimit(null) : adapter.maxLimit);
 function prefetchBars(id, tf){
   const parsed = parseSymbolId(id); if(!parsed) return;
@@ -830,17 +975,30 @@ async function loadSymbol(){
   state.tf = tfInfo.tf;
   saveState();
   history.replaceState(null, '', location.pathname + '?s=' + encodeURIComponent(state.symbol) + '&tf=' + encodeURIComponent(state.tf));
-  symInfo = { ...parsed, meta: (symbolCache[parsed.ex] || []).find(s => s.id === parsed.id) || null };
+  symInfo = { ...parsed, meta: symMeta(parsed.id) };
+  if(!symInfo.meta){ // lista de pares aun sin cargar: al llegar, decimales reales y nombre
+    const si = symInfo;
+    loadSymbols(parsed.ex).then(() => { if(symInfo === si && !si.meta){ si.meta = symMeta(parsed.id); if(si.meta){ applySymbolPrec(); updateHeader(); if(typeof renderDetail === 'function') renderDetail(); } } });
+  }
   updateHeader();
   if(typeof refreshDetail === 'function') refreshDetail();
   showOverlay(null);
   setLoading(true);
-  noMoreHistory = false;
+  noMoreHistory = false; historyEnd = null;
+  barMeta.clear(); recheckCount.clear(); liveSince = null; lastSparseCheck = 0; lastLiveBar = null; lastLiveMsg = Date.now();
+  resetHistoryRetry(); clearTimeout(resyncTimer); clearTimeout(verifyTimer); clearTimeout(closeWatch); closeWatchFor = null; resyncFails = 0;
   const key = barKey(parsed.id, tfInfo.tf);
   const show = nb => {
+    // D5: la semana nativa de este exchange no empieza el lunes -> se arma desde velas diarias
+    if(tfInfo.base === '1w' && tfInfo.factor === 1 && nb.length && new Date(nb[nb.length - 1].time * 1000).getUTCDay() !== 1){
+      NON_MONDAY.add(parsed.adapter.id);
+      try { localStorage.setItem('skc-gp-semana', JSON.stringify([...NON_MONDAY])); } catch(e){}
+      throw { semana: true };
+    }
     baseBars = nb; loadedKey = key;
-    bars = tfInfo.factor > 1 ? aggregate(baseBars, tfInfo.ms) : baseBars.slice();
-    prec = symInfo.meta && isFinite(symInfo.meta.prec) ? Math.max(0, symInfo.meta.prec) : precFromPrice(bars[bars.length - 1].close);
+    bars = buildBars();
+    precExact = !!(symInfo.meta && isFinite(symInfo.meta.prec));
+    prec = precExact ? Math.max(0, symInfo.meta.prec) : precFromPrice(bars[bars.length - 1].close);
     createMainSeries();
     mainSeries.setData(seriesData());
     rebuildIndicators();
@@ -859,12 +1017,15 @@ async function loadSymbol(){
       if(fresh.length){
         const f0 = fresh[0].time, cl = baseBars[baseBars.length - 1].time;
         baseBars = f0 <= cl ? baseBars.filter(b => b.time < f0).concat(fresh) : fresh; // si hay un hueco, se empieza de nuevo
-        bars = tfInfo.factor > 1 ? aggregate(baseBars, tfInfo.ms) : baseBars.slice();
+        bars = buildBars();
         if(f0 > cl) show(baseBars); else { mainSeries.setData(seriesData()); updateIndicatorData(true); if(window.gpDraw) window.gpDraw.refresh(); }
       }
     } else {
       const pf = prefetches.get(key); prefetches.delete(key);
       let nb = pf ? await pf.catch(() => null) : null;
+      // D8: velas cerradas guardadas en este navegador de una visita anterior: solo se piden las que faltan
+      if(!nb || !nb.length) nb = await pcRestore(parsed, key, token);
+      if(token !== loadToken) return;
       if(!nb || !nb.length) nb = await fetchBack(parsed.adapter, parsed.sym, tfInfo.base, null, firstPage(parsed.adapter, tfInfo));
       if(token !== loadToken) return;
       if(!nb.length) throw new Error('el exchange no devolvió velas');
@@ -876,6 +1037,7 @@ async function loadSymbol(){
     fillHistory(token);
   } catch(err){
     if(token !== loadToken) return;
+    if(err && err.semana){ loadSymbol(); return; }
     setLoading(false);
     console.warn('[Grafico Pro]', err);
     if(loadedKey === key && bars.length){ toast('No se pudieron actualizar las velas. Reintentando…'); subscribeLive(parsed, token); }
@@ -885,21 +1047,58 @@ async function loadSymbol(){
 }
 /* completa el historial inicial por detras, sin bloquear el grafico */
 async function fillHistory(token){
+  if(fillingToken === token) return;
+  fillingToken = token;
+  try { await fillHistoryRun(token); } finally { if(fillingToken === token){ fillingToken = null; if(token === loadToken && hoverTime == null) renderLegend(); } }
+}
+async function fillHistoryRun(token){
   const want = initialCount();
-  for(let i = 0; i < 6 && token === loadToken && !noMoreHistory && baseBars.length < want; i++){
+  for(let i = 0; i < 16 && token === loadToken && !noMoreHistory && baseBars.length < want; i++){
     await window.GPDatos.sleep(250);
     if(token !== loadToken) return;
     if(loadingOlder){ i--; continue; }
-    await loadOlder();
+    if(historyFails){ // fallo pasajero: esperar su reintento en vez de insistir
+      await window.GPDatos.sleep(Math.max(0, historyRetryAt - Date.now()) + 50);
+      if(token !== loadToken || loadingOlder) { i--; continue; }
+    }
+    await loadOlder(want - baseBars.length);
   }
 }
 
 let pendingLive = null, liveTimer = null;
+/* D3 (dic-2026): PRECEDENCIA entre WebSocket y REST. Por cada vela reciente se guarda de donde vino el
+   dato, si el exchange ya la CONFIRMO cerrada (Binance k.x, Bybit confirm, OKX confirm, Gate "w" y la
+   columna "cerrada" de su REST) y la hora del servidor del ultimo mensaje.
+   - Vela en curso: un mensaje con hora de servidor ANTERIOR al ultimo aplicado se descarta (atrasado).
+     Solo si el exchange no manda hora: dentro de una misma vela el volumen no puede bajar.
+   - Vela confirmada cerrada por el exchange: ningun mensaje la cambia; la REST solo si tambien viene
+     confirmada.
+   - Vela cerrada sin confirmacion (exchanges sin esa marca): la REST la reemplaza si trae al menos el
+     mismo volumen. Si trae MENOS (respuesta atrasada/provisional) se conserva lo que habia y se vuelve
+     a preguntar una sola vez unos segundos despues.
+   - Hueco (vela que no estaba): la REST siempre la pone. */
+const barMeta = new Map(); // hora -> { src: 'ws'|'rest', final, ts, vol }
+const cleanBar = b => ({ time: b.time, open: b.open, high: b.high, low: b.low, close: b.close, volume: b.volume });
+function setMeta(t, m){
+  barMeta.set(t, m);
+  if(barMeta.size > 80){ const cut = baseBars.length > 40 ? baseBars[baseBars.length - 40].time : 0; barMeta.forEach((_, k) => { if(k < cut) barMeta.delete(k); }); }
+}
+const volLess = (a, b) => a < b * (1 - 1e-9) - 1e-12;
+/* el mensaje a es mas VIEJO que b (misma vela)? */
+function olderMsg(a, b){ return a.ts && b.ts ? a.ts < b.ts : (!a.ts && !b.ts && volLess(a.volume, b.volume)); }
+let liveSince = null, lastLiveMsg = 0, lastLiveBar = null, lastMuteReset = 0; // primera vela que llego por WebSocket en esta carga (las anteriores son de REST)
 function subscribeLive(parsed, token){
   const lastNative = baseBars[baseBars.length - 1];
+  armCloseWatch();
   unsubBars = parsed.adapter.subscribeBars(parsed.sym, tfInfo.base, lastNative, bar => {
     if(token !== loadToken) return;
-    pendingLive = { bar, token };
+    // C2 (dic-2026): si lo pendiente es de OTRA vela (la que acaba de cerrar), se aplica YA antes de
+    // guardar la nueva; si no, el ultimo dato de la vela que cierra se perdia (como mucho 200 ms)
+    if(pendingLive && pendingLive.bar.time !== bar.time){
+      if(bar.time < pendingLive.bar.time) return; // mensaje de una vela anterior a la pendiente: atrasado
+      clearTimeout(liveTimer); liveTimer = null; applyLive();
+    } else if(pendingLive && olderMsg(bar, pendingLive.bar)) return; // D3: atrasado respecto al pendiente
+    pendingLive = { bar, token }; lastLiveMsg = Date.now(); lastLiveBar = bar;
     if(!liveTimer) liveTimer = setTimeout(applyLive, 200); // como mucho 5 repintadas por segundo
   });
 }
@@ -907,9 +1106,24 @@ function applyLive(){
   liveTimer = null;
   const p = pendingLive; pendingLive = null;
   if(!p || p.token !== loadToken || !mainSeries) return;
-  const bar = p.bar;
+  const raw = p.bar, bar = cleanBar(raw);
   const last = baseBars[baseBars.length - 1];
   if(last && bar.time < last.time) return;
+  if(last && bar.time === last.time){
+    const m = barMeta.get(bar.time);
+    if(m){
+      if(m.final && !raw.final) return; // D3: el exchange ya la confirmo cerrada: no se toca
+      if(raw.ts && m.ts && raw.ts < m.ts) return; // mensaje atrasado
+      if(!raw.ts && m.src === 'ws' && volLess(bar.volume, m.vol)) return; // sin hora del servidor: el volumen no baja
+    }
+  }
+  setMeta(bar.time, { src: 'ws', final: !!raw.final, ts: raw.ts || 0, vol: bar.volume });
+  if(liveSince == null) liveSince = bar.time;
+  // C1: llego una vela que no es la siguiente (se saltaron velas: socket caido, pestana dormida...)
+  // R4: en exchanges que NO publican velas sin operaciones (Coinbase) un salto es normal: se revisa como mucho cada 5 min
+  if(last && bar.time > last.time && bar.time * 1000 > nextBarStart(last.time * 1000, tfInfo.base)){
+    if(!symInfo.adapter.sparse || Date.now() - lastSparseCheck > 300000){ lastSparseCheck = Date.now(); scheduleResync('hueco'); }
+  }
   if(last && bar.time === last.time) baseBars[baseBars.length - 1] = bar; else baseBars.push(bar);
   let isNew;
   if(tfInfo.factor > 1){
@@ -921,6 +1135,8 @@ function applyLive(){
     isNew = !bars.length || bars[bars.length - 1].time < bar.time;
     if(isNew) bars.push({ ...bar }); else bars[bars.length - 1] = { ...bar };
   }
+  // C2: al empezar una vela nueva nativa, revisar por REST la que acaba de cerrar
+  if(last && bar.time > last.time){ scheduleVerifyClosed(); armCloseWatch(); }
   const data = state.type === 'ha' ? heikinAshi(bars.slice(-300)) : seriesData().slice(-1);
   mainSeries.update(data[data.length - 1]);
   updateIndicatorData(false);
@@ -930,33 +1146,200 @@ function applyLive(){
   document.title = fmt(bar.close) + ' ' + shortLabel(symInfo.id) + ' · Gráfico Pro – SkillCash';
 }
 
+/* ------------------------------ C1/C2 (dic-2026): recuperar velas perdidas ------------------------------
+   El WebSocket solo manda la vela EN CURSO: si estuvo caido (internet, celular dormido, pestana en
+   segundo plano) las velas de ese rato nunca llegan. Se recuperan por REST:
+   - cuando una conexion se reabre (evento 'gp:ws-reabierto' de datos.js),
+   - al volver a la pestana despues de estar oculta mas de 5 s, y al volver internet,
+   - cuando llega una vela que no es la siguiente (hueco).
+   Las velas REST mandan para las cerradas; la vela en curso del WebSocket se conserva si es mas nueva.
+   Ademas, al cerrar cada vela se revisa por REST (2,5 s despues) para que su OHLCV quede igual al del
+   exchange (solo exchanges directos: los que van por el Worker tienen limite diario de pedidos). */
+let resyncTimer = null, resyncBusy = false, resyncFails = 0, verifyTimer = null, lastVerify = 0, lastSparseCheck = 0;
+const recheckCount = new Map();
+/* D3: la REST trajo una vela cerrada con MENOS datos que la que ya habia: se vuelve a preguntar (2 veces max por vela) */
+function scheduleRecheck(t){
+  const n = (recheckCount.get(t) || 0) + 1; if(n > 2) return;
+  recheckCount.set(t, n); if(recheckCount.size > 50) recheckCount.delete(recheckCount.keys().next().value);
+  scheduleResync('revision', 5000 * n);
+}
+function scheduleResync(reason, delay){
+  clearTimeout(resyncTimer);
+  resyncTimer = setTimeout(() => resyncLive(reason), delay == null ? 600 : delay);
+}
+function viaWorker(adapter){ return adapter.id === 'BITUNIX' || ((adapter.id === 'BYBIT' || adapter.id === 'BYBITS') && window.GPDatos.bybitMode && window.GPDatos.bybitMode() === 'worker'); }
+/* une velas REST recientes (ascendentes) con las que hay, con la precedencia de D3.
+   Devuelve { ok:false } si no se pudo empalmar (hueco sin cubrir) o { ok:true, changed } */
+function mergeRecent(fresh){
+  if(!fresh.length || !baseBars.length) return { ok: true, changed: false };
+  const f0 = fresh[0].time, cur = baseBars[baseBars.length - 1], fl = fresh[fresh.length - 1];
+  // si lo REST empieza despues de la ultima vela conocida + 1, queda un hueco sin cubrir
+  if(f0 * 1000 > nextBarStart(cur.time * 1000, tfInfo.base)) return { ok: false };
+  const old = new Map();
+  for(let i = baseBars.length - 1; i >= 0 && baseBars[i].time >= f0; i--) old.set(baseBars[i].time, baseBars[i]);
+  let recheck = null;
+  const chosen = fresh.map(f => {
+    const o = old.get(f.time), m = barMeta.get(f.time), fb = cleanBar(f);
+    const take = () => { setMeta(f.time, { src: 'rest', final: !!f.final, ts: m ? m.ts : 0, vol: fb.volume }); return fb; };
+    if(!o || f.final) return take();
+    if(m && m.final) return o; // el exchange ya la habia confirmado cerrada por WebSocket
+    if(!volLess(fb.volume, o.volume)) return take();
+    if(f.time < cur.time) recheck = f.time; // cerrada y la REST trae menos: atrasada o provisional
+    return o;
+  });
+  const merged = baseBars.filter(b => b.time < f0).concat(chosen);
+  if(cur.time > fl.time) merged.push(cur); // la vela en curso del WebSocket (la REST de algunos exchanges solo trae cerradas)
+  if(recheck != null) scheduleRecheck(recheck);
+  const changed = merged.length !== baseBars.length || merged.some((b, i) => { const o = baseBars[i];
+    return !o || o.time !== b.time || o.open !== b.open || o.high !== b.high || o.low !== b.low || o.close !== b.close || o.volume !== b.volume; });
+  if(!changed) return { ok: true, changed: false };
+  baseBars = merged;
+  bars = buildBars();
+  mainSeries.setData(seriesData());
+  updateIndicatorData(true);
+  if(window.gpDraw) window.gpDraw.refresh();
+  if(hoverTime == null) renderLegend();
+  // R3: el armador de velas por operaciones (Coinbase) sigue desde la vela corregida
+  if(unsubBars && unsubBars.rebase) unsubBars.rebase(baseBars[baseBars.length - 1]);
+  return { ok: true, changed: true };
+}
+async function resyncLive(reason){
+  if(!symInfo || !baseBars.length || !mainSeries) return;
+  if(resyncBusy || loadingOlder){ scheduleResync(reason, 1000); return; }
+  const token = loadToken, ad = symInfo.adapter, sym = symInfo.sym, base = tfInfo.base;
+  const last = baseBars[baseBars.length - 1];
+  const missing = Math.ceil((window.GPDatos.serverNow() - last.time * 1000) / TF_MS[base]) + 2; // D10: hora del exchange
+  if(missing > 5000){ loadSymbol(); return; } // demasiado tiempo afuera: se recarga entero
+  const pageMax = ad.pageLimit ? ad.pageLimit(null) : ad.maxLimit;
+  resyncBusy = true;
+  try {
+    const fresh = missing <= pageMax ? await ad.getBars(sym, base, null, Math.min(pageMax, Math.max(missing, 10)))
+      : await fetchBack(ad, sym, base, null, missing);
+    if(token !== loadToken) return;
+    resyncFails = 0;
+    const res = mergeRecent(fresh);
+    armCloseWatch();
+    if(!res.ok){ console.warn('[Grafico Pro] no se pudo empalmar (' + reason + '): se recarga'); loadSymbol(); return; }
+    // D2: el canal estaba callado y la REST muestra que el mercado SI se movio: la suscripcion se perdio
+    // aunque el socket responda el ping -> se reemplaza la conexion
+    // (se compara con lo ultimo que mando el WebSocket, no con el grafico: el vigia del cierre pudo ya corregirlo)
+    const fl = fresh[fresh.length - 1], lb = lastLiveBar;
+    const wsBehind = !!fl && (!lb || fl.time > lb.time || (fl.time === lb.time && (fl.close !== lb.close || fl.volume !== lb.volume)));
+    if(reason === 'canal mudo' && fl && wsBehind && Date.now() - lastLiveMsg > 45000 && Date.now() - lastMuteReset > 600000){
+      lastMuteReset = Date.now(); console.warn('[Grafico Pro] canal sin datos pero el mercado se movio: se reconecta'); window.GPDatos.resetSockets(chartTag()); }
+  } catch(e){
+    if(token !== loadToken) return;
+    console.warn('[Grafico Pro] recuperar velas (' + reason + ')', e);
+    if(++resyncFails <= 5) scheduleResync(reason, Math.min(30000, 2000 * Math.pow(2, resyncFails - 1)));
+  } finally { resyncBusy = false; }
+}
+function scheduleVerifyClosed(){
+  if(!symInfo || viaWorker(symInfo.adapter) || document.hidden) return;
+  if(Date.now() - lastVerify < 50000) return; // como mucho una vez por minuto (en 1m: cada vela)
+  lastVerify = Date.now();
+  clearTimeout(verifyTimer);
+  verifyTimer = setTimeout(() => resyncLive('cierre'), 2500);
+}
+/* C2: vigia del cierre por reloj. Si la vela en curso ya debio cerrar y 6 s despues no llego ninguna
+   vela nueva por el WebSocket (conexion abierta pero muda, suscripcion perdida...), se piden por REST.
+   Una sola vez por vela (si el exchange tarda en publicar la nueva, no se repite en bucle). */
+let closeWatch = null, closeWatchFor = null;
+function armCloseWatch(){
+  if(!symInfo || !baseBars.length || viaWorker(symInfo.adapter)) return;
+  const lastT = baseBars[baseBars.length - 1].time;
+  if(closeWatchFor === lastT) return;
+  const wait = nextBarStart(lastT * 1000, tfInfo.base) - window.GPDatos.serverNow() + 6000; // D10: hora del exchange
+  if(wait > 2e9) return; // setTimeout no admite esperas tan largas (velas mensuales): no hace falta
+  clearTimeout(closeWatch); closeWatchFor = lastT;
+  const token = loadToken;
+  closeWatch = setTimeout(() => {
+    if(token !== loadToken || document.hidden) return;
+    const l = baseBars[baseBars.length - 1];
+    if(l && l.time === lastT) scheduleResync('cierre sin datos', 0);
+  }, Math.max(1000, wait));
+}
+/* D9: solo la conexion del exchange del grafico dispara la recuperacion (antes, reabrir el socket de otro
+   exchange de la lista recargaba el grafico) */
+const chartTag = () => !symInfo ? '' : /^OKX/.test(symInfo.ex) ? 'OKX' : /^CDC/.test(symInfo.ex) ? 'CDC' : symInfo.ex;
+window.addEventListener('gp:ws-reabierto', e => { const t = e.detail && e.detail.tag; if(!t || t === chartTag()) scheduleResync('reconexion', 800); });
+let lastMuteCheck = 0;
+window.addEventListener('gp:canal-mudo', e => {
+  if(!symInfo || !e.detail || e.detail.tag !== chartTag() || viaWorker(symInfo.adapter) || document.hidden) return; // por el Worker no se gasta: basta re-suscribir
+  // solo el canal de VELAS del grafico, y solo si de verdad no llego nada en vivo (un ticker callado no cuenta)
+  if(!(e.detail.keys || []).some(k => /candle|kline|ohlc/i.test(k)) || Date.now() - lastLiveMsg < 45000) return;
+  if(Date.now() - lastMuteCheck < 120000) return;
+  lastMuteCheck = Date.now(); scheduleResync('canal mudo', 3000); // tras la re-suscripcion (que trae la foto actual)
+});
+window.addEventListener('online', () => {
+  scheduleResync('online', 1500);
+  // D1: volvio la red: el historial en pausa se reanuda ya (sin esperar los 5 minutos)
+  if(historyFails >= 4){ historyRetryAt = 0; clearTimeout(historyTimer); historyTimer = setTimeout(() => { if(symInfo && !noMoreHistory && !loadingOlder && nearLeftEdge()) loadOlder(); }, 2500); }
+});
+let hiddenAt = 0;
+document.addEventListener('visibilitychange', () => {
+  if(document.hidden){ hiddenAt = Date.now(); return; }
+  if(hiddenAt && Date.now() - hiddenAt > 5000){ scheduleResync('pestana', 300); if(typeof loadPerpInfo === 'function') loadPerpInfo(); }
+  hiddenAt = 0;
+});
+
 /* historial infinito: al acercarse al borde izquierdo se piden velas mas viejas */
 chart.timeScale().subscribeVisibleLogicalRangeChange(range => {
   if(!range || loadingOlder || noMoreHistory || !bars.length || !symInfo) return;
-  if(range.from > 40) return;
+  if(range.from > 40 || Date.now() < historyRetryAt) return;
   loadOlder();
 });
-async function loadOlder(){
+/* C5 (dic-2026): un error PASAJERO (red, "muchas consultas", error del servidor) ya no corta el
+   historial para siempre: se reintenta con espera creciente (2, 4, 8... hasta 60 s) mientras se
+   siga mirando el borde izquierdo. Solo se da por terminado cuando el exchange responde bien pero
+   sin velas, o con un error definitivo (400/404: "no hay datos tan viejos", 403/451: bloqueo). */
+let historyRetryAt = 0, historyFails = 0, historyTimer = null;
+function isTransient(e){
+  if(!e) return true;
+  if(e instanceof TypeError) return true; // fallo de red / CORS momentaneo
+  if(e.status) return e.status === 408 || e.status === 425 || e.status === 429 || e.status >= 500;
+  return true; // errores del exchange sin codigo HTTP (ej. "too frequent"): se reintentan
+}
+function nearLeftEdge(){ const r = chart.timeScale().getVisibleLogicalRange(); return !!r && r.from <= 40; }
+function resetHistoryRetry(){ historyRetryAt = 0; historyFails = 0; clearTimeout(historyTimer); historyTimer = null; }
+async function loadOlder(need){
+  const ad = symInfo.adapter, firstNative = baseBars[0];
+  // D1: el exchange solo guarda las ultimas N velas (Gate: 10.000). Llegado ese punto no se pide mas: es el
+  // limite del exchange, no un error de red (antes Gate respondia sin permiso CORS y se reintentaba sin fin)
+  if(ad.historyDepth && (window.GPDatos.serverNow() - firstNative.time * 1000) / TF_MS[tfInfo.base] >= ad.historyDepth - 12){
+    endHistory('limit'); updateIndicatorData(true); return;
+  }
   loadingOlder = true;
   const token = loadToken;
   try {
-    const firstNative = baseBars[0];
-    const older = await fetchBack(symInfo.adapter, symInfo.sym, tfInfo.base, firstNative.time * 1000, Math.max(300, 300 * tfInfo.factor));
+    const endMs = firstNative.time * 1000, ps = pageOf(ad, endMs);
+    const count = Math.ceil(Math.max(300 * tfInfo.factor, need || 0) / ps) * ps; // D8: paginas completas
+    const older = await fetchBack(ad, symInfo.sym, tfInfo.base, endMs, count);
     if(token !== loadToken) return;
     const fresh = older.filter(b => b.time < firstNative.time);
-    if(!fresh.length){ noMoreHistory = true; return; }
+    // sin velas mas viejas: inicio real del par si el exchange entrega todo su historial; si no, su limite
+    if(!fresh.length){ endHistory(ad.fullHistory ? 'market' : 'limit'); updateIndicatorData(true); if(hoverTime == null) renderLegend(); return; }
+    if(historyFails >= 4) toast('Historial recuperado.');
+    historyFails = 0; historyRetryAt = 0;
     const range = chart.timeScale().getVisibleLogicalRange();
     const before = bars.length;
     baseBars = fresh.concat(baseBars);
-    bars = tfInfo.factor > 1 ? aggregate(baseBars, tfInfo.ms) : baseBars.slice();
+    bars = buildBars();
     const added = bars.length - before;
     mainSeries.setData(seriesData());
     updateIndicatorData(true);
     if(range) chart.timeScale().setVisibleLogicalRange({ from: range.from + added, to: range.to + added });
     if(window.gpDraw) window.gpDraw.refresh();
   } catch(e){
+    if(token !== loadToken) return;
     console.warn('[Grafico Pro] historial', e);
-    noMoreHistory = true;
+    if(!isTransient(e)){ endHistory('limit'); updateIndicatorData(true); return; }
+    historyFails++;
+    // D1: tras 4 fallos seguidos se pausa 5 minutos (un solo aviso); 'online' o cambiar de par lo reanudan
+    const wait = historyFails >= 4 ? 300000 : window.GPDatos.jitter(Math.min(60000, 2000 * Math.pow(2, historyFails - 1)));
+    historyRetryAt = Date.now() + wait;
+    if(historyFails === 4) toast('No se pudieron cargar velas más viejas. Se intentará de nuevo en unos minutos.');
+    clearTimeout(historyTimer);
+    historyTimer = setTimeout(() => { if(token === loadToken && !noMoreHistory && !loadingOlder && nearLeftEdge()) loadOlder(); }, wait);
   } finally {
     loadingOlder = false;
   }
@@ -1912,7 +2295,14 @@ function updateWatchPrice(ex, sym, price){
   w.price = price;
   paintWatchRow(id);
 }
-function fmtPx(v){ return v == null || !isFinite(v) ? '—' : v.toLocaleString('en-US', { maximumFractionDigits: precFromPrice(Math.abs(v) || 1), minimumFractionDigits: Math.abs(v) >= 1 ? 2 : 0 }); }
+/* C7 (dic-2026): con "id" se usan los decimales REALES del par (tamano de tick del exchange), igual
+   en la lista, el panel de detalle y el grafico. Sin datos del par: el formato de antes. */
+function fmtPx(v, id){
+  if(v == null || !isFinite(v)) return '—';
+  const m = id ? symMeta(id) : null;
+  if(m && isFinite(m.prec)){ const d = Math.min(8, Math.max(0, m.prec)); return v.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d }); }
+  return v.toLocaleString('en-US', { maximumFractionDigits: precFromPrice(Math.abs(v) || 1), minimumFractionDigits: Math.abs(v) >= 1 ? 2 : 0 });
+}
 function paintWatchRow(id){
   const row = document.querySelector('#gpWatchList [data-id="' + CSS.escape(id) + '"]');
   const w = watchPrices[id];
@@ -1920,19 +2310,26 @@ function paintWatchRow(id){
   const diff = w.open ? w.price - w.open : null, chg = w.open ? diff / w.open * 100 : null;
   const pEl = row.querySelector('.gp-w-price');
   const old = parseFloat(pEl.dataset.v);
-  pEl.textContent = fmtPx(w.price);
+  pEl.textContent = fmtPx(w.price, id);
   pEl.dataset.v = w.price;
   if(isFinite(old) && old !== w.price){ pEl.classList.remove('flash-up', 'flash-dn'); void pEl.offsetWidth; pEl.classList.add(w.price > old ? 'flash-up' : 'flash-dn'); }
   if(chg != null){
     const cls = chg >= 0 ? 'up' : 'dn';
     pEl.className = 'gp-w-price ' + cls + (pEl.classList.contains('flash-up') ? ' flash-up' : pEl.classList.contains('flash-dn') ? ' flash-dn' : '');
     const dEl = row.querySelector('.gp-w-diff'), cEl = row.querySelector('.gp-w-chg');
-    dEl.textContent = (diff >= 0 ? '' : '−') + fmtPx(Math.abs(diff)); dEl.className = 'gp-w-diff ' + cls;
+    dEl.textContent = (diff >= 0 ? '' : '−') + fmtPx(Math.abs(diff), id); dEl.className = 'gp-w-diff ' + cls;
     cEl.textContent = (chg >= 0 ? '' : '−') + Math.abs(chg).toFixed(2) + '%'; cEl.className = 'gp-w-chg ' + cls;
   }
   if(id === state.symbol) paintDetailPrice();
 }
-function symMeta(id){ const p = parseSymbolId(id); return p ? (symbolCache[p.ex] || []).find(s => s.id === id) || null : null; }
+const metaIdx = new Map(); // ex -> {list, map}: busqueda directa (se llama en cada precio de la lista)
+function symMeta(id){
+  const p = parseSymbolId(id); if(!p) return null;
+  const list = symbolCache[p.ex]; if(!list) return null;
+  let ix = metaIdx.get(p.ex);
+  if(!ix || ix.list !== list){ ix = { list, map: new Map(list.map(s => [s.id, s])) }; metaIdx.set(p.ex, ix); }
+  return ix.map.get(id) || null;
+}
 function baseOf(id){
   const m = symMeta(id); if(m) return m.base;
   const p = parseSymbolId(id); return p ? (window.GPDatos.splitSym ? window.GPDatos.splitSym(p.sym).base : p.sym) : '';
@@ -2000,7 +2397,7 @@ function renderDetail(){
   const rows = [
     ['Volumen 24h', st.qvol != null ? fmtBig(st.qvol, quote && /USD/.test(quote) ? 'USD' : quote) : '—'],
     ['Volumen 24h (' + escapeHtml(base) + ')', fmtBig(st.vol)],
-    ['Máximo 24h', fmtPx(st.high)], ['Mínimo 24h', fmtPx(st.low)],
+    ['Máximo 24h', fmtPx(st.high, state.symbol)], ['Mínimo 24h', fmtPx(st.low, state.symbol)],
   ];
   if(perp){
     rows.push(['Interés abierto', st.oi != null ? fmtBig(st.oi, base) + (live ? ' · ' + fmtBig(st.oi * live, 'USD') : '') : '—']);
@@ -2017,11 +2414,11 @@ function renderDetail(){
   $('#gpDetailBody').innerHTML =
     '<div class="gp-d-name">' + escapeHtml(nm ? nm + (quote ? ' / ' + (coinName(quote) || quote) : '') : base + (quote ? ' / ' + quote : '')) + ' <span>· ' + escapeHtml(EX_BRAND(p.ex)) + '</span></div>' +
     '<div class="gp-d-kind">' + (perp ? 'Perpetuo' : m && m.stock ? 'Acción tokenizada' : 'Spot') + ' · Cripto</div>' +
-    '<div class="gp-d-price"><b id="gpDPrice">' + fmtPx(live) + '</b><small>' + escapeHtml(quote || '') + '</small><span id="gpDChg"></span></div>' +
+    '<div class="gp-d-price"><b id="gpDPrice">' + fmtPx(live, state.symbol) + '</b><small>' + escapeHtml(quote || '') + '</small><span id="gpDChg"></span></div>' +
     '<div class="gp-d-live"><i></i>Mercado abierto · en vivo</div>' +
     '<div class="gp-d-range"><div class="gp-d-range-lbl"><span>Mín. 24h</span><span>Rango del día</span><span>Máx. 24h</span></div>' +
       '<div class="gp-d-bar"><i id="gpDRangeFill"></i><b id="gpDRangeDot"></b></div>' +
-      '<div class="gp-d-range-lbl gp-d-range-val"><span>' + fmtPx(st.low) + '</span><span></span><span>' + fmtPx(st.high) + '</span></div></div>' +
+      '<div class="gp-d-range-lbl gp-d-range-val"><span>' + fmtPx(st.low, state.symbol) + '</span><span></span><span>' + fmtPx(st.high, state.symbol) + '</span></div></div>' +
     '<h4 class="gp-d-h">Estadísticas clave</h4>' +
     '<div class="gp-d-stats">' + rows.map(([k, v]) => '<div><span>' + k + '</span><b>' + v + '</b></div>').join('') + '</div>' +
     (detailStats ? '' : '<p class="gp-muted gp-d-wait">' + (detailStats === false ? 'Este exchange no entregó las estadísticas de 24 h desde tu red.' : 'Cargando estadísticas…') + '</p>');
@@ -2032,11 +2429,11 @@ function paintDetailPrice(){
   const id = state.symbol, st = detailStats || {};
   const live = (watchPrices[id] && watchPrices[id].price) || (bars.length && symInfo && symInfo.id === id ? bars[bars.length - 1].close : null) || st.last;
   const open = (watchPrices[id] && watchPrices[id].open) || st.open;
-  pe.textContent = fmtPx(live);
+  pe.textContent = fmtPx(live, state.symbol);
   const ce = $('#gpDChg');
   if(live && open){
     const d = live - open, pc = d / open * 100;
-    ce.textContent = (d >= 0 ? '+' : '−') + fmtPx(Math.abs(d)) + '  ' + (pc >= 0 ? '+' : '−') + Math.abs(pc).toFixed(2) + '%';
+    ce.textContent = (d >= 0 ? '+' : '−') + fmtPx(Math.abs(d), state.symbol) + '  ' + (pc >= 0 ? '+' : '−') + Math.abs(pc).toFixed(2) + '%';
     ce.className = d >= 0 ? 'up' : 'dn'; pe.className = d >= 0 ? 'up' : 'dn';
   }
   if(st.high > st.low && live){
@@ -2147,7 +2544,7 @@ renderWatchlist();
 // listas de simbolos: la del exchange abierto (nombre y decimales del encabezado) y las de la lista
 [...new Set([(parseSymbolId(state.symbol) || {}).ex || 'BINANCE'].concat(state.watchlist.map(id => (parseSymbolId(id) || {}).ex).filter(Boolean)))].forEach(ex => {
   loadSymbols(ex).then(list => {
-    if(symInfo && symInfo.ex === ex && !symInfo.meta){ symInfo.meta = list.find(s => s.id === symInfo.id) || null; updateHeader(); renderDetail(); }
+    if(symInfo && symInfo.ex === ex && !symInfo.meta){ symInfo.meta = list.find(s => s.id === symInfo.id) || null; applySymbolPrec(); updateHeader(); renderDetail(); }
     renderWatchlist();
   });
 });

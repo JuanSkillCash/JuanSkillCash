@@ -62,9 +62,13 @@ function lateSub(promise, subFn){
    vela que dio la REST, asi que sirve para cualquier temporalidad nativa del exchange. */
 function tradeBarBuilder(tf, lastBar, onBar){
   const ms = TF_MS[tf];
-  let cur = lastBar ? { ...lastBar } : null;
-  return (price, size, ts) => {
+  let cur = lastBar ? { ...lastBar } : null, lastSeq = 0;
+  /* R3 (dic-2026): "seq" (trade_id de Coinbase) descarta operaciones repetidas o que llegan desordenadas;
+     rebase(vela) lo llama el grafico cuando corrige la vela en curso por REST, para que el armador siga
+     desde ese dato y no desde su propio acumulado */
+  const push = (price, size, ts, seq) => {
     if(!(price > 0)) return;
+    if(seq){ if(seq <= lastSeq) return; lastSeq = seq; }
     const ref = cur ? cur.time * 1000 : Math.floor(ts / ms) * ms;
     let start = ref;
     if(tf === '1M'){ while(D.nextBarStart(start, tf) <= ts) start = D.nextBarStart(start, tf); }
@@ -72,8 +76,10 @@ function tradeBarBuilder(tf, lastBar, onBar){
     if(cur && start < cur.time * 1000) return; // operacion vieja
     if(!cur || start > cur.time * 1000) cur = { time: Math.floor(start / 1000), open: price, high: price, low: price, close: price, volume: 0 };
     cur.high = Math.max(cur.high, price); cur.low = Math.min(cur.low, price); cur.close = price; cur.volume += size || 0;
-    onBar({ ...cur });
+    onBar({ ...cur, ts });
   };
+  push.rebase = bar => { if(bar && (!cur || bar.time >= cur.time)) cur = { time: bar.time, open: bar.open, high: bar.high, low: bar.low, close: bar.close, volume: bar.volume }; };
+  return push;
 }
 const stat = o => o; // {last, open, high, low, vol(base), qvol(quote), oi(base), funding(%)}
 
@@ -90,13 +96,13 @@ async function okxGet(path){
   return j.data || [];
 }
 const okxBiz = makeHub({
-  url: 'wss://ws.okx.com:443/ws/v5/business', batch: 10, pingMs: 25000, ping: 'ping',
+  url: 'wss://ws.okx.com:443/ws/v5/business', tag: 'OKX', batch: 10, pingMs: 25000, ping: 'ping',
   subMsg: keys => ({ op: 'subscribe', args: keys.map(k => { const [channel, instId] = k.split('|'); return { channel, instId }; }) }),
   unsubMsg: k => { const [channel, instId] = k.split('|'); return { op: 'unsubscribe', args: [{ channel, instId }] }; },
   keyOf: m => m && m.arg && m.data ? m.arg.channel + '|' + m.arg.instId : null,
 });
 const okxPub = makeHub({
-  url: 'wss://ws.okx.com:443/ws/v5/public', batch: 10, pingMs: 25000, ping: 'ping',
+  url: 'wss://ws.okx.com:443/ws/v5/public', tag: 'OKX', batch: 10, pingMs: 25000, ping: 'ping',
   subMsg: keys => ({ op: 'subscribe', args: keys.map(k => { const [channel, instId] = k.split('|'); return { channel, instId }; }) }),
   unsubMsg: k => { const [channel, instId] = k.split('|'); return { op: 'unsubscribe', args: [{ channel, instId }] }; },
   keyOf: m => m && m.arg && m.data ? m.arg.channel + '|' + m.arg.instId : null,
@@ -110,12 +116,13 @@ function okxAdapter(perp){
       if(perp && c.ctType !== 'linear') return null;
       if(!['USDT', 'USDC', 'USD', 'EUR'].includes(quote) || (perp && quote !== 'USDT' && quote !== 'USDC')) return null;
       const sym = base + quote;
-      return cleanPair(base, sym) ? { id: id + ':' + sym + (perp ? '.P' : ''), ex: id, sym, base, quote, market: perp ? 'perp' : 'spot', prec: decOf(c.tickSz), nat: c.instId } : null;
+      return cleanPair(base, sym) ? { id: id + ':' + sym + (perp ? '.P' : ''), ex: id, sym, base, quote, market: perp ? 'perp' : 'spot', prec: decOf(c.tickSz), tick: +c.tickSz || null, nat: c.instId } : null;
     }).filter(Boolean);
   });
   const guess = sym => { const p = splitSym(sym); return { nat: p.base + '-' + p.quote + (perp ? '-SWAP' : '') }; };
   const nat = async sym => (await syms.nat(sym, guess)).nat;
-  const parseK = k => ({ time: Math.floor(+k[0] / 1000), open: +k[1], high: +k[2], low: +k[3], close: +k[4], volume: +(perp ? k[6] : k[5]) });
+  // D3: k[8] "confirm" = '1' cuando OKX da la vela por cerrada (REST y WebSocket)
+  const parseK = k => ({ time: Math.floor(+k[0] / 1000), open: +k[1], high: +k[2], low: +k[3], close: +k[4], volume: +(perp ? k[6] : k[5]), final: k[8] === '1' });
   return {
     id, name: perp ? 'OKX Futuros' : 'OKX', brand: 'OKX', market: perp ? 'perp' : 'spot', tfs: Object.keys(OKX_TF), maxLimit: 300,
     getSymbols: syms.get,
@@ -161,7 +168,7 @@ function okxAdapter(perp){
 const CB = 'https://api.exchange.coinbase.com';
 const CB_TF = { '1m': 60, '5m': 300, '15m': 900, '1h': 3600, '6h': 21600, '1d': 86400 };
 const cbHub = makeHub({
-  url: 'wss://ws-feed.exchange.coinbase.com', batch: 20,
+  url: 'wss://ws-feed.exchange.coinbase.com', tag: 'COINBASE', batch: 20, staleMs: 300000, // sin ping propio: solo llega algo cuando hay operaciones
   subMsg: keys => ({ type: 'subscribe', product_ids: keys.map(k => k.split('|')[1]), channels: ['ticker'] }),
   unsubMsg: k => ({ type: 'unsubscribe', product_ids: [k.split('|')[1]], channels: ['ticker'] }),
   keyOf: m => m && m.type === 'ticker' && m.product_id ? 'ticker|' + m.product_id : null,
@@ -171,12 +178,14 @@ const coinbase = (function(){
     const list = await withRetry(() => getJSON(CB + '/products'));
     return list.filter(c => c.status === 'online' && !c.trading_disabled && ['USD', 'USDT', 'USDC', 'EUR'].includes(c.quote_currency)).map(c => {
       const sym = c.base_currency + c.quote_currency;
-      return cleanPair(c.base_currency, sym) ? { id: 'COINBASE:' + sym, ex: 'COINBASE', sym, base: c.base_currency, quote: c.quote_currency, market: 'spot', prec: decOf(c.quote_increment), nat: c.id } : null;
+      return cleanPair(c.base_currency, sym) ? { id: 'COINBASE:' + sym, ex: 'COINBASE', sym, base: c.base_currency, quote: c.quote_currency, market: 'spot', prec: decOf(c.quote_increment), tick: +c.quote_increment || null, nat: c.id } : null;
     }).filter(Boolean);
   });
   const nat = async sym => (await syms.nat(sym, s => { const p = splitSym(s); return { nat: p.base + '-' + p.quote }; })).nat;
   return {
     id: 'COINBASE', name: 'Coinbase', brand: 'Coinbase', market: 'spot', tfs: Object.keys(CB_TF), maxLimit: 300,
+    fullHistory: true, // historial desde 2015
+    sparse: true, // R4: sus velas NO incluyen los minutos sin operaciones (un hueco no es un dato perdido)
     getSymbols: syms.get,
     async getBars(sym, tf, endMs, limit){
       const n = await nat(sym), g = CB_TF[tf], cnt = Math.min(300, limit || 300);
@@ -193,7 +202,9 @@ const coinbase = (function(){
     // Coinbase devuelve paginas vacias en huecos sin operaciones (monedas nuevas): se corta ahi
     subscribeBars(sym, tf, lastBar, onBar){
       const push = tradeBarBuilder(tf, lastBar, onBar);
-      return lateSub(nat(sym), n => cbHub.sub('ticker|' + n, m => push(+m.price, +m.last_size, Date.parse(m.time) || Date.now())));
+      const off = lateSub(nat(sym), n => cbHub.sub('ticker|' + n, m => push(+m.price, +m.last_size, Date.parse(m.time) || D.serverNow(), +m.trade_id || 0)));
+      off.rebase = push.rebase;
+      return off;
     },
     subscribeTickers(list, onTick){
       const offs = list.map(s => lateSub(nat(s), n => cbHub.sub('ticker|' + n, m => onTick({ sym: s, price: +m.price, open: +m.open_24h }))));
@@ -218,7 +229,7 @@ async function krGet(path){
   return j.result;
 }
 const krHub = makeHub({
-  url: 'wss://ws.kraken.com/v2', batch: 1, pingMs: 30000, ping: { method: 'ping' },
+  url: 'wss://ws.kraken.com/v2', tag: 'KRAKEN', batch: 1, pingMs: 30000, ping: { method: 'ping' },
   subMsg: keys => { const [channel, iv, symbol] = keys[0].split('|'); return { method: 'subscribe', params: channel === 'ohlc' ? { channel, symbol: [symbol], interval: +iv } : { channel, symbol: [symbol] } }; },
   unsubMsg: k => { const [channel, iv, symbol] = k.split('|'); return { method: 'unsubscribe', params: channel === 'ohlc' ? { channel, symbol: [symbol], interval: +iv } : { channel, symbol: [symbol] } }; },
   keyOf: m => {
@@ -237,12 +248,14 @@ const kraken = (function(){
       base = KR_FIX[base] || base; quote = KR_FIX[quote] || quote;
       if(!['USD', 'USDT', 'USDC', 'EUR'].includes(quote)) return null;
       const sym = base + quote;
-      return cleanPair(base, sym) ? { id: 'KRAKEN:' + sym, ex: 'KRAKEN', sym, base, quote, market: 'spot', prec: +c.pair_decimals, nat: c.altname, key: k, ws: base + '/' + quote } : null;
+      return cleanPair(base, sym) ? { id: 'KRAKEN:' + sym, ex: 'KRAKEN', sym, base, quote, market: 'spot', prec: +c.pair_decimals, tick: +c.tick_size || null, nat: c.altname, key: k, ws: base + '/' + quote } : null;
     }).filter(Boolean);
   });
   const info = sym => syms.nat(sym, s => { const p = splitSym(s); return { nat: s.replace(/^BTC/, 'XBT'), ws: p.base + '/' + p.quote }; });
   return {
     id: 'KRAKEN', name: 'Kraken', brand: 'Kraken', market: 'spot', tfs: Object.keys(KR_TF), maxLimit: 720,
+    historyLimit: true, // su API no da velas mas viejas: el final del historial NO es el inicio real del par
+    sparse: true, // R4 (sin comprobar): las velas sin operaciones pueden faltar
     getSymbols: syms.get,
     async getBars(sym, tf, endMs){
       if(endMs) return []; // Kraken solo entrega las ultimas 720 velas
@@ -254,7 +267,7 @@ const kraken = (function(){
     subscribeBars(sym, tf, lastBar, onBar){
       return lateSub(info(sym), s => krHub.sub('ohlc|' + KR_TF[tf] + '|' + s.ws, m => (m.data || []).forEach(d => {
         if(d.symbol !== s.ws) return;
-        onBar({ time: Math.floor(Date.parse(d.interval_begin) / 1000), open: +d.open, high: +d.high, low: +d.low, close: +d.close, volume: +d.volume });
+        onBar({ time: Math.floor(Date.parse(d.interval_begin) / 1000), open: +d.open, high: +d.high, low: +d.low, close: +d.close, volume: +d.volume, ts: Date.parse(d.timestamp) || 0 });
       })));
     },
     subscribeTickers(list, onTick){
@@ -277,10 +290,14 @@ const kraken = (function(){
 /* ======================================== GATE ======================================== */
 const GATE = 'https://api.gateio.ws/api/v4';
 const GATE_TF = { '1m': '1m', '5m': '5m', '15m': '15m', '30m': '30m', '1h': '1h', '4h': '4h', '8h': '8h', '1d': '1d', '1w': '7d' };
+/* D1 (dic-2026, comprobado): Gate solo entrega las ultimas 10.000 velas de cada temporalidad; mas atras
+   responde 400 "Candlestick too long ago" SIN cabecera CORS (el navegador lo ve como fallo de red).
+   No se pide nunca mas alla de ese limite. */
+const GATE_DEPTH = 10000;
 function gateHub(fut){
   const pre = fut ? 'futures.' : 'spot.';
   return makeHub({
-    url: fut ? 'wss://fx-ws.gateio.ws/v4/ws/usdt' : 'wss://api.gateio.ws/ws/v4/', batch: 1, pingMs: 20000,
+    url: fut ? 'wss://fx-ws.gateio.ws/v4/ws/usdt' : 'wss://api.gateio.ws/ws/v4/', tag: fut ? 'GATEF' : 'GATE', batch: 1, pingMs: 20000,
     ping: () => ({ time: Math.floor(Date.now() / 1000), channel: pre + 'ping' }),
     subMsg: keys => { const [ch, ...pl] = keys[0].split('|'); return { time: Math.floor(Date.now() / 1000), channel: pre + ch, event: 'subscribe', payload: pl }; },
     unsubMsg: k => { const [ch, ...pl] = k.split('|'); return { time: Math.floor(Date.now() / 1000), channel: pre + ch, event: 'unsubscribe', payload: pl }; },
@@ -302,7 +319,7 @@ function gateAdapter(fut){
       const list = await withRetry(() => getJSON(GATE + '/futures/usdt/contracts'));
       return list.filter(c => !c.in_delisting && (!c.status || c.status === 'trading')).map(c => {
         const [base, quote] = c.name.split('_'); const sym = base + quote;
-        return cleanPair(base, sym) ? { id: id + ':' + sym + '.P', ex: id, sym, base, quote, market: 'perp', prec: decOf(c.order_price_round), nat: c.name, mult: +c.quanto_multiplier || 1 } : null;
+        return cleanPair(base, sym) ? { id: id + ':' + sym + '.P', ex: id, sym, base, quote, market: 'perp', prec: decOf(c.order_price_round), tick: +c.order_price_round || null, nat: c.name, mult: +c.quanto_multiplier || 1 } : null;
       }).filter(Boolean);
     }
     const list = await withRetry(() => getJSON(GATE + '/spot/currency_pairs'));
@@ -314,24 +331,35 @@ function gateAdapter(fut){
   const info = sym => syms.nat(sym, s => { const p = splitSym(s); return { nat: p.base + '_' + p.quote, mult: 1 }; });
   const nat = async sym => (await info(sym)).nat;
   return {
-    id, name: fut ? 'Gate Futuros' : 'Gate', brand: 'Gate', market: fut ? 'perp' : 'spot', tfs: Object.keys(GATE_TF), maxLimit: 1000,
+    // D5: la vela de 7 dias de Gate perpetuos empieza el JUEVES (spot, el lunes): ahi la semana se arma con velas diarias (lunes 00:00 UTC)
+    id, name: fut ? 'Gate Futuros' : 'Gate', brand: 'Gate', market: fut ? 'perp' : 'spot', tfs: Object.keys(GATE_TF).filter(t => !(fut && t === '1w')), maxLimit: 1000,
+    historyDepth: GATE_DEPTH,
     getSymbols: syms.get,
     async getBars(sym, tf, endMs, limit){
       const s = await info(sym);
       const lim = Math.min(1000, limit || 1000);
       let url = fut ? GATE + '/futures/usdt/candlesticks?contract=' + s.nat : GATE + '/spot/candlesticks?currency_pair=' + s.nat;
       url += '&interval=' + GATE_TF[tf];
-      if(endMs){ const to = Math.floor((endMs - 1) / 1000); url += '&to=' + to + '&from=' + (to - lim * TF_MS[tf] / 1000); }
+      if(endMs){
+        const to = Math.floor((endMs - 1) / 1000), step = TF_MS[tf] / 1000;
+        const oldest = Math.floor(D.serverNow() / 1000) - (GATE_DEPTH - 10) * step; // margen de 10 velas
+        // Gate cuenta ambos extremos del rango: con lim*step daba 1001 puntos y respondia 400 "range too broad"
+        const from = Math.max(to - (lim - 1) * step, oldest);
+        if(to <= oldest) return []; // ya en el limite: no se pide (el grafico lo marca como "limite del exchange")
+        url += '&to=' + to + '&from=' + from;
+      }
       else url += '&limit=' + lim;
       const rows = await withRetry(() => getJSON(url));
       return rows.map(k => fut
         ? { time: +k.t, open: +k.o, high: +k.h, low: +k.l, close: +k.c, volume: +k.v * (s.mult || 1) }
-        : { time: +k[0], open: +k[5], high: +k[3], low: +k[4], close: +k[2], volume: +k[6] })
+        : { time: +k[0], open: +k[5], high: +k[3], low: +k[4], close: +k[2], volume: +k[6], final: k[7] === 'true' || k[7] === true })
         .filter(b => !endMs || b.time * 1000 < endMs).sort((a, b) => a.time - b.time);
     },
     subscribeBars(sym, tf, lastBar, onBar){
       return lateSub(info(sym), s => hub.sub('candlesticks|' + GATE_TF[tf] + '|' + s.nat, m => {
-        [].concat(m.result || []).forEach(k => onBar({ time: +k.t, open: +k.o, high: +k.h, low: +k.l, close: +k.c, volume: fut ? +k.v * (s.mult || 1) : +k.a }));
+        // D3: "w" = Gate indica que la ventana (vela) ya cerro; time_ms = hora del servidor
+        [].concat(m.result || []).forEach(k => onBar({ time: +k.t, open: +k.o, high: +k.h, low: +k.l, close: +k.c, volume: fut ? +k.v * (s.mult || 1) : +k.a,
+          final: k.w === true, ts: +m.time_ms || 0 }));
       }));
     },
     subscribeTickers(list, onTick){
@@ -363,35 +391,18 @@ function gateAdapter(fut){
 const HTX = 'https://api.huobi.pro';
 const HTX_TF = { '1m': '1min', '5m': '5min', '15m': '15min', '30m': '30min', '1h': '60min', '4h': '4hour', '1d': '1day', '1w': '1week', '1M': '1mon' };
 const htxHub = (function(){
-  const handlers = new Map();
-  let ws = null, closed = false, retry = 0;
   const unzip = buf => new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
-  const send = o => { if(ws && ws.readyState === 1) ws.send(JSON.stringify(o)); };
-  function open(){
-    if(closed || typeof DecompressionStream === 'undefined') return;
-    try { ws = new WebSocket('wss://api.huobi.pro/ws'); } catch(e){ return; }
-    ws.binaryType = 'arraybuffer';
-    ws.onopen = () => { retry = 0; [...handlers.keys()].forEach(ch => send({ sub: ch, id: ch })); };
-    ws.onmessage = ev => {
-      (typeof ev.data === 'string' ? Promise.resolve(ev.data) : unzip(ev.data)).then(txt => {
-        const m = JSON.parse(txt);
-        if(m.ping){ send({ pong: m.ping }); return; }
-        const set = m.ch && m.tick ? handlers.get(m.ch) : null;
-        if(set) set.forEach(fn => { try { fn(m); } catch(e){ console.error(e); } });
-      }).catch(() => {});
-    };
-    ws.onclose = () => { if(!closed && handlers.size) setTimeout(open, Math.min(30000, 1000 * Math.pow(2, retry++))); else ws = null; };
-    ws.onerror = () => { try { ws.close(); } catch(e){} };
-  }
-  return {
-    sub(ch, fn){
-      let set = handlers.get(ch); const isNew = !set;
-      if(!set){ set = new Set(); handlers.set(ch, set); }
-      set.add(fn);
-      if(!ws) open(); else if(isNew) send({ sub: ch, id: ch });
-      return () => { set.delete(fn); if(!set.size){ handlers.delete(ch); send({ unsub: ch, id: ch }); } };
-    },
-  };
+  // dic-2026: makeHub (reconexion, vigilancia por canal, cierre si queda vacio). HTX manda "ping" cada ~5 s.
+  let hub = null;
+  const mk = () => hub || (hub = makeHub({
+    url: 'wss://api.huobi.pro/ws', tag: 'HTX', batch: 1, raw: true, binaryType: 'arraybuffer',
+    decode: data => (typeof data === 'string' ? Promise.resolve(data) : unzip(data)).then(txt => JSON.parse(txt)),
+    onRaw: (m, send) => { if(m && m.ping){ send({ pong: m.ping }); return true; } return false; },
+    subMsg: keys => ({ sub: keys[0], id: keys[0] }),
+    unsubMsg: k => ({ unsub: k, id: k }),
+    keyOf: m => m && m.ch && m.tick ? m.ch : null,
+  }));
+  return { sub: (ch, fn) => typeof DecompressionStream === 'undefined' ? () => {} : mk().sub(ch, fn) };
 })();
 const htx = (function(){
   const syms = memoSymbols(async () => {
@@ -405,6 +416,7 @@ const htx = (function(){
   const parseK = k => ({ time: +k.id, open: +k.open, high: +k.high, low: +k.low, close: +k.close, volume: +k.amount });
   return {
     id: 'HTX', name: 'HTX', brand: 'HTX', market: 'spot', tfs: Object.keys(HTX_TF), maxLimit: 2000,
+    historyLimit: true,
     getSymbols: syms.get,
     async getBars(sym, tf, endMs, limit){
       if(endMs) return []; // HTX solo entrega las ultimas 2000 velas
@@ -417,7 +429,7 @@ const htx = (function(){
       return (j.data || []).map(parseK).sort((a, b) => a.time - b.time);
     },
     subscribeBars(sym, tf, lastBar, onBar){
-      return lateSub(nat(sym), n => htxHub.sub('market.' + n + '.kline.' + HTX_TF[tf], m => onBar(parseK(m.tick))));
+      return lateSub(nat(sym), n => htxHub.sub('market.' + n + '.kline.' + HTX_TF[tf], m => onBar(Object.assign(parseK(m.tick), { ts: +m.ts || 0 }))));
     },
     subscribeTickers(list, onTick){
       const offs = list.map(s => lateSub(nat(s), n => htxHub.sub('market.' + n + '.detail', m => onTick({ sym: s, price: +m.tick.close, open: +m.tick.open }))));
@@ -447,7 +459,7 @@ async function cdcGet(path){
 }
 let cdcNonce = 1;
 const cdcHub = makeHub({
-  url: 'wss://stream.crypto.com/exchange/v1/market', batch: 10,
+  url: 'wss://stream.crypto.com/exchange/v1/market', tag: 'CDC', batch: 10,
   subMsg: keys => ({ id: cdcNonce++, method: 'subscribe', params: { channels: keys }, nonce: Date.now() }),
   unsubMsg: k => ({ id: cdcNonce++, method: 'unsubscribe', params: { channels: [k] }, nonce: Date.now() }),
   onRaw: (m, send) => { if(m && m.method === 'public/heartbeat'){ send({ id: m.id, method: 'public/respond-heartbeat' }); return true; } return false; },
@@ -461,7 +473,7 @@ function cdcAdapter(perp){
     const list = await allInst();
     return list.filter(c => c.tradable !== false && c.inst_type === (perp ? 'PERPETUAL_SWAP' : 'CCY_PAIR') && ['USD', 'USDT', 'USDC'].includes(c.quote_ccy)).map(c => {
       const sym = c.base_ccy + c.quote_ccy;
-      return cleanPair(c.base_ccy, sym) ? { id: id + ':' + sym + (perp ? '.P' : ''), ex: id, sym, base: c.base_ccy, quote: c.quote_ccy, market: perp ? 'perp' : 'spot', prec: decOf(c.price_tick_size), nat: c.symbol } : null;
+      return cleanPair(c.base_ccy, sym) ? { id: id + ':' + sym + (perp ? '.P' : ''), ex: id, sym, base: c.base_ccy, quote: c.quote_ccy, market: perp ? 'perp' : 'spot', prec: decOf(c.price_tick_size), tick: +c.price_tick_size || null, nat: c.symbol } : null;
     }).filter(Boolean);
   });
   const nat = async sym => (await syms.nat(sym, s => { const p = splitSym(s); return { nat: perp ? p.base + p.quote + '-PERP' : p.base + '_' + p.quote }; })).nat;
