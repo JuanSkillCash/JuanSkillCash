@@ -19,6 +19,9 @@ jobs:
       # Validacion de la segunda ronda (D1-D10): en vivo 10 min, Bitunix, Gate, cambios rapidos, indicadores, celular
       - run: (curl -s -o /dev/null http://localhost:8080/ || (python3 -m http.server 8080 >/dev/null 2>&1 &)) && sleep 2 && node scripts/validar_ronda2.js
         continue-on-error: true
+      # Integracion con main: Estilo/Visibilidad, opciones de la escala, leyenda y preferencias en la cuenta (Supabase simulado)
+      - run: (curl -s -o /dev/null http://localhost:8080/ || (python3 -m http.server 8080 >/dev/null 2>&1 &)) && sleep 2 && node scripts/validar_integracion.js
+        continue-on-error: true
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -26,3 +29,4 @@ jobs:
           path: |
             grafico-pro-*.png
             validacion-ronda2.txt
+            int-estilo.png
