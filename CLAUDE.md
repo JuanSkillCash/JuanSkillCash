@@ -239,6 +239,16 @@ mover el mouse sobre una tarjeta (no `"none"`).
 - Tras publicar, verificar en el sitio real con `debug-grafico-pro-indicadores.yml` /
   `scripts/debug_grafico_pro_indicadores.js` (actualizar su condición de espera al nuevo indicador).
 
+- **Estilo y Visibilidad comunes (dic-2026)**: TODO indicador trae, además de sus propias opciones,
+  las de TradingView: por trazado (encender, color, opacidad, grosor, tipo de línea), "Valores de
+  salida" (precisión, etiquetas en la escala, valores/entradas en la leyenda) y Visibilidad por
+  temporalidad (Minutos/Horas/Días/Semanas/Meses con rango). Se guardan en `ind.style` / `ind.vis`
+  (app.js: `plotStyle`, `outOf`, `visOf`, `tfVisible`, `genStyleHtml`). Un indicador nuevo las
+  recibe solo; NO agregarle parámetros propios de visibilidad por temporalidad.
+- **Preferencias en la cuenta**: con sesión iniciada, el estado se sube a la tabla
+  `user_grafico_pro` (`scripts/sql/create_user_grafico_pro.sql`, Juan la corre una vez en Supabase).
+  Sin la tabla o sin sesión, todo sigue guardándose solo en el navegador.
+
 ## Tarjetas internas "premium" (dic-2026)
 
 Las `.tool-card` de Zona de Caza (8), El Banco (5), La Coraza (5) y La Guarida (8) llevan la clase `.tc-premium` y, en vez del banner

@@ -1,10 +1,8 @@
 name: Diagnostico Grafico Pro - exchanges nuevos (rama, servido en local)
 
+# Solo manual (dic-2026): ya NO corre solo en cada push; se lanza a mano desde Actions -> "Run workflow".
 on:
   workflow_dispatch: {}
-  push:
-    branches: ["claude/**"]
-    paths: [".github/workflows/debug-grafico-pro-exchanges.yml", "scripts/debug_grafico_pro_exchanges.js", "scripts/validar_ronda2.js", "scripts/validar_ronda2_ref.js", "assets/js/grafico-pro/**"]
 
 jobs:
   diagnose:

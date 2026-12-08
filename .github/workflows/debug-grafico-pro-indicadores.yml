@@ -1,10 +1,8 @@
 name: Diagnostico Grafico Pro (indicadores en el sitio real)
 
+# Solo manual (dic-2026): se lanza a mano desde Actions -> "Run workflow".
 on:
   workflow_dispatch: {}
-  push:
-    branches: ["claude/**"]
-    paths: [".github/workflows/debug-grafico-pro-indicadores.yml", "scripts/debug_grafico_pro_indicadores.js"]
 
 jobs:
   diagnose:

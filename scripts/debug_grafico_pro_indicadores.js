@@ -22,7 +22,7 @@ async function shot(page, name){
     for(let k = 0; k < 20; k++){
       await page.goto('https://juanskillcash.com/herramientas/grafico-pro?v=' + Date.now(), { waitUntil: 'domcontentloaded' });
       await page.waitForTimeout(14000);
-      if(await page.evaluate(() => !!(window.GPIndicadores && GPIndicadores.DEFS.smc))) break;
+      if(await page.evaluate(() => [...document.styleSheets].some(s => (s.href || '').includes('grafico-pro.css?v=2ecd3912')))) break;
       console.log('aun version vieja, espero...'); await page.waitForTimeout(20000);
     }
     const info = await page.evaluate(() => ({
@@ -34,13 +34,15 @@ async function shot(page, name){
     }));
     console.log(name, 'INFO', JSON.stringify(info));
     await shot(page, name + '-grafico');
-    for(const id of ['smc1']){
+    for(const id of ['ma1', 'r1']){
       const gear = page.locator('[data-ind="' + id + '"] button[data-act="edit"]').first();
       if(!(await gear.count())){ console.log(name, id, 'sin rueda'); continue; }
       await gear.click({ force: true }); await page.waitForTimeout(800);
       await shot(page, name + '-' + id + '-entradas');
       const st = page.locator('#gpSetForm [data-tab="style"]');
       if(await st.count()){ await st.click(); await page.waitForTimeout(500); await shot(page, name + '-' + id + '-estilo'); }
+      const vi = page.locator('#gpSetForm [data-tab="vis"]');
+      if(await vi.count()){ await vi.click(); await page.waitForTimeout(500); await shot(page, name + '-' + id + '-visib'); }
       await page.keyboard.press('Escape'); await page.waitForTimeout(300);
       if(!(await page.locator('#gpSetModal').isHidden())) await page.click('#gpSetModal', { position: { x: 3, y: 3 } });
     }
