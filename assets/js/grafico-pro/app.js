@@ -2365,6 +2365,11 @@ function renderWatchlist(){
    quita con la X (se vuelve a mostrar con el boton de la cabecera de la lista). */
 const detailEl = $('#gpDetail');
 let detailStats = null, detailFor = null, detailTimer = null;
+/* dic-2026: si Bybit no responde (pais bloqueado: tambien a traves del Worker), el panel de detalle dejaba de
+   mostrar datos pero seguia preguntando cada 20 s por el Worker. Tras 3 fallas seguidas del MISMO par de Bybit
+   se deja de preguntar; cambiar de par o volver a elegirlo reinicia los intentos. Solo Bybit. */
+const DETAIL_MAX_FAILS = 3;
+let detailFails = 0, detailFailsFor = null;
 function fmtBig(v, cur){
   if(v == null || !isFinite(v)) return '—';
   const a = Math.abs(v), s = cur ? ' ' + cur : '';
@@ -2446,14 +2451,23 @@ async function loadDetailStats(){
   if(!detailEl || state.detailHidden || state.detailCollapsed || !state.symbol) return;
   const id = state.symbol, p = parseSymbolId(id);
   if(!p || !p.adapter.getStats){ detailStats = false; renderDetail(); return; }
+  const isBybit = /^BYBIT/.test(p.adapter.id);
+  if(isBybit && detailFailsFor === id && detailFails >= DETAIL_MAX_FAILS) return; // en pausa hasta cambiar de par
   try {
     const st = await p.adapter.getStats(p.sym);
     if(state.symbol !== id) return;
     detailStats = st; renderDetail();
-  } catch(e){ if(state.symbol === id && !detailStats){ detailStats = false; renderDetail(); } }
+    if(detailFailsFor === id) detailFails = 0;
+  } catch(e){
+    if(state.symbol === id && !detailStats){ detailStats = false; renderDetail(); }
+    if(isBybit && state.symbol === id){
+      detailFails = detailFailsFor === id ? detailFails + 1 : 1; detailFailsFor = id;
+      if(detailFails >= DETAIL_MAX_FAILS){ console.warn('[Grafico Pro] Bybit no responde: el panel de detalle deja de consultar hasta cambiar de par'); return; }
+    }
+  }
   if(state.symbol === id) detailTimer = setTimeout(loadDetailStats, 20000);
 }
-function refreshDetail(){ detailFor = null; renderDetail(); loadDetailStats(); }
+function refreshDetail(){ detailFor = null; detailFails = 0; detailFailsFor = null; renderDetail(); loadDetailStats(); }
 if(detailEl){
   $('#gpDetailHead').addEventListener('click', e => {
     const b = e.target.closest('[data-dact]'); if(!b) return;
