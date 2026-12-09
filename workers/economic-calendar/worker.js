@@ -918,6 +918,16 @@ export default {
     // diagnosticar desde afuera por qué el respaldo FRED nunca entra en acción, sin tener que
     // adivinar entre "no hay alias de Nasdaq" y "falta el secreto FRED_API_KEY"
     const debugInfo = debugWanted ? { nasdaq: {}, fred: {}, fredApiKeyConfigurado: !!env.FRED_API_KEY } : null;
+    // ?debug=1&probarFred=1 (9-dic-2026): prueba la clave de FRED con una consulta real (serie DFEDTARU)
+    // aunque ningún evento la necesite en ese momento - responde solo OK/error, nunca la clave
+    if (debugInfo && url.searchParams.get('probarFred') === '1' && env.FRED_API_KEY) {
+      try {
+        const obs = await obtieneObservacionesFred('DFEDTARU', env.FRED_API_KEY);
+        debugInfo.pruebaFred = { ok: true, obsMasNueva: obs[0] || null };
+      } catch (err) {
+        debugInfo.pruebaFred = { ok: false, error: String(err) };
+      }
+    }
 
     // 1) Forex Factory - PRIMERO Supabase (GitHub Actions la mantiene al día, ver comentario
     // grande al inicio del archivo); si no está disponible todavía (Juan no ha corrido el SQL,
