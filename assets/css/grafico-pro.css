@@ -450,3 +450,34 @@ span.gp-ck{display:inline-block}
   #gpSetModal .gp-dialog,#gpSetModal .gp-dialog.gp-dialog-ma{width:auto;margin:auto 8px;max-height:calc(100dvh - 24px)}
   .gp-set-form select{width:170px}
 }
+/* ---- LEYENDA legible (dic-2026, 1.a intervencion visual; solo apariencia) ----
+   Cada fila lleva una "pastilla" oscura semitransparente detras (el texto ya no se mezcla con velas ni
+   lineas). El ojo / engranaje / X aparecen al pasar el mouse (computador) o al tocar la fila (tactil: la
+   fila tocada se recuerda en app.js -> lgOpen, porque la leyenda se redibuja con cada vela). Los nombres y
+   valores pasan a la linea siguiente en vez de cortarse o salirse. */
+.gp-legend{display:flex;flex-direction:column;align-items:flex-start;gap:2px}
+.gp-lg-top,.gp-lg-ohlc,.gp-lg-row{background:color-mix(in srgb,var(--gp-bg) 85%,transparent);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);
+  border-radius:5px;padding:0 6px;max-width:100%;box-sizing:border-box}
+.gp-lg-top{line-height:21px}
+.gp-lg-ohlc{margin:0;line-height:19px;white-space:normal}
+.gp-lg-row{pointer-events:auto;line-height:20px;white-space:normal;flex-wrap:wrap;column-gap:8px;row-gap:0}
+.gp-lg-name{white-space:nowrap}
+.gp-lg-row > span[style]{white-space:nowrap}
+.gp-lg-row.is-off{opacity:.55}
+.gp-lg-btns{display:none;opacity:1;gap:0;margin-left:-2px}
+.gp-lg-row:hover .gp-lg-btns,.gp-lg-row:focus-within .gp-lg-btns,.gp-lg-row.is-open .gp-lg-btns{display:inline-flex}
+.gp-lg-btns button{background:transparent;color:var(--gp-dim);width:22px;height:20px}
+.gp-lg-btns button:hover{background:var(--gp-panel2);color:var(--gp-text)}
+.gp-lg-row:hover,.gp-lg-row.is-open{background:color-mix(in srgb,var(--gp-panel) 92%,transparent)}
+@media (hover:none){
+  .gp-lg-row:hover:not(.is-open) .gp-lg-btns{display:none}
+  .gp-lg-btns button{width:30px;height:26px}
+  .gp-lg-btns svg{width:16px;height:16px}
+  .gp-lg-row.is-open{line-height:26px}
+}
+@media (max-width:720px){
+  .gp-legend{font-size:11px;max-width:calc(100% - 64px)}
+  .gp-lg-top{font-size:12.5px;line-height:19px}
+  .gp-lg-row,.gp-lg-ohlc{font-size:10.5px;line-height:18px}
+  .gp-lg-name{font-size:11px}
+}

@@ -245,9 +245,14 @@ mover el mouse sobre una tarjeta (no `"none"`).
   temporalidad (Minutos/Horas/Días/Semanas/Meses con rango). Se guardan en `ind.style` / `ind.vis`
   (app.js: `plotStyle`, `outOf`, `visOf`, `tfVisible`, `genStyleHtml`). Un indicador nuevo las
   recibe solo; NO agregarle parámetros propios de visibilidad por temporalidad.
+- **Leyenda (dic-2026, 1.a intervencion visual, aprobada solo en rama)**: cada fila lleva una pastilla oscura
+  semitransparente; ojo/engranaje/X aparecen al pasar el mouse o, en tactil, al tocar la fila (`lgOpen` en app.js,
+  porque la leyenda se redibuja con cada vela). Solo apariencia: no cambia calculos ni datos. Bloque "LEYENDA legible"
+  al final de grafico-pro.css.
 - **Preferencias en la cuenta**: con sesión iniciada, el estado se sube a la tabla
   `user_grafico_pro` (`scripts/sql/create_user_grafico_pro.sql`, Juan la corre una vez en Supabase).
-  Sin la tabla o sin sesión, todo sigue guardándose solo en el navegador.
+  Sin la tabla o sin sesión, todo sigue guardándose solo en el navegador. La tabla YA existe en la base real
+  (comprobado con `debug-supabase-preferencias.yml`). Prueba real entre dos aparatos pendiente: `docs/prueba-preferencias-dos-dispositivos.md`.
 
 ## Tarjetas internas "premium" (dic-2026)
 

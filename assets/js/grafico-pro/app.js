@@ -847,6 +847,11 @@ const WARM_TXT = {
   insuficiente: ['historial insuficiente', 'Este exchange no da suficientes velas viejas para calcular este indicador con exactitud en esta temporalidad'],
   parcial: ['parcial', 'El exchange no da más historial: se muestran solo los valores ya estables (los primeros se ocultan)'],
 };
+/* pantallas tactiles: la fila de la leyenda tocada muestra sus botones (se recuerda aqui porque la leyenda se
+   redibuja con cada vela; ver "LEYENDA legible" en grafico-pro.css) */
+let lgOpen = null;
+const LG_TOUCH = window.matchMedia ? matchMedia('(hover: none)') : { matches: false };
+const lgOpenCls = id => lgOpen === id ? ' is-open' : '';
 function indLegendRow(s){
   const p = indicatorParams(s.ind), o = outOf(s.ind);
   const ws = WARM_TXT[warmState(s)]; // estado del calentamiento (calculando / parcial / historial insuficiente)
@@ -857,7 +862,7 @@ function indLegendRow(s){
   const fmtV = v => o.prec === 'def' || v == null || !isFinite(v) ? fmtIndic(v) : (+v).toFixed(+o.prec);
   const vals = !o.vals ? '' : plotsOf(s.def, p).filter(pl => pl.legend !== false && (!pl.show || p[pl.show]) && plotStyle(s.ind, pl.key).on).map(pl => '<span style="color:' + plotColor(s.ind, pl, p) + '">' + (pl.label ? '<i class="gp-lg-lbl">' + pl.label + '</i> ' : '') + fmtV(valueAt(out[pl.key], hoverTime)) + '</span>').join(' ');
   const btns = '<span class="gp-lg-btns"><button data-act="hide" title="Ocultar/mostrar">' + (s.ind.hidden ? ICON.eyeOff : ICON.eye) + '</button><button data-act="edit" title="Ajustes">' + ICON.gear + '</button><button data-act="del" title="Quitar">' + ICON.x + '</button></span>';
-  const head = '<div class="gp-lg-row' + (s.ind.hidden || !tfVisible(s.def, p, s.ind) ? ' is-off' : '') + (s.def.lines ? ' gp-lg-multi' : '') + '" data-ind="' + s.ind.id + '"><span class="gp-lg-name">' + s.def.short + (args ? ' ' + args : '') + warmTag + '</span> ';
+  const head = '<div class="gp-lg-row' + (s.ind.hidden || !tfVisible(s.def, p, s.ind) ? ' is-off' : '') + (s.def.lines ? ' gp-lg-multi' : '') + lgOpenCls(s.ind.id) + '" data-ind="' + s.ind.id + '"><span class="gp-lg-name">' + s.def.short + (args ? ' ' + args : '') + warmTag + '</span> ';
   // varias medias: los botones van junto al nombre y los valores debajo/al lado, sin salirse de la pantalla
   return s.def.lines ? head + btns + '<span class="gp-lg-vals">' + vals + '</span></div>' : head + vals + btns + '</div>';
 }
@@ -874,7 +879,7 @@ function renderLegend(){
       (ch >= 0 ? '+' : '') + (ch / prevC * 100).toFixed(2) + '%</span>' + (volSeries ? ' <span class="gp-lg-dim">Vol ' + fmtVol(b.volume) + '</span>' : '') + '</div>';
   }
   const volInd = state.indicators.find(i => i.type === 'vol');
-  if(volInd) html += '<div class="gp-lg-row' + (volInd.hidden ? ' is-off' : '') + '" data-ind="' + volInd.id + '"><span class="gp-lg-name">Volumen</span><span class="gp-lg-btns"><button data-act="hide" title="Ocultar/mostrar">' + (volInd.hidden ? ICON.eyeOff : ICON.eye) + '</button><button data-act="del" title="Quitar">' + ICON.x + '</button></span></div>';
+  if(volInd) html += '<div class="gp-lg-row' + (volInd.hidden ? ' is-off' : '') + lgOpenCls(volInd.id) + '" data-ind="' + volInd.id + '"><span class="gp-lg-name">Volumen</span><span class="gp-lg-btns"><button data-act="hide" title="Ocultar/mostrar">' + (volInd.hidden ? ICON.eyeOff : ICON.eye) + '</button><button data-act="del" title="Quitar">' + ICON.x + '</button></span></div>';
   indSeries.filter(s => s.pane === 0).forEach(s => { html += indLegendRow(s); });
   legendMain.innerHTML = html;
   // con la escala de precio a la izquierda, la leyenda se corre para no taparla
@@ -892,7 +897,11 @@ function renderLegend(){
 }
 function onLegendClick(e){
   const btn = e.target.closest('button[data-act]');
-  if(!btn) return;
+  if(!btn){ // tactil: tocar la fila muestra u oculta sus botones
+    const r = e.target.closest('.gp-lg-row[data-ind]');
+    if(r && LG_TOUCH.matches){ lgOpen = lgOpen === r.dataset.ind ? null : r.dataset.ind; renderLegend(); }
+    return;
+  }
   const row = btn.closest('[data-ind]');
   const ind = state.indicators.find(i => i.id === row.dataset.ind);
   if(!ind) return;
@@ -902,6 +911,8 @@ function onLegendClick(e){
   else if(act === 'edit') openIndicatorSettings(ind);
 }
 legendMain.addEventListener('click', onLegendClick);
+// tactil: tocar fuera de la leyenda vuelve a esconder los botones
+document.addEventListener('pointerdown', e => { if(lgOpen && !e.target.closest('.gp-lg-row')){ lgOpen = null; renderLegend(); } }, true);
 $('#gpPaneLegends').addEventListener('click', onLegendClick);
 
 chart.subscribeCrosshairMove(param => {
