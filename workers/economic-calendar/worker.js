@@ -58,7 +58,9 @@
  * Cron Trigger.
  */
 
+const CACHE_VERSION = '3'; // ver comentario en fetch()
 const CACHE_SECONDS_DEFAULT = 900;
+const BROWSER_MAX_AGE = 60; // el navegador nunca guarda más de 1 min (la página pide cada minuto)
 const CACHE_SECONDS_NEAR_EVENT = 60;
 const NEAR_EVENT_WINDOW_MS = 30 * 60 * 1000; // [hora del evento, hora del evento + 30 min]
 const MAX_RANGE_DAYS = 31;
@@ -80,30 +82,153 @@ const FF_SUPABASE_TABLE = 'economic_calendar_ff_cache';
 const NASDAQ_URL = 'https://api.nasdaq.com/api/calendar/economicevents';
 const FRED_URL = 'https://api.stlouisfed.org/fred/series/observations';
 
-// Traduce los títulos de indicadores de alta importancia más comunes (vienen en inglés de Forex
-// Factory). Si un título no está acá, se deja en inglés (mejor eso que una traducción inventada).
-const TRADUCCIONES = [
-  ['core inflation rate mom', 'IPC subyacente m/m'],
-  ['core cpi', 'IPC subyacente m/m'],
-  ['inflation rate mom', 'IPC m/m'],
-  ['cpi', 'IPC m/m'],
-  ['ppi mom', 'IPP m/m'],
-  ['retail sales mom', 'Ventas minoristas m/m'],
-  ['initial jobless claims', 'Peticiones de subsidio por desempleo'],
-  ['unemployment claims', 'Peticiones de subsidio por desempleo'],
-  ['non farm payrolls', 'Nóminas no agrícolas'],
-  ['non-farm employment change', 'Nóminas no agrícolas'],
-  ['nonfarm payrolls', 'Nóminas no agrícolas'],
-  ['unemployment rate', 'Tasa de desempleo'],
-  ['fed interest rate decision', 'Decisión de tipos de la Fed'],
-  ['federal funds rate', 'Tasa de fondos federales'],
-  ['existing home sales', 'Ventas de viviendas de segunda mano'],
-  ['housing starts', 'Inicios de viviendas'],
-  ['building permits', 'Permisos de construcción'],
-  ['gdp growth rate', 'PIB'],
-  ['ecb interest rate decision', 'Decisión de tipos del BCE'],
-  ['crude oil inventories', 'Inventarios de petróleo crudo'],
+// ===== Traducción al español de los títulos de eventos (reescrita 4-dic-2026) =====
+// Juan: "me sale en inglés, ¿podemos poner la información en español?". La versión anterior
+// buscaba SUBCADENAS en una lista de 20 frases (y por eso "German Prelim CPI m/m" salía "IPC m/m"
+// perdiendo el país, y "Core CPI Flash Estimate y/y" salía "IPC subyacente m/m" - con el periodo
+// equivocado). Ahora el título se desarma en partes: país (German/French/...), etapa (Flash/
+// Prelim/Final/Revised), periodo (m/m, y/y, q/q) y el indicador en sí, y se arma de nuevo en
+// español. Sirve igual para los títulos de Forex Factory y para los nombres de Nasdaq (que se
+// usan para la semana siguiente). Si el indicador no está en el diccionario se deja en inglés
+// (mejor eso que una traducción inventada) - para agregar uno, solo añadirlo a INDICADORES_ES.
+const PAISES_PREFIJO_ES = [
+  [/^(german|germany)\s+/i, 'Alemania'], [/^(french|france)\s+/i, 'Francia'],
+  [/^(italian|italy)\s+/i, 'Italia'], [/^(spanish|spain)\s+/i, 'España'],
+  [/^(eurozone|euro zone)\s+/i, 'Eurozona'], [/^(us|u\.s\.)\s+/i, 'EE.UU.'],
 ];
+const ETAPAS_ES = [
+  [/\bprelim(inary)?\s+flash\b/i, 'preliminar'], [/\bflash estimate\b/i, 'preliminar'],
+  [/\bflash\b/i, 'preliminar'], [/\bprelim(inary)?\b/i, 'preliminar'], [/\badvance\b/i, 'adelantado'],
+  [/\bfinal\b/i, 'final'], [/\brevised\b/i, 'revisado'],
+];
+const PERIODOS_ES = [[/\s+m\/m$/i, 'm/m'], [/\s+y\/y$/i, 'a/a'], [/\s+q\/q$/i, 't/t'], [/\s+3m\/3m$/i, '3m/3m'], [/\s+q\/q annualized$/i, 't/t anualizado']];
+// indicador (minúsculas, ya sin país/etapa/periodo) -> español. Incluye los nombres de Forex
+// Factory y los de Nasdaq para el mismo indicador.
+const INDICADORES_ES = {
+  'cpi': 'IPC', 'core cpi': 'IPC subyacente', 'hicp': 'IPCA', 'cpi, n.s.a': 'IPC (sin ajuste estacional)',
+  'hicp ex energy & food': 'IPCA sin energía ni alimentos', 'hicp ex energy and food': 'IPCA sin energía ni alimentos',
+  'inflation rate': 'Inflación', 'core inflation rate': 'Inflación subyacente',
+  'ppi': 'IPP', 'core ppi': 'IPP subyacente', 'import prices': 'Precios de importación', 'import price index': 'Precios de importación',
+  'export prices': 'Precios de exportación', 'wpi': 'Precios mayoristas',
+  'pce price index': 'Índice de precios PCE', 'core pce price index': 'Índice de precios PCE subyacente',
+  'gdp': 'PIB', 'gdp growth rate': 'PIB', 'gdp price index': 'Índice de precios del PIB', 'gdp annualized': 'PIB anualizado',
+  'retail sales': 'Ventas minoristas', 'core retail sales': 'Ventas minoristas subyacentes',
+  'non-farm employment change': 'Nóminas no agrícolas', 'nonfarm payrolls': 'Nóminas no agrícolas',
+  'private nonfarm payrolls': 'Nóminas privadas no agrícolas', 'government payrolls': 'Nóminas del gobierno', 'manufacturing payrolls': 'Nóminas manufactureras',
+  'adp non-farm employment change': 'Empleo privado ADP', 'adp nonfarm employment change': 'Empleo privado ADP',
+  'adp weekly employment change': 'Empleo privado ADP semanal', 'adp employment change weekly': 'Empleo privado ADP semanal',
+  'unemployment rate': 'Tasa de desempleo', 'monthly unemployment rate': 'Tasa de desempleo mensual', 'u6 unemployment rate': 'Tasa de desempleo U6',
+  'unemployment change': 'Variación del desempleo', 'unemployment claims': 'Solicitudes de subsidio por desempleo',
+  'initial jobless claims': 'Solicitudes de subsidio por desempleo', 'continuing jobless claims': 'Solicitudes continuas de subsidio por desempleo',
+  'jobless claims 4-week avg.': 'Solicitudes de subsidio (promedio 4 semanas)',
+  'average hourly earnings': 'Salario promedio por hora', 'average weekly hours': 'Horas semanales promedio', 'participation rate': 'Tasa de participación laboral',
+  'employment cost index': 'Índice de costo laboral', 'unit labor costs': 'Costos laborales unitarios', 'nonfarm productivity': 'Productividad no agrícola',
+  'challenger job cuts': 'Despidos Challenger', 'jolts job openings': 'Vacantes de empleo JOLTS',
+  'ism manufacturing pmi': 'PMI manufacturero ISM', 'ism manufacturing prices': 'Precios manufactureros ISM',
+  'ism manufacturing employment': 'Empleo manufacturero ISM', 'ism manufacturing new orders index': 'Nuevos pedidos manufactureros ISM',
+  'ism services pmi': 'PMI de servicios ISM', 'ism services prices': 'Precios de servicios ISM',
+  'ism non-manufacturing pmi': 'PMI de servicios ISM', 'ism non-manufacturing prices': 'Precios de servicios ISM',
+  'ism non-manufacturing employment': 'Empleo de servicios ISM', 'ism non-manufacturing new orders': 'Nuevos pedidos de servicios ISM',
+  'ism non-manufacturing business activity': 'Actividad de servicios ISM',
+  'manufacturing pmi': 'PMI manufacturero', 'services pmi': 'PMI de servicios', 'composite pmi': 'PMI compuesto', 'construction pmi': 'PMI de construcción',
+  's&p global manufacturing pmi': 'PMI manufacturero S&P Global', 's&p global services pmi': 'PMI de servicios S&P Global', 's&p global composite pmi': 'PMI compuesto S&P Global',
+  'hcob manufacturing pmi': 'PMI manufacturero HCOB', 'hcob services pmi': 'PMI de servicios HCOB', 'hcob composite pmi': 'PMI compuesto HCOB', 'hcob construction pmi': 'PMI de construcción HCOB',
+  'chicago pmi': 'PMI de Chicago', 'philly fed manufacturing index': 'Índice manufacturero de la Fed de Filadelfia',
+  'philadelphia fed manufacturing index': 'Índice manufacturero de la Fed de Filadelfia', 'empire state manufacturing index': 'Índice manufacturero Empire State (NY)',
+  'ny empire state manufacturing index': 'Índice manufacturero Empire State (NY)', 'richmond manufacturing index': 'Índice manufacturero de Richmond',
+  'dallas fed mfg business index': 'Índice manufacturero de la Fed de Dallas', 'dallas fed services revenues': 'Ingresos de servicios de la Fed de Dallas',
+  'industrial production': 'Producción industrial', 'capacity utilization rate': 'Utilización de la capacidad instalada',
+  'factory orders': 'Pedidos de fábrica', 'factory orders ex transportation': 'Pedidos de fábrica sin transporte',
+  'durable goods orders': 'Pedidos de bienes duraderos', 'core durable goods orders': 'Pedidos de bienes duraderos subyacentes',
+  'durables excluding defense': 'Bienes duraderos sin defensa', 'durables excluding transport': 'Bienes duraderos sin transporte',
+  'business inventories': 'Inventarios empresariales', 'wholesale inventories': 'Inventarios mayoristas', 'construction spending': 'Gasto en construcción',
+  'personal income': 'Ingresos personales', 'personal spending': 'Gasto personal', 'consumer credit': 'Crédito al consumo',
+  'uom consumer sentiment': 'Confianza del consumidor (U. de Michigan)', 'michigan consumer sentiment': 'Confianza del consumidor (U. de Michigan)',
+  'uom inflation expectations': 'Expectativas de inflación (U. de Michigan)', 'michigan 1-year inflation expectations': 'Expectativas de inflación a 1 año (U. de Michigan)',
+  'michigan 5-year inflation expectations': 'Expectativas de inflación a 5 años (U. de Michigan)', 'michigan consumer expectations': 'Expectativas del consumidor (U. de Michigan)',
+  'michigan current conditions': 'Condiciones actuales (U. de Michigan)', 'cb consumer confidence': 'Confianza del consumidor (Conference Board)',
+  'consumer confidence': 'Confianza del consumidor', 'business confidence': 'Confianza empresarial', 'economic sentiment': 'Sentimiento económico',
+  'rcm/tipp economic optimism': 'Optimismo económico RCM/TIPP', 'ibd/tipp economic optimism': 'Optimismo económico IBD/TIPP',
+  'cleveland fed inflation expectations': 'Expectativas de inflación (Fed de Cleveland)', 'atlanta fed gdpnow': 'GDPNow de la Fed de Atlanta',
+  'building permits': 'Permisos de construcción', 'housing starts': 'Inicios de viviendas', 'new home sales': 'Ventas de viviendas nuevas',
+  'existing home sales': 'Ventas de viviendas usadas', 'pending home sales': 'Ventas de viviendas pendientes', 'nahb housing market index': 'Índice del mercado de vivienda NAHB',
+  'hpi': 'Precios de la vivienda', 's&p/cs composite-20 hpi': 'Precios de la vivienda S&P/Case-Shiller 20',
+  'crude oil inventories': 'Inventarios de petróleo crudo', 'cushing crude oil inventories': 'Inventarios de crudo en Cushing',
+  'gasoline inventories': 'Inventarios de gasolina', 'natural gas storage': 'Almacenamiento de gas natural',
+  'api weekly statistical bulletin': 'Inventarios de petróleo API', 'api weekly crude oil stock': 'Inventarios de petróleo API',
+  'trade balance': 'Balanza comercial', 'goods trade balance': 'Balanza comercial de bienes', 'current account': 'Cuenta corriente',
+  'federal budget balance': 'Balance presupuestario federal', 'gov budget balance': 'Balance presupuestario del gobierno', 'government budget balance': 'Balance presupuestario del gobierno',
+  'tic long-term purchases': 'Compras de largo plazo TIC', 'total vehicle sales': 'Ventas totales de vehículos', 'omdia total vehicle sales': 'Ventas totales de vehículos',
+  'federal funds rate': 'Decisión de tasas de la Fed', 'fomc statement': 'Comunicado del FOMC', 'fomc press conference': 'Rueda de prensa del FOMC',
+  'fomc meeting minutes': 'Actas de la reunión del FOMC', 'fomc economic projections': 'Proyecciones económicas del FOMC', 'beige book': 'Libro Beige',
+  'main refinancing rate': 'Decisión de tasas del BCE', 'ecb interest rate decision': 'Decisión de tasas del BCE', 'deposit facility rate': 'Tasa de depósito del BCE',
+  'monetary policy statement': 'Comunicado de política monetaria del BCE', 'ecb press conference': 'Rueda de prensa del BCE',
+  'account of monetary policy meeting': 'Actas de política monetaria del BCE', 'ecb economic bulletin': 'Boletín económico del BCE', 'economic bulletin': 'Boletín económico del BCE',
+  'ifo business climate': 'Clima empresarial Ifo', 'zew economic sentiment': 'Sentimiento económico ZEW', 'sentix investor confidence': 'Confianza del inversor Sentix',
+  'gfk consumer climate': 'Clima del consumidor GfK', 'm3 money supply': 'Oferta monetaria M3', 'private loans': 'Préstamos privados',
+  'buba monthly report': 'Informe mensual del Bundesbank', 'eurogroup meetings': 'Reunión del Eurogrupo', 'ecofin meetings': 'Reunión del Ecofin',
+  'parliamentary election': 'Elecciones parlamentarias', 'general election': 'Elecciones generales', 'bank holiday': 'Feriado bancario',
+  'car registration': 'Matriculación de autos', 'treasury currency report': 'Informe de divisas del Tesoro',
+  'opec meeting': 'Reunión de la OPEP', 'fed interest rate decision': 'Decisión de tasas de la Fed',
+  'employment change': 'Variación del empleo', 'exports': 'Exportaciones', 'imports': 'Importaciones',
+  'nfib small business optimism': 'Optimismo de pequeñas empresas NFIB', 'real earnings': 'Ingresos reales',
+  'ny fed 1-year consumer inflation expectations': 'Expectativas de inflación a 1 año (Fed de Nueva York)',
+  'cb employment trends index': 'Tendencias de empleo (Conference Board)', 'wholesale trade sales': 'Ventas mayoristas', 'texas services sector outlook': 'Perspectivas de servicios de Texas',
+  'italian business confidence': 'Confianza empresarial (Italia)', 'italian consumer confidence': 'Confianza del consumidor (Italia)',
+};
+// personas/cargos en "X Speaks" -> "Discurso de X"
+const CARGOS_ES = [
+  [/^fed chair(man)?\s+/i, 'del presidente de la Fed '], [/^fomc member\s+/i, 'del miembro del FOMC '],
+  [/^ecb president\s+/i, 'de la presidenta del BCE '], [/^ecb chief economist\s+/i, 'del economista jefe del BCE '],
+  [/^ecb vice president\s+/i, 'del vicepresidente del BCE '], [/^ecb's\s+/i, 'de '], [/^ecb\s+/i, 'del BCE: '],
+  [/^german buba president\s+/i, 'del presidente del Bundesbank '], [/^german buba vice president\s+/i, 'del vicepresidente del Bundesbank '],
+  [/^treasury secretary\s+/i, 'del secretario del Tesoro '], [/^fed\s+/i, 'de la Fed: '], [/^president\s+/i, 'del presidente '],
+];
+
+function traduceEvento(tituloIngles) {
+  const original = String(tituloIngles || '').replace(/\s+/g, ' ').trim();
+  if (!original) return original;
+  let t = original;
+
+  // discursos
+  const mHabla = t.match(/^(.*)\s+speaks$/i);
+  if (mHabla) {
+    let quien = mHabla[1];
+    for (const [re, es] of CARGOS_ES) { if (re.test(quien)) { quien = quien.replace(re, es); return 'Discurso ' + quien.trim(); } }
+    return 'Discurso: ' + quien;
+  }
+  // subastas de bonos/letras ("10-y Bond Auction", "German 10-y Bond Auction", "3-Month Bill Auction")
+  const mSub = t.match(/^(?:(german|french|italian|spanish)\s+)?(\d+)[-\s]?(y|year|month|week)s?\b.*\b(bond|note|bill|bobl|bund|letras|btp|bonos|gilt|btf)\b.*auction$/i);
+  if (mSub) {
+    const unidad = /^y/i.test(mSub[3]) ? 'años' : /^m/i.test(mSub[3]) ? 'meses' : 'semanas';
+    const paisSub = mSub[1] ? ' (' + ({ german: 'Alemania', french: 'Francia', italian: 'Italia', spanish: 'España' })[mSub[1].toLowerCase()] + ')' : '';
+    return 'Subasta de deuda a ' + mSub[2] + ' ' + unidad + paisSub;
+  }
+
+  let pais = null, etapa = null, periodo = null;
+  for (const [re, es] of PERIODOS_ES) { if (re.test(t)) { periodo = es; t = t.replace(re, ''); break; } }
+  for (const [re, es] of PAISES_PREFIJO_ES) { if (re.test(t)) { pais = es; t = t.replace(re, ''); break; } }
+  // nombres de Nasdaq tipo "HCOB Germany Manufacturing PMI" (el país va en el medio)
+  const mMedio = t.match(/^(hcob|s&p global)\s+(germany|france|italy|spain|eurozone)\s+(.*)$/i);
+  if (mMedio) {
+    pais = ({ germany: 'Alemania', france: 'Francia', italy: 'Italia', spain: 'España', eurozone: 'Eurozona' })[mMedio[2].toLowerCase()];
+    t = mMedio[1] + ' ' + mMedio[3];
+  }
+  for (const [re, es] of ETAPAS_ES) { if (re.test(t)) { etapa = es; t = t.replace(re, '').replace(/\s+/g, ' ').trim(); break; } }
+
+  const clave = t.toLowerCase().trim();
+  const base = INDICADORES_ES[clave];
+  if (!base) return original; // indicador desconocido: mejor en inglés que inventado
+  // "preliminar"/"m/m" van antes de cualquier paréntesis que ya traiga el indicador, ej.
+  // "Confianza del consumidor preliminar (U. de Michigan)"
+  let mods = '';
+  if (etapa) mods += ' ' + etapa;
+  if (periodo) mods += ' ' + periodo;
+  const iPar = base.indexOf(' (');
+  let out = iPar >= 0 ? base.slice(0, iPar) + mods + base.slice(iPar) : base + mods;
+  if (pais) out += ' (' + pais + ')';
+  return out;
+}
 
 // indicadores donde SUBIR es una mala señal - para estos se invierte el color verde/rojo
 const INDICADORES_INVERTIDOS = ['unemployment', 'jobless claims', 'crude oil inventories', 'inventories'];
@@ -139,6 +264,46 @@ const ALIAS_FF_A_NASDAQ = {
   'zew economic sentiment': 'zew economic sentiment',
   'adp weekly employment change': 'adp employment change weekly',
   'final core cpi y/y': 'core cpi',
+  // agregados 4-dic-2026: Juan reportó que casi toda la semana 30-nov/4-dic decía "Pendiente..."
+  // (ISM, JOLTS, PMIs, ADP, Michigan...) aunque Nasdaq ya tenía el dato - estos títulos de Forex
+  // Factory no estaban aquí. Sacados de los nombres REALES de Nasdaq de esa semana (?debug=1).
+  // Un valor puede ser un objeto { USD: ..., EUR: ... } cuando FF usa el MISMO título para EE.UU.
+  // y zona euro pero Nasdaq los llama distinto (ej. "Final Manufacturing PMI").
+  'german import prices m/m': 'german import price index',
+  'german prelim cpi m/m': 'german cpi',
+  'italian prelim cpi m/m': 'italian cpi',
+  'spanish prelim cpi y/y': 'spanish cpi',
+  'french prelim cpi m/m': 'french cpi',
+  'cpi flash estimate y/y': 'cpi',
+  'core cpi flash estimate y/y': 'core cpi',
+  'spanish manufacturing pmi': 'hcob spain manufacturing pmi',
+  'italian manufacturing pmi': 'hcob italy manufacturing pmi',
+  'french final manufacturing pmi': 'hcob france manufacturing pmi',
+  'german final manufacturing pmi': 'hcob germany manufacturing pmi',
+  'french flash manufacturing pmi': 'hcob france manufacturing pmi',
+  'german flash manufacturing pmi': 'hcob germany manufacturing pmi',
+  'spanish services pmi': 'hcob spain services pmi',
+  'italian services pmi': 'hcob italy services pmi',
+  'french final services pmi': 'hcob france services pmi',
+  'german final services pmi': 'hcob germany services pmi',
+  'french flash services pmi': 'hcob france services pmi',
+  'german flash services pmi': 'hcob germany services pmi',
+  'final manufacturing pmi': { USD: 's&p global manufacturing pmi', EUR: 'hcob eurozone manufacturing pmi' },
+  'flash manufacturing pmi': { USD: 's&p global manufacturing pmi', EUR: 'hcob eurozone manufacturing pmi' },
+  'final services pmi': { USD: 's&p global services pmi', EUR: 'hcob eurozone services pmi' },
+  'flash services pmi': { USD: 's&p global services pmi', EUR: 'hcob eurozone services pmi' },
+  'ism services pmi': 'ism non-manufacturing pmi',
+  'ism services prices': 'ism non-manufacturing prices',
+  'rcm/tipp economic optimism': 'ibd/tipp economic optimism',
+  'api weekly statistical bulletin': 'api weekly crude oil stock',
+  'french gov budget balance': 'french government budget balance',
+  'adp non-farm employment change': 'adp nonfarm employment change',
+  'challenger job cuts y/y': 'challenger job cuts',
+  'prelim uom consumer sentiment': 'michigan consumer sentiment',
+  'revised uom consumer sentiment': 'michigan consumer sentiment',
+  'prelim uom inflation expectations': 'michigan 1-year inflation expectations',
+  'revised uom inflation expectations': 'michigan 1-year inflation expectations',
+  'omdia total vehicle sales': 'total vehicle sales',
   // NO agregados a propósito (mismo chequeo del 19-nov-2026) - Nasdaq trae MÁS DE UNA fila con
   // un nombre parecido para estos y no hay forma de saber cuál es la correcta sin adivinar (ej.
   // "Pending Home Sales" vs "Pending Home Sales Index" - ¿cuál es el % de cambio que manda FF?):
@@ -173,19 +338,15 @@ const FRED_MAP = {
   'existing home sales': { serie: 'EXHOSLUSM495S', calc: 'ultimoEntreMillonM', latenciaMin: 15, decimales: 2 },
   'jolts job openings': { serie: 'JTSJOL', calc: 'ultimoEntreMilM', latenciaMin: 15, decimales: 2 },
   'industrial production m/m': { serie: 'INDPRO', calc: 'pctMoM', latenciaMin: 10, decimales: 1 },
-  'federal funds rate': { serie: 'DFEDTARU', calc: 'ultimoDirectoPct', latenciaMin: 15, decimales: 2 },
+  // soloFechaPosterior (9-dic-2026): DFEDTARU es diaria y la tasa nueva rige desde el día SIGUIENTE
+  // a la decisión - mientras FRED no tenga una observación posterior al día del anuncio, su último
+  // valor es la tasa VIEJA y no se debe mostrar como si fuera el resultado.
+  'federal funds rate': { serie: 'DFEDTARU', calc: 'ultimoDirectoPct', latenciaMin: 15, decimales: 2, soloFechaPosterior: true },
 };
 // Sin equivalente en FRED (confirmado 14-nov-2026): ISM/S&P Global PMIs, CB Consumer Confidence,
 // UoM Consumer Sentiment (FRED UMCSENT va atrasado meses), Crude Oil/Natural Gas Inventories (son
 // de la EIA, no de FRED), ADP, discursos y subastas del Tesoro.
 
-function traduceEvento(tituloIngles) {
-  const clave = String(tituloIngles || '').trim().toLowerCase();
-  for (const [ing, es] of TRADUCCIONES) {
-    if (clave.includes(ing)) return es;
-  }
-  return tituloIngles;
-}
 
 function esIndicadorInvertido(tituloIngles) {
   const t = String(tituloIngles || '').toLowerCase();
@@ -366,13 +527,32 @@ function numeroDesdeTextoNasdaq(v) {
 // busca, entre las filas de Nasdaq de la fecha correcta, la que corresponde a este evento de
 // Forex Factory - por alias de nombre + país, desambiguando por magnitud si hay varias filas con
 // el mismo nombre (ej. 2 filas "PPI": una mensual y otra anual)
-function buscaFilaNasdaq(evFF, filasDelDia) {
+// nombre de evento normalizado para comparar FF vs Nasdaq: minúsculas, sin espacios dobles ni
+// los sufijos de periodo que Forex Factory agrega y Nasdaq no (" m/m", " q/q", " y/y")
+function normalizaNombreEvento(s) {
+  return String(s || '').toLowerCase().replace(/\s+/g, ' ').trim()
+    .replace(/\s+(m\/m|q\/q|y\/y|3m\/3m)$/, '').trim();
+}
+
+// alias explícito de ALIAS_FF_A_NASDAQ (puede depender de la divisa) o null
+function aliasNasdaqPara(evFF) {
   const claveFF = String(evFF.evento || '').trim().toLowerCase();
-  const aliasNasdaq = ALIAS_FF_A_NASDAQ[claveFF];
+  const alias = ALIAS_FF_A_NASDAQ[claveFF];
+  if (!alias) return null;
+  if (typeof alias === 'string') return alias;
+  return alias[evFF.divisa] || null;
+}
+
+function buscaFilaNasdaq(evFF, filasDelDia) {
+  // 1) alias explícito del diccionario; 2) si no hay, el mismo nombre de Forex Factory sin el
+  // sufijo m/m-y/y (cambio 4-dic-2026: antes SOLO se usaba el diccionario y cualquier evento que
+  // no estuviera ahí se quedaba en "Pendiente..." para siempre aunque Nasdaq lo llamara igual,
+  // ej. "ISM Manufacturing PMI", "JOLTS Job Openings", "Chicago PMI", "Factory Orders m/m")
+  const aliasNasdaq = aliasNasdaqPara(evFF) || normalizaNombreEvento(evFF.evento);
   if (!aliasNasdaq) return null;
   const paisEsperado = paisNasdaqEsperado(evFF);
   const candidatas = filasDelDia.filter((f) => {
-    const nombre = String(f.eventName || '').trim().toLowerCase();
+    const nombre = normalizaNombreEvento(f.eventName);
     const pais = String(f.country || '').trim().toLowerCase();
     return nombre === aliasNasdaq && pais === paisEsperado;
   });
@@ -446,6 +626,10 @@ async function intentaFred(evFF, env, debug) {
     // series trimestrales como el PIB) - si es más vieja que eso, FRED probablemente no se ha
     // actualizado todavía para este periodo, mejor no mostrar nada que mostrar algo viejo
     if (!obs.length || (Date.now() - Date.parse(obs[0].fecha)) / 86400000 > 110) return null;
+    if (cfg.soloFechaPosterior && obs[0].fecha <= fechaEnZona(evFF.fechaUTC, 'America/New_York')) {
+      if (debug) debug[clave] = { serie: cfg.serie, esperando: 'aun sin observacion posterior al anuncio', obsMasNueva: obs[0].fecha };
+      return null;
+    }
     const actual = calculaActualFred(cfg.calc, obs, cfg.decimales);
     if (debug) debug[clave] = { serie: cfg.serie, actual, obsMasNueva: obs[0] && obs[0].fecha };
     return actual;
@@ -463,6 +647,10 @@ async function enriqueceConActual(evFF, filasNasdaqPorDia, env, debugNasdaq, deb
   const filaNasdaq = buscaFilaNasdaq(evFF, filasDelDia);
   let actualTxt = null, actualNum = null, consensoTxt = null, fuenteActual = null;
 
+  if (debugNasdaq) {
+    debugNasdaq._emparejes = debugNasdaq._emparejes || [];
+    debugNasdaq._emparejes.push(diaNY + ' ' + evFF.divisa + ' ' + evFF.evento + ' -> ' + (filaNasdaq ? (filaNasdaq.eventName + ' = ' + (limpiaValorNasdaq(filaNasdaq.actual) || '(sin dato aún)')) : '(sin fila Nasdaq)'));
+  }
   if (filaNasdaq) {
     const valorActual = limpiaValorNasdaq(filaNasdaq.actual);
     if (valorActual != null) {
@@ -486,12 +674,16 @@ async function enriqueceConActual(evFF, filasNasdaqPorDia, env, debugNasdaq, deb
   // evento de importancia alta, ya pasó su hora, y seguimos sin "actual" de ninguna fuente -
   // vale la pena dejarlo en los logs (Cloudflare → pestaña Logs) para ir ampliando el diccionario
   if (actualTxt == null && evFF.importancia === 3 && Date.parse(evFF.fechaUTC) <= Date.now()) {
-    console.log('[calendario] sin "actual" para evento de importancia alta:', evFF.evento, '|', evFF.fechaUTC, '| fila Nasdaq esperada:', ALIAS_FF_A_NASDAQ[String(evFF.evento || '').toLowerCase()] || '(sin alias)');
+    console.log('[calendario] sin "actual" para evento de importancia alta:', evFF.evento, '|', evFF.fechaUTC, '| fila Nasdaq esperada:', aliasNasdaqPara(evFF) || normalizaNombreEvento(evFF.evento));
   }
 
   const invertido = esIndicadorInvertido(evFF.evento);
   return {
     ...evFF,
+    // la traducción se recalcula aquí siempre (no se confía en el eventoES que viene guardado
+    // en Supabase/KV, que lo arma el traductor viejo de scripts/update_economic_calendar_ff.py)
+    eventoES: traduceEvento(evFF.evento),
+    importancia: importanciaFinal(evFF),
     actual: actualTxt,
     actualNum,
     consenso: consensoTxt,
@@ -499,6 +691,140 @@ async function enriqueceConActual(evFF, filasNasdaqPorDia, env, debugNasdaq, deb
     tendencia: calculaTendencia(actualNum, evFF.previsionNum, invertido),
     direccion: calculaDireccion(actualNum, evFF.previsionNum),
   };
+}
+
+// ===== Importancia =====
+// Juan (4-dic-2026, con captura del ISM Manufacturing PMI en 2 estrellas): quiere que el ISM sea
+// SIEMPRE de 3 estrellas, diga lo que diga Forex Factory (FF a veces lo baja a "Medium").
+// Clave = título de Forex Factory o nombre de Nasdaq, en minúsculas.
+const IMPORTANCIA_FORZADA = {
+  'ism manufacturing pmi': 3,
+  'ism services pmi': 3,
+  'ism non-manufacturing pmi': 3,
+};
+function importanciaFinal(ev) {
+  const forzada = IMPORTANCIA_FORZADA[String(ev.evento || '').trim().toLowerCase()];
+  return forzada || ev.importancia;
+}
+
+// ===== Semana siguiente desde Nasdaq =====
+// Juan: "cuando pongo la siguiente semana no me aparece nada, siempre me toca esperar al domingo
+// en la noche". Forex Factory (ff_calendar_thisweek.json) SOLO trae la semana en curso y rueda a
+// la siguiente el fin de semana - antes de eso no existe ninguna fuente FF para esos días. Nasdaq
+// en cambio YA publica los eventos de días futuros (con consenso y dato anterior, sin "actual"
+// todavía). Así que: para los días pedidos que quedan DESPUÉS del último día que trae Forex
+// Factory, los eventos se arman directamente desde Nasdaq. Apenas FF rueda de semana (domingo),
+// esos días pasan a salir de FF como siempre y esto deja de usarse solo.
+// Nasdaq no trae importancia - se asigna por nombre con las listas de abajo (mismo criterio que
+// usa FF para los indicadores más conocidos); lo que no está en ninguna lista queda en 1 estrella.
+const PAIS_NASDAQ_A_DIVISA = {
+  'united states': 'USD', 'euro zone': 'EUR', 'germany': 'EUR', 'france': 'EUR', 'italy': 'EUR', 'spain': 'EUR',
+};
+const NASDAQ_IMPORTANCIA_3 = {
+  USD: ['nonfarm payrolls', 'unemployment rate', 'average hourly earnings', 'cpi', 'core cpi', 'ppi', 'core ppi',
+    'retail sales', 'core retail sales', 'initial jobless claims', 'ism manufacturing pmi', 'ism non-manufacturing pmi',
+    'gdp', 'gdp growth rate', 'pce price index', 'core pce price index', 'fed interest rate decision',
+    'interest rate decision', 'fomc statement', 'fomc press conference', 'cb consumer confidence'],
+  EUR: ['ecb interest rate decision', 'deposit facility rate', 'main refinancing rate', 'ecb press conference', 'ecb monetary policy statement'],
+};
+const NASDAQ_IMPORTANCIA_2_PATRONES = [/pmi/, /jolts/, /\badp\b/, /michigan/, /durable/, /housing starts/, /building permits/,
+  /home sales/, /speaks/, /zew/, /\bifo\b/, /industrial production/, /philadelphia fed/, /empire state/, /crude oil inventories/,
+  /consumer confidence/, /trade balance/, /fomc meeting minutes/, /\bcpi\b/, /\bgdp\b/, /unemployment/, /retail sales/, /\bppi\b/];
+// ruido que Nasdaq trae y Forex Factory no muestra (posiciones CFTC, IPC de cada estado alemán,
+// subastas de letras, hipotecas MBA, detalle de la EIA, etc.) - no se muestra
+const NASDAQ_EXCLUIR = [/^cftc /, /auction/, /^mba /, /mortgage/, /redbook/, /baker hughes/, /balance sheet/, /reserve balances/,
+  /^(baden|bavaria|brandenburg|hesse|north rhine|saxony)/, /car registration/, /passenger cars/, /all (car|truck) sales/,
+  /distillate|gasoline|heating oil|refinery|crude oil imports|cushing/, /hicp ex energy/, /n\.s\.a/, /gdpnow/,
+  /thomson reuters/, /interest rate projection/, /cpi index/, /wasde/, /iea monthly/, /short-term energy outlook/,
+  /reserve assets/, /employment overall/, /cpi nsa/, /ex-tobacco/, /cleveland cpi/];
+
+function importanciaNasdaq(nombreMin, divisa) {
+  if (IMPORTANCIA_FORZADA[nombreMin]) return IMPORTANCIA_FORZADA[nombreMin];
+  if ((NASDAQ_IMPORTANCIA_3[divisa] || []).includes(nombreMin)) return 3;
+  if (/^fed chair/.test(nombreMin) && /speaks/.test(nombreMin)) return 3;
+  if (NASDAQ_IMPORTANCIA_2_PATRONES.some((re) => re.test(nombreMin))) return 2;
+  return 1;
+}
+
+// hora de Nueva York ("08:30", "8:30 AM"...) de un día YYYY-MM-DD -> ISO UTC. Sin hora válida
+// ("All Day", "Tentative") -> medianoche de Nueva York.
+function horaNYaUtc(dia, horaTxt) {
+  let h = 0, m = 0;
+  const mt = String(horaTxt || '').match(/(\d{1,2}):(\d{2})\s*(am|pm)?/i);
+  if (mt) {
+    h = Number(mt[1]); m = Number(mt[2]);
+    if (mt[3]) { const pm = /pm/i.test(mt[3]); if (pm && h < 12) h += 12; if (!pm && h === 12) h = 0; }
+  }
+  const [y, mo, d] = dia.split('-').map(Number);
+  // Nueva York es UTC-5 (invierno) o UTC-4 (verano) - se prueba cuál de los dos da la hora correcta
+  for (const off of [5, 4]) {
+    const cand = new Date(Date.UTC(y, mo - 1, d, h + off, m));
+    const horaNY = new Intl.DateTimeFormat('en-GB', { timeZone: 'America/New_York', hour: '2-digit', minute: '2-digit', hour12: false }).format(cand);
+    if (horaNY === String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0') && fechaEnZona(cand.toISOString(), 'America/New_York') === dia) return cand.toISOString();
+  }
+  return new Date(Date.UTC(y, mo - 1, d, h + 5, m)).toISOString();
+}
+
+function eventosDesdeNasdaq(dia, filas) {
+  const vistos = {};
+  const out = [];
+  for (const f of filas) {
+    const divisa = PAIS_NASDAQ_A_DIVISA[String(f.country || '').trim().toLowerCase()];
+    if (!divisa) continue;
+    const nombre = String(f.eventName || '').replace(/\s+/g, ' ').trim();
+    const nombreMin = nombre.toLowerCase();
+    if (!nombre || NASDAQ_EXCLUIR.some((re) => re.test(nombreMin))) continue;
+    const fechaUTC = horaNYaUtc(dia, f.gmt);
+    const actual = limpiaValorNasdaq(f.actual);
+    const consenso = limpiaValorNasdaq(f.consensus);
+    const anterior = limpiaValorNasdaq(f.previous);
+    const actualNum = numeroDesdeTextoNasdaq(actual);
+    const previsionNum = numeroDesdeTextoNasdaq(consenso);
+    const base = 'nq|' + fechaUTC + '|' + divisa + '|' + nombre;
+    vistos[base] = (vistos[base] || 0) + 1;
+    out.push({
+      id: 'nq-' + hashCorto(base + '|' + vistos[base]),
+      pais: divisa, divisa,
+      evento: nombre,
+      eventoES: traduceEvento(nombre),
+      fuente: 'Nasdaq',
+      fechaUTC,
+      importancia: importanciaNasdaq(nombreMin, divisa),
+      esFeriado: false,
+      prevision: formatValorFF(consenso), previsionNum,
+      anterior: formatValorFF(anterior), anteriorNum: numeroDesdeTextoNasdaq(anterior),
+      consenso: formatValorFF(consenso),
+      actual: formatValorFF(actual), actualNum,
+      fuenteActual: actual != null ? 'Nasdaq' : null,
+      escala: '', unidad: '',
+      tendencia: calculaTendencia(actualNum, previsionNum, esIndicadorInvertido(nombre)),
+      direccion: calculaDireccion(actualNum, previsionNum),
+    });
+  }
+  // Nasdaq manda a veces 2 filas con el MISMO nombre y hora (ej. 2x "CPI": la mensual y la
+  // anual) sin decir cuál es cuál - si ambas son porcentajes, la de magnitud menor es la del
+  // periodo corto (m/m, o t/t para el PIB) y la mayor la anual, para que no salgan dos "IPC"
+  // idénticos en la tabla
+  const grupos = {};
+  for (const ev of out) (grupos[ev.fechaUTC + '|' + ev.divisa + '|' + ev.evento] ||= []).push(ev);
+  for (const g of Object.values(grupos)) {
+    if (g.length !== 2) continue;
+    // una fila en % y la otra no (ej. "Existing Home Sales": 3,75M y -5,5%) - la de % es la
+    // variación mensual
+    const esPct = g.map((e) => /%$/.test(e.anterior || e.prevision || ''));
+    if (esPct[0] !== esPct[1]) {
+      const pct = esPct[0] ? g[0] : g[1];
+      pct.eventoES = traduceEvento(pct.evento + ' m/m');
+      continue;
+    }
+    const ref = (e) => (e.anteriorNum != null ? e.anteriorNum : e.previsionNum);
+    if (g.some((e) => ref(e) == null || !/%$/.test(e.anterior || e.prevision || ''))) continue;
+    const [corto, largo] = Math.abs(ref(g[0])) <= Math.abs(ref(g[1])) ? [g[0], g[1]] : [g[1], g[0]];
+    const sufijoCorto = /gdp/i.test(corto.evento) ? ' q/q' : ' m/m';
+    corto.eventoES = traduceEvento(corto.evento + sufijoCorto);
+    largo.eventoES = traduceEvento(largo.evento + ' y/y');
+  }
+  return out;
 }
 
 function calculaTtlSegundos(eventos, ahoraMs) {
@@ -531,9 +857,19 @@ export default {
 
     const url = new URL(request.url);
     const cache = caches.default;
-    const cacheKey = new Request(url.toString(), request);
+    // CACHE_VERSION: subirla en cada cambio de formato/traducciones para descartar de golpe las
+    // copias viejas que cada centro de datos de Cloudflare tiene guardadas (caches.default es
+    // POR centro de datos - se vio el 4-dic-2026: el servidor ya respondía en español pero a
+    // Juan le seguía llegando la copia vieja en inglés de su centro de datos más cercano)
+    const cacheUrl = new URL(url.toString());
+    cacheUrl.searchParams.set('_cv', CACHE_VERSION);
+    const cacheKey = new Request(cacheUrl.toString(), { method: 'GET' });
     const cached = await cache.match(cacheKey);
-    if (cached) return cached;
+    if (cached) {
+      const h = new Headers(cached.headers);
+      h.set('Cache-Control', `public, max-age=${BROWSER_MAX_AGE}`);
+      return new Response(cached.body, { status: cached.status, headers: h });
+    }
 
     const ahora = new Date();
     // sin "desde"/"hasta" (filtro "Esta semana" del frontend) NO se calcula una semana propia
@@ -655,6 +991,31 @@ export default {
 
     // 4) enriquece cada evento con el "actual" (Nasdaq primero, FRED de respaldo si aplica)
     const eventos = await Promise.all(filtrados.map((e) => enriqueceConActual(e, filasNasdaqPorDia, env, debugInfo && debugInfo.nasdaq, debugInfo && debugInfo.fred)));
+
+    // 5) días pedidos que Forex Factory todavía no cubre (la semana que viene, antes de que su
+    // feed ruede el domingo) - se arman desde Nasdaq (ver eventosDesdeNasdaq)
+    if (desdeUtc && hastaUtc) {
+      const ultimoDiaFF = ffCache.eventos.reduce((max, e) => {
+        const d = Date.parse(e.fechaUTC) ? fechaEnZona(e.fechaUTC, 'America/New_York') : null;
+        return d && d > max ? d : max;
+      }, '0000-00-00');
+      const diasFaltantes = [];
+      for (let d = desdeParam; d <= hastaParam; d = sumaDias(d, 1)) {
+        if (d > ultimoDiaFF) diasFaltantes.push(d);
+      }
+      if (debugInfo) debugInfo.semanaSiguiente = { ultimoDiaFF, diasDesdeNasdaq: diasFaltantes };
+      const porDia = await Promise.all(diasFaltantes.map(async (dia) => {
+        const filas = filasNasdaqPorDia[dia] || await obtenerDeNasdaq(dia, debugInfo && debugInfo.nasdaq);
+        if (debugInfo && filas[0]) debugInfo.semanaSiguiente.ejemploFila = filas[0];
+        return eventosDesdeNasdaq(dia, filas);
+      }));
+      for (const ev of porDia.flat()) {
+        const t = Date.parse(ev.fechaUTC);
+        if (t < desdeUtc.getTime() || t > hastaUtc.getTime()) continue;
+        if (!divisasPermitidas.has(ev.divisa)) continue;
+        eventos.push(ev);
+      }
+    }
     eventos.sort((a, b) => Date.parse(a.fechaUTC) - Date.parse(b.fechaUTC));
 
     const ttlSegundos = calculaTtlSegundos(eventos, ahora.getTime());
@@ -665,14 +1026,13 @@ export default {
       eventos,
       ...(debugWanted ? { debug: debugInfo } : {}),
     });
-    const response = new Response(body, {
-      headers: {
-        'Content-Type': 'application/json',
-        'Cache-Control': `public, max-age=${ttlSegundos}`,
-        ...corsHeaders,
-      },
-    });
-    if (!debugWanted) await cache.put(cacheKey, response.clone());
-    return response;
+    // el caché de Cloudflare guarda la copia por ttlSegundos; al navegador se le dice máximo
+    // BROWSER_MAX_AGE - antes también guardaba 15 min y no se enteraba de nada nuevo en ese tiempo
+    const headersBase = { 'Content-Type': 'application/json', ...corsHeaders };
+    if (!debugWanted) {
+      await cache.put(cacheKey, new Response(body, { headers: { ...headersBase, 'Cache-Control': `public, max-age=${ttlSegundos}` } }));
+    }
+    return new Response(body, { headers: { ...headersBase, 'Cache-Control': `public, max-age=${Math.min(ttlSegundos, BROWSER_MAX_AGE)}` } });
   },
 };
+

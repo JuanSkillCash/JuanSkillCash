@@ -1,5 +1,11 @@
 # Worker: calendario económico propio (Forex Factory + Nasdaq + FRED)
 
+> **9-dic-2026**: Nasdaq responde 403 al Worker (todos los días, aun con User-Agent de navegador) →
+> ningún evento tenía dato "Actual" (Juan lo notó con la decisión de la Fed). Se decidió activar FRED
+> como respaldo (secreto `FRED_API_KEY`). `worker.js` de esta carpeta se sincronizó con la versión
+> que estaba en producción (que era más nueva que la del repo) + `soloFechaPosterior` para la tasa
+> de la Fed (no mostrar la tasa vieja como resultado).
+
 Trae los eventos económicos (CPI, nóminas, tasas de interés, etc.), ya traducidos, formateados y
 coloreados en JSON, para la tabla propia de "Calendario Económico" del sitio (ver la explicación
 completa en los comentarios de `worker.js`).
