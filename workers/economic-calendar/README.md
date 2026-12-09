@@ -8,6 +8,10 @@
 > `fed interest rate decision`; Nasdaq se reintenta una vez y cada respuesta buena se guarda en KV
 > (`nasdaq:<día>`, 10 días) para usarla si Nasdaq bloquea; si una fila llega sin "actual" pero la
 > copia guardada sí lo tenía, se conserva. `?debug=1&probarFred=1` prueba la clave de FRED.
+> **Tasa de la Fed, fuente oficial**: "Federal Funds Rate" se lee PRIMERO del comunicado del FOMC en
+> `federalreserve.gov/newsevents/pressreleases/monetaryAAAAMMDDa.htm` (tope del rango; guardado en KV
+> `fedoficial:<día>`), luego Nasdaq, luego FRED. Verificado en vivo el 9-dic-2026: 4,00–4,25% → 4,25%.
+> Los eventos con previsión que siguen sin "actual" se re-consultan cada minuto hasta 6 h después.
 
 Trae los eventos económicos (CPI, nóminas, tasas de interés, etc.), ya traducidos, formateados y
 coloreados en JSON, para la tabla propia de "Calendario Económico" del sitio (ver la explicación

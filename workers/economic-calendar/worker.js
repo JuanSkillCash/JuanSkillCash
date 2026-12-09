@@ -63,6 +63,9 @@ const CACHE_SECONDS_DEFAULT = 900;
 const BROWSER_MAX_AGE = 60; // el navegador nunca guarda más de 1 min (la página pide cada minuto)
 const CACHE_SECONDS_NEAR_EVENT = 60;
 const NEAR_EVENT_WINDOW_MS = 30 * 60 * 1000; // [hora del evento, hora del evento + 30 min]
+// 9-dic-2026 (Juan: "que a la hora pactada empiece a buscar el dato hasta que lo obtenga"): los
+// eventos CON previsión (datos, no discursos) se siguen buscando cada minuto hasta 6 h después
+const NEAR_EVENT_WINDOW_DATOS_MS = 6 * 60 * 60 * 1000;
 const MAX_RANGE_DAYS = 31;
 const FETCH_TIMEOUT_MS = 8000;
 const FF_KV_KEY = 'ff_cache_semana';
@@ -692,6 +695,52 @@ async function intentaFred(evFF, env, debug) {
   }
 }
 
+// ===== Reserva Federal, fuente oficial para "Federal Funds Rate" (9-dic-2026) =====
+// El comunicado del FOMC sale en federalreserve.gov a la hora exacta del anuncio, en
+// /newsevents/pressreleases/monetaryAAAAMMDDa.htm (fecha del anuncio, hora de Nueva York). Trae la
+// frase "...target range for the federal funds rate ... to/at 3-3/4 to 4 percent": el "actual" que
+// usa Forex Factory es el TOPE del rango. Una vez leído se guarda en KV (no se vuelve a pedir).
+const FED_OFICIAL_KV_PREFIX = 'fedoficial:';
+function fraccionFed(txt) {
+  const t = String(txt).replace(/\u00bc/g, '-1/4').replace(/\u00bd/g, '-1/2').replace(/\u00be/g, '-3/4').replace(/^-/, '0-');
+  const m = t.match(/^(\d+)(?:-(\d)\/(\d))?$/);
+  if (!m) return null;
+  return Number(m[1]) + (m[2] ? Number(m[2]) / Number(m[3]) : 0);
+}
+function leeTasaDelComunicado(html) {
+  const texto = String(html).replace(/<[^>]+>/g, ' ').replace(/&nbsp;|&#160;/g, ' ').replace(/\s+/g, ' ');
+  const m = texto.match(/target range for the federal funds rate[^.]*?\b(?:to|at)\s+(\d+(?:-\d\/\d)?|\d*[\u00bc\u00bd\u00be])\s+to\s+(\d+(?:-\d\/\d)?|\d*[\u00bc\u00bd\u00be])\s+percent/i);
+  if (!m) return null;
+  const desde = fraccionFed(m[1]), hasta = fraccionFed(m[2]);
+  if (desde == null || hasta == null || hasta < desde || hasta - desde > 0.5) return null;
+  return { desde, hasta };
+}
+async function obtieneTasaFedOficial(fechaNY, env, debug) {
+  const kv = env && env.CALENDARIO_KV;
+  const claveKV = FED_OFICIAL_KV_PREFIX + fechaNY;
+  if (kv) {
+    try {
+      const guardada = await kv.get(claveKV, 'json');
+      if (guardada && guardada.hasta != null) { if (debug) debug.fedOficial = { kv: guardada }; return guardada; }
+    } catch (_) { /* sigue */ }
+  }
+  const url = 'https://www.federalreserve.gov/newsevents/pressreleases/monetary' + fechaNY.replace(/-/g, '') + 'a.htm';
+  try {
+    const resp = await fetchConTimeout(url, { headers: { 'User-Agent': UA, 'Accept': 'text/html' } }, FETCH_TIMEOUT_MS);
+    if (debug) debug.fedOficial = { url, status: resp.status };
+    if (!resp.ok) return null;
+    const tasa = leeTasaDelComunicado(await resp.text());
+    if (debug) debug.fedOficial.tasa = tasa;
+    if (!tasa) return null;
+    const dato = { ...tasa, url, leido: new Date().toISOString() };
+    if (kv) { try { await kv.put(claveKV, JSON.stringify(dato), { expirationTtl: 30 * 86400 }); } catch (_) { /* solo respaldo */ } }
+    return dato;
+  } catch (err) {
+    if (debug) debug.fedOficial = { url, error: String(err) };
+    return null;
+  }
+}
+
 // enriquece un evento de Forex Factory con el dato "actual" de Nasdaq (primero) o FRED (si
 // Nasdaq no lo trajo) y recalcula tendencia/dirección ya con el actual real
 async function enriqueceConActual(evFF, filasNasdaqPorDia, env, debugNasdaq, debugFred) {
@@ -704,8 +753,21 @@ async function enriqueceConActual(evFF, filasNasdaqPorDia, env, debugNasdaq, deb
     debugNasdaq._emparejes = debugNasdaq._emparejes || [];
     debugNasdaq._emparejes.push(diaNY + ' ' + evFF.divisa + ' ' + evFF.evento + ' -> ' + (filaNasdaq ? (filaNasdaq.eventName + ' = ' + (limpiaValorNasdaq(filaNasdaq.actual) || '(sin dato aún)')) : '(sin fila Nasdaq)'));
   }
+  // tasa de la Fed: primero el comunicado oficial (sale en el mismo minuto del anuncio)
+  const claveEvento = String(evFF.evento || '').trim().toLowerCase();
+  if (claveEvento === 'federal funds rate' && evFF.divisa === 'USD') {
+    const msDesde = Date.now() - Date.parse(evFF.fechaUTC);
+    if (msDesde >= 0 && msDesde < 3 * 86400000) {
+      const oficial = await obtieneTasaFedOficial(diaNY, env, debugFred);
+      if (oficial) {
+        actualTxt = formatNumero(oficial.hasta, 2) + '%';
+        actualNum = oficial.hasta;
+        fuenteActual = 'Reserva Federal (oficial)';
+      }
+    }
+  }
   if (filaNasdaq) {
-    const valorActual = limpiaValorNasdaq(filaNasdaq.actual);
+    const valorActual = actualTxt == null ? limpiaValorNasdaq(filaNasdaq.actual) : null;
     if (valorActual != null) {
       actualTxt = formatValorFF(valorActual);
       actualNum = numeroDesdeTextoNasdaq(valorActual);
@@ -885,7 +947,7 @@ function calculaTtlSegundos(eventos, ahoraMs) {
     if (e.importancia !== 3 || e.actual != null) return false;
     const t = Date.parse(e.fechaUTC);
     if (Number.isNaN(t)) return false;
-    return ahoraMs >= t && ahoraMs <= t + NEAR_EVENT_WINDOW_MS;
+    return ahoraMs >= t && ahoraMs <= t + (e.prevision != null ? NEAR_EVENT_WINDOW_DATOS_MS : NEAR_EVENT_WINDOW_MS);
   });
   return faltaActualYaPublicable ? CACHE_SECONDS_NEAR_EVENT : CACHE_SECONDS_DEFAULT;
 }
