@@ -4,7 +4,10 @@
 > ningún evento tenía dato "Actual" (Juan lo notó con la decisión de la Fed). Se decidió activar FRED
 > como respaldo (secreto `FRED_API_KEY`). `worker.js` de esta carpeta se sincronizó con la versión
 > que estaba en producción (que era más nueva que la del repo) + `soloFechaPosterior` para la tasa
-> de la Fed (no mostrar la tasa vieja como resultado).
+> de la Fed (no mostrar la tasa vieja como resultado). Además: alias `federal funds rate` →
+> `fed interest rate decision`; Nasdaq se reintenta una vez y cada respuesta buena se guarda en KV
+> (`nasdaq:<día>`, 10 días) para usarla si Nasdaq bloquea; si una fila llega sin "actual" pero la
+> copia guardada sí lo tenía, se conserva. `?debug=1&probarFred=1` prueba la clave de FRED.
 
 Trae los eventos económicos (CPI, nóminas, tasas de interés, etc.), ya traducidos, formateados y
 coloreados en JSON, para la tabla propia de "Calendario Económico" del sitio (ver la explicación

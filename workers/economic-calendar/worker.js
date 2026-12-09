@@ -478,15 +478,66 @@ async function refrescaCacheFF(env) {
 
 // ===== Nasdaq (dato "actual" + consenso) =====
 // OJO: el parámetro `date` viene desfasado 1 día - para los eventos del día D hay que pedir D+1.
-async function obtenerDeNasdaq(fechaObjetivoStr, debug) {
+// 9-dic-2026: Nasdaq a ratos responde 403 a las IPs compartidas de Cloudflare (ese día bloqueó
+// todos los días de la semana y luego se liberó solo). Para que un bloqueo no deje el calendario
+// en "Pendiente...": 1) se reintenta una vez; 2) cada respuesta buena se guarda en KV
+// (`nasdaq:<día>`, solo si trae MÁS datos "actual" que la guardada, para no gastar escrituras) y
+// si Nasdaq falla se usa esa última copia buena.
+const NASDAQ_KV_PREFIX = 'nasdaq:';
+function cuentaActuales(filas) {
+  return (filas || []).filter((f) => limpiaValorNasdaq(f.actual) != null).length;
+}
+async function obtenerDeNasdaq(fechaObjetivoStr, debug, env) {
+  const kv = env && env.CALENDARIO_KV;
+  const filas = await obtenerDeNasdaqDirecto(fechaObjetivoStr, debug);
+  if (filas) {
+    if (kv) {
+      try {
+        const guardada = await kv.get(NASDAQ_KV_PREFIX + fechaObjetivoStr, 'json');
+        // Nasdaq a veces manda un "actual" y en la siguiente respuesta lo vuelve a mandar vacío
+        // (visto 9-dic-2026 con la tasa de la Fed): si una fila llega sin dato pero la copia
+        // guardada sí lo tenía, se conserva el guardado.
+        if (guardada && Array.isArray(guardada.filas)) {
+          const clave = (f) => (f.eventName || '') + '|' + (f.country || '') + '|' + (f.gmt || '');
+          const previas = new Map(guardada.filas.filter((f) => limpiaValorNasdaq(f.actual) != null).map((f) => [clave(f), f.actual]));
+          for (const f of filas) {
+            if (limpiaValorNasdaq(f.actual) == null && previas.has(clave(f))) f.actual = previas.get(clave(f));
+          }
+        }
+        if (!guardada || cuentaActuales(filas) > cuentaActuales(guardada.filas)) {
+          await kv.put(NASDAQ_KV_PREFIX + fechaObjetivoStr, JSON.stringify({ filas, guardado: new Date().toISOString() }), { expirationTtl: 10 * 86400 });
+        }
+      } catch (_) { /* KV es solo respaldo */ }
+    }
+    return filas;
+  }
+  if (kv) {
+    try {
+      const guardada = await kv.get(NASDAQ_KV_PREFIX + fechaObjetivoStr, 'json');
+      if (guardada && Array.isArray(guardada.filas)) {
+        if (debug && debug[fechaObjetivoStr]) debug[fechaObjetivoStr].respaldoKV = guardada.guardado;
+        return guardada.filas;
+      }
+    } catch (_) { /* sin respaldo */ }
+  }
+  return [];
+}
+
+// devuelve las filas, o null si Nasdaq no respondió bien (ni al reintento)
+async function obtenerDeNasdaqDirecto(fechaObjetivoStr, debug) {
   const fechaParam = sumaDias(fechaObjetivoStr, 1);
   const url = `${NASDAQ_URL}?date=${fechaParam}`;
   try {
-    const resp = await fetchConTimeout(url, {
-      headers: { 'User-Agent': UA, 'Accept': 'application/json' },
+    const pedir = () => fetchConTimeout(url, {
+      headers: { 'User-Agent': UA, 'Accept': 'application/json, text/plain, */*', 'Accept-Language': 'en-US,en;q=0.9' },
     }, FETCH_TIMEOUT_MS);
+    let resp = await pedir();
+    if (!resp.ok) {
+      await new Promise((r) => setTimeout(r, 600));
+      resp = await pedir();
+    }
     if (debug) debug[fechaObjetivoStr] = { status: resp.status };
-    if (!resp.ok) return [];
+    if (!resp.ok) return null;
     const data = await resp.json();
     const filas = (data && data.data && Array.isArray(data.data.rows)) ? data.data.rows : [];
     if (debug) {
@@ -500,7 +551,7 @@ async function obtenerDeNasdaq(fechaObjetivoStr, debug) {
     return filas;
   } catch (err) {
     if (debug) debug[fechaObjetivoStr] = { error: String(err) };
-    return [];
+    return null;
   }
 }
 
@@ -998,7 +1049,7 @@ export default {
     const diasNecesarios = [...new Set(filtrados.map((e) => fechaEnZona(e.fechaUTC, 'America/New_York')))];
     const filasNasdaqPorDia = {};
     await Promise.all(diasNecesarios.map(async (dia) => {
-      filasNasdaqPorDia[dia] = await obtenerDeNasdaq(dia, debugInfo && debugInfo.nasdaq);
+      filasNasdaqPorDia[dia] = await obtenerDeNasdaq(dia, debugInfo && debugInfo.nasdaq, env);
     }));
 
     // 4) enriquece cada evento con el "actual" (Nasdaq primero, FRED de respaldo si aplica)
@@ -1017,7 +1068,7 @@ export default {
       }
       if (debugInfo) debugInfo.semanaSiguiente = { ultimoDiaFF, diasDesdeNasdaq: diasFaltantes };
       const porDia = await Promise.all(diasFaltantes.map(async (dia) => {
-        const filas = filasNasdaqPorDia[dia] || await obtenerDeNasdaq(dia, debugInfo && debugInfo.nasdaq);
+        const filas = filasNasdaqPorDia[dia] || await obtenerDeNasdaq(dia, debugInfo && debugInfo.nasdaq, env);
         if (debugInfo && filas[0]) debugInfo.semanaSiguiente.ejemploFila = filas[0];
         return eventosDesdeNasdaq(dia, filas);
       }));
