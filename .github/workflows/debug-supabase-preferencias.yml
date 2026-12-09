@@ -1,0 +1,32 @@
+name: Diagnostico Supabase - tabla de preferencias del Grafico Pro (solo lectura)
+
+# Solo manual. Usa unicamente la llave PUBLICA del sitio (la misma que esta en assets/js/grafico-pro/app.js).
+# No crea usuarios ni guarda datos: lee, y prueba que un visitante SIN sesion NO pueda escribir
+# (ese intento debe ser rechazado; ademas usa un user_id inexistente, asi que nunca podria quedar guardado).
+on:
+  workflow_dispatch: {}
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Comprobar tabla y reglas de seguridad (RLS)
+        run: |
+          K=sb_publishable_uxAz2gqnTnMQup_lonppvw_0_EdXlRz
+          U=https://nbvgyouzjscwtfukzxok.supabase.co/rest/v1
+          H=(-H "apikey: $K" -H "Authorization: Bearer $K")
+          echo "== 1. Control: tabla que NO existe"
+          curl -s -w "\nHTTP %{http_code}\n" "$U/tabla_que_no_existe_xyz?select=*&limit=1" "${H[@]}"
+          echo "== 2. Control: tabla publica del sitio que SI existe"
+          curl -s -w "\nHTTP %{http_code}\n" "$U/colmillos_shop_items?select=*&limit=1" "${H[@]}" | tail -c 300
+          echo
+          echo "== 3. user_grafico_pro: lectura sin sesion (debe existir y devolver [] por RLS)"
+          curl -s -w "\nHTTP %{http_code}\n" "$U/user_grafico_pro?select=user_id,updated_at&limit=5" "${H[@]}"
+          echo "== 4. user_grafico_pro: conteo visible sin sesion (debe ser 0)"
+          curl -s -o /dev/null -D - "$U/user_grafico_pro?select=user_id" "${H[@]}" -H "Prefer: count=exact" -H "Range: 0-0" | grep -i -E "^HTTP|content-range"
+          echo "== 5. user_grafico_pro: escritura SIN sesion (debe ser RECHAZADA, codigo 42501)"
+          curl -s -w "\nHTTP %{http_code}\n" -X POST "$U/user_grafico_pro" "${H[@]}" -H "Content-Type: application/json" -H "Prefer: return=minimal" \
+            -d '{"user_id":"00000000-0000-0000-0000-000000000000","state":{"prueba":1}}'
+          echo "== 6. user_grafico_pro: borrar/editar SIN sesion (no debe afectar filas)"
+          curl -s -w "\nHTTP %{http_code}\n" -X PATCH "$U/user_grafico_pro?user_id=eq.00000000-0000-0000-0000-000000000000" "${H[@]}" -H "Content-Type: application/json" -H "Prefer: return=representation" -d '{"state":{"prueba":2}}'
