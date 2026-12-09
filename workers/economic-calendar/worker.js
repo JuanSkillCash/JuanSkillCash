@@ -264,6 +264,8 @@ const ALIAS_FF_A_NASDAQ = {
   'zew economic sentiment': 'zew economic sentiment',
   'adp weekly employment change': 'adp employment change weekly',
   'final core cpi y/y': 'core cpi',
+  // 9-dic-2026: nombre real visto con ?debug=1 el día de la decisión (única fila con ese nombre)
+  'federal funds rate': 'fed interest rate decision',
   // agregados 4-dic-2026: Juan reportó que casi toda la semana 30-nov/4-dic decía "Pendiente..."
   // (ISM, JOLTS, PMIs, ADP, Michigan...) aunque Nasdaq ya tenía el dato - estos títulos de Forex
   // Factory no estaban aquí. Sacados de los nombres REALES de Nasdaq de esa semana (?debug=1).
