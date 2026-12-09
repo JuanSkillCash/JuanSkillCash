@@ -1,10 +1,14 @@
 name: Diagnostico Supabase - tabla de preferencias del Grafico Pro (solo lectura)
 
-# Solo manual. Usa unicamente la llave PUBLICA del sitio (la misma que esta en assets/js/grafico-pro/app.js).
+# Manual (o al subir este mismo archivo). Usa unicamente la llave PUBLICA del sitio (la misma que esta en assets/js/grafico-pro/app.js).
 # No crea usuarios ni guarda datos: lee, y prueba que un visitante SIN sesion NO pueda escribir
 # (ese intento debe ser rechazado; ademas usa un user_id inexistente, asi que nunca podria quedar guardado).
 on:
   workflow_dispatch: {}
+  # solo se dispara al subir ESTE archivo (GitHub no deja lanzar a mano un robot que aun no esta en main)
+  push:
+    branches: ["claude/**"]
+    paths: [".github/workflows/debug-supabase-preferencias.yml"]
 
 jobs:
   check:
