@@ -708,40 +708,73 @@ async function intentaFred(evFF, env, debug) {
   }
 }
 
-// ===== BLS, fuente oficial del IPC (10-dic-2026) =====
-// El BLS publica el IPC a las 8:30 de Nueva York en su API (api.bls.gov). Nasdaq y FRED tardan
-// más (ese día, >15 min). Se calcula el % desde los índices publicados (3 decimales), igual que
-// el BLS. Solo se acepta el MES ANTERIOR al anuncio; una vez leído se guarda en KV y no se vuelve
-// a pedir (se pide como mucho 1 vez/min). Sin llave el BLS casi nunca responde desde Cloudflare
-// (cupo diario compartido por IP); con el secreto BLS_API_KEY (gratis) el cupo es 500/día.
+// ===== BLS, fuente oficial (IPC, nóminas, desempleo, salarios, PPI) (10-dic-2026) =====
+// El BLS publica a las 8:30 de Nueva York en su API (api.bls.gov). Nasdaq y FRED tardan más (con el
+// IPC del 10-dic, ~45 min). Los % se calculan desde los índices publicados, igual que el BLS. Solo
+// se acepta el MES ANTERIOR al anuncio. Lo normal es que el dato lo traiga el ROBOT de GitHub (ver
+// "Robot del BLS" más abajo) porque el BLS casi nunca contesta a Cloudflare (límite por segundo por
+// IP compartida); el Worker además lo intenta él mismo como mucho 1 vez/min.
+// Esta tabla la usa también el robot (la lee de /robot-ipc-estado): un solo lugar para editarla.
+// calc: pct = % de cambio contra hace `meses` meses; difK = diferencia en miles (nóminas); directo = el valor tal cual (tasa).
 const BLS_URL = 'https://api.bls.gov/publicAPI/v2/timeseries/data/';
 const BLS_KV_PREFIX = 'blscpi:';
 const BLS_MAP = {
-  'cpi m/m': { serie: 'CUSR0000SA0', meses: 1 },
-  'core cpi m/m': { serie: 'CUSR0000SA0L1E', meses: 1 },
-  'cpi y/y': { serie: 'CUUR0000SA0', meses: 12 },
-  'core cpi y/y': { serie: 'CUUR0000SA0L1E', meses: 12 },
+  'cpi m/m': { serie: 'CUSR0000SA0', calc: 'pct', meses: 1 },
+  'core cpi m/m': { serie: 'CUSR0000SA0L1E', calc: 'pct', meses: 1 },
+  'cpi y/y': { serie: 'CUUR0000SA0', calc: 'pct', meses: 12 },
+  'core cpi y/y': { serie: 'CUUR0000SA0L1E', calc: 'pct', meses: 12 },
+  'non-farm employment change': { serie: 'CES0000000001', calc: 'difK', meses: 1 },
+  'unemployment rate': { serie: 'LNS14000000', calc: 'directo', meses: 0 },
+  'average hourly earnings m/m': { serie: 'CES0500000003', calc: 'pct', meses: 1 },
+  'ppi m/m': { serie: 'WPSFD4', calc: 'pct', meses: 1 },
+  'core ppi m/m': { serie: 'WPSFD4131', calc: 'pct', meses: 1 },
 };
+function formatoBls(clave, v) {
+  const cfg = BLS_MAP[clave];
+  if (!cfg || typeof v !== 'number') return null;
+  return cfg.calc === 'difK' ? Math.round(v) + 'K' : formatNumero(v, 1) + '%';
+}
+function valorBlsValido(clave, v) {
+  const cfg = BLS_MAP[clave];
+  if (!cfg || typeof v !== 'number' || !Number.isFinite(v)) return false;
+  if (cfg.calc === 'difK') return Math.abs(v) < 5000;
+  if (cfg.calc === 'directo') return v >= 0 && v < 40;
+  return Math.abs(v) < 30;
+}
+function mesAnteriorDe(fechaNY) {
+  const [y, m] = fechaNY.split('-').map(Number);
+  return m === 1 ? (y - 1) + '-12' : y + '-' + String(m - 1).padStart(2, '0');
+}
+async function guardaBlsEnKv(env, fechaNY, mes, valores, fuente) {
+  const kv = env && env.CALENDARIO_KV;
+  if (!kv) return;
+  const claveKV = BLS_KV_PREFIX + fechaNY;
+  const previo = (await kv.get(claveKV, 'json').catch(() => null)) || {};
+  const todos = { ...(previo.valores || {}) };
+  for (const [k, v] of Object.entries(valores)) if (valorBlsValido(k, v)) todos[k] = v;
+  await kv.put(claveKV, JSON.stringify({ valores: todos, mes, leido: new Date().toISOString(), fuente }), { expirationTtl: 30 * 86400 });
+}
 const blsEnVuelo = {};
-async function obtieneIpcBls(fechaNY, env, debug) {
+// devuelve { clave: número } del mes anterior; usa KV primero (lo que dejó el robot)
+async function obtieneDatosBls(fechaNY, claveEvento, env, debug) {
   const kv = env && env.CALENDARIO_KV;
   const claveKV = BLS_KV_PREFIX + fechaNY;
   if (kv) {
     try {
       const g = await kv.get(claveKV, 'json');
-      if (g && g.valores) { if (debug) debug.bls = { kv: g }; return g.valores; }
+      if (g && g.valores && g.valores[claveEvento] != null) { if (debug) debug.bls = { kv: g }; return g.valores; }
       const ultimoIntento = await kv.get(claveKV + ':intento');
-      if (ultimoIntento && Date.now() - Number(ultimoIntento) < 55000) { if (debug) debug.bls = { esperando: 'ultimo intento hace <1 min' }; return null; }
+      if (ultimoIntento && Date.now() - Number(ultimoIntento) < 55000) { if (debug) debug.bls = { esperando: 'ultimo intento hace <1 min' }; return (g && g.valores) || null; }
       await kv.put(claveKV + ':intento', String(Date.now()), { expirationTtl: 3600 });
     } catch (_) { /* sigue */ }
   }
-  const [y, m] = fechaNY.split('-').map(Number);
-  const yRef = m === 1 ? y - 1 : y, mRef = m === 1 ? 12 : m - 1;
+  const mesRef = mesAnteriorDe(fechaNY);
+  const yRef = Number(mesRef.slice(0, 4));
   try {
     const pedirBls = () => fetchConTimeout(BLS_URL, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'User-Agent': UA },
-      body: JSON.stringify({ seriesid: Object.values(BLS_MAP).map((c) => c.serie), startyear: String(yRef - 1), endyear: String(yRef), ...(env && env.BLS_API_KEY ? { registrationkey: env.BLS_API_KEY } : {}) }),
+      body: JSON.stringify({ seriesid: [...new Set(Object.values(BLS_MAP).map((c) => c.serie))], startyear: String(yRef - 1), endyear: String(yRef), ...(env && env.BLS_API_KEY ? { registrationkey: env.BLS_API_KEY } : {}) }),
     }, FETCH_TIMEOUT_MS);
     // el BLS limita consultas POR SEGUNDO por IP (y Cloudflare comparte IPs): reintenta con pausa
     let resp = await pedirBls();
@@ -753,31 +786,38 @@ async function obtieneIpcBls(fechaNY, env, debug) {
     let data = null;
     try { data = JSON.parse(texto); } catch (_) { if (debug) debug.bls = { status: resp.status, conLlave: !!(env && env.BLS_API_KEY), respuesta: texto.slice(0, 300) }; return null; }
     if (debug) debug.bls = { status: resp.status, conLlave: !!(env && env.BLS_API_KEY), estado: data && data.status, mensaje: data && data.message };
-    const series = (data && data.Results && data.Results.series) || [];
-    const indice = {};
-    for (const se of series) {
-      indice[se.seriesID] = {};
-      for (const d of se.data || []) {
-        const v = Number(d.value);
-        if (/^M(0[1-9]|1[0-2])$/.test(d.period) && Number.isFinite(v)) indice[se.seriesID][d.year + '-' + d.period.slice(1)] = v;
-      }
-    }
-    const clave = (yy, mm) => { while (mm < 1) { mm += 12; yy--; } return yy + '-' + String(mm).padStart(2, '0'); };
-    const valores = {};
-    for (const [ev, cfg] of Object.entries(BLS_MAP)) {
-      const s2 = indice[cfg.serie] || {};
-      const ahora = s2[clave(yRef, mRef)], antes = s2[clave(yRef, mRef - cfg.meses)];
-      if (ahora == null || antes == null) continue;
-      valores[ev] = Math.round((ahora / antes - 1) * 1000) / 10; // % con 1 decimal
-    }
+    const valores = calculaValoresBls((data && data.Results && data.Results.series) || [], mesRef);
     if (debug) debug.bls.valores = valores;
-    if (Object.keys(valores).length !== Object.keys(BLS_MAP).length) return null;
-    if (kv) { try { await kv.put(claveKV, JSON.stringify({ valores, mes: clave(yRef, mRef), leido: new Date().toISOString() }), { expirationTtl: 30 * 86400 }); } catch (_) { /* solo respaldo */ } }
+    if (Object.keys(valores).length) { try { await guardaBlsEnKv(env, fechaNY, mesRef, valores, 'Worker'); } catch (_) { /* solo respaldo */ } }
     return valores;
   } catch (err) {
     if (debug) debug.bls = { error: String(err) };
     return null;
   }
+}
+// series de la respuesta del BLS -> { clave: número } para el mes `mesRef` (AAAA-MM)
+function calculaValoresBls(series, mesRef) {
+  const indice = {};
+  for (const se of series) {
+    indice[se.seriesID] = {};
+    for (const d of se.data || []) {
+      const v = Number(d.value);
+      if (/^M(0[1-9]|1[0-2])$/.test(d.period) && Number.isFinite(v)) indice[se.seriesID][d.year + '-' + d.period.slice(1)] = v;
+    }
+  }
+  const clave = (yy, mm) => { while (mm < 1) { mm += 12; yy--; } return yy + '-' + String(mm).padStart(2, '0'); };
+  const [yR, mR] = mesRef.split('-').map(Number);
+  const valores = {};
+  for (const [ev, cfg] of Object.entries(BLS_MAP)) {
+    const s2 = indice[cfg.serie] || {};
+    const ahora = s2[mesRef];
+    if (ahora == null) continue;
+    if (cfg.calc === 'directo') { valores[ev] = ahora; continue; }
+    const antes = s2[clave(yR, mR - cfg.meses)];
+    if (antes == null) continue;
+    valores[ev] = cfg.calc === 'difK' ? Math.round(ahora - antes) : Math.round((ahora / antes - 1) * 1000) / 10;
+  }
+  return valores;
 }
 
 // ===== Reserva Federal, fuente oficial para "Federal Funds Rate" (9-dic-2026) =====
@@ -851,14 +891,17 @@ async function enriqueceConActual(evFF, filasNasdaqPorDia, env, debugNasdaq, deb
       }
     }
   }
-  // IPC de EE.UU.: primero el BLS oficial (sale a la hora exacta; Nasdaq/FRED tardan)
-  if (BLS_MAP[claveEvento] && evFF.divisa === 'USD') {
+  // datos del BLS (IPC, nóminas, desempleo, salarios, PPI): primero el BLS oficial (sale a la hora
+  // exacta; Nasdaq/FRED tardan). Si el BLS no lo tiene, sigue Nasdaq y después FRED: el primero que
+  // tenga el dato es el que se muestra.
+  if (BLS_MAP[claveEvento] && evFF.divisa === 'USD' && actualTxt == null) {
     const msDesde = Date.now() - Date.parse(evFF.fechaUTC);
     if (msDesde >= 0 && msDesde < 3 * 86400000) {
-      if (!blsEnVuelo[diaNY]) blsEnVuelo[diaNY] = obtieneIpcBls(diaNY, env, debugFred).finally(() => { setTimeout(() => { delete blsEnVuelo[diaNY]; }, 0); });
-      const valores = await blsEnVuelo[diaNY];
+      const llaveVuelo = diaNY + '|' + claveEvento;
+      if (!blsEnVuelo[llaveVuelo]) blsEnVuelo[llaveVuelo] = obtieneDatosBls(diaNY, claveEvento, env, debugFred).finally(() => { setTimeout(() => { delete blsEnVuelo[llaveVuelo]; }, 0); });
+      const valores = await blsEnVuelo[llaveVuelo];
       if (valores && valores[claveEvento] != null) {
-        actualTxt = formatNumero(valores[claveEvento], 1) + '%';
+        actualTxt = formatoBls(claveEvento, valores[claveEvento]);
         actualNum = valores[claveEvento];
         fuenteActual = 'BLS (oficial)';
       }
@@ -1050,7 +1093,7 @@ function calculaTtlSegundos(eventos, ahoraMs) {
   return faltaActualYaPublicable ? CACHE_SECONDS_NEAR_EVENT : CACHE_SECONDS_DEFAULT;
 }
 
-// ===== Robot del IPC (10-dic-2026) =====
+// ===== Robot del BLS (10-dic-2026; antes solo IPC, ahora todo lo de BLS_MAP) =====
 // El BLS limita consultas por segundo por IP y Cloudflare comparte IPs con miles de sitios, así
 // que desde aquí casi nunca contesta. Solución: a las 8:20 de Nueva York (cron de abajo, Cloudflare
 // es puntual; el "schedule" de GitHub llega horas tarde) este Worker LANZA el workflow
@@ -1059,25 +1102,29 @@ function calculaTtlSegundos(eventos, ahoraMs) {
 // 3 s y entrega el dato con POST /bls-ipc (autenticado con la misma BLS_API_KEY, que también está
 // como secreto en GitHub). El dato queda en KV blscpi:<día> y enriqueceConActual lo usa primero.
 // Dos horas UTC porque 8:20 NY = 13:20 UTC en invierno y 12:20 UTC en verano: lanzaRobotIpc solo
-// actúa si FALTAN entre 3 y 20 min para un "CPI m/m" de EE.UU. de hoy.
+// actúa si FALTAN entre 3 y 20 min para un dato de BLS_MAP de EE.UU. de hoy.
 const CRON_ROBOT_IPC = '20 12,13 * * *';
 const ROBOT_KV_PREFIX = 'robotipc:';
 const GITHUB_REPO = 'JuanSkillCash/JuanSkillCash';
 const GITHUB_WORKFLOW = 'ipc-bls-rapido.yml';
 
-async function buscaIpcDelDia(env, diaNY) {
+// ¿hay hoy (Nueva York) algún dato del BLS de EE.UU.? -> { hora, claves } o null
+async function buscaBlsDelDia(env, diaNY) {
   let ff = await leerFFDesdeSupabase(env).catch(() => null);
   if (!ff && env.CALENDARIO_KV) ff = await env.CALENDARIO_KV.get(FF_KV_KEY, 'json').catch(() => null);
-  const ev = ((ff && ff.eventos) || []).find((e) => e.divisa === 'USD' && String(e.evento).trim().toLowerCase() === 'cpi m/m'
+  const evs = ((ff && ff.eventos) || []).filter((e) => e.divisa === 'USD' && BLS_MAP[String(e.evento).trim().toLowerCase()]
     && fechaEnZona(e.fechaUTC, 'America/New_York') === diaNY);
-  return ev ? ev.fechaUTC : null;
+  if (!evs.length) return null;
+  const hora = evs.map((e) => e.fechaUTC).sort()[0];
+  return { hora, claves: [...new Set(evs.map((e) => String(e.evento).trim().toLowerCase()))] };
 }
 
 async function lanzaRobotIpc(env, opciones = {}) {
   const hoy = fechaEnZona(new Date().toISOString(), 'America/New_York');
-  const fechaUTC = await buscaIpcDelDia(env, hoy);
+  const blsHoy = await buscaBlsDelDia(env, hoy);
+  const fechaUTC = blsHoy && blsHoy.hora;
   if (!opciones.forzar) {
-    if (!fechaUTC) return { lanzado: false, motivo: 'hoy no hay IPC' };
+    if (!fechaUTC) return { lanzado: false, motivo: 'hoy no hay datos del BLS' };
     const faltanMin = (Date.parse(fechaUTC) - Date.now()) / 60000;
     if (faltanMin < 3 || faltanMin > 20) return { lanzado: false, motivo: 'fuera de la ventana', faltanMin };
     if (env.CALENDARIO_KV && await env.CALENDARIO_KV.get(ROBOT_KV_PREFIX + hoy)) return { lanzado: false, motivo: 'ya lanzado hoy' };
@@ -1101,16 +1148,18 @@ async function recibeIpcDelRobot(request, env, url) {
   let body;
   try { body = await request.json(); } catch (_) { return json({ error: 'json inválido' }, 400); }
   const { dia, mes, valores } = body || {};
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(String(dia)) || !/^\d{4}-\d{2}$/.test(String(mes)) || !valores) return json({ error: 'faltan datos' }, 400);
-  for (const k of Object.keys(BLS_MAP)) {
-    const v = valores[k];
-    if (typeof v !== 'number' || !Number.isFinite(v) || Math.abs(v) > 30) return json({ error: 'valor inválido: ' + k }, 400);
-  }
-  if (url.searchParams.get('prueba') === '1') return json({ ok: true, prueba: true, recibido: { dia, mes, valores } });
-  if (!env.CALENDARIO_KV) return json({ error: 'sin KV' }, 500);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(String(dia)) || !/^\d{4}-\d{2}$/.test(String(mes)) || !valores || typeof valores !== 'object') return json({ error: 'faltan datos' }, 400);
   const limpio = {};
-  for (const k of Object.keys(BLS_MAP)) limpio[k] = valores[k];
-  await env.CALENDARIO_KV.put(BLS_KV_PREFIX + dia, JSON.stringify({ valores: limpio, mes, leido: new Date().toISOString(), fuente: 'robot GitHub' }), { expirationTtl: 30 * 86400 });
+  for (const [k, v] of Object.entries(valores)) {
+    if (!BLS_MAP[k]) continue;
+    if (!valorBlsValido(k, v)) return json({ error: 'valor inválido: ' + k }, 400);
+    limpio[k] = v;
+  }
+  if (!Object.keys(limpio).length) return json({ error: 'ningún dato reconocido' }, 400);
+  if (url.searchParams.get('prueba') === '1') return json({ ok: true, prueba: true, recibido: { dia, mes, valores: limpio } });
+  if (!env.CALENDARIO_KV) return json({ error: 'sin KV' }, 500);
+  if (mes !== mesAnteriorDe(dia)) return json({ error: 'mes inesperado: ' + mes }, 400);
+  await guardaBlsEnKv(env, dia, mes, limpio, 'robot GitHub');
   return json({ ok: true });
 }
 
@@ -1144,7 +1193,9 @@ export default {
       const hoy = fechaEnZona(new Date().toISOString(), 'America/New_York');
       const info = {
         hoyNY: hoy,
-        ipcHoy: await buscaIpcDelDia(env, hoy),
+        blsHoy: await buscaBlsDelDia(env, hoy),
+        mesEsperado: mesAnteriorDe(hoy),
+        series: BLS_MAP,
         blsApiKey: !!env.BLS_API_KEY, githubToken: !!env.GITHUB_TOKEN,
         lanzado: kv ? await kv.get(ROBOT_KV_PREFIX + hoy) : null,
         guardado: kv ? await kv.get(BLS_KV_PREFIX + hoy, 'json') : null,
