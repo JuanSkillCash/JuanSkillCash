@@ -102,7 +102,7 @@ if (PRUEBA) {
   const solo = Object.fromEntries(Object.entries(res.valores).filter(([k]) => SERIES[k]));
   await entrega(solo);
   // compara los índices del BLS con FRED (mismos datos, otra fuente) para confirmar los códigos
-  const FRED = { CUSR0000SA0: 'CPIAUCSL', CUSR0000SA0L1E: 'CPILFESL', CUUR0000SA0: 'CPIAUCNS', CUUR0000SA0L1E: 'CPILFENS', CES0000000001: 'PAYEMS', LNS14000000: 'UNRATE', CES0500000003: 'CES0500000003', WPSFD4: 'PPIFIS', WPSFD4131: 'PPIFES' };
+  const FRED = { CUSR0000SA0: 'CPIAUCSL', CUSR0000SA0L1E: 'CPILFESL', CUUR0000SA0: 'CPIAUCNS', CUUR0000SA0L1E: 'CPILFENS', CES0000000001: 'PAYEMS', LNS14000000: 'UNRATE', CES0500000003: 'CES0500000003', WPSFD4: 'PPIFIS', WPSFD49104: 'PPIFES' };
   if (process.env.FRED_API_KEY && indiceUltimo) {
     for (const [bls, fred] of Object.entries(FRED)) {
       try {
