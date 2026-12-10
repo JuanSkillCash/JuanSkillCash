@@ -11237,10 +11237,6 @@
       iconHtml +
       '<span class="price-ticker-sym">' + item.label + '</span>' +
       '<span class="price-ticker-price" data-pt-price>—</span>' +
-      '<span class="price-ticker-chg-wrap">' +
-        '<span class="price-ticker-chg flat" data-pt-chg>—</span>' +
-        '<span class="price-ticker-period">' + item.period + '</span>' +
-      '</span>' +
     '</span>';
   }
   track.innerHTML = PRICE_TICKER_ITEMS.map(buildItemHtml).join('') + PT_BOLTS_HTML;
