@@ -113,6 +113,12 @@ if (PRUEBA) {
       } catch (e) { log('COMPARA', bls, 'error FRED', String(e)); }
     }
   }
+  // candidatos extra (solo diagnóstico): PRUEBA_SERIES=cod1,cod2 -> imprime sus últimos valores
+  if (process.env.PRUEBA_SERIES) {
+    const y = Number(hoy.slice(0, 4));
+    const j = await (await fetch(BLS_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ seriesid: process.env.PRUEBA_SERIES.split(','), startyear: String(y - 1), endyear: String(y), registrationkey: KEY, catalog: true }) })).json();
+    for (const se of (j.Results && j.Results.series) || []) log('CANDIDATA', se.seriesID, (se.catalog && se.catalog.series_title) || '', se.data.slice(0, 3).map((d) => d.year + d.period + '=' + d.value).join(' '));
+  }
   process.exit(0);
 }
 process.exit(Object.keys(entregados).length ? 0 : 1);
