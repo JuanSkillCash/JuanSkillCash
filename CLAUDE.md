@@ -249,6 +249,10 @@ mover el mouse sobre una tarjeta (no `"none"`).
   semitransparente; ojo/engranaje/X aparecen al pasar el mouse o, en tactil, al tocar la fila (`lgOpen` en app.js,
   porque la leyenda se redibuja con cada vela). Solo apariencia: no cambia calculos ni datos. Bloque "LEYENDA legible"
   al final de grafico-pro.css.
+- **Cuenta regresiva de la vela (dic-2026)**: debajo de la etiqueta del último precio, en la escala, cuánto falta
+  para que cierre la vela (como TradingView). Primitiva de Lightweight Charts
+  dibujada en la propia escala (app.js: `candleCd`, `priceAxisPaneViews` con zOrder 'top', mismo ancho/alto que
+  la etiqueta del precio); sale solo si la etiqueta del último precio está encendida.
 - **Preferencias en la cuenta**: con sesión iniciada, el estado se sube a la tabla
   `user_grafico_pro` (`scripts/sql/create_user_grafico_pro.sql`, Juan la corre una vez en Supabase).
   Sin la tabla o sin sesión, todo sigue guardándose solo en el navegador. La tabla YA existe en la base real
