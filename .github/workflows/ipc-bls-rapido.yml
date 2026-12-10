@@ -10,6 +10,9 @@ on:
       prueba:
         description: "si = probar sin esperar ni guardar"
         default: "no"
+      series:
+        description: "solo prueba: codigos BLS extra para comparar (coma)"
+        default: ""
   schedule:
     - cron: "7 10,11 * * *"
 
@@ -31,4 +34,5 @@ jobs:
           BLS_API_KEY: ${{ secrets.BLS_API_KEY }}
           PRUEBA: ${{ github.event.inputs.prueba || 'no' }}
           FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
+          PRUEBA_SERIES: ${{ github.event.inputs.series || '' }}
         run: node scripts/ipc_bls_rapido.mjs
