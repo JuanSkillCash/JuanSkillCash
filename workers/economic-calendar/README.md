@@ -4,6 +4,9 @@
 > dato, y el respaldo FRED del IPC esperaba 50 min. Ahora IPC/IPC subyacente (m/m y a/a) y PPI
 > prueban FRED desde los 3 min, pero SOLO aceptan la observación del mes anterior al anuncio
 > (`mesAnterior` en `FRED_MAP`), así nunca muestran el dato viejo. Se agregó `core cpi y/y` (CPILFENS).
+> Además el IPC se pide PRIMERO al BLS (`api.bls.gov`, sale a las 8:30 en punto). Sin llave, el BLS
+> responde "daily threshold reached" a Cloudflare: hace falta el secreto **`BLS_API_KEY`** (llave
+> gratis en data.bls.gov/registrationEngine/). Ver `?debug=1` → `debug.fred.bls`.
 
 > **9-dic-2026**: Nasdaq responde 403 al Worker (todos los días, aun con User-Agent de navegador) →
 > ningún evento tenía dato "Actual" (Juan lo notó con la decisión de la Fed). Se decidió activar FRED

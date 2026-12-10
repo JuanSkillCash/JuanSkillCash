@@ -708,6 +708,72 @@ async function intentaFred(evFF, env, debug) {
   }
 }
 
+// ===== BLS, fuente oficial del IPC (10-dic-2026) =====
+// El BLS publica el IPC a las 8:30 de Nueva York en su API (api.bls.gov). Nasdaq y FRED tardan
+// más (ese día, >15 min). Se calcula el % desde los índices publicados (3 decimales), igual que
+// el BLS. Solo se acepta el MES ANTERIOR al anuncio; una vez leído se guarda en KV y no se vuelve
+// a pedir (se pide como mucho 1 vez/min). Sin llave el BLS casi nunca responde desde Cloudflare
+// (cupo diario compartido por IP); con el secreto BLS_API_KEY (gratis) el cupo es 500/día.
+const BLS_URL = 'https://api.bls.gov/publicAPI/v2/timeseries/data/';
+const BLS_KV_PREFIX = 'blscpi:';
+const BLS_MAP = {
+  'cpi m/m': { serie: 'CUSR0000SA0', meses: 1 },
+  'core cpi m/m': { serie: 'CUSR0000SA0L1E', meses: 1 },
+  'cpi y/y': { serie: 'CUUR0000SA0', meses: 12 },
+  'core cpi y/y': { serie: 'CUUR0000SA0L1E', meses: 12 },
+};
+const blsEnVuelo = {};
+async function obtieneIpcBls(fechaNY, env, debug) {
+  const kv = env && env.CALENDARIO_KV;
+  const claveKV = BLS_KV_PREFIX + fechaNY;
+  if (kv) {
+    try {
+      const g = await kv.get(claveKV, 'json');
+      if (g && g.valores) { if (debug) debug.bls = { kv: g }; return g.valores; }
+      const ultimoIntento = await kv.get(claveKV + ':intento');
+      if (ultimoIntento && Date.now() - Number(ultimoIntento) < 55000) { if (debug) debug.bls = { esperando: 'ultimo intento hace <1 min' }; return null; }
+      await kv.put(claveKV + ':intento', String(Date.now()), { expirationTtl: 3600 });
+    } catch (_) { /* sigue */ }
+  }
+  const [y, m] = fechaNY.split('-').map(Number);
+  const yRef = m === 1 ? y - 1 : y, mRef = m === 1 ? 12 : m - 1;
+  try {
+    const resp = await fetchConTimeout(BLS_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'User-Agent': UA },
+      body: JSON.stringify({ seriesid: Object.values(BLS_MAP).map((c) => c.serie), startyear: String(yRef - 1), endyear: String(yRef), ...(env && env.BLS_API_KEY ? { registrationkey: env.BLS_API_KEY } : {}) }),
+    }, FETCH_TIMEOUT_MS);
+    const texto = await resp.text();
+    let data = null;
+    try { data = JSON.parse(texto); } catch (_) { if (debug) debug.bls = { status: resp.status, respuesta: texto.slice(0, 300) }; return null; }
+    if (debug) debug.bls = { status: resp.status, estado: data && data.status, mensaje: data && data.message };
+    const series = (data && data.Results && data.Results.series) || [];
+    const indice = {};
+    for (const se of series) {
+      indice[se.seriesID] = {};
+      for (const d of se.data || []) {
+        const v = Number(d.value);
+        if (/^M(0[1-9]|1[0-2])$/.test(d.period) && Number.isFinite(v)) indice[se.seriesID][d.year + '-' + d.period.slice(1)] = v;
+      }
+    }
+    const clave = (yy, mm) => { while (mm < 1) { mm += 12; yy--; } return yy + '-' + String(mm).padStart(2, '0'); };
+    const valores = {};
+    for (const [ev, cfg] of Object.entries(BLS_MAP)) {
+      const s2 = indice[cfg.serie] || {};
+      const ahora = s2[clave(yRef, mRef)], antes = s2[clave(yRef, mRef - cfg.meses)];
+      if (ahora == null || antes == null) continue;
+      valores[ev] = Math.round((ahora / antes - 1) * 1000) / 10; // % con 1 decimal
+    }
+    if (debug) debug.bls.valores = valores;
+    if (Object.keys(valores).length !== Object.keys(BLS_MAP).length) return null;
+    if (kv) { try { await kv.put(claveKV, JSON.stringify({ valores, mes: clave(yRef, mRef), leido: new Date().toISOString() }), { expirationTtl: 30 * 86400 }); } catch (_) { /* solo respaldo */ } }
+    return valores;
+  } catch (err) {
+    if (debug) debug.bls = { error: String(err) };
+    return null;
+  }
+}
+
 // ===== Reserva Federal, fuente oficial para "Federal Funds Rate" (9-dic-2026) =====
 // El comunicado del FOMC sale en federalreserve.gov a la hora exacta del anuncio, en
 // /newsevents/pressreleases/monetaryAAAAMMDDa.htm (fecha del anuncio, hora de Nueva York). Trae la
@@ -776,6 +842,19 @@ async function enriqueceConActual(evFF, filasNasdaqPorDia, env, debugNasdaq, deb
         actualTxt = formatNumero(oficial.hasta, 2) + '%';
         actualNum = oficial.hasta;
         fuenteActual = 'Reserva Federal (oficial)';
+      }
+    }
+  }
+  // IPC de EE.UU.: primero el BLS oficial (sale a la hora exacta; Nasdaq/FRED tardan)
+  if (BLS_MAP[claveEvento] && evFF.divisa === 'USD') {
+    const msDesde = Date.now() - Date.parse(evFF.fechaUTC);
+    if (msDesde >= 0 && msDesde < 3 * 86400000) {
+      if (!blsEnVuelo[diaNY]) blsEnVuelo[diaNY] = obtieneIpcBls(diaNY, env, debugFred).finally(() => { setTimeout(() => { delete blsEnVuelo[diaNY]; }, 0); });
+      const valores = await blsEnVuelo[diaNY];
+      if (valores && valores[claveEvento] != null) {
+        actualTxt = formatNumero(valores[claveEvento], 1) + '%';
+        actualNum = valores[claveEvento];
+        fuenteActual = 'BLS (oficial)';
       }
     }
   }
