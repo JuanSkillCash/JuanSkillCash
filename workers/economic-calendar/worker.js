@@ -727,7 +727,7 @@ const BLS_MAP = {
   'unemployment rate': { serie: 'LNS14000000', calc: 'directo', meses: 0 },
   'average hourly earnings m/m': { serie: 'CES0500000003', calc: 'pct', meses: 1 },
   'ppi m/m': { serie: 'WPSFD4', calc: 'pct', meses: 1 },
-  'core ppi m/m': { serie: 'WPSFD4131', calc: 'pct', meses: 1 },
+  'core ppi m/m': { serie: 'WPSFD49104', calc: 'pct', meses: 1 },
 };
 function formatoBls(clave, v) {
   const cfg = BLS_MAP[clave];
