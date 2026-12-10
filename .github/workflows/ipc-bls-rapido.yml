@@ -1,0 +1,33 @@
+name: IPC rapido (BLS oficial -> calendario)
+
+# Lo LANZA el Worker skillcash-calendario a las 8:20 de Nueva York los dias de IPC (workflow_dispatch,
+# arranca en segundos). Ver scripts/ipc_bls_rapido.mjs. El "schedule" es solo respaldo: en este
+# repo llega horas tarde, asi que arranca temprano (6:07 y 7:07 NY en invierno) y el script espera
+# hasta la hora del dato; si hoy no hay IPC termina al instante.
+on:
+  workflow_dispatch:
+    inputs:
+      prueba:
+        description: "si = probar sin esperar ni guardar"
+        default: "no"
+  schedule:
+    - cron: "7 10,11 * * *"
+
+concurrency:
+  group: ipc-bls-rapido
+  cancel-in-progress: false
+
+jobs:
+  ipc:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Esperar el IPC y entregarlo al calendario
+        env:
+          BLS_API_KEY: ${{ secrets.BLS_API_KEY }}
+          PRUEBA: ${{ github.event.inputs.prueba || 'no' }}
+        run: node scripts/ipc_bls_rapido.mjs

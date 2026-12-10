@@ -6,7 +6,13 @@
 > (`mesAnterior` en `FRED_MAP`), así nunca muestran el dato viejo. Se agregó `core cpi y/y` (CPILFENS).
 > Además el IPC se pide PRIMERO al BLS (`api.bls.gov`, sale a las 8:30 en punto). Sin llave, el BLS
 > responde "daily threshold reached" a Cloudflare: hace falta el secreto **`BLS_API_KEY`** (llave
-> gratis en data.bls.gov/registrationEngine/). Ver `?debug=1` → `debug.fred.bls`.
+> gratis en data.bls.gov/registrationEngine/). Ver `?debug=1` → `debug.fred.bls`. Aun con llave, el
+> BLS rechaza a Cloudflare por "Requests Per Second Limit" (IP compartida). Por eso existe el
+> **robot del IPC**: cron del Worker `20 12,13 * * *` (8:20 NY) lanza `.github/workflows/ipc-bls-rapido.yml`
+> (`scripts/ipc_bls_rapido.mjs`), que espera la hora del dato, consulta el BLS cada 3 s desde GitHub y
+> entrega el dato con `POST /bls-ipc` (cabecera `X-Clave` = BLS_API_KEY) → KV `blscpi:<día>`.
+> Necesita: secreto `GITHUB_TOKEN` en el Worker (token fino, "Actions: Read and write" sobre el repo)
+> y secreto `BLS_API_KEY` en GitHub. Estado sin secretos: `/robot-ipc-estado`.
 
 > **9-dic-2026**: Nasdaq responde 403 al Worker (todos los días, aun con User-Agent de navegador) →
 > ningún evento tenía dato "Actual" (Juan lo notó con la decisión de la Fed). Se decidió activar FRED

@@ -1050,10 +1050,78 @@ function calculaTtlSegundos(eventos, ahoraMs) {
   return faltaActualYaPublicable ? CACHE_SECONDS_NEAR_EVENT : CACHE_SECONDS_DEFAULT;
 }
 
+// ===== Robot del IPC (10-dic-2026) =====
+// El BLS limita consultas por segundo por IP y Cloudflare comparte IPs con miles de sitios, así
+// que desde aquí casi nunca contesta. Solución: a las 8:20 de Nueva York (cron de abajo, Cloudflare
+// es puntual; el "schedule" de GitHub llega horas tarde) este Worker LANZA el workflow
+// .github/workflows/ipc-bls-rapido.yml (necesita el secreto GITHUB_TOKEN: token fino con permiso
+// "Actions: Read and write" sobre el repo). El robot espera a las 8:30, le pregunta al BLS cada
+// 3 s y entrega el dato con POST /bls-ipc (autenticado con la misma BLS_API_KEY, que también está
+// como secreto en GitHub). El dato queda en KV blscpi:<día> y enriqueceConActual lo usa primero.
+// Dos horas UTC porque 8:20 NY = 13:20 UTC en invierno y 12:20 UTC en verano: lanzaRobotIpc solo
+// actúa si FALTAN entre 3 y 20 min para un "CPI m/m" de EE.UU. de hoy.
+const CRON_ROBOT_IPC = '20 12,13 * * *';
+const ROBOT_KV_PREFIX = 'robotipc:';
+const GITHUB_REPO = 'JuanSkillCash/JuanSkillCash';
+const GITHUB_WORKFLOW = 'ipc-bls-rapido.yml';
+
+async function buscaIpcDelDia(env, diaNY) {
+  let ff = await leerFFDesdeSupabase(env).catch(() => null);
+  if (!ff && env.CALENDARIO_KV) ff = await env.CALENDARIO_KV.get(FF_KV_KEY, 'json').catch(() => null);
+  const ev = ((ff && ff.eventos) || []).find((e) => e.divisa === 'USD' && String(e.evento).trim().toLowerCase() === 'cpi m/m'
+    && fechaEnZona(e.fechaUTC, 'America/New_York') === diaNY);
+  return ev ? ev.fechaUTC : null;
+}
+
+async function lanzaRobotIpc(env, opciones = {}) {
+  const hoy = fechaEnZona(new Date().toISOString(), 'America/New_York');
+  const fechaUTC = await buscaIpcDelDia(env, hoy);
+  if (!opciones.forzar) {
+    if (!fechaUTC) return { lanzado: false, motivo: 'hoy no hay IPC' };
+    const faltanMin = (Date.parse(fechaUTC) - Date.now()) / 60000;
+    if (faltanMin < 3 || faltanMin > 20) return { lanzado: false, motivo: 'fuera de la ventana', faltanMin };
+    if (env.CALENDARIO_KV && await env.CALENDARIO_KV.get(ROBOT_KV_PREFIX + hoy)) return { lanzado: false, motivo: 'ya lanzado hoy' };
+  }
+  if (!env.GITHUB_TOKEN) { console.log('[calendario] robot IPC: falta el secreto GITHUB_TOKEN'); return { lanzado: false, motivo: 'falta GITHUB_TOKEN' }; }
+  const resp = await fetchConTimeout(`https://api.github.com/repos/${GITHUB_REPO}/actions/workflows/${GITHUB_WORKFLOW}/dispatches`, {
+    method: 'POST',
+    headers: { 'Authorization': 'Bearer ' + env.GITHUB_TOKEN, 'Accept': 'application/vnd.github+json', 'User-Agent': 'skillcash-calendario', 'Content-Type': 'application/json' },
+    body: JSON.stringify({ ref: 'main', inputs: { prueba: opciones.prueba ? 'si' : 'no' } }),
+  }, FETCH_TIMEOUT_MS);
+  const ok = resp.status === 204;
+  const res = { lanzado: ok, status: resp.status, detalle: ok ? null : (await resp.text()).slice(0, 300) };
+  if (ok && !opciones.prueba && env.CALENDARIO_KV) await env.CALENDARIO_KV.put(ROBOT_KV_PREFIX + hoy, new Date().toISOString(), { expirationTtl: 3 * 86400 });
+  console.log('[calendario] robot IPC:', JSON.stringify(res));
+  return res;
+}
+
+async function recibeIpcDelRobot(request, env, url) {
+  const json = (obj, status = 200) => new Response(JSON.stringify(obj), { status, headers: { 'Content-Type': 'application/json' } });
+  if (!env.BLS_API_KEY || request.headers.get('X-Clave') !== env.BLS_API_KEY) return json({ error: 'no autorizado' }, 401);
+  let body;
+  try { body = await request.json(); } catch (_) { return json({ error: 'json inválido' }, 400); }
+  const { dia, mes, valores } = body || {};
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(String(dia)) || !/^\d{4}-\d{2}$/.test(String(mes)) || !valores) return json({ error: 'faltan datos' }, 400);
+  for (const k of Object.keys(BLS_MAP)) {
+    const v = valores[k];
+    if (typeof v !== 'number' || !Number.isFinite(v) || Math.abs(v) > 30) return json({ error: 'valor inválido: ' + k }, 400);
+  }
+  if (url.searchParams.get('prueba') === '1') return json({ ok: true, prueba: true, recibido: { dia, mes, valores } });
+  if (!env.CALENDARIO_KV) return json({ error: 'sin KV' }, 500);
+  const limpio = {};
+  for (const k of Object.keys(BLS_MAP)) limpio[k] = valores[k];
+  await env.CALENDARIO_KV.put(BLS_KV_PREFIX + dia, JSON.stringify({ valores: limpio, mes, leido: new Date().toISOString(), fuente: 'robot GitHub' }), { expirationTtl: 30 * 86400 });
+  return json({ ok: true });
+}
+
 export default {
   // Cron Trigger (configurado en el Worker, cada 30 min) - refresca la copia de Forex Factory en
   // KV. Pedirle esto a Forex Factory en cada visita del sitio es lo que causaba los 429.
   async scheduled(event, env, ctx) {
+    if (event.cron === CRON_ROBOT_IPC) {
+      ctx.waitUntil(lanzaRobotIpc(env).catch((err) => console.log('[calendario] robot IPC: falló -', String(err))));
+      return;
+    }
     ctx.waitUntil(refrescaCacheFF(env).catch((err) => console.log('[calendario] cron: falló refrescar Forex Factory -', String(err))));
   },
 
@@ -1069,6 +1137,23 @@ export default {
     }
 
     const url = new URL(request.url);
+    if (request.method === 'POST' && url.pathname === '/bls-ipc') return recibeIpcDelRobot(request, env, url);
+    if (url.pathname === '/robot-ipc-estado') {
+      // diagnóstico sin secretos: ¿hay día de IPC hoy?, ¿hay llaves puestas?, ¿qué guardó el robot?
+      const kv = env.CALENDARIO_KV;
+      const hoy = fechaEnZona(new Date().toISOString(), 'America/New_York');
+      const info = {
+        hoyNY: hoy,
+        ipcHoy: await buscaIpcDelDia(env, hoy),
+        blsApiKey: !!env.BLS_API_KEY, githubToken: !!env.GITHUB_TOKEN,
+        lanzado: kv ? await kv.get(ROBOT_KV_PREFIX + hoy) : null,
+        guardado: kv ? await kv.get(BLS_KV_PREFIX + hoy, 'json') : null,
+      };
+      if (url.searchParams.get('lanzar') === '1' && url.searchParams.get('clave') && url.searchParams.get('clave') === env.BLS_API_KEY) {
+        info.lanzamiento = await lanzaRobotIpc(env, { forzar: true, prueba: true });
+      }
+      return new Response(JSON.stringify(info, null, 1), { headers: { 'Content-Type': 'application/json' } });
+    }
     const cache = caches.default;
     // CACHE_VERSION: subirla en cada cambio de formato/traducciones para descartar de golpe las
     // copias viejas que cada centro de datos de Cloudflare tiene guardadas (caches.default es
