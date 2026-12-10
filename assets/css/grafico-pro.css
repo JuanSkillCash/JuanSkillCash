@@ -271,6 +271,10 @@ body.gp-tv-mode .gp-tools,body.gp-tv-mode .gp-top-ctrls,body.gp-tv-mode .gp-perp
 .gp-scale-btns button:hover{color:var(--gp-text);border-color:var(--gp-border)}
 .gp-scale-btns button.is-on{color:var(--gp-accent);background:rgba(91,141,239,.16);border-color:rgba(91,141,239,.35)}
 body.gp-tv-mode .gp-scale-btns{display:none}
+/* cuenta regresiva del cierre de la vela, debajo de la etiqueta del ultimo precio (app.js: paintCountdown) */
+.gp-countdown{position:absolute;z-index:3;pointer-events:none;box-sizing:border-box;padding:1px 4px 2px;font-size:11px;line-height:15px;font-variant-numeric:tabular-nums;text-align:left;padding-left:6px;border-radius:0 0 2px 2px;white-space:nowrap;overflow:hidden}
+.gp-countdown[hidden]{display:none}
+body.gp-tv-mode .gp-countdown{display:none}
 
 /* ---- buscador de simbolos como TradingView (dic-2026): mas ancho, logos, filtros y "+N" ---- */
 .gp-modal-sym{padding-top:6vh}

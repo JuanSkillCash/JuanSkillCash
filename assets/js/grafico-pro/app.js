@@ -1442,6 +1442,67 @@ function tickFunding(){
 }
 setInterval(tickFunding, 1000);
 
+/* ------------------------------ cuenta regresiva del cierre de la vela (dic-2026) ------------------------------
+   Como TradingView: debajo de la etiqueta del ultimo precio, en la escala de precio, cuanto le falta a la
+   vela en curso para cerrar. Mismo color que la etiqueta. Se ve solo si la etiqueta del ultimo precio esta
+   encendida y el precio esta dentro de la pantalla. Es solo una capa HTML encima: no toca datos ni velas. */
+const cdEl = document.createElement('div');
+cdEl.className = 'gp-countdown'; cdEl.id = 'gpCountdown'; cdEl.hidden = true;
+container.parentNode.appendChild(cdEl);
+function barCloseMs(t){
+  if(tfInfo.monthly || tfInfo.ms === TF_MS['1M']){ const d = new Date(t * 1000); return Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 1); }
+  return t * 1000 + tfInfo.ms;
+}
+function fmtLeft(s){
+  const d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60), x = s % 60;
+  if(d > 0) return d + 'd ' + pad(h) + 'h';
+  if(h > 0) return pad(h) + ':' + pad(m) + ':' + pad(x);
+  return pad(m) + ':' + pad(x);
+}
+function cdColor(p){
+  const o = mainSeries.options();
+  if(state.type === 'line') return o.color;
+  if(state.type === 'area') return o.lineColor;
+  if(p.color && p.color !== NONE) return p.color;
+  if(p.borderColor && p.borderColor !== NONE) return p.borderColor;
+  return p.close >= p.open ? (o.borderUpColor || o.upColor || CANDLE_UP) : (o.borderDownColor || o.downColor || CANDLE_DN);
+}
+function cdTextColor(c){
+  const m = /^#([0-9a-f]{6})/i.exec(c || '');
+  if(!m) return '#fff';
+  const n = parseInt(m[1], 16), l = (0.299 * (n >> 16) + 0.587 * (n >> 8 & 255) + 0.114 * (n & 255)) / 255;
+  return l > 0.6 ? '#131722' : '#fff';
+}
+let cdLast = '';
+function paintCountdown(){
+  requestAnimationFrame(paintCountdown);
+  let show = false, top = 0, w = 0, txt = '', bg = '', fg = '';
+  try {
+    if(mainSeries && bars.length && state.scaleOpts.lastLabel && !document.body.classList.contains('gp-tv-mode')){
+      const d = mainSeries.data(), p = d[d.length - 1];
+      const price = p ? (p.close != null ? p.close : p.value) : null;
+      const y = price != null ? mainSeries.priceToCoordinate(price) : null;
+      const h = chart.panes()[0].getHeight();
+      w = chart.priceScale(scaleSide()).width();
+      const left = Math.max(0, Math.floor((barCloseMs(bars[bars.length - 1].time) - Date.now()) / 1000));
+      if(y != null && w && y >= 0 && y <= h - 18){
+        show = true; top = Math.round(y + 9); txt = fmtLeft(left);
+        bg = cdColor(p); fg = cdTextColor(bg);
+      }
+    }
+  } catch(e){}
+  const key = show ? [top, w, txt, bg, state.scaleOpts.left ? 1 : 0].join('|') : '';
+  if(key === cdLast) return;
+  cdLast = key;
+  cdEl.hidden = !show;
+  if(!show) return;
+  cdEl.style.top = top + 'px'; cdEl.style.width = w + 'px';
+  cdEl.style.left = state.scaleOpts.left ? '0' : 'auto'; cdEl.style.right = state.scaleOpts.left ? 'auto' : '0';
+  cdEl.style.background = bg; cdEl.style.color = fg;
+  cdEl.textContent = txt;
+}
+requestAnimationFrame(paintCountdown);
+
 /* ------------------------------ dibujos ------------------------------ */
 function drawingsKey(){ return 'skc-gp-dibujos:' + state.symbol; }
 function loadDrawings(){ try { return JSON.parse(localStorage.getItem(drawingsKey()) || '[]'); } catch(e){ return []; } }
