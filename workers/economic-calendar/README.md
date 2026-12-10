@@ -1,5 +1,10 @@
 # Worker: calendario económico propio (Forex Factory + Nasdaq + FRED)
 
+> **10-dic-2026**: el IPC de EE.UU. se quedó en "Pendiente..." >15 min: Nasdaq tenía la fila pero sin
+> dato, y el respaldo FRED del IPC esperaba 50 min. Ahora IPC/IPC subyacente (m/m y a/a) y PPI
+> prueban FRED desde los 3 min, pero SOLO aceptan la observación del mes anterior al anuncio
+> (`mesAnterior` en `FRED_MAP`), así nunca muestran el dato viejo. Se agregó `core cpi y/y` (CPILFENS).
+
 > **9-dic-2026**: Nasdaq responde 403 al Worker (todos los días, aun con User-Agent de navegador) →
 > ningún evento tenía dato "Actual" (Juan lo notó con la decisión de la Fed). Se decidió activar FRED
 > como respaldo (secreto `FRED_API_KEY`). `worker.js` de esta carpeta se sincronizó con la versión

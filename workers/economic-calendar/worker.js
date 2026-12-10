@@ -325,11 +325,16 @@ const ALIAS_FF_A_NASDAQ = {
 // muestre el dato nuevo - no se intenta FRED antes de ese tiempo, para no mostrar por error el
 // dato del periodo ANTERIOR como si fuera el recién publicado.
 const FRED_MAP = {
-  'cpi m/m': { serie: 'CPIAUCSL', calc: 'pctMoM', latenciaMin: 50, decimales: 1 },
-  'core cpi m/m': { serie: 'CPILFESL', calc: 'pctMoM', latenciaMin: 50, decimales: 1 },
-  'cpi y/y': { serie: 'CPIAUCNS', calc: 'pctYoY', latenciaMin: 50, decimales: 1 },
-  'ppi m/m': { serie: 'PPIFIS', calc: 'pctMoM', latenciaMin: 120, decimales: 1 },
-  'core ppi m/m': { serie: 'PPIFES', calc: 'pctMoM', latenciaMin: 120, decimales: 1 },
+  // mesAnterior (10-dic-2026): solo se acepta la observación si es la del MES ANTERIOR al anuncio
+  // (el IPC de diciembre publica noviembre). Con ese candado ya no hace falta esperar 50 min por
+  // miedo a mostrar el dato viejo: se prueba desde los 3 min. Ese día Nasdaq tardó >15 min en
+  // poner el IPC y el calendario se quedaba en "Pendiente...".
+  'cpi m/m': { serie: 'CPIAUCSL', calc: 'pctMoM', latenciaMin: 3, decimales: 1, mesAnterior: true },
+  'core cpi m/m': { serie: 'CPILFESL', calc: 'pctMoM', latenciaMin: 3, decimales: 1, mesAnterior: true },
+  'cpi y/y': { serie: 'CPIAUCNS', calc: 'pctYoY', latenciaMin: 3, decimales: 1, mesAnterior: true },
+  'core cpi y/y': { serie: 'CPILFENS', calc: 'pctYoY', latenciaMin: 3, decimales: 1, mesAnterior: true },
+  'ppi m/m': { serie: 'PPIFIS', calc: 'pctMoM', latenciaMin: 3, decimales: 1, mesAnterior: true },
+  'core ppi m/m': { serie: 'PPIFES', calc: 'pctMoM', latenciaMin: 3, decimales: 1, mesAnterior: true },
   'unemployment claims': { serie: 'ICSA', calc: 'ultimoEntreMilK', latenciaMin: 15, decimales: 0 },
   'non-farm employment change': { serie: 'PAYEMS', calc: 'diferenciaK', latenciaMin: 140, decimales: 0 },
   'unemployment rate': { serie: 'UNRATE', calc: 'ultimoDirectoPct', latenciaMin: 140, decimales: 1 },
@@ -682,6 +687,14 @@ async function intentaFred(evFF, env, debug) {
     // series trimestrales como el PIB) - si es más vieja que eso, FRED probablemente no se ha
     // actualizado todavía para este periodo, mejor no mostrar nada que mostrar algo viejo
     if (!obs.length || (Date.now() - Date.parse(obs[0].fecha)) / 86400000 > 110) return null;
+    if (cfg.mesAnterior) {
+      const [y, m] = fechaEnZona(evFF.fechaUTC, 'America/New_York').split('-').map(Number);
+      const esperado = (m === 1 ? (y - 1) + '-12' : y + '-' + String(m - 1).padStart(2, '0')) + '-01';
+      if (obs[0].fecha !== esperado) {
+        if (debug) debug[clave] = { serie: cfg.serie, esperando: 'FRED aun sin el mes ' + esperado, obsMasNueva: obs[0].fecha };
+        return null;
+      }
+    }
     if (cfg.soloFechaPosterior && obs[0].fecha <= fechaEnZona(evFF.fechaUTC, 'America/New_York')) {
       if (debug) debug[clave] = { serie: cfg.serie, esperando: 'aun sin observacion posterior al anuncio', obsMasNueva: obs[0].fecha };
       return null;
