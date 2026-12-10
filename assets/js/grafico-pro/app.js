@@ -304,6 +304,7 @@ function createMainSeries(){
   else mainSeries = chart.addSeries(LW.CandlestickSeries, { ...common, upColor: state.type === 'hollow' ? 'rgba(0,0,0,0)' : CANDLE_UP, downColor: CANDLE_DN,
     borderUpColor: CANDLE_UP, borderDownColor: CANDLE_DN, wickUpColor: CANDLE_UP, wickDownColor: CANDLE_DN }, 0);
   mainSeries.priceScale().applyOptions({ mode: SCALE_MODE[state.scale] || 0, invertScale: !!so.invert });
+  mainSeries.attachPrimitive(candleCd);
   if(window.gpDraw) window.gpDraw.setSeries(mainSeries);
   if(typeof attachVolumeProfiles === 'function' && vpPrims.length) attachVolumeProfiles();
   return mainSeries;
@@ -1441,6 +1442,71 @@ function tickFunding(){
   el.textContent = pad(Math.floor(s / 3600)) + ':' + pad(Math.floor(s % 3600 / 60)) + ':' + pad(s % 60);
 }
 setInterval(tickFunding, 1000);
+
+/* Cuenta regresiva de la vela (dic-2026, como TradingView): cajita en la escala de precio, pegada
+   debajo de la etiqueta del ultimo precio y del mismo color/ancho, con lo que falta para que cierre la
+   vela actual segun la temporalidad (hora del exchange). Es una "primitiva" de Lightweight Charts que
+   se dibuja en la propia escala por encima de las demas etiquetas (zOrder 'top'), para que no la tapen
+   las etiquetas de los indicadores. Se oculta si la etiqueta del ultimo precio esta apagada. */
+function candleCdText(){
+  const last = bars[bars.length - 1];
+  if(!last) return '';
+  const t = last.time * 1000;
+  const end = state.tf === '1M' ? nextBarStart(t, '1M') : t + tfInfo.ms;
+  const s = Math.max(0, Math.floor((end - window.GPDatos.serverNow()) / 1000));
+  const d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60), sec = s % 60;
+  if(d > 0) return d + 'd ' + pad(h) + 'h';
+  if(h > 0) return pad(h) + ':' + pad(m) + ':' + pad(sec);
+  return pad(m) + ':' + pad(sec);
+}
+function cdTextColor(c){
+  let r, g, b;
+  const m = /^#([0-9a-f]{6})/i.exec(c || '');
+  if(m){ const n = parseInt(m[1], 16); r = n >> 16; g = n >> 8 & 255; b = n & 255; }
+  else { const q = /rgba?\(([^)]+)\)/.exec(c || ''); if(!q) return '#ffffff'; [r, g, b] = q[1].split(',').map(Number); }
+  return (0.299 * r + 0.587 * g + 0.114 * b) > 150 ? '#131722' : '#ffffff';
+}
+const candleCd = (() => {
+  /* medidas de la etiqueta de precio de Lightweight Charts con letra de 12px: alto ~16,5px y
+     ancho = texto + 16,5px (se comprobo con capturas) */
+  const LBL_H = 16.5, LBL_PAD = 16.5, FONT = "12px 'Space Grotesk', sans-serif";
+  let series = null, req = null, lv = null;
+  const renderer = {
+    draw(target){
+      if(!series || !lv || lv.noData || !bars.length || !state.scaleOpts.lastLabel) return;
+      const y = series.priceToCoordinate(lv.price);
+      if(y == null) return;
+      target.useMediaCoordinateSpace(({ context: ctx, mediaSize }) => {
+        const top = Math.round((y + LBL_H / 2) * 2) / 2;
+        if(top < 0 || top > mediaSize.height - LBL_H) return;
+        const txt = candleCdText(); if(!txt) return;
+        ctx.save();
+        ctx.font = FONT;
+        const pw = ctx.measureText(fmt(lv.price)).width + LBL_PAD;
+        const w = Math.min(mediaSize.width, Math.max(pw, ctx.measureText(txt).width + LBL_PAD));
+        const left = state.scaleOpts.left ? mediaSize.width - w : 0;
+        ctx.fillStyle = lv.color || '#5b8def';
+        ctx.beginPath();
+        if(ctx.roundRect) ctx.roundRect(left, top, w, LBL_H, state.scaleOpts.left ? [0, 0, 0, 2] : [0, 0, 2, 0]);
+        else ctx.rect(left, top, w, LBL_H);
+        ctx.fill();
+        ctx.fillStyle = cdTextColor(lv.color);
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(txt, left + w / 2, top + LBL_H / 2 + 0.5);
+        ctx.restore();
+      });
+    },
+  };
+  const paneView = { zOrder(){ return 'top'; }, renderer(){ return renderer; } };
+  return {
+    attached(p){ series = p.series; req = p.requestUpdate; },
+    detached(){ series = null; req = null; },
+    updateAllViews(){ try { lv = series ? series.lastValueData(true) : null; } catch(e){ lv = null; } },
+    priceAxisPaneViews(){ return [paneView]; },
+    tick(){ if(req) req(); },
+  };
+})();
+setInterval(() => candleCd.tick(), 1000);
 
 /* ------------------------------ dibujos ------------------------------ */
 function drawingsKey(){ return 'skc-gp-dibujos:' + state.symbol; }
