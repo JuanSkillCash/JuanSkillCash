@@ -13,6 +13,12 @@
 > entrega el dato con `POST /bls-ipc` (cabecera `X-Clave` = BLS_API_KEY) → KV `blscpi:<día>`.
 > Necesita: secreto `GITHUB_TOKEN` en el Worker (token fino, "Actions: Read and write" sobre el repo)
 > y secreto `BLS_API_KEY` en GitHub. Estado sin secretos: `/robot-ipc-estado`.
+> **Ampliado el mismo día** a todo lo del BLS (`BLS_MAP`): IPC (4), nóminas NFP (`CES0000000001`,
+> diferencia en K), tasa de desempleo (`LNS14000000`), salario por hora m/m (`CES0500000003`), PPI m/m
+> (`WPSFD4`) y PPI subyacente m/m (`WPSFD49104`; OJO `WPSFD4131` NO es, se comprobó). Las 9 series se
+> verificaron contra FRED con el modo prueba del workflow (`prueba=si`, y `series=` para comparar
+> códigos candidatos). Orden por evento: oficial (BLS / Fed) → Nasdaq → FRED; el primero que tenga
+> el dato es el que se muestra.
 
 > **9-dic-2026**: Nasdaq responde 403 al Worker (todos los días, aun con User-Agent de navegador) →
 > ningún evento tenía dato "Actual" (Juan lo notó con la decisión de la Fed). Se decidió activar FRED
