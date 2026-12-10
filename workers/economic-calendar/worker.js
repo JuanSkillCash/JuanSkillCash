@@ -738,15 +738,21 @@ async function obtieneIpcBls(fechaNY, env, debug) {
   const [y, m] = fechaNY.split('-').map(Number);
   const yRef = m === 1 ? y - 1 : y, mRef = m === 1 ? 12 : m - 1;
   try {
-    const resp = await fetchConTimeout(BLS_URL, {
+    const pedirBls = () => fetchConTimeout(BLS_URL, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'User-Agent': UA },
       body: JSON.stringify({ seriesid: Object.values(BLS_MAP).map((c) => c.serie), startyear: String(yRef - 1), endyear: String(yRef), ...(env && env.BLS_API_KEY ? { registrationkey: env.BLS_API_KEY } : {}) }),
     }, FETCH_TIMEOUT_MS);
+    // el BLS limita consultas POR SEGUNDO por IP (y Cloudflare comparte IPs): reintenta con pausa
+    let resp = await pedirBls();
+    for (let i = 0; i < 3 && resp.status === 429; i++) {
+      await new Promise((r) => setTimeout(r, 700 + Math.random() * 900));
+      resp = await pedirBls();
+    }
     const texto = await resp.text();
     let data = null;
-    try { data = JSON.parse(texto); } catch (_) { if (debug) debug.bls = { status: resp.status, respuesta: texto.slice(0, 300) }; return null; }
-    if (debug) debug.bls = { status: resp.status, estado: data && data.status, mensaje: data && data.message };
+    try { data = JSON.parse(texto); } catch (_) { if (debug) debug.bls = { status: resp.status, conLlave: !!(env && env.BLS_API_KEY), respuesta: texto.slice(0, 300) }; return null; }
+    if (debug) debug.bls = { status: resp.status, conLlave: !!(env && env.BLS_API_KEY), estado: data && data.status, mensaje: data && data.message };
     const series = (data && data.Results && data.Results.series) || [];
     const indice = {};
     for (const se of series) {
