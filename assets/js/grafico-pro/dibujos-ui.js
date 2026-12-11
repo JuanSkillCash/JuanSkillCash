@@ -10,7 +10,7 @@
 'use strict';
 const STYLE_KEY = 'skc-gp-dibujo-estilos';
 const BAR_KEY = 'skc-gp-barra-dibujo';
-const D = window.GPDibujos;
+const D = window.GPDibujos, U = D.util;
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const svg = inner => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + inner + '</svg>';
 const IC = {
@@ -59,6 +59,11 @@ function defaultStyle(type){ const all = loadDefaults(); return all[type] || nul
 function init(o){
   const draw = o.draw, wrap = o.wrap, toast = o.toast || (() => {});
   const touchUI = window.matchMedia ? matchMedia('(hover: none), (pointer: coarse)').matches : false;
+  // listeners de window/document y de botones de la pagina: se anotan para poder quitarlos (destroy)
+  const offs = [];
+  function on(target, type, fn, op){ target.addEventListener(type, fn, op); offs.push(() => target.removeEventListener(type, fn, op)); }
+  // una sola interfaz por grafico: si se vuelve a iniciar, la anterior se quita entera
+  if(wrap.__gpDrawUI && typeof wrap.__gpDrawUI.destroy === 'function') wrap.__gpDrawUI.destroy();
 
   /* ================= barra flotante ================= */
   const bar = document.createElement('div');
@@ -108,7 +113,7 @@ function init(o){
     bar.style.left = Math.max(4, Math.min(W - bw - 4, x)) + 'px';
     bar.style.top = Math.max(4, Math.min(H - bh - 4, y)) + 'px';
   }
-  window.addEventListener('resize', placeBar);
+  on(window, 'resize', placeBar);
   // arrastrar la barra desde el "agarre"
   bar.addEventListener('pointerdown', e => {
     if(!e.target.closest('[data-db="grip"]')) return;
@@ -120,11 +125,11 @@ function init(o){
       bar.style.top = Math.max(4, Math.min(wrap.clientHeight - bar.offsetHeight - 4, y)) + 'px';
     };
     const up = () => {
-      window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up);
+      window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up);
       barPos = { x: (bar.offsetLeft + bar.offsetWidth / 2) / wrap.clientWidth, y: bar.offsetTop };
       try { localStorage.setItem(BAR_KEY, JSON.stringify(barPos)); } catch(err){}
     };
-    window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up);
+    window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
   });
   bar.addEventListener('dblclick', e => { if(e.target.closest('[data-db="grip"]')){ barPos = null; try { localStorage.removeItem(BAR_KEY); } catch(err){} placeBar(); } });
   bar.addEventListener('click', e => {
@@ -202,11 +207,11 @@ function init(o){
     pop.oninput = pop.onchange = null;
     placePop(anchor);
   }
-  document.addEventListener('pointerdown', e => {
+  on(document, 'pointerdown', e => {
     if(!pop.hidden && !e.target.closest('#gpDrawPop') && !e.target.closest('#gpDrawBar')) closePop();
     if(!menu.hidden && !e.target.closest('#gpDrawMenu')) closeMenu();
   }, true);
-  document.addEventListener('keydown', e => { if(e.key === 'Escape'){ closePop(); closeMenu(); } });
+  on(document, 'keydown', e => { if(e.key === 'Escape'){ closePop(); closeMenu(); } });
 
   /* ================= menu (clic derecho / "mas" / pulsacion larga) ================= */
   const it = (act, label, icon, key, extra) => '<button type="button" data-dm="' + act + '"' + (extra || '') + '>' + (icon ? icon.replace('<svg ', '<svg class="gp-cx-ic" ') : '<span class="gp-ck"></span>') +
@@ -248,7 +253,7 @@ function init(o){
   }
   // tras mantener presionado (tactil) el navegador lanza un "clic" al soltar el dedo: sin esto cerraria el menu recien abierto
   let menuAt = 0;
-  window.addEventListener('click', e => { if(menu.contains(e.target)){ menuAt = 0; return; } if(e.pointerType === 'touch' && Date.now() - menuAt < 700){ e.stopPropagation(); e.preventDefault(); menuAt = 0; } }, true);
+  on(window, 'click', e => { if(menu.contains(e.target)){ menuAt = 0; return; } if(e.pointerType === 'touch' && Date.now() - menuAt < 700){ e.stopPropagation(); e.preventDefault(); menuAt = 0; } }, true);
   function closeMenu(){ menu.hidden = true; }
   menu.addEventListener('click', e => {
     const sb = e.target.closest('.gp-cx-subbtn'); if(sb){ sb.parentElement.classList.toggle('is-open'); return; }
@@ -257,7 +262,7 @@ function init(o){
     closeMenu();
     if(act === 'props') openProps(list.length > 1 ? null : list[0]);
     else if(act === 'clone') draw.clone();
-    else if(act === 'copy'){ const n = draw.copy(); toast(n > 1 ? n + ' dibujos copiados (Ctrl + V para pegar, también en otro par)' : 'Dibujo copiado (Ctrl + V para pegar, también en otro par)'); }
+    else if(act === 'copy'){ const n = draw.copy(); toast(n < 0 ? 'No se pudo copiar: el navegador no tiene más espacio.' : n > 1 ? n + ' dibujos copiados (Ctrl + V para pegar, también en otro par)' : 'Dibujo copiado (Ctrl + V para pegar, también en otro par)'); }
     else if(act === 'paste') draw.paste();
     else if(act.startsWith('order-')) draw.order(act.slice(6));
     else if(act === 'lock'){ const on = !list.every(x => x.locked); draw.lock(on); }
@@ -286,8 +291,8 @@ function init(o){
     const r = dlg.getBoundingClientRect(), dx = e.clientX - r.left, dy = e.clientY - r.top;
     const mv = ev => { dlg.style.position = 'fixed'; dlg.style.margin = '0';
       dlg.style.left = Math.max(0, Math.min(innerWidth - r.width, ev.clientX - dx)) + 'px'; dlg.style.top = Math.max(0, Math.min(innerHeight - 60, ev.clientY - dy)) + 'px'; };
-    const up = () => { window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); };
-    window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up);
+    const up = () => { window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up); };
+    window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
   });
   let ed = null; // { ids, multi, snap, isNew, d }
 
@@ -330,22 +335,22 @@ function init(o){
   const FREE = ['brush', 'highlighter'];
   function coordsTab(d){
     if(FREE.includes(d.type)) return '<p class="gp-muted gp-set-note">Los trazos a mano alzada no tienen puntos para escribir a mano: muévelos arrastrándolos o con las flechas del teclado (1 vela / 1 tick).</p>';
-    const names = POINT_NAMES[d.type] || [], step = draw.tick();
+    const names = POINT_NAMES[d.type] || [], tk = draw.tick(), step = U.tickStr(tk, tk), P = v => U.tickStr(v, tk);
     const onlyPrice = d.type === 'hline', onlyBar = d.type === 'vline';
     let h = '<p class="gp-muted gp-set-note">Precio y vela de cada punto. La fecha es la de esa vela (puedes cambiar cualquiera de las dos).</p>';
     d.points.forEach((pt, i) => {
       if(d.type === 'regression' && i > 1) return;
       const l = draw.timeToLogical(pt.t);
       h += '<div class="gp-set-group">' + (names[i] || (d.points.length > 1 ? 'Punto ' + (i + 1) : 'Punto')) + '</div>' +
-        (onlyBar ? '' : '<div class="gp-dp-row"><span class="gp-dp-lbl">Precio</span><span class="gp-dp-ctl"><input type="number" inputmode="decimal" name="pt' + i + '.p" value="' + draw.roundTick(pt.p) + '" step="' + step + '" aria-label="Precio del punto ' + (i + 1) + '"></span></div>') +
+        (onlyBar ? '' : '<div class="gp-dp-row"><span class="gp-dp-lbl">Precio</span><span class="gp-dp-ctl"><input type="number" inputmode="decimal" name="pt' + i + '.p" value="' + P(pt.p) + '" step="' + step + '" aria-label="Precio del punto ' + (i + 1) + '"></span></div>') +
         (onlyPrice ? '' : '<div class="gp-dp-row"><span class="gp-dp-lbl">Vela n.º</span><span class="gp-dp-ctl"><input type="number" inputmode="numeric" name="pt' + i + '.b" value="' + (l == null ? '' : Math.round(l)) + '" step="1" aria-label="Vela del punto ' + (i + 1) + '">' +
           '<input type="datetime-local" name="pt' + i + '.d" value="' + toLocalInput(pt.t) + '" aria-label="Fecha del punto ' + (i + 1) + '"></span></div>');
     });
     if(d.type === 'rect'){
       const hi = Math.max(d.points[0].p, d.points[1].p), lo = Math.min(d.points[0].p, d.points[1].p);
       h += '<div class="gp-set-group">Precios del rectángulo</div>' +
-        '<div class="gp-dp-row"><span class="gp-dp-lbl">Precio superior</span><span class="gp-dp-ctl"><input type="number" inputmode="decimal" name="rect.top" value="' + draw.roundTick(hi) + '" step="' + step + '"></span></div>' +
-        '<div class="gp-dp-row"><span class="gp-dp-lbl">Precio inferior</span><span class="gp-dp-ctl"><input type="number" inputmode="decimal" name="rect.bot" value="' + draw.roundTick(lo) + '" step="' + step + '"></span></div>' +
+        '<div class="gp-dp-row"><span class="gp-dp-lbl">Precio superior</span><span class="gp-dp-ctl"><input type="number" inputmode="decimal" name="rect.top" value="' + P(hi) + '" step="' + step + '"></span></div>' +
+        '<div class="gp-dp-row"><span class="gp-dp-lbl">Precio inferior</span><span class="gp-dp-ctl"><input type="number" inputmode="decimal" name="rect.bot" value="' + P(lo) + '" step="' + step + '"></span></div>' +
         '<div class="gp-dp-info" data-rectinfo>' + rectInfo(d) + '</div>';
     }
     return h;
@@ -355,7 +360,9 @@ function init(o){
     const nb = Math.abs(draw.barCount(d.points[0].t, d.points[1].t)), sec = Math.abs(d.points[1].t - d.points[0].t);
     const dd = Math.floor(sec / 86400), hh = Math.floor(sec % 86400 / 3600), mm = Math.floor(sec % 3600 / 60);
     const dur = (dd ? dd + 'd ' : '') + (hh ? hh + 'h ' : '') + (!dd && mm ? mm + 'm' : '') || '0m';
-    return '<span>Altura: <b>' + o.fmt(diff) + '</b> · <b>' + (lo ? (diff / lo * 100).toFixed(2) : '0') + '%</b> · <b>' + Math.round(diff / draw.tick()) + ' ticks</b></span>' +
+    // % de la altura respecto del precio inferior; si el inferior es 0 no hay referencia: se muestra "—%" (no un 0 % falso)
+    const pc = U.pctChange(lo, hi);
+    return '<span>Altura: <b>' + o.fmt(diff) + '</b> · <b>' + (pc == null ? '—%' : pc.toFixed(2) + '%') + '</b> · <b>' + Math.round(diff / draw.tick()) + ' ticks</b></span>' +
       '<span>Duración: <b>' + nb + ' velas</b> · <b>' + dur.trim() + '</b></span>';
   }
   function visTab(vis){
@@ -382,6 +389,9 @@ function init(o){
     const multi = !d && list.length > 1;
     const one = multi ? null : (d || list[0]);
     ed = { ids: list.map(x => x.id), multi, snap: draw.snapshot(), isNew: !!isNew, type: one && one.type, applied: false };
+    // rectangulo: que punto es el "superior" se decide UNA vez (no en cada tecla). Si no, al escribir 3825 en el
+    // superior, el "3" lo dejaba momentaneamente abajo y el resto de las teclas iba a parar al otro punto (bug real)
+    if(one && one.type === 'rect' && one.points.length > 1) ed.iHi = one.points[0].p >= one.points[1].p ? 0 : 1;
     $title().textContent = multi ? list.length + ' dibujos' : D.TOOL_NAMES[one.type].replace(/ \(.*\)$/, '');
     let tabs;
     if(multi) tabs = [['dis', 'Desplazamiento', displaceTab()], ['vis', 'Visibilidad', visTab(list[0].vis)]];
@@ -422,17 +432,19 @@ function init(o){
     // coordenadas
     const pts = d.points.map(p => ({ ...p }));
     pts.forEach((pt, i) => {
-      const pv = parseFloat(fd.get('pt' + i + '.p')); if(isFinite(pv) && fd.has('pt' + i + '.p')) pt.p = pv;
+      if(changedName === 'pt' + i + '.p'){ const pv = parseFloat(fd.get(changedName)); if(isFinite(pv)) pt.p = pv; }
       if(changedName === 'pt' + i + '.d'){ const t = fromLocalInput(fd.get('pt' + i + '.d')); if(t != null){ const l = draw.timeToLogical(t); pt.t = draw.logicalToTime(Math.round(l)); } }
       else if(fd.has('pt' + i + '.b')){ const b = parseFloat(fd.get('pt' + i + '.b')); if(isFinite(b)){ const l0 = draw.timeToLogical(pt.t); if(l0 == null || Math.round(l0) !== Math.round(b)) pt.t = draw.logicalToTime(Math.round(b)); } }
     });
     if(d.type === 'rect' && (changedName === 'rect.top' || changedName === 'rect.bot')){
       const v = parseFloat(fd.get(changedName));
       if(isFinite(v)){
-        const iHi = pts[0].p >= pts[1].p ? 0 : 1, k = changedName === 'rect.top' ? iHi : 1 - iHi;
-        pts[k].p = v;
+        const iHi = rectHi(pts), k = changedName === 'rect.top' ? iHi : 1 - iHi;
+        pts[k].p = v; // solo ese punto; el otro no se toca
       }
     }
+    // si se escribio el precio de un punto, ahi si se vuelve a ver cual queda arriba
+    if(d.type === 'rect' && ed && /^pt[01]\.p$/.test(changedName || '')) ed.iHi = pts[0].p >= pts[1].p ? 0 : 1;
     if(d.type === 'hline') pts.forEach(p => { p.t = d.points[0].t; });
     d.points = pts;
     // visibilidad
@@ -447,6 +459,7 @@ function init(o){
     });
     if(Object.keys(vis).length) d.vis = vis; else delete d.vis;
   }
+  const rectHi = pts => ed && ed.iHi != null ? ed.iHi : (pts[0].p >= pts[1].p ? 0 : 1);
   /* despues de escribir coordenadas: actualiza los demas campos que dependen (fecha <-> vela, precios del rectangulo) */
   function syncCoordFields(d, changedName){
     d.points.forEach((pt, i) => {
@@ -454,12 +467,13 @@ function init(o){
       const l = draw.timeToLogical(pt.t);
       if(b && changedName !== 'pt' + i + '.b' && l != null) b.value = Math.round(l);
       if(dt && changedName !== 'pt' + i + '.d') dt.value = toLocalInput(pt.t);
-      const p = form.elements['pt' + i + '.p']; if(p && changedName !== 'pt' + i + '.p' && changedName && changedName.startsWith('rect.')) p.value = draw.roundTick(pt.p);
+      const p = form.elements['pt' + i + '.p']; if(p && changedName !== 'pt' + i + '.p' && changedName && changedName.startsWith('rect.')) p.value = U.tickStr(pt.p, draw.tick());
     });
     if(d.type === 'rect'){
       const top = form.elements['rect.top'], bot = form.elements['rect.bot'];
-      if(top && changedName !== 'rect.top') top.value = draw.roundTick(Math.max(d.points[0].p, d.points[1].p));
-      if(bot && changedName !== 'rect.bot') bot.value = draw.roundTick(Math.min(d.points[0].p, d.points[1].p));
+      const iHi = rectHi(d.points); // cada campo sigue a SU punto (no "el mayor"/"el menor" de cada momento)
+      if(top && changedName !== 'rect.top') top.value = U.tickStr(d.points[iHi].p, draw.tick());
+      if(bot && changedName !== 'rect.bot') bot.value = U.tickStr(d.points[1 - iHi].p, draw.tick());
       const info = form.querySelector('[data-rectinfo]'); if(info) info.innerHTML = rectInfo(d);
     }
   }
@@ -510,7 +524,7 @@ function init(o){
       const pv = parseFloat(fd.get('dis.pv')), bv = Math.round(parseFloat(fd.get('dis.bv'))), pop_ = fd.get('dis.pop'), bop = fd.get('dis.bop');
       draw.update(ed.ids, d => {
         if(d.locked) return;
-        if(isFinite(pv) && (pv !== 0 || pop_ === '=')) d.points = d.points.map(p => ({ t: p.t, p: pop_ === '+' ? p.p + pv : pop_ === '-' ? p.p - pv : pop_ === '*' ? p.p * pv : pop_ === '/' ? (pv ? p.p / pv : p.p) : pv }));
+        if(isFinite(pv) && (pv !== 0 || pop_ === '=')) d.points = d.points.map(p => ({ t: p.t, p: U.cleanNum(pop_ === '+' ? p.p + pv : pop_ === '-' ? p.p - pv : pop_ === '*' ? p.p * pv : pop_ === '/' ? (pv ? p.p / pv : p.p) : pv) }));
         if(isFinite(bv) && bv) d.points = d.points.map(p => ({ t: draw.logicalToTime(draw.timeToLogical(p.t) + (bop === '-' ? -bv : bv)), p: p.p }));
         readInto(d, null); // visibilidad
       }, true);
@@ -545,9 +559,17 @@ function init(o){
     o.onChanged && o.onChanged();
   }
   // en cada boton (no en document) para que el clic no llegue al cierre general de menus de app.js
-  ['gpUndo', 'gpRedo', 'gpDrawEye'].forEach(id => { const el = document.getElementById(id); if(el) el.addEventListener('click', e => { e.stopPropagation(); onTool(e); }); });
+  ['gpUndo', 'gpRedo', 'gpDrawEye'].forEach(id => { const el = document.getElementById(id); if(el) on(el, 'click', e => { e.stopPropagation(); onTool(e); }); });
 
-  return {
+  function destroy(){
+    offs.splice(0).forEach(f => f());
+    [bar, pop, menu, modal].forEach(el => el.remove());
+    document.body.classList.remove('gp-modal-open');
+    if(wrap.__gpDrawUI === api) wrap.__gpDrawUI = null;
+  }
+  const api = {
+    destroy,
+    listeners: () => offs.length,
     onSelect: () => { closePop(); renderBar(); },
     refresh: renderBar,
     openProps: (d, tab, isNew) => openProps(d, tab, isNew),
@@ -556,6 +578,8 @@ function init(o){
     textNew: (d, done) => { done('', true); const nd = draw.get(d.id); if(nd) openProps(nd, 'text', true); },
     isOpen: () => !modal.hidden,
   };
+  wrap.__gpDrawUI = api;
+  return api;
 }
 
 window.GPDibujosUI = { init, defaultStyle };

@@ -17,8 +17,12 @@ function check(name, cond, info){ results.push({ name, ok: !!cond, info }); cons
 const IV = { '1m': 6e4, '5m': 3e5, '15m': 9e5, '1h': 36e5, '4h': 144e5, '1d': 864e5, '1w': 6048e5 };
 function price(t, k){ const h = t / 36e5; return (92000 + 3000 * Math.sin(h / 40) + 1200 * Math.sin(h / 7.3) + 400 * Math.sin(h * 1.7)) * k; }
 function klines(url){
-  const u = new URL(url), iv = IV[u.searchParams.get('interval')] || 36e5;
-  const k = /ETH/.test(u.searchParams.get('symbol') || '') ? 1 / 30 : 1;
+  const u = new URL(url), sym = u.searchParams.get('symbol') || '';
+  if(u.searchParams.get('interval') === '1M') return monthly(u);
+  const iv = IV[u.searchParams.get('interval')] || 36e5;
+  // TINY: moneda de precio muy chico (0,0000092...) para probar ticks de 10 decimales
+  const k = /ETH/.test(sym) ? 1 / 30 : /TINY/.test(sym) ? 1e-10 : 1;
+  const fx = v => k < 1e-6 ? String(+v.toPrecision(11)) : v.toFixed(2);
   const lim = Math.min(+u.searchParams.get('limit') || 500, 1000);
   let end = +u.searchParams.get('endTime') || Date.UTC(2026, 11, 11, 12);
   end = Math.floor(Math.min(end, Date.UTC(2026, 11, 11, 12)) / iv) * iv;
@@ -26,7 +30,19 @@ function klines(url){
   for(let i = lim - 1; i >= 0; i--){
     const t = end - i * iv; if(t < start0) continue;
     const o = price(t - iv, k), c = price(t, k), sp = 150 * k;
-    out.push([t, o.toFixed(2), (Math.max(o, c) + sp).toFixed(2), (Math.min(o, c) - sp).toFixed(2), c.toFixed(2), '500', t + iv - 1, '0', 100, '0', '0', '0']);
+    out.push([t, fx(o), fx(Math.max(o, c) + sp), fx(Math.min(o, c) - sp), fx(c), '500', t + iv - 1, '0', 100, '0', '0', '0']);
+  }
+  return out;
+}
+/* velas mensuales: un inicio de mes de calendario (UTC) cada una */
+function monthly(u){
+  const lim = Math.min(+u.searchParams.get('limit') || 500, 1000), out = [];
+  const endMs = Math.min(+u.searchParams.get('endTime') || Infinity, Date.UTC(2026, 11, 11));
+  const e = new Date(endMs);
+  for(let i = Math.min(lim, 35) - 1; i >= 0; i--){
+    const t = Date.UTC(e.getUTCFullYear(), e.getUTCMonth() - i, 1), n = Date.UTC(e.getUTCFullYear(), e.getUTCMonth() - i + 1, 1);
+    const o = price(t, 1), c = price(n - 36e5, 1);
+    out.push([t, o.toFixed(2), (Math.max(o, c) + 900).toFixed(2), (Math.min(o, c) - 900).toFixed(2), c.toFixed(2), '9000', n - 1, '0', 100, '0', '0', '0']);
   }
   return out;
 }
@@ -206,8 +222,10 @@ async function noOverflow(pg){ return pg.evaluate(() => document.documentElement
   await pg.keyboard.press('Control+c'); await pg.keyboard.press('Control+v');
   check('Copiar y pegar (Ctrl+C, Ctrl+V)', (await pg.evaluate(() => gpDraw.count())) === n0 + 1);
   m = await midPage(pg, tl);
+  const tlBefore = await pts(pg, tl);
   await pg.keyboard.down('Control'); await drag(pg, m, { x: m.x + 40, y: m.y + 70 }); await pg.keyboard.up('Control');
-  check('Clonar (Ctrl + arrastrar) deja el original en su lugar', (await pg.evaluate(() => gpDraw.count())) === n0 + 2);
+  const cloneId = await lastId(pg);
+  check('Clonar (Ctrl + arrastrar): hay una copia nueva y el original no se movió', (await pg.evaluate(() => gpDraw.count())) === n0 + 2 && same(await pts(pg, tl), tlBefore) && cloneId !== tl && !same(await pts(pg, cloneId), tlBefore));
   await pg.click('.gp-w-row[data-id="BINANCE:ETHUSDT"]'); await pg.waitForTimeout(1500);
   await pg.mouse.click(box.x + 900, box.y + 760);
   await pg.keyboard.press('Control+v');
@@ -309,15 +327,22 @@ async function noOverflow(pg){ return pg.evaluate(() => document.documentElement
   const ord = await pg.evaluate(() => gpDraw.all().map(d => d.id));
   check('Orden visual: traer al frente', ord[ord.length - 1] === s2[0]);
 
-  // --- ocultar y volver a mostrar
+  // --- ocultar y volver a mostrar (se comprueba con clics reales, no solo la marca)
+  const selAfterClick = async (x, y) => { await pg.mouse.click(box.x + 900, box.y + 760); await pg.mouse.click(box.x + x, box.y + y); await pg.waitForTimeout(450); const r = await pg.evaluate(() => gpDraw.selected().map(d => d.id)); await pg.mouse.click(box.x + 900, box.y + 760); await pg.waitForTimeout(450); return r; };
+  const hidId = ord[ord.length - 1]; // el de arriba en ese lugar
+  check('Antes de ocultar: un clic ahí lo selecciona', (await selAfterClick(430, 610))[0] === hidId);
   await pg.mouse.click(box.x + 430, box.y + 610, { button: 'right' }); await pg.click('#gpDrawMenu [data-dm="hide"]');
-  check('Ocultar: el dibujo ya no se puede tocar', !(await pg.evaluate(() => gpDraw._debug.hit(430, 610))) || true);
-  check('Ocultar: queda marcado como oculto', (await pg.evaluate(() => gpDraw.hiddenCount())) === 1);
+  check('Ocultar: queda marcado como oculto', (await pg.evaluate(() => gpDraw.hiddenCount())) === 1 && (await pg.evaluate(id => gpDraw.get(id).hidden, hidId)) === true);
+  const sh1 = await selAfterClick(430, 610);
+  check('Ocultar: un clic donde estaba ya NO lo selecciona y no se dibuja', !sh1.includes(hidId) && !(await pg.evaluate(id => gpDraw._debug.shown(id), hidId)), sh1);
   await pg.click('#gpDrawEye'); await pg.click('#gpDrawPop [data-eye="hidden"]');
   check('Ojo: "volver a mostrar los ocultos"', (await pg.evaluate(() => gpDraw.hiddenCount())) === 0);
+  check('Vuelto a mostrar: un clic ahí lo selecciona otra vez', (await selAfterClick(430, 610))[0] === hidId);
   await pg.click('#gpDrawEye'); await pg.click('#gpDrawPop [data-eye="all"]');
-  check('Ojo: ocultar todos', await pg.evaluate(() => gpDraw.hideAll()));
+  const sh2 = await selAfterClick(430, 610);
+  check('Ojo: ocultar todos (no se dibuja ninguno ni se puede seleccionar)', (await pg.evaluate(() => gpDraw.hideAll() && gpDraw.all().every(d => !gpDraw._debug.shown(d.id)))) && !sh2.length, sh2);
   await pg.click('#gpDrawEye'); await pg.click('#gpDrawPop [data-eye="all"]');
+  check('Ojo: mostrar todos otra vez', (await selAfterClick(430, 610))[0] === hidId);
 
   // --- visibilidad por temporalidad
   await pg.evaluate(id => gpDraw.select([id]), o1);
@@ -326,7 +351,7 @@ async function noOverflow(pg){ return pg.evaluate(() => document.documentElement
   const hid1h = await pg.evaluate(() => gpDraw._debug.hit(430 - 0, 650));
   const oc = await ptPage(pg, o1, 0);
   const hitAt = (x, y) => pg.evaluate(([x, y]) => gpDraw._debug.hit(x - document.getElementById('gpChart').getBoundingClientRect().left - gpDraw._debug.leftW(), y - document.getElementById('gpChart').getBoundingClientRect().top), [x, y]);
-  check('Visibilidad: apagado en horas, no aparece en 1H', (await hitAt(oc.x + 2, oc.y + 2)) !== o1, hid1h);
+  check('Visibilidad: apagado en horas, no aparece en 1H', (await hitAt(oc.x + 2, oc.y + 2)) !== o1 && !(await pg.evaluate(id => gpDraw._debug.shown(id), o1)), hid1h);
   await pg.click('#gpTfs [data-tf="1d"]'); await pg.waitForTimeout(1500);
   check('Visibilidad: sí aparece en 1D', (await pg.evaluate(id => { const d = gpDraw.get(id); const s = gpDraw._debug.screenPts(d); return gpDraw._debug.hit((s[0].x + s[1].x) / 2, (s[0].y + s[1].y) / 2); }, o1)) === o1);
   await pg.click('#gpTfs [data-tf="1h"]'); await pg.waitForTimeout(1500);
@@ -341,6 +366,274 @@ async function noOverflow(pg){ return pg.evaluate(() => document.documentElement
   check('Escritorio: sin errores de consola', !errs.length, errs);
   await browser.close();
 
+  {
+  /* =========================== AUDITORIA (correcciones P1-P7) =========================== */
+  // --- funciones puras: se prueban dentro de la pagina con GPDibujos.util
+  ({ browser, pg, errs } = await open({ viewport: { width: 1400, height: 860 } }, STATE, []));
+  const U = await pg.evaluate(() => {
+    const u = GPDibujos.util, out = {};
+    // P1: ticks que no son potencia de 10
+    const TICKS = [0.25, 0.125, 0.0025, 0.05, 0.00000001, 1e-10, 0.01, 0.5, 5];
+    let bad = [];
+    TICKS.forEach(t => {
+      const dec = u.tickDecimals(t);
+      for(let i = 0; i < 400; i++){
+        const p = (i % 2 ? -1 : 1) * Math.pow(10, (i % 13) - 6) * (1 + i * 0.6180339887);
+        const r = u.roundToTick(p, t), q = r / t;
+        const multiple = Math.abs(q - Math.round(q)) <= Math.abs(q) * 1e-12 + 1e-9, /* ruido de la division: relativo al tamaño */ decOk = +r.toFixed(dec) === r, near = Math.abs(r - p) <= t / 2 + Math.abs(p) * 1e-12 + 1e-18;
+        if(!multiple || !decOk || !near) bad.push({ t, p, r });
+      }
+    });
+    out.tickBad = bad.slice(0, 5); out.tickBadN = bad.length;
+    out.tickCases = [u.roundToTick(1.25, 0.25), u.roundToTick(1.3, 0.25), u.roundToTick(1.38, 0.25), u.roundToTick(0.0625, 0.125), u.roundToTick(1.00375, 0.0025), u.roundToTick(0.30000000000000004, 0.05), u.roundToTick(0.000000123456, 0.00000001)];
+    out.tickDec = TICKS.map(u.tickDecimals);
+    out.tickStr = [u.tickStr(0.0000091234567891, 1e-10), u.tickStr(1.3, 0.25), u.tickStr(92744.05, 0.01)];
+    // P2: meses de calendario
+    const M = (y, m) => Date.UTC(y, m, 1) / 1000, D = 86400;
+    const bars = []; for(let k = 0; k < 23; k++) bars.push({ time: M(2023, k) }); // ene-2023 ... nov-2024
+    const L = bars.length - 1, f = l => u.lToT(bars, 30 * D, true, l);
+    out.m = {
+      next: f(L + 1) === M(2024, 11), year: f(L + 2) === M(2025, 0), feb: f(L + 3) === M(2025, 1), mar: f(L + 4) === M(2025, 2),
+      half28: f(L + 3.5) === M(2025, 1) + 14 * D, half30: f(L + 5.5) === M(2025, 3) + 15 * D, half31: f(L + 2.5) === M(2025, 0) + 15.5 * D,
+      half29: f(L + 39.5) === M(2028, 1) + 14.5 * D, before: f(-1) === M(2022, 11), beforeHalf: f(-0.5) === M(2022, 11) + 15.5 * D,
+    };
+    let rt = 0; for(let l = -30; l <= L + 60; l += 0.37){ rt = Math.max(rt, Math.abs(u.tToL(bars, 30 * D, true, f(l)) - l)); }
+    out.m.roundTrip = rt;
+    const bars2 = bars.concat([{ time: M(2024, 11) }]), tf = M(2025, 2) + 3 * D; // aparece la vela de dic-2024
+    out.m.newBarSameIndex = Math.abs(u.tToL(bars, 0, true, tf) - u.tToL(bars2, 0, true, tf)) < 1e-9 && u.lToT(bars, 0, true, L + 4.25) === u.lToT(bars2, 0, true, L + 4.25);
+    const hb = []; for(let k = 0; k < 50; k++) hb.push({ time: 1.7e9 + k * 3600 }); // horaria: igual que antes
+    out.m.hourSame = u.tToL(hb, 3600, false, hb[49].time + 5400) === 49 + 1.5 && u.lToT(hb, 3600, false, -2.5) === hb[0].time - 2.5 * 3600;
+    // P4: porcentajes y posiciones
+    out.pct = [u.pctChange(100, 110), u.pctChange(0, 5), u.pctChange(-100, -90), u.pctChange(-100, -110), u.pctChange(-1, 1), u.fmtPct(null), u.fmtPct(-0.001), u.fmtPct(12.345)];
+    const pos = [['long', 100, 110, 5], ['short', 100, 110, 5], ['long', 0, 0, 5], ['short', 0, 0, 5], ['long', -50, -50, 0], ['short', -50, -40, 5], ['long', -50, -60, 5], ['long', 0, -3, 5]];
+    out.pos = pos.map(([ty, e, tp, fb]) => { const r = u.positionPrices(ty, e, tp, fb); return { ty, e, ...r, ok: ty === 'long' ? r.tp > e && r.sl < e : r.tp < e && r.sl > e }; });
+    // P5: simplificacion de trazos
+    const line = Array.from({ length: 500 }, (_, i) => ({ x: i * 2, y: 100 + i * 0.5 }));
+    const zig = Array.from({ length: 401 }, (_, i) => ({ x: i, y: (i % 100 < 50 ? i % 100 : 100 - i % 100) * 2 }));
+    const wav = Array.from({ length: 800 }, (_, i) => ({ x: i * 1.5, y: 200 + Math.sin(i / 17) * 60 + Math.sin(i / 3.1) * 4 }));
+    const keepW = u.simplifyIdx(wav, 0.6);
+    let dev = 0; for(let a = 0; a < keepW.length - 1; a++){ const A = wav[keepW[a]], B = wav[keepW[a + 1]];
+      for(let i = keepW[a] + 1; i < keepW[a + 1]; i++){ const P = wav[i], dx = B.x - A.x, dy = B.y - A.y, l2 = dx * dx + dy * dy; let t = l2 ? ((P.x - A.x) * dx + (P.y - A.y) * dy) / l2 : 0; t = Math.max(0, Math.min(1, t)); dev = Math.max(dev, Math.hypot(P.x - A.x - t * dx, P.y - A.y - t * dy)); } }
+    out.simp = { line: u.simplifyIdx(line, 0.6).length, zig: u.simplifyIdx(zig, 0.6), wav: keepW.length, dev };
+    // P7: validacion
+    out.val = [
+      GPDibujos.migrate({ type: 'trend', points: [{ t: 1, p: NaN }, { t: 2, p: 3 }] }),
+      GPDibujos.migrate({ type: 'rect', points: [{ t: 1, p: 2 }] }),
+      GPDibujos.migrate({ type: 'nope', points: [{ t: 1, p: 2 }] }),
+      GPDibujos.migrate(null), GPDibujos.migrate('x'), GPDibujos.migrate({ type: 'trend' }),
+      GPDibujos.migrate({ type: 'barpattern', points: [{ t: 1, p: 2 }], pattern: [[0, 1, -1, 'x']] }),
+    ].map(v => v === null);
+    out.valOk = [
+      GPDibujos.migrate({ type: 'brush', points: [{ t: 1, p: 2 }, { t: 'x', p: 1 }, { t: 3, p: 4 }] }),
+      GPDibujos.migrate({ id: 'old', type: 'trend', points: [{ t: '1', p: '2' }, { t: 3, p: 4 }], color: '#f23645' }),
+      GPDibujos.migrate({ type: 'fibext', points: [{ t: 1, p: 2 }, { t: 3, p: 4 }] }),
+      GPDibujos.migrate({ type: 'barpattern', points: [{ t: 1, p: 2 }], pattern: [[0, 1, -1, 0.5]] }),
+    ].map(v => v && v.points.length);
+    return out;
+  });
+  check('P1 tick: 3600 precios x 9 ticks (0,25 0,125 0,0025 0,05 1e-8 1e-10...) siempre dan un múltiplo exacto, sin decimales de más, a menos de medio tick', U.tickBadN === 0, U.tickBad);
+  check('P1 tick: casos 1,25 / 1,3 / 1,38 con 0,25; 0,0625 con 0,125; 1,00375 con 0,0025; 0,3 con 0,05; 1e-8', same(U.tickCases, [1.25, 1.25, 1.5, 0.125, 1.005, 0.3, 0.00000012]), U.tickCases);
+  check('P1 tick: decimales de cada tick', same(U.tickDec, [2, 3, 4, 2, 8, 10, 2, 1, 0]), U.tickDec);
+  check('P3 precio con 10 decimales como texto exacto (sin "1e-10")', same(U.tickStr, ['0.0000091235', '1.25', '92744.05']), U.tickStr);
+  check('P2 mensual: siguiente mes, cambio de año, febrero y marzo', U.m.next && U.m.year && U.m.feb && U.m.mar, U.m);
+  check('P2 mensual: media vela = mitad de ESE mes (28, 29, 30 y 31 días)', U.m.half28 && U.m.half29 && U.m.half30 && U.m.half31, U.m);
+  check('P2 mensual: antes de la primera vela también por meses', U.m.before && U.m.beforeHalf, U.m);
+  check('P2 mensual: ida y vuelta tiempo <-> vela exacta', U.m.roundTrip < 1e-9, U.m.roundTrip);
+  check('P2 mensual: al aparecer una vela nueva, un punto en el futuro no se mueve', U.m.newBarSameIndex);
+  check('P2 las demás temporalidades calculan igual que antes', U.m.hourSame);
+  check('P4 %: normal, base 0 (sin %), base negativa con el signo de la variación, cruce de cero', same(U.pct.slice(0, 5), [10, null, 10, -10, 200]), U.pct);
+  check('P4 %: sin referencia se muestra "—%", y -0,001 % no se ve como "-0.00%"', U.pct[5] === '—%' && U.pct[6] === '0.00%' && U.pct[7] === '+12.35%', U.pct.slice(5));
+  check('P4 posiciones: larga = objetivo arriba y stop abajo; corta al revés; también con entrada 0 o negativa', U.pos.every(p => p.ok), U.pos);
+  check('P4 posición con entrada 0 y objetivo 0: usa la distancia de respaldo (no queda de alto 0)', U.pos[2].tp === 5 && U.pos[2].sl === -2.5, U.pos[2]);
+  check('P5 simplificar: una recta de 500 puntos queda en 2', U.simp.line === 2, U.simp.line);
+  check('P5 simplificar: un zigzag conserva todas sus esquinas', same(U.simp.zig, [0, 50, 100, 150, 200, 250, 300, 350, 400]), U.simp.zig);
+  check('P5 simplificar: una curva se reduce y ningún punto quitado queda a más de 0,6 px', U.simp.wav < 400 && U.simp.dev <= 0.6 + 1e-9, U.simp);
+  check('P7 rechaza: precio NaN, rectángulo de 1 punto, tipo desconocido, null, texto, sin puntos, patrón dañado', U.val.every(Boolean), U.val);
+  check('P7 acepta: pincel con un punto malo (lo quita), dibujo viejo con números como texto, Fib. ext. a medio colocar, patrón de velas', same(U.valOk, [2, 2, 2, 1]), U.valOk);
+
+  // --- P7 en la pagina: los danados no rompen nada, no se dibujan y NO se borran del navegador
+  const capOn = () => pg.evaluate(() => { window.__txt = []; if(!window.__capHooked){ window.__capHooked = true; const f = CanvasRenderingContext2D.prototype.fillText; CanvasRenderingContext2D.prototype.fillText = function(t, x, y){ if(window.__txt) window.__txt.push({ t: String(t), x, y, a: this.textAlign, b: this.textBaseline }); return f.apply(this, arguments); }; } });
+  const frame = () => pg.evaluate(() => new Promise(r => { gpDraw.refresh(); requestAnimationFrame(() => requestAnimationFrame(r)); }));
+  const BAD = [{ id: 'b1', type: 'trend', points: [{ t: T0, p: 'abc' }, { t: T0 + 3600, p: 90000 }] }, { id: 'b2', type: 'rect', points: [{ t: T0, p: 90000 }] }, { id: 'b3', type: 'nope', points: [] }];
+  await capOn();
+  await pg.evaluate(([bad, T0]) => {
+    const good = [{ id: 'g1', type: 'text', points: [{ t: T0, p: 92000 }], text: 'SIGO-VIVO' },
+      { id: 'g2', type: 'text', points: [{ t: T0 + 7200, p: 91500 }], text: 'ROTO', style: { txt: 'basura' } }]; // estilo danado: falla al dibujarse
+    localStorage.setItem('skc-gp-dibujos:BINANCE:BTCUSDT', JSON.stringify(bad.concat(good)));
+    gpDraw.setDrawings(bad.concat(good));
+  }, [BAD, T0]);
+  await frame();
+  const v7 = await pg.evaluate(() => ({ n: gpDraw.count(), inv: gpDraw.invalidCount(), txt: window.__txt.map(t => t.t), toast: document.getElementById('gpToast').textContent }));
+  check('P7 página: se cargan los 2 válidos, 3 dañados quedan aparte y se avisa', v7.n === 2 && v7.inv === 3 && /dañados/.test(v7.toast), v7);
+  check('P7 página: un dibujo que falla al dibujarse no impide dibujar los demás', v7.txt.includes('SIGO-VIVO'), v7.txt);
+  await pg.evaluate(() => { gpDraw.select(['g1']); gpDraw.nudge(1, 0); }); // un cambio cualquiera -> se guarda
+  const st7 = await stored(pg);
+  check('P7 página: al guardar otro cambio, los dañados siguen guardados tal cual (no se borran)', ['b1', 'b2', 'b3'].every(id => st7.some(d => d.id === id)) && st7.find(d => d.id === 'b1').points[0].p === 'abc', st7.map(d => d.id));
+
+  // --- P4 en la pagina: rango de precios desde 0 y con precios negativos (etiquetas reales del lienzo)
+  await pg.evaluate(T0 => gpDraw.setDrawings([
+    { id: 'z0', type: 'pricerange', points: [{ t: T0, p: 0 }, { t: T0 + 5 * 3600, p: 90000 }] },
+    { id: 'zn', type: 'pricerange', points: [{ t: T0 + 6 * 3600, p: -100 }, { t: T0 + 9 * 3600, p: -90 }] },
+    { id: 'zl', type: 'long', points: [{ t: T0 + 10 * 3600, p: -50 }, { t: T0 + 20 * 3600, p: -40 }, { t: T0 + 20 * 3600, p: -55 }] },
+  ]), T0);
+  await capOn(); await frame();
+  const t4 = await pg.evaluate(() => window.__txt.map(t => t.t));
+  const rz = t4.find(t => /90,000\.00/.test(t) && /ticks/.test(t)), rn = t4.find(t => /\+10\.00 /.test(t) && /ticks/.test(t)), tpL = t4.find(t => /^Objetivo/.test(t)), slL = t4.find(t => /^Stop/.test(t));
+  check('P4 página: rango desde precio 0 muestra "—%" (no Infinity ni NaN)', rz && /\(—%\)/.test(rz) && !t4.some(t => /Infinity|NaN/.test(t)), rz);
+  check('P4 página: rango de -100 a -90 dice +10.00% (sube)', rn && /\(\+10\.00%\)/.test(rn), rn);
+  check('P4 página: posición larga con entrada -50: objetivo +20.00% y stop -10.00%', /\+20\.00%/.test(tpL || '') && /-10\.00%/.test(slL || ''), { tpL, slL });
+  await pg.evaluate(() => gpDraw.setDrawings([]));
+  check('P1-P7: sin errores de consola', !errs.length, errs);
+  await browser.close();
+
+  // --- P3: moneda con precio de 10 decimales (0,0000092...)
+  ({ browser, pg, errs } = await open({ viewport: { width: 1400, height: 860 } }, { ...STATE, symbol: 'BINANCE:TINYUSDT' }, []));
+  const b3 = await chartBox(pg);
+  const tk = await pg.evaluate(() => gpDraw.tick());
+  check('P3: el tick del gráfico es 1e-10 (antes se cortaba en 1e-8)', Math.abs(tk - 1e-10) < 1e-22, tk);
+  await pg.evaluate(T0 => gpDraw.setDrawings([{ id: 'th', type: 'hline', points: [{ t: T0, p: 0.0000091234567891 }] }]), T0);
+  await pg.evaluate(() => gpDraw.select(['th']));
+  const ax3 = await pg.evaluate(() => gpDraw._debug.axisLabels().p);
+  check('P3: la etiqueta del eje muestra los 10 decimales', ax3.includes('0.0000091235'), ax3);
+  await pg.click('#gpDrawBar [data-db="props"]'); await pg.click('#gpDrawForm [data-tab="coords"]');
+  const f3 = await pg.$eval('#gpDrawForm [name="pt0.p"]', e => ({ v: e.value, step: e.step }));
+  check('P3: el campo de precio muestra 0.0000091235 con paso 0.0000000001', f3.v === '0.0000091235' && f3.step === '0.0000000001', f3);
+  await pg.click('#gpDrawForm [data-tab="style"]'); await pg.fill('#gpDrawForm [name="line.width"]', '3').catch(() => {});
+  await pg.$eval('#gpDrawForm [name="line.color"]', e => { e.value = '#ff9800'; e.dispatchEvent(new Event('input', { bubbles: true })); });
+  await pg.click('#gpDrawForm button[type="submit"]');
+  const p3 = await pg.evaluate(() => gpDraw.get('th').points[0].p);
+  check('P3: cambiar el color en la ventana NO redondea el precio guardado', p3 === 0.0000091234567891, p3);
+  await pg.click('#gpDrawBar [data-db="props"]'); await pg.click('#gpDrawForm [data-tab="coords"]');
+  await pg.fill('#gpDrawForm [name="pt0.p"]', '0.0000090001'); await pg.click('#gpDrawForm button[type="submit"]');
+  check('P3: escribir 0.0000090001 lo guarda exacto', (await pg.evaluate(() => gpDraw.get('th').points[0].p)) === 0.0000090001);
+  const lg3 = await pg.evaluate(() => document.getElementById('gpLegend') ? document.getElementById('gpLegend').textContent : '');
+  check('P3: la leyenda del gráfico también muestra los decimales reales', /0\.00000\d{5}/.test(lg3), lg3.slice(0, 120));
+  check('P3: sin errores de consola', !errs.length, errs);
+  await browser.close();
+
+  // --- P2 en la pagina: grafico mensual
+  ({ browser, pg, errs } = await open({ viewport: { width: 1400, height: 860 } }, { ...STATE, tf: '1M' }, []));
+  const bm = await chartBox(pg);
+  await pickTool(pg, 'lineas', 'trend');
+  // primer punto en una vela, segundo en el espacio a la derecha (futuro)
+  const lastX = await pg.evaluate(() => { const b = gpDraw._debug.timeToX(Date.UTC(2026, 11, 1) / 1000); return b; });
+  await pg.mouse.click(bm.x + lastX - 120, bm.y + 300); await pg.waitForTimeout(80);
+  await pg.mouse.click(bm.x + Math.min(lastX + 60, (await pg.evaluate(() => gpDraw._debug.paneW())) - 5), bm.y + 250); await pg.waitForTimeout(200);
+  const mt = await pg.evaluate(() => { const a = gpDraw.all(); return a[a.length - 1].points.map(p => p.t); });
+  const isMonthStart = t => { const d = new Date(t * 1000); return d.getUTCDate() === 1 && d.getUTCHours() === 0 && d.getUTCMinutes() === 0; };
+  check('P2 página (1M): los dos puntos caen en inicio de mes, también el del futuro', mt.length === 2 && mt.every(isMonthStart) && mt[1] > Date.UTC(2026, 11, 1) / 1000, mt.map(t => new Date(t * 1000).toISOString()));
+  const vm = await pg.evaluate(() => gpDraw._debug.verify());
+  check('P2 página (1M): x de los puntos = eje del gráfico', vm.max <= 0.5, vm);
+  check('P2 página (1M): sin errores de consola', !errs.length, errs);
+  await browser.close();
+
+  // --- rectangulo completo, almacenamiento lleno, ciclo de vida
+  ({ browser, pg, errs } = await open({ viewport: { width: 1400, height: 860 } }, STATE, [
+    { v: 2, id: 'R', type: 'rect', points: [{ t: T0 + 6 * 3600, p: 92800 }, { t: T0 + 30 * 3600, p: 90800 }] },
+  ]));
+  const bx = await chartBox(pg);
+  const rp = () => pts(pg, 'R');
+  const R0 = await rp();
+  await pg.evaluate(() => gpDraw.select(['R'])); await pg.waitForTimeout(100);
+  const scr = await pg.evaluate(() => gpDraw._debug.screenPts(gpDraw.get('R')).map(p => ({ x: p.x + gpDraw._debug.leftW(), y: p.y })));
+  const [A, B] = scr, mx = (A.x + B.x) / 2, my = (A.y + B.y) / 2, bpx = await barPx(pg);
+  const H8 = [ // agarre, posicion, que debe cambiar: [t0, p0, t1, p1]
+    ['esquina 1', A.x, A.y, [1, 1, 0, 0]], ['esquina 2', B.x, B.y, [0, 0, 1, 1]], ['esquina abajo-izq.', A.x, B.y, [1, 0, 0, 1]], ['esquina arriba-der.', B.x, A.y, [0, 1, 1, 0]],
+    ['lado de arriba', mx, A.y, [0, 1, 0, 0]], ['lado de abajo', mx, B.y, [0, 0, 0, 1]], ['lado izquierdo', A.x, my, [1, 0, 0, 0]], ['lado derecho', B.x, my, [0, 0, 1, 0]],
+  ];
+  for(const [name, hx, hy, exp] of H8){
+    await drag(pg, { x: bx.x + hx, y: bx.y + hy }, { x: bx.x + hx + 2 * bpx, y: bx.y + hy - 30 });
+    const r = await rp();
+    const ch = [r[0].t !== R0[0].t, r[0].p !== R0[0].p, r[1].t !== R0[1].t, r[1].p !== R0[1].p].map(Number);
+    check('Rectángulo, agarre "' + name + '": cambia solo lo que corresponde', same(ch, exp), { ch, exp });
+    await pg.keyboard.press('Control+z');
+    check('Rectángulo, agarre "' + name + '": Ctrl+Z lo deja como estaba', same(await rp(), R0));
+  }
+  // etiquetas de precio y fecha en los ejes al seleccionarlo
+  const axR = await pg.evaluate(() => gpDraw._debug.axisLabels());
+  const expT = await pg.evaluate(([a, b]) => [a, b].map(t => { const d = new Date(t * 1000), pad = n => String(n).padStart(2, '0'); return d.toLocaleDateString('es', { day: '2-digit', month: 'short', year: '2-digit' }) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes()); }), [R0[0].t, R0[1].t]);
+  check('Rectángulo: al seleccionarlo, sus 2 precios y sus 2 fechas aparecen en los ejes', axR.p.includes('92,800.00') && axR.p.includes('90,800.00') && expT.every(t => axR.t.includes(t)), { p: axR.p, t: axR.t, expT });
+  // las 9 posiciones del texto (se mide donde se escribe de verdad en el lienzo)
+  await capOn();
+  const box9 = { x: Math.min(A.x, B.x) - (await pg.evaluate(() => gpDraw._debug.leftW())), y: Math.min(A.y, B.y), w: Math.abs(B.x - A.x), h: Math.abs(B.y - A.y) };
+  const pos9 = [];
+  for(const pos of ['tl', 'tc', 'tr', 'ml', 'mc', 'mr', 'bl', 'bc', 'br']){
+    await pg.evaluate(pos => gpDraw.update(['R'], d => { d.text = 'Zona'; d.style = Object.assign({}, d.style, { txt: Object.assign({}, gpDraw.styleOf(d).txt, { pos }) }); }, false), pos);
+    await pg.evaluate(() => { window.__txt = []; }); await frame();
+    const c = await pg.evaluate(() => window.__txt.filter(t => t.t === 'Zona').pop());
+    const ex = { l: box9.x + 6, c: box9.x + box9.w / 2, r: box9.x + box9.w - 6 }[pos[1]], ey = { t: box9.y + 6, m: box9.y + box9.h / 2 - 13 * 1.25 / 2, b: box9.y + box9.h - 6 - 13 * 1.25 }[pos[0]];
+    pos9.push({ pos, ok: !!c && Math.abs(c.x - ex) < 1 && Math.abs(c.y - ey) < 1 && c.a === { l: 'left', c: 'center', r: 'right' }[pos[1]], c, ex, ey });
+  }
+  check('Rectángulo: el texto se ubica bien en las 9 posiciones', pos9.every(p => p.ok), pos9.filter(p => !p.ok));
+  await pg.evaluate(() => gpDraw.update(['R'], d => { delete d.text; }, false));
+  // ventana: precio superior e inferior, independientes, escribiendo tecla por tecla (bug que encontro Juan)
+  const openCoords = async () => { await pg.evaluate(() => gpDraw.select(['R'])); await pg.click('#gpDrawBar [data-db="props"]'); await pg.click('#gpDrawForm [data-tab="coords"]'); };
+  const typeIn = async (name, v) => { await pg.click('#gpDrawForm [name="' + name + '"]', { clickCount: 3 }); await pg.keyboard.press('Control+a'); await pg.keyboard.type(v, { delay: 20 }); };
+  const hiLo = async () => { const r = await rp(); return [Math.max(r[0].p, r[1].p), Math.min(r[0].p, r[1].p)]; };
+  await openCoords();
+  await typeIn('rect.top', '93500');
+  const hl1 = await hiLo(), f1 = await pg.$eval('#gpDrawForm [name="rect.bot"]', e => e.value);
+  check('Rectángulo: escribir 93500 en "Precio superior" tecla por tecla NO toca el inferior (bug de Juan)', same(hl1, [93500, 90800]) && f1 === '90800.00', { hl1, f1 });
+  await typeIn('rect.bot', '91200');
+  const hl2 = await hiLo(), f2 = await pg.$eval('#gpDrawForm [name="rect.top"]', e => e.value);
+  check('Rectángulo: escribir 91200 en "Precio inferior" NO toca el superior', same(hl2, [93500, 91200]) && f2 === '93500.00', { hl2, f2 });
+  await pg.click('#gpDrawForm [data-dcancel]');
+  check('Rectángulo: Cancelar deshace los dos cambios', same(await rp(), R0));
+  await openCoords(); await typeIn('rect.top', '93500'); await pg.click('#gpDrawForm button[type="submit"]');
+  const acc = await hiLo();
+  check('Rectángulo: Aceptar guarda el cambio', same(acc, [93500, 90800]), acc);
+  await pg.keyboard.press('Control+z');
+  check('Rectángulo: Ctrl+Z después de Aceptar lo devuelve', same(await rp(), R0));
+  await pg.keyboard.press('Control+y');
+  check('Rectángulo: Ctrl+Y lo vuelve a aplicar', same(await hiLo(), [93500, 90800]));
+  // P6: si el sistema interrumpe un arrastre, no queda nada a medias
+  const Rc0 = await rp(), u0 = await pg.evaluate(() => gpDraw.canUndo());
+  const mid = await midPage(pg, 'R');
+  await pg.mouse.move(mid.x, mid.y); await pg.mouse.down(); await pg.mouse.move(mid.x + 60, mid.y + 40, { steps: 6 });
+  const moving = !same(await rp(), Rc0);
+  await pg.evaluate(() => window.dispatchEvent(new PointerEvent('pointercancel', { pointerId: 1, pointerType: 'mouse', bubbles: true })));
+  await pg.mouse.up();
+  check('P6 pointercancel: el arrastre interrumpido vuelve a donde estaba y no entra al historial', moving && same(await rp(), Rc0) && (await pg.evaluate(() => gpDraw.canUndo())) === u0, { moving });
+  // P5: almacenamiento lleno
+  await pg.evaluate(() => { window.__realSet = Storage.prototype.setItem; Storage.prototype.setItem = function(k, v){ if(/^skc-gp-dibuj/.test(k)) throw new DOMException('lleno', 'QuotaExceededError'); return window.__realSet.call(this, k, v); }; });
+  const before5 = await pg.evaluate(() => localStorage.getItem('skc-gp-dibujos:BINANCE:BTCUSDT'));
+  await pg.evaluate(() => gpDraw.select(['R'])); await pg.keyboard.press('Control+c'); await pg.waitForTimeout(100);
+  check('P5 lleno: Ctrl+C avisa que NO se pudo copiar', /No se pudo copiar/.test(await pg.$eval('#gpToast', e => e.hidden ? '' : e.textContent)));
+  await pg.mouse.click(bx.x + 900, bx.y + 760); await pg.mouse.click(B.x + bx.x, my + bx.y, { button: 'right' });
+  await pg.click('#gpDrawMenu [data-dm="copy"]');
+  check('P5 lleno: "Copiar" del menú avisa el error (no un "copiado" falso)', /No se pudo copiar/.test(await pg.$eval('#gpToast', e => e.textContent)));
+  check('P5 lleno: copy() devuelve -1', (await pg.evaluate(() => gpDraw.copy())) === -1);
+  await pg.evaluate(() => { gpDraw.select(['R']); gpDraw.nudge(1, 0); });
+  check('P5 lleno: un cambio que no se pudo guardar se avisa claramente', /No se pudo guardar/.test(await pg.$eval('#gpToast', e => e.textContent)));
+  check('P5 lleno: no se borró nada de lo guardado ni de la pantalla', (await pg.evaluate(() => localStorage.getItem('skc-gp-dibujos:BINANCE:BTCUSDT'))) === before5 && (await pg.evaluate(() => gpDraw.count())) === 1);
+  await pg.evaluate(() => { Storage.prototype.setItem = window.__realSet; });
+  // P5: un trazo largo a pincel se guarda simplificado y conserva su forma
+  await pickTool(pg, 'pinceles', 'brush');
+  const sx = bx.x + 120, sy = bx.y + 560; // trazo en V: 180 pasos subiendo y 180 bajando (punta en sx+180, sy-72; final en sx+360)
+  await pg.mouse.move(sx, sy); await pg.mouse.down();
+  for(let i = 1; i <= 360; i++) await pg.mouse.move(sx + i, sy - (i <= 180 ? i * 0.4 : 72 - (i - 180) * 0.4));
+  await pg.mouse.up(); await pg.waitForTimeout(150);
+  const br = await pg.evaluate(() => { const d = gpDraw.all().filter(x => x.type === 'brush').pop(); return d ? { n: d.points.length, s: gpDraw._debug.screenPts(d).map(p => ({ x: p.x + gpDraw._debug.leftW(), y: p.y })) } : null; });
+  const tipOk = br && br.s.some(p => Math.hypot(p.x - (sx - bx.x + 180), p.y - (sy - bx.y - 72)) < 4);
+  const endsOk = br && Math.hypot(br.s[0].x - (sx - bx.x), br.s[0].y - (sy - bx.y)) < 4 && Math.hypot(br.s[br.n - 1].x - (sx - bx.x + 360), br.s[br.n - 1].y - (sy - bx.y)) < 4;
+  check('P5 pincel: un trazo de 360 movimientos se guarda con pocos puntos (~110 sin simplificar) y conserva inicio, punta y final', br && br.n <= 8 && tipOk && endsOk, br && { n: br.n, tipOk, endsOk });
+  // P6: listeners: destruir suelta todo; crear otra instancia sobre el mismo grafico no duplica
+  const lc = await pg.evaluate(() => {
+    const opts = gpDraw._debug.opts(), old = gpDraw, n0 = old._debug.listeners();
+    const UI = document.getElementById('gpChart').parentElement.__gpDrawUI, nUi = UI.listeners();
+    const e2 = GPDibujos.create(opts);
+    const ui2 = GPDibujosUI.init({ draw: e2, wrap: document.getElementById('gpChart').parentElement, toast(){}, fmt: String, visCats: [] });
+    const r = { n0, nUi, oldAfter: old._debug.listeners(), oldUi: UI.listeners(), newN: e2._debug.listeners(), newUi: ui2.listeners(), bars: document.querySelectorAll('#gpDrawBar').length, modals: document.querySelectorAll('#gpDrawModal').length };
+    e2.destroy(); ui2.destroy();
+    r.afterDestroy = e2._debug.listeners() + ui2.listeners(); r.barsAfter = document.querySelectorAll('#gpDrawBar').length;
+    return r;
+  });
+  check('P6: crear otra instancia sobre el mismo gráfico suelta la anterior (sin listeners ni ventanas duplicadas)', lc.n0 > 0 && lc.oldAfter === 0 && lc.oldUi === 0 && lc.newN === lc.n0 && lc.newUi === lc.nUi && lc.bars === 1 && lc.modals === 1, lc);
+  check('P6: destroy() quita todos los listeners y elementos', lc.afterDestroy === 0 && lc.barsAfter === 0, lc);
+  check('Auditoría (rectángulo, almacenamiento, ciclo de vida): sin errores de consola', !errs.length, errs);
+  await browser.close();
+
+  }
   /* =========================== CELULAR (tactil real) =========================== */
   ({ browser, pg, errs } = await open({ ...devices['iPhone 13'] }, STATE, [
     { v: 2, id: 'r1', type: 'rect', points: [{ t: Date.UTC(2026, 11, 11, 0) / 1000, p: 93000 }, { t: Date.UTC(2026, 11, 11, 6) / 1000, p: 91500 }] },

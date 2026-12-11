@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
 <link rel="preconnect" href="https://skillcash-mercados.juanchodigital86.workers.dev" crossorigin>
-<link rel="stylesheet" href="/assets/css/grafico-pro.css?v=5e0ddec4">
+<link rel="stylesheet" href="/assets/css/grafico-pro.css?v=c26dda5f">
 </head>
 <body>
 <div class="gp-app">
@@ -80,9 +80,15 @@
       <div class="gp-watch-head">
         <button class="gp-list-name" id="gpWatchName" title="Cambiar de lista, crear o renombrar">Mi lista</button>
         <div class="gp-list-menu" id="gpListMenu" hidden></div>
+        <button class="gp-icon-btn" id="gpWatchSearchBtn" title="Buscar en mis listas" aria-expanded="false" aria-controls="gpWatchSearch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></button>
         <button class="gp-icon-btn" id="gpWatchAdd" title="Agregar el gráfico actual a la lista"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
         <button class="gp-icon-btn" id="gpDetailToggle" title="Mostrar u ocultar el detalle del activo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 13h16"/></svg></button>
         <button class="gp-icon-btn gp-watch-close" id="gpWatchClose" title="Ocultar el panel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      </div>
+      <div class="gp-watch-search" id="gpWatchSearch" hidden>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
+        <input type="search" id="gpWatchQ" placeholder="Buscar en mis listas (ej. bitcoin, btc)" autocomplete="off" spellcheck="false" aria-label="Buscar en mis listas">
+        <button class="gp-icon-btn" id="gpWatchQClose" title="Cerrar la búsqueda (Esc)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
       </div>
       <div class="gp-watch-cols"><span>Símbolo</span><span>Última</span><span>Cbo</span><span>Cbo%</span></div>
       <div class="gp-watch-list" id="gpWatchList"></div>
@@ -158,8 +164,8 @@
 <script src="/assets/js/grafico-pro/datos.js?v=6aa549ab"></script>
 <script src="/assets/js/grafico-pro/datos-mas.js?v=f2b30425"></script>
 <script src="/assets/js/grafico-pro/indicadores.js?v=55c51e0d"></script>
-<script src="/assets/js/grafico-pro/dibujos.js?v=670a9060"></script>
-<script src="/assets/js/grafico-pro/dibujos-ui.js?v=25904e01"></script>
-<script src="/assets/js/grafico-pro/app.js?v=0a0c0166"></script>
+<script src="/assets/js/grafico-pro/dibujos.js?v=e5b4f873"></script>
+<script src="/assets/js/grafico-pro/dibujos-ui.js?v=348081ab"></script>
+<script src="/assets/js/grafico-pro/app.js?v=3783aea9"></script>
 </body>
 </html>

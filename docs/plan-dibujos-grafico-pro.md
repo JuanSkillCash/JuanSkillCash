@@ -517,3 +517,32 @@ predeterminado por herramienta), `skc-gp-barra-dibujo` (posición de la barra fl
 bloqueados en el entorno; se probó con velas simuladas), aparatos reales (se emuló iPhone 13 con toques reales por
 CDP), Safari/Firefox (solo Chromium), Android.
 
+
+### 8.1 Auditoría técnica de E0–E3 (dic-2026, en rama de desarrollo, SIN publicar)
+
+- **P1 tick**: `roundToTick` (dibujos.js, `GPDibujos.util`) redondea a múltiplos exactos de cualquier tick (0,25,
+  0,125, 0,0025, 0,05, 1e-8, 1e-10…), con empates decimales reales y simétrico para negativos.
+- **P2 mensual**: en 1M, `timeToLogical`/`logicalToTime` cuentan meses de calendario (`tToL`/`lToT`,
+  `addMonths`, `monthsToTime`); media vela = mitad de ESE mes. Las demás temporalidades no cambian.
+- **P3 decimales**: la pérdida estaba en `priceFormat` (tope de 8 decimales → el tick de los dibujos era 1e-8) y en
+  `fmt` (app.js). Tope nuevo `PREC_MAX = 12` y `precGuess` (igual a antes para precios ≥ 0,0001). Los campos de la
+  ventana usan `tickStr` (nunca "1e-10").
+- **P4 cero/negativos**: `pctChange` (divide por |a|; null si a = 0 → "—%"), `positionPrices` (largo/corto siempre
+  del lado correcto, distancia por defecto válida aunque la entrada sea 0 o negativa).
+- **P5 almacenamiento**: `save()`/`copySelected()` devuelven error real; aviso largo si no se pudo guardar; nunca
+  se borra nada. Trazos de pincel simplificados (RDP 0,6 px, tope 1500 puntos).
+- **P6**: `destroy()` en motor e interfaz (quita todos los listeners; crear de nuevo sobre el mismo contenedor
+  destruye el anterior). `pointercancel` deshace el arrastre sin entrar al historial. **Trampa**: en tactil Chrome
+  dispara `pointercancel` a mitad de un arrastre si no se hace `preventDefault` en `touchmove` (no pasivo, solo
+  mientras hay un gesto nuestro activo).
+- **P7**: `migrate` valida tipo, puntos mínimos y números finitos; los dañados se conservan sin tocar ("en
+  cuarentena": se vuelven a guardar tal cual) y se avisa. Un dibujo que falle al pintarse no tumba a los demás.
+- **Rendimiento**: no se pintan dibujos fuera de pantalla (salvo los que se extienden, seleccionados, etc.);
+  VWAP anclado, perfiles y regresión se guardan en caché mientras las velas no cambien. Script
+  `scripts/perf_dibujos_grafico_pro.js` (200 dibujos + 5 VWAP + 5 perfiles).
+- **Encontrados de paso**: (a) la ventana de propiedades redondeaba los precios de todos los puntos al cambiar
+  cualquier estilo; (b) rectángulo: al escribir el "Precio superior" tecla por tecla el inferior saltaba (p. ej. a
+  3) — ahora se fija cuál punto es el de arriba al abrir la ventana; (c) **Lightweight Charts devuelve 0 en
+  `logicalToCoordinate` con posiciones fraccionarias**: el motor interpola (`lToX`) y el pincel ya no sale en
+  escalones; el mismo error hacía que las zonas de Smart Money Concepts desaparecieran al correr el gráfico a la
+  izquierda (app.js: borde derecho redondeado a vela entera).

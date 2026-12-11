@@ -763,3 +763,20 @@ span.gp-ck{display:inline-block}
   .gp-dp-foot{flex-wrap:wrap}
   .gp-drawmenu{min-width:0}
 }
+
+/* ===== BUSCAR EN MIS LISTAS (lupa de la cabecera de la lista) ===== */
+.gp-watch-search{display:flex;align-items:center;gap:6px;margin:0 10px 6px;padding:0 4px 0 10px;height:36px;border:1px solid var(--gp-border);border-radius:8px;background:rgba(255,255,255,.03)}
+.gp-watch-search[hidden]{display:none}
+.gp-watch-search:focus-within{border-color:var(--gp-accent)}
+.gp-watch-search>svg{width:16px;height:16px;flex:none;color:var(--gp-dim)}
+.gp-watch-search input{flex:1;min-width:0;height:100%;border:0;outline:0;background:transparent;color:inherit;font:inherit;font-size:13px}
+.gp-watch-search input::-webkit-search-cancel-button{display:none}
+.gp-watch-search .gp-icon-btn{width:28px;height:28px}
+#gpWatchSearchBtn.is-on{color:var(--gp-accent)}
+.gp-w-row[hidden]{display:none}
+.gp-w-other-h{padding:10px 10px 4px;font-size:11px;color:var(--gp-dim);text-transform:uppercase;letter-spacing:.4px;border-top:1px solid var(--gp-border);margin-top:4px}
+.gp-w-orow{display:flex;align-items:center;gap:8px;width:100%;padding:7px 10px;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.gp-w-orow:hover,.gp-w-orow:focus-visible{background:rgba(255,255,255,.05);outline:0}
+.gp-w-orow b{font-size:13px}
+.gp-w-orow small{margin-left:auto;color:var(--gp-dim);font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:55%}
+@media (hover:none){.gp-watch-search{height:42px}.gp-watch-search input{font-size:16px}.gp-w-orow{padding:10px}}

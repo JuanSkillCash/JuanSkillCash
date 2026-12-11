@@ -187,11 +187,16 @@ function aggregate(baseBars, ms){
 
 /* ------------------------------ formato de numeros ------------------------------ */
 let prec = 2, precExact = false; // precExact: decimales reales del par (tick), no adivinados por el precio
+/* auditoria fase 3 (P3): antes todo se cortaba en 8 decimales, y en monedas de precio muy chico (0,00000912...) el
+   paso de la escala y el redondeo de los dibujos quedaban en 1e-8 aunque el par tenga mas decimales. Tope: 12.
+   Para precios >= 0,0001 el resultado es el mismo de antes (precFromPrice). */
+const PREC_MAX = 12;
+const precGuess = p => !(p > 0) || !isFinite(p) ? 2 : Math.max(2, Math.min(PREC_MAX, Math.ceil(-Math.log10(p)) + 4));
 function fmt(v){
   if(v == null || !isFinite(v)) return '—';
   const a = Math.abs(v);
-  const p = a >= 1 || precExact ? prec : Math.max(prec, precFromPrice(a));
-  return v.toLocaleString('en-US', { minimumFractionDigits: Math.min(p, 8), maximumFractionDigits: Math.min(p, 8) });
+  const p = a >= 1 || precExact ? prec : Math.max(prec, precGuess(a));
+  return v.toLocaleString('en-US', { minimumFractionDigits: Math.min(p, PREC_MAX), maximumFractionDigits: Math.min(p, PREC_MAX) });
 }
 function fmtVol(v){
   if(v == null) return '—';
@@ -282,7 +287,7 @@ function applyChartStyle(){
    BNB perpetuo: 0,05), no 10^-decimales (que daria 0,01) */
 function priceFormat(){
   const t = precExact && symInfo && symInfo.meta && symInfo.meta.tick > 0 ? +symInfo.meta.tick : null;
-  const p = Math.min(prec, 8);
+  const p = Math.min(prec, PREC_MAX);
   return { type: 'price', precision: p, minMove: t && t >= Math.pow(10, -p) - 1e-15 ? t : Math.pow(10, -p) };
 }
 function applySymbolPrec(){
@@ -614,7 +619,8 @@ function smcPrimitive(ind){
         c.fillStyle = fill; c.fillRect(Math.min(x0, x1), Math.min(y0, y1), Math.abs(x1 - x0), Math.max(1, Math.abs(y1 - y0)));
         if(border){ c.strokeStyle = border; c.lineWidth = 1; c.strokeRect(Math.round(Math.min(x0, x1)) + 0.5, Math.round(Math.min(y0, y1)) + 0.5, Math.round(Math.abs(x1 - x0)), Math.round(Math.abs(y1 - y0))); }
       };
-      const right = Math.max(lastI + 20, r.to + 1);
+      // vela ENTERA: logicalToCoordinate devuelve 0 con posiciones fraccionarias y las zonas se dibujaban hacia atras
+      const right = Math.max(lastI + 20, Math.ceil(r.to) + 1);
       // cajas: zonas, order blocks, FVG
       if(p.showBoxes){
         if(p.zones && S.trail.top != null && S.trail.bot != null){
@@ -1110,7 +1116,7 @@ async function loadSymbol(){
     baseBars = nb; loadedKey = key;
     bars = buildBars();
     precExact = !!(symInfo.meta && isFinite(symInfo.meta.prec));
-    prec = precExact ? Math.max(0, symInfo.meta.prec) : precFromPrice(bars[bars.length - 1].close);
+    prec = precExact ? Math.max(0, symInfo.meta.prec) : precGuess(bars[bars.length - 1].close);
     createMainSeries();
     mainSeries.setData(seriesData());
     rebuildIndicators();
@@ -1562,6 +1568,7 @@ function initDrawings(){
     chart, series: mainSeries, container,
     getBars: () => bars,
     tfSec: () => tfInfo.ms / 1000,
+    monthly: () => !!(tfInfo.monthly || tfInfo.ms === TF_MS['1M']), // velas mensuales = meses de calendario
     fmt,
     fmtTime: fmtTimeAxis,
     tick: () => priceFormat().minMove,
@@ -1570,10 +1577,15 @@ function initDrawings(){
     lastPrice: () => bars.length ? bars[bars.length - 1].close : 0,
     defaultStyle: type => window.GPDibujosUI ? window.GPDibujosUI.defaultStyle(type) : null,
     onChange(list){
+      let ok = true;
       try { localStorage.setItem(drawingsKey(), JSON.stringify(list)); }
-      catch(e){ toast('No se pudo guardar: el navegador no tiene más espacio para dibujos.'); }
+      catch(e){ ok = false; } // no se borra nada para hacer espacio: el cambio queda en pantalla, pero sin guardar
+      if(!ok) toast('⚠ No se pudo guardar el último cambio de los dibujos: el navegador no tiene más espacio. Se ve en pantalla, pero se perderá al recargar. Borra dibujos que no uses (o datos del sitio) y vuelve a intentarlo.', 10000);
       updateToolbar(); if(gpDrawUI) gpDrawUI.refresh();
+      return ok;
     },
+    onCopy(n){ if(n < 0) toast('No se pudo copiar: el navegador no tiene más espacio.'); },
+    onInvalid(n){ toast(n === 1 ? 'Hay 1 dibujo guardado dañado que no se puede mostrar. Se conserva sin cambios.' : 'Hay ' + n + ' dibujos guardados dañados que no se pueden mostrar. Se conservan sin cambios.'); },
     onSelect(){ updateToolbar(); if(gpDrawUI) gpDrawUI.onSelect(); },
     onToolDone(){ updateToolbar(); if(gpDrawUI) gpDrawUI.refresh(); },
     onMulti(on){ $('#gpDrawDone').hidden = !on; },
@@ -1741,12 +1753,12 @@ const HINTS = {
   curve: 'Toca el inicio, el final y por dónde pasa la curva.', dcurve: 'Toca el inicio, el final y la forma de la curva.',
 };
 let toastTimer = null;
-function toast(msg){
+function toast(msg, ms){
   const el = $('#gpToast');
   clearTimeout(toastTimer);
   if(!msg){ el.hidden = true; return; }
   el.textContent = msg; el.hidden = false;
-  toastTimer = setTimeout(() => { el.hidden = true; }, 4500);
+  toastTimer = setTimeout(() => { el.hidden = true; }, ms || 4500);
 }
 
 /* ------------------------------ barra superior ------------------------------ */
@@ -2720,7 +2732,54 @@ function renderWatchlist(){
     }));
   });
   state.watchlist.forEach(paintWatchRow);
+  applyWatchFilter();
 }
+
+/* ------------------------------ buscar en mis listas (lupa de la cabecera de la lista) ------------------------------
+   Filtra la lista abierta (por simbolo, nombre de la moneda o exchange; sin importar tildes ni mayusculas) y
+   debajo muestra lo que coincide en las OTRAS listas: tocarlo cambia a esa lista y abre ese grafico. */
+const wsBox = $('#gpWatchSearch'), wsInput = $('#gpWatchQ');
+const wsNorm = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+function wsHay(id){
+  const p = parseSymbolId(id); if(!p) return '';
+  const base = baseOf(id);
+  return wsNorm([shortLabel(id), base, coinName(base), EX_LABEL[p.ex], p.sym].join(' '));
+}
+function wsMatch(id, q){ const h = wsHay(id); return q.split(/\s+/).every(w => h.includes(w)); }
+function applyWatchFilter(){
+  const list = $('#gpWatchList'); if(!list || !wsBox) return;
+  list.querySelector('.gp-w-other')?.remove();
+  const q = wsBox.hidden ? '' : wsNorm(wsInput.value).trim();
+  let shown = 0;
+  list.querySelectorAll('.gp-w-row').forEach(r => { const ok = !q || wsMatch(r.dataset.id, q); r.hidden = !ok; if(ok) shown++; });
+  list.classList.toggle('is-filtering', !!q);
+  if(!q) return;
+  const others = [];
+  state.lists.forEach(l => { if(l.id === state.activeList) return; l.symbols.forEach(id => { if(wsMatch(id, q)) others.push([l, id]); }); });
+  let html = shown ? '' : '<p class="gp-muted gp-w-empty">No está en “' + escapeHtml(activeList().name) + '”.</p>';
+  if(others.length){
+    html += '<div class="gp-w-other-h">En tus otras listas</div>' + others.map(([l, id]) => {
+      const p = parseSymbolId(id), base = baseOf(id);
+      return '<button class="gp-w-orow" data-olist="' + l.id + '" data-oid="' + escapeHtml(id) + '" title="Abrir “' + escapeHtml(l.name) + '” y este gráfico">' +
+        '<span class="gp-w-logo">' + coinLogo(base, 'gp-logo-sm') + exLogo(p.ex, 'gp-w-exbadge') + '</span><b>' + shortLabel(id) + '</b>' +
+        '<small>' + escapeHtml(EX_LABEL[p.ex] || p.ex) + ' · ' + escapeHtml(l.name) + '</small></button>';
+    }).join('');
+  } else if(!shown) html += '<p class="gp-muted gp-w-empty">Tampoco está en tus otras listas.</p>';
+  const box = document.createElement('div'); box.className = 'gp-w-other'; box.innerHTML = html; list.appendChild(box);
+}
+function setWatchSearch(open){
+  wsBox.hidden = !open; $('#gpWatchSearchBtn').setAttribute('aria-expanded', String(open));
+  $('#gpWatchSearchBtn').classList.toggle('is-on', open);
+  if(open) wsInput.focus(); else wsInput.value = '';
+  applyWatchFilter();
+}
+$('#gpWatchSearchBtn').addEventListener('click', () => setWatchSearch(wsBox.hidden));
+$('#gpWatchQClose').addEventListener('click', () => setWatchSearch(false));
+wsInput.addEventListener('input', applyWatchFilter);
+wsInput.addEventListener('keydown', e => {
+  if(e.key === 'Escape'){ e.stopPropagation(); setWatchSearch(false); }
+  else if(e.key === 'Enter'){ const r = $('#gpWatchList').querySelector('.gp-w-row:not([hidden]) .gp-w-open, .gp-w-orow'); if(r) r.click(); }
+});
 
 /* ------------------------------ panel de detalle (debajo de la lista, como TradingView) ------------------------------
    Muestra el simbolo del grafico: nombre, exchange, precio en vivo y cambio de 24 h, rango del dia y
@@ -2882,6 +2941,13 @@ if(detailEl){
   window.addEventListener('resize', () => apply(saved));
 })();
 $('#gpWatchList').addEventListener('click', e => {
+  const orow = e.target.closest('.gp-w-orow');
+  if(orow){ // resultado de otra lista: cambiar a esa lista y abrir ese grafico (la busqueda queda puesta)
+    const id = orow.dataset.oid; switchList(orow.dataset.olist);
+    state.symbol = id; loadSymbol();
+    document.querySelectorAll('#gpWatchList .gp-w-row').forEach(r => r.classList.toggle('is-on', r.dataset.id === id));
+    document.body.classList.remove('gp-watch-open'); return;
+  }
   const row = e.target.closest('[data-id]'); if(!row) return;
   const id = row.dataset.id;
   if(e.target.closest('.gp-w-del')){

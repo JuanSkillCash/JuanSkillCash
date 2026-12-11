@@ -272,7 +272,16 @@ mover el mouse sobre una tarjeta (no `"none"`).
   raiz con `python3 -m http.server 8765`; 67 pruebas, escritorio + iPhone tactil) o el workflow manual
   `debug-grafico-pro-dibujos.yml`. Trampa: app.js cierra todo `.gp-menu` con cualquier clic en `document`; un popup
   nuevo con esa clase debe abrirse desde un listener en el propio boton con `stopPropagation`. Siguiente: E4
-  (lineas y Fibonacci completos), despues de la auditoria que Juan pidio.
+  (lineas y Fibonacci completos).
+- **Auditoria E0-E3 (dic-2026, rama de desarrollo, pendiente de que Juan autorice publicar)**: detalle en
+  `docs/plan-dibujos-grafico-pro.md` §8.1. Funciones puras probadas en `GPDibujos.util` (tick, meses de calendario,
+  porcentajes, posicion, simplificar trazos). 140 pruebas; rendimiento con `scripts/perf_dibujos_grafico_pro.js`.
+  Trampas: (1) `logicalToCoordinate` de Lightweight Charts devuelve 0 con posiciones FRACCIONARIAS: usar vela entera
+  o interpolar (`lToX` en dibujos.js); (2) en tactil, sin `preventDefault` en `touchmove` (no pasivo) Chrome manda
+  `pointercancel` a mitad de un arrastre.
+- **Buscar en mis listas (dic-2026)**: lupa en la cabecera de la lista (`#gpWatchSearchBtn`, `applyWatchFilter` en
+  app.js): filtra la lista abierta por simbolo, nombre o exchange (sin tildes) y muestra coincidencias de las otras
+  listas; tocar una cambia a esa lista y abre el grafico. Esc cierra.
 - **Cuenta regresiva de la vela (dic-2026)**: debajo de la etiqueta del último precio, en la escala, cuánto falta
   para que cierre la vela (como TradingView). Capa HTML `#gpCountdown` (app.js: `paintCountdown`, CSS `.gp-countdown`);
   sale solo si la etiqueta del último precio está encendida.
