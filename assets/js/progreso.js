@@ -75,7 +75,11 @@ function skcRenderProgress(p){
     // abajo"). Cada cajita lleva a su seccion. El puesto se llena cuando carga la clasificacion.
     (p.guest ? '' : '<div class="skc-sum">' +
       `<button type="button" class="skc-sum-i" data-goto="skcLadderCap"><span>Rango</span><b>${cur ? cur.short || cur.name : '—'}</b><i>${p.rankIdx >= 0 ? `nivel ${p.rankIdx + 1}/${SKC_RANKS.length}` : 'sin tiburón'}</i></button>` +
-      `<button type="button" class="skc-sum-i"><span>Volumen del mes</span><b>${skcFmtUsd(p.volume)}</b><i>${p.trades} operaci${p.trades === 1 ? 'ón' : 'ones'}</i></button>` +
+      // dueño y probadores: la API de socio de Bitunix no ve sus operaciones (no son referidos), asi
+      // que su volumen siempre llegaria en $0 - en vez de eso se dice que no aplica (Juan, dic-2026)
+      (p.isAlfaFixed
+        ? `<button type="button" class="skc-sum-i"><span>Volumen del mes</span><b>No aplica</b><i>cuenta de ${p.uid === OWNER_USER_ID ? 'socio' : 'probador'}</i></button>`
+        : `<button type="button" class="skc-sum-i"><span>Volumen del mes</span><b>${skcFmtUsd(p.volume)}</b><i>${p.trades} operaci${p.trades === 1 ? 'ón' : 'ones'}</i></button>`) +
       `<button type="button" class="skc-sum-i" data-goto="skcSecRacha"><span>Racha</span><b>🔥 ${p.streak.current} día${p.streak.current === 1 ? '' : 's'}</b><i>mejor: ${p.streak.best}</i></button>` +
       `<button type="button" class="skc-sum-i" data-goto="skcSecScars"><span>Cicatrices</span><b>${p.scarsEarned}/${SKC_SCAR_MAX}</b><i>de batalla</i></button>` +
       `<button type="button" class="skc-sum-i" data-goto="skcSecLb"><span>Puesto en la manada</span><b id="skcSumPos">…</b><i>clasificación mundial</i></button>` +
