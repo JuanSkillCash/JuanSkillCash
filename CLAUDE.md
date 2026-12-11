@@ -245,10 +245,14 @@ mover el mouse sobre una tarjeta (no `"none"`).
   temporalidad (Minutos/Horas/Días/Semanas/Meses con rango). Se guardan en `ind.style` / `ind.vis`
   (app.js: `plotStyle`, `outOf`, `visOf`, `tfVisible`, `genStyleHtml`). Un indicador nuevo las
   recibe solo; NO agregarle parámetros propios de visibilidad por temporalidad.
-- **Leyenda (dic-2026, 1.a intervencion visual, aprobada solo en rama)**: cada fila lleva una pastilla oscura
-  semitransparente; ojo/engranaje/X aparecen al pasar el mouse o, en tactil, al tocar la fila (`lgOpen` en app.js,
-  porque la leyenda se redibuja con cada vela). Solo apariencia: no cambia calculos ni datos. Bloque "LEYENDA legible"
-  al final de grafico-pro.css.
+- **Leyenda (dic-2026, Fase 2 / etapa 1, en rama esperando revision de Juan)**: pastilla oscura por fila; nombre
+  (blanco) + parametros (gris; en celular solo al tocar la fila) + valores; ojo/engranaje/X al pasar el mouse o, en
+  tactil, al tocar la fila (`lgOpen`); oculto = ojo tachado siempre visible; boton para plegar las filas
+  (`lgFolded`, localStorage `skc-gp-leyenda-plegada`); el volumen de la vela va en la fila "Volumen"; colores muy
+  oscuros se aclaran SOLO en el texto (`lgColor`); la leyenda no pasa debajo de la escala de la derecha. Solo
+  apariencia: no cambia calculos ni datos. Bloque "LEYENDA (Fase 2 / etapa 1" en grafico-pro.css. Fase 2 = 5
+  etapas (leyenda, anchos de paneles, barra superior, biblioteca de indicadores, movil); Juan revisa cada una
+  antes de pasar a la siguiente.
 - **Cuenta regresiva de la vela (dic-2026)**: debajo de la etiqueta del último precio, en la escala, cuánto falta
   para que cierre la vela (como TradingView). Capa HTML `#gpCountdown` (app.js: `paintCountdown`, CSS `.gp-countdown`);
   sale solo si la etiqueta del último precio está encendida.

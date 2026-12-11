@@ -829,6 +829,8 @@ const ICON = {
   eyeOff: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l18 18"/><path d="M10.6 5.1A10.8 10.8 0 0 1 12 5c6.5 0 10 7 10 7a17.6 17.6 0 0 1-3.2 4.1M6.6 6.6C3.8 8.4 2 12 2 12s3.5 7 10 7a9.7 9.7 0 0 0 5.4-1.6"/></svg>',
   gear: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>',
   x: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  chevUp: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg>',
+  chevDown: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>',
 };
 /* D8 (dic-2026): estado del calentamiento de cada indicador, a la vista en la leyenda.
    completo = se cargo desde el inicio del par (igual que cualquier plataforma) o ya tiene su calentamiento;
@@ -852,39 +854,78 @@ const WARM_TXT = {
 let lgOpen = null;
 const LG_TOUCH = window.matchMedia ? matchMedia('(hover: none)') : { matches: false };
 const lgOpenCls = id => lgOpen === id ? ' is-open' : '';
+/* Fase 2 / etapa 1 (dic-2026, solo apariencia): color del TEXTO de un valor en la leyenda. Sin transparencia
+   (la opacidad del trazado es para la linea, no para leer el numero) y, si es muy oscuro (azul marino del
+   VMC...), aclarado hacia blanco para que se lea sobre el fondo oscuro. Las lineas del grafico no cambian. */
+const lgColorCache = {};
+function lgColor(c){
+  if(!c) return 'var(--gp-text)';
+  if(lgColorCache[c]) return lgColorCache[c];
+  let r, g, b, m;
+  if(c[0] === '#'){
+    const h = c.length === 4 ? c.slice(1).split('').map(x => x + x).join('') : c.slice(1, 7);
+    r = parseInt(h.slice(0, 2), 16); g = parseInt(h.slice(2, 4), 16); b = parseInt(h.slice(4, 6), 16);
+  } else if((m = /rgba?\(([^)]+)\)/.exec(c))){ [r, g, b] = m[1].split(',').map(x => parseFloat(x)); }
+  if(![r, g, b].every(isFinite)) return (lgColorCache[c] = c);
+  const lum = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
+  const t = lum < 0.42 ? Math.min(0.6, (0.42 - lum) * 1.6) : 0; // cuanto aclarar (0 = nada)
+  const mix = v => Math.round(v + (226 - v) * t);
+  return (lgColorCache[c] = 'rgb(' + mix(r) + ',' + mix(g) + ',' + mix(b) + ')');
+}
+/* leyenda plegada: solo se ven simbolo + OHLC; las filas de indicadores se esconden (se recuerda aqui) */
+const LG_FOLD_KEY = 'skc-gp-leyenda-plegada';
+let lgFolded = false;
+try { lgFolded = localStorage.getItem(LG_FOLD_KEY) === '1'; } catch(e){}
+const lgBtn = (act, title, icon, extra) => '<button type="button" data-act="' + act + '" title="' + title + '" aria-label="' + title + '"' + (extra || '') + '>' + icon + '</button>';
+const lgBtns = (ind, edit) => '<span class="gp-lg-btns">' + lgBtn('hide', ind.hidden ? 'Mostrar' : 'Ocultar', ind.hidden ? ICON.eyeOff : ICON.eye, ' class="gp-lg-eye"') +
+  (edit ? lgBtn('edit', 'Ajustes', ICON.gear) : '') + lgBtn('del', 'Quitar', ICON.x, ' class="gp-lg-del"') + '</span>';
 function indLegendRow(s){
   const p = indicatorParams(s.ind), o = outOf(s.ind);
   const ws = WARM_TXT[warmState(s)]; // estado del calentamiento (calculando / parcial / historial insuficiente)
-  const warmTag = ws ? ' <span class="gp-lg-dim" title="' + ws[1] + '">(' + ws[0] + ')</span>' : '';
+  const warmTag = ws ? '<span class="gp-lg-warm" title="' + ws[1] + '">' + ws[0] + '</span>' : '';
   const args = !o.args ? '' : s.def.legendText ? s.def.legendText(p) : s.def.params.filter(pp => s.def.legendArgs ? s.def.legendArgs.includes(pp.key) : pp.tab !== 'style' && pp.type !== 'bool' && pp.type !== 'color')
     .map(pp => pp.type === 'select' ? ((pp.options.find(o => o[0] === p[pp.key]) || [, p[pp.key]])[1]).replace(/ \(.*\)$/, '') : p[pp.key]).join(', ');
   const out = lastIndValues[s.ind.id] || {};
   const fmtV = v => o.prec === 'def' || v == null || !isFinite(v) ? fmtIndic(v) : (+v).toFixed(+o.prec);
-  const vals = !o.vals ? '' : plotsOf(s.def, p).filter(pl => pl.legend !== false && (!pl.show || p[pl.show]) && plotStyle(s.ind, pl.key).on).map(pl => '<span style="color:' + plotColor(s.ind, pl, p) + '">' + (pl.label ? '<i class="gp-lg-lbl">' + pl.label + '</i> ' : '') + fmtV(valueAt(out[pl.key], hoverTime)) + '</span>').join(' ');
-  const btns = '<span class="gp-lg-btns"><button data-act="hide" title="Ocultar/mostrar">' + (s.ind.hidden ? ICON.eyeOff : ICON.eye) + '</button><button data-act="edit" title="Ajustes">' + ICON.gear + '</button><button data-act="del" title="Quitar">' + ICON.x + '</button></span>';
-  const head = '<div class="gp-lg-row' + (s.ind.hidden || !tfVisible(s.def, p, s.ind) ? ' is-off' : '') + (s.def.lines ? ' gp-lg-multi' : '') + lgOpenCls(s.ind.id) + '" data-ind="' + s.ind.id + '"><span class="gp-lg-name">' + s.def.short + (args ? ' ' + args : '') + warmTag + '</span> ';
+  const vals = !o.vals ? '' : plotsOf(s.def, p).filter(pl => pl.legend !== false && (!pl.show || p[pl.show]) && plotStyle(s.ind, pl.key).on).map(pl => '<span class="gp-lg-v" style="color:' + lgColor(plotColor(s.ind, pl, p)) + '">' + (pl.label ? '<i class="gp-lg-lbl">' + pl.label + '</i>' : '') + fmtV(valueAt(out[pl.key], hoverTime)) + '</span>').join('');
+  const btns = lgBtns(s.ind, true);
+  const head = '<div class="gp-lg-row' + (s.ind.hidden || !tfVisible(s.def, p, s.ind) ? ' is-off' : '') + (s.ind.hidden ? ' is-hidden' : '') + (s.def.lines ? ' gp-lg-multi' : '') + lgOpenCls(s.ind.id) + '" data-ind="' + s.ind.id + '">' +
+    '<span class="gp-lg-name"><b>' + s.def.short + '</b>' + (args ? '<span class="gp-lg-args">' + args + '</span>' : '') + warmTag + '</span>';
   // varias medias: los botones van junto al nombre y los valores debajo/al lado, sin salirse de la pantalla
-  return s.def.lines ? head + btns + '<span class="gp-lg-vals">' + vals + '</span></div>' : head + vals + btns + '</div>';
+  return s.def.lines ? head + btns + '<span class="gp-lg-vals">' + vals + '</span></div>' : head + '<span class="gp-lg-vals">' + vals + '</span>' + btns + '</div>';
 }
 function renderLegend(){
   if(!symInfo) return;
   const b = barAt(hoverTime);
-  let html = '<div class="gp-lg-top"><b>' + escapeHtml(shortLabel(symInfo.id)) + '</b><span class="gp-lg-dim"> · ' + tfLabel(state.tf) + ' · ' + EX_LABEL[symInfo.ex] + '</span></div>';
+  let html = '<div class="gp-lg-top"><b>' + escapeHtml(shortLabel(symInfo.id)) + '</b><span class="gp-lg-dim">' + tfLabel(state.tf) + '</span><span class="gp-lg-dim">' + EX_LABEL[symInfo.ex] + '</span></div>';
+  const volInd = state.indicators.find(i => i.type === 'vol');
   if(b){
     // como TradingView: cambio contra el cierre de la vela anterior, con el color de la vela
     const bi = bars.indexOf(b), prevC = bi > 0 ? bars[bi - 1].close : b.open, ch = b.close - prevC;
     const cs0 = chartStyle(), st = ' style="color:' + (ch >= 0 ? cs0.upBody : cs0.dnBody === CANDLE_DN ? '#6f95c9' : cs0.dnBody) + '"';
-    html += '<div class="gp-lg-ohlc">O <span' + st + '>' + fmt(b.open) + '</span> H <span' + st + '>' + fmt(b.high) +
-      '</span> L <span' + st + '>' + fmt(b.low) + '</span> C <span' + st + '>' + fmt(b.close) + '</span> <span' + st + '>' +
-      (ch >= 0 ? '+' : '') + (ch / prevC * 100).toFixed(2) + '%</span>' + (volSeries ? ' <span class="gp-lg-dim">Vol ' + fmtVol(b.volume) + '</span>' : '') + '</div>';
+    // el volumen de la vela va en su propia fila "Volumen" (si esta); si no, aqui como antes
+    html += '<div class="gp-lg-ohlc"><i>O</i><span' + st + '>' + fmt(b.open) + '</span><i>H</i><span' + st + '>' + fmt(b.high) +
+      '</span><i>L</i><span' + st + '>' + fmt(b.low) + '</span><i>C</i><span' + st + '>' + fmt(b.close) + '</span><span class="gp-lg-chg"' + st + '>' +
+      (ch >= 0 ? '+' : '') + (ch / prevC * 100).toFixed(2) + '%</span>' + (volSeries && !volInd ? '<i>Vol</i><span>' + fmtVol(b.volume) + '</span>' : '') + '</div>';
   }
-  const volInd = state.indicators.find(i => i.type === 'vol');
-  if(volInd) html += '<div class="gp-lg-row' + (volInd.hidden ? ' is-off' : '') + lgOpenCls(volInd.id) + '" data-ind="' + volInd.id + '"><span class="gp-lg-name">Volumen</span><span class="gp-lg-btns"><button data-act="hide" title="Ocultar/mostrar">' + (volInd.hidden ? ICON.eyeOff : ICON.eye) + '</button><button data-act="del" title="Quitar">' + ICON.x + '</button></span></div>';
-  indSeries.filter(s => s.pane === 0).forEach(s => { html += indLegendRow(s); });
+  const mainRows = indSeries.filter(s => s.pane === 0);
+  const nRows = mainRows.length + (volInd ? 1 : 0);
+  if(!lgFolded){
+    if(volInd) html += '<div class="gp-lg-row' + (volInd.hidden ? ' is-off is-hidden' : '') + lgOpenCls(volInd.id) + '" data-ind="' + volInd.id + '"><span class="gp-lg-name"><b>Volumen</b></span>' +
+      (b && volSeries ? '<span class="gp-lg-vals"><span class="gp-lg-v">' + fmtVol(b.volume) + '</span></span>' : '') + lgBtns(volInd, false) + '</div>';
+    mainRows.forEach(s => { html += indLegendRow(s); });
+  }
+  if(nRows) html += lgFolded
+    ? '<button type="button" class="gp-lg-fold is-folded" data-act="fold" title="Mostrar indicadores" aria-label="Mostrar indicadores">' + ICON.chevDown + '<span>' + nRows + ' indicador' + (nRows === 1 ? '' : 'es') + '</span></button>'
+    : '<button type="button" class="gp-lg-fold" data-act="fold" title="Ocultar indicadores" aria-label="Ocultar indicadores">' + ICON.chevUp + '</button>';
   legendMain.innerHTML = html;
   // con la escala de precio a la izquierda, la leyenda se corre para no taparla
   let lw = 0; if(state.scaleOpts.left){ try { lw = chart.priceScale('left').width(); } catch(e){} }
   legendMain.style.left = (lw + 8) + 'px';
+  // la leyenda nunca se mete debajo de la escala de precio de la derecha (en celular la tapaba)
+  let rw = 0; if(state.scaleOpts.right !== false){ try { rw = chart.priceScale('right').width(); } catch(e){} }
+  const lgMax = rw ? 'calc(100% - ' + (lw + rw + 16) + 'px)' : '';
+  legendMain.style.maxWidth = lgMax;
   // leyendas de los paneles de abajo (RSI, MACD...)
   const host = $('#gpPaneLegends');
   const cRect = container.getBoundingClientRect();
@@ -892,18 +933,23 @@ function renderLegend(){
   host.innerHTML = indSeries.filter(s => s.pane > 0).map(s => {
     const el = panes[s.pane] && panes[s.pane].getHTMLElement();
     const top = el ? el.getBoundingClientRect().top - cRect.top + 4 : 0;
-    return '<div class="gp-legend gp-legend-pane" style="top:' + top + 'px;left:' + (lw + 8) + 'px">' + indLegendRow(s) + '</div>';
+    return '<div class="gp-legend gp-legend-pane" style="top:' + top + 'px;left:' + (lw + 8) + 'px' + (lgMax ? ';max-width:' + lgMax : '') + '">' + indLegendRow(s) + '</div>';
   }).join('');
 }
 function onLegendClick(e){
   const btn = e.target.closest('button[data-act]');
+  if(btn && btn.dataset.act === 'fold'){
+    lgFolded = !lgFolded; lgOpen = null;
+    try { localStorage.setItem(LG_FOLD_KEY, lgFolded ? '1' : '0'); } catch(e2){}
+    renderLegend(); return;
+  }
   if(!btn){ // tactil: tocar la fila muestra u oculta sus botones
     const r = e.target.closest('.gp-lg-row[data-ind]');
     if(r && LG_TOUCH.matches){ lgOpen = lgOpen === r.dataset.ind ? null : r.dataset.ind; renderLegend(); }
     return;
   }
   const row = btn.closest('[data-ind]');
-  const ind = state.indicators.find(i => i.id === row.dataset.ind);
+  const ind = row && state.indicators.find(i => i.id === row.dataset.ind);
   if(!ind) return;
   const act = btn.dataset.act;
   if(act === 'del'){ state.indicators = state.indicators.filter(i => i !== ind); saveState(); rebuildIndicators(); }
@@ -912,7 +958,7 @@ function onLegendClick(e){
 }
 legendMain.addEventListener('click', onLegendClick);
 // tactil: tocar fuera de la leyenda vuelve a esconder los botones
-document.addEventListener('pointerdown', e => { if(lgOpen && !e.target.closest('.gp-lg-row')){ lgOpen = null; renderLegend(); } }, true);
+document.addEventListener('pointerdown', e => { if(lgOpen && !e.target.closest('.gp-lg-row, .gp-lg-fold')){ lgOpen = null; renderLegend(); } }, true);
 $('#gpPaneLegends').addEventListener('click', onLegendClick);
 
 chart.subscribeCrosshairMove(param => {

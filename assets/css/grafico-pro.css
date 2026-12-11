@@ -165,7 +165,6 @@ svg{width:18px;height:18px;flex:none}
   .gp-btn span{display:none}
   .gp-perp{gap:10px}
   .gp-legend{font-size:11.5px;max-width:calc(100% - 70px)}
-  .gp-lg-btns{opacity:1}
   .gp-watch{width:min(320px,88vw)}
   .gp-modal{padding:0;align-items:stretch}
   .gp-dialog{border-radius:0;max-height:none;height:100%;width:100%}
@@ -250,7 +249,6 @@ body.gp-tv-mode .gp-tools,body.gp-tv-mode .gp-top-ctrls,body.gp-tv-mode .gp-perp
 .gp-ma-del svg{width:15px;height:15px}
 .gp-ma-addrow{align-self:flex-start;border:1px dashed var(--gp-border);border-radius:8px;padding:8px 12px;font-size:13px;color:var(--gp-accent);margin-top:2px}
 .gp-set-note{margin:2px 0;font-size:12px}
-.gp-lg-lbl{font-style:normal;opacity:.75;font-size:.92em}
 @media (max-width:640px){
   .gp-dialog.gp-dialog-ma{margin:auto 8px;max-height:92vh}
   .gp-ma-head{display:none}
@@ -259,7 +257,6 @@ body.gp-tv-mode .gp-tools,body.gp-tv-mode .gp-top-ctrls,body.gp-tv-mode .gp-perp
   .gp-ma-row > [data-f=tf]{grid-area:tf}.gp-ma-row > [data-f=color]{grid-area:color}.gp-ma-row > .gp-ma-fill{grid-area:fill}.gp-ma-row > .gp-ma-del{grid-area:del}
 }
 .gp-lg-row.gp-lg-multi{flex-wrap:wrap;white-space:normal;row-gap:0}
-.gp-lg-vals{display:inline-flex;flex-wrap:wrap;column-gap:10px;white-space:nowrap}
 /* barrita de carga (en vez del letrero encima del grafico) */
 .gp-loadbar{position:absolute;top:0;left:0;right:0;height:2px;z-index:6;overflow:hidden;pointer-events:none}
 .gp-loadbar[hidden]{display:none}
@@ -454,34 +451,78 @@ span.gp-ck{display:inline-block}
   #gpSetModal .gp-dialog,#gpSetModal .gp-dialog.gp-dialog-ma{width:auto;margin:auto 8px;max-height:calc(100dvh - 24px)}
   .gp-set-form select{width:170px}
 }
-/* ---- LEYENDA legible (dic-2026, 1.a intervencion visual; solo apariencia) ----
-   Cada fila lleva una "pastilla" oscura semitransparente detras (el texto ya no se mezcla con velas ni
-   lineas). El ojo / engranaje / X aparecen al pasar el mouse (computador) o al tocar la fila (tactil: la
-   fila tocada se recuerda en app.js -> lgOpen, porque la leyenda se redibuja con cada vela). Los nombres y
-   valores pasan a la linea siguiente en vez de cortarse o salirse. */
-.gp-legend{display:flex;flex-direction:column;align-items:flex-start;gap:2px}
-.gp-lg-top,.gp-lg-ohlc,.gp-lg-row{background:color-mix(in srgb,var(--gp-bg) 85%,transparent);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);
-  border-radius:5px;padding:0 6px;max-width:100%;box-sizing:border-box}
-.gp-lg-top{line-height:21px}
-.gp-lg-ohlc{margin:0;line-height:19px;white-space:normal}
-.gp-lg-row{pointer-events:auto;line-height:20px;white-space:normal;flex-wrap:wrap;column-gap:8px;row-gap:0}
-.gp-lg-name{white-space:nowrap}
-.gp-lg-row > span[style]{white-space:nowrap}
-.gp-lg-row.is-off{opacity:.55}
-.gp-lg-btns{display:none;opacity:1;gap:0;margin-left:-2px}
+/* ---- LEYENDA (Fase 2 / etapa 1, dic-2026; solo apariencia, no toca calculos ni datos) ----
+   Pastilla oscura discreta detras de cada fila (el texto no se mezcla con velas ni lineas). Nombre en blanco
+   suave, parametros en gris, valores en tipografia de numeros. Ojo / engranaje / X: al pasar el mouse
+   (computador) o al tocar la fila (tactil; la fila tocada se recuerda en app.js -> lgOpen, porque la leyenda
+   se redibuja con cada vela). Un indicador oculto deja su ojo tachado siempre a la vista. Boton para plegar
+   las filas de indicadores (app.js -> lgFolded, se recuerda en el navegador). En celular los parametros se
+   esconden y aparecen al tocar la fila. Los colores muy oscuros se aclaran SOLO en el texto (app.js -> lgColor). */
+.gp-legend{display:flex;flex-direction:column;align-items:flex-start;gap:2px;font-size:12px}
+.gp-lg-top,.gp-lg-ohlc,.gp-lg-row,.gp-lg-fold{background:color-mix(in srgb,var(--gp-bg) 80%,transparent);
+  -webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);border:1px solid transparent;border-radius:4px;
+  padding:0 7px;max-width:100%;box-sizing:border-box}
+.gp-lg-top{display:flex;align-items:baseline;gap:7px;font-size:13.5px;line-height:22px;white-space:nowrap}
+.gp-lg-top b{font-weight:700;letter-spacing:.2px}
+.gp-lg-top .gp-lg-dim{font-size:12px;font-weight:500}
+.gp-lg-top .gp-lg-dim::before{content:"";display:inline-block;width:3px;height:3px;border-radius:50%;background:currentColor;opacity:.6;margin-right:7px;vertical-align:middle}
+.gp-lg-ohlc{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:4px;margin:0;font-family:'Space Mono',monospace;font-size:11.5px;line-height:20px;white-space:normal;color:var(--gp-dim)}
+.gp-lg-ohlc i{font-style:normal;font-family:'Space Grotesk',sans-serif;font-weight:500;color:var(--gp-dim);opacity:.8}
+.gp-lg-ohlc span{margin-right:5px}
+.gp-lg-ohlc .gp-lg-chg{font-weight:700}
+.gp-lg-row{display:flex;align-items:center;flex-wrap:wrap;column-gap:9px;row-gap:0;pointer-events:auto;min-height:22px;line-height:20px;white-space:normal;
+  transition:background-color .12s,border-color .12s}
+.gp-lg-name{display:inline-flex;align-items:baseline;gap:6px;white-space:nowrap;font-family:'Space Grotesk',sans-serif;font-size:12px;color:#d6dbe7}
+.gp-lg-name b{font-weight:600}
+.gp-lg-args{color:var(--gp-dim);font-size:11.5px}
+.gp-lg-warm{color:#d9a54a;font-size:11px;font-style:italic}
+.gp-lg-vals{display:inline-flex;flex-wrap:wrap;column-gap:9px;row-gap:0;font-family:'Space Mono',monospace;font-size:11.5px;font-variant-numeric:tabular-nums}
+.gp-lg-v{white-space:nowrap;color:var(--gp-text)}
+.gp-lg-lbl{font-style:normal;font-family:'Space Grotesk',sans-serif;font-size:11px;opacity:.7;margin-right:4px}
+.gp-lg-row.is-off{opacity:1}
+.gp-lg-row.is-off .gp-lg-name,.gp-lg-row.is-off .gp-lg-vals{opacity:.5}
+.gp-lg-row.is-hidden .gp-lg-name b{text-decoration:line-through;text-decoration-color:rgba(138,147,171,.7)}
+/* controles: escondidos hasta pasar el mouse / tocar la fila (sin ocupar espacio fijo) */
+.gp-lg-btns{display:none;align-items:center;gap:1px;opacity:1;margin:0 -4px 0 -2px;padding-left:5px;border-left:1px solid var(--gp-border)}
 .gp-lg-row:hover .gp-lg-btns,.gp-lg-row:focus-within .gp-lg-btns,.gp-lg-row.is-open .gp-lg-btns{display:inline-flex}
-.gp-lg-btns button{background:transparent;color:var(--gp-dim);width:22px;height:20px}
+.gp-lg-btns button{background:transparent;color:var(--gp-dim);width:22px;height:20px;border-radius:4px;display:inline-flex;align-items:center;justify-content:center}
+.gp-lg-btns svg{width:14px;height:14px}
 .gp-lg-btns button:hover{background:var(--gp-panel2);color:var(--gp-text)}
-.gp-lg-row:hover,.gp-lg-row.is-open{background:color-mix(in srgb,var(--gp-panel) 92%,transparent)}
+.gp-lg-btns button.gp-lg-del:hover{color:var(--gp-dn);background:rgba(239,83,80,.12)}
+.gp-lg-btns button:focus-visible,.gp-lg-fold:focus-visible{outline:1px solid var(--gp-accent);outline-offset:-1px}
+/* oculto: el ojo tachado queda siempre a la vista (para saber que esta apagado y volver a encenderlo) */
+.gp-lg-row.is-hidden .gp-lg-btns{display:inline-flex;border-left:0;padding-left:0}
+.gp-lg-row.is-hidden:not(:hover):not(.is-open):not(:focus-within) .gp-lg-btns button:not(.gp-lg-eye){display:none}
+.gp-lg-row:hover,.gp-lg-row.is-open{background:color-mix(in srgb,var(--gp-panel) 94%,transparent);border-color:var(--gp-border)}
+/* plegar / desplegar las filas de indicadores */
+.gp-lg-fold{pointer-events:auto;display:inline-flex;align-items:center;gap:5px;height:20px;padding:0 6px;color:var(--gp-dim);font-size:11.5px;
+  opacity:0;transition:opacity .15s,background-color .12s}
+.gp-lg-fold svg{width:13px;height:13px}
+.gp-legend:hover .gp-lg-fold,.gp-lg-fold:focus-visible,.gp-lg-fold.is-folded{opacity:1}
+.gp-lg-fold:hover{color:var(--gp-text);border-color:var(--gp-border)}
 @media (hover:none){
   .gp-lg-row:hover:not(.is-open) .gp-lg-btns{display:none}
-  .gp-lg-btns button{width:30px;height:26px}
+  .gp-lg-row.is-hidden:hover:not(.is-open) .gp-lg-btns{display:inline-flex}
+  .gp-lg-row:hover:not(.is-open){background:color-mix(in srgb,var(--gp-bg) 80%,transparent);border-color:transparent}
+  .gp-lg-btns{border-left:0;padding-left:0}
+  .gp-lg-btns button{width:32px;height:28px}
   .gp-lg-btns svg{width:16px;height:16px}
-  .gp-lg-row.is-open{line-height:26px}
+  .gp-lg-fold{opacity:1;height:26px;padding:0 9px}
+  .gp-lg-fold:not(.is-folded){width:34px;justify-content:center}
 }
 @media (max-width:720px){
   .gp-legend{font-size:11px;max-width:calc(100% - 64px)}
-  .gp-lg-top{font-size:12.5px;line-height:19px}
-  .gp-lg-row,.gp-lg-ohlc{font-size:10.5px;line-height:18px}
+  .gp-lg-top{font-size:12.5px;line-height:20px}
+  .gp-lg-top .gp-lg-dim{font-size:11px}
+  .gp-lg-ohlc{line-height:18px}
+  .gp-lg-row{min-height:20px;line-height:18px;column-gap:7px}
   .gp-lg-name{font-size:11px}
+  .gp-lg-vals,.gp-lg-ohlc{font-family:'Space Grotesk',sans-serif;font-size:11px}
+  .gp-lg-vals{column-gap:7px}
+  .gp-lg-ohlc{column-gap:2px}
+  .gp-lg-ohlc span{margin-right:3px}
+  .gp-lg-lbl{font-size:10px}
+  /* celular: los parametros (largos) se ven al tocar la fila; nombre y valores siempre */
+  .gp-lg-args{display:none}
+  .gp-lg-row.is-open .gp-lg-args{display:inline}
 }
