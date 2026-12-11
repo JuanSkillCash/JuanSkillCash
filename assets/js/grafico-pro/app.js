@@ -1751,6 +1751,8 @@ function renderTfBar(){
   const favs = state.favTfs.slice();
   if(!favs.includes(state.tf)) favs.push(state.tf);
   $('#gpTfs').innerHTML = favs.map(t => '<button data-tf="' + t + '" class="' + (t === state.tf ? 'is-on' : '') + '">' + tfLabel(t) + '</button>').join('');
+  // etapa 5 (celular): si la fila de temporalidades se desliza, la activa queda a la vista
+  { const c = $('#gpTfs'), on = c.querySelector('.is-on'); if(on && c.scrollWidth > c.clientWidth) c.scrollLeft = on.offsetLeft - c.offsetLeft - (c.clientWidth - on.offsetWidth) / 2; }
   $('#gpTfMenuList').innerHTML = NATIVE_TFS.map(t => '<button data-tf="' + t + '" class="' + (t === state.tf ? 'is-on' : '') + '">' + tfLabel(t) +
     '<span class="gp-star' + (state.favTfs.includes(t) ? ' is-on' : '') + '" data-fav="' + t + '" title="Fijar en la barra">★</span></button>').join('');
 }

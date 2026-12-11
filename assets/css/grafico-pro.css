@@ -633,3 +633,52 @@ span.gp-ck{display:inline-block}
   .gp-il-foot{display:none}
 }
 @media (hover:none){ .gp-il-foot{display:none} .gp-ind-list .gp-il-row.is-sel:not(:hover){background:transparent;box-shadow:none} }
+/* ---- CELULAR (Fase 2 / etapa 5, dic-2026; solo distribucion y tamanos) ----
+   Barra de arriba en 2 filas SIN controles escondidos fuera de la pantalla:
+   fila 1 = logo, moneda, datos del perpetuo (si aplica), ajustes, camara, Mi lista;
+   fila 2 = temporalidades (se deslizan; la activa queda a la vista, app.js) + tipo de grafico, Indicadores y
+   Log / % fijos a la derecha. .gp-top-ctrls pasa a display:contents para poder ordenar sus botones.
+   Botones tactiles de 36-44px, herramientas de dibujo de 44px. */
+@media (max-width:720px){
+  .gp-top{flex-wrap:wrap;align-items:center;gap:2px;row-gap:4px;padding:4px 6px 5px;min-height:0;overflow:visible}
+  .gp-top::after{content:"";order:10;flex-basis:100%;height:0}
+  .gp-top-ctrls{display:contents}
+  .gp-top-ctrls > .gp-sep{display:none}
+  .gp-home{order:1;margin-right:2px}
+  .gp-home img{width:28px;height:28px}
+  .gp-sym{order:2;flex:1 1 0;min-width:0;padding:2px 6px}
+  .gp-sym b{font-size:14.5px;overflow:hidden;text-overflow:ellipsis;max-width:100%;white-space:nowrap}
+  .gp-sym span{font-size:10.5px;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+  .gp-perp{order:3;flex:none;gap:8px;margin-right:2px}
+  .gp-perp b{font-size:11.5px}
+  .gp-perp small{font-size:9px}
+  .gp-grow{display:none}
+  #gpChartSet{order:5}
+  #gpShot{order:6}
+  .gp-beta{display:none}
+  #gpWatchToggle{order:7}
+  .gp-top .gp-icon-btn{width:36px;height:36px}
+  .gp-top .gp-icon-btn svg{width:19px;height:19px}
+  #gpTfs{order:11;flex:1 1 0;min-width:0;overflow-x:auto;scrollbar-width:none;position:relative;
+    -webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 18px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 18px),transparent);padding-right:14px}
+  #gpTfs::-webkit-scrollbar{display:none}
+  #gpTfs button{height:36px;padding:0 10px;font-size:13.5px}
+  .gp-top [data-menu="gpTfMenu"]{order:12}
+  #gpTypeBtn{order:13;margin-left:2px}
+  #gpIndBtn{order:14;width:38px;height:36px;padding:0;justify-content:center}
+  #gpIndBtn span{display:none}
+  .gp-seg{order:15;height:36px;margin:0 0 0 2px}
+  .gp-seg .gp-chip{height:30px;min-width:32px;padding:0 7px}
+  /* herramientas de dibujo abajo: botones de 44px */
+  .gp-tools button{width:44px;height:42px}
+  .gp-tools svg{width:21px;height:21px}
+  /* panel de lista: casi todo el ancho y botones de cabecera mas grandes */
+  .gp-watch-head .gp-icon-btn{width:38px;height:38px}
+  .gp-w-row{min-height:46px}
+  /* el detalle del activo no tapa la lista: maximo ~45% del alto del panel (se puede plegar igual) */
+  .gp-detail{max-height:45%}
+}
+@media (max-width:360px){
+  .gp-seg .gp-chip{min-width:28px;padding:0 5px}
+  #gpTfs button{padding:0 8px}
+}

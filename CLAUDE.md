@@ -245,14 +245,25 @@ mover el mouse sobre una tarjeta (no `"none"`).
   temporalidad (Minutos/Horas/Días/Semanas/Meses con rango). Se guardan en `ind.style` / `ind.vis`
   (app.js: `plotStyle`, `outOf`, `visOf`, `tfVisible`, `genStyleHtml`). Un indicador nuevo las
   recibe solo; NO agregarle parámetros propios de visibilidad por temporalidad.
-- **Leyenda (dic-2026, Fase 2 / etapa 1, en rama esperando revision de Juan)**: pastilla oscura por fila; nombre
-  (blanco) + parametros (gris; en celular solo al tocar la fila) + valores; ojo/engranaje/X al pasar el mouse o, en
-  tactil, al tocar la fila (`lgOpen`); oculto = ojo tachado siempre visible; boton para plegar las filas
-  (`lgFolded`, localStorage `skc-gp-leyenda-plegada`); el volumen de la vela va en la fila "Volumen"; colores muy
-  oscuros se aclaran SOLO en el texto (`lgColor`); la leyenda no pasa debajo de la escala de la derecha. Solo
-  apariencia: no cambia calculos ni datos. Bloque "LEYENDA (Fase 2 / etapa 1" en grafico-pro.css. Fase 2 = 5
-  etapas (leyenda, anchos de paneles, barra superior, biblioteca de indicadores, movil); Juan revisa cada una
-  antes de pasar a la siguiente.
+- **Fase 2 visual (dic-2026, PUBLICADA; Juan pidio hacer las 5 etapas y publicarlas)**. Todo es presentacion: no
+  cambia calculos, datos, exchanges ni dibujos. Cada etapa tiene su bloque al final de grafico-pro.css:
+  1. **Leyenda** ("LEYENDA (Fase 2 / etapa 1"): pastilla oscura por fila; nombre (blanco) + parametros (gris; en
+     celular solo al tocar la fila) + valores; ojo/engranaje/X al pasar el mouse o, en tactil, al tocar la fila
+     (`lgOpen`); oculto = ojo tachado siempre visible; boton para plegar (`lgFolded`, localStorage
+     `skc-gp-leyenda-plegada`); volumen de la vela en la fila "Volumen"; colores muy oscuros aclarados SOLO en el
+     texto (`lgColor`); la leyenda no pasa debajo de la escala de la derecha.
+  2. **Ancho del panel derecho** ("ESPACIO DE TRABAJO"): lista + detalle con ancho por defecto
+     `clamp(290px,23vw,340px)` (>1100px), arrastrable desde su borde izquierdo (#gpWatchResize; localStorage
+     `skc-gp-panel-ancho`, doble clic = normal, max 42% de la ventana); columnas por container query.
+  3. **Barra superior** ("BARRA SUPERIOR"): Log/% en selector `.gp-seg`, flechita `.gp-caret` en tipo de grafico,
+     botones de 32px, `aria-expanded` en menus (`syncMenuBtns`), tooltips propios `.gp-tip` (toman el `title`;
+     "(Alt+X)" se ve como tecla) en barra, cabecera de la lista y A/L.
+  4. **Biblioteca de indicadores** ("BIBLIOTECA DE INDICADORES"): buscador sin tildes con sinonimos, categorias,
+     descripcion y "Activo xN" (`IL_CATS`, `IL_INFO`, `renderIndLib`). Indicador nuevo: sumarle entrada en
+     `IL_INFO` (si no, sale en "Otros"). Sin nombrar de donde sale ningun indicador.
+  5. **Celular** ("CELULAR (Fase 2 / etapa 5"): barra en 2 filas sin controles fuera de pantalla (fila 1 moneda,
+     perpetuo, ajustes, camara, lista; fila 2 temporalidades deslizables + tipo, Indicadores, Log/%), via
+     `.gp-top-ctrls{display:contents}` + `order`; botones tactiles 36-44px; detalle max 45% del panel.
 - **Cuenta regresiva de la vela (dic-2026)**: debajo de la etiqueta del último precio, en la escala, cuánto falta
   para que cierre la vela (como TradingView). Capa HTML `#gpCountdown` (app.js: `paintCountdown`, CSS `.gp-countdown`);
   sale solo si la etiqueta del último precio está encendida.
