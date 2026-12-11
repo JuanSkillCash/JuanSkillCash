@@ -299,6 +299,19 @@ mover el mouse sobre una tarjeta (no `"none"`).
 - **Cuenta regresiva de la vela (dic-2026)**: debajo de la etiqueta del último precio, en la escala, cuánto falta
   para que cierre la vela (como TradingView). Capa HTML `#gpCountdown` (app.js: `paintCountdown`, CSS `.gp-countdown`);
   sale solo si la etiqueta del último precio está encendida.
+- **Rediseño premium + 3 temas (dic-2026, PUBLICADO)**: Azul (original, por defecto), Blanco y Negro, con el botón de
+  medio círculo de la barra superior (`#gpThemeBtn` / `#gpThemeMenu`). Se guarda en `state.theme` (también en la cuenta,
+  `SYNC_KEYS`). TODO color de la interfaz sale de tokens `--gp-*` definidos al inicio de grafico-pro.css por
+  `html[data-gp-theme=...]`; NO volver a poner hex sueltos en el CSS (usar el token o `rgb(var(--gp-ink-rgb) / X)`,
+  `rgb(var(--gp-accent-rgb) / X)`). `assets/js/grafico-pro/tema.js` (en `<head>`, antes del CSS) pone el tema antes de
+  pintar y la clase `gp-lite` (sin `backdrop-filter`) en equipos de ≤4 núcleos/≤4 GB o con transparencia reducida.
+  En app.js: `THEMES` (colores del lienzo/velas por defecto y de escalas/cruz por tema; el azul = los de Juan),
+  `applyTheme`; al cambiar de tema solo se reemplazan los colores del gráfico que seguían en el valor por defecto del
+  tema anterior (los elegidos a mano se conservan). En Blanco, `themeInk` oscurece AL PINTAR los colores casi blancos de
+  indicadores, leyenda y dibujos (`window.gpThemeInk`, usado por `rgba()` de dibujos.js); lo guardado no cambia.
+  Biblioteca de indicadores: estrella de favoritos (`state.indFavs`) y pestañas "★ Favoritos" / "Activos".
+  Animaciones solo con transform/opacity y respetan `prefers-reduced-motion`. Si se suma un archivo a la página, sumarlo
+  también al cálculo de `?v=` (tema.js incluido).
 - **Preferencias en la cuenta**: con sesión iniciada, el estado se sube a la tabla
   `user_grafico_pro` (`scripts/sql/create_user_grafico_pro.sql`, Juan la corre una vez en Supabase).
   Sin la tabla o sin sesión, todo sigue guardándose solo en el navegador. La tabla YA existe en la base real

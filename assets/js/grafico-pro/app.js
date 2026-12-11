@@ -41,6 +41,37 @@ const CHART_DEF = { name: 'Configuración del gráfico', params: [
   { key: 'grid', label: 'Cuadrícula', type: 'bool', def: true, color: ['gridColor'], group: 'Lienzo' },
   { key: 'gridColor', label: 'Color de la cuadrícula', type: 'color', def: '#1b2027' },
 ] };
+/* ---------------- TEMAS (rediseno premium, dic-2026) ----------------
+   azul (original, por defecto) / blanco / negro. La interfaz cambia por CSS (tokens en grafico-pro.css, <html
+   data-gp-theme>); aqui va lo que pinta Lightweight Charts. chart = valores POR DEFECTO del lienzo y las velas de
+   cada tema (el azul = los de Juan); si el usuario cambio un color en "Configuracion del grafico", ese color se
+   conserva al cambiar de tema (solo se reemplazan los que seguian en el valor por defecto del tema anterior). */
+const THEMES = {
+  azul: { name: 'Azul', chart: { bg: CHART_BG, gridColor: '#1b2027', upBody: CANDLE_UP, dnBody: CANDLE_DN, upBorder: CANDLE_UP, dnBorder: CANDLE_DN, upWick: CANDLE_UP, dnWick: CANDLE_DN },
+    ui: { text: '#9aa3b8', border: '#1f2850', cross: '#5b8def88', crossLbl: '#2b3a67', sep: '#1f2850', sepHover: '#5b8def55' } },
+  negro: { name: 'Negro', chart: { bg: '#0b0b0d', gridColor: '#18181b', upBody: CANDLE_UP, dnBody: '#4a6a99', upBorder: CANDLE_UP, dnBorder: '#4a6a99', upWick: CANDLE_UP, dnWick: '#4a6a99' },
+    ui: { text: '#8f8f99', border: '#24242a', cross: '#8ab4f877', crossLbl: '#2c313c', sep: '#24242a', sepHover: '#8ab4f855' } },
+  blanco: { name: 'Blanco', chart: { bg: '#ffffff', gridColor: '#eef1f6', upBody: '#5b9bd5', dnBody: '#1f3b66', upBorder: '#5b9bd5', dnBorder: '#1f3b66', upWick: '#5b9bd5', dnWick: '#1f3b66' },
+    ui: { text: '#5b6478', border: '#e2e7f0', cross: '#2f6fe477', crossLbl: '#2f6fe4', sep: '#e2e7f0', sepHover: '#2f6fe455' } },
+};
+const themeOf = () => THEMES[state.theme] || THEMES.azul;
+function syncChartDefs(){ const c = themeOf().chart; CHART_DEF.params.forEach(pp => { if(c[pp.key] != null) pp.def = c[pp.key]; }); }
+/* en el tema blanco, un color casi blanco (por defecto de algun indicador) se dibuja oscuro para que se lea; el
+   color guardado NO cambia (vuelve a verse igual en los temas oscuros) */
+const inkCache = {};
+function themeInk(c){
+  if(state.theme !== 'blanco' || !c || typeof c !== 'string') return c;
+  if(inkCache[c]) return inkCache[c];
+  let r, g, b, a = 1, m;
+  if(c[0] === '#'){ const h = c.length === 4 ? c.slice(1).split('').map(x => x + x).join('') : c.slice(1); r = parseInt(h.slice(0, 2), 16); g = parseInt(h.slice(2, 4), 16); b = parseInt(h.slice(4, 6), 16); if(h.length >= 8) a = parseInt(h.slice(6, 8), 16) / 255; }
+  else if((m = /rgba?\(([^)]+)\)/.exec(c))){ const v = m[1].split(',').map(x => parseFloat(x)); [r, g, b] = v; if(v.length > 3) a = v[3]; }
+  if(![r, g, b].every(isFinite)) return (inkCache[c] = c);
+  const lum = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
+  if(lum < 0.78) return (inkCache[c] = c);
+  const k = Math.min(0.85, (lum - 0.55) * 1.9), mix = v => Math.round(v + (30 - v) * k);
+  return (inkCache[c] = 'rgba(' + mix(r) + ',' + mix(g) + ',' + mix(b) + ',' + (+a.toFixed(3)) + ')');
+}
+window.gpThemeInk = themeInk;
 function chartStyle(){
   const st = state.chartStyle || {}, p = {};
   CHART_DEF.params.forEach(pp => { p[pp.key] = st[pp.key] != null ? st[pp.key] : pp.def; });
@@ -88,7 +119,7 @@ state.watchlist = activeList().symbols;
 /* lo que viaja a la cuenta (ver el final del archivo). state._t = hora del ultimo cambio de ESTO: cambiar de par
    o de temporalidad tambien guarda, pero no debe contar como "ajuste nuevo" (si no, el aparato que abre el grafico
    siempre parecia el mas reciente y pisaba en la cuenta los ajustes hechos en otro aparato) */
-const SYNC_KEYS = ['indicators', 'lists', 'activeList', 'favTfs', 'type', 'scale', 'chartStyle', 'scaleOpts', 'toolFavs'];
+const SYNC_KEYS = ['indicators', 'lists', 'activeList', 'favTfs', 'type', 'scale', 'chartStyle', 'scaleOpts', 'toolFavs', 'theme', 'indFavs'];
 const syncSig = s => JSON.stringify(SYNC_KEYS.map(k => s[k]));
 let lastSyncSig = null;
 function saveState(){
@@ -98,6 +129,10 @@ function saveState(){
   try { localStorage.setItem(STORE, JSON.stringify(state)); } catch(e){}
   if(window.gpCloudSave) window.gpCloudSave();
 }
+/* tema (azul por defecto) y favoritos de la biblioteca de indicadores */
+if(!THEMES[state.theme]) state.theme = 'azul';
+if(!Array.isArray(state.indFavs)) state.indFavs = [];
+syncChartDefs();
 /* opciones de la escala de precio (menu de clic derecho sobre los precios, como TradingView) */
 state.scaleOpts = Object.assign({ invert: false, onlyMain: false, left: false, lastLabel: true, lastLine: true, indLabels: true }, state.scaleOpts || {});
 const SCALE_MODE = { normal: 0, log: 1, pct: 2, idx: 3 };
@@ -235,11 +270,11 @@ const container = $('#gpChart');
 const pad = n => String(n).padStart(2, '0');
 const chart = LW.createChart(container, {
   autoSize: true,
-  layout: { background: { type: 'solid', color: CHART_BG }, textColor: '#9aa3b8', fontFamily: "'Space Grotesk', sans-serif",
-    attributionLogo: true, panes: { separatorColor: '#232a40', separatorHoverColor: '#5b8def55', enableResize: true } },
-  grid: { vertLines: { color: '#1b2027' }, horzLines: { color: '#1b2027' } },
-  rightPriceScale: { borderColor: '#232a40', scaleMargins: { top: 0.08, bottom: 0.08 } },
-  timeScale: { borderColor: '#232a40', rightOffset: 8, barSpacing: 8, timeVisible: true, secondsVisible: false,
+  layout: { background: { type: 'solid', color: chartStyle().bg }, textColor: themeOf().ui.text, fontFamily: "'Space Grotesk', sans-serif",
+    attributionLogo: true, panes: { separatorColor: themeOf().ui.sep, separatorHoverColor: themeOf().ui.sepHover, enableResize: true } },
+  grid: { vertLines: { color: chartStyle().gridColor }, horzLines: { color: chartStyle().gridColor } },
+  rightPriceScale: { borderColor: themeOf().ui.border, scaleMargins: { top: 0.08, bottom: 0.08 } },
+  timeScale: { borderColor: themeOf().ui.border, rightOffset: 8, barSpacing: 8, timeVisible: true, secondsVisible: false,
     tickMarkFormatter: (t, type) => {
       const d = new Date(t * 1000);
       if(type === 0) return String(d.getFullYear());
@@ -249,7 +284,7 @@ const chart = LW.createChart(container, {
     } },
   localization: { locale: 'es', priceFormatter: p => fmt(p),
     timeFormatter: t => { const d = new Date(t * 1000); return d.toLocaleDateString('es', { day: '2-digit', month: 'short', year: '2-digit' }) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes()); } },
-  crosshair: { mode: LW.CrosshairMode.Normal, vertLine: { color: '#5b8def88', labelBackgroundColor: '#2b3a67' }, horzLine: { color: '#5b8def88', labelBackgroundColor: '#2b3a67' } },
+  crosshair: { mode: LW.CrosshairMode.Normal, vertLine: { color: themeOf().ui.cross, labelBackgroundColor: themeOf().ui.crossLbl }, horzLine: { color: themeOf().ui.cross, labelBackgroundColor: themeOf().ui.crossLbl } },
   kineticScroll: { touch: true, mouse: false },
 });
 
@@ -294,6 +329,7 @@ function seriesData(){
 }
 function applyChartStyle(){
   const cs = chartStyle();
+  document.documentElement.style.setProperty('--gp-chart-bg', cs.bg);
   chart.applyOptions({ layout: { background: { type: 'solid', color: cs.bg } },
     grid: { vertLines: { visible: cs.grid, color: cs.gridColor }, horzLines: { visible: cs.grid, color: cs.gridColor } } });
   if(mainSeries && bars.length){ createMainSeries(); mainSeries.setData(seriesData()); }
@@ -390,7 +426,7 @@ function withOp(c, op){
   return 'rgba(' + q[0] + ',' + q[1] + ',' + q[2] + ',' + ((q[3] != null ? +q[3] : 1) * a) + ')';
 }
 /* color final de una linea: el del indicador (o el que el usuario eligio en Estilo) con su opacidad */
-const plotColor = (ind, pl, p) => { const st = plotStyle(ind, pl.key); return withOp(st.color || valOf(pl.color, p), st.op); };
+const plotColor = (ind, pl, p) => { const st = plotStyle(ind, pl.key); return themeInk(withOp(st.color || valOf(pl.color, p), st.op)); };
 const DASH = { def: null, solid: 0, dotted: 1, dashed: 2 };
 const PLOT_NAMES = { v: 'Línea', mid: 'Media', up: 'Banda superior', lo: 'Banda inferior', main: 'Banda principal', hist: 'Histograma', macd: 'MACD',
   sig: 'Señal', k: '%K', d: '%D', zero: 'Línea cero', ma: 'Media del RSI', t1: 'Trazado fino inferior', t2: 'Trazado fino superior' };
@@ -896,6 +932,7 @@ const lgOpenCls = id => lgOpen === id ? ' is-open' : '';
 const lgColorCache = {};
 function lgColor(c){
   if(!c) return 'var(--gp-text)';
+  if(state.theme === 'blanco') return themeInk(c);
   if(lgColorCache[c]) return lgColorCache[c];
   let r, g, b, m;
   if(c[0] === '#'){
@@ -2118,6 +2155,50 @@ document.querySelectorAll('[data-menu]').forEach(btn => btn.addEventListener('cl
 }));
 document.addEventListener('click', e => { if(!e.target.closest('.gp-menu')) closeMenus(); });
 
+/* ---- tema: Azul / Blanco / Negro (instantaneo y guardado; no toca datos ni calculos) ---- */
+function themeChartUi(){
+  const u = themeOf().ui;
+  chart.applyOptions({ layout: { textColor: u.text, panes: { separatorColor: u.sep, separatorHoverColor: u.sepHover } },
+    rightPriceScale: { borderColor: u.border }, leftPriceScale: { borderColor: u.border }, timeScale: { borderColor: u.border },
+    crosshair: { vertLine: { color: u.cross, labelBackgroundColor: u.crossLbl }, horzLine: { color: u.cross, labelBackgroundColor: u.crossLbl } } });
+}
+function syncThemeMenu(){ document.querySelectorAll('#gpThemeMenu [data-theme]').forEach(b => { const on = b.dataset.theme === state.theme; b.classList.toggle('is-on', on); b.setAttribute('aria-checked', on); }); }
+function applyTheme(t){
+  if(!THEMES[t]) t = 'azul';
+  const prev = themeOf().chart;
+  const html = document.documentElement;
+  if(t !== state.theme){
+    // los colores del grafico que seguian en el valor por defecto del tema anterior pasan a los del nuevo;
+    // los que el usuario eligio a mano se conservan
+    if(state.chartStyle) Object.keys(prev).forEach(k => {
+      const v = state.chartStyle[k];
+      if(typeof v === 'string' && v.toLowerCase() === String(prev[k]).toLowerCase()) delete state.chartStyle[k];
+    });
+    html.classList.add('gp-theme-anim');
+    clearTimeout(applyTheme._t); applyTheme._t = setTimeout(() => html.classList.remove('gp-theme-anim'), 380);
+    state.theme = t; saveState();
+  }
+  html.setAttribute('data-gp-theme', t);
+  syncChartDefs();
+  Object.keys(lgColorCache).forEach(k => delete lgColorCache[k]);
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if(meta) meta.setAttribute('content', t === 'blanco' ? '#f8f9fc' : t === 'negro' ? '#0e0e11' : '#0c1126');
+  themeChartUi();
+  applyChartStyle();
+  if(bars.length){ rebuildIndicators(); }
+  renderLegend();
+  if(window.gpDraw && typeof gpDraw.refresh === 'function') gpDraw.refresh();
+  syncThemeMenu();
+}
+const themeMenu = $('#gpThemeMenu');
+if(themeMenu) themeMenu.addEventListener('click', e => {
+  const b = e.target.closest('[data-theme]'); if(!b) return;
+  closeMenus(); applyTheme(b.dataset.theme);
+  toast('Tema ' + themeOf().name + ' aplicado.');
+});
+syncThemeMenu();
+document.documentElement.setAttribute('data-gp-theme', state.theme);
+
 $('#gpTypeMenu').addEventListener('click', e => {
   const b = e.target.closest('[data-type]'); if(!b) return;
   state.type = b.dataset.type; saveState(); closeMenus();
@@ -2212,8 +2293,8 @@ document.addEventListener('click', e => {
 function applyScaleSide(){
   const left = state.scaleOpts.left;
   chart.applyOptions({
-    rightPriceScale: { visible: !left, borderColor: '#232a40', scaleMargins: { top: 0.08, bottom: 0.08 } },
-    leftPriceScale: { visible: left, borderColor: '#232a40', scaleMargins: { top: 0.08, bottom: 0.08 } },
+    rightPriceScale: { visible: !left, borderColor: themeOf().ui.border, scaleMargins: { top: 0.08, bottom: 0.08 } },
+    leftPriceScale: { visible: left, borderColor: themeOf().ui.border, scaleMargins: { top: 0.08, bottom: 0.08 } },
   });
 }
 function setScaleMode(m){
@@ -2356,9 +2437,13 @@ function renderIndLib(){
   const all = ilItems();
   const counts = {}; state.indicators.forEach(i => { counts[i.type] = (counts[i.type] || 0) + 1; });
   const cats = IL_CATS.filter(c => all.some(d => d.cat === c[0]));
+  const favs = state.indFavs || [], nFav = all.filter(d => favs.includes(d.type)).length, nAct = all.filter(d => counts[d.type]).length;
+  if((ilCat === 'fav' && !nFav) || (ilCat === 'act' && !nAct)) ilCat = 'all';
   $('#gpIndCats').innerHTML = '<button type="button" role="tab" data-cat="all" class="' + (ilCat === 'all' ? 'is-on' : '') + '">Todos <i>' + all.length + '</i></button>' +
+    (nFav ? '<button type="button" role="tab" data-cat="fav" class="gp-il-cat-fav' + (ilCat === 'fav' ? ' is-on' : '') + '">★ Favoritos <i>' + nFav + '</i></button>' : '') +
+    (nAct ? '<button type="button" role="tab" data-cat="act" class="' + (ilCat === 'act' ? 'is-on' : '') + '">Activos <i>' + nAct + '</i></button>' : '') +
     cats.map(c => '<button type="button" role="tab" data-cat="' + c[0] + '" class="' + (ilCat === c[0] ? 'is-on' : '') + '">' + c[1] + ' <i>' + all.filter(d => d.cat === c[0]).length + '</i></button>').join('');
-  let list = all.filter(d => (ilCat === 'all' || d.cat === ilCat) && (!q || q.split(/\s+/).every(w => d.hay.includes(w))));
+  let list = all.filter(d => (ilCat === 'all' || d.cat === ilCat || (ilCat === 'fav' && favs.includes(d.type)) || (ilCat === 'act' && counts[d.type])) && (!q || q.split(/\s+/).every(w => d.hay.includes(w))));
   if(q) list.sort((a, b) => (ilNorm(b.name).startsWith(q) ? 1 : 0) - (ilNorm(a.name).startsWith(q) ? 1 : 0));
   else { const ord = d => IL_CATS.findIndex(c => c[0] === d.cat) * 100 + (Object.keys(IL_INFO).indexOf(d.type) + 1 || 99); list.sort((a, b) => ord(a) - ord(b)); }
   ilSel = Math.min(ilSel, Math.max(0, list.length - 1));
@@ -2371,7 +2456,7 @@ function renderIndLib(){
     html += '<button type="button" role="option" data-add="' + d.type + '" class="gp-il-row' + (n ? ' is-active' : '') + (idx === ilSel ? ' is-sel' : '') + '" aria-selected="' + (idx === ilSel) + '">' +
       '<span class="gp-il-ico gp-il-' + c[0] + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + c[2] + '</svg></span>' +
       '<span class="gp-il-txt"><b>' + hl(d.name) + '</b>' + (d.desc ? '<small>' + d.desc + '</small>' : '') + '</span>' +
-      '<span class="gp-il-meta">' + (n ? '<span class="gp-il-on">✓ ' + (d.type === 'vol' || n === 1 ? 'Activo' : 'Activo ×' + n) + '</span>' : '') +
+      '<span class="gp-il-meta">' + '<span class="gp-il-fav' + (favs.includes(d.type) ? ' is-on' : '') + '" role="button" tabindex="-1" data-fav="' + d.type + '" title="' + (favs.includes(d.type) ? 'Quitar de favoritos' : 'Agregar a favoritos') + '" aria-label="Favorito"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8-4.3-4.1 5.9-.9z"/></svg></span>' + (n ? '<span class="gp-il-on">✓ ' + (d.type === 'vol' || n === 1 ? 'Activo' : 'Activo ×' + n) + '</span>' : '') +
       '<span class="gp-il-where">' + (d.pane === 'main' ? 'Sobre el precio' : 'Panel propio') + '</span></span></button>';
   });
   $('#gpIndList').innerHTML = html || '<p class="gp-il-empty">No hay indicadores con “' + escapeHtml($('#gpIndSearch').value.trim()) + '”. Prueba con otra palabra o elige “Todos”.</p>';
@@ -2396,6 +2481,8 @@ $('#gpIndSearch').addEventListener('keydown', e => {
   else if(e.key === 'Escape') closeModal(indModal);
 });
 $('#gpIndList').addEventListener('click', e => {
+  const f = e.target.closest('[data-fav]');
+  if(f){ e.stopPropagation(); const t = f.dataset.fav, a = state.indFavs; const i = a.indexOf(t); if(i >= 0) a.splice(i, 1); else a.push(t); saveState(); renderIndLib(); return; }
   const b = e.target.closest('[data-add]'); if(!b) return;
   const type = b.dataset.add;
   if(type === 'vol' && state.indicators.some(i => i.type === 'vol')){ closeModal(indModal); return; }
@@ -2964,7 +3051,7 @@ function openTradingView(sym, name){
   sc.async = true;
   sc.textContent = JSON.stringify({
     autosize: true, symbol: sym, interval: '60', timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || 'Etc/UTC',
-    theme: 'dark', style: '1', locale: 'es', backgroundColor: CHART_BG, gridColor: 'rgba(42,48,58,0.6)',
+    theme: state.theme === 'blanco' ? 'light' : 'dark', style: '1', locale: 'es', backgroundColor: chartStyle().bg, gridColor: state.theme === 'blanco' ? 'rgba(220,226,236,0.8)' : 'rgba(42,48,58,0.6)',
     allow_symbol_change: true, calendar: false, support_host: 'https://www.tradingview.com',
   });
   host.firstChild.appendChild(sc);
@@ -3490,8 +3577,10 @@ window.GP = { chart, get bars(){ return bars; }, state, loadSymbol }; // para de
     if(!state.lists.some(l => l.id === state.activeList)) state.activeList = state.lists[0].id;
     state.watchlist = activeList().symbols;
     lastSyncSig = syncSig(state); // lo recien bajado de la cuenta no es un cambio local
+    if(!THEMES[state.theme]) state.theme = 'azul';
+    if(!Array.isArray(state.indFavs)) state.indFavs = [];
     try { localStorage.setItem(STORE, JSON.stringify(state)); } catch(e){}
-    applyChartStyle();
+    applyTheme(state.theme);
     if(bars.length){ createMainSeries(); mainSeries.setData(seriesData()); }
     rebuildIndicators(); renderTfBar(); renderWatchlist(); updateHeader(); renderLegend();
   }

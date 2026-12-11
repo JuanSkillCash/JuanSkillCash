@@ -93,7 +93,11 @@ function merge(base, over){
   Object.keys(over).forEach(k => { out[k] = isObj(base[k]) && isObj(over[k]) ? merge(base[k], over[k]) : over[k]; });
   return out;
 }
-function rgba(hex, op){
+/* rediseno (dic-2026, solo apariencia): en el tema Blanco un color casi blanco se pinta oscuro para que se lea
+   (window.gpThemeInk lo pone app.js; en los temas oscuros devuelve el mismo color). El color guardado no cambia. */
+const themeInk = c => (typeof window !== 'undefined' && window.gpThemeInk) ? window.gpThemeInk(c) : c;
+function rgba(hex, op){ return themeInk(rgba0(hex, op)); }
+function rgba0(hex, op){
   if(!hex) return hex;
   if(op == null || op >= 100) return hex;
   const m = /^#?([0-9a-f]{6})/i.exec(hex); if(!m) return hex;
@@ -1044,7 +1048,7 @@ function create(opts){
       if(!selected || multi){ // pasando el mouse por encima (o varios seleccionados): puntos tenues
         c.fillStyle = rgba(col, 55); c.beginPath(); c.arc(h.x, h.y, 3.5, 0, Math.PI * 2); c.fill(); return;
       }
-      c.fillStyle = '#131722'; c.strokeStyle = isLocked(d) ? '#787b86' : col; c.lineWidth = 2;
+      c.fillStyle = document.documentElement.getAttribute('data-gp-theme') === 'blanco' ? '#ffffff' : '#131722'; c.strokeStyle = isLocked(d) ? '#787b86' : col; c.lineWidth = 2;
       c.beginPath();
       if(h.side || h.c){ c.rect(h.x - 4, h.y - 4, 8, 8); } else c.arc(h.x, h.y, 5.5, 0, Math.PI * 2);
       c.fill(); c.stroke();

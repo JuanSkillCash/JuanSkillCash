@@ -175,6 +175,13 @@ async function noOverflow(pg){ return pg.evaluate(() => document.documentElement
   await pg.mouse.click(box.x + 900, box.y + 760); // vaciar seleccion
   let m = await midPage(pg, tl); const bpx = await barPx(pg);
   const before = await pts(pg, tl);
+  // agarrar la linea en el CENTRO de una vela (en el borde entre dos, el redondeo de la vela de inicio y la de fin
+  // puede dar 3 o 4 segun un decimal del ancho del grafico; eso no es lo que se prueba aqui)
+  { const tm = Math.floor((before[0].t + before[1].t) / 2 / 3600) * 3600;
+    const xc = await pg.evaluate(t => gpDraw._debug.timeToX(t), tm), cb = await chartBox(pg);
+    const k = (cb.x + xc - (await ptPage(pg, tl, 0)).x) / ((await ptPage(pg, tl, 1)).x - (await ptPage(pg, tl, 0)).x);
+    const a0 = await ptPage(pg, tl, 0), a1 = await ptPage(pg, tl, 1);
+    m = { x: cb.x + xc, y: a0.y + (a1.y - a0.y) * k }; }
   await pg.mouse.click(m.x, m.y); await pg.waitForTimeout(100);
   await drag(pg, m, { x: m.x + 3 * bpx, y: m.y }, 6);
   const after = await pts(pg, tl);

@@ -596,3 +596,17 @@ ampliando los módulos (sin reescribir):
 - **Rendimiento** (`perf_dibujos_grafico_pro.js`, 210 dibujos, ms por repintado, media/p95): main 3,2/5,0 desplazamiento,
   2,1/3,5 zoom; expansión 3,9/6,2 y 3,2/4,6. La diferencia viene del Fibonacci nuevo (12 niveles, zonas rellenas,
   etiquetas de precio); sigue muy por debajo de los 16 ms de un cuadro.
+
+
+## 8.3 Rediseño visual premium y temas (dic-2026, publicado)
+
+- Tres temas (Azul por defecto, Blanco, Negro) con tokens CSS `--gp-*`; cambio instantáneo y guardado (`state.theme`).
+- Capa "REDISENO PREMIUM" al final de grafico-pro.css: barra superior, botones, menús/ventanas de cristal (blur solo si
+  el equipo lo aguanta: `html:not(.gp-lite)`), diálogos, campos, leyenda, lista, paneles, calendario, biblioteca.
+- Motor de dibujos: solo apariencia (en Blanco los colores casi blancos se pintan oscuros y los tiradores van con
+  relleno blanco). Sin cambios de cálculo, datos, exchanges, WebSockets, alertas ni árbol de objetos.
+- Indicadores: no se encontraron códigos nuevos en el repositorio ni en la conversación; siguen los ya integrados
+  (Marea, SMC, ETH LogReg, Medias Móviles SKILLCASH Tools, perfiles de volumen, VWAP, RSI con divergencias, MACD,
+  Bollinger, ATR, Estocástico, Volumen). Si falta alguno, Juan debe reenviar su código.
+- La prueba "Mover 3 velas" ahora agarra la línea en el centro de una vela (en el borde el redondeo dependía de un
+  decimal del ancho del gráfico).
