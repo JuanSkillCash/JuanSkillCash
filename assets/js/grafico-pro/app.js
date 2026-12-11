@@ -1735,6 +1735,7 @@ function updateHeader(){
   renderTfBar();
   document.querySelectorAll('#gpTypeMenu [data-type]').forEach(b => b.classList.toggle('is-on', b.dataset.type === state.type));
   $('#gpTypeBtn').innerHTML = TYPE_ICON[state.type] || TYPE_ICON.candles;
+  { const tb = document.querySelector('#gpTypeMenu [data-type="' + state.type + '"]'); $('#gpTypeBtn').title = 'Tipo de gráfico: ' + (tb ? tb.textContent : 'Velas'); }
   document.querySelectorAll('[data-scale]').forEach(b => b.classList.toggle('is-on', b.dataset.scale === state.scale));
   if(typeof paintScaleBtns === 'function') paintScaleBtns();
 }
@@ -1785,13 +1786,16 @@ $('#gpTfCustom').addEventListener('submit', e => {
 /* menus desplegables */
 function closeMenus(except){
   document.querySelectorAll('.gp-menu').forEach(m => { if(m !== except) m.hidden = true; });
+  syncMenuBtns();
 }
+// etapa 3: el boton cuyo menu esta abierto se ve presionado (aria-expanded)
+function syncMenuBtns(){ document.querySelectorAll('[data-menu]').forEach(b => { const m = document.getElementById(b.dataset.menu); b.setAttribute('aria-expanded', m && !m.hidden ? 'true' : 'false'); }); }
 document.querySelectorAll('[data-menu]').forEach(btn => btn.addEventListener('click', e => {
   e.stopPropagation();
   const m = document.getElementById(btn.dataset.menu);
   const open = m.hidden;
   closeMenus(m);
-  m.hidden = !open;
+  m.hidden = !open; syncMenuBtns();
   if(open){
     const r = btn.getBoundingClientRect();
     m.style.left = Math.max(8, Math.min(r.left, window.innerWidth - m.offsetWidth - 8)) + 'px';
@@ -2915,4 +2919,43 @@ window.GP = { chart, get bars(){ return bars; }, state, loadSymbol }; // para de
   };
   document.head.appendChild(s);
 })();
+})();
+
+/* Fase 2 / etapa 3 (dic-2026, solo presentacion): tooltips propios para la barra superior, la cabecera de la
+   lista y los botones A/L. Aparecen rapido (no el globo nativo, que tarda ~1 s), debajo del boton, y si el texto
+   termina en "(Alt+X)" el atajo se ve como tecla. Toma el texto del "title" de cada boton (lo pasa a data-tip
+   para que no salgan los dos); si otro codigo vuelve a poner un title, se usa el nuevo. Solo con mouse. */
+(function(){
+  if(!window.matchMedia || !matchMedia('(hover: hover)').matches) return;
+  const SCOPE = '.gp-top, .gp-scale-btns, .gp-watch-head, .gp-detail-head';
+  const tip = document.createElement('div');
+  tip.className = 'gp-tip'; tip.hidden = true; tip.setAttribute('role', 'tooltip');
+  document.body.appendChild(tip);
+  let cur = null, timer = 0, lastHide = 0;
+  const hide = () => { clearTimeout(timer); if(!tip.hidden) lastHide = Date.now(); tip.hidden = true; cur = null; };
+  const show = el => {
+    const t = el.dataset.tip; if(!t || !document.contains(el)) return;
+    const m = /^(.*?)\s*\((Alt\+\w)\)$/.exec(t);
+    tip.innerHTML = '';
+    tip.append(document.createTextNode(m ? m[1] : t));
+    if(m){ const k = document.createElement('kbd'); k.textContent = m[2]; tip.append(k); }
+    tip.hidden = false;
+    const r = el.getBoundingClientRect(), w = tip.offsetWidth, h = tip.offsetHeight;
+    let x = r.left + r.width / 2 - w / 2, y = r.bottom + 6;
+    if(y + h > window.innerHeight - 4) y = r.top - h - 6;
+    x = Math.max(6, Math.min(window.innerWidth - w - 6, x));
+    tip.style.left = Math.round(x) + 'px'; tip.style.top = Math.round(y) + 'px';
+  };
+  document.addEventListener('pointerover', e => {
+    if(e.pointerType && e.pointerType !== 'mouse') return;
+    const el = e.target.closest && e.target.closest('[title], [data-tip]');
+    if(!el || !el.closest(SCOPE) || el.closest('.gp-menu, .gp-list-menu')){ if(cur && !(el && el === cur)) hide(); return; }
+    if(el.title){ el.dataset.tip = el.title; if(!el.getAttribute('aria-label') && !el.textContent.trim()) el.setAttribute('aria-label', el.title); el.removeAttribute('title'); }
+    if(el === cur) return;
+    hide(); cur = el;
+    timer = setTimeout(() => show(el), Date.now() - lastHide < 400 ? 0 : 320);
+  });
+  document.addEventListener('pointerout', e => { if(cur && !(e.relatedTarget && cur.contains(e.relatedTarget))) hide(); });
+  ['pointerdown', 'wheel', 'keydown'].forEach(ev => document.addEventListener(ev, hide, true));
+  window.addEventListener('blur', hide);
 })();

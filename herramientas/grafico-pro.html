@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
 <link rel="preconnect" href="https://skillcash-mercados.juanchodigital86.workers.dev" crossorigin>
-<link rel="stylesheet" href="/assets/css/grafico-pro.css?v=2f9e58b8">
+<link rel="stylesheet" href="/assets/css/grafico-pro.css?v=300cbc8c">
 </head>
 <body>
 <div class="gp-app">
@@ -28,11 +28,13 @@
     <div class="gp-tfs" id="gpTfs"></div>
     <button class="gp-icon-btn" data-menu="gpTfMenu" title="Más temporalidades"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
     <span class="gp-sep"></span>
-    <button class="gp-icon-btn" id="gpTypeBtn" data-menu="gpTypeMenu" title="Tipo de gráfico"></button>
+    <button class="gp-icon-btn gp-caret" id="gpTypeBtn" data-menu="gpTypeMenu" title="Tipo de gráfico"></button>
     <button class="gp-btn" id="gpIndBtn" title="Indicadores"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-5 3 3 5-7"/></svg><span>Indicadores</span></button>
     <span class="gp-sep"></span>
-    <button class="gp-chip" data-scale="log" title="Escala logarítmica">log</button>
-    <button class="gp-chip" data-scale="pct" title="Escala en porcentaje">%</button>
+    <div class="gp-seg" role="group" aria-label="Escala del precio">
+      <button class="gp-chip" data-scale="log" title="Escala logarítmica (Alt+L)">Log</button>
+      <button class="gp-chip" data-scale="pct" title="Escala en porcentaje (Alt+P)">%</button>
+    </div>
     <button class="gp-icon-btn" id="gpChartSet" title="Configuración del gráfico (también con doble clic en las velas)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
     <button class="gp-icon-btn" id="gpShot" title="Descargar imagen del gráfico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
     </div>
@@ -65,7 +67,7 @@
       <div class="gp-toolmenu" id="gpToolMenu" hidden></div>
       <div class="gp-scale-btns" id="gpScaleBtns">
         <button type="button" data-sb="auto" title="Automático (adapta los datos a la pantalla)">A</button>
-        <button type="button" data-sb="log" title="Escala logarítmica">L</button>
+        <button type="button" data-sb="log" title="Escala logarítmica (Alt+L)">L</button>
       </div>
       <div class="gp-tv" id="gpTv" hidden></div>
     </main>
@@ -149,6 +151,6 @@
 <script src="/assets/js/grafico-pro/datos-mas.js?v=f2b30425"></script>
 <script src="/assets/js/grafico-pro/indicadores.js?v=55c51e0d"></script>
 <script src="/assets/js/grafico-pro/dibujos.js?v=de40ee1c"></script>
-<script src="/assets/js/grafico-pro/app.js?v=657ae4bc"></script>
+<script src="/assets/js/grafico-pro/app.js?v=9a3dc629"></script>
 </body>
 </html>
