@@ -46,6 +46,14 @@ const POS9 = [['tl', 'Arriba izquierda'], ['tc', 'Arriba al centro'], ['tr', 'Ar
 const POINT_NAMES = { long: ['Entrada', 'Objetivo', 'Stop'], short: ['Entrada', 'Objetivo', 'Stop'], fibext: ['Inicio del impulso', 'Fin del impulso', 'Fin del retroceso'],
   circle: ['Centro', 'Radio'], sector: ['Centro', 'Inicio del arco', 'Fin del arco'], forecast: ['Origen', 'Objetivo'] };
 
+const EXT = D.EXT || {};
+const EXTX = window.GPDibujosExt || {};
+const pointNames = type => POINT_NAMES[type] || (EXT[type] && EXT[type].pointNames) || [];
+/* opciones si/no y numericas propias de algunas herramientas: se muestran solo si la herramienta las tiene */
+const OPT_BOOLS = [['rev', 'Invertir'], ['zfill', 'Rellenar las zonas entre niveles'], ['lblOn', 'Mostrar el valor de cada nivel'], ['prOn', 'Mostrar el precio de cada nivel'],
+  ['timeFan', 'Rayos de tiempo'], ['grid', 'Cuadrícula'], ['diag', 'Diagonales'], ['arcs', 'Arcos'], ['fan', 'Abanico'], ['full', 'Círculos completos'],
+  ['ccw', 'Girar en sentido contrario'], ['always', 'Mostrar el texto siempre (no solo al pasar el mouse)']];
+const OPT_NUMS = [['zop', 'Opacidad de las zonas (%)', 0, 100, 1], ['postH', 'Altura del poste (px)', 10, 300, 2], ['size', 'Tamaño (px)', 10, 120, 2], ['imgOp', 'Opacidad de la imagen (%)', 0, 100, 5]];
 const getPath = (o, path) => path.split('.').reduce((a, k) => a == null ? a : a[k], o);
 function setPath(o, path, v){ const ks = path.split('.'); let a = o; ks.slice(0, -1).forEach(k => { if(!a[k] || typeof a[k] !== 'object') a[k] = {}; a = a[k]; }); a[ks[ks.length - 1]] = v; }
 const optHtml = (list, v) => list.map(o => '<option value="' + o[0] + '"' + (String(o[0]) === String(v) ? ' selected' : '') + '>' + o[1] + '</option>').join('');
@@ -218,6 +226,9 @@ function init(o){
     '<span class="gp-cx-l">' + label + '</span>' + (key ? '<kbd>' + key + '</kbd>' : '') + '</button>';
   const sub = (label, icon, inner) => '<div class="gp-cx-sub"><button type="button" class="gp-cx-subbtn">' + icon.replace('<svg ', '<svg class="gp-cx-ic" ') + '<span class="gp-cx-l">' + label + '</span>' + IC.arr + '</button><div class="gp-cx-fly">' + inner + '</div></div>';
   const SEP = '<div class="gp-cx-sep"></div>';
+  const ALERT_T = ['hline', 'hray', 'trend', 'ray', 'extline', 'infoline', 'trendangle', 'crossline'];
+  const BELL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4"/></svg>';
+  let menuPrice = null;
   function openMenu(d, cx, cy, fromBar){
     const list = sel(), clip = draw.hasClipboard();
     let h = '';
@@ -230,14 +241,18 @@ function init(o){
         sub('Orden visual', IC.layers, it('order-front', 'Traer al frente') + it('order-up', 'Subir un nivel') + it('order-down', 'Bajar un nivel') + it('order-back', 'Enviar al fondo')) +
         it('lock', locked ? 'Desbloquear' : 'Bloquear', locked ? IC.unlock : IC.lock) +
         it('hide', 'Ocultar', IC.eyeOff) + SEP +
+        (list.length === 1 && window.GPPanel && ALERT_T.includes(list[0].type) ? it('alert', 'Crear alerta en esta línea…', BELL) + SEP : '') +
         it('delete', list.length > 1 ? 'Eliminar los ' + list.length + ' dibujos' : 'Eliminar', IC.trash, 'Supr');
     } else {
       const n = draw.hiddenCount(), any = draw.count() > 0;
+      const ap = window.GPPanel && o.priceAt ? o.priceAt(cx, cy) : null;
+      if(ap != null && isFinite(ap) && ap > 0){ menuPrice = ap; h += it('alertAt', 'Crear alerta en ' + (o.fmtPrice ? o.fmtPrice(ap) : ap) + '…', BELL) + SEP; }
       if(clip) h += it('paste', 'Pegar dibujo', IC.paste, 'Ctrl + V');
       if(draw.canUndo()) h += it('undo', 'Deshacer', IC.undo, 'Ctrl + Z');
       if(draw.canRedo()) h += it('redo', 'Rehacer', IC.redo, 'Ctrl + Y');
       if(n) h += it('showHidden', 'Mostrar dibujos ocultos (' + n + ')', IC.eye);
       if(any) h += (h ? SEP : '') + it('deleteAll', 'Eliminar todos los dibujos', IC.trash);
+      if(h.endsWith(SEP)) h = h.slice(0, -SEP.length);
       if(!h) return false; // nada que ofrecer: menu normal del navegador
     }
     closePop();
@@ -260,6 +275,8 @@ function init(o){
     const b = e.target.closest('[data-dm]'); if(!b) return;
     const act = b.dataset.dm, list = sel();
     closeMenu();
+    if(act === 'alert'){ window.GPPanel.alertFromDrawing(list[0]); return; }
+    if(act === 'alertAt'){ window.GPPanel.alertAtPrice(menuPrice); return; }
     if(act === 'props') openProps(list.length > 1 ? null : list[0]);
     else if(act === 'clone') draw.clone();
     else if(act === 'copy'){ const n = draw.copy(); toast(n < 0 ? 'No se pudo copiar: el navegador no tiene más espacio.' : n > 1 ? n + ' dibujos copiados (Ctrl + V para pegar, también en otro par)' : 'Dibujo copiado (Ctrl + V para pegar, también en otro par)'); }
@@ -312,10 +329,43 @@ function init(o){
       '<div class="gp-dp-row"><span class="gp-dp-lbl">Grosor y tipo</span><span class="gp-dp-ctl">' + lineCtl('mid', S.mid) + '</span></div>';
     if(C.ext) h += '<div class="gp-set-group">Extender</div>' + chk('extL', 'Extender a la izquierda', S.extL) + chk('extR', 'Extender a la derecha', S.extR);
     if(C.plabel || C.tlabel) h += '<div class="gp-set-group">Etiquetas</div>' + (C.plabel ? chk('plabel', 'Etiqueta de precio en la escala', S.plabel) : '') + (C.tlabel ? chk('tlabel', 'Etiqueta de tiempo en el eje', S.tlabel) : '');
-    if(!h) h = '<p class="gp-muted gp-set-note">Esta herramienta usa sus propios colores (niveles, zonas de ganancia/pérdida, etc.). Sus opciones de estilo se agregan en la próxima etapa del plan.</p>';
-    return h;
+    if(C.levels && Array.isArray(S.levels)) h += levelsBlock(S.levels);
+    const ob = OPT_BOOLS.filter(([k]) => typeof S[k] === 'boolean');
+    if(ob.length) h += '<div class="gp-set-group">Opciones</div>' + ob.map(([k, n]) => chk(k, n, S[k])).join('');
+    if(S.lblPos) h += '<div class="gp-dp-row"><span class="gp-dp-lbl">Etiquetas de los niveles</span><span class="gp-dp-ctl"><select name="lblPos">' + optHtml([['left', 'A la izquierda'], ['right', 'A la derecha']], S.lblPos) + '</select></span></div>';
+    OPT_NUMS.filter(([k]) => typeof S[k] === 'number').forEach(([k, n, a, b, st]) => { h += '<div class="gp-dp-row"><span class="gp-dp-lbl">' + n + '</span><span class="gp-dp-ctl"><input type="number" inputmode="numeric" name="' + k + '" value="' + S[k] + '" min="' + a + '" max="' + b + '" step="' + st + '"></span></div>'; });
+    if(C.ewdeg){
+      h += '<div class="gp-set-group">Grado de la onda</div><div class="gp-dp-row"><span class="gp-dp-lbl">Etiquetas</span><span class="gp-dp-ctl"><select name="deg">' + optHtml(EXTX.EW_DEG_NAMES || [['0', '1 2 3']], S.deg) + '</select></span></div>' +
+        colorRow('lblc', 'Color de las etiquetas', { color: S.lblColor || S.line.color }, false);
+    }
+    if(C.labels) h += labelsBlock(d, S);
+    if(d.type === 'image') h += '<div class="gp-set-group">Imagen</div><div class="gp-dp-row"><span class="gp-dp-lbl">Archivo</span><span class="gp-dp-ctl"><button type="button" class="gp-set-reset" data-imgchange>Cambiar imagen…</button></span></div>';
+    if(!h) h = '<p class="gp-muted gp-set-note">Esta herramienta usa sus propios colores (zonas de ganancia/pérdida, velas, etc.).</p>';
+    return nameRow(d) + h;
+  }
+  function nameRow(d){
+    return '<div class="gp-dp-row"><span class="gp-dp-lbl">Nombre</span><span class="gp-dp-ctl"><input type="text" name="dname" maxlength="80" value="' + esc(d.name || '') + '" placeholder="' + esc(D.TOOL_NAMES[d.type].replace(/ \(.*\)$/, '')) + '" aria-label="Nombre del dibujo (árbol de objetos)"></span></div>';
+  }
+  /* niveles (Fibonacci, Gann, tridentes): encendido, valor y color de cada uno; se pueden agregar y quitar */
+  function levelsBlock(L){
+    return '<div class="gp-set-group">Niveles</div><div class="gp-lv-list" data-lvlist>' + L.map((l, i) => lvRow(l, i)).join('') + '</div>' +
+      '<div class="gp-lv-actions"><button type="button" class="gp-set-reset" data-lvadd>+ Agregar nivel</button></div>';
+  }
+  const lvRow = (l, i) => '<div class="gp-lv-row" data-lv="' + i + '"><input type="checkbox" name="lv.' + i + '.on"' + (l.on !== false ? ' checked' : '') + ' aria-label="Mostrar nivel">' +
+    '<input type="number" step="any" inputmode="decimal" name="lv.' + i + '.v" value="' + l.v + '" aria-label="Valor del nivel">' +
+    '<input type="color" name="lv.' + i + '.color" value="' + esc(l.color || '#5b8def') + '" aria-label="Color del nivel">' +
+    '<button type="button" class="gp-lv-del" data-lvdel="' + i + '" title="Quitar nivel" aria-label="Quitar nivel">×</button></div>';
+  /* etiquetas de cada punto (patrones y Elliott): vacio = la de siempre */
+  function labelsBlock(d, S){
+    const X = EXT[d.type], base = X && X.labelsFor ? X.labelsFor(S) : pointNames(d.type);
+    const n = typeof D.POINTS_NEEDED[d.type] === 'number' ? D.POINTS_NEEDED[d.type] : d.points.length, L = S.lblx || [];
+    let h = '<div class="gp-set-group">Etiquetas de los puntos</div><p class="gp-muted gp-set-note">Vacío = la etiqueta normal. Escribe un espacio para no mostrar ninguna.</p><div class="gp-lbx">';
+    for(let i = 0; i < n; i++) h += '<label class="gp-lbx-it"><small>' + (i + 1) + '</small><input type="text" maxlength="12" name="lbx.' + i + '" value="' + esc(L[i] || '') + '" placeholder="' + esc(base[i] || '—') + '"></label>';
+    return h + '</div>';
   }
   function textTab(d, S, C){
+    if(C.text === 'emoji') return '<label class="gp-dp-text"><textarea name="text" rows="2" maxlength="16" placeholder="Escribe un emoji: 🚀 ✅ ⚠️ 💰">' + esc(d.text || '') + '</textarea></label>' +
+      '<div class="gp-dp-row"><span class="gp-dp-lbl">Rápidos</span><span class="gp-dp-ctl gp-emo-quick">' + ['🚀', '✅', '❌', '⚠️', '💰', '🔥', '📈', '📉', '🎯', '⭐', '🐋', '🦈'].map(x => '<button type="button" data-emo="' + x + '">' + x + '</button>').join('') + '</span></div>';
     const T = S.txt;
     let h = '<label class="gp-dp-text"><textarea name="text" rows="3" maxlength="2000" placeholder="Escribe aquí…">' + esc(d.text || '') + '</textarea></label>' +
       colorRow('txt', 'Color', T) +
@@ -335,7 +385,7 @@ function init(o){
   const FREE = ['brush', 'highlighter'];
   function coordsTab(d){
     if(FREE.includes(d.type)) return '<p class="gp-muted gp-set-note">Los trazos a mano alzada no tienen puntos para escribir a mano: muévelos arrastrándolos o con las flechas del teclado (1 vela / 1 tick).</p>';
-    const names = POINT_NAMES[d.type] || [], tk = draw.tick(), step = U.tickStr(tk, tk), P = v => U.tickStr(v, tk);
+    const names = pointNames(d.type), tk = draw.tick(), step = U.tickStr(tk, tk), P = v => U.tickStr(v, tk);
     const onlyPrice = d.type === 'hline', onlyBar = d.type === 'vline';
     let h = '<p class="gp-muted gp-set-note">Precio y vela de cada punto. La fecha es la de esa vela (puedes cambiar cualquiera de las dos).</p>';
     d.points.forEach((pt, i) => {
@@ -422,12 +472,26 @@ function init(o){
     const S0 = draw.styleOf(d);
     const put = (path, v) => { if(getPath(S0, path) !== undefined || path.startsWith('txt')) setPath(st, path, v); };
     for(const el of form.elements){
-      const n = el.name; if(!n || n.startsWith('pt') || n.startsWith('rect.') || n.startsWith('vis.') || n.startsWith('dis.') || n === 'text') continue;
+      const n = el.name; if(!n || n.startsWith('pt') || n.startsWith('rect.') || n.startsWith('vis.') || n.startsWith('dis.') || n === 'text' || n === 'dname' || n.startsWith('lv.') || n.startsWith('lbx.') || n.startsWith('lblc.')) continue;
       if(el.type === 'checkbox') put(n, el.checked);
       else if(el.type === 'number' || /\.(width|size)$/.test(n)) { const v = parseFloat(el.value); if(isFinite(v)) put(n, n.endsWith('.op') ? Math.max(0, Math.min(100, Math.round(v))) : v); }
       else put(n, el.value);
     }
+    // niveles
+    const rows = form.querySelectorAll('[data-lv]');
+    if(rows.length){
+      const L = [];
+      rows.forEach(r => { const i = r.dataset.lv, v = parseFloat(fd.get('lv.' + i + '.v')); if(isFinite(v)) L.push({ v, color: fd.get('lv.' + i + '.color') || '#5b8def', on: fd.get('lv.' + i + '.on') != null }); });
+      st.levels = L;
+    }
+    if(form.querySelector('[name^="lbx."]')){
+      const L = []; let any = false;
+      form.querySelectorAll('[name^="lbx."]').forEach(el => { const i = +el.name.slice(4); L[i] = el.value; if(el.value) any = true; });
+      if(any) st.lblx = L; else delete st.lblx;
+    }
+    if(fd.has('lblc.color')) st.lblColor = fd.get('lblc.color');
     d.style = st;
+    if(fd.has('dname')){ const nm = String(fd.get('dname') || '').trim(); if(nm) d.name = nm.slice(0, 80); else delete d.name; }
     if(fd.has('text')) d.text = String(fd.get('text') || '');
     // coordenadas
     const pts = d.points.map(p => ({ ...p }));
@@ -491,6 +555,17 @@ function init(o){
     const t = e.target.closest('[data-tab]');
     if(t){ form.querySelectorAll('[data-tab]').forEach(b => b.classList.toggle('is-on', b === t)); form.querySelectorAll('[data-pane]').forEach(p => { p.hidden = p.dataset.pane !== t.dataset.tab; }); return; }
     if(e.target.closest('[data-dcancel]')){ cancelProps(); return; }
+    const lvAdd = e.target.closest('[data-lvadd]'), lvDel = e.target.closest('[data-lvdel]');
+    if(lvAdd || lvDel){
+      const list = form.querySelector('[data-lvlist]');
+      if(lvDel){ lvDel.closest('[data-lv]').remove(); }
+      else { const rows = list.querySelectorAll('[data-lv]'), last = rows.length ? +rows[rows.length - 1].querySelector('[name$=".v"]').value : 0;
+        const next = Math.max(-1, ...[...rows].map(r => +r.dataset.lv)) + 1; list.insertAdjacentHTML('beforeend', lvRow({ v: Math.round((last + 0.5) * 1000) / 1000, color: '#5b8def', on: true }, next)); }
+      livePreview(null); return;
+    }
+    const emo = e.target.closest('[data-emo]');
+    if(emo){ const ta = form.querySelector('textarea[name="text"]'); ta.value = emo.dataset.emo; livePreview({ target: ta }); return; }
+    if(e.target.closest('[data-imgchange]') && ed){ const d0 = draw.get(ed.ids[0]); if(d0) pickImage(src => { if(src){ draw.update([d0.id], x => { x.img = src; }, false); ed.applied = true; } }); return; }
     if(e.target.closest('[data-tpl]')){ e.stopPropagation(); const m = form.querySelector('.gp-dp-tplmenu'); m.hidden = !m.hidden; return; }
     const ta = e.target.closest('[data-tplact]');
     if(ta && ed){
@@ -531,7 +606,7 @@ function init(o){
       closeProps(); return;
     }
     const d = draw.get(ed.ids[0]);
-    if(ed.isNew && d && d.type === 'text' && !String(d.text || '').trim()){ draw.discardNew(d.id); closeProps(); return; }
+    if(ed.isNew && d && (d.type === 'text' || (EXT[d.type] && EXT[d.type].askText && d.type !== 'emoji')) && !String(d.text || '').trim()){ draw.discardNew(d.id); closeProps(); return; }
     if(ed.applied && !ed.isNew && draw.snapshot() !== ed.snap) draw.pushHistory(ed.snap);
     closeProps();
   });
@@ -561,6 +636,30 @@ function init(o){
   // en cada boton (no en document) para que el clic no llegue al cierre general de menus de app.js
   ['gpUndo', 'gpRedo', 'gpDrawEye'].forEach(id => { const el = document.getElementById(id); if(el) on(el, 'click', e => { e.stopPropagation(); onTool(e); }); });
 
+  /* imagen del aparato: se achica (max. 900 px por lado) y se guarda dentro del dibujo, en este navegador */
+  function pickImage(done){
+    const inp = document.createElement('input');
+    inp.type = 'file'; inp.accept = 'image/png,image/jpeg,image/webp,image/gif';
+    let settled = false;
+    const finish = v => { if(settled) return; settled = true; done(v); };
+    inp.addEventListener('cancel', () => finish(null));
+    inp.addEventListener('change', () => {
+      const f = inp.files && inp.files[0]; if(!f){ finish(null); return; }
+      if(f.size > 15e6){ toast('La imagen es muy pesada (máx. 15 MB).'); finish(null); return; }
+      const url = URL.createObjectURL(f), im = new Image();
+      im.onload = () => {
+        const k = Math.min(1, 900 / Math.max(im.naturalWidth, im.naturalHeight)), w = Math.max(1, Math.round(im.naturalWidth * k)), h = Math.max(1, Math.round(im.naturalHeight * k));
+        const cv = document.createElement('canvas'); cv.width = w; cv.height = h; cv.getContext('2d').drawImage(im, 0, 0, w, h);
+        URL.revokeObjectURL(url);
+        let out = cv.toDataURL('image/webp', 0.82); if(!/^data:image\/webp/.test(out)) out = cv.toDataURL('image/jpeg', 0.82);
+        if(out.length > 900000){ toast('La imagen sigue muy pesada aun achicada. Prueba con otra más liviana.'); finish(null); return; }
+        finish(out);
+      };
+      im.onerror = () => { URL.revokeObjectURL(url); toast('No se pudo leer esa imagen.'); finish(null); };
+      im.src = url;
+    });
+    inp.click();
+  }
   function destroy(){
     offs.splice(0).forEach(f => f());
     [bar, pop, menu, modal].forEach(el => el.remove());
@@ -575,7 +674,9 @@ function init(o){
     openProps: (d, tab, isNew) => openProps(d, tab, isNew),
     openMenu: (d, x, y) => openMenu(d, x, y),
     /* texto nuevo: se agrega vacio y se abre la ventana en la pestana Texto */
-    textNew: (d, done) => { done('', true); const nd = draw.get(d.id); if(nd) openProps(nd, 'text', true); },
+    textNew: (d, done) => { done(d.type === 'emoji' ? '⭐' : '', true); const nd = draw.get(d.id); if(nd) openProps(nd, 'text', true); },
+    imageNew: (d, done) => pickImage(src => { if(!src) toast('No se agregó ninguna imagen.'); done(src); }),
+    pickImage,
     isOpen: () => !modal.hidden,
   };
   wrap.__gpDrawUI = api;

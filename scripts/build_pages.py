@@ -34,7 +34,7 @@ def fill_markers(html, mods):
     return html
 
 def bump_static(html):
-    for path in ['assets/css/app.css', 'assets/js/arrecife.js']:
+    for path in ['assets/css/app.css', 'assets/js/arrecife.js', 'assets/js/calendario-economico.js']:
         html = re.sub(r'/' + re.escape(path) + r'\?v=[0-9a-f]+', f'/{path}?v={ver(path)}', html)
     return html
 

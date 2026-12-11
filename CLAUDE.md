@@ -279,6 +279,15 @@ mover el mouse sobre una tarjeta (no `"none"`).
   Trampas: (1) `logicalToCoordinate` de Lightweight Charts devuelve 0 con posiciones FRACCIONARIAS: usar vela entera
   o interpolar (`lToX` en dibujos.js); (2) en tactil, sin `preventDefault` en `touchmove` (no pasivo) Chrome manda
   `pointercancel` a mitad de un arrastre.
+- **Expansión total (dic-2026, rama `claude/grafico-pro-expansion`, NO publicada hasta que Juan autorice)**: detalle en
+  `docs/plan-dibujos-grafico-pro.md` §8.2. 51 herramientas nuevas en `dibujos-mas.js` (registro `GPDibujosExt.tools`,
+  cargado ANTES de `dibujos.js`; una herramienta nueva = una entrada ahí + su lugar en `TOOL_GROUPS`/`TOOL_ICON`/`HINTS`
+  de app.js); barra con favoritos/buscador/recientes/imán/borrador/bloquear todo; panel lateral `panel.js`
+  (`window.GPPanel`: alertas LOCALES solo con la página abierta, árbol de objetos sobre `gpDraw`, calendario = el del
+  sitio en `assets/js/calendario-economico.js`, notificaciones solo de cosas reales). `manifest.json` ya no fuerza
+  vertical. Pruebas: `scripts/test_expansion_grafico_pro.js` (81) además de las 140 de dibujos. Trampas: la lista de
+  seguimiento `state.watchlist` ES el arreglo de la lista activa (modificarlo en su sitio); el Worker del calendario
+  solo responde a juanskillcash.com.
 - **Buscar en mis listas (dic-2026)**: lupa en la cabecera de la lista (`#gpWatchSearchBtn`, `applyWatchFilter` en
   app.js): filtra la lista abierta por simbolo, nombre o exchange (sin tildes) y muestra coincidencias de las otras
   listas; tocar una cambia a esa lista y abre el grafico. Esc cierra.

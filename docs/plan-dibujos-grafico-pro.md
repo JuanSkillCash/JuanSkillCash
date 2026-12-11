@@ -546,3 +546,53 @@ CDP), Safari/Firefox (solo Chromium), Android.
   `logicalToCoordinate` con posiciones fraccionarias**: el motor interpola (`lToX`) y el pincel ya no sale en
   escalones; el mismo error hacía que las zonas de Smart Money Concepts desaparecieran al correr el gráfico a la
   izquierda (app.js: borde derecho redondeado a vela entera).
+
+### 8.2 Expansión total (dic-2026, rama `claude/grafico-pro-expansion`, SIN publicar)
+
+Juan pidió todo el alcance (familias A–P, barra como TradingView, panel lateral con riel, rotación). Hecho así,
+ampliando los módulos (sin reescribir):
+
+- **Registro de herramientas nuevas**: `assets/js/grafico-pro/dibujos-mas.js` (se carga ANTES de `dibujos.js`)
+  define `window.GPDibujosExt.tools[tipo] = { points, name, caps, group, style(s), draw(h), shapes(h)|hit(h,x,y,tol),
+  reach, extent, handles, finish, askText, pointNames, labelsFor }`. `dibujos.js` las mezcla en
+  `POINTS_NEEDED/TOOL_NAMES/CAPS` y les pasa un ayudante `h` (`mkH`: coordenadas, texto, etiquetas, niveles…).
+  51 herramientas: líneas (información, extendida, ángulo, cruz), canales (paralelo de 3 puntos, techo plano,
+  disjunto), tridentes (4 variantes), Fibonacci (retroceso y extensión NUEVOS con niveles editables, canal, zonas de
+  tiempo, extensión de tiempo, abanico, círculos, espiral, arcos, cuña, abanico de tridente), Gann (caja, cuadro fijo,
+  cuadro, abanico), patrones (XABCD, Cypher, H-C-H, ABCD, triángulo, 3 impulsos), Elliott (5 con grado y etiquetas
+  editables), ciclos (líneas cíclicas, ciclos de tiempo, seno), anotaciones (nota, chincheta, comentario, leyenda,
+  nota de precio, etiqueta de precio, señal, bandera, tabla, emoji) e imagen (se guarda reducida en el dibujo, máx.
+  900 px / 900 KB). Niveles: `style.levels=[{v,color,on}]`; `levels()` devuelve COPIAS (nunca guardar `_price`).
+- **Motor**: imán (`opts.magnet()` off/weak/strong), borrador (herramienta `eraser`, respeta bloqueos),
+  estela de demostración, `lockAll`, `moveTo(id,k)`, `remove(ids)`, `d.name` (nombre propio, árbol de objetos).
+  Un dibujo a medias NUNCA se guarda (se guarda al poner el último punto; Esc lo descarta).
+- **Barra de dibujo** (app.js `TOOL_GROUPS` con secciones): favoritos con estrella (`state.toolFavs`, se sincroniza
+  con la cuenta) que quedan como botones directos, buscador (`#gpToolSearch`, Alt+K), recientes, 6 cursores
+  (`CURSOR_MODES`: todos usan la herramienta `cursor` del motor), imán, mantener herramienta, bloquear todo.
+- **Panel lateral** (`assets/js/grafico-pro/panel.js`, `window.GPPanel`): riel de iconos a la derecha
+  (`#gpSideRail`; en celular son pestañas `#gpSideTabs` dentro del panel):
+  - Lista (app.js): secciones (entradas `'###nombre'`), arrastrar para ordenar, menú de fila (clic derecho / mantener),
+    duplicar, lista favorita (`l.fav`), agregar símbolo buscando.
+  - Alertas LOCALES (`localStorage skc-gp-alertas`): cruza / cruza arriba / abajo / mayor / menor / entra / sale de rango
+    / sube o baja un % / cruza un dibujo (línea horizontal, de tendencia, rayo, extendida…: la alerta sigue al dibujo).
+    Una vez o cada vez (máx. 1 aviso por minuto). Se revisan con los precios en vivo de `GPApp.subscribe` SOLO con la
+    página abierta; una sola pestaña las revisa (`navigator.locks`). Aviso: mensaje en pantalla + sonido (WebAudio) +
+    notificación del sistema si el usuario la permitió. Línea punteada 🔔 en el gráfico (`GPApp.setAlertLines`).
+  - Árbol de objetos: usa `gpDraw` directamente (nada guardado aparte); app.js `updateToolbar` llama
+    `GPPanel.refreshTree()`. Seleccionar (Ctrl/Shift), ocultar, bloquear, renombrar (doble clic), duplicar, eliminar,
+    ordenar (arrastrar; arriba = al frente), agrupar por tipo.
+  - Calendario: el MISMO del sitio. Su código salió de index.html a `assets/js/calendario-economico.js` (lo cargan
+    index.html y grafico-pro.html); en el panel se ve siempre en tarjetas con los colores de Gráfico Pro. El Worker del
+    calendario solo responde a `https://juanskillcash.com` (en local sale "No se pudo cargar": es normal).
+  - Notificaciones (`localStorage skc-gp-notificaciones`, máx. 200): solo cosas que pasaron (alertas disparadas,
+    dibujos dañados, sin espacio, sin conexión / conexión de vuelta, permiso de avisos). Leídas/no leídas, filtros, borrar.
+- **Rotación**: `manifest.json` tenía `"orientation": "portrait-primary"` (la app instalada no giraba): ahora `"any"`.
+  CSS para pantallas bajas (≤500 px de alto) y 721–1100 px de ancho (sin "BETA" ni texto de Indicadores; botones más
+  bajos; el panel en tablet se abre a la izquierda del riel). `--gp-app-h` se recalcula en `orientationchange`.
+- **Pruebas**: `scripts/test_dibujos_grafico_pro.js` (140, actualizado: `pickTool` busca el grupo real de cada
+  herramienta) y `scripts/test_expansion_grafico_pro.js` (81: todas las herramientas nuevas, persistencia, niveles,
+  imán, borrador, bloquear, favoritos, buscador, árbol bidireccional, alertas con precios SIMULADOS, notificaciones,
+  calendario con datos simulados, lista, rotación EMULADA vertical↔acostado). iPhone/Safari: solo emulado con Chromium.
+- **Rendimiento** (`perf_dibujos_grafico_pro.js`, 210 dibujos, ms por repintado, media/p95): main 3,2/5,0 desplazamiento,
+  2,1/3,5 zoom; expansión 3,9/6,2 y 3,2/4,6. La diferencia viene del Fibonacci nuevo (12 niveles, zonas rellenas,
+  etiquetas de precio); sigue muy por debajo de los 16 ms de un cuadro.

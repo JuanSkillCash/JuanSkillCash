@@ -7,7 +7,7 @@
      (es una app a pantalla completa, sin el menu del sitio). Codigo en assets/js/grafico-pro/ y
      assets/css/grafico-pro.css. noindex mientras sea beta. -->
 <meta name="robots" content="noindex">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://s3.tradingview.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https://assets.coincap.io https://coin-images.coingecko.com; connect-src 'self' https://nbvgyouzjscwtfukzxok.supabase.co https://skillcash-mercados.juanchodigital86.workers.dev wss://fapi.bitunix.com https://api.bitget.com wss://ws.bitget.com https://api.bybit.com wss://stream.bybit.com https://data-api.binance.vision wss://data-stream.binance.vision https://fapi.binance.com wss://fstream.binance.com https://www.okx.com wss://ws.okx.com https://api.exchange.coinbase.com wss://ws-feed.exchange.coinbase.com https://api.kraken.com wss://ws.kraken.com https://api.gateio.ws wss://api.gateio.ws wss://fx-ws.gateio.ws https://api.huobi.pro wss://api.huobi.pro https://api.crypto.com wss://stream.crypto.com https://api.coingecko.com; frame-src https://www.tradingview-widget.com https://s.tradingview.com https://www.tradingview.com https://s3.tradingview.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://s3.tradingview.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https://assets.coincap.io https://coin-images.coingecko.com; connect-src 'self' https://skillcash-calendario.juanchodigital86.workers.dev https://nbvgyouzjscwtfukzxok.supabase.co https://skillcash-mercados.juanchodigital86.workers.dev wss://fapi.bitunix.com https://api.bitget.com wss://ws.bitget.com https://api.bybit.com wss://stream.bybit.com https://data-api.binance.vision wss://data-stream.binance.vision https://fapi.binance.com wss://fstream.binance.com https://www.okx.com wss://ws.okx.com https://api.exchange.coinbase.com wss://ws-feed.exchange.coinbase.com https://api.kraken.com wss://ws.kraken.com https://api.gateio.ws wss://api.gateio.ws wss://fx-ws.gateio.ws https://api.huobi.pro wss://api.huobi.pro https://api.crypto.com wss://stream.crypto.com https://api.coingecko.com; frame-src https://www.tradingview-widget.com https://s.tradingview.com https://www.tradingview.com https://s3.tradingview.com; object-src 'none'; base-uri 'self'; form-action 'self'">
 <title>Gráfico Pro – SkillCash Tools</title>
 <meta name="description" content="Gráfico profesional gratis: velas en vivo de Binance, Bitget, Bybit, OKX, Coinbase, Kraken, Gate, HTX, Crypto.com y Bitunix, indicadores sin límite, dibujos y lista de seguimiento.">
 <meta name="theme-color" content="#101418">
@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
 <link rel="preconnect" href="https://skillcash-mercados.juanchodigital86.workers.dev" crossorigin>
-<link rel="stylesheet" href="/assets/css/grafico-pro.css?v=41bf9eaf">
+<link rel="stylesheet" href="/assets/css/grafico-pro.css?v=fe7d88b3">
 </head>
 <body>
 <div class="gp-app">
@@ -51,7 +51,12 @@
   <div class="gp-body">
     <nav class="gp-tools" id="gpTools" aria-label="Herramientas de dibujo">
       <span id="gpToolGroups" style="display:contents"></span>
+      <span id="gpToolFavs" style="display:contents"></span>
       <span class="gp-tools-sep"></span>
+      <button id="gpToolSearch" title="Buscar herramienta (Alt+K)" aria-haspopup="menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg></button>
+      <button id="gpMagnet" title="Imán: apagado" aria-pressed="false" aria-haspopup="menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4v8a6 6 0 0 0 12 0V4h-4v8a2 2 0 0 1-4 0V4z"/></svg></button>
+      <button id="gpKeepDraw" title="Seguir dibujando: la herramienta queda activa después de cada dibujo" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l4-1 9-9-3-3-9 9z"/><path d="M17 3.5a4 4 0 0 1 3.5 3.5"/><path d="M19 1.5l1.5 2-2.3 1"/></svg></button>
+      <button id="gpLockAll" title="Bloquear todos los dibujos" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></button>
       <button id="gpUndo" title="Deshacer (Ctrl+Z)" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg></button>
       <button id="gpRedo" title="Rehacer (Ctrl+Y)" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14l5-5-5-5"/><path d="M20 9H9a5 5 0 0 0 0 10h3"/></svg></button>
       <button id="gpDrawEye" title="Ocultar / mostrar dibujos" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s4-6 10-6 10 6 10 6-4 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
@@ -77,6 +82,8 @@
 
     <aside class="gp-watch" id="gpWatch">
       <div class="gp-watch-resize" id="gpWatchResize" role="separator" aria-orientation="vertical" aria-label="Ancho del panel" title="Arrastra para cambiar el ancho del panel · doble clic: ancho normal"></div>
+      <div class="gp-side-tabs" id="gpSideTabs" role="tablist" aria-label="Paneles"></div>
+      <div class="gp-side-pane" data-pane-side="lista">
       <div class="gp-watch-head">
         <button class="gp-list-name" id="gpWatchName" title="Cambiar de lista, crear o renombrar">Mi lista</button>
         <div class="gp-list-menu" id="gpListMenu" hidden></div>
@@ -98,7 +105,75 @@
         <div class="gp-detail-body" id="gpDetailBody"></div>
       </section>
       <p class="gp-watch-foot">Datos en vivo de 10 exchanges (Binance, Bitget, Bybit, OKX, Coinbase, Kraken, Gate, HTX, Crypto.com, Bitunix) y CoinGecko. Gráfico: TradingView Lightweight Charts™.</p>
+      </div>
+      <!-- alertas de precio (locales: funcionan con la pagina abierta) -->
+      <div class="gp-side-pane" data-pane-side="alertas" hidden>
+        <div class="gp-sp-head"><b>Alertas</b>
+          <button class="gp-icon-btn" id="gpAlertAdd" title="Crear alerta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+          <button class="gp-icon-btn gp-sp-close" title="Ocultar el panel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+        <div class="gp-sp-tabs" id="gpAlertTabs"><button type="button" data-atab="list" class="is-on">Alertas</button><button type="button" data-atab="log">Historial</button></div>
+        <div class="gp-sp-body" id="gpAlertBody"></div>
+        <p class="gp-sp-foot" id="gpAlertFoot">Las alertas se revisan en este navegador <b>mientras Gráfico Pro está abierto</b> (también en otra pestaña). Con la página cerrada no avisan.</p>
+      </div>
+      <!-- arbol de objetos (los dibujos del par abierto) -->
+      <div class="gp-side-pane" data-pane-side="arbol" hidden>
+        <div class="gp-sp-head"><b>Árbol de objetos</b>
+          <button class="gp-icon-btn" id="gpTreeMode" title="Agrupar por tipo / ver en orden"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h7M4 12h7M4 18h7M15 6h5M15 12h5M15 18h5"/></svg></button>
+          <button class="gp-icon-btn gp-sp-close" title="Ocultar el panel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+        <div class="gp-tree-tools" id="gpTreeTools"></div>
+        <div class="gp-sp-body gp-tree" id="gpTree" role="tree" aria-label="Dibujos del gráfico" aria-multiselectable="true"></div>
+        <p class="gp-sp-foot">Tocar: seleccionar · Ctrl/Shift + clic: varios · doble clic en el nombre: renombrar · arrastra para cambiar el orden (arriba = al frente).</p>
+      </div>
+      <!-- calendario economico (el mismo del sitio: assets/js/calendario-economico.js) -->
+      <div class="gp-side-pane gp-side-cal" data-pane-side="calendario" hidden>
+        <div class="gp-sp-head"><b>Calendario económico</b>
+          <button class="gp-icon-btn gp-sp-close" title="Ocultar el panel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+        <div class="gp-sp-body" id="eventsCalendarBlock">
+          <div class="cal-filters" id="calFilters">
+            <div class="cal-filter-group" role="group" aria-label="Importancia">
+              <button type="button" class="cal-filter-btn active" data-cal-filter="importancia" data-cal-value="3">Alta</button>
+              <button type="button" class="cal-filter-btn" data-cal-filter="importancia" data-cal-value="2">Media</button>
+              <button type="button" class="cal-filter-btn" data-cal-filter="importancia" data-cal-value="1">Baja</button>
+            </div>
+            <div class="cal-filter-group" role="group" aria-label="Divisa">
+              <button type="button" class="cal-filter-btn active" data-cal-filter="divisa" data-cal-value="USD">USD</button>
+              <button type="button" class="cal-filter-btn active" data-cal-filter="divisa" data-cal-value="EUR">EUR</button>
+            </div>
+            <div class="cal-filter-group" role="group" aria-label="Rango de fechas">
+              <button type="button" class="cal-filter-btn active" data-cal-range="semana">Esta semana</button>
+              <button type="button" class="cal-filter-btn" data-cal-range="hoy">Hoy</button>
+              <button type="button" class="cal-filter-btn" data-cal-range="siguiente">Siguiente semana</button>
+            </div>
+          </div>
+          <div class="cal-banner" id="calBanner" style="display:none"></div>
+          <div class="cal-wrap" id="calWrap">
+            <div class="cal-skeleton" id="calSkeleton"><div class="cal-skel-row"></div><div class="cal-skel-row"></div><div class="cal-skel-row"></div><div class="cal-skel-row"></div></div>
+            <div class="cal-error" id="calError" style="display:none">
+              <div class="cal-error-text">No se pudo cargar el calendario. Revisa tu conexión e intenta de nuevo.</div>
+              <button type="button" class="cal-retry-btn" id="calRetryBtn">Reintentar</button>
+            </div>
+            <div class="cal-empty" id="calEmpty" style="display:none">
+              <div id="calEmptyText">No hay eventos para este filtro en este rango de fechas.</div>
+              <button type="button" class="cal-empty-btn" id="calEmptyAddBtn" style="display:none">Agregar impacto Media y Baja →</button>
+            </div>
+            <table class="cal-table" id="calTable" style="display:none"><thead><tr><th>Hora</th><th>Div.</th><th>Imp.</th><th>Evento</th><th>Actual</th><th>Previsión</th><th>Anterior</th></tr></thead><tbody id="calTbody"></tbody></table>
+            <div class="cal-cards" id="calCards" style="display:none"></div>
+          </div>
+        </div>
+        <p class="gp-sp-foot">EE.UU. y Eurozona, hora de Bogotá · Horario: Forex Factory · Datos: Nasdaq / FRED · Se actualiza cada minuto. Es el mismo calendario de la sección Eventos del sitio.</p>
+      </div>
+      <!-- centro de notificaciones (solo lo que de verdad paso en este navegador) -->
+      <div class="gp-side-pane" data-pane-side="notif" hidden>
+        <div class="gp-sp-head"><b>Notificaciones</b>
+          <button class="gp-icon-btn" id="gpNotifRead" title="Marcar todas como leídas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12l5 5L20 5"/></svg></button>
+          <button class="gp-icon-btn" id="gpNotifClear" title="Borrar el historial"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button>
+          <button class="gp-icon-btn gp-sp-close" title="Ocultar el panel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+        <div class="gp-sp-tabs" id="gpNotifTabs"><button type="button" data-nf="all" class="is-on">Todas</button><button type="button" data-nf="alert">Alertas</button><button type="button" data-nf="chart">Gráfico</button><button type="button" data-nf="system">Sistema</button></div>
+        <div class="gp-sp-body" id="gpNotifList"></div>
+        <div class="gp-sp-foot gp-notif-perm" id="gpNotifPerm"></div>
+      </div>
     </aside>
+    <nav class="gp-side-rail" id="gpSideRail" aria-label="Paneles laterales"><button type="button" data-side="lista" title="Lista de seguimiento" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button><button type="button" data-side="alertas" title="Alertas de precio" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/><path d="M12 2v2"/></svg><i class="gp-rail-badge" id="gpAlertBadge" hidden></i></button><button type="button" data-side="arbol" title="Árbol de objetos" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="5" rx="1"/><rect x="14" y="10" width="7" height="5" rx="1"/><rect x="14" y="17" width="7" height="5" rx="1"/><path d="M6.5 8v11.5H14M6.5 12.5H14"/></svg></button><button type="button" data-side="calendario" title="Calendario económico" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 2v5M16 2v5"/><path d="M8 14h2M14 14h2M8 17h2"/></svg></button><button type="button" data-side="notif" title="Notificaciones" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v12H8l-4 4z"/><path d="M8 9h8M8 12h5"/></svg><i class="gp-rail-badge" id="gpNotifBadge" hidden></i></button></nav>
   </div>
 </div>
 
@@ -164,8 +239,11 @@
 <script src="/assets/js/grafico-pro/datos.js?v=6aa549ab"></script>
 <script src="/assets/js/grafico-pro/datos-mas.js?v=f2b30425"></script>
 <script src="/assets/js/grafico-pro/indicadores.js?v=55c51e0d"></script>
-<script src="/assets/js/grafico-pro/dibujos.js?v=e5b4f873"></script>
-<script src="/assets/js/grafico-pro/dibujos-ui.js?v=348081ab"></script>
-<script src="/assets/js/grafico-pro/app.js?v=4321b95f"></script>
+<script src="/assets/js/grafico-pro/dibujos-mas.js?v=f6a114fe"></script>
+<script src="/assets/js/grafico-pro/dibujos.js?v=9e901825"></script>
+<script src="/assets/js/grafico-pro/dibujos-ui.js?v=ab1f2a3a"></script>
+<script src="/assets/js/grafico-pro/app.js?v=6f0d9069"></script>
+<script src="/assets/js/grafico-pro/panel.js?v=d5590b91"></script>
+<script src="/assets/js/calendario-economico.js?v=3ccb1c82"></script>
 </body>
 </html>

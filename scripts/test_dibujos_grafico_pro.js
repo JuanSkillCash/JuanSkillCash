@@ -90,8 +90,11 @@ const chartBox = pg => pg.$eval('#gpChart', e => { const r = e.getBoundingClient
 const barPx = pg => pg.evaluate(() => gpDraw._debug.timeToX(Date.UTC(2026, 11, 10, 1) / 1000) - gpDraw._debug.timeToX(Date.UTC(2026, 11, 10, 0) / 1000));
 const lastId = pg => pg.evaluate(() => { const a = gpDraw.all(); return a.length ? a[a.length - 1].id : null; });
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+/* elige la herramienta como una persona: abre el menu del grupo de la barra que la contiene (o su boton directo si existe).
+   "group" es solo una pista: si la herramienta cambio de grupo, se busca en la barra (GPApp.toolGroups). */
 async function pickTool(pg, group, tool){
-  if(group){ await pg.click('[data-group="' + group + '"]'); await pg.click('#gpToolMenu [data-pick="' + tool + '"]'); }
+  const real = await pg.evaluate(t => { const g = window.GPApp.toolGroups().find(g => (g.sections || [{ tools: g.tools }]).some(s => s.tools.includes(t))); return g ? g.id : null; }, tool);
+  if(real){ await pg.click('[data-group="' + real + '"]'); await pg.click('#gpToolMenu [data-pick="' + tool + '"]'); }
   else await pg.click('#gpTools [data-tool="' + tool + '"]');
   await pg.mouse.move(5, 5);
 }

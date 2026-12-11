@@ -88,7 +88,7 @@ state.watchlist = activeList().symbols;
 /* lo que viaja a la cuenta (ver el final del archivo). state._t = hora del ultimo cambio de ESTO: cambiar de par
    o de temporalidad tambien guarda, pero no debe contar como "ajuste nuevo" (si no, el aparato que abre el grafico
    siempre parecia el mas reciente y pisaba en la cuenta los ajustes hechos en otro aparato) */
-const SYNC_KEYS = ['indicators', 'lists', 'activeList', 'favTfs', 'type', 'scale', 'chartStyle', 'scaleOpts'];
+const SYNC_KEYS = ['indicators', 'lists', 'activeList', 'favTfs', 'type', 'scale', 'chartStyle', 'scaleOpts', 'toolFavs'];
 const syncSig = s => JSON.stringify(SYNC_KEYS.map(k => s[k]));
 let lastSyncSig = null;
 function saveState(){
@@ -327,7 +327,19 @@ function createMainSeries(){
   mainSeries.priceScale().applyOptions({ mode: SCALE_MODE[state.scale] || 0, invertScale: !!so.invert });
   if(window.gpDraw) window.gpDraw.setSeries(mainSeries);
   if(typeof attachVolumeProfiles === 'function' && vpPrims.length) attachVolumeProfiles();
+  alertLineObjs = []; paintAlertLines();
   return mainSeries;
+}
+/* lineas punteadas de las alertas de precio activas del par abierto (las maneja panel.js) */
+let alertLineData = [], alertLineObjs = [];
+function paintAlertLines(){
+  if(!mainSeries) return;
+  alertLineObjs.forEach(l => { try { mainSeries.removePriceLine(l); } catch(e){} });
+  alertLineObjs = [];
+  alertLineData.forEach(a => {
+    const ps = (a.cond === 'enter' || a.cond === 'exit') ? [a.p1, a.p2] : (a.cond === 'line' || a.cond === 'pctUp' || a.cond === 'pctDown') ? (a.base && a.p1 ? [a.cond === 'pctUp' ? a.base * (1 + a.p1 / 100) : a.cond === 'pctDown' ? a.base * (1 - a.p1 / 100) : null] : []) : [a.p1];
+    ps.filter(v => isFinite(v) && v != null).forEach(v => { try { alertLineObjs.push(mainSeries.createPriceLine({ price: +v, color: '#f5c542', lineWidth: 1, lineStyle: 1, axisLabelVisible: true, title: '🔔' })); } catch(e){} });
+  });
 }
 
 /* ------------------------------ indicadores ------------------------------ */
@@ -1139,6 +1151,7 @@ async function loadSymbol(){
     mainSeries.setData(seriesData());
     rebuildIndicators();
     if(window.gpDraw) window.gpDraw.setDrawings(loadDrawings());
+    if(window.GPPanel) window.GPPanel.onSymbol();
     chart.timeScale().setVisibleLogicalRange({ from: Math.max(0, bars.length - 150), to: bars.length + 8 });
     autoScaleAll(); // otra temporalidad u otro par: el grafico queda ajustado a la pantalla (como tocar la A)
     requestAnimationFrame(() => requestAnimationFrame(placeScaleBtns));
@@ -1582,6 +1595,7 @@ window.gpDraw = null;
 /* fase 3 (dic-2026): barra flotante, menu, propiedades y deshacer de los dibujos (dibujos.js + dibujos-ui.js) */
 let gpDrawUI = null;
 const fmtTimeAxis = t => { const d = new Date(t * 1000); return d.toLocaleDateString('es', { day: '2-digit', month: 'short', year: '2-digit' }) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes()); };
+const noteOnce = new Set(); // avisos que van una sola vez por sesion al centro de notificaciones
 function initDrawings(){
   window.gpDraw = GPDibujos.create({
     chart, series: mainSeries, container,
@@ -1599,21 +1613,32 @@ function initDrawings(){
       let ok = true;
       try { localStorage.setItem(drawingsKey(), JSON.stringify(list)); }
       catch(e){ ok = false; } // no se borra nada para hacer espacio: el cambio queda en pantalla, pero sin guardar
+      if(!ok && window.GPPanel && !noteOnce.has('space')){ noteOnce.add('space'); window.GPPanel.notify('system', 'El navegador no tiene más espacio', 'No se pudo guardar un cambio de los dibujos de ' + shortLabel(state.symbol) + '. Borra dibujos que no uses o datos del sitio.'); }
       if(!ok) toast('⚠ No se pudo guardar el último cambio de los dibujos: el navegador no tiene más espacio. Se ve en pantalla, pero se perderá al recargar. Borra dibujos que no uses (o datos del sitio) y vuelve a intentarlo.', 10000);
       updateToolbar(); if(gpDrawUI) gpDrawUI.refresh();
       return ok;
     },
     onCopy(n){ if(n < 0) toast('No se pudo copiar: el navegador no tiene más espacio.'); },
-    onInvalid(n){ toast(n === 1 ? 'Hay 1 dibujo guardado dañado que no se puede mostrar. Se conserva sin cambios.' : 'Hay ' + n + ' dibujos guardados dañados que no se pueden mostrar. Se conservan sin cambios.'); },
+    onInvalid(n){ if(window.GPPanel && !noteOnce.has('inv:' + state.symbol)){ noteOnce.add('inv:' + state.symbol); window.GPPanel.notify('chart', 'Dibujos dañados en ' + shortLabel(state.symbol), n + (n === 1 ? ' dibujo guardado no se puede mostrar' : ' dibujos guardados no se pueden mostrar') + '. Se conservan sin cambios.', { sym: state.symbol }); }
+      toast(n === 1 ? 'Hay 1 dibujo guardado dañado que no se puede mostrar. Se conserva sin cambios.' : 'Hay ' + n + ' dibujos guardados dañados que no se pueden mostrar. Se conservan sin cambios.'); },
     onSelect(){ updateToolbar(); if(gpDrawUI) gpDrawUI.onSelect(); },
     onToolDone(){ updateToolbar(); if(gpDrawUI) gpDrawUI.refresh(); },
     onMulti(on){ $('#gpDrawDone').hidden = !on; },
     onEdit(d, tab){ if(gpDrawUI) gpDrawUI.openProps(d, tab); },
     onContext(d, x, y){ closeScaleMenu(); return gpDrawUI ? gpDrawUI.openMenu(d, x, y) : false; },
     onTextNew(d, done){ if(gpDrawUI) gpDrawUI.textNew(d, done); else done(window.prompt('Texto:', '')); },
-    onLocked(){ toast('Este dibujo está bloqueado. Desbloquéalo (candado) para moverlo.'); },
+    onLocked(){ toast(window.gpDraw && window.gpDraw.allLocked() ? 'Los dibujos están bloqueados (candado de la barra). Desbloquéalos para moverlos o borrarlos.' : 'Este dibujo está bloqueado. Desbloquéalo (candado) para moverlo.'); },
+    magnet: () => state.magnet,
+    keepDrawing: () => !!state.keepDrawing,
+    demo: () => state.cursorMode === 'demo',
+    onImageNew(d, done){ if(gpDrawUI && gpDrawUI.imageNew) gpDrawUI.imageNew(d, done); else done(null); },
+    onErase(d){ toast('Borrado: ' + (d.name || TOOL_LABEL[d.type] || 'dibujo') + ' (Ctrl + Z para deshacer)', 2500); },
   });
-  if(window.GPDibujosUI) gpDrawUI = window.GPDibujosUI.init({ draw: window.gpDraw, wrap: container.parentElement, toast, fmt, visCats: VIS_CATS, onChanged: updateToolbar });
+  if(state.drawLockAll) window.gpDraw.lockAll(true);
+  if(window.GPDibujosUI) gpDrawUI = window.GPDibujosUI.init({ draw: window.gpDraw, wrap: container.parentElement, toast, fmt, visCats: VIS_CATS, onChanged: updateToolbar,
+    priceAt(cx, cy){ if(!mainSeries) return null; const r = container.getBoundingClientRect(), y = cy - r.top, x = cx - r.left; if(x < 0 || x > r.width || y < 0) return null;
+      const ph = chart.panes && chart.panes()[0] ? chart.panes()[0].getHeight() : r.height; if(y > ph) return null; const p = mainSeries.coordinateToPrice(y); return p == null ? null : +p; },
+    fmtPrice: p => fmtPx(p, state.symbol) });
 }
 /* ------------------------------ barra de dibujo: grupos con menu (como TradingView) ------------------------------ */
 const SVG = inner => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + inner + '</svg>';
@@ -1657,83 +1682,263 @@ const TOOL_ICON = {
   curve: SVG('<path d="M4 19C6 6 18 6 20 19"/><circle cx="4" cy="19" r="1.4"/><circle cx="20" cy="19" r="1.4"/>'),
   dcurve: SVG('<path d="M3 18c4-14 8 0 9-6s5 8 9-6"/>'),
   regression: SVG('<path d="M3 15L21 6"/><path d="M3 20l18-9M3 10l18-9" stroke-dasharray="2 2"/>'),
+  // dic-2026 (expansion): cursores, iman y herramientas nuevas
+  hcursor: SVG('<path d="M3 12h18"/><circle cx="12" cy="12" r="1.6"/>'),
+  vcursor: SVG('<path d="M12 3v18"/><circle cx="12" cy="12" r="1.6"/>'),
+  dot: SVG('<circle cx="12" cy="12" r="3.2" fill="currentColor"/>'),
+  arrowcur: SVG('<path d="M6 3l12 9-5.5 1L10 19z"/>'),
+  demo: SVG('<path d="M4 18c3-1 4-5 7-6s5 2 9-3" stroke-dasharray="2 2.5"/><path d="M15 4l5 3-2.5.7L16.5 10z"/>'),
+  eraser: SVG('<path d="M15 4l5 5-9 9H6l-2-2z"/><path d="M10 9l5 5M9 20h11"/>'),
+  magnet: SVG('<path d="M6 4v8a6 6 0 0 0 12 0V4h-4v8a2 2 0 0 1-4 0V4z"/><path d="M6 8h4M14 8h4"/>'),
+  magnetOff: SVG('<path d="M6 4v8a6 6 0 0 0 12 0V4h-4v8a2 2 0 0 1-4 0V4z" opacity=".55"/><path d="M3 3l18 18"/>'),
+  infoline: SVG('<path d="M4 19L15 8"/><circle cx="4" cy="19" r="1.6"/><circle cx="15" cy="8" r="1.6"/><rect x="14" y="13" width="7" height="7" rx="1"/>'),
+  extline: SVG('<path d="M2 21L22 3"/><circle cx="8" cy="15.6" r="1.8"/><circle cx="16" cy="8.4" r="1.8"/>'),
+  trendangle: SVG('<path d="M4 19L19 6M4 19h16"/><path d="M11 19a7 7 0 0 0-2.3-5.2"/>'),
+  crossline: SVG('<path d="M3 12h18M12 3v18"/><circle cx="12" cy="12" r="1.8"/>'),
+  parchannel: SVG('<path d="M3 15L15 5M9 20L21 10"/><path d="M6 17.5L18 7.5" stroke-dasharray="2 2" opacity=".6"/>'),
+  flattop: SVG('<path d="M3 6h18M3 20L21 10"/><circle cx="3" cy="20" r="1.4"/><circle cx="21" cy="10" r="1.4"/>'),
+  disjoint: SVG('<path d="M3 8l9-4M3 20l18-6"/><circle cx="3" cy="8" r="1.3"/><circle cx="12" cy="4" r="1.3"/><circle cx="3" cy="20" r="1.3"/><circle cx="21" cy="14" r="1.3"/>'),
+  pitchfork: SVG('<path d="M3 13h5M8 13l13-6M8 13l13 0M8 13l13 6"/><path d="M14 10v6" stroke-dasharray="2 1.5"/>'),
+  schiff: SVG('<path d="M3 18l6-3M9 15l12-9M9 15l12-3M9 15l12 3"/><circle cx="3" cy="18" r="1.3"/>'),
+  mschiff: SVG('<path d="M3 18l4-4M7 14l14-8M7 14l14-2M7 14l14 4"/><circle cx="3" cy="18" r="1.3"/>'),
+  insidepf: SVG('<path d="M3 12l7 1M10 13l11-6M10 13l11 1M10 13l11 7"/><circle cx="3" cy="12" r="1.3"/>'),
+  fibchannel: SVG('<path d="M3 13L13 4M5 17L15 8M7 21l10-9M9 25"/><path d="M11 21L21 12" opacity=".5"/>'),
+  fibtime: SVG('<path d="M4 3v18M7 3v18M10 3v18M15 3v18M21 3v18"/>'),
+  fibfan: SVG('<path d="M3 20L21 4M3 20l18-6M3 20l18-10M3 20l18-2"/><circle cx="3" cy="20" r="1.4"/>'),
+  fibtimeext: SVG('<path d="M3 18l5-9 4 6"/><path d="M14 4v16M17 4v16M21 4v16" opacity=".75"/>'),
+  fibcircles: SVG('<circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="9.5"/>'),
+  fibspiral: SVG('<path d="M12 12a2 2 0 0 1 2 2 4 4 0 0 1-4 4 6 6 0 0 1-6-6 8 8 0 0 1 8-8 10 10 0 0 1 10 10"/>'),
+  fibarcs: SVG('<path d="M4 20a8 8 0 0 1 16 0M8 20a4 4 0 0 1 8 0M2 20a10 10 0 0 1 4-8"/><path d="M12 20L5 6"/>'),
+  fibwedge: SVG('<path d="M3 20L21 6M3 20h18"/><path d="M11 20a8 8 0 0 0-1.6-5M16 20a13 13 0 0 0-2.6-8.2"/>'),
+  pitchfan: SVG('<path d="M3 18L21 4M3 18l18-6M3 18l18 2M21 4v16"/>'),
+  gannbox: SVG('<rect x="3" y="3" width="18" height="18"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18" opacity=".55"/>'),
+  gannsqfixed: SVG('<rect x="4" y="4" width="16" height="16"/><path d="M4 20L20 4M4 4l16 16" opacity=".6"/><path d="M4 12a8 8 0 0 1 8 8" opacity=".6"/>'),
+  gannsquare: SVG('<rect x="3" y="3" width="18" height="18"/><path d="M3 21L21 3M3 21l18-9M3 21l9-18"/>'),
+  gannfan: SVG('<path d="M3 21L21 3M3 21l18-9M3 21l9-18M3 21l18-3M3 21l3-18"/>'),
+  xabcd: SVG('<path d="M2 18l5-12 4 8 5-6 6 10"/><path d="M2 18l9-4M11 14l11 4" stroke-dasharray="2 2" opacity=".6"/>'),
+  cypher: SVG('<path d="M2 17l5-11 4 7 5-9 6 13"/><path d="M2 17l9-4" stroke-dasharray="2 2" opacity=".6"/>'),
+  headshoulders: SVG('<path d="M2 18l3-7 3 4 4-11 4 11 3-4 3 7"/><path d="M2 16h20" stroke-dasharray="2 2" opacity=".6"/>'),
+  abcd: SVG('<path d="M3 19l6-12 5 7 7-10"/><circle cx="3" cy="19" r="1.3"/><circle cx="9" cy="7" r="1.3"/><circle cx="14" cy="14" r="1.3"/><circle cx="21" cy="4" r="1.3"/>'),
+  trianglepat: SVG('<path d="M2 5l5 13 5-10 4 7 4-4"/><path d="M2 5l18 8M7 18l13-5" opacity=".6"/>'),
+  threedrives: SVG('<path d="M2 19l4-6 2 3 5-8 2 3 7-9"/>'),
+  ewimpulse: SVG('<path d="M2 20l4-7 3 3 5-11 3 5 5-6"/><path d="M6 10.5h.1M14 2.5h.1M22 1.5h.1" stroke-width="3"/>'),
+  ewcorrection: SVG('<path d="M3 5l6 11 5-6 7 11"/><path d="M9 19h.1M14 7h.1M21 23h.1" stroke-width="3"/>'),
+  ewtriangle: SVG('<path d="M2 6l4 12 4-9 4 7 4-5 4 4"/>'),
+  ewdouble: SVG('<path d="M3 5l5 9 5-5 8 12"/><path d="M3 5h0" stroke-width="3"/>'),
+  ewtriple: SVG('<path d="M2 4l4 7 3-3 4 7 3-3 6 9"/>'),
+  cyclelines: SVG('<path d="M4 3v18M10 3v18M16 3v18M22 3v18" stroke-dasharray="3 2"/>'),
+  timecycles: SVG('<path d="M2 17a4 4 0 0 1 8 0M10 17a4 4 0 0 1 8 0M18 17a2.5 2.5 0 0 1 4-2"/><path d="M2 17h20" opacity=".5"/>'),
+  sineline: SVG('<path d="M2 12c2.5-8 5-8 7.5 0s5 8 7.5 0 3-5 5-3"/>'),
+  note: SVG('<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9h8M8 13h8M8 17h5"/>'),
+  pricenote: SVG('<circle cx="5" cy="18" r="2"/><path d="M6.5 16.5l5-5"/><rect x="11" y="5" width="10" height="7" rx="1.5"/>'),
+  pin: SVG('<path d="M12 21v-6"/><circle cx="12" cy="9" r="5"/><circle cx="12" cy="9" r="1.6"/>'),
+  table: SVG('<rect x="3" y="5" width="18" height="14" rx="1"/><path d="M3 10h18M3 14.5h18M9 5v14M15 5v14"/>'),
+  callout: SVG('<rect x="9" y="3" width="12" height="9" rx="2"/><path d="M12 12l-8 9 5-9"/>'),
+  comment: SVG('<path d="M4 5h16v11H10l-5 4v-4H4z"/>'),
+  pricelabel: SVG('<path d="M3 12l5-6h13v12H8z"/><circle cx="8.5" cy="12" r="1.3"/>'),
+  signpost: SVG('<path d="M12 21V9"/><path d="M5 3h12l3 3-3 3H5z"/>'),
+  flagmark: SVG('<path d="M6 21V4"/><path d="M6 4h12l-3 4 3 4H6"/>'),
+  image: SVG('<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M3 18l6-5 4 3 3-2 5 4"/>'),
+  emoji: SVG('<circle cx="12" cy="12" r="9"/><path d="M8.5 14.5a4.5 4.5 0 0 0 7 0"/><path d="M9 9.5h.1M15 9.5h.1" stroke-width="2.6"/>'),
 };
+/* dic-2026 (expansion): la barra de dibujo va por CATEGORIAS como TradingView. Cada categoria abre un menu con
+   secciones; cada herramienta tiene estrella de favorito (los favoritos quedan como botones directos en la barra),
+   hay buscador de herramientas, "recientes", atajos de teclado, iman, "seguir dibujando" y "bloquear todos". */
 const TOOL_GROUPS = [
-  { id: 'cursor', tools: ['cursor'] },
-  { id: 'lineas', name: 'Líneas', tools: ['trend', 'ray', 'hray', 'hline', 'vline', 'regression'] },
-  { id: 'fib', name: 'Fibonacci', tools: ['fib', 'fibext'] },
-  { id: 'prevision', name: 'Previsión', tools: ['long', 'short', 'forecast', 'barpattern', 'ghost', 'sector'] },
-  { id: 'volumen', name: 'En función del volumen', tools: ['avwap', 'fixedvp', 'anchoredvp'] },
-  { id: 'medidores', name: 'Medidores', tools: ['pricerange', 'daterange', 'datepricerange'] },
-  { id: 'pinceles', name: 'Pinceles', tools: ['brush', 'highlighter'] },
-  { id: 'flechas', name: 'Flechas', tools: ['arrowmarker', 'arrow', 'arrowup', 'arrowdown'] },
-  { id: 'figuras', name: 'Figuras', tools: ['rect', 'rotrect', 'path', 'circle', 'ellipse', 'polyline', 'triangle', 'arc', 'curve', 'dcurve'] },
-  { id: 'texto', tools: ['text'] },
+  { id: 'cursor', name: 'Cursores', sections: [{ tools: ['cursor', 'hcursor', 'vcursor', 'dot', 'arrowcur', 'demo', 'eraser'] }] },
+  { id: 'lineas', name: 'Líneas, canales y tridentes', sections: [
+    { name: 'Líneas', tools: ['trend', 'ray', 'infoline', 'extline', 'trendangle', 'hline', 'hray', 'vline', 'crossline'] },
+    { name: 'Canales', tools: ['parchannel', 'regression', 'flattop', 'disjoint'] },
+    { name: 'Tridentes', tools: ['pitchfork', 'schiff', 'mschiff', 'insidepf'] }] },
+  { id: 'fib', name: 'Fibonacci y Gann', sections: [
+    { name: 'Fibonacci', tools: ['fib', 'fibext', 'fibchannel', 'fibtime', 'fibfan', 'fibtimeext', 'fibcircles', 'fibspiral', 'fibarcs', 'fibwedge', 'pitchfan'] },
+    { name: 'Gann', tools: ['gannbox', 'gannsqfixed', 'gannsquare', 'gannfan'] }] },
+  { id: 'patrones', name: 'Patrones, Elliott y ciclos', sections: [
+    { name: 'Patrones', tools: ['xabcd', 'cypher', 'headshoulders', 'abcd', 'trianglepat', 'threedrives'] },
+    { name: 'Ondas de Elliott', tools: ['ewimpulse', 'ewcorrection', 'ewtriangle', 'ewdouble', 'ewtriple'] },
+    { name: 'Ciclos', tools: ['cyclelines', 'timecycles', 'sineline'] }] },
+  { id: 'prevision', name: 'Previsión, volumen y medición', sections: [
+    { name: 'Previsión', tools: ['long', 'short', 'forecast', 'barpattern', 'ghost', 'sector'] },
+    { name: 'En función del volumen', tools: ['avwap', 'fixedvp', 'anchoredvp'] },
+    { name: 'Medidores', tools: ['pricerange', 'daterange', 'datepricerange'] }] },
+  { id: 'figuras', name: 'Pinceles, flechas y figuras', sections: [
+    { name: 'Pinceles', tools: ['brush', 'highlighter'] },
+    { name: 'Flechas', tools: ['arrowmarker', 'arrow', 'arrowup', 'arrowdown'] },
+    { name: 'Figuras', tools: ['rect', 'rotrect', 'path', 'circle', 'ellipse', 'polyline', 'triangle', 'arc', 'curve', 'dcurve'] }] },
+  { id: 'texto', name: 'Texto y anotaciones', sections: [
+    { name: 'Texto y notas', tools: ['text', 'note', 'pricenote', 'pin', 'table', 'callout', 'comment', 'pricelabel', 'signpost', 'flagmark'] },
+    { name: 'Contenido', tools: ['image', 'emoji'] }] },
   { id: 'regla', tools: ['measure'] },
 ];
-const TOOL_LABEL = Object.assign({}, window.GPDibujos.TOOL_NAMES, { cursor: 'Cursor', measure: 'Medir (regla)', fibext: 'Extensión de Fibonacci en función de las tendencias' });
+TOOL_GROUPS.forEach(g => { g.tools = g.tools || [].concat(...g.sections.map(s => s.tools)); });
+const ALL_TOOLS = [].concat(...TOOL_GROUPS.map(g => g.tools));
+/* cursores: todos usan la herramienta "cursor" del motor (seleccionar y mover dibujos) y cambian como se ve la cruz;
+   el borrador es su propia herramienta */
+const CURSOR_MODES = { cursor: 'cross', hcursor: 'h', vcursor: 'v', dot: 'dot', arrowcur: 'arrow', demo: 'demo' };
+const TOOL_LABEL = Object.assign({}, window.GPDibujos.TOOL_NAMES, { cursor: 'Cruz', hcursor: 'Cruz: solo línea horizontal', vcursor: 'Cruz: solo línea vertical',
+  dot: 'Punto', arrowcur: 'Flecha', demo: 'Demostración (deja una estela)', eraser: 'Borrador', measure: 'Medir (regla)', fibext: 'Extensión de Fibonacci en función de las tendencias' });
+const TOOL_KEYS = { trend: 'Alt+T', hline: 'Alt+H', hray: 'Alt+J', vline: 'Alt+V', crossline: 'Alt+C', fib: 'Alt+F', rect: 'Alt+Shift+R', text: 'Alt+Shift+T', measure: 'Alt+M', eraser: 'Alt+E', cursor: 'Esc' };
+const KEY_TOOL = { KeyT: 'trend', KeyH: 'hline', KeyJ: 'hray', KeyV: 'vline', KeyC: 'crossline', KeyF: 'fib', KeyM: 'measure', KeyE: 'eraser' };
+const KEY_TOOL_SHIFT = { KeyR: 'rect', KeyT: 'text' };
 state.toolPick = state.toolPick || {};
+state.toolFavs = Array.isArray(state.toolFavs) ? state.toolFavs.filter(t => ALL_TOOLS.includes(t)) : [];
+state.toolRecent = Array.isArray(state.toolRecent) ? state.toolRecent.filter(t => ALL_TOOLS.includes(t)) : [];
+state.cursorMode = CURSOR_MODES[state.cursorMode] ? state.cursorMode : 'cursor';
+state.magnet = ['off', 'weak', 'strong'].includes(state.magnet) ? state.magnet : 'off';
 function groupOf(tool){ return TOOL_GROUPS.find(g => g.tools.includes(tool)); }
+/* herramienta que se ve "activa" en la barra (el cursor activo es el modo de cursor elegido) */
+function activeTool(){ const t = window.gpDraw ? window.gpDraw.getTool() : 'cursor'; return t === 'cursor' ? state.cursorMode : t; }
+function applyCursorMode(){
+  const m = CURSOR_MODES[state.cursorMode] || 'cross';
+  try { chart.applyOptions({ crosshair: { vertLine: { visible: !['h', 'dot', 'arrow'].includes(m) }, horzLine: { visible: !['v', 'dot', 'arrow'].includes(m) } } }); } catch(e){}
+  container.classList.toggle('gp-cur-dot', m === 'dot');
+  container.classList.toggle('gp-cur-arrow', m === 'arrow');
+}
+/* elegir una herramienta (desde el menu, un favorito, el buscador o un atajo) */
+function selectTool(t){
+  if(!window.gpDraw || !ALL_TOOLS.includes(t)) return;
+  const g = groupOf(t);
+  if(g){ state.toolPick[g.id] = t; }
+  if(CURSOR_MODES[t]){ state.cursorMode = t; applyCursorMode(); window.gpDraw.setTool('cursor'); if(t === 'demo') toast('Mueve el mouse (o el dedo) sobre el gráfico: deja una estela roja que se borra sola.'); }
+  else {
+    window.gpDraw.setTool(t);
+    state.toolRecent = [t].concat(state.toolRecent.filter(x => x !== t)).slice(0, 8);
+    toast(HINTS[t] || '');
+  }
+  saveState(); renderToolGroups(); updateToolbar();
+}
+const STAR = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.8l-5.2 2.8 1-5.8-4.3-4.1 5.9-.8z"/></svg>';
 function renderToolGroups(){
   $('#gpToolGroups').innerHTML = TOOL_GROUPS.map(g => {
-    const cur = g.tools.includes(state.toolPick[g.id]) ? state.toolPick[g.id] : g.tools[0];
-    if(g.tools.length === 1) return '<button data-tool="' + cur + '" title="' + TOOL_LABEL[cur] + '">' + TOOL_ICON[cur] + '</button>';
-    return '<button class="gp-tg" data-group="' + g.id + '" data-cur="' + cur + '" title="' + g.name + ': ' + TOOL_LABEL[cur] + '">' + TOOL_ICON[cur] + '<i class="gp-tg-more"></i></button>';
+    const cur = g.id === 'cursor' ? (activeTool() === 'eraser' ? 'eraser' : state.cursorMode) : g.tools.includes(state.toolPick[g.id]) ? state.toolPick[g.id] : g.tools[0];
+    if(g.tools.length === 1) return '<button data-tool="' + cur + '" title="' + escapeHtml(TOOL_LABEL[cur]) + (TOOL_KEYS[cur] ? ' (' + TOOL_KEYS[cur] + ')' : '') + '">' + TOOL_ICON[cur] + '</button>';
+    return '<button class="gp-tg" data-group="' + g.id + '" data-cur="' + cur + '" title="' + escapeHtml(g.name + ': ' + TOOL_LABEL[cur]) + '" aria-haspopup="menu">' + TOOL_ICON[cur] + '<i class="gp-tg-more"></i></button>';
   }).join('');
+  // favoritos: acceso directo, un clic
+  const favs = state.toolFavs.filter(t => TOOL_ICON[t]);
+  const fb = $('#gpToolFavs');
+  if(fb) fb.innerHTML = favs.length ? '<span class="gp-tools-sep"></span>' + favs.map(t => '<button class="gp-fav-tool" data-tool="' + t + '" title="Favorito: ' + escapeHtml(TOOL_LABEL[t]) + '">' + TOOL_ICON[t] + '</button>').join('') : '';
 }
-renderToolGroups();
 const toolMenu = $('#gpToolMenu');
-function openToolMenu(btn){
-  const g = TOOL_GROUPS.find(x => x.id === btn.dataset.group);
-  if(!toolMenu.hidden && toolMenu.dataset.group === g.id){ closeToolMenu(); return; }
-  const active = window.gpDraw ? window.gpDraw.getTool() : '';
-  toolMenu.dataset.group = g.id;
-  toolMenu.innerHTML = '<div class="gp-tm-title">' + g.name + '</div>' + g.tools.map(t =>
-    '<button data-pick="' + t + '"' + (t === active ? ' class="is-on"' : '') + '>' + TOOL_ICON[t] + '<span>' + TOOL_LABEL[t] + '</span></button>').join('');
+const norm = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+function toolRow(t){
+  const fav = state.toolFavs.includes(t), act = activeTool() === t;
+  return '<div class="gp-tm-row"><button type="button" data-pick="' + t + '"' + (act ? ' class="is-on"' : '') + ' title="' + escapeHtml(HINTS[t] || TOOL_LABEL[t]) + '">' + TOOL_ICON[t] + '<span>' + escapeHtml(TOOL_LABEL[t]) + '</span>' +
+    (TOOL_KEYS[t] ? '<kbd>' + TOOL_KEYS[t] + '</kbd>' : '') + '</button>' +
+    '<button type="button" class="gp-tm-star' + (fav ? ' is-on' : '') + '" data-fav="' + t + '" aria-pressed="' + fav + '" title="' + (fav ? 'Quitar de favoritos' : 'Agregar a favoritos (botón directo en la barra)') + '">' + STAR + '</button></div>';
+}
+function placeToolMenu(btn){
   toolMenu.hidden = false;
   const r = btn.getBoundingClientRect();
-  if(innerWidth <= 720){
+  if(innerWidth <= 720 || btn.closest('.gp-tools') && getComputedStyle($('#gpTools')).flexDirection === 'row'){
     toolMenu.style.left = '8px'; toolMenu.style.right = '8px'; toolMenu.style.top = 'auto';
     toolMenu.style.bottom = (innerHeight - $('#gpTools').getBoundingClientRect().top + 6) + 'px';
+    toolMenu.style.maxHeight = Math.max(160, $('#gpTools').getBoundingClientRect().top - 16) + 'px';
   } else {
-    toolMenu.style.right = 'auto'; toolMenu.style.bottom = 'auto';
+    toolMenu.style.right = 'auto'; toolMenu.style.bottom = 'auto'; toolMenu.style.maxHeight = (innerHeight - 16) + 'px';
     toolMenu.style.left = (r.right + 6) + 'px';
     toolMenu.style.top = Math.max(8, Math.min(r.top, innerHeight - toolMenu.offsetHeight - 8)) + 'px';
   }
 }
+function openToolMenu(btn){
+  const g = TOOL_GROUPS.find(x => x.id === btn.dataset.group);
+  if(!toolMenu.hidden && toolMenu.dataset.group === g.id){ closeToolMenu(); return; }
+  toolMenu.dataset.group = g.id;
+  toolMenu.innerHTML = '<div class="gp-tm-title">' + g.name + '</div>' + g.sections.map(s => (s.name ? '<div class="gp-tm-sec">' + s.name + '</div>' : '') + s.tools.map(toolRow).join('')).join('');
+  placeToolMenu(btn);
+}
+/* buscador de herramientas (con "recientes" cuando no hay texto) */
+function openToolSearch(btn){
+  if(!toolMenu.hidden && toolMenu.dataset.group === 'search'){ closeToolMenu(); return; }
+  toolMenu.dataset.group = 'search';
+  toolMenu.innerHTML = '<div class="gp-tm-title">Buscar herramienta</div><input type="search" class="gp-tm-search" id="gpToolSearchIn" placeholder="Ej.: fibonacci, canal, nota…" autocomplete="off" aria-label="Buscar herramienta de dibujo"><div class="gp-tm-results" id="gpToolSearchRes"></div>';
+  const inp = toolMenu.querySelector('#gpToolSearchIn');
+  const paint = () => {
+    const q = norm(inp.value).trim(), res = toolMenu.querySelector('#gpToolSearchRes');
+    if(!q){
+      const rec = state.toolRecent.filter(t => TOOL_ICON[t]), fav = state.toolFavs.filter(t => TOOL_ICON[t]);
+      res.innerHTML = (rec.length ? '<div class="gp-tm-sec">Recientes</div>' + rec.map(toolRow).join('') : '') + (fav.length ? '<div class="gp-tm-sec">Favoritos</div>' + fav.map(toolRow).join('') : '') +
+        (!rec.length && !fav.length ? '<p class="gp-tm-empty">Escribe para buscar entre las ' + ALL_TOOLS.length + ' herramientas.</p>' : '');
+      return;
+    }
+    const words = q.split(/\s+/);
+    const hits = ALL_TOOLS.filter(t => { const hay = norm(TOOL_LABEL[t] + ' ' + (HINTS[t] || '') + ' ' + (groupOf(t) || {}).name + ' ' + t); return words.every(w => hay.includes(w)); });
+    res.innerHTML = hits.length ? hits.map(toolRow).join('') : '<p class="gp-tm-empty">Ninguna herramienta coincide.</p>';
+  };
+  inp.addEventListener('input', paint);
+  inp.addEventListener('keydown', e => { if(e.key === 'Enter'){ const f = toolMenu.querySelector('[data-pick]'); if(f){ selectTool(f.dataset.pick); closeToolMenu(); } } if(e.key === 'Escape'){ e.stopPropagation(); closeToolMenu(); } });
+  paint(); placeToolMenu(btn);
+  setTimeout(() => inp.focus(), 20);
+}
+function openMagnetMenu(btn){
+  if(!toolMenu.hidden && toolMenu.dataset.group === 'magnet'){ closeToolMenu(); return; }
+  toolMenu.dataset.group = 'magnet';
+  const opt = (v, n, d) => '<div class="gp-tm-row"><button type="button" data-magnet="' + v + '"' + (state.magnet === v ? ' class="is-on"' : '') + '>' + TOOL_ICON[v === 'off' ? 'magnetOff' : 'magnet'] + '<span>' + n + '<small>' + d + '</small></span></button></div>';
+  toolMenu.innerHTML = '<div class="gp-tm-title">Imán</div>' + opt('off', 'Apagado', 'Los puntos quedan donde tocas.') +
+    opt('weak', 'Imán débil', 'Se pega al máximo, mínimo, apertura o cierre si estás cerca.') + opt('strong', 'Imán fuerte', 'Siempre se pega al valor de la vela más cercano.');
+  placeToolMenu(btn);
+}
 function closeToolMenu(){ toolMenu.hidden = true; toolMenu.dataset.group = ''; }
 toolMenu.addEventListener('click', e => {
+  e.stopPropagation();
+  const st = e.target.closest('[data-fav]');
+  if(st){
+    const t = st.dataset.fav, on = !state.toolFavs.includes(t);
+    state.toolFavs = on ? state.toolFavs.concat(t) : state.toolFavs.filter(x => x !== t);
+    saveState(); renderToolGroups(); updateToolbar();
+    st.classList.toggle('is-on', on); st.setAttribute('aria-pressed', on); st.title = on ? 'Quitar de favoritos' : 'Agregar a favoritos (botón directo en la barra)';
+    toast(on ? '★ ' + TOOL_LABEL[t] + ' quedó en tus favoritos (botón directo en la barra).' : TOOL_LABEL[t] + ' ya no está en favoritos.');
+    return;
+  }
+  const mg = e.target.closest('[data-magnet]');
+  if(mg){ state.magnet = mg.dataset.magnet; saveState(); closeToolMenu(); updateToolbar(); toast(state.magnet === 'off' ? 'Imán apagado.' : state.magnet === 'weak' ? 'Imán débil: los puntos se pegan a la vela si estás cerca.' : 'Imán fuerte: los puntos se pegan siempre a la vela.'); return; }
   const b = e.target.closest('[data-pick]'); if(!b || !window.gpDraw) return;
-  const t = b.dataset.pick, g = groupOf(t);
-  state.toolPick[g.id] = t; saveState(); renderToolGroups();
-  window.gpDraw.setTool(t); toast(HINTS[t] || '');
-  closeToolMenu(); updateToolbar();
+  selectTool(b.dataset.pick);
+  closeToolMenu();
 });
-document.addEventListener('pointerdown', e => { if(!toolMenu.hidden && !e.target.closest('#gpToolMenu') && !e.target.closest('[data-group]')) closeToolMenu(); }, true);
-document.addEventListener('keydown', e => { if(e.key === 'Escape') closeToolMenu(); });
+document.addEventListener('pointerdown', e => { if(!toolMenu.hidden && !e.target.closest('#gpToolMenu') && !e.target.closest('[data-group]') && !e.target.closest('#gpToolSearch, #gpMagnet')) closeToolMenu(); }, true);
+document.addEventListener('keydown', e => {
+  if(e.key === 'Escape') closeToolMenu();
+  // atajos de herramientas (como TradingView). Alt+R / I / P / L son de la escala de precios
+  if(!e.altKey || e.ctrlKey || e.metaKey || !window.gpDraw) return;
+  if(e.target && e.target.closest && e.target.closest('input, textarea, select, [contenteditable="true"]')) return;
+  if(document.querySelector('.gp-modal:not([hidden])')) return;
+  if(e.code === 'KeyK'){ e.preventDefault(); openToolSearch($('#gpToolSearch')); return; }
+  const t = (e.shiftKey ? KEY_TOOL_SHIFT : KEY_TOOL)[e.code];
+  if(t){ e.preventDefault(); selectTool(t); }
+});
 $('#gpDrawDone').addEventListener('click', () => { window.gpDraw && window.gpDraw.finish(); });
 
 function updateToolbar(){
   if(!window.gpDraw) return;
-  const t = window.gpDraw.getTool();
+  const t = activeTool();
   toolbar.querySelectorAll('[data-tool]').forEach(b => b.classList.toggle('is-on', b.dataset.tool === t));
   toolbar.querySelectorAll('[data-group]').forEach(b => { const g = TOOL_GROUPS.find(x => x.id === b.dataset.group); b.classList.toggle('is-on', g.tools.includes(t)); });
+  // la categoria muestra la ultima herramienta usada de ella
+  toolbar.querySelectorAll('[data-group]').forEach(b => { const g = TOOL_GROUPS.find(x => x.id === b.dataset.group), cur = g.tools.includes(t) ? t : b.dataset.cur; if(cur !== b.dataset.cur && TOOL_ICON[cur]){ b.dataset.cur = cur; b.innerHTML = TOOL_ICON[cur] + '<i class="gp-tg-more"></i>'; b.title = g.name + ': ' + TOOL_LABEL[cur]; } });
   $('#gpDelSel').disabled = !window.gpDraw.hasSelection();
   const u = $('#gpUndo'), r = $('#gpRedo'), eye = $('#gpDrawEye');
   if(u) u.disabled = !window.gpDraw.canUndo();
   if(r) r.disabled = !window.gpDraw.canRedo();
   if(eye){ const off = window.gpDraw.hideAll(); eye.classList.toggle('is-on', off); eye.setAttribute('aria-pressed', off); eye.title = off ? 'Dibujos ocultos: tocar para mostrarlos' : 'Ocultar / mostrar dibujos'; }
+  const mg = $('#gpMagnet'); if(mg){ const on = state.magnet !== 'off'; mg.classList.toggle('is-on', on); mg.setAttribute('aria-pressed', on); mg.innerHTML = TOOL_ICON[on ? 'magnet' : 'magnetOff'] + (state.magnet === 'strong' ? '<i class="gp-tb-badge">F</i>' : ''); mg.title = 'Imán: ' + ({ off: 'apagado', weak: 'débil', strong: 'fuerte' })[state.magnet]; }
+  const kd = $('#gpKeepDraw'); if(kd){ kd.classList.toggle('is-on', !!state.keepDrawing); kd.setAttribute('aria-pressed', !!state.keepDrawing); }
+  const la = $('#gpLockAll'); if(la){ const on = window.gpDraw.allLocked(); la.classList.toggle('is-on', on); la.setAttribute('aria-pressed', on); la.title = on ? 'Dibujos bloqueados: tocar para desbloquearlos' : 'Bloquear todos los dibujos'; }
+  if(window.GPPanel) window.GPPanel.refreshTree();
 }
 toolbar.addEventListener('click', e => {
   const b = e.target.closest('button');
   if(!b || !window.gpDraw) return;
-  if(b.dataset.group){ openToolMenu(b); return; }
+  if(b.dataset.group){ e.stopPropagation(); openToolMenu(b); return; }
+  if(b.id === 'gpToolSearch'){ e.stopPropagation(); openToolSearch(b); return; }
+  if(b.id === 'gpMagnet'){ e.stopPropagation(); openMagnetMenu(b); return; }
   if(b.dataset.tool){
-    const cur = window.gpDraw.getTool();
-    window.gpDraw.setTool(cur === b.dataset.tool ? 'cursor' : b.dataset.tool);
-    const hint = b.dataset.tool === 'cursor' || cur === b.dataset.tool ? '' : HINTS[b.dataset.tool];
-    toast(hint);
-  } else if(b.id === 'gpDelSel') window.gpDraw.deleteSelected();
+    const t = b.dataset.tool, cur = activeTool();
+    if(cur === t && !CURSOR_MODES[t]){ selectTool(state.cursorMode); toast(''); }
+    else selectTool(t);
+  } else if(b.id === 'gpKeepDraw'){ state.keepDrawing = !state.keepDrawing; saveState(); toast(state.keepDrawing ? 'Seguir dibujando: la herramienta queda activa después de cada dibujo (Esc para soltarla).' : 'La herramienta vuelve al cursor después de cada dibujo.'); }
+  else if(b.id === 'gpLockAll'){ const on = !window.gpDraw.allLocked(); window.gpDraw.lockAll(on); state.drawLockAll = on; saveState(); toast(on ? 'Todos los dibujos bloqueados: no se moverán por accidente.' : 'Dibujos desbloqueados.'); }
+  else if(b.id === 'gpDelSel') window.gpDraw.deleteSelected();
   else if(b.id === 'gpDelAll'){
     if(window.gpDraw.count() && confirm('¿Borrar todos los dibujos de ' + shortLabel(state.symbol) + '? (Se puede deshacer con Ctrl + Z o el botón de deshacer)')) window.gpDraw.clear();
   }
@@ -1770,7 +1975,60 @@ const HINTS = {
   polyline: 'Toca varios puntos; para cerrar la figura toca el primero (o “✓ Terminar”).',
   triangle: 'Toca las tres esquinas.', arc: 'Toca el inicio, el final y la altura del arco.',
   curve: 'Toca el inicio, el final y por dónde pasa la curva.', dcurve: 'Toca el inicio, el final y la forma de la curva.',
+  // dic-2026 (expansion)
+  eraser: 'Toca un dibujo para borrarlo (los bloqueados no se borran). Esc para volver al cursor.',
+  infoline: 'Toca el inicio y el final: muestra la variación, las velas y el ángulo.',
+  extline: 'Toca dos puntos: la línea sigue sin fin hacia los dos lados.',
+  trendangle: 'Toca el inicio y el final: muestra el ángulo de la tendencia.',
+  crossline: 'Toca el punto: línea horizontal y vertical que se cruzan ahí.',
+  parchannel: 'Tres toques: inicio y final de la línea base y luego el ancho del canal.',
+  flattop: 'Tres toques: inicio y final de la tendencia y luego el nivel plano (techo o piso).',
+  disjoint: 'Cuatro toques: dos puntos de cada línea del canal.',
+  pitchfork: 'Tres toques: el origen y luego las dos puntas (máximo y mínimo).',
+  schiff: 'Tres toques: origen y las dos puntas. El origen se corre a la mitad en precio.',
+  mschiff: 'Tres toques: origen y las dos puntas. El origen se corre a la mitad en precio y tiempo.',
+  insidepf: 'Tres toques: origen y las dos puntas. La mediana sale desde dentro.',
+  fibchannel: 'Tres toques: inicio y final de la línea base y luego el ancho (nivel 1).',
+  fibtime: 'Toca el inicio y la unidad de tiempo: las líneas verticales siguen la serie de Fibonacci.',
+  fibfan: 'Toca el origen y el final del movimiento: rayos a los niveles de Fibonacci.',
+  fibtimeext: 'Tres toques: inicio y final de la tendencia y el punto desde donde se proyecta el tiempo.',
+  fibcircles: 'Toca el centro y el radio (nivel 1).',
+  fibspiral: 'Toca el centro y el radio inicial de la espiral.',
+  fibarcs: 'Toca el inicio y el final del movimiento: los arcos salen del final.',
+  fibwedge: 'Tres toques: centro, primer lado (radio) y segundo lado.',
+  pitchfan: 'Tres toques: origen y dos puntos; rayos a los niveles entre ellos.',
+  gannbox: 'Toca dos esquinas opuestas.',
+  gannsqfixed: 'Toca la esquina y luego hasta qué vela llega: el alto sale solo para que sea cuadrado.',
+  gannsquare: 'Toca dos esquinas opuestas.',
+  gannfan: 'Toca el origen y el punto del ángulo 1×1.',
+  xabcd: 'Cinco toques: X, A, B, C y D. Muestra las proporciones de cada tramo.',
+  cypher: 'Cinco toques: X, A, B, C y D.',
+  headshoulders: 'Siete toques: inicio, hombro izquierdo, valle, cabeza, valle, hombro derecho y final.',
+  abcd: 'Cuatro toques: A, B, C y D.',
+  trianglepat: 'Cuatro toques alternando máximos y mínimos.',
+  threedrives: 'Siete toques alternando: los tres impulsos y sus retrocesos.',
+  ewimpulse: 'Seis toques: el inicio y las ondas 1, 2, 3, 4 y 5.',
+  ewcorrection: 'Cuatro toques: el inicio y las ondas A, B y C.',
+  ewtriangle: 'Seis toques: el inicio y las ondas A, B, C, D y E.',
+  ewdouble: 'Cuatro toques: el inicio y las ondas W, X e Y.',
+  ewtriple: 'Seis toques: el inicio y las ondas W, X, Y, X y Z.',
+  cyclelines: 'Toca el inicio y el final de un ciclo: se repite a lo largo del gráfico.',
+  timecycles: 'Toca el inicio y el final de un ciclo: arcos que se repiten.',
+  sineline: 'Toca una cresta y el valle siguiente: onda que se repite.',
+  note: 'Toca donde va la nota y escribe el texto. Se ve al pasar el mouse.',
+  pricenote: 'Toca el precio y luego donde va la etiqueta.',
+  pin: 'Toca donde fijar el alfiler y escribe la nota.',
+  table: 'Toca donde va la tabla. Filas en líneas distintas y columnas separadas con |.',
+  callout: 'Toca el punto que quieres señalar y luego donde va el texto.',
+  comment: 'Toca donde va el comentario y escríbelo.',
+  pricelabel: 'Toca el precio: queda una etiqueta con el precio.',
+  signpost: 'Toca la vela y escribe el texto del cartel.',
+  flagmark: 'Toca donde va la bandera.',
+  image: 'Toca dos esquinas del recuadro y elige una imagen de tu aparato (se guarda solo en este navegador).',
+  emoji: 'Toca donde va y escribe un emoji (o un símbolo).',
 };
+renderToolGroups(); applyCursorMode();
+window.gpSelectTool = selectTool; // pruebas automaticas y otros modulos
 let toastTimer = null;
 function toast(msg, ms){
   const el = $('#gpToast');
@@ -2472,7 +2730,9 @@ let symType = 'all', symSrc = 'ALL', symOpen = new Set(), symSel = 0;
 $('#gpSymBtn').addEventListener('click', () => openSymbolSearch(''));
 let symRenderTimer = null;
 function renderSymbolResultsSoon(){ clearTimeout(symRenderTimer); symRenderTimer = setTimeout(renderSymbolResults, 60); }
-function openSymbolSearch(initial){
+let symPickCb = null; // si viene, el simbolo elegido se entrega aqui (agregar a la lista, crear alerta) en vez de abrirlo
+function openSymbolSearch(initial, onPick){
+  symPickCb = typeof onPick === 'function' ? onPick : null;
   openModal(symModal);
   const inp = $('#gpSymInput');
   inp.value = initial || '';
@@ -2598,6 +2858,10 @@ function renderSymbolResults(){
   if(rows[symSel]) rows[symSel].classList.add('is-sel');
 }
 function pickSymbolRow(r){
+  if(symPickCb){
+    if(r.dataset.tv){ toast('Ese mercado se ve con el gráfico de TradingView: no se puede agregar aquí.'); return; }
+    const cb = symPickCb; symPickCb = null; closeModal(symModal); cb(r.dataset.id); return;
+  }
   if(r.dataset.tv){ closeModal(symModal); openTradingView(r.dataset.tv, r.dataset.tvname); return; }
   closeModal(symModal);
   state.symbol = r.dataset.id;
@@ -2769,16 +3033,18 @@ function renderWatchlist(){
   watchUnsubs.forEach(f => f()); watchUnsubs = [];
   $('#gpWatchName').textContent = activeList().name;
   const list = $('#gpWatchList');
-  list.innerHTML = state.watchlist.map(id => {
+  list.innerHTML = state.watchlist.map((id, i) => {
+    if(isSection(id)) return '<div class="gp-w-sec" data-sec="' + i + '" draggable="true"><span>' + escapeHtml(id.slice(3)) + '</span><button class="gp-w-secdel" title="Quitar la sección (los símbolos se quedan)">' + ICON.x + '</button></div>';
     const p = parseSymbolId(id); if(!p) return '';
     const base = baseOf(id), nm = coinName(base);
-    return '<div class="gp-w-row' + (id === state.symbol ? ' is-on' : '') + '" data-id="' + id + '" title="' + escapeHtml((nm ? nm + ' · ' : '') + EX_LABEL[p.ex]) + '">' +
+    return '<div class="gp-w-row' + (id === state.symbol ? ' is-on' : '') + '" data-id="' + id + '" draggable="true" title="' + escapeHtml((nm ? nm + ' · ' : '') + EX_LABEL[p.ex]) + '">' +
       '<button class="gp-w-open"><span class="gp-w-logo">' + coinLogo(base, 'gp-logo-sm') + exLogo(p.ex, 'gp-w-exbadge') + '</span><b>' + shortLabel(id) + '</b></button>' +
       '<span class="gp-w-price" data-v="">—</span><span class="gp-w-diff">—</span><span class="gp-w-chg">—</span>' +
       '<button class="gp-w-del" title="Quitar de la lista">' + ICON.x + '</button></div>';
   }).join('') || '<p class="gp-muted gp-w-empty">Tu lista está vacía. Toca el <b>+</b> de arriba para sumar el gráfico actual.</p>';
   const byEx = {};
   state.watchlist.forEach(id => { const p = parseSymbolId(id); if(p) (byEx[p.ex] = byEx[p.ex] || []).push(p.sym); });
+  if(state.watchlist.some(isSection)) list.classList.add('has-secs'); else list.classList.remove('has-secs');
   Object.keys(byEx).forEach(ex => {
     watchUnsubs.push(EXCHANGES[ex].subscribeTickers(byEx[ex], t => {
       const id = watchId(ex, t.sym); if(!id) return;
@@ -3003,6 +3269,8 @@ $('#gpWatchList').addEventListener('click', e => {
     document.querySelectorAll('#gpWatchList .gp-w-row').forEach(r => r.classList.toggle('is-on', r.dataset.id === id));
     document.body.classList.remove('gp-watch-open'); return;
   }
+  const sec = e.target.closest('[data-sec]');
+  if(sec){ if(e.target.closest('.gp-w-secdel')){ state.watchlist.splice(+sec.dataset.sec, 1); saveState(); renderWatchlist(); } return; }
   const row = e.target.closest('[data-id]'); if(!row) return;
   const id = row.dataset.id;
   if(e.target.closest('.gp-w-del')){
@@ -3025,9 +3293,21 @@ $('#gpWatchClose').addEventListener('click', () => { if(WIDE()) setWatchHidden(t
 /* menu de listas */
 const listMenu = $('#gpListMenu');
 function renderListMenu(){
-  listMenu.innerHTML = state.lists.map(l => '<button data-list="' + l.id + '"' + (l.id === state.activeList ? ' class="is-on"' : '') + '><span>' + escapeHtml(l.name) + '</span><small>' + l.symbols.length + '</small></button>').join('') +
-    '<div class="gp-lm-sep"></div><button data-lact="new">+ Nueva lista</button><button data-lact="rename">Renombrar esta lista</button>' +
+  // favoritas primero (con estrella), despues las demas en su orden
+  const lists = state.lists.filter(l => l.fav).concat(state.lists.filter(l => !l.fav)), fav = !!activeList().fav;
+  listMenu.innerHTML = lists.map(l => '<button data-list="' + l.id + '"' + (l.id === state.activeList ? ' class="is-on"' : '') + '><span>' + (l.fav ? '<i class="gp-lm-star">★</i>' : '') + escapeHtml(l.name) + '</span><small>' + l.symbols.filter(x => !isSection(x)).length + '</small></button>').join('') +
+    '<div class="gp-lm-sep"></div><button data-lact="addsym">+ Agregar símbolo (buscar)…</button><button data-lact="section">+ Agregar sección</button>' +
+    '<div class="gp-lm-sep"></div><button data-lact="new">+ Nueva lista</button><button data-lact="dup">Duplicar esta lista</button><button data-lact="rename">Renombrar esta lista</button>' +
+    '<button data-lact="fav">' + (fav ? '☆ Quitar de listas favoritas' : '★ Marcar como lista favorita') + '</button>' +
     (state.lists.length > 1 ? '<button data-lact="del" class="gp-lm-danger">Eliminar esta lista</button>' : '');
+}
+function isSection(x){ return typeof x === 'string' && x.startsWith('###'); }
+function addToList(id){
+  if(!parseSymbolId(id)) return;
+  if(state.watchlist.includes(id)){ toast('Ya está en tu lista.'); return; }
+  state.watchlist.push(id); saveState(); renderWatchlist();
+  const ex = parseSymbolId(id).ex; loadSymbols(ex).then(() => renderWatchlist()).catch(() => {});
+  toast(shortLabel(id) + ' (' + EX_LABEL[parseSymbolId(id).ex] + ') agregado a “' + activeList().name + '”.');
 }
 function switchList(id){
   state.activeList = id; state.watchlist = activeList().symbols; saveState(); renderWatchlist();
@@ -3048,11 +3328,106 @@ listMenu.addEventListener('click', e => {
   } else if(act === 'rename'){
     const name = (prompt('Nuevo nombre:', activeList().name) || '').trim().slice(0, 40);
     if(name){ activeList().name = name; saveState(); renderWatchlist(); }
+  } else if(act === 'dup'){
+    const src = activeList(), l = { id: 'l' + Date.now().toString(36), name: (src.name + ' (copia)').slice(0, 40), symbols: src.symbols.slice() };
+    state.lists.splice(state.lists.indexOf(src) + 1, 0, l); switchList(l.id); toast('Lista duplicada: “' + l.name + '”.');
+  } else if(act === 'fav'){
+    activeList().fav = !activeList().fav; if(!activeList().fav) delete activeList().fav; saveState();
+    toast(activeList().fav ? '★ “' + activeList().name + '” es una lista favorita (sale primero).' : 'La lista ya no es favorita.');
+  } else if(act === 'addsym'){
+    openSymbolSearch('', id => addToList(id));
+  } else if(act === 'section'){
+    const name = (prompt('Nombre de la sección (separa tu lista en grupos):', 'Sección ' + (state.watchlist.filter(isSection).length + 1)) || '').trim().slice(0, 30);
+    if(name){ state.watchlist.push('###' + name); saveState(); renderWatchlist(); toast('Sección “' + name + '” agregada al final. Arrastra los símbolos debajo de ella (o usa clic derecho → Mover).'); }
   } else if(act === 'del' && state.lists.length > 1){
     if(!confirm('¿Eliminar la lista “' + activeList().name + '”?')) return;
     state.lists = state.lists.filter(l => l.id !== state.activeList); switchList(state.lists[0].id);
   }
 });
+
+/* reordenar la lista arrastrando (computador) y menu de cada fila (clic derecho o mantener presionado, tambien tactil) */
+(function(){
+  const list = $('#gpWatchList');
+  let dragI = -1;
+  const idxOf = el => el.dataset.sec != null ? +el.dataset.sec : state.watchlist.indexOf(el.dataset.id);
+  const clearMarks = () => list.querySelectorAll('.drop-before,.drop-after,.is-drag').forEach(x => x.classList.remove('drop-before', 'drop-after', 'is-drag'));
+  function moveItem(from, to){ // to = posicion ANTES de la cual queda (0..length)
+    const wl = state.watchlist; if(from < 0 || from >= wl.length) return;
+    to = Math.max(0, Math.min(wl.length, to)); if(to === from || to === from + 1) return;
+    const [x] = wl.splice(from, 1); wl.splice(to > from ? to - 1 : to, 0, x);
+    saveState(); renderWatchlist();
+  }
+  list.addEventListener('dragstart', e => { const r = e.target.closest('[data-id],[data-sec]'); if(!r) return; dragI = idxOf(r); r.classList.add('is-drag'); e.dataTransfer.effectAllowed = 'move'; try { e.dataTransfer.setData('text/plain', String(dragI)); } catch(_){} });
+  list.addEventListener('dragover', e => {
+    if(dragI < 0) return; const r = e.target.closest('[data-id],[data-sec]'); if(!r) return;
+    e.preventDefault(); const b = r.getBoundingClientRect();
+    list.querySelectorAll('.drop-before,.drop-after').forEach(x => x.classList.remove('drop-before', 'drop-after'));
+    r.classList.add(e.clientY < b.top + b.height / 2 ? 'drop-before' : 'drop-after');
+  });
+  list.addEventListener('drop', e => {
+    if(dragI < 0) return; e.preventDefault();
+    const r = e.target.closest('[data-id],[data-sec]'); const from = dragI; dragI = -1;
+    if(r){ const b = r.getBoundingClientRect(), i = idxOf(r); moveItem(from, e.clientY < b.top + b.height / 2 ? i : i + 1); }
+    clearMarks();
+  });
+  list.addEventListener('dragend', () => { dragI = -1; clearMarks(); });
+  // menu de la fila
+  const menu = document.createElement('div');
+  menu.className = 'gp-menu gp-ctx'; menu.id = 'gpRowMenu'; menu.setAttribute('role', 'menu'); menu.hidden = true;
+  document.body.appendChild(menu);
+  let menuI = -1, pressT = null;
+  function openRowMenu(r, x, y){
+    menuI = idxOf(r); if(menuI < 0) return;
+    const id = state.watchlist[menuI], sec = isSection(id), secs = state.watchlist.map((v, i) => [v, i]).filter(([v]) => isSection(v));
+    const it = (a, t) => '<button type="button" data-ract="' + a + '"><span class="gp-ck"></span><span class="gp-cx-l">' + t + '</span></button>';
+    menu.innerHTML = (sec ? '' : it('open', 'Abrir el gráfico') + it('alert', 'Crear alerta de precio…') + '<div class="gp-cx-sep"></div>') +
+      it('up', 'Subir') + it('down', 'Bajar') + it('top', 'Mover al inicio') + it('bottom', 'Mover al final') +
+      (!sec && secs.length ? '<div class="gp-cx-sep"></div>' + secs.map(([v, i]) => '<button type="button" data-ract="to:' + i + '"><span class="gp-ck"></span><span class="gp-cx-l">Mover a “' + escapeHtml(v.slice(3)) + '”</span></button>').join('') : '') +
+      '<div class="gp-cx-sep"></div>' + (sec ? it('rensec', 'Renombrar la sección') + it('del', 'Quitar la sección') : it('del', 'Quitar de la lista'));
+    menu.hidden = false;
+    menu.style.left = Math.max(8, Math.min(x, innerWidth - menu.offsetWidth - 8)) + 'px';
+    menu.style.top = Math.max(8, Math.min(y, innerHeight - menu.offsetHeight - 8)) + 'px';
+  }
+  list.addEventListener('contextmenu', e => { const r = e.target.closest('[data-id],[data-sec]'); if(!r || r.closest('.gp-w-other')) return; e.preventDefault(); openRowMenu(r, e.clientX, e.clientY); });
+  list.addEventListener('pointerdown', e => {
+    if(e.pointerType === 'mouse') return; const r = e.target.closest('[data-id],[data-sec]'); if(!r || r.closest('.gp-w-other')) return;
+    const x0 = e.clientX, y0 = e.clientY; clearTimeout(pressT);
+    pressT = setTimeout(() => { pressT = null; openRowMenu(r, x0, y0); menu.dataset.at = Date.now(); }, 550);
+    const cancel = ev => { if(!ev || ev.type !== 'pointermove' || Math.hypot(ev.clientX - x0, ev.clientY - y0) > 8){ clearTimeout(pressT); list.removeEventListener('pointermove', cancel); } };
+    list.addEventListener('pointermove', cancel); list.addEventListener('pointerup', () => { clearTimeout(pressT); list.removeEventListener('pointermove', cancel); }, { once: true });
+  });
+  // el "clic" que llega al soltar despues de mantener presionado no debe abrir el grafico
+  list.addEventListener('click', e => { if(menu.dataset.at && Date.now() - menu.dataset.at < 700){ e.stopPropagation(); e.preventDefault(); menu.dataset.at = ''; } }, true);
+  document.addEventListener('pointerdown', e => { if(!menu.hidden && !e.target.closest('#gpRowMenu')) menu.hidden = true; }, true);
+  document.addEventListener('keydown', e => { if(e.key === 'Escape') menu.hidden = true; });
+  menu.addEventListener('click', e => {
+    const b = e.target.closest('[data-ract]'); if(!b) return; menu.hidden = true;
+    const a = b.dataset.ract, i = menuI, id = state.watchlist[i]; if(id == null) return;
+    if(a === 'open'){ state.symbol = id; loadSymbol(); renderWatchlist(); document.body.classList.remove('gp-watch-open'); }
+    else if(a === 'alert'){ if(window.GPPanel) window.GPPanel.newAlert(id); }
+    else if(a === 'up') moveItem(i, i - 1);
+    else if(a === 'down') moveItem(i, i + 2);
+    else if(a === 'top') moveItem(i, 0);
+    else if(a === 'bottom') moveItem(i, state.watchlist.length);
+    else if(a.startsWith('to:')) moveItem(i, +a.slice(3) + 1);
+    else if(a === 'rensec'){ const n = (prompt('Nombre de la sección:', id.slice(3)) || '').trim().slice(0, 30); if(n){ state.watchlist[i] = '###' + n; saveState(); renderWatchlist(); } }
+    else if(a === 'del'){ state.watchlist.splice(i, 1); saveState(); renderWatchlist(); }
+  });
+})();
+
+/* puente para los modulos del panel lateral (panel.js): alertas, arbol de objetos, calendario, notificaciones */
+window.GPApp = {
+  state, saveState, toast, escapeHtml, shortLabel, parseSymbolId, fmtPx, fmt, coinLogo, exLogo, baseOf, coinName,
+  exLabel: ex => EX_LABEL[ex] || ex,
+  subscribe: (ex, syms, cb) => EXCHANGES[ex] ? EXCHANGES[ex].subscribeTickers(syms, cb) : () => {},
+  openSymbol(id){ if(!parseSymbolId(id)) return; state.symbol = id; loadSymbol(); renderWatchlist(); },
+  pickSymbol: cb => openSymbolSearch('', cb),
+  lastPrice: () => bars.length ? bars[bars.length - 1].close : null,
+  toolLabel: t => TOOL_LABEL[t] || t, toolIcon: t => TOOL_ICON[t] || '', toolGroups: () => TOOL_GROUPS,
+  wide: () => WIDE(), setWatchHidden: h => setWatchHidden(h),
+  selectTool: t => selectTool(t),
+  setAlertLines(list){ alertLineData = Array.isArray(list) ? list : []; paintAlertLines(); },
+};
 
 /* las leyendas de los paneles de abajo se reubican si cambia el tamano */
 new ResizeObserver(() => { renderLegend(); placeScaleBtns(); }).observe(container);
