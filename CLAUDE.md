@@ -273,7 +273,7 @@ mover el mouse sobre una tarjeta (no `"none"`).
   `debug-grafico-pro-dibujos.yml`. Trampa: app.js cierra todo `.gp-menu` con cualquier clic en `document`; un popup
   nuevo con esa clase debe abrirse desde un listener en el propio boton con `stopPropagation`. Siguiente: E4
   (lineas y Fibonacci completos).
-- **Auditoria E0-E3 (dic-2026, rama de desarrollo, pendiente de que Juan autorice publicar)**: detalle en
+- **Auditoria E0-E3 (dic-2026, PUBLICADA)**: detalle en
   `docs/plan-dibujos-grafico-pro.md` §8.1. Funciones puras probadas en `GPDibujos.util` (tick, meses de calendario,
   porcentajes, posicion, simplificar trazos). 140 pruebas; rendimiento con `scripts/perf_dibujos_grafico_pro.js`.
   Trampas: (1) `logicalToCoordinate` de Lightweight Charts devuelve 0 con posiciones FRACCIONARIAS: usar vela entera

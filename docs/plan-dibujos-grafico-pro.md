@@ -518,7 +518,7 @@ bloqueados en el entorno; se probó con velas simuladas), aparatos reales (se em
 CDP), Safari/Firefox (solo Chromium), Android.
 
 
-### 8.1 Auditoría técnica de E0–E3 (dic-2026, en rama de desarrollo, SIN publicar)
+### 8.1 Auditoría técnica de E0–E3 (dic-2026, PUBLICADA)
 
 - **P1 tick**: `roundToTick` (dibujos.js, `GPDibujos.util`) redondea a múltiplos exactos de cualquier tick (0,25,
   0,125, 0,0025, 0,05, 1e-8, 1e-10…), con empates decimales reales y simétrico para negativos.
