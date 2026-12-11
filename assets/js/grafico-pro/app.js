@@ -765,6 +765,8 @@ function rebuildIndicators(){
   });
   const panes = chart.panes();
   panes.forEach((p, i) => p.setStretchFactor(i === 0 ? (panes.length > 2 ? 2.6 : 3) : 1));
+  indSeries.forEach(s => { if(s.pane > 0 && s.ind.paneLog){ const se = Object.values(s.plots)[0]; if(se) try { se.priceScale().applyOptions({ mode: 1 }); } catch(e){} } });
+  requestAnimationFrame(() => requestAnimationFrame(placeScaleBtns));
   updateIndicatorData(true);
   attachVolumeProfiles();
   renderLegend();
@@ -1138,6 +1140,7 @@ async function loadSymbol(){
     rebuildIndicators();
     if(window.gpDraw) window.gpDraw.setDrawings(loadDrawings());
     chart.timeScale().setVisibleLogicalRange({ from: Math.max(0, bars.length - 150), to: bars.length + 8 });
+    autoScaleAll(); // otra temporalidad u otro par: el grafico queda ajustado a la pantalla (como tocar la A)
     requestAnimationFrame(() => requestAnimationFrame(placeScaleBtns));
   };
   try {
@@ -1869,45 +1872,81 @@ document.querySelectorAll('[data-scale]').forEach(b => b.addEventListener('click
   if(mainSeries) mainSeries.priceScale().applyOptions({ mode: SCALE_MODE[state.scale] });
   updateHeader();
 }));
-/* botones A / L en la esquina de la escala de precio (como TradingView). A = escala automatica: se
-   apaga sola cuando uno arrastra la escala de precio a mano, y al tocarla vuelve a ajustarse a las
-   velas. L = logaritmica (la misma que el chip "log" de arriba). */
+/* botones A / L de la escala de precio (como TradingView): abajo de CADA panel, encima de la escala de ese panel
+   (el del precio y cada indicador de abajo). A = escala automatica: se apaga sola cuando uno arrastra la escala a
+   mano, y al tocarla vuelve a ajustarse. L = logaritmica (en el panel del precio es la misma del chip "Log" de
+   arriba; en un indicador se guarda en ese indicador). #gpScaleBtns es el del panel del precio; los de los
+   indicadores se crean aqui (.gp-sb-pane). */
 const scaleBtns = $('#gpScaleBtns');
+const SB_H = 26;
+// escala de precio del panel i: la de la vela (panel 0) o la de cualquier trazado del indicador de ese panel
+function paneScale(i){
+  if(i === 0) return mainSeries ? mainSeries.priceScale() : null;
+  const s = indSeries.find(x => x.pane === i), se = s && Object.values(s.plots)[0];
+  return se ? se.priceScale() : null;
+}
+function paneInd(i){ const s = indSeries.find(x => x.pane === i); return s ? s.ind : null; }
 function placeScaleBtns(){
   if(!scaleBtns) return;
-  let w = 0, h = 0;
-  try { w = chart.priceScale(scaleSide()).width(); h = chart.timeScale().height(); } catch(e){}
-  if(!w || !h){ scaleBtns.style.display = 'none'; return; }
-  scaleBtns.style.display = '';
-  scaleBtns.style.left = state.scaleOpts.left ? '0' : 'auto'; scaleBtns.style.right = state.scaleOpts.left ? 'auto' : '0';
-  scaleBtns.style.width = w + 'px'; scaleBtns.style.height = h + 'px';
-  scaleBtns.style.flexDirection = w < 52 ? 'column' : 'row';
+  let w = 0;
+  try { w = chart.priceScale(scaleSide()).width(); } catch(e){}
+  const panes = chart.panes(), cRect = scaleBtns.offsetParent ? scaleBtns.offsetParent.getBoundingClientRect() : container.getBoundingClientRect();
+  document.querySelectorAll('.gp-sb-pane').forEach(el => { if(+el.dataset.pane >= panes.length || !paneScale(+el.dataset.pane)) el.remove(); });
+  if(!w || !panes.length){ scaleBtns.style.display = 'none'; document.querySelectorAll('.gp-sb-pane').forEach(el => el.remove()); return; }
+  panes.forEach((pn, i) => {
+    let el = i === 0 ? scaleBtns : document.querySelector('.gp-sb-pane[data-pane="' + i + '"]');
+    if(i > 0 && !paneScale(i)) return;
+    if(!el){
+      el = document.createElement('div'); el.className = 'gp-scale-btns gp-sb-pane'; el.dataset.pane = i;
+      el.innerHTML = scaleBtns.innerHTML; scaleBtns.parentNode.appendChild(el);
+    }
+    const ph = pn.getHTMLElement(), r = ph ? ph.getBoundingClientRect() : null;
+    if(!r || r.height < SB_H + 10){ el.style.display = 'none'; return; }
+    el.style.display = '';
+    el.style.left = state.scaleOpts.left ? '0' : 'auto'; el.style.right = state.scaleOpts.left ? 'auto' : '0';
+    el.style.width = w + 'px'; el.style.height = SB_H + 'px';
+    el.style.top = Math.round(r.bottom - cRect.top - SB_H) + 'px'; el.style.bottom = 'auto';
+    el.style.flexDirection = 'row';
+  });
   paintScaleBtns();
 }
 function paintScaleBtns(){
   if(!scaleBtns) return;
-  let auto = true;
-  try { auto = mainSeries ? mainSeries.priceScale().options().autoScale !== false : true; } catch(e){}
-  scaleBtns.querySelector('[data-sb="auto"]').classList.toggle('is-on', auto);
-  scaleBtns.querySelector('[data-sb="log"]').classList.toggle('is-on', state.scale === 'log');
-}
-if(scaleBtns){
-  scaleBtns.addEventListener('click', e => {
-    const b = e.target.closest('[data-sb]'); if(!b || !mainSeries) return;
-    if(b.dataset.sb === 'auto'){
-      const on = mainSeries.priceScale().options().autoScale !== false;
-      mainSeries.priceScale().applyOptions({ autoScale: !on });
-    } else {
-      state.scale = state.scale === 'log' ? 'normal' : 'log';
-      saveState();
-      mainSeries.priceScale().applyOptions({ mode: SCALE_MODE[state.scale] });
-      updateHeader();
-    }
-    paintScaleBtns();
+  [scaleBtns, ...document.querySelectorAll('.gp-sb-pane')].forEach(el => {
+    const i = el === scaleBtns ? 0 : +el.dataset.pane, ps = paneScale(i);
+    let auto = true, log = false;
+    try { if(ps){ const o = ps.options(); auto = o.autoScale !== false; log = o.mode === 1; } } catch(e){}
+    if(i === 0) log = state.scale === 'log';
+    el.querySelector('[data-sb="auto"]').classList.toggle('is-on', auto);
+    el.querySelector('[data-sb="log"]').classList.toggle('is-on', log);
   });
-  // al soltar un arrastre sobre la escala, la libreria apaga la escala automatica
-  ['pointerup', 'wheel', 'dblclick'].forEach(ev => container.addEventListener(ev, () => setTimeout(paintScaleBtns, 30), { passive: true }));
 }
+// al cambiar de par o de temporalidad, todos los paneles vuelven a escala automatica (como tocar la A)
+function autoScaleAll(){
+  chart.panes().forEach((pn, i) => { const ps = paneScale(i); if(ps) try { ps.applyOptions({ autoScale: true }); } catch(e){} });
+  paintScaleBtns();
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('.gp-scale-btns [data-sb]'); if(!b || !mainSeries) return;
+  const host = b.closest('.gp-scale-btns'), i = host === scaleBtns ? 0 : +host.dataset.pane, ps = paneScale(i);
+  if(!ps) return;
+  if(b.dataset.sb === 'auto'){
+    const on = ps.options().autoScale !== false;
+    ps.applyOptions({ autoScale: !on });
+  } else if(i === 0){
+    state.scale = state.scale === 'log' ? 'normal' : 'log';
+    saveState();
+    mainSeries.priceScale().applyOptions({ mode: SCALE_MODE[state.scale] });
+    updateHeader();
+  } else {
+    const ind = paneInd(i); if(!ind) return;
+    ind.paneLog = !ind.paneLog; saveState();
+    ps.applyOptions({ mode: ind.paneLog ? 1 : 0 });
+  }
+  paintScaleBtns();
+});
+// al soltar un arrastre (escala o separador de paneles), la libreria puede apagar la escala automatica o mover paneles
+['pointerup', 'wheel', 'dblclick'].forEach(ev => container.addEventListener(ev, () => setTimeout(placeScaleBtns, 30), { passive: true }));
 /* ------------------------------ menu de clic derecho sobre la escala de precio ------------------------------
    Como TradingView: restablecer, automatico, solo precios a escala, invertir, Normal / Porcentaje /
    Indexado a 100 / Logaritmico, mover la escala a la izquierda, etiquetas y lineas, mas ajustes.

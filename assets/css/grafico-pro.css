@@ -780,3 +780,6 @@ span.gp-ck{display:inline-block}
 .gp-w-orow b{font-size:13px}
 .gp-w-orow small{margin-left:auto;color:var(--gp-dim);font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:55%}
 @media (hover:none){.gp-watch-search{height:42px}.gp-watch-search input{font-size:16px}.gp-w-orow{padding:10px}}
+/* A / L abajo de CADA panel (dic-2026): fondo solido para que no se monten sobre los numeros de la escala */
+.gp-scale-btns{background:var(--gp-bg);border-top:1px solid var(--gp-border)}
+.gp-scale-btns button{background:transparent}

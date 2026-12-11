@@ -282,6 +282,11 @@ mover el mouse sobre una tarjeta (no `"none"`).
 - **Buscar en mis listas (dic-2026)**: lupa en la cabecera de la lista (`#gpWatchSearchBtn`, `applyWatchFilter` en
   app.js): filtra la lista abierta por simbolo, nombre o exchange (sin tildes) y muestra coincidencias de las otras
   listas; tocar una cambia a esa lista y abre el grafico. Esc cierra.
+- **A / L por panel y altura en celular (dic-2026)**: los botones A/L van abajo de CADA panel, sobre su escala
+  (`#gpScaleBtns` = panel del precio; `.gp-sb-pane[data-pane]` = indicadores de abajo; app.js `placeScaleBtns`,
+  `paneScale`). L de un indicador se guarda en `ind.paneLog`. Al cambiar par o temporalidad todos vuelven a escala
+  automatica (`autoScaleAll`). La altura de la pagina sale de la altura VISIBLE real (`--gp-app-h`, IIFE `fitHeight`
+  al inicio de app.js): en algunos Android 100dvh dejaba la barra de dibujo escondida debajo de la barra del sistema.
 - **Cuenta regresiva de la vela (dic-2026)**: debajo de la etiqueta del último precio, en la escala, cuánto falta
   para que cierre la vela (como TradingView). Capa HTML `#gpCountdown` (app.js: `paintCountdown`, CSS `.gp-countdown`);
   sale solo si la etiqueta del último precio está encendida.
