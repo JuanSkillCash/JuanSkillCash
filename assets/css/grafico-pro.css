@@ -526,3 +526,34 @@ span.gp-ck{display:inline-block}
   .gp-lg-args{display:none}
   .gp-lg-row.is-open .gp-lg-args{display:inline}
 }
+/* ---- ESPACIO DE TRABAJO (Fase 2 / etapa 2, dic-2026; solo distribucion) ----
+   El panel derecho (lista de mercados + detalle del activo) ya no es de 340px fijos: por defecto se adapta a la
+   ventana (~290px en un portatil de 1180, 340px en monitores grandes) y se puede arrastrar su borde izquierdo
+   (app.js: ancho en localStorage skc-gp-panel-ancho; doble clic = normal). Nunca pasa del 42% de la ventana.
+   Las columnas de la lista se ajustan al ancho del panel (container query), sin quitar ninguna. */
+.gp-watch-resize{display:none}
+@media (min-width:1101px){
+  .gp-watch{position:relative;width:min(var(--gp-watch-w,clamp(290px,23vw,340px)),42vw)}
+  .gp-watch-resize{display:block;position:absolute;left:-4px;top:0;bottom:0;width:8px;cursor:col-resize;z-index:6;touch-action:none}
+  .gp-watch-resize::after{content:"";position:absolute;left:3px;top:0;bottom:0;width:2px;background:transparent;transition:background-color .15s}
+  .gp-watch-resize:hover::after,.gp-watch-resize.is-drag::after{background:var(--gp-accent)}
+  body.gp-resizing{cursor:col-resize;user-select:none}
+  body.gp-resizing .gp-chart-wrap{pointer-events:none}
+}
+.gp-watch{container-type:inline-size;container-name:gpwatch}
+.gp-w-open{min-width:0}
+.gp-w-open b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@container gpwatch (max-width:310px){
+  .gp-watch-cols,.gp-w-row{grid-template-columns:minmax(0,1fr) 62px 50px 42px;gap:3px;padding-left:8px;padding-right:6px}
+  .gp-w-open{gap:6px}
+  .gp-w-open b{font-size:12.5px;letter-spacing:-.2px}
+  .gp-logo-sm{width:20px;height:20px}
+  .gp-w-price{font-size:11px;letter-spacing:-.3px}
+  .gp-w-diff,.gp-w-chg{font-size:10.5px;letter-spacing:-.3px}
+  .gp-watch-cols{font-size:11px}
+}
+@container gpwatch (min-width:420px){
+  .gp-watch-cols,.gp-w-row{grid-template-columns:minmax(0,1fr) 100px 78px 66px;gap:6px;padding-left:12px;padding-right:12px}
+  .gp-w-price{font-size:13px}
+  .gp-w-diff,.gp-w-chg{font-size:12px}
+}

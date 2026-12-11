@@ -2751,6 +2751,32 @@ if(detailEl){
   });
   applyDetailLayout();
 }
+/* Fase 2 / etapa 2 (dic-2026, solo distribucion): ancho del panel derecho (lista + detalle del activo) ajustable
+   arrastrando su borde izquierdo (computador, >1100px). Se recuerda en ESTE navegador (cada aparato tiene su
+   pantalla); doble clic vuelve al ancho normal, que depende del ancho de la ventana (CSS: --gp-watch-w). */
+(function(){
+  const KEY = 'skc-gp-panel-ancho', watch = $('#gpWatch'), grip = $('#gpWatchResize');
+  if(!watch || !grip) return;
+  const MIN = 250, maxW = () => Math.max(MIN, Math.min(600, Math.round(window.innerWidth * 0.42)));
+  const apply = w => { if(w) watch.style.setProperty('--gp-watch-w', Math.max(MIN, Math.min(maxW(), w)) + 'px'); else watch.style.removeProperty('--gp-watch-w'); };
+  let saved = 0; try { saved = +localStorage.getItem(KEY) || 0; } catch(e){}
+  apply(saved);
+  grip.addEventListener('pointerdown', e => {
+    if(e.button !== 0) return;
+    e.preventDefault();
+    const x0 = e.clientX, w0 = watch.getBoundingClientRect().width;
+    grip.classList.add('is-drag'); document.body.classList.add('gp-resizing');
+    const move = ev => { saved = Math.round(Math.max(MIN, Math.min(maxW(), w0 + (x0 - ev.clientX)))); apply(saved); };
+    const up = () => {
+      window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up);
+      grip.classList.remove('is-drag'); document.body.classList.remove('gp-resizing');
+      try { localStorage.setItem(KEY, String(saved)); } catch(e2){}
+    };
+    window.addEventListener('pointermove', move); window.addEventListener('pointerup', up);
+  });
+  grip.addEventListener('dblclick', () => { saved = 0; apply(0); try { localStorage.removeItem(KEY); } catch(e){} });
+  window.addEventListener('resize', () => apply(saved));
+})();
 $('#gpWatchList').addEventListener('click', e => {
   const row = e.target.closest('[data-id]'); if(!row) return;
   const id = row.dataset.id;
