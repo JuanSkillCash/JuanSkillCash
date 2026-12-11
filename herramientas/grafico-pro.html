@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
 <link rel="preconnect" href="https://skillcash-mercados.juanchodigital86.workers.dev" crossorigin>
-<link rel="stylesheet" href="/assets/css/grafico-pro.css?v=b18b29b3">
+<link rel="stylesheet" href="/assets/css/grafico-pro.css?v=5e0ddec4">
 </head>
 <body>
 <div class="gp-app">
@@ -52,6 +52,9 @@
     <nav class="gp-tools" id="gpTools" aria-label="Herramientas de dibujo">
       <span id="gpToolGroups" style="display:contents"></span>
       <span class="gp-tools-sep"></span>
+      <button id="gpUndo" title="Deshacer (Ctrl+Z)" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg></button>
+      <button id="gpRedo" title="Rehacer (Ctrl+Y)" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14l5-5-5-5"/><path d="M20 9H9a5 5 0 0 0 0 10h3"/></svg></button>
+      <button id="gpDrawEye" title="Ocultar / mostrar dibujos" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s4-6 10-6 10 6 10 6-4 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
       <button id="gpDelSel" title="Borrar el dibujo seleccionado" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button>
       <button id="gpDelAll" title="Borrar todos los dibujos de este par"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M6 7l1 13h10l1-13M9 7V4h6v3"/><path d="M9.5 11.5l5 5M14.5 11.5l-5 5"/></svg></button>
     </nav>
@@ -155,7 +158,8 @@
 <script src="/assets/js/grafico-pro/datos.js?v=6aa549ab"></script>
 <script src="/assets/js/grafico-pro/datos-mas.js?v=f2b30425"></script>
 <script src="/assets/js/grafico-pro/indicadores.js?v=55c51e0d"></script>
-<script src="/assets/js/grafico-pro/dibujos.js?v=de40ee1c"></script>
-<script src="/assets/js/grafico-pro/app.js?v=dea073a5"></script>
+<script src="/assets/js/grafico-pro/dibujos.js?v=670a9060"></script>
+<script src="/assets/js/grafico-pro/dibujos-ui.js?v=25904e01"></script>
+<script src="/assets/js/grafico-pro/app.js?v=0a0c0166"></script>
 </body>
 </html>

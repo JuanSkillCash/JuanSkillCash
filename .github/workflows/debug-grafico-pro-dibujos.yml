@@ -1,0 +1,23 @@
+name: Pruebas Grafico Pro - herramientas de dibujo (rama, servido en local)
+
+# Solo manual: Actions -> "Run workflow". Corre scripts/test_dibujos_grafico_pro.js (escritorio + celular tactil)
+# con velas simuladas, asi no depende de los exchanges. Falla si alguna prueba falla.
+on:
+  workflow_dispatch: {}
+
+jobs:
+  pruebas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: npm i --no-save playwright@1 && npx playwright install --with-deps chromium
+      - run: mkdir -p capturas-dibujos && (python3 -m http.server 8765 >/dev/null 2>&1 &) && sleep 2 && BASE=http://localhost:8765 OUT=capturas-dibujos node scripts/test_dibujos_grafico_pro.js
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: capturas-dibujos
+          path: capturas-dibujos/*.png

@@ -1554,17 +1554,35 @@ function drawingsKey(){ return 'skc-gp-dibujos:' + state.symbol; }
 function loadDrawings(){ try { return JSON.parse(localStorage.getItem(drawingsKey()) || '[]'); } catch(e){ return []; } }
 const toolbar = $('#gpTools');
 window.gpDraw = null;
+/* fase 3 (dic-2026): barra flotante, menu, propiedades y deshacer de los dibujos (dibujos.js + dibujos-ui.js) */
+let gpDrawUI = null;
+const fmtTimeAxis = t => { const d = new Date(t * 1000); return d.toLocaleDateString('es', { day: '2-digit', month: 'short', year: '2-digit' }) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes()); };
 function initDrawings(){
   window.gpDraw = GPDibujos.create({
     chart, series: mainSeries, container,
     getBars: () => bars,
     tfSec: () => tfInfo.ms / 1000,
     fmt,
-    onChange(list){ try { localStorage.setItem(drawingsKey(), JSON.stringify(list)); } catch(e){} updateToolbar(); },
-    onSelect(){ updateToolbar(); },
-    onToolDone(){ updateToolbar(); },
+    fmtTime: fmtTimeAxis,
+    tick: () => priceFormat().minMove,
+    isVisible: vis => !vis || tfVisible(null, null, { vis }),
+    symbol: () => state.symbol,
+    lastPrice: () => bars.length ? bars[bars.length - 1].close : 0,
+    defaultStyle: type => window.GPDibujosUI ? window.GPDibujosUI.defaultStyle(type) : null,
+    onChange(list){
+      try { localStorage.setItem(drawingsKey(), JSON.stringify(list)); }
+      catch(e){ toast('No se pudo guardar: el navegador no tiene más espacio para dibujos.'); }
+      updateToolbar(); if(gpDrawUI) gpDrawUI.refresh();
+    },
+    onSelect(){ updateToolbar(); if(gpDrawUI) gpDrawUI.onSelect(); },
+    onToolDone(){ updateToolbar(); if(gpDrawUI) gpDrawUI.refresh(); },
     onMulti(on){ $('#gpDrawDone').hidden = !on; },
+    onEdit(d, tab){ if(gpDrawUI) gpDrawUI.openProps(d, tab); },
+    onContext(d, x, y){ closeScaleMenu(); return gpDrawUI ? gpDrawUI.openMenu(d, x, y) : false; },
+    onTextNew(d, done){ if(gpDrawUI) gpDrawUI.textNew(d, done); else done(window.prompt('Texto:', '')); },
+    onLocked(){ toast('Este dibujo está bloqueado. Desbloquéalo (candado) para moverlo.'); },
   });
+  if(window.GPDibujosUI) gpDrawUI = window.GPDibujosUI.init({ draw: window.gpDraw, wrap: container.parentElement, toast, fmt, visCats: VIS_CATS, onChanged: updateToolbar });
 }
 /* ------------------------------ barra de dibujo: grupos con menu (como TradingView) ------------------------------ */
 const SVG = inner => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + inner + '</svg>';
@@ -1607,10 +1625,11 @@ const TOOL_ICON = {
   arc: SVG('<path d="M4 18c2-9 14-9 16 0z"/>'),
   curve: SVG('<path d="M4 19C6 6 18 6 20 19"/><circle cx="4" cy="19" r="1.4"/><circle cx="20" cy="19" r="1.4"/>'),
   dcurve: SVG('<path d="M3 18c4-14 8 0 9-6s5 8 9-6"/>'),
+  regression: SVG('<path d="M3 15L21 6"/><path d="M3 20l18-9M3 10l18-9" stroke-dasharray="2 2"/>'),
 };
 const TOOL_GROUPS = [
   { id: 'cursor', tools: ['cursor'] },
-  { id: 'lineas', name: 'Líneas', tools: ['trend', 'ray', 'hray', 'hline', 'vline'] },
+  { id: 'lineas', name: 'Líneas', tools: ['trend', 'ray', 'hray', 'hline', 'vline', 'regression'] },
   { id: 'fib', name: 'Fibonacci', tools: ['fib', 'fibext'] },
   { id: 'prevision', name: 'Previsión', tools: ['long', 'short', 'forecast', 'barpattern', 'ghost', 'sector'] },
   { id: 'volumen', name: 'En función del volumen', tools: ['avwap', 'fixedvp', 'anchoredvp'] },
@@ -1669,6 +1688,10 @@ function updateToolbar(){
   toolbar.querySelectorAll('[data-tool]').forEach(b => b.classList.toggle('is-on', b.dataset.tool === t));
   toolbar.querySelectorAll('[data-group]').forEach(b => { const g = TOOL_GROUPS.find(x => x.id === b.dataset.group); b.classList.toggle('is-on', g.tools.includes(t)); });
   $('#gpDelSel').disabled = !window.gpDraw.hasSelection();
+  const u = $('#gpUndo'), r = $('#gpRedo'), eye = $('#gpDrawEye');
+  if(u) u.disabled = !window.gpDraw.canUndo();
+  if(r) r.disabled = !window.gpDraw.canRedo();
+  if(eye){ const off = window.gpDraw.hideAll(); eye.classList.toggle('is-on', off); eye.setAttribute('aria-pressed', off); eye.title = off ? 'Dibujos ocultos: tocar para mostrarlos' : 'Ocultar / mostrar dibujos'; }
 }
 toolbar.addEventListener('click', e => {
   const b = e.target.closest('button');
@@ -1681,7 +1704,7 @@ toolbar.addEventListener('click', e => {
     toast(hint);
   } else if(b.id === 'gpDelSel') window.gpDraw.deleteSelected();
   else if(b.id === 'gpDelAll'){
-    if(window.gpDraw.count() && confirm('¿Borrar todos los dibujos de ' + shortLabel(state.symbol) + '?')) window.gpDraw.clear();
+    if(window.gpDraw.count() && confirm('¿Borrar todos los dibujos de ' + shortLabel(state.symbol) + '? (Se puede deshacer con Ctrl + Z o el botón de deshacer)')) window.gpDraw.clear();
   }
   updateToolbar();
 });
@@ -2295,8 +2318,11 @@ $('#gpSetForm').addEventListener('submit', e => {
 $('#gpChartSet').addEventListener('click', openChartSettings);
 /* doble clic, como en TradingView: sobre una linea de indicador abre sus ajustes; sobre las velas,
    la configuracion del grafico; en un panel de abajo, los ajustes del indicador de ese panel */
+const dblDowns = []; // la biblioteca cuenta dos clics seguidos aunque sean en sitios distintos: exigir el mismo sitio
+container.addEventListener('pointerdown', e => { dblDowns.push({ x: e.clientX, y: e.clientY, t: Date.now() }); if(dblDowns.length > 2) dblDowns.shift(); }, true);
 chart.subscribeDblClick(param => {
   if(!param || !param.point) return;
+  if(dblDowns.length === 2 && Math.hypot(dblDowns[0].x - dblDowns[1].x, dblDowns[0].y - dblDowns[1].y) > 10) return;
   if(window.gpDraw && window.gpDraw.getTool() !== 'cursor') return;
   if(window.gpDraw && window.gpDraw.hasSelection()) return; // doble clic sobre un dibujo
   const hs = param.hoveredSeries;

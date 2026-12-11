@@ -1,6 +1,7 @@
 # Gráfico Pro — Fase 3: diagnóstico y plan maestro de las herramientas de dibujo
 
-Fecha: dic-2026. Estado: **solo diagnóstico y plan; no se modificó código**. Espera aprobación de Juan.
+Fecha: dic-2026. Estado: **E0, E1, E2 y E3 hechas y publicadas** (ver §8 al final: qué se hizo, qué cambió
+respecto al plan y qué no se pudo probar). E4 en adelante: pendiente, después de la auditoría.
 
 > **Fuentes.** El diagnóstico del sistema actual se hizo leyendo el código línea por línea. Lo de TradingView
 > se contrastó con la investigación de sus páginas oficiales de ayuda (10-dic-2026), guardada completa en
@@ -480,3 +481,39 @@ un rectángulo, ver y escribir sus precios, ponerle texto) y queda la base para 
 8. **Rendimiento**: con 200 dibujos (incluidos 5 perfiles de volumen y 5 VWAP anclados) el repintado al hacer zoom
    se mantiene fluido (medir tiempo por fotograma).
 9. **Con datos reales**: correr `debug-grafico-pro-exchanges.yml` para la rama antes de publicar cada etapa.
+
+---
+
+## 8. Estado de la implementación (E0–E3, dic-2026)
+
+**Archivos**
+- `assets/js/grafico-pro/dibujos.js` — motor (reescrito): modelo v2, migración, selección, arrastre, historial,
+  teclado, copiar/pegar, orden, bloquear/ocultar, visibilidad por temporalidad, dibujo en el lienzo y etiquetas en
+  los ejes. API pública en `window.gpDraw` (ver el final del archivo).
+- `assets/js/grafico-pro/dibujos-ui.js` (nuevo) — barra flotante `#gpDrawBar`, paleta/grosor/tipo `#gpDrawPop`,
+  menú contextual `#gpDrawMenu`, ventana de propiedades `#gpDrawModal` (Estilo/Texto/Coordenadas/Visibilidad; con
+  varios: Desplazamiento/Visibilidad), botones deshacer/rehacer/ojo de la barra izquierda.
+- `app.js` — solo integración (`initDrawings`, `TOOL_GROUPS` con "Tendencia de regresión", `updateToolbar`) y
+  un arreglo del doble clic (ver abajo). `grafico-pro.html` — 3 botones y el `<script>` nuevo. CSS: bloque
+  "DIBUJOS (Fase 3 / etapas 1-3" al final de `grafico-pro.css`.
+- Pruebas: `scripts/test_dibujos_grafico_pro.js` (67 comprobaciones, escritorio + iPhone con toques reales) y
+  `.github/workflows/debug-grafico-pro-dibujos.yml` (manual).
+
+**Diferencias con el plan**
+- E1 proponía partir `dibujos.js` en `dibujos/nucleo.js` + `herramientas-*.js`. No se partió: se reescribió en un
+  solo archivo (motor) + un archivo de interfaz, para no arriesgar las 38 herramientas en la misma entrega. La
+  separación por herramienta queda para E4/E9, cuando cada herramienta reciba sus propiedades.
+- La ventana de propiedades no reutiliza `openSettings` de los indicadores (esa ventana arma formularios de
+  parámetros fijos); es propia, con el mismo aspecto (`.gp-set-form`).
+- Arreglo extra en `app.js`: la biblioteca del gráfico contaba como "doble clic" dos clics seguidos en sitios
+  distintos (p. ej. tocar un dibujo y luego un espacio vacío) y abría la configuración del gráfico. Ahora exige
+  que los dos clics sean en el mismo sitio (±10 px).
+
+**Claves de localStorage nuevas**: `skc-gp-dibujos-copiados` (portapapeles), `skc-gp-dibujo-estilos` (estilo
+predeterminado por herramienta), `skc-gp-barra-dibujo` (posición de la barra flotante). Los dibujos siguen en
+`skc-gp-dibujos:<símbolo>`, ahora con `v: 2`; los viejos se migran al leerlos.
+
+**No probado (no se pudo en el entorno de pruebas)**: vela nueva en vivo por WebSocket (los exchanges están
+bloqueados en el entorno; se probó con velas simuladas), aparatos reales (se emuló iPhone 13 con toques reales por
+CDP), Safari/Firefox (solo Chromium), Android.
+

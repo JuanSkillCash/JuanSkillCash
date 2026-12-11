@@ -264,6 +264,15 @@ mover el mouse sobre una tarjeta (no `"none"`).
   5. **Celular** ("CELULAR (Fase 2 / etapa 5"): barra en 2 filas sin controles fuera de pantalla (fila 1 moneda,
      perpetuo, ajustes, camara, lista; fila 2 temporalidades deslizables + tipo, Indicadores, Log/%), via
      `.gp-top-ctrls{display:contents}` + `order`; botones tactiles 36-44px; detalle max 45% del panel.
+- **Dibujos - Fase 3, etapas E0-E3 (dic-2026, PUBLICADAS)**. Plan completo y estado en `docs/plan-dibujos-grafico-pro.md`
+  (§0 correcciones, §6 etapas, §8 lo hecho); referencia de TradingView en `docs/referencia-dibujos-tradingview.md`.
+  Motor `dibujos.js` (modelo v2 `{v:2,id,type,points:[{t,p}],text,style,locked,hidden,vis}`; mover/contar por indice de
+  vela; historial; teclado; copiar/pegar) + interfaz `dibujos-ui.js` (barra flotante, menu contextual, ventana de
+  propiedades). Probar SIEMPRE con `BASE=http://localhost:8765 node scripts/test_dibujos_grafico_pro.js` (servir la
+  raiz con `python3 -m http.server 8765`; 67 pruebas, escritorio + iPhone tactil) o el workflow manual
+  `debug-grafico-pro-dibujos.yml`. Trampa: app.js cierra todo `.gp-menu` con cualquier clic en `document`; un popup
+  nuevo con esa clase debe abrirse desde un listener en el propio boton con `stopPropagation`. Siguiente: E4
+  (lineas y Fibonacci completos), despues de la auditoria que Juan pidio.
 - **Cuenta regresiva de la vela (dic-2026)**: debajo de la etiqueta del último precio, en la escala, cuánto falta
   para que cierre la vela (como TradingView). Capa HTML `#gpCountdown` (app.js: `paintCountdown`, CSS `.gp-countdown`);
   sale solo si la etiqueta del último precio está encendida.
