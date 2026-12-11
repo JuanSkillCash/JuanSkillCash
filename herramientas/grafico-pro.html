@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
 <link rel="preconnect" href="https://skillcash-mercados.juanchodigital86.workers.dev" crossorigin>
-<link rel="stylesheet" href="/assets/css/grafico-pro.css?v=300cbc8c">
+<link rel="stylesheet" href="/assets/css/grafico-pro.css?v=25259473">
 </head>
 <body>
 <div class="gp-app">
@@ -133,10 +133,15 @@
   </div>
 </div>
 <div class="gp-modal" id="gpIndModal" hidden>
-  <div class="gp-dialog" role="dialog" aria-label="Indicadores">
+  <div class="gp-dialog gp-dialog-ind" role="dialog" aria-label="Indicadores">
     <div class="gp-dialog-head"><b>Indicadores</b><button class="gp-icon-btn" data-close title="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-    <p class="gp-muted">Sin límite: agrega los que quieras (y el mismo varias veces).</p>
-    <div class="gp-ind-list" id="gpIndList"></div>
+    <label class="gp-il-search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M20 20l-4.6-4.6"/></svg>
+      <input id="gpIndSearch" type="search" placeholder="Buscar: RSI, medias, volumen, divergencias…" autocomplete="off" spellcheck="false" aria-label="Buscar indicador">
+    </label>
+    <div class="gp-il-cats" id="gpIndCats" role="tablist" aria-label="Categorías"></div>
+    <div class="gp-ind-list" id="gpIndList" role="listbox" aria-label="Indicadores disponibles"></div>
+    <p class="gp-il-foot">Sin límite: agrega los que quieras (y el mismo varias veces). ↑ ↓ para moverte · Enter para agregar</p>
   </div>
 </div>
 <div class="gp-modal" id="gpSetModal" hidden>
@@ -151,6 +156,6 @@
 <script src="/assets/js/grafico-pro/datos-mas.js?v=f2b30425"></script>
 <script src="/assets/js/grafico-pro/indicadores.js?v=55c51e0d"></script>
 <script src="/assets/js/grafico-pro/dibujos.js?v=de40ee1c"></script>
-<script src="/assets/js/grafico-pro/app.js?v=9a3dc629"></script>
+<script src="/assets/js/grafico-pro/app.js?v=513889c4"></script>
 </body>
 </html>

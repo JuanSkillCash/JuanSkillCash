@@ -1968,10 +1968,82 @@ const indModal = $('#gpIndModal');
 function openModal(m){ m.hidden = false; document.body.classList.add('gp-modal-open'); }
 function closeModal(m){ m.hidden = true; document.body.classList.remove('gp-modal-open'); }
 document.querySelectorAll('.gp-modal').forEach(m => m.addEventListener('click', e => { if(e.target === m || e.target.closest('[data-close]')) closeModal(m); }));
+/* Fase 2 / etapa 4 (dic-2026, solo presentacion): biblioteca de indicadores con buscador, categorias,
+   descripcion corta y marca de "Activo". La lista sale de DEFS como antes (los mismos indicadores, mismos
+   parametros); aqui solo se agrega como se MUESTRA cada uno. Un indicador nuevo sin entrada aqui igual
+   aparece (en "Otros", sin descripcion). Agregar uno sigue igual (data-add, mas abajo). */
+const IL_CATS = [
+  ['trend', 'Tendencia', '<path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/>'],
+  ['osc', 'Osciladores', '<path d="M2 12c2.5-6 5.5-6 8 0s5.5 6 8 0 3-3 4-3"/>'],
+  ['vol', 'Volumen', '<path d="M5 20V12M10 20V6M15 20v-9M20 20V9"/>'],
+  ['volat', 'Volatilidad', '<path d="M3 7c4 3 8 3 18 0M3 17c4-3 8-3 18 0"/><path d="M3 12h18" stroke-dasharray="2 3"/>'],
+  ['struct', 'Estructura', '<path d="M3 18l5-6 4 3 5-8 4 4"/><path d="M3 21h18"/>'],
+  ['other', 'Otros', '<circle cx="12" cy="12" r="7"/>'],
+];
+const IL_INFO = {
+  mas:    ['trend', 'Varias medias móviles configurables (SMA, EMA…) con relleno entre ellas.', 'media medias movil moviles sma ema wma ma promedio cruce'],
+  vwap:   ['trend', 'Precio promedio ponderado por volumen de la sesión, con bandas.', 'promedio ponderado bandas sesion'],
+  vol:    ['vol', 'Barras con lo negociado en cada vela.', 'volume barras'],
+  vp:     ['vol', 'Cuánto se negoció en cada nivel de precio de lo que ves en pantalla.', 'volume profile poc area de valor'],
+  svp:    ['vol', 'Perfil de volumen de cada día, semana o mes, con su punto de control.', 'volume profile poc sesion diario semanal mensual'],
+  ethlog: ['trend', 'Bandas de regresión logarítmica de largo plazo para Ethereum.', 'eth ethereum regresion logaritmica modelo largo plazo'],
+  bb:     ['volat', 'Media con bandas a ± desviaciones: muestra cuándo se estira el precio.', 'bollinger bandas desviacion estandar'],
+  atr:    ['volat', 'Rango verdadero medio: cuánto se mueve el precio por vela.', 'rango verdadero average true range stop'],
+  rsi:    ['osc', 'Fuerza relativa de 0 a 100, con divergencias marcadas.', 'fuerza relativa sobrecompra sobreventa divergencia divergencias'],
+  macd:   ['osc', 'Diferencia entre dos medias exponenciales, con señal e histograma.', 'convergencia divergencia momentum histograma senal'],
+  stoch:  ['osc', '%K y %D: dónde cierra el precio dentro de su rango reciente.', 'estocastico stochastic sobrecompra sobreventa'],
+  marea:  ['osc', 'Ondas de impulso con cruces, flujo de dinero y divergencias.', 'cipher wavetrend ondas flujo dinero mfi divergencias puntos'],
+  smc:    ['struct', 'Estructura del mercado: BOS, CHoCH, bloques de órdenes y liquidez.', 'smart money bos choch order block bloques ordenes liquidez fvg estructura'],
+};
+const ilNorm = t => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+let ilCat = 'all', ilSel = 0;
+function ilItems(){
+  return [{ type: 'vol', name: 'Volumen', pane: 'main' }].concat(Object.keys(DEFS).filter(k => !DEFS[k].hidden).map(k => ({ type: k, name: DEFS[k].name, pane: DEFS[k].pane })))
+    .map(d => { const i = IL_INFO[d.type] || ['other', '', '']; return Object.assign(d, { cat: i[0], desc: i[1], hay: ilNorm(d.name + ' ' + d.type + ' ' + (DEFS[d.type] ? DEFS[d.type].short : '') + ' ' + i[1] + ' ' + i[2]) }); });
+}
+function renderIndLib(){
+  const q = ilNorm($('#gpIndSearch').value.trim());
+  const all = ilItems();
+  const counts = {}; state.indicators.forEach(i => { counts[i.type] = (counts[i.type] || 0) + 1; });
+  const cats = IL_CATS.filter(c => all.some(d => d.cat === c[0]));
+  $('#gpIndCats').innerHTML = '<button type="button" role="tab" data-cat="all" class="' + (ilCat === 'all' ? 'is-on' : '') + '">Todos <i>' + all.length + '</i></button>' +
+    cats.map(c => '<button type="button" role="tab" data-cat="' + c[0] + '" class="' + (ilCat === c[0] ? 'is-on' : '') + '">' + c[1] + ' <i>' + all.filter(d => d.cat === c[0]).length + '</i></button>').join('');
+  let list = all.filter(d => (ilCat === 'all' || d.cat === ilCat) && (!q || q.split(/\s+/).every(w => d.hay.includes(w))));
+  if(q) list.sort((a, b) => (ilNorm(b.name).startsWith(q) ? 1 : 0) - (ilNorm(a.name).startsWith(q) ? 1 : 0));
+  else { const ord = d => IL_CATS.findIndex(c => c[0] === d.cat) * 100 + (Object.keys(IL_INFO).indexOf(d.type) + 1 || 99); list.sort((a, b) => ord(a) - ord(b)); }
+  ilSel = Math.min(ilSel, Math.max(0, list.length - 1));
+  const hl = name => { if(!q) return escapeHtml(name); const n = ilNorm(name), i = n.indexOf(q.split(/\s+/)[0]); if(i < 0) return escapeHtml(name);
+    const L = q.split(/\s+/)[0].length; return escapeHtml(name.slice(0, i)) + '<mark>' + escapeHtml(name.slice(i, i + L)) + '</mark>' + escapeHtml(name.slice(i + L)); };
+  let lastCat = null, html = '';
+  list.forEach((d, idx) => {
+    if(!q && ilCat === 'all' && d.cat !== lastCat){ lastCat = d.cat; html += '<div class="gp-il-sec">' + (IL_CATS.find(c => c[0] === d.cat) || IL_CATS[5])[1] + '</div>'; }
+    const c = IL_CATS.find(x => x[0] === d.cat) || IL_CATS[5], n = counts[d.type] || 0;
+    html += '<button type="button" role="option" data-add="' + d.type + '" class="gp-il-row' + (n ? ' is-active' : '') + (idx === ilSel ? ' is-sel' : '') + '" aria-selected="' + (idx === ilSel) + '">' +
+      '<span class="gp-il-ico gp-il-' + c[0] + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + c[2] + '</svg></span>' +
+      '<span class="gp-il-txt"><b>' + hl(d.name) + '</b>' + (d.desc ? '<small>' + d.desc + '</small>' : '') + '</span>' +
+      '<span class="gp-il-meta">' + (n ? '<span class="gp-il-on">✓ ' + (d.type === 'vol' || n === 1 ? 'Activo' : 'Activo ×' + n) + '</span>' : '') +
+      '<span class="gp-il-where">' + (d.pane === 'main' ? 'Sobre el precio' : 'Panel propio') + '</span></span></button>';
+  });
+  $('#gpIndList').innerHTML = html || '<p class="gp-il-empty">No hay indicadores con “' + escapeHtml($('#gpIndSearch').value.trim()) + '”. Prueba con otra palabra o elige “Todos”.</p>';
+}
 $('#gpIndBtn').addEventListener('click', () => {
-  const list = [{ type: 'vol', name: 'Volumen', pane: 'main' }].concat(Object.keys(DEFS).filter(k => !DEFS[k].hidden).map(k => ({ type: k, name: DEFS[k].name, pane: DEFS[k].pane })));
-  $('#gpIndList').innerHTML = list.map(d => '<button data-add="' + d.type + '"><span>' + d.name + '</span><small>' + (d.pane === 'main' ? 'sobre el precio' : 'panel propio') + '</small></button>').join('');
+  $('#gpIndSearch').value = ''; ilCat = 'all'; ilSel = 0;
+  renderIndLib();
   openModal(indModal);
+  $('#gpIndList').scrollTop = 0;
+  if(window.matchMedia && matchMedia('(hover: hover)').matches) setTimeout(() => $('#gpIndSearch').focus(), 30);
+});
+$('#gpIndSearch').addEventListener('input', () => { ilSel = 0; renderIndLib(); });
+$('#gpIndCats').addEventListener('click', e => { const b = e.target.closest('[data-cat]'); if(!b) return; ilCat = b.dataset.cat; ilSel = 0; renderIndLib(); $('#gpIndList').scrollTop = 0; });
+$('#gpIndSearch').addEventListener('keydown', e => {
+  const rows = [...document.querySelectorAll('#gpIndList [data-add]')];
+  if(e.key === 'ArrowDown' || e.key === 'ArrowUp'){
+    e.preventDefault(); if(!rows.length) return;
+    ilSel = (ilSel + (e.key === 'ArrowDown' ? 1 : -1) + rows.length) % rows.length;
+    rows.forEach((r, i) => { r.classList.toggle('is-sel', i === ilSel); r.setAttribute('aria-selected', i === ilSel); });
+    rows[ilSel].scrollIntoView({ block: 'nearest' });
+  } else if(e.key === 'Enter'){ e.preventDefault(); if(rows[ilSel]) rows[ilSel].click(); }
+  else if(e.key === 'Escape') closeModal(indModal);
 });
 $('#gpIndList').addEventListener('click', e => {
   const b = e.target.closest('[data-add]'); if(!b) return;

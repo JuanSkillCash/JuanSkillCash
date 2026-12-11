@@ -592,3 +592,44 @@ span.gp-ck{display:inline-block}
   background:#1a2034;border:1px solid #2b3452;color:#e6e9f2;font:500 12px/1.3 'Space Grotesk',sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.45)}
 .gp-tip[hidden]{display:none}
 .gp-tip kbd{font:600 10.5px/1 'Space Mono',monospace;color:var(--gp-dim);border:1px solid #34405f;border-radius:4px;padding:2px 4px;background:#141a2c}
+/* ---- BIBLIOTECA DE INDICADORES (Fase 2 / etapa 4, dic-2026; solo presentacion) ----
+   Buscador + categorias + filas con icono de categoria, nombre, descripcion corta, donde se dibuja
+   (sobre el precio / panel propio) y "Activo" si ya esta en el grafico (app.js: IL_CATS, IL_INFO, renderIndLib). */
+.gp-dialog.gp-dialog-ind{width:min(660px,100%);height:min(640px,86vh);padding:14px 14px 10px}
+.gp-dialog-ind .gp-dialog-head{margin-bottom:10px}
+.gp-il-search{display:flex;align-items:center;gap:8px;height:40px;padding:0 12px;border:1px solid var(--gp-border);border-radius:8px;background:#0d1124;flex:none;transition:border-color .12s}
+.gp-il-search:focus-within{border-color:var(--gp-accent)}
+.gp-il-search svg{width:17px;height:17px;color:var(--gp-dim);flex:none}
+.gp-il-search input{flex:1;min-width:0;background:transparent;border:0;outline:0;color:var(--gp-text);font:500 14px 'Space Grotesk',sans-serif}
+.gp-il-search input::placeholder{color:#5f6884}
+.gp-il-search input::-webkit-search-cancel-button{filter:invert(.6)}
+.gp-il-cats{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:10px 0 8px;flex:none}
+.gp-il-cats::-webkit-scrollbar{display:none}
+.gp-il-cats button{flex:none;height:28px;padding:0 11px;border-radius:14px;border:1px solid var(--gp-border);font-size:12.5px;font-weight:600;color:var(--gp-dim);transition:color .12s,background-color .12s,border-color .12s}
+.gp-il-cats button i{font-style:normal;font-weight:500;opacity:.65;margin-left:2px}
+.gp-il-cats button:hover{color:var(--gp-text);border-color:#34405f}
+.gp-il-cats button.is-on{color:#fff;background:rgba(91,141,239,.22);border-color:rgba(91,141,239,.55)}
+.gp-dialog-ind .gp-ind-list{flex:1;min-height:0;overflow-y:auto;margin:0 -6px;padding:0 2px;border-top:1px solid var(--gp-border)}
+.gp-il-sec{font-size:11px;font-weight:600;letter-spacing:.6px;text-transform:uppercase;color:var(--gp-dim);padding:12px 10px 4px}
+.gp-ind-list .gp-il-row{display:grid;grid-template-columns:34px minmax(0,1fr) auto;align-items:center;gap:12px;width:100%;padding:8px 10px;border-radius:8px;text-align:left}
+.gp-ind-list .gp-il-row:hover,.gp-ind-list .gp-il-row.is-sel{background:var(--gp-panel2)}
+.gp-ind-list .gp-il-row.is-sel{box-shadow:inset 2px 0 0 var(--gp-accent)}
+.gp-il-ico{width:34px;height:34px;border-radius:8px;display:grid;place-items:center;background:#161c35;color:var(--gp-accent)}
+.gp-il-ico svg{width:18px;height:18px}
+.gp-il-osc{color:#b18cf0}.gp-il-vol{color:#4fb6a8}.gp-il-volat{color:#e0a352}.gp-il-struct{color:#e07b8a}.gp-il-other{color:var(--gp-dim)}
+.gp-il-txt{display:flex;flex-direction:column;gap:2px;min-width:0}
+.gp-il-txt b{font-size:13.5px;font-weight:600;color:var(--gp-text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gp-il-txt b mark{background:rgba(91,141,239,.28);color:#fff;border-radius:2px;padding:0 1px}
+.gp-il-txt small{font-size:12px;color:var(--gp-dim);line-height:1.35;white-space:normal}
+.gp-il-meta{display:flex;flex-direction:column;align-items:flex-end;gap:3px;white-space:nowrap}
+.gp-il-where{font-size:11px;color:#6f7893}
+.gp-il-on{font-size:11px;font-weight:600;color:var(--gp-up);background:rgba(38,166,154,.12);border-radius:10px;padding:1px 7px}
+.gp-il-empty{color:var(--gp-dim);font-size:13px;padding:24px 10px;text-align:center}
+.gp-il-foot{margin:8px 0 0;font-size:11.5px;color:#6f7893;flex:none}
+@media (max-width:720px){
+  .gp-dialog.gp-dialog-ind{height:100%;padding:12px 12px calc(8px + env(safe-area-inset-bottom))}
+  .gp-ind-list .gp-il-row{grid-template-columns:32px minmax(0,1fr);gap:10px;padding:10px 8px}
+  .gp-il-meta{grid-column:2;flex-direction:row;align-items:center;gap:8px;justify-content:flex-start}
+  .gp-il-foot{display:none}
+}
+@media (hover:none){ .gp-il-foot{display:none} .gp-ind-list .gp-il-row.is-sel:not(:hover){background:transparent;box-shadow:none} }
