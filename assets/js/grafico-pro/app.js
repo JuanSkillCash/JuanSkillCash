@@ -5,6 +5,22 @@
    localStorage de su navegador; con sesion iniciada los ajustes van tambien a la cuenta (ver el final). */
 (function(){
 'use strict';
+/* celular: algunos navegadores calculan mal al abrir cuanto mide la pantalla visible (100vh/100dvh cuenta lo que
+   tapa la barra de abajo) y la barra de herramientas de dibujo quedaba escondida un rato. Se usa la altura REAL
+   visible, medida al cargar y cada vez que cambia (girar, barra del navegador, teclado no: se ignora si se encoge
+   mucho con un campo de texto activo) */
+(function fitHeight(){
+  const set = () => {
+    const vv = window.visualViewport, h = Math.round(Math.min(innerHeight, vv ? vv.height + vv.offsetTop : innerHeight));
+    const a = document.activeElement;
+    if(a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && h < innerHeight * 0.75) return; // teclado abierto
+    if(h > 200) document.documentElement.style.setProperty('--gp-app-h', h + 'px');
+  };
+  set();
+  addEventListener('resize', set); addEventListener('orientationchange', () => setTimeout(set, 300)); addEventListener('pageshow', set);
+  if(window.visualViewport) visualViewport.addEventListener('resize', set);
+  [300, 1000, 2500].forEach(ms => setTimeout(set, ms));
+})();
 const LW = window.LightweightCharts;
 const { EXCHANGES, TF_MS, NATIVE_TFS, nextBarStart, parseSymbolId, precFromPrice } = window.GPDatos;
 const { DEFS, UP, DOWN, hexA, volumeProfile, smcCompute, MA_TYPES, MA_TFS, MA_COLORS, MA_MAX, MA_DEFAULT, maLabel } = window.GPIndicadores;

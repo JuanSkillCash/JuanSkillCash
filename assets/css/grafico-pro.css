@@ -10,7 +10,7 @@ svg{width:18px;height:18px;flex:none}
 .up{color:var(--gp-up)} .dn{color:var(--gp-dn)}
 .gp-muted{color:var(--gp-dim);font-size:13px;margin:8px 0}
 
-.gp-app{display:flex;flex-direction:column;height:100vh;height:100dvh}
+.gp-app{display:flex;flex-direction:column;height:100vh;height:100dvh;height:var(--gp-app-h,100dvh)}
 /* ---- barra superior ---- */
 .gp-top{display:flex;align-items:center;gap:4px;padding:6px 8px;border-bottom:1px solid var(--gp-border);background:var(--gp-panel);
   overflow-x:auto;scrollbar-width:none;flex:none;min-height:50px}
