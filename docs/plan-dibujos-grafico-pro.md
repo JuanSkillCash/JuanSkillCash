@@ -2,12 +2,56 @@
 
 Fecha: dic-2026. Estado: **solo diagnóstico y plan; no se modificó código**. Espera aprobación de Juan.
 
-> **Aviso importante sobre las fuentes.** La red de la sesión en la que se hizo este informe bloquea
-> `www.tradingview.com` (el proxy rechaza la conexión), así que **no se pudieron leer** las 4 páginas
-> oficiales que pidió Juan. La parte de TradingView de este informe sale del conocimiento previo del
-> asistente sobre la plataforma. Lo que está marcado con **(verificar)** son detalles finos (nombres exactos de
-> opciones, atajos) que conviene confirmar contra las páginas oficiales antes de implementar cada etapa. El
-> diagnóstico del sistema actual de Gráfico Pro sí está hecho leyendo el código línea por línea.
+> **Fuentes.** El diagnóstico del sistema actual se hizo leyendo el código línea por línea. Lo de TradingView
+> se contrastó con la investigación de sus páginas oficiales de ayuda (10-dic-2026), guardada completa en
+> `docs/referencia-dibujos-tradingview.md`. **La sección 0 manda sobre el resto del documento** donde haya
+> diferencias. Lo que esa investigación marca "(no confirmado)" se implementará con un comportamiento razonable
+> y quedará anotado como decisión nuestra, no como copia de TradingView.
+
+---
+
+## 0. Correcciones tras leer la documentación oficial
+
+**Confirmado, y el plan ya lo tenía:** Ctrl+Z (deshacer); rectángulo con borde, línea media, fondo, extender a
+izquierda/derecha y texto con ubicación; Shift = 45° en líneas y cuadrado en rectángulo; Ctrl+arrastrar = clonar;
+imán débil/fuerte a OHLC + "Snap to indicators"; "Keep drawing" (seguir dibujando); bloquear todo; ocultar;
+árbol de objetos con grupos; plantillas aplicables desde la barra flotante; favoritos con estrella → panel flotante;
+visibilidad por temporalidad; Price Note de 2 clics (ancla + etiqueta); dibujos atados a la marca de tiempo de la
+vela; medición rápida con Shift+clic.
+
+**Cambios y agregados al plan:**
+
+| # | Tema | Qué dice TradingView (oficial) | Cómo queda en el plan |
+|---|---|---|---|
+| 1 | Pestaña Coordenadas | Usa **precio + número de barra**, nunca fecha. Línea horizontal: solo precio; vertical: solo barra; regresión y perfiles: solo barras; canal paralelo: + "Price offset". | Se muestra el **precio** y la **barra**, y al lado (solo lectura) la fecha y hora de esa barra, porque Juan no sabe a qué fecha corresponde "barra 1532". Por dentro se sigue guardando tiempo+precio (es lo que hace que el dibujo sobreviva al cambio de temporalidad). Diferencia menor y a propósito. |
+| 2 | Mover con teclado | ←/→ mueven 1 barra; ↑/↓ mueven 1 *mintick*; Shift+arrastrar = solo horizontal o vertical. | Agregado a E1. ←/→ hoy no hacen nada sobre el gráfico, así que no chocan. |
+| 3 | Selección múltiple | Ctrl+clic en varios, o Ctrl+arrastrar un área. Mover, borrar, copiar, cambiar color, aplicar plantilla y visibilidad a todos a la vez. Pestaña **"Displacement"** (+5, −5, ×, ÷ al precio; ± barras). | Nuevo en E2 (selección múltiple) y E3 ("Desplazamiento"). En celular: selección múltiple desde el árbol de objetos. |
+| 4 | Imán | Strong: siempre al OHLC; Weak: solo si se dibuja cerca. **Ctrl/⌘ lo invierte** al dibujar **y al editar**. Ícono azul cuando está activo. | Igual. El radio del imán débil no está publicado: usaremos 12 px. |
+| 5 | Deshacer | Ctrl+Z; rehacer Ctrl+Y. | Igual, más Ctrl+Shift+Z (costumbre en Mac). |
+| 6 | Atajos de herramientas | Alt+T línea de tendencia, Alt+H horizontal, Alt+V vertical, **Alt+C línea cruzada**, Alt+F Fibonacci, **Alt+Shift+R rectángulo**, Ctrl+Alt+H ocultar dibujos, Ctrl+/ lista de atajos. | Todos a E7. No chocan con Alt+R/I/P/L de la escala. Hay que evitar que esas letras abran el buscador de pares (hoy escribir sobre el gráfico lo abre; con Alt/Ctrl no se abre). |
+| 7 | Cursores | Cross, Dot, Arrow, Demonstration, **Magic**, Eraser (Ctrl sobre un nivel Fib = quitar solo ese nivel). | Cursor, punto, flecha y borrador en E7. "Demostración" y "Magic" quedan al final (poco uso). |
+| 8 | Línea de tendencia y rayo | Flechas en cada extremo, punto medio, etiquetas de precio, **7 estadísticas** (rango de precio, %, pips, barras, fecha/tiempo, distancia, ángulo), posición de las estadísticas, "mostrar siempre", texto con alineación a lo largo de la línea, edición directa del texto. | Detallado en E4. Extender a izquierda/derecha no está confirmado en Trend Line (existe "Extended line" aparte): lo ofrecemos igual, porque es útil y no contradice nada. |
+| 9 | Línea vertical | "Extend" = atraviesa los paneles de indicadores; etiqueta de tiempo en el eje; orientación del texto. | E4. Atravesar los paneles de indicadores es viable porque es solo una línea vertical en x. |
+| 10 | Fibonacci | Hasta **24 niveles**; casilla, valor, color y opacidad por nivel; "un solo color"; fondo; invertir; precios; niveles en valor o %; posición de etiquetas; tamaño de fuente; **niveles según escala logarítmica**; texto por nivel. | E4. Los niveles por defecto no están publicados: mantenemos los nuestros actuales. |
+| 11 | Posición larga/corta | Cuenta, lote, **riesgo (monto o %)**, entrada, **apalancamiento**, objetivo y stop en **ticks o precio**, precisión de cantidad; Qty = mín(por riesgo, por apalancamiento); saldo final; R:B; PnL abierto hasta el último precio; "estadísticas compactas"; **Invertir**. | E5, con esa misma lógica (descrita en la ayuda pública; no es código de ellos). El apalancamiento es muy útil para cripto. |
+| 12 | Medidores | Estilo: línea, borde, fondo, extender. Info: casillas combinables (rango de precio, %, pips/ticks, barras, fecha/tiempo, **volumen**), etiqueta (color/tamaño), fondo de etiqueta. Texto propio. | E5. |
+| 13 | Anotaciones | Text (fondo, borde, ajuste de línea); Note; Price Note; **Price Label** (siempre muestra el precio); **Callout** (2 puntos: punta + caja); **Comment**; **Pin** (texto oculto hasta tocarlo); **Signpost** (2 clics, emoji opcional); **Flag Mark** (azul, tamaño fijo); **Table** (filas/columnas, **anclar a la pantalla**). "Texto anclado" no figura en el catálogo oficial. | E6. "Texto anclado" pasa a ser la opción "anclar a la pantalla" de Texto/Tabla, en vez de una herramienta aparte. Signpost con un juego pequeño de símbolos SVG propios, no emojis de colores (regla del sitio). |
+| 14 | Pincel | Línea (color, grosor) + **fondo** (relleno de la figura cerrada). | E9. |
+| 15 | Perfiles de volumen | Filas por número o por ticks; volumen total / arriba-abajo / delta; % del área de valor; extender a la derecha (sigue creciendo con velas nuevas). | E9. |
+| 16 | Regresión | Desviación superior/inferior (y si se usan), fuente, colores de base/arriba/abajo, extender, **R de Pearson**. | E4, y la herramienta vuelve a la barra. |
+| 17 | Canal paralelo | 2 puntos + desplazamiento de precio; niveles extra con ratio; extender cada lado; fondo. Alerta al cruzar. | Primer bloque de E10 (adelantado: es de lo más usado). |
+| 18 | Árbol de objetos | Grupos **anidados sin límite**; borrar un grupo borra su contenido; el grupo vacío desaparece; color de todo el grupo desde la barra flotante. | E8, así. |
+| 19 | Cambio de temporalidad | Es normal que líneas paralelas dejen de serlo y que un dibujo hecho en diario caiga distinto en semanal (queda en la vela que contiene ese momento). | Nuestro sistema ya hace lo mismo. Se documenta para que no se confunda con un error. |
+| 20 | Paneles de indicadores | Los dibujos del panel desaparecen si se oculta el indicador. | Igual en E11 (si se hace). |
+| 21 | Varios exchanges / sincronización | TradingView sincroniza por símbolo dentro de un "layout" o de forma global; no está confirmado si comparte entre exchanges. | Seguimos guardando por exchange+par. En E11, opción "compartir con el mismo par en otros exchanges". "Layouts" no aplica (Gráfico Pro tiene un solo gráfico). |
+| 22 | **Alertas sobre dibujos** | Reloj en la barra flotante y "Add alert on…" en el menú: cruces de líneas, rectángulo, niveles Fib, canal, posición (entrada/TP/SL). | **No viable tal cual**: una alerta real (que avise con la página cerrada) necesita un servidor vigilando precios, y eso queda fuera de las reglas (sin infraestructura nueva). **Alternativa** (etapa opcional E12): aviso dentro de la página mientras Gráfico Pro está abierto (sonido + notificación del navegador). Se presentará antes de hacerlo. |
+| 23 | Puntos por herramienta | Circle = centro + radio (2), rotated rectangle 3, triangle 3, Fib channel 3, Fib time zone 2, Gann box 2, pitchfork 3, XABCD 5, callout 2, signpost 2, price note 2. | Los nuestros coinciden (círculo ya es centro + radio). Los nuevos se harán con esos puntos. |
+| 24 | Botón 45° en celular | En la barra flotante del celular hay un botón que fija la pendiente en pasos de 45° (en vez de Shift). | Agregado a E2 (barra flotante en táctil). |
+
+**Lo que sigue sin confirmar oficialmente y se decidirá por nuestra cuenta** (anotado en el código como decisión
+propia): orden exacto de los botones de la barra flotante y del menú contextual, bloquear un solo dibujo (lo
+haremos: es útil), Supr/Esc, cuál se elige entre superpuestos, valores por defecto (colores, grosores, niveles Fib),
+radio del imán débil y gestos táctiles finos.
 
 ---
 
@@ -328,9 +372,8 @@ superior, como TradingView, serían un cambio de la barra superior: queda pendie
   - **Estilo**: lo propio de cada una.
   - **Texto**: contenido (varias líneas), color, tamaño, negrita, cursiva, alineación horizontal/vertical, fondo y
     borde del texto.
-  - **Coordenadas**: por cada punto, **precio** (con el paso del tick) y **fecha y hora**. Se muestra la fecha
-    (más clara que el "número de vela" que usa TradingView en algunos casos) **(verificar qué muestra hoy
-    TradingView)**.
+  - **Coordenadas**: por cada punto, **precio** (con el paso del tick) y **número de barra**, como TradingView,
+    con la fecha y hora de esa barra al lado en solo lectura (ver §0, punto 1).
   - **Visibilidad**: por temporalidad, reutilizando `vis`/`tfVisible` de los indicadores.
   - Botones: Plantilla ▾, Cancelar, Aceptar; los cambios se ven en vivo mientras se editan.
 
@@ -373,8 +416,8 @@ extienden hacia ella.
 
 ## 5. Dificultades y limitaciones
 
-1. **Sin acceso a tradingview.com desde esta sesión**: cada etapa debe empezar confirmando contra la página
-   oficial de la herramienta (Juan puede pegar capturas, o se habilita el dominio en el entorno).
+1. **Fuentes de TradingView**: la ayuda oficial no publica valores por defecto, el orden de los botones ni varios
+   detalles (ver §0, último párrafo). Ahí se decide por nuestra cuenta y se muestra a Juan con capturas.
 2. **No copiar código ni imágenes de TradingView**: se reproducen comportamiento y opciones con código e iconos
    propios.
 3. **Táctil**: clic derecho, doble clic y hover no existen; se usan pulsación larga, la barra flotante y un botón ⚙.
@@ -397,17 +440,18 @@ Cada etapa: rama de desarrollo → pruebas → capturas → revisión de Juan �
 | Etapa | Contenido | Archivos |
 |---|---|---|
 | **E0. Pruebas de base** | Arnés de Playwright con velas simuladas que dibuja con mouse y con dedo real (eventos de puntero), mide la posición de cada punto y la compara tras: cambiar temporalidad, zoom, desplazamiento, tamaño de ventana, cambio de par, vela nueva en vivo, escala log/%/invertida/izquierda. Deja documentados los errores de §1.4. | `scripts/test_dibujos_grafico_pro.js` (nuevo), `.github/workflows/debug-grafico-pro-dibujos.yml` (nuevo) |
-| **E1. Núcleo v2 (sin cambio visible)** | Registro de herramientas, modelo v2 + migración, mover/contar por índice, corrección de escala izquierda, umbral y "primero seleccionar" en táctil, hover y cursor, orden `z`, historial deshacer/rehacer (Ctrl+Z/Y), Supr, Shift, regresión otra vez en la barra (grupo Líneas, como en TradingView "Canales"). | `dibujos.js` → `dibujos/nucleo.js` + `dibujos/herramientas-*.js`; `app.js` (integración mínima, `TOOL_GROUPS`); `grafico-pro.html` (scripts, `?v=`) |
-| **E2. Barra flotante + menú contextual** | Clonar, copiar/pegar (también entre símbolos), bloquear, ocultar, orden visual, eliminar; pulsación larga en táctil. | `dibujos/barra-flotante.js`, `dibujos/menu.js`, `grafico-pro.css`, `app.js` (clic derecho: dibujo vs escala) |
-| **E3. Ventana de propiedades + Rectángulo completo + etiquetas en ejes** | Motor de esquemas con pestañas Estilo/Texto/Coordenadas/Visibilidad (reutilizando los controles de los indicadores); rectángulo con todo lo de §4.7; precios/fechas en los ejes al seleccionar. | `dibujos/propiedades.js`, `dibujos/herramientas-figuras.js`, `app.js` (reusar `openSettings`/controles), `grafico-pro.css` |
+| **E1. Núcleo v2 (sin cambio visible)** | Registro de herramientas, modelo v2 + migración, mover/contar por índice, corrección de escala izquierda, umbral y "primero seleccionar" en táctil, hover y cursor, orden `z`, historial deshacer/rehacer (Ctrl+Z/Y), Supr, Shift (45° al dibujar; solo horizontal/vertical al mover), flechas ←/→ = 1 barra y ↑/↓ = 1 tick, regresión otra vez en la barra (grupo Líneas, como en TradingView "Canales"). | `dibujos.js` → `dibujos/nucleo.js` + `dibujos/herramientas-*.js`; `app.js` (integración mínima, `TOOL_GROUPS`); `grafico-pro.html` (scripts, `?v=`) |
+| **E2. Barra flotante + menú contextual** | Clonar, copiar/pegar (también entre símbolos), bloquear, ocultar, orden visual, eliminar; pulsación larga y botón de 45° en táctil; selección múltiple (Ctrl+clic, Ctrl+arrastrar un área) para mover/borrar/copiar/colorear varios a la vez. | `dibujos/barra-flotante.js`, `dibujos/menu.js`, `grafico-pro.css`, `app.js` (clic derecho: dibujo vs escala) |
+| **E3. Ventana de propiedades + Rectángulo completo + etiquetas en ejes** | Motor de esquemas con pestañas Estilo/Texto/Coordenadas/Visibilidad (reutilizando los controles de los indicadores); rectángulo con todo lo de §4.7; precios/fechas en los ejes al seleccionar; pestaña "Desplazamiento" para varios dibujos seleccionados. | `dibujos/propiedades.js`, `dibujos/herramientas-figuras.js`, `app.js` (reusar `openSettings`/controles), `grafico-pro.css` |
 | **E4. Líneas y Fibonacci completos** | Tendencia, rayo, horizontal, rayo horizontal, vertical: estilo, extender, texto, estadísticas, alertas visuales de precio. Fibonacci: niveles editables, invertir, extender, etiquetas, fondo. Regresión: desviaciones, fuente, extender. | `dibujos/herramientas-lineas.js`, `-fib.js` |
 | **E5. Medidores y posición** | Rango de precios/fechas/fecha-precio con Δ, %, ticks, velas, tiempo, volumen y opciones de etiqueta/fondo; regla con Shift+clic; posición larga/corta con cuenta, riesgo, cantidad, ticks, R:B y edición precisa. | `dibujos/herramientas-medidas.js`, `-prevision.js` |
 | **E6. Texto y anotaciones** | Editor de texto real (doble clic), texto anclado, nota, **nota de precio**, etiqueta de precio, llamada, comentario, pin, señal, bandera, tabla. | `dibujos/herramientas-anotaciones.js`, `dibujos/editor-texto.js`, CSS |
 | **E7. Gestión** | Imán débil/fuerte + ajuste a indicadores, permanecer en modo dibujo, bloquear/ocultar todo, borrar por tipo, plantillas por herramienta, barra de favoritos, atajos de herramientas, visibilidad por temporalidad. Botones nuevos al pie de la barra izquierda de dibujo (no se toca la barra superior). | `dibujos/nucleo.js`, `app.js` (candidatos de indicadores, `SYNC_KEYS` para plantillas/favoritos), `grafico-pro.html`, CSS |
 | **E8. Árbol de objetos y grupos** | Panel con todos los dibujos del símbolo: renombrar, ocultar, bloquear, borrar, agrupar/desagrupar, arrastrar para cambiar el orden visual. | `dibujos/arbol.js`, CSS, HTML |
 | **E9. Completar figuras, flechas, pinceles, volumen y previsión** | Propiedades propias de cada una de las 38 existentes. | `herramientas-*.js` |
-| **E10+. Catálogo ampliado (por bloques)** | 1) canal paralelo, línea extendida, info line, ángulo de tendencia, línea cruzada, canal plano, canal disjunto; 2) tridentes y Fibonacci restantes; 3) Gann; 4) patrones y Elliott; 5) ciclos, proyección, iconos, cursor borrador, zoom de área. | nuevos `herramientas-*.js`, `TOOL_GROUPS`/`TOOL_ICON` en `app.js` |
+| **E10+. Catálogo ampliado (por bloques)** | 1) canal paralelo (adelantado), línea cruzada (Alt+C), línea extendida, info line, ángulo de tendencia, canal plano, canal disjunto; 2) tridentes y Fibonacci restantes; 3) Gann; 4) patrones y Elliott; 5) ciclos, proyección, iconos, cursor borrador, zoom de área. | nuevos `herramientas-*.js`, `TOOL_GROUPS`/`TOOL_ICON` en `app.js` |
 | **E11 (opcional)** | Dibujos en la cuenta (SQL + sincronización); dibujar en paneles de indicadores; compartir entre exchanges. | `scripts/sql/create_user_grafico_pro_dibujos.sql`, `app.js`, `dibujos/nucleo.js` |
+| **E12 (opcional, presentar antes)** | Avisos de precio sobre dibujos (cruce de línea, entrada en rectángulo/canal, niveles Fib, TP/SL de la posición) **solo mientras la página está abierta**: sonido + notificación del navegador. Alertas con la página cerrada no son viables sin servidor (§0, punto 22). | `dibujos/alertas.js` (nuevo), `app.js` (último precio en vivo) |
 
 **Orden recomendado para empezar:** E0 → E1 → E2 → E3. Con eso ya se cumple el ejemplo de Juan (seleccionar
 un rectángulo, ver y escribir sus precios, ponerle texto) y queda la base para todo lo demás.
