@@ -393,4 +393,10 @@ Débil, Sobrevendido): Juan pidió no meter funding ni otros datos porque confun
   compartida con Gráfico Pro (`skc-gp-monedas-v1`). Divergencias: pivotes confirmados (3 velas a cada lado) en las
   últimas 40 velas. Pruebas con datos simulados: servir la raíz en :8765 y correr un script de Playwright que
   intercepte fapi.binance.com (el sandbox no llega a los exchanges).
+- **Selector "Activos" (Juan, 12-dic-2026: "no solo por volumen")**: pestaña Filtros = Mercado (Cripto, Acciones, Índices,
+  Materias primas, Divisas, ETF, Bonos) + Ordenar por (Capitalización —solo cripto, ranking de CoinGecko—, Volumen,
+  Más suben 24 h, Más caen 24 h) + Cuántos, con vista previa; pestaña Elegir a mano = "Mis activos" de cualquier mercado.
+  Lo no cripto son perpetuos de Hyperliquid (trade.xyz `HLX:` y Paragon `HLP:`) clasificados con
+  `GPDatos.TRADFI_CATALOG` (por eso la página carga `grafico-pro/datos.js` + `mercados.js`; los que el catálogo marca
+  'other' se omiten). Hyperliquid permite ~50 gráficos/min: van en fila (`hlGate`, 1,2 s) y se refrescan 2,5× más lento.
 - Pendiente: filtro "solo monedas de Bitunix", historial del RSI promedio vs. BTC y alertas por Telegram.
