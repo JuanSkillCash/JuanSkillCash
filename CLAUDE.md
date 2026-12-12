@@ -329,6 +329,16 @@ mover el mouse sobre una tarjeta (no `"none"`).
   Sin la tabla o sin sesión, todo sigue guardándose solo en el navegador. La tabla YA existe en la base real
   (comprobado con `debug-supabase-preferencias.yml`). Prueba real entre dos aparatos pendiente: `docs/prueba-preferencias-dos-dispositivos.md`.
 
+## Barreras de Coral (`herramientas/barreras-de-coral.html`, dic-2026, EN PRUEBAS)
+
+Herramienta 5 de La Guarida (cerrada como el resto). Antes de tocarla, leer `docs/barreras-de-coral.md`.
+Indicador de zonas por grupos de mechas reconstruido desde cero a partir de un indicador de código cerrado que
+mandó Juan (NO nombrar el original en ningún lado). Valores por defecto = los de su captura. Solo Bitcoin,
+Ethereum y oro. `motor.js` (cálculo puro, también en Node) + `app.js` (página + Laboratorio que mide en qué activo
+y temporalidad funciona mejor). Página hecha a mano: actualizar sus `?v=` (sha1) al cambiar sus archivos. La lista
+`UNLOCKED` de `assets/js/barreras-coral/app.js` debe ser igual a `WIP_UNLOCKED_USER_IDS`. Pruebas:
+`BASE=http://localhost:8765 node scripts/test_barreras_coral.js` (33).
+
 ## Tarjetas internas "premium" (dic-2026)
 
 Las `.tool-card` de Zona de Caza (8), El Banco (5), La Coraza (5) y La Guarida (8) llevan la clase `.tc-premium` y, en vez del banner
