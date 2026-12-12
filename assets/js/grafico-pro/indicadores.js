@@ -243,6 +243,52 @@ function fracLine(bars, vals, pts, isDiv, color){
   return pts.map((c, k) => ({ time: bars[c].time, value: vals[c], color: k + 1 < pts.length && isDiv(pts[k + 1]) ? color : 'rgba(0,0,0,0)' }));
 }
 
+/* ---- VMC: piezas que se calculan tambien en OTRA temporalidad (Sommi, colores MACD) ---- */
+const VMC_TFS = [['chart', 'La del gráfico'], ['1m', '1m'], ['3m', '3m'], ['5m', '5m'], ['15m', '15m'], ['30m', '30m'], ['1h', '1H (60)'], ['2h', '2H (120)'],
+  ['4h', '4H (240)'], ['6h', '6H (360)'], ['8h', '8H (480)'], ['12h', '12H (720)'], ['1d', '1D'], ['3d', '3D'], ['1w', '1S']];
+/* f_wavetrend del original (LazyBear): esa = EMA(fuente, canal), de = EMA(|fuente - esa|, canal),
+   ci = (fuente - esa) / (0,015 * de), onda 1 = EMA(ci, promedio), onda 2 = SMA(onda 1, media), onda rapida = 1 - 2 */
+function wavetrend(bars, p){
+  const s0 = src(bars, p.wtSrc);
+  const esa = ema(s0, p.wtChannelLen);
+  const de = sparse(esa.map((e, i) => e == null ? null : Math.abs(s0[i] - e)), v => ema(v, p.wtChannelLen));
+  const ci = esa.map((e, i) => e == null || de[i] == null ? null : de[i] === 0 ? 0 : (s0[i] - e) / (0.015 * de[i]));
+  const wt1 = sparse(ci, v => ema(v, p.wtAverageLen));
+  const wt2 = sparse(wt1, v => sma(v, p.wtMALen));
+  const vw = wt1.map((v, i) => v == null || wt2[i] == null ? null : v - wt2[i]);
+  return { wt1, wt2, vw };
+}
+/* f_rsimfi: SMA(((cierre - apertura) / (maximo - minimo)) * multiplicador, periodo) - posicion Y.
+   Vela sin rango (maximo = minimo): Pine da na y su SMA queda en na durante "periodo" velas; aqui se toma 0
+   (diferencia documentada: solo cambia algo en velas planas, raras salvo en mercados sin operaciones). */
+function vmcMfi(bars, p){
+  const raw = bars.map(b => b.high === b.low ? 0 : (b.close - b.open) / (b.high - b.low) * p.mfiMult);
+  return sma(raw, p.mfiPeriod).map(v => v == null ? null : v - p.mfiPosY);
+}
+/* security(..., lookahead_off) de Pine v4 en historial: la vela del grafico ve el valor de la vela mayor ANTERIOR,
+   salvo que sea la ultima vela del grafico dentro de ese periodo (ahi la vela mayor ya cerro) o la vela en curso */
+function mapHtfOff(bars, h, hv){
+  const out = new Array(bars.length).fill(null);
+  let j = 0; const N = bars.length;
+  for(let k = 0; k < N; k++){
+    while(j + 1 < h.length && h[j + 1].time <= bars[k].time) j++;
+    if(!h[j] || h[j].time > bars[k].time) continue;
+    const next = j + 1 < h.length ? h[j + 1].time : Infinity;
+    const lastOfPeriod = k === N - 1 || bars[k + 1].time >= next;
+    out[k] = lastOfPeriod ? hv[j] : j > 0 ? hv[j - 1] : null;
+  }
+  return out;
+}
+/* direccion del cuerpo de la vela Heikin Ashi (cierre > apertura) */
+function heikinDir(bars){
+  const out = []; let po = null, pc = null;
+  for(const b of bars){
+    const c = (b.open + b.high + b.low + b.close) / 4, o = po == null ? (b.open + b.close) / 2 : (po + pc) / 2;
+    out.push(c > o); po = o; pc = c;
+  }
+  return out;
+}
+
 const UP = '#26a69a', DOWN = '#ef5350';
 
 /* Perfil de volumen (como el VPVR de TradingView): reparte el volumen de cada vela entre las
@@ -390,6 +436,45 @@ function smcCompute(bars, p){
   return out;
 }
 
+/* ---- Smart Money Bull/Bear Trap Detector [BigBeluga] (adaptacion; licencia CC BY-NC-SA 4.0, uso NO comercial) ----
+   Zonas desde pivotes (ta.pivothigh / ta.pivotlow con fuerza izquierda = derecha, confirmados "fuerza" velas despues):
+   - Resistencia (zona de trampa bajista): del maximo del pivote al techo de su cuerpo.
+   - Soporte (zona de trampa alcista): del minimo del pivote al piso de su cuerpo.
+   Cada zona vive "largo base" velas desde su pivote. Trampa = la MECHA atraviesa la zona y el CIERRE vuelve
+   (resistencia: maximo > techo y cierre <= techo; soporte: minimo < piso y cierre >= piso). Un cierre del otro lado
+   la rompe (deja de vigilar). Rango: A = volumen alto (volumen > SMA 20 x multiplicador) Y cierre que cruza toda la
+   zona; B = solo una de las dos; C = ninguna. AVISO: el codigo original no estaba en este encargo: las puntuaciones
+   deben contrastarse con el (ver docs/grafico-pro-equivalencia-indicadores.md). */
+function trapCompute(bars, p){
+  const n = bars.length, L = Math.max(1, Math.round(p.pivLen));
+  const H = bars.map(b => b.high), Lo = bars.map(b => b.low), V = bars.map(b => b.volume || 0);
+  const vs = sma(V, 20), hasVol = V.some(v => v > 0);
+  const zones = [], signals = [];
+  const hiP = new Set(pivots(H, L, false)), loP = new Set(pivots(Lo, L, true));
+  for(let i = 0; i < n; i++){
+    const j = i - L, b = bars[j];
+    if(j >= 0 && hiP.has(j)){ let top = b.high, bot = Math.max(b.open, b.close); if(!(top > bot)) bot = top - (b.high - b.low) * 0.25;
+      if(top > bot) zones.push({ res: true, i0: j, conf: i, top, bot, end: j + Math.round(p.zoneLen), active: true, stop: null }); }
+    if(j >= 0 && loP.has(j)){ let bot = b.low, top = Math.min(b.open, b.close); if(!(top > bot)) top = bot + (b.high - b.low) * 0.25;
+      if(top > bot) zones.push({ res: false, i0: j, conf: i, top, bot, end: j + Math.round(p.zoneLen), active: true, stop: null }); }
+    const c = bars[i];
+    for(const z of zones){
+      if(!z.active || z.conf >= i) continue;
+      if(i > z.end && p.stopExpired){ z.active = false; continue; }
+      if(z.res ? c.close > z.top : c.close < z.bot){ z.active = false; z.stop = i; z.broken = true; continue; }
+      const hit = z.res ? c.high > z.top && c.close <= z.top : c.low < z.bot && c.close >= z.bot;
+      if(!hit) continue;
+      const volHi = hasVol && vs[i] != null && V[i] > vs[i] * p.volMult;
+      const strong = z.res ? c.close < z.bot : c.close > z.top;
+      const rank = volHi && strong ? 'A' : volHi || strong ? 'B' : 'C';
+      signals.push({ i, time: c.time, bear: z.res, rank, price: z.res ? c.high : c.low, top: z.top, bot: z.bot, vr: hasVol && vs[i] ? V[i] / vs[i] : null,
+        pen: z.res ? (c.high - z.top) / (z.top - z.bot) : (z.bot - c.low) / (z.top - z.bot) });
+      z.active = false; z.stop = i; z.trap = true;
+    }
+  }
+  return { zones, signals, hasVol };
+}
+
 const DEFS = {
   vp: {
     name: 'Perfil de volumen (rango visible)', short: 'Perfil Vol', pane: 'main', profile: true,
@@ -492,7 +577,8 @@ const DEFS = {
     legendArgs: ['anchor', 'src'],
     params: [
       { key: 'hideDWM', label: 'Ocultar VWAP en 1D o superior', type: 'bool', def: true, group: 'Configuración de VWAP' },
-      { key: 'anchor', label: 'Periodo de referencia', type: 'select', def: 'session', group: 'Configuración de VWAP', options: [['session', 'Sesión'], ['week', 'Semana'], ['month', 'Mes'], ['quarter', 'Trimestre'], ['year', 'Año'], ['decade', 'Década'], ['century', 'Siglo']] },
+      { key: 'anchor', label: 'Periodo de referencia', type: 'select', def: 'session', group: 'Configuración de VWAP', options: [['session', 'Sesión'], ['week', 'Semana'], ['month', 'Mes'], ['quarter', 'Trimestre'], ['year', 'Año'], ['decade', 'Década'], ['century', 'Siglo'],
+        ['earnings', 'Ganancias (sin datos corporativos)', true], ['dividends', 'Dividendos (sin datos corporativos)', true], ['splits', 'Splits (sin datos corporativos)', true]] },
       { key: 'src', label: 'Fuente', type: 'select', def: 'hlc3', group: 'Configuración de VWAP', options: [['hlc3', '(H + L + C)/3'], ['close', 'Cierre'], ['open', 'Apertura'], ['high', 'Máximo'], ['low', 'Mínimo'], ['hl2', '(H + L)/2'], ['ohlc4', '(O + H + L + C)/4']] },
       { key: 'offset', label: 'Compensación', def: 0, min: -500, max: 500, group: 'Configuración de VWAP' },
       { key: 'mode', label: 'Modo de cálculo de bandas', type: 'select', def: 'sd', group: 'Configuración de bandas', options: [['sd', 'Desviación estándar'], ['pct', 'Porcentaje']] },
@@ -545,6 +631,11 @@ const DEFS = {
       return bars.length;
     },
     calc: (bars, p) => {
+      // Ganancias / Dividendos / Splits: las fuentes gratuitas que usa el grafico NO dan eventos corporativos.
+      // No se simulan: el indicador avisa y no dibuja (en TradingView salen de su proveedor de datos de bolsa).
+      if(['earnings', 'dividends', 'splits'].includes(p.anchor)) return { _notice: 'sin datos de ' + ({ earnings: 'ganancias', dividends: 'dividendos', splits: 'splits' })[p.anchor] + ' en esta fuente' };
+      // como el original ("No volume is provided by the data vendor."): sin volumen no hay VWAP
+      if(bars.length && !bars.some(b => b.volume > 0)) return { _notice: 'esta fuente no da volumen: no se puede calcular' };
       const key = vwapKey(p.anchor);
       const s = src(bars, p.src), n = bars.length;
       const v = new Array(n).fill(null), sd = new Array(n).fill(null);
@@ -631,6 +722,44 @@ const DEFS = {
     ],
     plots: [],
     calc: () => ({}),
+  },
+  trap: {
+    name: 'Smart Money Bull/Bear Trap Detector [BigBeluga] (adaptación)', short: 'Trap Detector', pane: 'main', profile: 'trap',
+    credit: 'Adaptación de «Smart Money Bull/Bear Trap Detector» de BigBeluga · Licencia CC BY-NC-SA 4.0 (atribución, uso no comercial, compartir igual).',
+    legendArgs: ['pivLen', 'zoneLen', 'volMult'],
+    params: [
+      { key: 'pivLen', label: 'Fuerza del pivote (izquierda / derecha)', def: 10, min: 1, max: 50, group: 'Pivotes y detección de trampas' },
+      { key: 'segs', label: 'Segmentos de degradado por zona', def: 10, min: 1, max: 30, group: 'Pivotes y detección de trampas' },
+      { key: 'zoneLen', label: 'Largo base de la zona (velas)', def: 50, min: 2, max: 1000, group: 'Pivotes y detección de trampas' },
+      { key: 'stopExpired', label: 'Dejar de detectar cuando la zona vence', type: 'bool', def: true, group: 'Pivotes y detección de trampas' },
+      { key: 'volMult', label: 'Multiplicador de volumen alto', def: 1.5, min: 1, max: 10, step: 0.1, group: 'Pivotes y detección de trampas' },
+      { key: 'labelSize', label: 'Tamaño de las etiquetas', type: 'select', def: 'small', group: 'Señales en el gráfico', options: [['auto', 'Automático'], ['tiny', 'Diminuto'], ['small', 'Pequeño'], ['normal', 'Normal'], ['large', 'Grande'], ['huge', 'Enorme']] },
+      { key: 'cRes', label: 'Resistencia (zona de trampa bajista)', type: 'color', def: '#f23645', group: 'Colores' },
+      { key: 'cSup', label: 'Soporte (zona de trampa alcista)', type: 'color', def: '#089981', group: 'Colores' },
+      { key: 'cA', label: 'Señal rango A', type: 'color', def: '#ffd54f', group: 'Colores' },
+      { key: 'cB', label: 'Señal rango B', type: 'color', def: '#4fc3f7', group: 'Colores' },
+      { key: 'cC', label: 'Señal rango C', type: 'color', def: '#b0bec5', group: 'Colores' },
+      { key: 'showDash', label: 'Mostrar tablero', type: 'bool', def: true, group: 'Tablero' },
+      { key: 'dashPos', label: 'Posición del tablero', type: 'select', def: 'top_right', group: 'Tablero', options: [['top_left', 'Arriba izquierda'], ['top_center', 'Arriba centro'], ['top_right', 'Arriba derecha'],
+        ['middle_left', 'Centro izquierda'], ['middle_center', 'Centro'], ['middle_right', 'Centro derecha'], ['bottom_left', 'Abajo izquierda'], ['bottom_center', 'Abajo centro'], ['bottom_right', 'Abajo derecha']] },
+      { key: 'dashSize', label: 'Tamaño del tablero', type: 'select', def: 'small', group: 'Tablero', options: [['tiny', 'Diminuto'], ['small', 'Pequeño'], ['normal', 'Normal'], ['large', 'Grande']] },
+      { key: 'dashRows', label: 'Señales en el tablero', def: 5, min: 1, max: 20, group: 'Tablero' },
+      { key: 'cTblBg', label: 'Fondo de la tabla', type: 'color', def: '#0e1218', group: 'Colores del tablero' },
+      { key: 'cTblHead', label: 'Texto del encabezado', type: 'color', def: '#ffffff', group: 'Colores del tablero' },
+      { key: 'cTblBorder', label: 'Borde de la tabla', type: 'color', def: '#2a2e39', group: 'Colores del tablero' },
+      { key: 'cTblBull', label: 'Texto trampa alcista', type: 'color', def: '#26a69a', group: 'Colores del tablero' },
+      { key: 'cTblBear', label: 'Texto trampa bajista', type: 'color', def: '#ef5350', group: 'Colores del tablero' },
+      { key: 'cTblAge', label: 'Texto de la antigüedad', type: 'color', def: '#b2b5be', group: 'Colores del tablero' },
+    ],
+    alerts: [['bearTrap', 'Trampa bajista (cualquier rango)', 'Mecha sobre una resistencia y cierre de vuelta'], ['bullTrap', 'Trampa alcista (cualquier rango)', 'Mecha bajo un soporte y cierre de vuelta'],
+      ['bearA', 'Trampa bajista rango A', 'Con volumen alto y cierre bajo toda la zona'], ['bullA', 'Trampa alcista rango A', 'Con volumen alto y cierre sobre toda la zona']],
+    warmup: () => 20,
+    calc: (bars, p) => {
+      const r = trapCompute(bars, p), sg = r.signals;
+      return { _trap: r, _notice: r.hasVol || !bars.length ? null : 'sin volumen: el rango A/B por volumen no aplica',
+        _sig: { bearTrap: sg.filter(x => x.bear).map(x => x.time), bullTrap: sg.filter(x => !x.bear).map(x => x.time),
+          bearA: sg.filter(x => x.bear && x.rank === 'A').map(x => x.time), bullA: sg.filter(x => !x.bear && x.rank === 'A').map(x => x.time) } };
+    },
   },
   mas: {
     name: 'Medias Móviles SKILLCASH Tools', short: 'Medias', pane: 'main', lines: true,
@@ -789,8 +918,8 @@ const DEFS = {
     },
   },
   /* VuManChu Cipher B + Divergences (clave interna 'marea'; en dic-2026 se llamo "Marea del Cazador").
-     WaveTrend + area MFI + RSI + Stoch RSI + divergencias, con su configuracion por defecto. NO trae
-     lo que depende de OTRA temporalidad (banderas/diamantes y colores MACD de 4h), que vienen apagados. */
+     WaveTrend + area MFI + RSI + Stoch RSI + Schaff + divergencias + Sommi (banderas, diamantes, onda F) + colores MACD,
+     con TODAS las opciones del original (Pine v4). Diferencias documentadas en docs/grafico-pro-equivalencia-indicadores.md. */
   marea: {
     name: 'VuManChu Cipher B + Divergences', short: 'VMC Cipher B', pane: 'own', fullUpdate: true, legendArgs: ['wtChannelLen', 'wtAverageLen', 'wtMALen'],
     // la parte mas lenta de sus calculos (ondas: EMA de EMA; RSI y Stoch RSI de Wilder; Schaff: EMAs + 2 suavizados al 50 %)
@@ -865,51 +994,106 @@ const DEFS = {
       { key: 'cVwap', label: 'Onda rápida', type: 'color', def: '#ffffff', tab: 'style' },
       { key: 'cStochK', label: 'Stoch K', type: 'color', def: '#21baf3', tab: 'style' },
       { key: 'cStochD', label: 'Stoch D', type: 'color', def: '#673ab7', tab: 'style' },
+      // ---- dic-2026 (equivalencia con el original v4): lo que dependia de otra temporalidad y la apariencia ----
+      { key: 'sommiFlagShow', label: 'Mostrar banderas Sommi', type: 'bool', def: false, group: 'Sommi: banderas' },
+      { key: 'sommiShowVwap', label: 'Mostrar onda F de Sommi (temporalidad mayor)', type: 'bool', def: false, group: 'Sommi: banderas' },
+      { key: 'sommiVwapTF', label: 'Temporalidad de la onda F', type: 'select', def: '12h', group: 'Sommi: banderas', options: VMC_TFS },
+      { key: 'sommiVwapBearLevel', label: 'Onda F bajista: menor que', def: 0, min: -200, max: 200, group: 'Sommi: banderas' },
+      { key: 'sommiVwapBullLevel', label: 'Onda F alcista: mayor que', def: 0, min: -200, max: 200, group: 'Sommi: banderas' },
+      { key: 'soomiFlagWTBearLevel', label: 'Ondas (WT) bajista: mayor que', def: 0, min: -200, max: 200, group: 'Sommi: banderas' },
+      { key: 'soomiFlagWTBullLevel', label: 'Ondas (WT) alcista: menor que', def: 0, min: -200, max: 200, group: 'Sommi: banderas' },
+      { key: 'soomiRSIMFIBearLevel', label: 'Flujo de dinero bajista: menor que', def: 0, min: -200, max: 200, group: 'Sommi: banderas' },
+      { key: 'soomiRSIMFIBullLevel', label: 'Flujo de dinero alcista: mayor que', def: 0, min: -200, max: 200, group: 'Sommi: banderas' },
+      { key: 'sommiDiamondShow', label: 'Mostrar diamantes Sommi', type: 'bool', def: false, group: 'Sommi: diamantes' },
+      { key: 'sommiHTCRes', label: 'Vela Heikin Ashi mayor 1', type: 'select', def: '1h', group: 'Sommi: diamantes', options: VMC_TFS },
+      { key: 'sommiHTCRes2', label: 'Vela Heikin Ashi mayor 2', type: 'select', def: '4h', group: 'Sommi: diamantes', options: VMC_TFS },
+      { key: 'soomiDiamondWTBearLevel', label: 'Ondas (WT) bajista: mayor que', def: 0, min: -200, max: 200, group: 'Sommi: diamantes' },
+      { key: 'soomiDiamondWTBullLevel', label: 'Ondas (WT) alcista: menor que', def: 0, min: -200, max: 200, group: 'Sommi: diamantes' },
+      { key: 'macdWTColorsShow', label: 'Colorear las ondas con el MACD', type: 'bool', def: false, group: 'Colores MACD' },
+      { key: 'macdWTColorsTF', label: 'Temporalidad del MACD', type: 'select', def: '4h', group: 'Colores MACD', options: VMC_TFS },
+      { key: 'darkMode', label: 'Modo oscuro (fondo oscurecido y onda 2 oscura)', type: 'bool', def: false, group: 'Apariencia' },
+      { key: 'cWt2Dark', label: 'Onda 2 en modo oscuro', type: 'color', def: '#131722', tab: 'style' },
+      { key: 'cDarkBg', label: 'Fondo del modo oscuro', type: 'color', def: '#000000', tab: 'style' },
+      { key: 'cBuyCircle', label: 'Círculo de compra y divergencia alcista', type: 'color', def: '#3fff00', tab: 'style' },
+      { key: 'cSellCircle', label: 'Círculo de venta y divergencia bajista', type: 'color', def: '#ff0000', tab: 'style' },
+      { key: 'cGold', label: 'Círculo dorado', type: 'color', def: '#e2a400', tab: 'style' },
+      { key: 'cSommiBear', label: 'Sommi bajista (bandera / diamante)', type: 'color', def: '#ff00f0', tab: 'style' },
+      { key: 'cSommiBull', label: 'Sommi alcista (bandera / diamante)', type: 'color', def: '#31c0ff', tab: 'style' },
+      { key: 'cFwave', label: 'Onda F de Sommi', type: 'color', def: '#ffe500', tab: 'style' },
+      { key: 'cDiv2Bear', label: '2ª divergencia bajista', type: 'color', def: '#9a0202', tab: 'style' },
+      { key: 'cDiv2Bull', label: '2ª divergencia alcista', type: 'color', def: '#1b5e20', tab: 'style' },
+      { key: 'cRsiDivBear', label: 'Divergencia bajista RSI / Stoch', type: 'color', def: '#e60000', tab: 'style' },
+      { key: 'cRsiDivBull', label: 'Divergencia alcista RSI / Stoch', type: 'color', def: '#38ff42', tab: 'style' },
+      { key: 'cKdUp', label: 'Relleno K/D (K arriba)', type: 'color', def: '#21baf3', tab: 'style' },
+      { key: 'cKdDn', label: 'Relleno K/D (D arriba)', type: 'color', def: '#673ab7', tab: 'style' },
+      { key: 'kdFill', label: 'Relleno entre K y D', type: 'bool', def: true, tab: 'style' },
+      { key: 'cTc1', label: 'Schaff (línea gruesa)', type: 'color', def: '#673ab7', tab: 'style' },
+      { key: 'cTc2', label: 'Schaff (línea fina)', type: 'color', def: '#ffffff', tab: 'style' },
+      { key: 'cMacdWT1a', label: 'MACD: onda 1 alcista', type: 'color', def: '#4caf58', tab: 'style' },
+      { key: 'cMacdWT1b', label: 'MACD: onda 1 bajista', type: 'color', def: '#af4c4c', tab: 'style' },
+      { key: 'cMacdWT1c', label: 'MACD: onda 1 alcista + flujo > 0', type: 'color', def: '#7ee57e', tab: 'style' },
+      { key: 'cMacdWT1d', label: 'MACD: onda 1 bajista + flujo < 0', type: 'color', def: '#ff3535', tab: 'style' },
+      { key: 'cMacdWT2a', label: 'MACD: onda 2 alcista', type: 'color', def: '#305630', tab: 'style' },
+      { key: 'cMacdWT2b', label: 'MACD: onda 2 bajista', type: 'color', def: '#310101', tab: 'style' },
+      { key: 'cMacdWT2c', label: 'MACD: onda 2 alcista + flujo < 0', type: 'color', def: '#132213', tab: 'style' },
+      { key: 'cMacdWT2d', label: 'MACD: onda 2 bajista + flujo < 0', type: 'color', def: '#770000', tab: 'style' },
     ],
     plots: [
       { key: 'zero', type: 'line', color: 'rgba(255,255,255,0.5)', width: 1, legend: false, opts: () => ({ lastValueVisible: false }) },
       { key: 'mfiBar', type: 'histogram', legend: false, show: 'mfiShow', opts: () => ({ base: -99, lastValueVisible: false }) },
+      // colores POR PUNTO (modo oscuro / colores del MACD de otra temporalidad): cada punto trae sus 6 colores
       { key: 'wt1', type: 'baseline', color: p => p.cWt1, show: 'wtShow', opts: p => { const c = hexA(p.cWt1, 0.7); return { baseValue: { type: 'price', price: 0 }, lineVisible: true, topLineColor: c, bottomLineColor: c, topFillColor1: c, topFillColor2: c, bottomFillColor1: c, bottomFillColor2: c }; } },
-      { key: 'wt2', type: 'baseline', color: p => p.cWt2, show: 'wtShow', opts: p => { const c = hexA(p.cWt2, 0.75); return { baseValue: { type: 'price', price: 0 }, lineVisible: true, topLineColor: c, bottomLineColor: c, topFillColor1: c, topFillColor2: c, bottomFillColor1: c, bottomFillColor2: c }; } },
+      { key: 'wt2', type: 'baseline', color: p => p.darkMode ? p.cWt2Dark : p.cWt2, show: 'wtShow', opts: p => { const c = hexA(p.darkMode ? p.cWt2Dark : p.cWt2, 0.75); return { baseValue: { type: 'price', price: 0 }, lineVisible: true, topLineColor: c, bottomLineColor: c, topFillColor1: c, topFillColor2: c, bottomFillColor1: c, bottomFillColor2: c }; } },
       { key: 'vwap', type: 'baseline', color: p => p.cVwap, show: 'vwapShow', legend: false, opts: p => { const c = hexA(p.cVwap, 0.28); return { baseValue: { type: 'price', price: 0 }, lineVisible: true, lineWidth: 2, topLineColor: c, bottomLineColor: c, topFillColor1: c, topFillColor2: c, bottomFillColor1: c, bottomFillColor2: c }; } },
       { key: 'mfi', type: 'baseline', color: p => p.cMfiUp, show: 'mfiShow', legend: false, opts: p => ({ baseValue: { type: 'price', price: 0 }, lineVisible: true,
         topLineColor: hexA(p.cMfiUp, 0.5), topFillColor1: hexA(p.cMfiUp, 0.5), topFillColor2: hexA(p.cMfiUp, 0.5),
         bottomLineColor: hexA(p.cMfiDn, 0.5), bottomFillColor1: hexA(p.cMfiDn, 0.5), bottomFillColor2: hexA(p.cMfiDn, 0.5) }) },
       { key: 'divBear', type: 'line', color: p => p.cBearDiv, width: 2, legend: false },
       { key: 'divBull', type: 'line', color: p => p.cBullDiv, width: 2, legend: false },
-      { key: 'divBear2', type: 'line', color: p => p.cBearDiv, width: 2, legend: false },
-      { key: 'divBull2', type: 'line', color: p => p.cBullDiv, width: 2, legend: false },
+      { key: 'divBear2', type: 'line', color: p => p.cDiv2Bear, width: 2, legend: false },
+      { key: 'divBull2', type: 'line', color: p => p.cDiv2Bull, width: 2, legend: false },
       { key: 'rsi', type: 'line', color: p => p.cRsiMid, width: 2, show: 'rsiShow' },
-      { key: 'rsiDivBear', type: 'line', color: '#e60000', width: 1, legend: false },
-      { key: 'rsiDivBull', type: 'line', color: '#38ff42', width: 1, legend: false },
+      { key: 'rsiDivBear', type: 'line', color: p => p.cRsiDivBear, width: 1, legend: false },
+      { key: 'rsiDivBull', type: 'line', color: p => p.cRsiDivBull, width: 1, legend: false },
       { key: 'stochK', type: 'line', color: p => hexA(p.cStochK, 0.3), width: 2, show: 'stochShow' },
       { key: 'stochD', type: 'line', color: p => hexA(p.cStochD, 0.1), width: 1, show: 'stochShow', legend: false },
-      { key: 'stochDivBear', type: 'line', color: '#e60000', width: 1, legend: false },
-      { key: 'stochDivBull', type: 'line', color: '#38ff42', width: 1, legend: false },
-      { key: 'tc1', type: 'line', color: 'rgba(103,58,183,0.75)', width: 2, show: 'tcLine', legend: false },
-      { key: 'tc2', type: 'line', color: 'rgba(255,255,255,0.5)', width: 1, show: 'tcLine', legend: false },
+      { key: 'stochDivBear', type: 'line', color: p => p.cRsiDivBear, width: 1, legend: false },
+      { key: 'stochDivBull', type: 'line', color: p => p.cRsiDivBull, width: 1, legend: false },
+      { key: 'tc1', type: 'line', color: p => hexA(p.cTc1, 0.75), width: 2, show: 'tcLine', legend: false },
+      { key: 'tc2', type: 'line', color: p => hexA(p.cTc2, 0.5), width: 1, show: 'tcLine', legend: false },
+      { key: 'fwave', type: 'line', color: p => hexA(p.cFwave, 0.85), width: 2, show: 'sommiShowVwap', legend: false },
       { key: 'crossDots', type: 'line', legend: false, opts: () => ({ lineVisible: false, pointMarkersVisible: true, pointMarkersRadius: 3, lastValueVisible: false }) },
       { key: 'sigDots', type: 'line', legend: false, opts: () => ({ lineVisible: false, pointMarkersVisible: true, pointMarkersRadius: 3, lastValueVisible: false }) },
       { key: 'divDots', type: 'line', legend: false, opts: () => ({ lineVisible: false, pointMarkersVisible: true, pointMarkersRadius: 3.5, lastValueVisible: false }) },
       { key: 'goldDots', type: 'line', legend: false, opts: () => ({ lineVisible: false, pointMarkersVisible: true, pointMarkersRadius: 5, lastValueVisible: false }) },
     ],
+    // banderas (⚑) y diamantes (◆) de Sommi: plotchar del original, en +-108 (los dibuja app.js, "glyphs")
+    glyphs: ['sommi'],
+    // modo oscuro: bgcolor(#000000 con 80 % de transparencia) en todo el panel
+    bg: p => p.darkMode ? hexA(p.cDarkBg, 0.2) : null,
+    fills: p => p.stochShow && p.kdFill ? [{ a: 'stochK', b: 'stochD', ca: p.cKdUp, cb: p.cKdDn, opA: 0.25, opB: 0.4 }] : [],
     levels: p => [
       { price: p.obLevel2, color: 'rgba(255,255,255,0.15)' }, { price: p.obLevel3, color: 'rgba(255,255,255,0.08)', style: 1 },
       { price: p.osLevel2, color: 'rgba(255,255,255,0.15)' },
     ],
-    calc(bars, p){
+    /* las alertas del original (alertcondition), cada una con SU condicion */
+    alerts: [
+      ['buy', 'Compra (círculo verde grande)', 'Cruce de ondas hacia arriba en sobreventa (onda 2 ≤ sobreventa nivel 1)'],
+      ['buyDiv', 'Compra + divergencia', 'Divergencia alcista activa de ondas, 2ª ondas, Stoch o RSI'],
+      ['gold', 'Compra dorada (círculo dorado)', 'Divergencia alcista con el mínimo anterior bajo sobreventa nivel 3 y RSI < 30'],
+      ['sommiBull', 'Sommi alcista (bandera o diamante)', 'Bandera o diamante alcista de Sommi'],
+      ['smallBuy', 'Punto pequeño de compra', 'Cualquier cruce de ondas hacia arriba'],
+      ['sell', 'Venta (círculo rojo grande)', 'Cruce de ondas hacia abajo en sobrecompra (onda 2 ≥ sobrecompra nivel 1)'],
+      ['sellDiv', 'Venta + divergencia', 'Divergencia bajista activa de ondas, 2ª ondas, Stoch o RSI'],
+      ['sommiBear', 'Sommi bajista (bandera o diamante)', 'Bandera o diamante bajista de Sommi'],
+      ['smallSell', 'Punto pequeño de venta', 'Cualquier cruce de ondas hacia abajo'],
+    ],
+    calc(bars, p, ctx){
       const N = bars.length, t = i => bars[i].time;
-      // ondas (WaveTrend de LazyBear)
-      const s0 = src(bars, p.wtSrc);
-      const esa = ema(s0, p.wtChannelLen);
-      const de = sparse(esa.map((e, i) => e == null ? null : Math.abs(s0[i] - e)), v => ema(v, p.wtChannelLen));
-      const ci = esa.map((e, i) => e == null || de[i] == null ? null : de[i] === 0 ? 0 : (s0[i] - e) / (0.015 * de[i]));
-      const wt1 = sparse(ci, v => ema(v, p.wtAverageLen));
-      const wt2 = sparse(wt1, v => sma(v, p.wtMALen));
-      const vw = wt1.map((v, i) => v == null || wt2[i] == null ? null : v - wt2[i]);
+      const wt = wavetrend(bars, p);
+      const { wt1, wt2, vw } = wt;
       // flujo de dinero (area RSI+MFI)
-      const raw = bars.map(b => b.high === b.low ? 0 : (b.close - b.open) / (b.high - b.low) * p.mfiMult);
-      const mfi = sma(raw, p.mfiPeriod).map(v => v == null ? null : v - p.mfiPosY);
+      const mfi = vmcMfi(bars, p);
       // RSI
       const rsi = rsiValues(src(bars, p.rsiSrc), p.rsiLen);
       // Stoch RSI
@@ -946,56 +1130,107 @@ const DEFS = {
       const isBear2 = c => p.wtDivAddShow && ((p.wtShowDiv && wtD2.bear.has(c)) || (p.wtShowHiddenDiv && wtD2.hbear.has(c)));
       const isBull2 = c => p.wtDivAddShow && ((p.wtShowDiv && wtD2.bull.has(c)) || (p.wtShowHiddenDiv && wtD2.hbull.has(c)));
       const rHB = c => (p.hiddenNoLimits ? rNl : rD).hbear.has(c), rHL = c => (p.hiddenNoLimits ? rNl : rD).hbull.has(c);
-      // puntos: cruces de ondas, compra/venta en sobreventa/sobrecompra, divergencias y dorado
-      const crossDots = [], sigDots = [], divDots = [], goldDots = [];
+      // ---- otras temporalidades (Sommi y colores MACD). security() sin lookahead: cada vela del grafico toma el
+      // valor de la vela mayor ANTERIOR, salvo la ultima vela de cada periodo (y la vela en curso), como Pine v4 ----
+      const need = { fw: p.sommiFlagShow || p.sommiShowVwap, dia: p.sommiDiamondShow, macd: p.macdWTColorsShow };
+      const pending = [];
+      const htfOf = tf => { if(!ctx || !ctx.htf) return 'chart'; const h = ctx.htf(tf, 2 * wEma(p.wtChannelLen) + wEma(p.wtAverageLen) + 60); if(h == null) pending.push(tf); return h; };
+      let hwtVwap = null;
+      if(need.fw){
+        const h = htfOf(p.sommiVwapTF);
+        if(h === 'chart') hwtVwap = vw;
+        else if(h && h.length) hwtVwap = mapHtfOff(bars, h, wavetrend(h, p).vw);
+      }
+      let dir1 = null, dir2 = null;
+      if(need.dia){
+        const haDir = tf => { const h = htfOf(tf); if(h === 'chart') return heikinDir(bars); if(!h || !h.length) return null; return mapHtf(bars, h, heikinDir(h)); };
+        dir1 = haDir(p.sommiHTCRes); dir2 = haDir(p.sommiHTCRes2);
+      }
+      let mWT1 = null, mWT2 = null;
+      if(need.macd){
+        const h = htfOf(p.macdWTColorsTF);
+        const base = h === 'chart' ? bars : h && h.length ? h : null;
+        if(base){
+          const c = base.map(b => b.close), f = ema(c, 28), s = ema(c, 42);
+          const m = c.map((_, i) => f[i] == null || s[i] == null ? null : f[i] - s[i]);
+          const sig = sparse(m, v => sma(v, 9)), hm = vmcMfi(base, p);
+          const map = arr => h === 'chart' ? arr : mapHtfOff(bars, base, arr);
+          const M = map(m), S = map(sig), HM = map(hm);
+          mWT1 = []; mWT2 = [];
+          for(let i = 0; i < N; i++){
+            if(M[i] == null || S[i] == null || HM[i] == null){ mWT1.push(null); mWT2.push(null); continue; }
+            const up = M[i] >= S[i], dn = M[i] <= S[i];
+            mWT1.push(up ? (HM[i] > 0 ? p.cMacdWT1c : p.cMacdWT1a) : dn ? (HM[i] < 0 ? p.cMacdWT1d : p.cMacdWT1b) : null);
+            mWT2.push(up ? (HM[i] < 0 ? p.cMacdWT2c : p.cMacdWT2a) : (HM[i] < 0 ? p.cMacdWT2d : p.cMacdWT2b));
+          }
+        }
+      }
+      // ---- cruces y senales (ta.cross de Pine: el signo de wt1-wt2 cambia de estrictamente < a > o al reves) ----
+      const crossDots = [], sigDots = [], divDots = [], goldDots = [], glyph = [];
+      const sig = { buy: [], buyDiv: [], gold: [], sommiBull: [], smallBuy: [], sell: [], sellDiv: [], sommiBear: [], smallSell: [] };
+      const crossAt = i => i > 0 && wt1[i] != null && wt2[i] != null && wt1[i - 1] != null && wt2[i - 1] != null &&
+        ((wt1[i - 1] <= wt2[i - 1] && wt1[i] > wt2[i]) || (wt1[i - 1] >= wt2[i - 1] && wt1[i] < wt2[i]));
       const divAt = {};
-      const addDiv = (c, value, color) => { divAt[c + ':' + value] = { time: t(c), value, color }; };
+      const addDiv = (c, value, color) => { if(color) divAt[c + ':' + value] = { time: t(c), value, color }; };
+      const greenA = a => hexA(p.cBuyCircle, a), redA = a => hexA(p.cSellCircle, a);
+      // valuewhen(wtFractalBot, src[2], 0)[2]: el fondo (con limites) confirmado hasta 2 velas antes
+      const bots = wtD.bots; let bp = -1;
       for(let i = 1; i < N; i++){
-        if(wt1[i] == null || wt2[i] == null || wt1[i - 1] == null || wt2[i - 1] == null) continue;
-        const cross = Math.sign(wt1[i] - wt2[i]) !== Math.sign(wt1[i - 1] - wt2[i - 1]);
-        if(!cross) continue;
-        const up = wt2[i] - wt1[i] <= 0;
-        crossDots.push({ time: t(i), value: wt2[i], color: hexA(wt2[i] - wt1[i] > 0 ? p.cSellDot : p.cBuyDot, 0.85) });
-        if(p.wtBuyShow && up && wt2[i] <= p.osLevel) sigDots.push({ time: t(i), value: -107, color: 'rgba(63,255,0,0.5)' });
-        if(p.wtSellShow && !up && wt2[i] >= p.obLevel) sigDots.push({ time: t(i), value: 105, color: 'rgba(255,0,0,0.5)' });
-      }
-      if(p.wtDivShow){
-        new Set([...wtD.bots, ...wtD2.bots, ...rD.bots, ...sD.bots]).forEach(c => {
-          const w = p.wtShowDiv && wtD.bull.has(c), w2 = p.wtShowDiv && wtD2.bull.has(c);
-          if(w || w2 || (p.stochShowDiv && sD.bull.has(c)) || (p.rsiShowDiv && rD.bull.has(c)))
-            addDiv(c, -106, w ? '#3fff00' : w2 ? 'rgba(63,255,0,0.4)' : '#3fff00');
-        });
-        new Set([...wtD.tops, ...wtD2.tops, ...rD.tops, ...sD.tops]).forEach(c => {
-          const w = p.wtShowDiv && wtD.bear.has(c), w2 = p.wtShowDiv && wtD2.bear.has(c);
-          if(w || w2 || (p.stochShowDiv && sD.bear.has(c)) || (p.rsiShowDiv && rD.bear.has(c)))
-            addDiv(c, 106, w ? '#ff0000' : w2 ? 'rgba(255,0,0,0.4)' : '#ff0000');
-        });
-      }
-      if(p.wtGoldShow){
-        wtD.bots.forEach(c => {
-          const c0 = wtD.prevBot[c], i = c + 2;
-          if(c0 == null || i >= N) return;
-          const bull = (p.wtShowDiv && wtD.bull.has(c)) || (p.rsiShowDiv && rD.bull.has(c));
-          if(bull && wt2[c0] <= p.osLevel3 && wt2[i] > p.osLevel3 && wt2[c0] - wt2[i] <= -5 && rsi[c0] != null && rsi[c0] < 30)
-            goldDots.push({ time: t(c), value: -106, color: 'rgba(226,164,0,0.85)' });
-        });
+        const c = i - 2;
+        const cross = crossAt(i), up = cross && wt2[i] - wt1[i] <= 0, dn = cross && wt2[i] - wt1[i] >= 0;
+        if(cross){
+          crossDots.push({ time: t(i), value: wt2[i], color: hexA(wt2[i] - wt1[i] > 0 ? p.cSellDot : p.cBuyDot, 0.85) });
+          if(up) sig.smallBuy.push(i); if(dn) sig.smallSell.push(i);
+        }
+        const buy = up && wt2[i] <= p.osLevel, sell = dn && wt2[i] >= p.obLevel;
+        if(buy){ sig.buy.push(i); if(p.wtBuyShow) sigDots.push({ time: t(i), value: -107, color: greenA(0.5) }); }
+        if(sell){ sig.sell.push(i); if(p.wtSellShow) sigDots.push({ time: t(i), value: 105, color: redA(0.5) }); }
+        if(c >= 0){
+          const wB = wtD.bull.has(c), wB2 = wtD2.bull.has(c), wS = wtD.bear.has(c), wS2 = wtD2.bear.has(c);
+          const buyDiv = (p.wtShowDiv && wB) || (p.wtShowDiv && wB2) || (p.stochShowDiv && sD.bull.has(c)) || (p.rsiShowDiv && rD.bull.has(c));
+          const sellDiv = (p.wtShowDiv && wS) || (p.wtShowDiv && wS2) || (p.stochShowDiv && sD.bear.has(c)) || (p.rsiShowDiv && rD.bear.has(c));
+          if(buyDiv){ sig.buyDiv.push(i); if(p.wtDivShow && p.wtBuyShow) addDiv(c, -106, wB ? greenA(0.85) : wB2 ? greenA(0.4) : p.rsiShowDiv ? greenA(0.85) : null); }
+          if(sellDiv){ sig.sellDiv.push(i); if(p.wtDivShow && p.wtSellShow) addDiv(c, 106, wS ? redA(0.85) : wS2 ? redA(0.4) : rD.bear.has(c) ? redA(0.85) : null); }
+          while(bp + 1 < bots.length && bots[bp + 1] <= i - 4) bp++;
+          const c0 = bp >= 0 ? bots[bp] : null;
+          if(((p.wtShowDiv && wB) || (p.rsiShowDiv && rD.bull.has(c))) && c0 != null && wt2[c0] <= p.osLevel3 && wt2[i] > p.osLevel3 && wt2[c0] - wt2[i] <= -5 && rsi[c0] != null && rsi[c0] < 30){
+            sig.gold.push(i); if(p.wtGoldShow) goldDots.push({ time: t(c), value: -106, color: hexA(p.cGold, 0.85) });
+          }
+        }
+        if(cross && hwtVwap && hwtVwap[i] != null && mfi[i] != null){
+          if(mfi[i] < p.soomiRSIMFIBearLevel && wt2[i] > p.soomiFlagWTBearLevel && dn && hwtVwap[i] < p.sommiVwapBearLevel){ sig.sommiBear.push(i); if(p.sommiFlagShow) glyph.push({ time: t(i), value: 108, char: '⚑', color: p.cSommiBear }); }
+          if(mfi[i] > p.soomiRSIMFIBullLevel && wt2[i] < p.soomiFlagWTBullLevel && up && hwtVwap[i] > p.sommiVwapBullLevel){ sig.sommiBull.push(i); if(p.sommiFlagShow) glyph.push({ time: t(i), value: -108, char: '⚑', color: p.cSommiBull }); }
+        }
+        if(cross && dir1 && dir2 && dir1[i] != null && dir2[i] != null){
+          if(wt2[i] >= p.soomiDiamondWTBearLevel && dn && !dir1[i] && !dir2[i]){ if(!sig.sommiBear.includes(i)) sig.sommiBear.push(i); if(p.sommiDiamondShow) glyph.push({ time: t(i), value: 108, char: '◆', color: p.cSommiBear }); }
+          if(wt2[i] <= p.soomiDiamondWTBullLevel && up && dir1[i] && dir2[i]){ if(!sig.sommiBull.includes(i)) sig.sommiBull.push(i); if(p.sommiDiamondShow) glyph.push({ time: t(i), value: -108, char: '◆', color: p.cSommiBull }); }
+        }
       }
       Object.values(divAt).sort((a, b) => a.time - b.time || a.value - b.value).forEach(d => divDots.push(d));
-      const dedupe = arr => { const m = new Map(); arr.forEach(x => m.set(x.time, x)); return [...m.values()].sort((a, b) => a.time - b.time); };
+      const dedupe = arr => { const m = new Map(); arr.forEach(x => m.set(x.time + ':' + x.value, x)); return [...m.values()].sort((a, b) => a.time - b.time); };
+      const wtSer = (vals, colors, a) => { const out = []; for(let i = 0; i < N; i++){ if(vals[i] == null || !isFinite(vals[i])) continue;
+        const pt = { time: t(i), value: vals[i] };
+        if(colors){ const cc = colors[i] ? hexA(colors[i], a) : 'rgba(0,0,0,0)'; Object.assign(pt, { topLineColor: cc, bottomLineColor: cc, topFillColor1: cc, topFillColor2: cc, bottomFillColor1: cc, bottomFillColor2: cc }); }
+        out.push(pt); } return out; };
+      const notes = [];
+      if(pending.length) notes.push('cargando ' + [...new Set(pending)].join(', '));
       return {
         zero: bars.map(b => ({ time: b.time, value: 0 })),
         mfiBar: mfi.map((v, i) => v == null ? null : { time: t(i), value: -95, color: hexA(v > 0 ? p.cMfiUp : p.cMfiDn, 0.25) }).filter(Boolean),
-        wt1: toSeries(bars, wt1), wt2: toSeries(bars, wt2), vwap: toSeries(bars, vw), mfi: toSeries(bars, mfi),
+        wt1: wtSer(wt1, mWT1, 1), wt2: wtSer(wt2, mWT2, 0.8), vwap: toSeries(bars, vw), mfi: toSeries(bars, mfi),
         divBear: fracLine(bars, wt2, wtD.tops, isBear, p.cBearDiv), divBull: fracLine(bars, wt2, wtD.bots, isBull, p.cBullDiv),
-        divBear2: fracLine(bars, wt2, wtD2.tops, isBear2, p.cBearDiv), divBull2: fracLine(bars, wt2, wtD2.bots, isBull2, p.cBullDiv),
+        divBear2: fracLine(bars, wt2, wtD2.tops, isBear2, p.cDiv2Bear), divBull2: fracLine(bars, wt2, wtD2.bots, isBull2, p.cDiv2Bull),
         rsi: rsi.map((v, i) => v == null ? null : { time: t(i), value: v, color: hexA(v <= p.rsiOversold ? p.cRsiOs : v >= p.rsiOverbought ? p.cRsiOb : p.cRsiMid, 0.75) }).filter(Boolean),
-        rsiDivBear: fracLine(bars, rsi, rD.tops, c => (p.rsiShowDiv && rD.bear.has(c)) || (p.rsiShowHiddenDiv && rHB(c)), '#e60000'),
-        rsiDivBull: fracLine(bars, rsi, rD.bots, c => (p.rsiShowDiv && rD.bull.has(c)) || (p.rsiShowHiddenDiv && rHL(c)), '#38ff42'),
+        rsiDivBear: fracLine(bars, rsi, rD.tops, c => (p.rsiShowDiv && rD.bear.has(c)) || (p.rsiShowHiddenDiv && rHB(c)), p.cRsiDivBear),
+        rsiDivBull: fracLine(bars, rsi, rD.bots, c => (p.rsiShowDiv && rD.bull.has(c)) || (p.rsiShowHiddenDiv && rHL(c)), p.cRsiDivBull),
         stochK: toSeries(bars, kVal), stochD: toSeries(bars, dd),
-        stochDivBear: fracLine(bars, kVal, sD.tops, c => (p.stochShowDiv && sD.bear.has(c)) || (p.stochShowHiddenDiv && sD.hbear.has(c)), '#e60000'),
-        stochDivBull: fracLine(bars, kVal, sD.bots, c => (p.stochShowDiv && sD.bull.has(c)) || (p.stochShowHiddenDiv && sD.hbull.has(c)), '#38ff42'),
+        stochDivBear: fracLine(bars, kVal, sD.tops, c => (p.stochShowDiv && sD.bear.has(c)) || (p.stochShowHiddenDiv && sD.hbear.has(c)), p.cRsiDivBear),
+        stochDivBull: fracLine(bars, kVal, sD.bots, c => (p.stochShowDiv && sD.bull.has(c)) || (p.stochShowHiddenDiv && sD.hbull.has(c)), p.cRsiDivBull),
         tc1: tc, tc2: tc,
+        fwave: hwtVwap ? toSeries(bars, sparse(hwtVwap, v => ema(v, 3))) : [],
         crossDots, sigDots: dedupe(sigDots), divDots: dedupe(divDots), goldDots,
+        _glyph: { sommi: glyph }, _raw: { stochK: kVal, stochD: dd }, _sig: Object.fromEntries(Object.entries(sig).map(([k, v]) => [k, v.map(t)])),
+        _notice: notes.length ? notes.join(' · ') : null,
       };
     },
   },
@@ -1050,5 +1285,5 @@ const DEFS = {
   },
 };
 
-window.GPIndicadores = { DEFS, UP, DOWN, hexA, volumeProfile, smcCompute, MA_TYPES, MA_TFS, MA_COLORS, MA_MAX, MA_DEFAULT, maLabel };
+window.GPIndicadores = { trapCompute, wavetrend, mapHtfOff, DEFS, UP, DOWN, hexA, volumeProfile, smcCompute, MA_TYPES, MA_TFS, MA_COLORS, MA_MAX, MA_DEFAULT, maLabel };
 })();

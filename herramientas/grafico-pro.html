@@ -7,7 +7,7 @@
      (es una app a pantalla completa, sin el menu del sitio). Codigo en assets/js/grafico-pro/ y
      assets/css/grafico-pro.css. noindex mientras sea beta. -->
 <meta name="robots" content="noindex">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://s3.tradingview.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https://assets.coincap.io https://coin-images.coingecko.com; connect-src 'self' https://skillcash-calendario.juanchodigital86.workers.dev https://nbvgyouzjscwtfukzxok.supabase.co https://skillcash-mercados.juanchodigital86.workers.dev wss://fapi.bitunix.com https://api.bitget.com wss://ws.bitget.com https://api.bybit.com wss://stream.bybit.com https://data-api.binance.vision wss://data-stream.binance.vision https://fapi.binance.com wss://fstream.binance.com https://www.okx.com wss://ws.okx.com https://api.exchange.coinbase.com wss://ws-feed.exchange.coinbase.com https://api.kraken.com wss://ws.kraken.com https://api.gateio.ws wss://api.gateio.ws wss://fx-ws.gateio.ws https://api.huobi.pro wss://api.huobi.pro https://api.crypto.com wss://stream.crypto.com https://api.coingecko.com; frame-src https://www.tradingview-widget.com https://s.tradingview.com https://www.tradingview.com https://s3.tradingview.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://s3.tradingview.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https://assets.coincap.io https://coin-images.coingecko.com; connect-src 'self' https://skillcash-calendario.juanchodigital86.workers.dev https://nbvgyouzjscwtfukzxok.supabase.co https://skillcash-mercados.juanchodigital86.workers.dev wss://fapi.bitunix.com https://api.bitget.com wss://ws.bitget.com https://api.bybit.com wss://stream.bybit.com https://data-api.binance.vision wss://data-stream.binance.vision https://fapi.binance.com wss://fstream.binance.com https://www.okx.com wss://ws.okx.com https://api.exchange.coinbase.com wss://ws-feed.exchange.coinbase.com https://api.kraken.com wss://ws.kraken.com https://api.gateio.ws wss://api.gateio.ws wss://fx-ws.gateio.ws https://api.huobi.pro wss://api.huobi.pro https://api.crypto.com wss://stream.crypto.com https://api.coingecko.com https://api.hyperliquid.xyz wss://api.hyperliquid.xyz; frame-src 'self' https://www.tradingview-widget.com https://s.tradingview.com https://www.tradingview.com https://s3.tradingview.com; object-src 'none'; base-uri 'self'; form-action 'self'">
 <title>Gráfico Pro – SkillCash Tools</title>
 <meta name="description" content="Gráfico profesional gratis: velas en vivo de Binance, Bitget, Bybit, OKX, Coinbase, Kraken, Gate, HTX, Crypto.com y Bitunix, indicadores sin límite, dibujos y lista de seguimiento.">
 <meta name="theme-color" content="#101418">
@@ -17,7 +17,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
 <link rel="preconnect" href="https://skillcash-mercados.juanchodigital86.workers.dev" crossorigin>
 <script src="/assets/js/grafico-pro/tema.js?v=08345a0c"></script>
-<link rel="stylesheet" href="/assets/css/grafico-pro.css?v=44b85ba9">
+<link rel="stylesheet" href="/assets/css/grafico-pro.css?v=23038d61">
 </head>
 <body>
 <div class="gp-app">
@@ -36,8 +36,13 @@
       <button class="gp-chip" data-scale="log" title="Escala logarítmica (Alt+L)">Log</button>
       <button class="gp-chip" data-scale="pct" title="Escala en porcentaje (Alt+P)">%</button>
     </div>
+    <button class="gp-icon-btn gp-caret" id="gpLayoutBtn" data-menu="gpLayoutMenu" title="Multigráfico: 1, 2 o 4 paneles y sincronización"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4" width="17" height="16" rx="2"/><path d="M12 4v16M3.5 12h17"/></svg></button>
+    <button class="gp-icon-btn" id="gpWsBtn" title="Espacios de trabajo: guardar y abrir distribuciones completas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7.5A2.5 2.5 0 0 1 5.5 5H10l2 2h6.5A2.5 2.5 0 0 1 21 9.5v8a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/></svg></button>
     <button class="gp-icon-btn" id="gpThemeBtn" data-menu="gpThemeMenu" title="Tema: azul, blanco o negro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 0 0 17z" fill="currentColor" stroke="none"/></svg></button>
     <button class="gp-icon-btn" id="gpChartSet" title="Configuración del gráfico (también con doble clic en las velas)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+    <button class="gp-icon-btn" id="gpReplayBtn" title="Bar Replay: reproducir el gráfico vela a vela"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5v14"/><path d="M8 6l8 6-8 6z"/><path d="M19 6v12"/></svg></button>
+    <button class="gp-icon-btn" id="gpAnaBtn" title="Análisis: medir variación, volatilidad, rango y comparar activos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16"/><path d="M6 16l4-5 3 3 5-7"/><circle cx="18" cy="7" r="1.6"/></svg></button>
+    <button class="gp-icon-btn" id="gpMoreBtn" data-menu="gpMoreMenu" title="Más herramientas" aria-label="Más herramientas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="5.5" cy="12" r=".9"/><circle cx="12" cy="12" r=".9"/><circle cx="18.5" cy="12" r=".9"/></svg></button>
     <button class="gp-icon-btn" id="gpShot" title="Descargar imagen del gráfico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
     </div>
     <span class="gp-grow"></span>
@@ -106,7 +111,7 @@
         <div class="gp-detail-head" id="gpDetailHead"></div>
         <div class="gp-detail-body" id="gpDetailBody"></div>
       </section>
-      <p class="gp-watch-foot">Datos en vivo de 10 exchanges (Binance, Bitget, Bybit, OKX, Coinbase, Kraken, Gate, HTX, Crypto.com, Bitunix) y CoinGecko. Gráfico: TradingView Lightweight Charts™.</p>
+      <p class="gp-watch-foot">Datos en vivo de 10 exchanges (Binance, Bitget, Bybit, OKX, Coinbase, Kraken, Gate, HTX, Crypto.com, Bitunix), Hyperliquid (cripto y contratos perpetuos de acciones, índices, materias primas, divisas y bonos) y CoinGecko. Gráfico: TradingView Lightweight Charts™.</p>
       </div>
       <!-- alertas de precio (locales: funcionan con la pagina abierta) -->
       <div class="gp-side-pane" data-pane-side="alertas" hidden>
@@ -188,6 +193,31 @@
   </form>
 </div>
 <div class="gp-menu gp-ctx" id="gpScaleMenu" role="menu" hidden></div>
+<div class="gp-menu gp-layout-menu" id="gpLayoutMenu" role="menu" hidden>
+  <div class="gp-tm-title">Distribución</div>
+  <div class="gp-lay-grid" id="gpLayGrid">
+    <button type="button" data-lay="1" title="Un gráfico"><i class="gp-lay-ic" data-l="1"><b></b></i><span>1</span></button>
+    <button type="button" data-lay="2h" title="Dos gráficos lado a lado"><i class="gp-lay-ic" data-l="2h"><b></b><b></b></i><span>2 columnas</span></button>
+    <button type="button" data-lay="2v" title="Dos gráficos uno encima del otro"><i class="gp-lay-ic" data-l="2v"><b></b><b></b></i><span>2 filas</span></button>
+    <button type="button" data-lay="4" title="Cuatro gráficos en cuadrícula"><i class="gp-lay-ic" data-l="4"><b></b><b></b><b></b><b></b></i><span>Cuadrícula 4</span></button>
+  </div>
+  <div class="gp-tm-title">Sincronizar entre paneles</div>
+  <div class="gp-lay-sync" id="gpLaySync">
+    <label><input type="checkbox" data-sync="symbol"><span>Símbolo</span></label>
+    <label><input type="checkbox" data-sync="tf"><span>Temporalidad</span></label>
+    <label><input type="checkbox" data-sync="cross"><span>Cursor (cruz)</span></label>
+    <label><input type="checkbox" data-sync="range"><span>Rango de tiempo</span></label>
+    <label><input type="checkbox" data-sync="zoom"><span>Zoom</span></label>
+    <label><input type="checkbox" data-sync="scroll"><span>Desplazamiento</span></label>
+  </div>
+  <p class="gp-lay-note" id="gpLayNote">Cada panel tiene su propio par, temporalidad, indicadores y dibujos.</p>
+</div>
+<div class="gp-menu gp-more-menu" id="gpMoreMenu" role="menu" hidden>
+  <button type="button" data-more-go="gpLayoutBtn">Multigráfico<small>1, 2 o 4 paneles</small></button>
+  <button type="button" data-more-go="gpWsBtn">Espacios de trabajo<small>guardar y abrir</small></button>
+  <button type="button" data-more-go="gpReplayBtn">Bar Replay<small>vela a vela</small></button>
+  <button type="button" data-more-go="gpAnaBtn">Análisis<small>medir y comparar</small></button>
+</div>
 <div class="gp-menu gp-theme-menu" id="gpThemeMenu" role="menu" hidden>
   <button type="button" data-theme="azul"><i class="gp-theme-sw" data-t="azul"></i>Azul<small>original</small></button>
   <button type="button" data-theme="blanco"><i class="gp-theme-sw" data-t="blanco"></i>Blanco<small>claro</small></button>
@@ -203,6 +233,12 @@
 </div>
 
 <!-- ventanas -->
+<div class="gp-modal" id="gpWsModal" hidden>
+  <div class="gp-dialog gp-dialog-ws" role="dialog" aria-label="Espacios de trabajo">
+    <div class="gp-dialog-head"><b>Espacios de trabajo</b><button class="gp-icon-btn" data-close title="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="gp-ws-body" id="gpWsBody"></div>
+  </div>
+</div>
 <div class="gp-modal gp-modal-sym" id="gpSymModal" hidden>
   <div class="gp-dialog gp-dialog-sym" role="dialog" aria-label="Buscar símbolo">
     <div class="gp-ss-head">
@@ -245,12 +281,15 @@
 <script src="/assets/vendor/lightweight-charts-5.3.0/lightweight-charts.standalone.production.js"></script>
 <script src="/assets/js/grafico-pro/datos.js?v=6aa549ab"></script>
 <script src="/assets/js/grafico-pro/datos-mas.js?v=f2b30425"></script>
-<script src="/assets/js/grafico-pro/indicadores.js?v=55c51e0d"></script>
+<script src="/assets/js/grafico-pro/mercados.js?v=23042c52"></script>
+<script src="/assets/js/grafico-pro/indicadores.js?v=9afe1c4d"></script>
 <script src="/assets/js/grafico-pro/dibujos-mas.js?v=f6a114fe"></script>
 <script src="/assets/js/grafico-pro/dibujos.js?v=2a1ae681"></script>
 <script src="/assets/js/grafico-pro/dibujos-ui.js?v=ab1f2a3a"></script>
-<script src="/assets/js/grafico-pro/app.js?v=861694fd"></script>
-<script src="/assets/js/grafico-pro/panel.js?v=d5590b91"></script>
+<script src="/assets/js/grafico-pro/app.js?v=876904f0"></script>
+<script src="/assets/js/grafico-pro/analisis.js?v=8b123816"></script>
+<script src="/assets/js/grafico-pro/panel.js?v=f08c20e3"></script>
+<script src="/assets/js/grafico-pro/multi.js?v=b5093283"></script>
 <script src="/assets/js/calendario-economico.js?v=3ccb1c82"></script>
 </body>
 </html>

@@ -16,7 +16,7 @@ if(!aside || !rail) return;
 const SIDES = ['lista', 'alertas', 'arbol', 'calendario', 'notif'];
 const SIDE_NAME = { lista: 'Lista', alertas: 'Alertas', arbol: 'Objetos', calendario: 'Calendario', notif: 'Avisos' };
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-const draw = () => window.gpDraw;
+const draw = () => (window.GPMulti && window.GPMulti.on() && window.GPMulti.activeDraw()) || window.gpDraw; // con varios paneles: el del panel activo
 const TOUCH = window.matchMedia ? matchMedia('(hover: none)').matches : false;
 state.side = SIDES.includes(state.side) ? state.side : 'lista';
 
@@ -117,10 +117,11 @@ window.addEventListener('online', () => notify('system', 'Conexión restablecida
 const AKEY = 'skc-gp-alertas';
 let alerts = loadAlerts();
 function loadAlerts(){ try { const a = JSON.parse(localStorage.getItem(AKEY) || '[]'); return Array.isArray(a) ? a.filter(x => x && x.id && A.parseSymbolId(x.sym)) : []; } catch(e){ return []; } }
-function saveAlerts(){ try { localStorage.setItem(AKEY, JSON.stringify(alerts)); } catch(e){ A.toast('⚠ No se pudieron guardar las alertas: el navegador no tiene más espacio.'); } paintBadges(); A.setAlertLines && A.setAlertLines(alerts.filter(a => a.on && a.sym === state.symbol)); }
+function saveAlerts(){ try { localStorage.setItem(AKEY, JSON.stringify(alerts)); } catch(e){ A.toast('⚠ No se pudieron guardar las alertas: el navegador no tiene más espacio.'); } paintBadges(); A.setAlertLines && A.setAlertLines(alerts.filter(a => a.on && a.sym === state.symbol && a.cond !== 'rule')); }
 const COND = {
   crossUp: 'Cruza hacia arriba', crossDown: 'Cruza hacia abajo', cross: 'Cruza (cualquier dirección)', above: 'Mayor que', below: 'Menor que',
   enter: 'Entra en el rango', exit: 'Sale del rango', pctUp: 'Sube un % (desde que se crea)', pctDown: 'Baja un % (desde que se crea)', line: 'Cruza el dibujo',
+  rule: 'Indicador, volumen o combinada (Y / O)',
 };
 const LINE_T = ['hline', 'hray', 'trend', 'ray', 'extline', 'infoline', 'trendangle', 'crossline'];
 const fmtP = (v, sym) => A.fmtPx(v, sym);
@@ -129,13 +130,14 @@ function condText(a){
   if(a.cond === 'enter' || a.cond === 'exit') return COND[a.cond] + ' ' + P(Math.min(a.p1, a.p2)) + ' – ' + P(Math.max(a.p1, a.p2));
   if(a.cond === 'pctUp' || a.cond === 'pctDown') return COND[a.cond].replace(' un %', ' ' + a.p1 + ' %') + ' (desde ' + P(a.base) + ')';
   if(a.cond === 'line') return 'Cruza ' + (a.dname || 'el dibujo');
+  if(a.cond === 'rule') return rulesText(a);
   return COND[a.cond] + ' ' + P(a.p1);
 }
 /* precio de una linea dibujada AHORA (interpolando en el tiempo; con velas regulares es lo mismo que por velas) */
 function drawingOf(a){
   let list = null;
-  if(a.sym === state.symbol && draw()) list = draw().all();
-  else { try { list = JSON.parse(localStorage.getItem('skc-gp-dibujos:' + a.sym) || '[]'); } catch(e){ list = []; } }
+  if(a.sym === state.symbol && draw() && !(a.dk && window.GPMulti && window.GPMulti.on())) list = draw().all();
+  else { try { list = JSON.parse(localStorage.getItem(a.dk || 'skc-gp-dibujos:' + a.sym) || '[]'); } catch(e){ list = []; } } // dk: dibujo de un panel del multigrafico
   return (list || []).find(d => d && d.id === a.did) || null;
 }
 function linePrice(d, now){
@@ -153,13 +155,161 @@ function linePrice(d, now){
   if((now >= lo && now <= hi) || (st.extR && now > hi) || (st.extL && now < lo)) return v;
   return null;
 }
+/* --- alertas con REGLAS (dic-2026): senales de indicadores, lineas de indicadores (cruces y niveles, tambien cruces
+   de medias), volumen alto y precio, combinadas con Y / O. Se revisan AL CIERRE de cada vela (sin repintado), con
+   los valores que el grafico ya calculo, y solo mientras ese par y esa temporalidad estan abiertos en un grafico de
+   esta pagina (cualquier panel del multigrafico). Una vez por vela como maximo. */
+const R_TYPES = { price: 'Precio de cierre', sig: 'Señal de indicador', line: 'Línea de indicador', vol: 'Volumen alto' };
+const R_OPS = { crossUp: 'cruza hacia arriba', crossDown: 'cruza hacia abajo', cross: 'cruza', above: 'mayor que', below: 'menor que' };
+/* graficos de donde salen los indicadores: con varios paneles, el del panel activo */
+function chartApp(){ try { if(window.GPMulti && window.GPMulti.on() && window.GPMulti.activeApp) return window.GPMulti.activeApp() || A; } catch(e){} return A; }
+function outsOf(app){ try { return app.indOutputs(); } catch(e){ return []; } }
+function ruleText(r, outs){
+  const ind = id => { const o = (outs || []).find(x => x.id === id); return o ? o.name : 'indicador'; };
+  const plot = (id, k) => { const o = (outs || []).find(x => x.id === id), p = o && o.plots.find(x => x.key === k); return p ? p.name : k; };
+  if(r.t === 'price') return 'Cierre ' + R_OPS[r.op] + ' ' + r.v;
+  if(r.t === 'sig'){ const o = (outs || []).find(x => x.id === r.ind), s = o && o.alerts.find(x => x.key === r.key); return ind(r.ind) + ': ' + (s ? s.name : r.key); }
+  if(r.t === 'line') return ind(r.ind) + ' ' + plot(r.ind, r.a) + ' ' + R_OPS[r.op] + ' ' + (r.b ? plot(r.ind, r.b) : r.lvl);
+  if(r.t === 'vol') return 'Volumen > ' + r.mult + '× su media de 20 velas';
+  return '';
+}
+function rulesText(a){
+  const outs = a.names ? null : outsOf(chartApp());
+  const txt = (a.rules || []).map((r, i) => (a.names && a.names[i]) || ruleText(r, outs));
+  return txt.join(a.join === 'or' ? ' O ' : ' Y ') + ' · ' + (A.tfLabel ? A.tfLabel(a.tf) : a.tf) + ' al cierre';
+}
+function valAt(arr, t){
+  if(!Array.isArray(arr)) return null;
+  for(let i = arr.length - 1; i >= 0 && i >= arr.length - 400; i--){ const x = arr[i]; if(!x) continue; if(x.time === t) return x.value != null && isFinite(x.value) ? x.value : null; if(x.time < t) return null; }
+  return null;
+}
+/* null = no se puede evaluar (indicador quitado / sin datos); true / false */
+function ruleHit(r, bars, j){
+  const t = bars[j].time, tp = j > 0 ? bars[j - 1].time : null;
+  const cmp = (prev, cur, lvPrev, lv) => {
+    if(cur == null || lv == null) return null;
+    if(r.op === 'above') return cur > lv;
+    if(r.op === 'below') return cur < lv;
+    if(prev == null || lvPrev == null) return null;
+    const up = prev <= lvPrev && cur > lv, dn = prev >= lvPrev && cur < lv;
+    return r.op === 'crossUp' ? up : r.op === 'crossDown' ? dn : (up || dn);
+  };
+  if(r.t === 'price') return cmp(j > 0 ? bars[j - 1].close : null, bars[j].close, +r.v, +r.v);
+  if(r.t === 'vol'){
+    if(j < 20) return null;
+    let s = 0; for(let i = j - 20; i < j; i++) s += bars[i].volume || 0;
+    const avg = s / 20; if(!(avg > 0)) return null;
+    return (bars[j].volume || 0) > avg * (+r.mult || 2);
+  }
+  const out = A.indOut(r.ind); if(!out) return null;
+  if(r.t === 'sig'){ const L = out._sig && out._sig[r.key]; if(!Array.isArray(L)) return null; return L.includes(t); }
+  if(r.t === 'line'){
+    const a1 = valAt(out[r.a], t), a0 = tp != null ? valAt(out[r.a], tp) : null;
+    const b1 = r.b ? valAt(out[r.b], t) : +r.lvl, b0 = r.b ? (tp != null ? valAt(out[r.b], tp) : null) : +r.lvl;
+    return cmp(a0, a1, b0, b1);
+  }
+  return null;
+}
+let ruleBusy = false;
+function checkRules(){
+  if(ruleBusy || (A.replaying && A.replaying())) return; // en Bar Replay no se disparan alertas
+  const list = alerts.filter(a => a.on && a.cond === 'rule' && a.sym === state.symbol && a.tf === state.tf);
+  if(!list.length) return;
+  const bars = A.bars(); if(!bars || bars.length < 3) return;
+  const j = bars.length - 2, t = bars[j].time; // ultima vela CERRADA (la ultima esta en formacion)
+  ruleBusy = true;
+  try {
+    list.forEach(a => {
+      if(a.lastBar != null && a.lastBar >= t) return;
+      const res = (a.rules || []).map(r => ruleHit(r, bars, j));
+      if(!res.length || res.some(x => x === null)){ a.lastBar = t; return; }
+      const hit = a.join === 'or' ? res.some(Boolean) : res.every(Boolean);
+      a.lastBar = t;
+      if(!hit) return;
+      const fresh = loadAlerts().find(x => x.id === a.id); // otro panel / pestana ya aviso esta vela?
+      if(fresh && fresh.lastBar != null && fresh.lastBar >= t && fresh.lastFired && Date.now() - fresh.lastFired < 120000) return;
+      fire(a, bars[j].close);
+    });
+  } finally { ruleBusy = false; }
+}
+if(Array.isArray(A._onIndicators)) A._onIndicators.push(checkRules);
+function defaultRule(outs){
+  const s = outs.find(o => o.alerts.length);
+  if(s) return { t: 'sig', ind: s.id, key: s.alerts[0].key };
+  const l = outs.find(o => o.plots.length);
+  if(l) return { t: 'line', ind: l.id, a: l.plots[0].key, op: 'crossUp', lvl: 50, b: '' };
+  return { t: 'vol', mult: 2 };
+}
+function ruleRowHtml(r, i, outs, n){
+  const opt = (v, cur, txt) => '<option value="' + esc(v) + '"' + (String(v) === String(cur) ? ' selected' : '') + '>' + esc(txt) + '</option>';
+  const indSel = (filter) => '<select name="ri' + i + '">' + outs.filter(filter).map(o => opt(o.id, r.ind, o.name)).join('') + '</select>';
+  let f = '';
+  if(r.t === 'price') f = '<select name="ro' + i + '">' + Object.keys(R_OPS).map(k => opt(k, r.op, R_OPS[k])).join('') + '</select><input type="number" step="any" name="rv' + i + '" value="' + (r.v != null ? r.v : '') + '" placeholder="Precio" required>';
+  else if(r.t === 'sig'){
+    const o = outs.find(x => x.id === r.ind) || outs.find(x => x.alerts.length);
+    f = indSel(x => x.alerts.length) + '<select name="rk' + i + '">' + (o ? o.alerts.map(s => opt(s.key, r.key, s.name)).join('') : '') + '</select>';
+  } else if(r.t === 'line'){
+    const o = outs.find(x => x.id === r.ind) || outs.find(x => x.plots.length);
+    const pl = o ? o.plots : [];
+    f = indSel(x => x.plots.length) + '<select name="ra' + i + '">' + pl.map(p => opt(p.key, r.a, p.name)).join('') + '</select>' +
+      '<select name="ro' + i + '">' + Object.keys(R_OPS).map(k => opt(k, r.op, R_OPS[k])).join('') + '</select>' +
+      '<select name="rb' + i + '">' + opt('', r.b || '', 'un nivel…') + pl.filter(p => p.key !== r.a).map(p => opt(p.key, r.b, p.name)).join('') + '</select>' +
+      (r.b ? '' : '<input type="number" step="any" name="rl' + i + '" value="' + (r.lvl != null ? r.lvl : '') + '" placeholder="Nivel" required>');
+  } else if(r.t === 'vol') f = '<span class="gp-al-rtxt">mayor que</span><input type="number" step="0.1" min="1" name="rm' + i + '" value="' + (r.mult || 2) + '" required><span class="gp-al-rtxt">× la media de 20 velas</span>';
+  return '<div class="gp-al-rule" data-ri="' + i + '"><select name="rt' + i + '">' + Object.keys(R_TYPES).filter(k => (k !== 'sig' || outs.some(o => o.alerts.length)) && (k !== 'line' || outs.some(o => o.plots.length))).map(k => opt(k, r.t, R_TYPES[k])).join('') + '</select>' + f +
+    (n > 1 ? '<button type="button" class="gp-icon-btn" data-rdel="' + i + '" title="Quitar esta condición">✕</button>' : '') + '</div>';
+}
+function rulesFormHtml(f){
+  const outs = outsOf(chartApp());
+  if(!f.rules || !f.rules.length) f.rules = [defaultRule(outs)];
+  const sameChart = f.sym === state.symbol;
+  return '<div class="gp-al-rules">' + f.rules.map((r, i) => ruleRowHtml(r, i, outs, f.rules.length)).join('') + '</div>' +
+    '<div class="gp-al-rbar">' + (f.rules.length > 1 ? '<label class="gp-al-f gp-al-join"><span>Unir con</span><select name="join"><option value="and"' + (f.join !== 'or' ? ' selected' : '') + '>Y (todas a la vez)</option><option value="or"' + (f.join === 'or' ? ' selected' : '') + '>O (cualquiera)</option></select></label>' : '') +
+    (f.rules.length < 6 ? '<button type="button" class="gp-link" data-radd>+ Añadir condición</button>' : '') + '</div>' +
+    '<p class="gp-muted gp-al-note">Se revisa al <b>cierre de cada vela de ' + esc(A.tfLabel ? A.tfLabel(f.tf || state.tf) : (f.tf || state.tf)) + '</b> (sin repintado) y solo mientras <b>' + esc(A.shortLabel(f.sym)) +
+    '</b> en esa temporalidad está abierto en un gráfico de Gráfico Pro (en cualquier panel).' + (sameChart ? '' : ' <b>Ahora no es el gráfico abierto.</b>') +
+    (outs.length ? '' : ' Agrega indicadores al gráfico para usar sus señales y líneas.') + '</p>';
+}
+function readRules(fd, n){
+  const out = [];
+  for(let i = 0; i < n; i++){
+    const t = fd.get('rt' + i); if(!t) continue;
+    const prev = (editing && editing.rules && editing.rules[i]) || {};
+    const r = { t };
+    if(t !== prev.t){ // cambio de tipo: valores por defecto de ese tipo
+      const outs = outsOf(chartApp());
+      if(t === 'price'){ r.op = 'above'; const cp = curPriceOf(editing.sym); r.v = cp != null ? +(+cp).toPrecision(8) : ''; }
+      else if(t === 'sig'){ const o = outs.find(x => x.alerts.length); if(o){ r.ind = o.id; r.key = o.alerts[0].key; } }
+      else if(t === 'line'){ const o = outs.find(x => x.plots.length); if(o){ r.ind = o.id; r.a = o.plots[0].key; } r.op = 'crossUp'; r.b = ''; r.lvl = 50; }
+      else r.mult = 2;
+      out.push(r); continue;
+    }
+    if(t === 'price'){ r.op = fd.get('ro' + i) || 'above'; r.v = parseFloat(fd.get('rv' + i)); }
+    else if(t === 'sig'){ r.ind = fd.get('ri' + i); r.key = fd.get('rk' + i); if(r.ind !== prev.ind){ const o = outsOf(chartApp()).find(x => x.id === r.ind); r.key = o && o.alerts[0] ? o.alerts[0].key : ''; } }
+    else if(t === 'line'){ r.ind = fd.get('ri' + i); r.a = fd.get('ra' + i); r.op = fd.get('ro' + i) || 'crossUp'; r.b = fd.get('rb' + i) || ''; r.lvl = fd.has('rl' + i) ? parseFloat(fd.get('rl' + i)) : (prev.lvl != null ? prev.lvl : 50);
+      if(r.ind !== prev.ind){ const o = outsOf(chartApp()).find(x => x.id === r.ind); r.a = o && o.plots[0] ? o.plots[0].key : ''; r.b = ''; } }
+    else if(t === 'vol') r.mult = parseFloat(fd.get('rm' + i)) || 2;
+    out.push(r);
+  }
+  return out;
+}
+function rulesValid(o){
+  if(!o.rules || !o.rules.length) return 'Agrega al menos una condición.';
+  for(const r of o.rules){
+    if(r.t === 'price' && !isFinite(r.v)) return 'Escribe un precio válido.';
+    if(r.t === 'sig' && (!r.ind || !r.key)) return 'Elige el indicador y su señal.';
+    if(r.t === 'line' && (!r.ind || !r.a || (!r.b && !isFinite(r.lvl)))) return 'Completa la línea del indicador y el nivel.';
+    if(r.t === 'vol' && !(r.mult >= 1)) return 'El volumen debe ser al menos 1× su media.';
+  }
+  return '';
+}
 /* --- revision de precios --- */
 const last = {};        // sym -> ultimo precio visto
 const armed = {};       // id -> se puede volver a disparar (alertas "cada vez")
 const lastHit = {};     // id -> hora del ultimo aviso en esta pestana (limite de 1 por minuto)
 let unsubs = [], leader = !navigator.locks, subKey = '';
 function resubscribe(){
-  const syms = [...new Set(alerts.filter(a => a.on).map(a => a.sym))].sort(), key = syms.join(',');
+  const syms = [...new Set(alerts.filter(a => a.on && a.cond !== 'rule').map(a => a.sym))].sort(), key = syms.join(',');
   if(key === subKey) return; subKey = key;
   unsubs.forEach(f => { try { f(); } catch(e){} }); unsubs = [];
   if(!leader) return;
@@ -191,7 +341,7 @@ function onPrice(sym, cur){
   if(!isFinite(cur)) return;
   const prev = last[sym]; last[sym] = cur;
   alerts.forEach(a => {
-    if(!a.on || a.sym !== sym) return;
+    if(!a.on || a.sym !== sym || a.cond === 'rule') return;
     const hit = check(a, prev, cur);
     if(LEVEL_T.includes(a.cond) && !hit){ armed[a.id] = true; return; } // "mayor que" vuelve a avisar solo despues de dejar de cumplirse
     if(!hit) return;
@@ -246,10 +396,10 @@ function formHtml(f){
     '<div class="gp-al-sym"><span class="gp-w-logo">' + A.coinLogo(base, 'gp-logo-sm') + A.exLogo(p.ex, 'gp-w-exbadge') + '</span><b>' + esc(A.shortLabel(f.sym)) + '</b><small>' + esc(A.exLabel(p.ex)) + '</small>' +
       (f.did ? '' : '<button type="button" class="gp-set-reset" data-achsym>Cambiar</button>') + '</div>' +
     '<label class="gp-al-f"><span>Condición</span><select name="cond">' + condOpts + '</select></label>' +
-    (line ? '<p class="gp-muted gp-al-note">Avisa cuando el precio cruce <b>' + esc(f.dname || 'el dibujo') + '</b>. Si mueves el dibujo, la alerta lo sigue.</p>'
+    (f.cond === 'rule' ? rulesFormHtml(f) : line ? '<p class="gp-muted gp-al-note">Avisa cuando el precio cruce <b>' + esc(f.dname || 'el dibujo') + '</b>. Si mueves el dibujo, la alerta lo sigue.</p>'
       : '<label class="gp-al-f"><span>' + (two ? 'Desde' : pct ? 'Porcentaje (%)' : 'Precio') + '</span><input type="number" step="any" inputmode="decimal" name="p1" value="' + (f.p1 != null ? f.p1 : '') + '" required></label>' +
         (two ? '<label class="gp-al-f"><span>Hasta</span><input type="number" step="any" inputmode="decimal" name="p2" value="' + (f.p2 != null ? f.p2 : '') + '" required></label>' : '')) +
-    (cp != null && !pct && !line ? '<p class="gp-muted gp-al-note">Precio actual: <button type="button" class="gp-link" data-ause="' + cp + '">' + esc(fmtP(cp, f.sym)) + '</button></p>' : '') +
+    (cp != null && !pct && !line && f.cond !== 'rule' ? '<p class="gp-muted gp-al-note">Precio actual: <button type="button" class="gp-link" data-ause="' + cp + '">' + esc(fmtP(cp, f.sym)) + '</button></p>' : '') +
     (pct ? '<p class="gp-muted gp-al-note">Se mide desde el precio al crearla' + (cp != null ? ' (' + esc(fmtP(cp, f.sym)) + ')' : '') + '.</p>' : '') +
     '<label class="gp-al-f"><span>Frecuencia</span><select name="freq"><option value="once"' + (f.freq !== 'every' ? ' selected' : '') + '>Una sola vez (después se apaga)</option><option value="every"' + (f.freq === 'every' ? ' selected' : '') + '>Cada vez (máx. 1 aviso por minuto)</option></select></label>' +
     '<label class="gp-al-f"><span>Mensaje</span><input type="text" name="msg" maxlength="120" value="' + esc(f.msg || '') + '" placeholder="Opcional (ej.: revisar entrada)"></label>' +
@@ -285,9 +435,11 @@ function readForm(){
   const o = Object.assign({}, editing, { cond: fd.get('cond'), freq: fd.get('freq'), msg: String(fd.get('msg') || '').trim(), sound: fd.get('sound') != null });
   if(fd.has('p1')) o.p1 = parseFloat(fd.get('p1'));
   if(fd.has('p2')) o.p2 = parseFloat(fd.get('p2'));
+  if(o.cond === 'rule'){ o.rules = readRules(fd, (editing && editing.rules || []).length); o.join = fd.get('join') === 'or' ? 'or' : 'and'; if(!o.tf) o.tf = state.tf; }
   return { o, sysn: fd.get('sysn') != null };
 }
 $('#gpAlertBody').addEventListener('change', e => {
+  if(editing && /^r[tiako]\d+$/.test(e.target.name || '')){ editing = readForm().o; renderAlerts(); return; }
   if(e.target.name === 'cond' && editing){ const { o } = readForm(); editing = o; if((o.cond === 'enter' || o.cond === 'exit') && o.p2 == null){ const cp = curPriceOf(o.sym); if(cp != null){ editing.p1 = +(cp * 0.99).toPrecision(8); editing.p2 = +(cp * 1.01).toPrecision(8); } }
     if((o.cond === 'pctUp' || o.cond === 'pctDown') && !(o.p1 > 0 && o.p1 < 100)) editing.p1 = 5; renderAlerts(); return; }
   const on = e.target.closest('[data-aon]');
@@ -298,6 +450,8 @@ $('#gpAlertBody').addEventListener('change', e => {
 $('#gpAlertBody').addEventListener('click', e => {
   if(e.target.closest('[data-anew]')){ newAlert(state.symbol); return; }
   if(e.target.closest('[data-acancel]')){ editing = null; renderAlerts(); return; }
+  if(e.target.closest('[data-radd]') && editing){ const o = readForm().o; o.rules = (o.rules || []).concat([defaultRule(outsOf(chartApp()))]); editing = o; renderAlerts(); return; }
+  const rd = e.target.closest('[data-rdel]'); if(rd && editing){ const o = readForm().o; o.rules.splice(+rd.dataset.rdel, 1); editing = o; renderAlerts(); return; }
   const use = e.target.closest('[data-ause]'); if(use){ const i = $('#gpAlertForm [name="p1"]'); if(i) i.value = use.dataset.ause; return; }
   if(e.target.closest('[data-achsym]')){ const keep = readForm().o; A.pickSymbol(id => { editing = Object.assign(keep, { sym: id }); const cp = curPriceOf(id); if(cp != null && keep.cond !== 'pctUp' && keep.cond !== 'pctDown') editing.p1 = +(+cp).toPrecision(8); renderAlerts(); }); return; }
   const row = e.target.closest('[data-aid]'); if(!row) return;
@@ -312,7 +466,9 @@ $('#gpAlertBody').addEventListener('submit', e => {
   e.preventDefault();
   const { o, sysn } = readForm(), err = $('#gpAlertErr');
   const bad = m => { err.textContent = m; err.hidden = false; };
-  if(o.cond !== 'line'){
+  if(o.cond === 'rule'){ const m = rulesValid(o); if(m) return bad(m); const outs = outsOf(chartApp()); o.names = o.rules.map(r => ruleText(r, outs)); const bs = A.bars ? A.bars() : null;
+    if(!o.id && o.sym === state.symbol && bs && bs.length > 2) o.lastBar = bs[bs.length - 2].time; } // no avisa por la vela ya cerrada al crearla
+  else if(o.cond !== 'line'){
     if(!isFinite(o.p1)) return bad('Escribe un ' + (o.cond.startsWith('pct') ? 'porcentaje' : 'precio') + ' válido.');
     if(o.cond.startsWith('pct') && !(o.p1 > 0 && o.p1 < 1000)) return bad('El porcentaje debe ser mayor que 0.');
     if((o.cond === 'enter' || o.cond === 'exit') && (!isFinite(o.p2) || o.p2 === o.p1)) return bad('El rango necesita dos precios distintos.');
@@ -429,19 +585,19 @@ tree.addEventListener('dragend', () => { dragId = null; tree.querySelectorAll('.
 
 /* ============================== al cambiar de par / temporalidad ============================== */
 let lastSym = state.symbol;
-function onSymbol(){ if(state.symbol !== lastSym){ lastSym = state.symbol; treeAnchor = null; } refreshTree(); A.setAlertLines && A.setAlertLines(alerts.filter(a => a.on && a.sym === state.symbol)); }
+function onSymbol(){ if(state.symbol !== lastSym){ lastSym = state.symbol; treeAnchor = null; } refreshTree(); A.setAlertLines && A.setAlertLines(alerts.filter(a => a.on && a.sym === state.symbol && a.cond !== 'rule')); }
 
 window.GPPanel = {
   setSide: k => setSide(k, false), notify, newAlert,
-  alertFromDrawing(d){
+  alertFromDrawing(d, dk){
     if(!d || !LINE_T.includes(d.type)){ A.toast('Las alertas de dibujo funcionan con líneas horizontales y de tendencia, rayos y líneas extendidas.'); return; }
-    newAlert(state.symbol, { cond: 'line', did: d.id, dname: d.name || A.toolLabel(d.type).replace(/ \(.*\)$/, '') + (d.type === 'hline' ? ' ' + A.fmtPx(d.points[0].p, state.symbol) : '') });
+    newAlert(state.symbol, { cond: 'line', did: d.id, dk: dk && /@p\d:/.test(dk) ? dk : undefined, dname: d.name || A.toolLabel(d.type).replace(/ \(.*\)$/, '') + (d.type === 'hline' ? ' ' + A.fmtPx(d.points[0].p, state.symbol) : '') });
   },
   alertAtPrice(p){ newAlert(state.symbol, { cond: 'cross', p1: +(+p).toPrecision(8) }); },
   refreshTree, onSymbol, alerts: () => alerts, notifs: () => notifs,
-  _debug: { onPrice, linePrice, check, leader: () => leader, subs: () => subKey },
+  _debug: { onPrice, linePrice, check, ruleHit, checkRules, rulesText, leader: () => leader, subs: () => subKey },
 };
 paintBadges(); resubscribe();
-A.setAlertLines && A.setAlertLines(alerts.filter(a => a.on && a.sym === state.symbol));
+A.setAlertLines && A.setAlertLines(alerts.filter(a => a.on && a.sym === state.symbol && a.cond !== 'rule'));
 if(panelShown()) onShow(state.side);
 })();

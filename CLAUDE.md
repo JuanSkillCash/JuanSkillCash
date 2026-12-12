@@ -312,6 +312,18 @@ mover el mouse sobre una tarjeta (no `"none"`).
   Biblioteca de indicadores: estrella de favoritos (`state.indFavs`) y pestañas "★ Favoritos" / "Activos".
   Animaciones solo con transform/opacity y respetan `prefers-reduced-motion`. Si se suma un archivo a la página, sumarlo
   también al cálculo de `?v=` (tema.js incluido).
+- **Proyecto integral (dic-2026, rama `claude/festive-hamilton-q7j406`, SIN publicar: Juan lo revisa antes)**:
+  `mercados.js` = Hyperliquid (gratis, sin clave, CORS): cripto (`HL:`), acciones/índices/materias primas/divisas/ETF
+  de trade.xyz (`HLX:`) y bonos/TOTAL2/BTCD de Paragon (`HLP:`). Son CONTRATOS PERPETUOS que siguen al activo (24/7,
+  volumen propio, máx. 5000 velas): la ficha lo dice; nunca presentarlos como la cotización oficial. Buscador universal
+  (categorías, tipeo con errores, ★ favoritos `state.symFavs`, recientes). `multi.js` = multigráfico 1/2/4 (cada panel
+  extra es un iframe `grafico-pro.html?embed=1&panel=N`, estado `skc-gp-estado-v1@pN`, dibujos `skc-gp-dibujos@pN:<sym>`,
+  datos compartidos vía `GPDatos.shared`) + espacios de trabajo (`skc-gp-espacios-v1`; abrir uno COMBINA dibujos, nunca
+  borra). `analisis.js` = medir rango y comparar activos. Bar Replay y alertas con reglas (Y/O, al cierre de vela, solo
+  con la página abierta) en app.js / panel.js. Equivalencia de indicadores: `docs/grafico-pro-equivalencia-indicadores.md`
+  (el Trap Detector lleva "[BigBeluga]" + nota CC BY-NC-SA por pedido expreso de Juan: excepción a la regla de no
+  nombrar el origen). En celular, multigráfico/espacios/replay/análisis van en el botón "⋯" (`#gpMoreBtn`).
+  Pruebas: `scripts/test_integral_grafico_pro.js` (66, con datos simulados) además de dibujos (140) y expansión (81).
 - **Preferencias en la cuenta**: con sesión iniciada, el estado se sube a la tabla
   `user_grafico_pro` (`scripts/sql/create_user_grafico_pro.sql`, Juan la corre una vez en Supabase).
   Sin la tabla o sin sesión, todo sigue guardándose solo en el navegador. La tabla YA existe en la base real
