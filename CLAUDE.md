@@ -312,7 +312,7 @@ mover el mouse sobre una tarjeta (no `"none"`).
   Biblioteca de indicadores: estrella de favoritos (`state.indFavs`) y pestañas "★ Favoritos" / "Activos".
   Animaciones solo con transform/opacity y respetan `prefers-reduced-motion`. Si se suma un archivo a la página, sumarlo
   también al cálculo de `?v=` (tema.js incluido).
-- **Proyecto integral (dic-2026, rama `claude/festive-hamilton-q7j406`, SIN publicar: Juan lo revisa antes)**:
+- **Proyecto integral (dic-2026, PUBLICADO 12-dic-2026 por pedido de Juan)**:
   `mercados.js` = Hyperliquid (gratis, sin clave, CORS): cripto (`HL:`), acciones/índices/materias primas/divisas/ETF
   de trade.xyz (`HLX:`) y bonos/TOTAL2/BTCD de Paragon (`HLP:`). Son CONTRATOS PERPETUOS que siguen al activo (24/7,
   volumen propio, máx. 5000 velas): la ficha lo dice; nunca presentarlos como la cotización oficial. Buscador universal
