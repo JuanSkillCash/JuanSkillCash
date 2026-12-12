@@ -244,7 +244,7 @@ function updateWipLockVisuals(){
     const open = !isWipLockedForCurrentUser('guarida-herramientas');
     gSec.classList.toggle('guarida-unlocked', open);
     const cnt = document.getElementById('guaridaCounter');
-    if(cnt) cnt.textContent = open ? '2 / 8 para pruebas' : '0 / 8 · en construcción';
+    if(cnt) cnt.textContent = open ? '3 / 8 para pruebas' : '0 / 8 · en construcción';
   }
   WIP_OWNER_ONLY_CATEGORIES.forEach(cat => {
     const locked = isWipLockedForCurrentUser(cat);
@@ -1275,6 +1275,12 @@ document.querySelectorAll('[data-open-journal]').forEach(btn => btn.addEventList
 document.querySelectorAll('[data-open-livechart]').forEach(btn => btn.addEventListener('click', async () => {
   if(!(await guaridaToolAllowed())) return;
   location.href = '/herramientas/grafico-pro';
+}));
+// dic-2026: "Olfato del Cazador" (tarjeta 2 de La Guarida) = mapa del RSI de todo el mercado, pagina
+// propia hecha a mano /herramientas/olfato (codigo en assets/js/olfato.js + assets/css/olfato.css).
+document.querySelectorAll('[data-open-olfato]').forEach(btn => btn.addEventListener('click', async () => {
+  if(!(await guaridaToolAllowed())) return;
+  location.href = '/herramientas/olfato';
 }));
 {
   const colmBtn = document.getElementById('colmillosWalletBtn');

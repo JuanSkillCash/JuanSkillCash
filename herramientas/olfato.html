@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- Olfato del Cazador (dic-2026, BETA): mapa del RSI de todo el mercado de futuros. Pagina hecha a mano:
+     NO la genera scripts/build_pages.py. Codigo en assets/js/olfato.js y assets/css/olfato.css; sus ?v= son el
+     sha1 (8 caracteres) de cada archivo, igual que grafico-pro.html. noindex mientras sea beta. -->
+<meta name="robots" content="noindex">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data:; connect-src 'self' https://fapi.binance.com https://api.bybit.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+<title>Olfato del Cazador – SkillCash Tools</title>
+<meta name="description" content="Mapa del RSI de todo el mercado cripto en vivo: qué monedas están sobrecompradas o sobrevendidas en 15m, 1H, 4H y 1D.">
+<meta name="theme-color" content="#090b16">
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fapi.binance.com" crossorigin>
+<link rel="stylesheet" href="/assets/css/olfato.css?v=7c2ceef5">
+</head>
+<body>
+<div class="of-app">
+  <header class="of-top">
+    <a class="of-home" href="/" title="Volver a SkillCash Tools"><img src="/logo-skillcash-600.webp" alt="SkillCash" width="30" height="30"></a>
+    <a class="of-back" href="/herramientas/rangos">← La Guarida</a>
+    <div class="of-title">
+      <h1>Olfato del Cazador</h1>
+      <p>El RSI de todo el mercado en un vistazo: qué monedas están sobrecompradas y cuáles sobrevendidas.</p>
+    </div>
+    <span class="of-beta">BETA</span>
+  </header>
+
+  <div class="of-bar">
+    <div class="of-seg" id="ofTfs" role="group" aria-label="Temporalidad">
+      <button data-tf="15m">15m</button><button data-tf="1h">1H</button><button data-tf="4h" class="on">4H</button><button data-tf="1d">1D</button>
+    </div>
+    <label class="of-select"><span class="sr">Monedas</span>
+      <select id="ofTop" aria-label="Cuántas monedas">
+        <option value="50">Top 50 por volumen</option>
+        <option value="100">Top 100 por volumen</option>
+        <option value="200" selected>Top 200 por volumen</option>
+      </select>
+    </label>
+    <label class="of-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg>
+      <input id="ofSearch" type="search" placeholder="Buscar moneda" autocomplete="off" spellcheck="false" aria-label="Buscar moneda">
+    </label>
+    <span class="of-grow"></span>
+    <span class="of-status" id="ofStatus"><i></i><span>Cargando…</span></span>
+    <button class="of-btn" id="ofRefresh" title="Volver a calcular ahora"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg><span>Actualizar</span></button>
+    <button class="of-btn" id="ofHelpBtn" aria-expanded="false" aria-controls="ofHelp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14"/><circle cx="12" cy="17" r=".6" fill="currentColor"/></svg><span>¿Cómo se lee?</span></button>
+  </div>
+
+  <section class="of-help" id="ofHelp" hidden>
+    <ul>
+      <li><b>RSI</b> (de 0 a 100) mide la fuerza de las últimas subidas contra las últimas bajadas de cada moneda (14 velas de la temporalidad elegida, contando la vela que está en curso).</li>
+      <li><b class="z-ob">Sobrecomprado (70 o más)</b>: subió mucho y muy rápido. <b class="z-os">Sobrevendido (30 o menos)</b>: cayó mucho y muy rápido. Entre medias: <b class="z-st">Fuerte</b> (60–70), <b class="z-ne">Neutral</b> (40–60) y <b class="z-wk">Débil</b> (30–40).</li>
+      <li>Una <b>divergencia alcista</b> es cuando el precio marca un mínimo más bajo pero el RSI marca un mínimo más alto (la caída pierde fuerza); la <b>bajista</b> es lo contrario en los máximos.</li>
+      <li>No es una señal de compra o venta: una moneda puede seguir sobrecomprada o sobrevendida mucho tiempo. Úsalo para saber <b>dónde mirar</b> y confírmalo en el gráfico.</li>
+    </ul>
+  </section>
+
+  <section class="of-cards">
+    <article class="of-card of-temp">
+      <svg class="of-gauge" id="ofGauge" viewBox="0 0 120 120" aria-hidden="true"></svg>
+      <div>
+        <h2>RSI promedio del mercado · <span class="tfl">4H</span></h2>
+        <div class="of-big"><b id="ofAvg">—</b><small id="ofMed"></small></div>
+        <div class="of-row"><span class="of-zone-pill" id="ofAvgZone">—</span><span id="ofAvgDelta" class="of-delta"></span></div>
+        <div class="of-dist" id="ofDist"><i class="d-os"></i><i class="d-ne"></i><i class="d-ob"></i></div>
+        <div class="of-dist-l" id="ofDistL"></div>
+      </div>
+    </article>
+    <article class="of-card">
+      <h2>Monedas con RSI por encima de 50 · <span class="tfl">4H</span></h2>
+      <div class="of-big"><b id="ofAbove">—</b><small id="ofAboveN"></small></div>
+      <div class="of-tfbars" id="ofTfBars"></div>
+    </article>
+    <article class="of-card">
+      <h2>Más fuerte / más débil · <span class="tfl">4H</span></h2>
+      <div class="of-sw">
+        <div><h3>Más fuerte</h3><ol id="ofStrong"></ol></div>
+        <div><h3>Más débil</h3><ol id="ofWeak"></ol></div>
+      </div>
+    </article>
+    <article class="of-card">
+      <h2>Divergencias · <span class="tfl">4H</span></h2>
+      <div class="of-divs">
+        <button class="of-div-btn bull" id="ofDivBull" title="Resaltar en el mapa"><b>—</b><span>alcistas</span></button>
+        <button class="of-div-btn bear" id="ofDivBear" title="Resaltar en el mapa"><b>—</b><span>bajistas</span></button>
+      </div>
+      <p class="of-note">En las últimas 40 velas, ya confirmadas. Toca un número para verlas en el mapa.</p>
+    </article>
+  </section>
+
+  <div class="of-main">
+    <section class="of-card of-mapcard">
+      <div class="of-maphead">
+        <h2>Mapa del RSI · <span class="tfl">4H</span></h2>
+        <div class="of-chips" id="ofChips"></div>
+      </div>
+      <div class="of-filter" id="ofFilter" hidden><span></span><button type="button" aria-label="Quitar filtro">✕</button></div>
+      <div class="of-map" id="ofMap">
+        <div class="of-loading" id="ofLoading"><div class="of-prog"><i id="ofProg"></i></div><span id="ofProgT">Olfateando el mercado…</span></div>
+      </div>
+      <p class="of-axis">← más volumen · menos volumen → &nbsp;·&nbsp; toca un punto para ver la moneda</p>
+    </section>
+
+    <aside class="of-card of-detail" id="ofDetail">
+      <div class="of-d-empty">Toca una moneda del mapa para ver su detalle.</div>
+    </aside>
+  </div>
+
+  <p class="of-foot" id="ofFoot">El RSI no es una recomendación de compra o venta. Datos de futuros perpetuos USDT.</p>
+  <div class="of-tip" id="ofTip" hidden></div>
+</div>
+<script src="/assets/js/olfato.js?v=3965e712"></script>
+</body>
+</html>

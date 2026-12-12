@@ -351,3 +351,17 @@ en `.tc-holo` = más brillo a ilustraciones que se medían apagadas. Escala tipo
 categoría `clamp(26px,3.3vw,40px)`, `.calc-title` (título dentro de cada herramienta)
 `clamp(19px,2.6vw,26px)`. Sonar: pulido solo de CSS (bloque "SONAR DE MERCADO - pulido visual" en
 app.css): íconos con anillo cian, divisor + fundido al desplegar, "Ver indicador" relleno.
+
+## Olfato del Cazador (`herramientas/olfato.html`, dic-2026, BETA)
+
+Tarjeta 2 de La Guarida (`data-open-olfato`, mismo candado `guaridaToolAllowed` que Gráfico Pro). Juan eligió
+hacerlo como un **mapa del RSI de todo el mercado** (inspirado en el "Mapa de Calor RSI" de otra página), NO
+señales de compra/venta. **Solo RSI y nombres normales de zona** (Sobrecomprado ≥70, Fuerte 60–70, Neutral 40–60,
+Débil 30–40, Sobrevendido ≤30): Juan pidió no meter funding ni otros datos porque confunden.
+Página hecha a mano (no la genera build_pages.py; `?v=` = sha1 de 8 caracteres de cada archivo). Código:
+`assets/js/olfato.js` + `assets/css/olfato.css`. Todo se calcula en el navegador: top 200 perpetuos USDT por
+volumen (Binance Futuros; si falla, Bybit), RSI 14 Wilder con la vela en curso, 200 velas por moneda, 6 pedidos a
+la vez; primero la temporalidad elegida y de fondo 1H/4H/1D. Caché 4 min en localStorage (`skc-olfato-datos-v1`).
+Divergencias: pivotes confirmados (3 velas a cada lado) en las últimas 40 velas. "Abrir en Gráfico Pro" usa
+`?s=BINANCEF:XUSDT.P&tf=4h`. Pendiente (fase 2/3): "rastros frescos" por temporalidad, "triple olfato", filtro
+"solo monedas de Bitunix", historial del RSI promedio vs. BTC y alertas por Telegram.
