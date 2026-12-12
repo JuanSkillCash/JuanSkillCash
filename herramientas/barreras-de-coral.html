@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- Barreras de Coral (dic-2026, EN PRUEBAS). Herramienta 5 de La Guarida. Pagina hecha a mano: NO la genera
+     scripts/build_pages.py. Codigo en assets/js/barreras-coral/ (motor.js = calculo puro, app.js = pagina) y
+     assets/css/barreras-coral.css. Reusa la capa de datos de Grafico Pro (datos.js + mercados.js) y Lightweight
+     Charts. Solo Bitcoin, Ethereum y oro. Cerrada como el resto de La Guarida (solo dueño y probadores).
+     Al cambiar un .js/.css de aqui, actualizar su ?v= (sha1, 8 caracteres) igual que en grafico-pro.html. -->
+<meta name="robots" content="noindex">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data:; connect-src 'self' https://data-api.binance.vision wss://data-stream.binance.vision https://api.hyperliquid.xyz wss://api.hyperliquid.xyz; object-src 'none'; base-uri 'self'; form-action 'self'">
+<title>Barreras de Coral – SkillCash Tools</title>
+<meta name="description" content="Barreras de Coral: zonas donde el precio rechazó varias veces, con señales, stop y objetivos, y un laboratorio que mide en qué activo y temporalidad funciona mejor.">
+<meta name="theme-color" content="#0b1020">
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/css/barreras-coral.css?v=1729a1e2">
+</head>
+<body>
+<div class="bc-app" id="bcApp">
+  <header class="bc-top">
+    <a class="bc-back" href="/herramientas/rangos" title="Volver a La Guarida"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg><span>La Guarida</span></a>
+    <div class="bc-brand">
+      <span class="bc-logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l5-5 4 3 8-8"/><path d="M15 7h5v5"/></svg></span>
+      <h1>Barreras de Coral</h1>
+      <span class="bc-pill">EN PRUEBAS</span>
+    </div>
+    <nav class="bc-tabs" role="tablist" aria-label="Vista">
+      <button type="button" role="tab" class="bc-tab" data-tab="grafico" aria-selected="true">Gráfico</button>
+      <button type="button" role="tab" class="bc-tab" data-tab="lab" aria-selected="false">Laboratorio</button>
+    </nav>
+    <button type="button" class="bc-btn bc-gear" id="bcSettingsBtn" aria-controls="bcSettings" aria-expanded="false" title="Ajustes del indicador"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3h0a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8v0a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span>Ajustes</span></button>
+  </header>
+
+  <div class="bc-bar">
+    <div class="bc-seg bc-assets" id="bcAssets" role="radiogroup" aria-label="Activo"></div>
+    <div class="bc-seg bc-tfs" id="bcTfs" role="radiogroup" aria-label="Temporalidad"></div>
+    <div class="bc-quote" id="bcQuote" aria-live="polite"></div>
+  </div>
+
+  <main class="bc-main">
+    <section class="bc-view bc-chart-view" id="bcChartView" data-view="grafico">
+      <div class="bc-chart-wrap">
+        <div class="bc-chart" id="bcChart"></div>
+        <div class="bc-stats" id="bcStats" hidden></div>
+        <div class="bc-tip" id="bcTip" hidden></div>
+        <div class="bc-status" id="bcStatus" hidden></div>
+      </div>
+      <div class="bc-foot" id="bcFoot"></div>
+    </section>
+
+    <section class="bc-view bc-lab" id="bcLabView" data-view="lab" hidden>
+      <div class="bc-lab-head">
+        <div>
+          <h2>Laboratorio: ¿dónde funciona mejor?</h2>
+          <p class="bc-lab-sub">Se prueba el indicador, con tus ajustes actuales, sobre las últimas <b>5.000 velas</b> de cada activo y temporalidad. Solo cuentan las operaciones que ya terminaron (en TP2 o en el stop). No incluye comisiones.</p>
+        </div>
+        <div class="bc-lab-ctrls">
+          <label class="bc-field-inline">Cómo cierras la operación
+            <select id="bcExitMode">
+              <option value="tp1">Todo en TP1</option>
+              <option value="half">Mitad en TP1 y mitad en TP2</option>
+              <option value="tp2">Todo en TP2</option>
+            </select>
+          </label>
+          <button type="button" class="bc-btn bc-primary" id="bcLabRun">Probar todo</button>
+        </div>
+      </div>
+      <div class="bc-progress" id="bcLabProgress" hidden><div class="bc-progress-bar"><span id="bcLabBar"></span></div><span id="bcLabMsg"></span></div>
+      <div class="bc-lab-best" id="bcLabBest" hidden></div>
+      <div class="bc-lab-grid-wrap"><table class="bc-lab-grid" id="bcLabGrid"></table></div>
+      <div class="bc-lab-detail" id="bcLabDetail" hidden></div>
+      <details class="bc-help">
+        <summary>¿Cómo leer estos números?</summary>
+        <ul>
+          <li><b>R</b> es lo que arriesgas en cada operación (la distancia de la entrada al stop). <b>+0,20 R</b> quiere decir que, en promedio, cada operación ganó el 20 % de lo que arriesgó.</li>
+          <li><b>Acierto TP1</b>: de las operaciones que terminaron, cuántas tocaron TP1 antes del stop. <b>Acierto TP2</b>: cuántas llegaron hasta TP2.</li>
+          <li><b>Al azar</b>: con TP1 = 1R y TP2 = 2R, entrar sin ninguna ventaja daría cerca de 50 % y 33 %. Lo que importa es cuánto lo supera el indicador, y que el resultado en R sea positivo.</li>
+          <li>Con menos de 100 operaciones el resultado puede ser pura suerte: esas casillas salen atenuadas y no compiten por "la mejor".</li>
+          <li>Si en una misma vela se tocan el stop y un objetivo, se cuenta el stop (lo más prudente). Las señales salen solo con velas cerradas: no se repintan.</li>
+        </ul>
+      </details>
+    </section>
+  </main>
+
+  <aside class="bc-drawer" id="bcSettings" hidden aria-label="Ajustes del indicador">
+    <div class="bc-drawer-head">
+      <h2>Ajustes</h2>
+      <button type="button" class="bc-icon-btn" id="bcSettingsClose" title="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <form class="bc-form" id="bcForm" autocomplete="off"></form>
+    <div class="bc-drawer-foot">
+      <button type="button" class="bc-btn" id="bcReset">Valores por defecto</button>
+      <button type="button" class="bc-btn bc-primary" id="bcSettingsOk">Listo</button>
+    </div>
+  </aside>
+  <div class="bc-scrim" id="bcScrim" hidden></div>
+
+  <div class="bc-lock" id="bcLock" hidden>
+    <div class="bc-lock-card">
+      <div class="bc-lock-ico" aria-hidden="true">🚧</div>
+      <h2>Barreras de Coral está en construcción</h2>
+      <p>Muy pronto se desbloquea con tu tiburón. Mientras tanto la estamos probando.</p>
+      <a class="bc-btn bc-primary" href="/herramientas/rangos">Volver a La Guarida</a>
+    </div>
+  </div>
+</div>
+
+<script src="/assets/vendor/lightweight-charts-5.3.0/lightweight-charts.standalone.production.js"></script>
+<script src="/assets/js/grafico-pro/datos.js?v=6aa549ab"></script>
+<script src="/assets/js/grafico-pro/mercados.js?v=23042c52"></script>
+<script src="/assets/js/barreras-coral/motor.js?v=f406ceca"></script>
+<script src="/assets/js/barreras-coral/app.js?v=045beade"></script>
+</body>
+</html>
