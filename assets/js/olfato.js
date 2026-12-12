@@ -5,7 +5,11 @@
    de cada moneda por temporalidad (peso 1 en Binance) -> RSI 14 de Wilder contando la vela en curso.
    Fuente: Binance Futuros; si no responde (p. ej. bloqueado en el pais), Bybit. Cada temporalidad se recalcula cuando
    "se vence" (STALE) y lo calculado se guarda en localStorage para que recargar sea instantaneo.
-   Logos y nombres: la misma lista de CoinGecko que usa Grafico Pro (llave compartida 'skc-gp-monedas-v1'). */
+   Logos, nombres y capitalizacion: la misma lista de CoinGecko que usa Grafico Pro (llave 'skc-gp-monedas-v1').
+   Acciones, indices, materias primas, divisas, ETF y bonos (dic-2026, pedido de Juan): perpetuos de Hyperliquid
+   (trade.xyz y Paragon) que SIGUEN al activo y operan 24/7; su categoria y nombre salen del catalogo de Grafico Pro
+   (GPDatos.TRADFI_CATALOG en grafico-pro/mercados.js, cargado antes que este archivo). Hyperliquid deja ~50 graficos
+   por minuto por IP: sus pedidos van en fila (hlGate) y se refrescan con menos frecuencia (TRADFI_STALE). */
 (function(){
 'use strict';
 
@@ -27,7 +31,23 @@ const TFS = {
   '1d':  { label: '1D',  bin: '1d',  byb: 'D',   ms: 864e5, back: 1,  backLbl: '24 h', stale: 20 * 60e3 },
 };
 const TF_ORDER = ['5m', '15m', '1h', '4h', '1d'];
-const LIMIT = 99, CONC = 6, KEEP = 40, MAX_MINE = 60, PRESETS = [10, 20, 50, 100, 200];
+const LIMIT = 99, CONC = 6, KEEP = 40, MAX_MINE = 60, TRADFI_STALE = 2.5;
+const GPD = window.GPDatos || {};
+const CATALOG = GPD.TRADFI_CATALOG || {}, CAT_LABEL = GPD.CAT_LABEL || {};
+/* mercados del selector: cada uno junta categorias del catalogo de Grafico Pro */
+const MKTS = {
+  crypto:    { label: 'Cripto',          cats: null,                 short: 'Cripto' },
+  stock:     { label: 'Acciones',        cats: ['stock'],            short: 'Acciones' },
+  index:     { label: 'Índices',         cats: ['index', 'crypto'],  short: 'Índices' },
+  commodity: { label: 'Materias primas', cats: ['commodity'],        short: 'Materias primas' },
+  forex:     { label: 'Divisas',         cats: ['forex'],            short: 'Divisas' },
+  etf:       { label: 'ETF',             cats: ['etf'],              short: 'ETF' },
+  bond:      { label: 'Bonos',           cats: ['bond'],             short: 'Bonos' },
+};
+const MKT_ORDER = ['crypto', 'stock', 'index', 'commodity', 'forex', 'etf', 'bond'];
+const BYS = { mcap: 'Capitalización', vol: 'Volumen 24 h', up: 'Más suben 24 h', dn: 'Más caen 24 h' };
+const BY_SHORT = { mcap: 'por capitalización', vol: 'por volumen', up: 'que más suben', dn: 'que más caen' };
+const COUNTS = { crypto: [10, 20, 50, 100, 200], other: [5, 10, 20, 50, 0] }; // 0 = todos
 const STABLES = /^(USDC|FDUSD|TUSD|USDE|DAI|BUSD|USD1|RLUSD|PYUSD|USDP|XUSD|EURI|EUR|USDS)$/;
 const ZONES = [
   { id: 'ob', name: 'Sobrecomprado', min: 70, color: '#ff4d6a' },
@@ -44,12 +64,12 @@ const norm = s => String(s || '').toUpperCase().normalize('NFD').replace(/[̀-ͯ
 
 /* ---------------------------------------------- red ---------------------------------------------- */
 const sleep = ms => new Promise(r => setTimeout(r, ms));
-async function getJSON(url, ms = 12000){
+async function getJSON(url, ms = 12000, opts){
   for(let a = 0; a < 2; a++){
     const ac = new AbortController();
     const t = setTimeout(() => ac.abort(), ms);
     try {
-      const r = await fetch(url, { signal: ac.signal, cache: 'no-store' });
+      const r = await fetch(url, Object.assign({ signal: ac.signal, cache: 'no-store' }, opts || {}));
       if(r.status === 429 || r.status === 418){ await sleep(2500); continue; }
       if(!r.ok) throw new Error('HTTP ' + r.status);
       return await r.json();
@@ -84,6 +104,39 @@ const SOURCES = {
     },
   },
 };
+
+/* Hyperliquid (acciones, indices...): ~1200 de peso por minuto y por IP; cada grafico pesa ~22 -> uno cada 1,2 s */
+const HL_API = 'https://api.hyperliquid.xyz/info';
+const hlPost = body => getJSON(HL_API, 15000, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+let hlNext = 0;
+async function hlGate(){ const now = Date.now(), at = Math.max(now, hlNext); hlNext = at + (window.__olfatoHlGap || 1200); if(at > now) await sleep(at - now); }
+const HL_DEX = { xyz: 'HLX', para: 'HLP' };
+async function hlUniverse(){
+  const out = [];
+  for(const dex of Object.keys(HL_DEX)){
+    await hlGate();
+    const j = await hlPost({ type: 'metaAndAssetCtxs', dex });
+    const uni = (j && j[0] && j[0].universe) || [], ctx = (j && j[1]) || [];
+    uni.forEach((a, i) => {
+      if(a.isDelisted) return;
+      const tick = String(a.name || '').split(':')[1] || '';
+      const info = CATALOG[tick]; if(!info || info[0] === 'other') return; // solo lo que tiene ficha verificada
+      const c = ctx[i] || {}, px = +(c.midPx || c.markPx), prev = +c.prevDayPx;
+      if(!(px > 0)) return;
+      out.push({ sym: HL_DEX[dex] + ':' + tick.replace(/[^A-Z0-9]/gi, '').toUpperCase(), base: tick.toUpperCase(), nat: a.name, gp: HL_DEX[dex],
+        tradfi: true, cat: info[0], name: info[1], price: px, chg: prev > 0 ? (px / prev - 1) * 100 : NaN, vol: +c.dayNtlVlm || 0 });
+    });
+  }
+  return out;
+}
+async function hlKlines(nat, tf, limit = LIMIT){
+  await hlGate();
+  const ms = TFS[tf].ms, end = Date.now() + ms;
+  const rows = await hlPost({ type: 'candleSnapshot', req: { coin: nat, interval: tf, startTime: end - ms * (limit + 1), endTime: end } });
+  return (Array.isArray(rows) ? rows : []).map(k => ({ t: +k.t, h: +k.h, l: +k.l, c: +k.c })).sort((a, b) => a.t - b.t).slice(-limit);
+}
+const klinesOf = (asset, tf, limit) => asset.tradfi ? hlKlines(asset.nat, tf, limit) : SOURCES[state.src].klines(asset.sym, tf, limit);
+const staleOf = (asset, tf) => TFS[tf].stale * (asset && asset.tradfi ? TRADFI_STALE : 1);
 
 /* -------------------------------------------- calculos -------------------------------------------- */
 function rsiSeries(c, n = 14){
@@ -157,10 +210,21 @@ function sinceTxt(rec, tf, k){
 }
 
 /* --------------------------------------------- estado --------------------------------------------- */
-const LS_PREFS = 'skc-olfato-prefs-v2', LS_DATA = 'skc-olfato-datos-v2';
+const LS_PREFS = 'skc-olfato-prefs-v2', LS_DATA = 'skc-olfato-datos-v3';
 const prefs = (() => { try { return JSON.parse(localStorage.getItem(LS_PREFS) || '{}') || {}; } catch(e){ return {}; } })();
+function cleanPick(p){
+  p = p || {};
+  const mkt = MKTS[p.mkt] ? p.mkt : 'crypto';
+  let by = BYS[p.by] ? p.by : 'vol'; if(mkt !== 'crypto' && by === 'mcap') by = 'vol';
+  const opts = COUNTS[mkt === 'crypto' ? 'crypto' : 'other'];
+  const n = opts.includes(+p.n) ? +p.n : (mkt === 'crypto' ? 50 : 20);
+  return { mkt, by, n };
+}
+// preferencias viejas ('top50' / 'mine') -> el filtro nuevo
+const oldTop = /^top(\d+)$/.exec(prefs.group || '');
 const state = {
-  group: /^(top\d+|mine)$/.test(prefs.group || '') ? prefs.group : 'top50',
+  pick: cleanPick(prefs.pick || (oldTop ? { mkt: 'crypto', by: 'vol', n: +oldTop[1] } : null)),
+  useMine: prefs.useMine != null ? !!prefs.useMine : prefs.group === 'mine',
   mine: Array.isArray(prefs.mine) ? prefs.mine.slice(0, MAX_MINE) : [],
   tfSel: prefs.tfSel === 'all' || TFS[prefs.tfSel] ? prefs.tfSel : 'all',
   mainTf: TFS[prefs.mainTf] ? prefs.mainTf : '4h',
@@ -168,33 +232,48 @@ const state = {
   side: ['ob', 'os', 'both'].includes(prefs.side) ? prefs.side : 'both',
   sort: ['new', 'ext', 'vol'].includes(prefs.sort) ? prefs.sort : 'new',
   divOnly: !!prefs.divOnly, sound: !!prefs.sound, q: '',
-  src: null, all: [], bySym: {}, tickAt: 0,
+  src: null, all: [], tradfi: [], bySym: {}, tickAt: 0, tfAt: 0,
   data: { '5m': {}, '15m': {}, '1h': {}, '4h': {}, '1d': {} },
   fresh: {},            // 'tf|sym' -> hora en que entro a zona extrema (para el brillo de "recien llegada")
   drawer: null,         // { sym, tf, k: velas }
   busy: false, err: null, gen: 0, prog: null,
 };
-const savePrefs = () => { try { localStorage.setItem(LS_PREFS, JSON.stringify({ group: state.group, mine: state.mine, tfSel: state.tfSel, mainTf: state.mainTf, level: state.level, side: state.side, sort: state.sort, divOnly: state.divOnly, sound: state.sound })); } catch(e){} };
+const savePrefs = () => { try { localStorage.setItem(LS_PREFS, JSON.stringify({ pick: state.pick, useMine: state.useMine, mine: state.mine, tfSel: state.tfSel, mainTf: state.mainTf, level: state.level, side: state.side, sort: state.sort, divOnly: state.divOnly, sound: state.sound })); } catch(e){} };
 function saveCache(){
-  try { localStorage.setItem(LS_DATA, JSON.stringify({ src: state.src, all: state.all.slice(0, 400), tickAt: state.tickAt, data: state.data })); }
+  try { localStorage.setItem(LS_DATA, JSON.stringify({ src: state.src, all: state.all.slice(0, 400), tradfi: state.tradfi, tickAt: state.tickAt, tfAt: state.tfAt, data: state.data })); }
   catch(e){ try { localStorage.removeItem(LS_DATA); } catch(_){} }
 }
 function loadCache(){
   try {
     const c = JSON.parse(localStorage.getItem(LS_DATA) || 'null');
     if(!c || !SOURCES[c.src] || !Array.isArray(c.all) || !c.all.length) return false;
-    state.src = c.src; setAll(c.all); state.tickAt = c.tickAt || 0;
+    state.src = c.src; state.tradfi = Array.isArray(c.tradfi) ? c.tradfi : []; state.tfAt = c.tfAt || 0; setAll(c.all); state.tickAt = c.tickAt || 0;
     TF_ORDER.forEach(tf => { state.data[tf] = (c.data && c.data[tf]) || {}; });
     return true;
   } catch(e){ return false; }
 }
-function setAll(list){ state.all = list; state.bySym = {}; list.forEach((c, i) => { c.rank = i + 1; state.bySym[c.sym] = c; }); }
-function groupCoins(){
-  if(state.group === 'mine'){ const g = state.mine.map(s => state.bySym[s]).filter(Boolean); if(g.length) return g; }
-  const n = +(state.group.slice(3)) || 50;
-  return state.all.slice(0, n);
+function setAll(list){ if(list) state.all = list; state.all.forEach((c, i) => { c.rank = i + 1; }); reindex(); }
+function reindex(){ state.bySym = {}; state.all.forEach(c => { state.bySym[c.sym] = c; }); state.tradfi.forEach(c => { state.bySym[c.sym] = c; }); }
+const mcapRank = c => { const k = COINS[cleanBase(c.base)]; return k && k.market_cap_rank || 0; };
+/* lista de un mercado, ordenada segun el filtro */
+function pickList(pick){
+  pick = pick || state.pick;
+  let list = pick.mkt === 'crypto' ? state.all.slice() : state.tradfi.filter(c => MKTS[pick.mkt].cats.includes(c.cat));
+  if(pick.by === 'mcap' && pick.mkt === 'crypto'){
+    const r = list.filter(c => mcapRank(c) > 0);
+    if(r.length >= 10){ const seen = new Set(); list = r.sort((a, b) => mcapRank(a) - mcapRank(b)).filter(c => { const b = cleanBase(c.base); if(seen.has(b)) return false; seen.add(b); return true; }); }
+  } else if(pick.by === 'up') list.sort((a, b) => (isFinite(b.chg) ? b.chg : -1e9) - (isFinite(a.chg) ? a.chg : -1e9));
+  else if(pick.by === 'dn') list.sort((a, b) => (isFinite(a.chg) ? a.chg : 1e9) - (isFinite(b.chg) ? b.chg : 1e9));
+  else list.sort((a, b) => b.vol - a.vol);
+  return pick.n ? list.slice(0, pick.n) : list;
 }
-const groupLabel = () => state.group === 'mine' ? 'Mis ' + groupCoins().length : 'Top ' + (+(state.group.slice(3)) || 50);
+function groupCoins(){
+  if(state.useMine){ const g = state.mine.map(s => state.bySym[s]).filter(Boolean); if(g.length) return g; }
+  return pickList();
+}
+function pickLabel(p){ p = p || state.pick; return MKTS[p.mkt].short + ' · ' + (p.n ? 'Top ' + p.n : 'Todos') + ' ' + BY_SHORT[p.by]; }
+const groupLabel = () => state.useMine && state.mine.length ? 'Mis activos (' + groupCoins().length + ')' : pickLabel();
+const needTradfi = () => state.useMine ? state.mine.some(s => /^HL[XP]:/.test(s)) : state.pick.mkt !== 'crypto';
 const visTfs = () => state.tfSel === 'all' ? TF_ORDER : [state.tfSel];
 
 /* ---------------------------------------- logos (CoinGecko) ---------------------------------------- */
@@ -213,13 +292,16 @@ const COINS = {};
       Object.keys(COINS).forEach(k => delete COINS[k]); set(slim);
       try { localStorage.setItem(KEY, JSON.stringify({ t: Date.now(), list: slim })); } catch(e){}
       scheduleRender();
+      if(state.pick && state.pick.by === 'mcap' && !state.useMine && !state.busy) setTimeout(() => cycle(), 50); // ya se puede ordenar por capitalizacion
     }).catch(() => {});
 })();
 const cleanBase = b => String(b || '').replace(/^1000+/, '');
 const coinName = b => (COINS[cleanBase(b)] && COINS[cleanBase(b)].name) || '';
 function hueOf(s){ let h = 0; for(const ch of String(s)) h = (h * 31 + ch.charCodeAt(0)) % 360; return h; }
 const letterLogo = b => '<span class="of-logo of-logo-t" style="background:hsl(' + hueOf(b) + ',45%,36%)">' + esc(cleanBase(b).slice(0, 1) || '?') + '</span>';
-function logo(base){
+const CAT_HUE = { stock: 215, index: 265, commodity: 40, forex: 170, etf: 300, bond: 0, crypto: 140 };
+function logo(base, asset){
+  if(asset && asset.tradfi) return '<span class="of-logo of-logo-t of-logo-tf" style="background:hsl(' + (CAT_HUE[asset.cat] || 210) + ',42%,34%)">' + esc(String(base).slice(0, 2)) + '</span>';
   const b = cleanBase(base);
   const cg = COINS[b] && COINS[b].image ? COINS[b].image.replace('/large/', '/small/') : '';
   const cc = /^[A-Z0-9]{1,12}$/.test(b) ? 'https://assets.coincap.io/assets/icons/' + b.toLowerCase() + '@2x.png' : '';
@@ -238,6 +320,14 @@ function fmtPx(p){
   const d = p >= 1000 ? 1 : p >= 100 ? 2 : p >= 1 ? 3 : p >= 0.01 ? 5 : 7;
   return '$' + p.toLocaleString('en-US', { minimumFractionDigits: Math.min(d, 2), maximumFractionDigits: d });
 }
+function pxTxt(c, p){
+  p = p == null ? c.price : p;
+  if(!isFinite(p)) return '—';
+  if(c.tradfi && c.cat === 'bond') return p.toFixed(3) + '%';
+  if(c.tradfi && (c.cat === 'forex' || c.cat === 'crypto')) return p.toLocaleString('en-US', { maximumFractionDigits: p >= 100 ? 2 : 4 });
+  return fmtPx(p);
+}
+const assetName = c => c.tradfi ? (c.name || c.base) : coinName(c.base);
 const fmtChg = c => isFinite(c) ? '<span class="of-chg ' + (c >= 0 ? 'up' : 'dn') + '">' + (c >= 0 ? '+' : '') + c.toFixed(2) + '%</span>' : '';
 
 /* ------------------------------------------- carga ------------------------------------------- */
@@ -255,6 +345,12 @@ async function loadTickers(){
   }
   throw lastErr || new Error('sin datos');
 }
+async function loadTradfi(){
+  if(!CATALOG || !Object.keys(CATALOG).length) throw new Error('sin catalogo');
+  const list = await hlUniverse();
+  if(!list.length) throw new Error('sin activos');
+  state.tradfi = list; state.tfAt = Date.now(); reindex();
+}
 /* trabajos pendientes: (moneda, temporalidad) sin calcular o vencidos; primero las columnas visibles */
 function pendingJobs(force){
   const coins = groupCoins(), now = Date.now(), vis = visTfs();
@@ -262,7 +358,7 @@ function pendingJobs(force){
   const jobs = [];
   tfs.forEach(tf => coins.forEach(c => {
     const r = state.data[tf][c.sym];
-    if(force || !r || now - r.at > TFS[tf].stale) jobs.push({ sym: c.sym, tf });
+    if(force || !r || now - r.at > staleOf(c, tf)) jobs.push({ sym: c.sym, tf });
   }));
   return jobs;
 }
@@ -274,6 +370,11 @@ async function cycle(force){
   state.err = null;
   try {
     if(force || !state.all.length || Date.now() - state.tickAt > 60e3){ setLive('load', 'Buscando monedas…'); await loadTickers(); render(); }
+    if(needTradfi() && (force || !state.tradfi.length || Date.now() - state.tfAt > 3 * 60e3)){
+      setLive('load', 'Buscando acciones, índices y más…');
+      try { await loadTradfi(); } catch(e){ if(!state.tradfi.length) throw e; }
+      render();
+    }
     const jobs = pendingJobs(force);
     if(jobs.length){
       const visSet = new Set(visTfs());
@@ -282,15 +383,16 @@ async function cycle(force){
       const visHave = vis0 - visJobs;
       state.prog = visHave < vis0 * 0.5 ? { done: 0, total: visJobs } : null;
       showLoading(!!state.prog);
-      setLive('load', 'Olfateando ' + jobs.length + ' gráficos…');
-      const src = SOURCES[state.src];
+      const slow = jobs.filter(j => state.bySym[j.sym] && state.bySym[j.sym].tradfi).length;
+      setLive('load', 'Olfateando ' + jobs.length + ' gráficos…' + (slow > 20 ? ' (acciones e índices cargan más despacio, ~' + Math.ceil(slow * 1.2 / 60) + ' min)' : ''));
       let i = 0, fails = 0;
       const work = async () => {
         while(i < jobs.length){
           if(gen !== state.gen) return;
           const j = jobs[i++];
           try {
-            const a = analyze(await src.klines(j.sym, j.tf), j.tf);
+            const asset = state.bySym[j.sym]; if(!asset){ fails++; continue; }
+            const a = analyze(await klinesOf(asset, j.tf), j.tf);
             if(a){
               const old = state.data[j.tf][j.sym];
               const s1 = sideOf(a.rsi), s0 = old ? sideOf(old.rsi) : undefined;
@@ -347,7 +449,7 @@ function flushNews(){
   if(!list.length) return;
   list.slice(0, 3).forEach(n => {
     const c = state.bySym[n.sym]; if(!c) return;
-    toast(logo(c.base) + '<span><b>' + esc(c.base) + '</b> entró en ' + (n.side === 'ob' ? 'sobrecompra' : 'sobreventa') + ' en ' + TFS[n.tf].label + ' (RSI ' + fmt1(n.rsi) + ')</span>', n.side, n.sym, n.tf);
+    toast(logo(c.base, c) + '<span><b>' + esc(c.base) + '</b> entró en ' + (n.side === 'ob' ? 'sobrecompra' : 'sobreventa') + ' en ' + TFS[n.tf].label + ' (RSI ' + fmt1(n.rsi) + ')</span>', n.side, n.sym, n.tf);
   });
   if(list.length > 3) toast('<span>…y <b style="color:var(--glow)">' + (list.length - 3) + ' más</b> recién llegadas</span>');
   if(state.sound) beep(list[0].side);
@@ -391,7 +493,7 @@ function renderPulse(){
   const z = avg != null ? zoneOf(avg) : null;
   const zEl = $('ofAvgZone');
   zEl.textContent = z ? z.name : '—'; zEl.style.color = z ? z.color : '';
-  let txt = 'RSI promedio de tus ' + groupCoins().length + ' monedas en <b>' + TFS[tf].label + '</b>';
+  let txt = 'RSI promedio de tus ' + groupCoins().length + ' activos en <b>' + TFS[tf].label + '</b>';
   if(avg != null && avgPrev != null){ const d = avg - avgPrev; txt += ': <b style="color:' + (d >= 0 ? 'var(--os)' : 'var(--ob)') + '">' + (d >= 0 ? '+' : '') + d.toFixed(1) + '</b> vs. hace ' + TFS[tf].backLbl; }
   $('ofAvgTxt').innerHTML = txt + '.';
   $('ofMainTf').innerHTML = TF_ORDER.map(t => '<button data-mtf="' + t + '"' + (t === tf ? ' class="on"' : '') + '>' + TFS[t].label + '</button>').join('');
@@ -412,7 +514,7 @@ function renderPulse(){
     if(ob >= 3 || os >= 3) tri.push({ c, side: ob >= os ? 'ob' : 'os', k: Math.max(ob, os), n });
   });
   tri.sort((a, b) => b.k - a.k || a.c.rank - b.c.rank);
-  $('ofTriple').innerHTML = tri.length ? tri.slice(0, 24).map(t => '<button class="of-tchip ' + t.side + '" data-sym="' + esc(t.c.sym) + '" title="' + (t.side === 'ob' ? 'Sobrecomprada' : 'Sobrevendida') + ' en ' + t.k + ' de ' + t.n + ' temporalidades">' + logo(t.c.base) + esc(t.c.base) + '<em>' + (t.side === 'ob' ? '↑' : '↓') + ' ' + t.k + '/' + t.n + '</em></button>').join('')
+  $('ofTriple').innerHTML = tri.length ? tri.slice(0, 24).map(t => '<button class="of-tchip ' + t.side + '" data-sym="' + esc(t.c.sym) + '" title="' + (t.side === 'ob' ? 'Sobrecomprada' : 'Sobrevendida') + ' en ' + t.k + ' de ' + t.n + ' temporalidades">' + logo(t.c.base, t.c) + esc(t.c.base) + '<em>' + (t.side === 'ob' ? '↑' : '↓') + ' ' + t.k + '/' + t.n + '</em></button>').join('')
     : '<p class="of-empty">Ahora ninguna de tus monedas está extrema en 3 o más temporalidades a la vez. Cuando pase, aparece aquí: son los rastros más fuertes.</p>';
 }
 function arc(cx, cy, r, a0, a1){
@@ -454,13 +556,13 @@ function boardItems(tf){
     const side = sideOf(r.rsi); if(!side) return;
     if(state.side !== 'both' && state.side !== side) return;
     if(state.divOnly && !r.div) return;
-    if(q && !norm(r.coin.base).includes(q) && !norm(coinName(r.coin.base)).includes(q)) return;
+    if(q && !norm(r.coin.base).includes(q) && !norm(assetName(r.coin)).includes(q)) return;
     const k = barsIn(r, side);
     let x = 0; TF_ORDER.forEach(t => { const o = state.data[t][r.sym]; if(o && sideOf(o.rsi) === side) x++; });
     out.push({ r, side, k, x, since: r.t0 - (k - 1) * TFS[tf].ms });
   });
   const ext = it => it.side === 'ob' ? it.r.rsi : 100 - it.r.rsi;
-  out.sort(state.sort === 'ext' ? (a, b) => ext(b) - ext(a) : state.sort === 'vol' ? (a, b) => a.r.coin.rank - b.r.coin.rank : (a, b) => b.since - a.since || ext(b) - ext(a));
+  out.sort(state.sort === 'ext' ? (a, b) => ext(b) - ext(a) : state.sort === 'vol' ? (a, b) => b.r.coin.vol - a.r.coin.vol : (a, b) => b.since - a.since || ext(b) - ext(a));
   return out;
 }
 function card(it, tf){
@@ -469,7 +571,7 @@ function card(it, tf){
   const tags = (isNew ? '<span class="of-tag nw">NUEVA</span>' : '') + (it.x >= 3 ? '<span class="of-tag x3" title="Extrema en ' + it.x + ' temporalidades">×' + it.x + '</span>' : '') +
     (r.div ? '<span class="of-tag dv" title="' + (r.div === 'bull' ? 'Divergencia alcista' : 'Divergencia bajista') + '">Div. ' + (r.div === 'bull' ? '↗' : '↘') + '</span>' : '');
   return '<button class="of-cd ' + it.side + (fr ? ' fresh' : '') + '" data-sym="' + esc(r.sym) + '" data-tf="' + tf + '">' +
-    '<div class="of-cd1">' + logo(c.base) + '<div class="of-cdn"><b>' + esc(c.base) + '</b><small>' + fmtPx(c.price) + ' ' + fmtChg(c.chg) + '</small></div>' +
+    '<div class="of-cd1">' + logo(c.base, c) + '<div class="of-cdn"><b>' + esc(c.base) + '</b><small>' + pxTxt(c) + ' ' + fmtChg(c.chg) + '</small></div>' +
     '<div class="of-rsi"><b>' + (it.side === 'ob' ? '↑' : '↓') + ' ' + fmt1(r.rsi) + '</b><small>' + sinceTxt(r, tf, it.k) + '</small></div></div>' +
     '<div class="of-cd2">' + spark(r.rs, it.side) + (tags ? '<div class="of-tags">' + tags + '</div>' : '') + '</div></button>';
 }
@@ -494,7 +596,7 @@ function renderBoard(){
   box.style.gridAutoColumns = vis.length === 1 ? 'minmax(0,1fr)' : '';
   if(vis.length === 1){ box.querySelector('.of-colb').style.display = 'grid'; box.querySelector('.of-colb').style.gridTemplateColumns = 'repeat(auto-fill,minmax(230px,1fr))'; box.querySelector('.of-colb').style.alignContent = 'start'; }
   $('ofKpis').innerHTML = '<div class="of-kpi ob"><b>' + nOb + '</b>sobrecompradas</div><div class="of-kpi os"><b>' + nOs + '</b>sobrevendidas</div><div class="of-kpi nw"><b>' + nNew + '</b>nuevas última hora</div>';
-  $('ofCount').textContent = 'Tus ' + groupCoins().length + ' monedas en zona ' + state.level + '/' + (100 - state.level) + ', agrupadas por temporalidad. Toca una tarjeta para ver el detalle.';
+  $('ofCount').textContent = groupLabel() + ' · ' + groupCoins().length + ' activos en zona ' + state.level + '/' + (100 - state.level) + ', agrupadas por temporalidad. Toca una tarjeta para ver el detalle.';
 }
 
 /* --------------------------------------- detalle (cajon) --------------------------------------- */
@@ -508,7 +610,8 @@ async function loadDrawer(){
   const want = d.sym + '|' + d.tf;
   d.loading = true; d.want = want;
   try {
-    const k = await SOURCES[state.src].klines(d.sym, d.tf, 99);
+    const asset = state.bySym[d.sym]; if(!asset) throw new Error('sin activo');
+    const k = await klinesOf(asset, d.tf, 99);
     if(!state.drawer || state.drawer.want !== want) return;
     state.drawer.k = k;
     const a = analyze(k, d.tf); if(a) state.data[d.tf][d.sym] = a;
@@ -517,7 +620,8 @@ async function loadDrawer(){
   // completa las temporalidades que le falten a esta moneda (si no esta en el grupo)
   const miss = TF_ORDER.filter(t => !state.data[t][d.sym]);
   if(miss.length){
-    await Promise.all(miss.map(async t => { try { const a = analyze(await SOURCES[state.src].klines(d.sym, t), t); if(a) state.data[t][d.sym] = a; } catch(e){} }));
+    const asset = state.bySym[d.sym];
+    if(asset) await Promise.all(miss.map(async t => { try { const a = analyze(await klinesOf(asset, t), t); if(a) state.data[t][d.sym] = a; } catch(e){} }));
     if(state.drawer && state.drawer.sym === d.sym) renderDrawer();
   }
 }
@@ -536,7 +640,7 @@ function bigChart(k){
     const y0 = py(Math.max(o, b.c)), y1 = py(Math.min(o, b.c));
     s += '<rect x="' + (xs(i) - bw / 2).toFixed(1) + '" y="' + y0.toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + Math.max(1, y1 - y0).toFixed(1) + '" fill="' + col + '"/>';
   });
-  s += '<text class="cl" x="' + (W - 2) + '" y="' + (py(ks[n - 1].c) + 4).toFixed(1) + '" text-anchor="end">' + esc(fmtPx(ks[n - 1].c).replace('$', '')) + '</text>';
+  s += '<text class="cl" x="' + (W - 2) + '" y="' + (py(ks[n - 1].c) + 4).toFixed(1) + '" text-anchor="end">' + esc(pxTxt(state.bySym[state.drawer.sym] || {}, ks[n - 1].c).replace('$', '')) + '</text>';
   const lv = state.level;
   s += '<rect x="3" y="' + ry(100) + '" width="' + (W - 44) + '" height="' + (ry(lv) - ry(100)) + '" fill="#ff4d6a" opacity=".12"/>';
   s += '<rect x="3" y="' + ry(100 - lv) + '" width="' + (W - 44) + '" height="' + (ry(0) - ry(100 - lv)) + '" fill="#22c77a" opacity=".12"/>';
@@ -567,36 +671,64 @@ function renderDrawer(){
     const o = state.data[t][d.sym], zz = o ? zoneOf(o.rsi) : null;
     return '<div class="of-d-tf' + (t === d.tf ? ' cur' : '') + '"><span>' + TFS[t].label + '</span><div class="tr">' + (o ? '<i style="left:' + o.rsi + '%;background:' + zz.color + '"></i>' : '') + '</div><em style="color:' + (zz ? zz.color : '#8b93ad') + '">' + (o ? fmt1(o.rsi) : '…') + '</em></div>';
   }).join('');
-  const gpOk = /^[A-Z0-9]+$/.test(c.sym), src = SOURCES[state.src];
-  const href = '/herramientas/grafico-pro?s=' + encodeURIComponent(src.gp + ':' + c.sym + '.P') + '&tf=' + d.tf;
+  const gpId = c.tradfi ? c.sym + '.P' : SOURCES[state.src].gp + ':' + c.sym + '.P';
+  const gpOk = /^[A-Z]+:[A-Z0-9]+\.P$/.test(gpId);
+  const href = '/herramientas/grafico-pro?s=' + encodeURIComponent(gpId) + '&tf=' + d.tf;
+  const sub = c.tradfi ? (CAT_LABEL[c.cat] || 'Activo') + ' · perpetuo que sigue su precio (opera 24/7)' : esc(coinName(c.base) || 'Perpetuo USDT') + ' · #' + c.rank + ' en volumen' + (mcapRank(c) ? ' · #' + mcapRank(c) + ' en capitalización' : '');
   const mine = state.mine.includes(c.sym);
   el.innerHTML = '<button class="of-ibtn of-d-x" id="ofDrawerX" aria-label="Cerrar">✕</button>' +
-    '<div class="of-d-head">' + logo(c.base) + '<div class="of-d-name"><b>' + esc(c.base) + '</b><small>' + esc(coinName(c.base) || 'Perpetuo USDT') + ' · #' + c.rank + ' en volumen</small></div></div>' +
-    '<div class="of-d-head" style="margin-top:-6px"><div class="of-d-px" style="text-align:left"><b>' + fmtPx(c.price) + '</b><small>' + fmtChg(c.chg) + ' en 24 h</small></div></div>' +
+    '<div class="of-d-head">' + logo(c.base, c) + '<div class="of-d-name"><b>' + esc(c.tradfi ? (c.name || c.base) : c.base) + '</b><small>' + (c.tradfi ? esc(c.base) + ' · ' + esc(sub) : sub) + '</small></div></div>' +
+    '<div class="of-d-head" style="margin-top:-6px"><div class="of-d-px" style="text-align:left"><b>' + pxTxt(c) + '</b><small>' + fmtChg(c.chg) + ' en 24 h</small></div></div>' +
     '<div class="of-seg of-d-tfsel" role="group">' + TF_ORDER.map(t => '<button data-dtf="' + t + '"' + (t === d.tf ? ' class="on"' : '') + '>' + TFS[t].label + '</button>').join('') + '</div>' +
     '<div class="of-d-chart">' + bigChart(d.k) + '</div>' +
     (badges ? '<div class="of-d-badges">' + badges + '</div>' : '') +
     '<p class="of-d-txt">' + txt + '</p>' +
     '<div class="of-d-tfs"><h3>RSI en cada temporalidad</h3>' + rows + '</div>' +
     '<div class="of-d-acts"><a class="of-d-go' + (gpOk ? '' : ' off') + '" href="' + (gpOk ? href : '#') + '">' + (gpOk ? 'Abrir en Gráfico Pro →' : 'No disponible en Gráfico Pro') + '</a>' +
-    '<button class="of-d-star' + (mine ? ' on' : '') + '" id="ofStar" title="' + (mine ? 'Quitar de Mis monedas' : 'Agregar a Mis monedas') + '">' + (mine ? '★' : '☆') + '</button></div>';
+    '<button class="of-d-star' + (mine ? ' on' : '') + '" id="ofStar" title="' + (mine ? 'Quitar de Mis activos' : 'Agregar a Mis activos') + '">' + (mine ? '★' : '☆') + '</button></div>';
 }
 
-/* --------------------------------------- selector de monedas --------------------------------------- */
-let tmpMine = [];
-function openPicker(){ tmpMine = state.mine.slice(); $('ofMineQ').value = ''; $('ofModalBg').hidden = false; renderPicker(); setTimeout(() => $('ofMineQ').focus(), 50); }
+/* --------------------------------------- selector de activos ---------------------------------------
+   Pestaña "Filtros": mercado (cripto, acciones, indices...) + orden (capitalizacion, volumen, los que mas suben o
+   caen) + cuantos, con vista previa. Pestaña "Elegir a mano": "Mis activos" (de cualquier mercado, hasta 60). */
+let tmpMine = [], tmpPick = null, pkTab = 'filtro';
+function openPicker(){
+  tmpMine = state.mine.slice(); tmpPick = Object.assign({}, state.pick); pkTab = state.useMine && state.mine.length ? 'mano' : 'filtro';
+  $('ofMineQ').value = ''; $('ofMineCat').value = 'all'; $('ofModalBg').hidden = false; renderPicker();
+  if(!state.tradfi.length && !state.pkLoading){ // para poder mostrar acciones, indices... con su cantidad
+    state.pkLoading = true;
+    loadTradfi().catch(() => {}).finally(() => { state.pkLoading = false; if(!$('ofModalBg').hidden) renderPicker(); });
+  }
+}
 function closePicker(){ $('ofModalBg').hidden = true; }
 function renderPicker(){
-  $('ofPresets').innerHTML = PRESETS.map(n => '<button class="of-preset' + (state.group === 'top' + n ? ' on' : '') + '" data-preset="' + n + '">Top ' + n + '<small>por volumen</small></button>').join('');
-  $('ofMineN').textContent = tmpMine.length + ' elegidas' + (tmpMine.length >= MAX_MINE ? ' (máximo)' : '');
-  const q = norm($('ofMineQ').value);
-  let list = state.all.slice(0, 400);
-  if(q) list = list.filter(c => norm(c.base).includes(q) || norm(coinName(c.base)).includes(q));
+  document.querySelectorAll('#ofPkTabs [data-pktab]').forEach(b => b.classList.toggle('on', b.dataset.pktab === pkTab));
+  $('ofPkFiltro').hidden = pkTab !== 'filtro'; $('ofPkMano').hidden = pkTab !== 'mano';
+  if(pkTab === 'filtro'){
+    const p = tmpPick, isC = p.mkt === 'crypto';
+    const count = m => m === 'crypto' ? state.all.length : state.tradfi.filter(c => MKTS[m].cats.includes(c.cat)).length;
+    $('ofPkMkt').innerHTML = MKT_ORDER.map(m => {
+      const n = count(m), wait = m !== 'crypto' && !state.tradfi.length;
+      return '<button class="of-pk' + (p.mkt === m ? ' on' : '') + '" data-mkt="' + m + '"' + (!wait && !n ? ' disabled' : '') + '>' + MKTS[m].label + '<small>' + (wait ? (state.pkLoading ? 'cargando…' : '—') : n + ' activos') + '</small></button>';
+    }).join('');
+    $('ofPkBy').innerHTML = Object.keys(BYS).filter(k => isC || k !== 'mcap').map(k => '<button class="of-pk sm' + (p.by === k ? ' on' : '') + '" data-by="' + k + '">' + BYS[k] + '</button>').join('');
+    $('ofPkN').innerHTML = COUNTS[isC ? 'crypto' : 'other'].map(n => '<button class="of-pk sm' + (p.n === n ? ' on' : '') + '" data-n="' + n + '">' + (n ? 'Top ' + n : 'Todos') + '</button>').join('');
+    const list = pickList(p);
+    $('ofPkPrev').innerHTML = list.length ? '<b>' + list.length + ' activos:</b> ' + list.slice(0, 14).map(c => '<span>' + logo(c.base, c) + esc(c.base) + '</span>').join('') + (list.length > 14 ? '<em>+' + (list.length - 14) + ' más</em>' : '')
+      : '<span class="of-empty">' + (state.pkLoading ? 'Cargando la lista…' : 'No hay activos con este filtro.') + '</span>';
+    $('ofPkNote').hidden = isC;
+    $('ofPkUse').disabled = !list.length;
+    return;
+  }
+  $('ofMineN').textContent = tmpMine.length + ' elegidos' + (tmpMine.length >= MAX_MINE ? ' (máximo)' : '');
+  const q = norm($('ofMineQ').value), cat = $('ofMineCat').value;
+  let list = cat === 'crypto' ? state.all.slice(0, 400) : cat === 'all' ? [...state.all.slice(0, 400), ...state.tradfi] : state.tradfi.filter(c => MKTS[cat].cats.includes(c.cat));
+  if(q) list = list.filter(c => norm(c.base).includes(q) || norm(assetName(c)).includes(q));
   const sel = new Set(tmpMine);
-  list = [...list.filter(c => sel.has(c.sym)), ...list.filter(c => !sel.has(c.sym))].slice(0, 160);
-  $('ofMineList').innerHTML = list.length ? list.map(c => '<label class="of-mrow"><input type="checkbox" data-msym="' + esc(c.sym) + '"' + (sel.has(c.sym) ? ' checked' : '') + '>' + logo(c.base) +
-    '<b>' + esc(c.base) + (coinName(c.base) ? ' <small>' + esc(coinName(c.base)) + '</small>' : '') + '</b><small>#' + c.rank + '</small></label>').join('')
-    : '<p class="of-empty" style="padding:16px">' + (state.all.length ? 'No hay monedas con ese nombre.' : 'Cargando la lista…') + '</p>';
+  list = [...tmpMine.map(s => state.bySym[s]).filter(c => c && list.includes(c)), ...list.filter(c => !sel.has(c.sym))].slice(0, 160);
+  $('ofMineList').innerHTML = list.length ? list.map(c => '<label class="of-mrow"><input type="checkbox" data-msym="' + esc(c.sym) + '"' + (sel.has(c.sym) ? ' checked' : '') + '>' + logo(c.base, c) +
+    '<b>' + esc(c.base) + (assetName(c) && assetName(c) !== c.base ? ' <small>' + esc(assetName(c)) + '</small>' : '') + '</b><small>' + (c.tradfi ? esc(MKTS[MKT_ORDER.find(m => MKTS[m].cats && MKTS[m].cats.includes(c.cat))].label) : (mcapRank(c) ? 'cap. #' + mcapRank(c) : 'vol. #' + c.rank)) + '</small></label>').join('')
+    : '<p class="of-empty" style="padding:16px">' + (state.all.length ? (cat !== 'crypto' && !state.tradfi.length ? 'Cargando acciones, índices y más…' : 'No hay activos con ese nombre.') : 'Cargando la lista…') + '</p>';
   $('ofMineUse').disabled = !tmpMine.length;
 }
 
@@ -628,29 +760,36 @@ $('ofDrawer').addEventListener('click', e => {
     const s = state.drawer.sym, i = state.mine.indexOf(s);
     if(i >= 0) state.mine.splice(i, 1); else if(state.mine.length < MAX_MINE) state.mine.push(s);
     savePrefs();
-    toast('<span>' + (i >= 0 ? 'Quitada de' : 'Agregada a') + ' <b style="color:var(--st)">Mis monedas</b>' + (state.group === 'mine' ? '' : ' (elígelas en “Monedas”)') + '</span>');
-    if(state.group === 'mine') restart(); else renderDrawer();
+    toast('<span>' + (i >= 0 ? 'Quitado de' : 'Agregado a') + ' <b style="color:var(--st)">Mis activos</b>' + (state.useMine ? '' : ' (úsalos en “Activos” → Elegir a mano)') + '</span>');
+    if(state.useMine) restart(); else renderDrawer();
   }
 });
 document.addEventListener('keydown', e => { if(e.key === 'Escape'){ if(!$('ofModalBg').hidden) closePicker(); else if(state.drawer) closeDrawer(); } });
 $('ofCoinsBtn').addEventListener('click', openPicker);
 $('ofModalX').addEventListener('click', closePicker);
 $('ofModalBg').addEventListener('click', e => { if(e.target === $('ofModalBg')) closePicker(); });
-$('ofPresets').addEventListener('click', e => {
-  const b = e.target.closest('[data-preset]'); if(!b) return;
-  state.group = 'top' + b.dataset.preset; savePrefs(); closePicker(); restart();
+$('ofPkTabs').addEventListener('click', e => { const b = e.target.closest('[data-pktab]'); if(b){ pkTab = b.dataset.pktab; renderPicker(); } });
+$('ofPkFiltro').addEventListener('click', e => {
+  const m = e.target.closest('[data-mkt]'), by = e.target.closest('[data-by]'), n = e.target.closest('[data-n]');
+  if(m && !m.disabled) tmpPick = cleanPick(Object.assign({}, tmpPick, { mkt: m.dataset.mkt, n: m.dataset.mkt === tmpPick.mkt ? tmpPick.n : null }));
+  else if(by) tmpPick = cleanPick(Object.assign({}, tmpPick, { by: by.dataset.by }));
+  else if(n) tmpPick = cleanPick(Object.assign({}, tmpPick, { n: +n.dataset.n }));
+  else return;
+  renderPicker();
 });
+$('ofPkUse').addEventListener('click', () => { state.pick = cleanPick(tmpPick); state.useMine = false; savePrefs(); closePicker(); restart(); });
 $('ofMineQ').addEventListener('input', renderPicker);
+$('ofMineCat').addEventListener('change', renderPicker);
 $('ofMineList').addEventListener('change', e => {
   const s = e.target.dataset.msym; if(!s) return;
   const i = tmpMine.indexOf(s);
   if(e.target.checked && i < 0){ if(tmpMine.length >= MAX_MINE){ e.target.checked = false; return; } tmpMine.push(s); }
   else if(!e.target.checked && i >= 0) tmpMine.splice(i, 1);
-  $('ofMineN').textContent = tmpMine.length + ' elegidas' + (tmpMine.length >= MAX_MINE ? ' (máximo)' : '');
+  $('ofMineN').textContent = tmpMine.length + ' elegidos' + (tmpMine.length >= MAX_MINE ? ' (máximo)' : '');
   $('ofMineUse').disabled = !tmpMine.length;
 });
 $('ofMineClear').addEventListener('click', () => { tmpMine = []; renderPicker(); });
-$('ofMineUse').addEventListener('click', () => { if(!tmpMine.length) return; state.mine = tmpMine.slice(); state.group = 'mine'; savePrefs(); closePicker(); restart(); });
+$('ofMineUse').addEventListener('click', () => { if(!tmpMine.length) return; state.mine = tmpMine.slice(); state.useMine = true; savePrefs(); closePicker(); restart(); });
 
 setInterval(() => {
   if(document.hidden) return;

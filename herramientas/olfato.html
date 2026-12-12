@@ -7,7 +7,7 @@
      Pagina hecha a mano: NO la genera scripts/build_pages.py. Codigo en assets/js/olfato.js y assets/css/olfato.css;
      sus ?v= son el sha1 (8 caracteres) de cada archivo, igual que grafico-pro.html. noindex mientras sea beta. -->
 <meta name="robots" content="noindex">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: https://coin-images.coingecko.com https://assets.coincap.io; connect-src 'self' https://fapi.binance.com https://api.bybit.com https://api.coingecko.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: https://coin-images.coingecko.com https://assets.coincap.io; connect-src 'self' https://fapi.binance.com https://api.bybit.com https://api.coingecko.com https://api.hyperliquid.xyz; object-src 'none'; base-uri 'self'; form-action 'self'">
 <title>Olfato del Cazador – SkillCash Tools</title>
 <meta name="description" content="Radar del RSI de todo el mercado cripto en vivo: qué monedas están sobrecompradas o sobrevendidas en 5m, 15m, 1H, 4H y 1D.">
 <meta name="theme-color" content="#080b17">
@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
 <link rel="preconnect" href="https://fapi.binance.com" crossorigin>
-<link rel="stylesheet" href="/assets/css/olfato.css?v=b118366f">
+<link rel="stylesheet" href="/assets/css/olfato.css?v=053c6a2d">
 </head>
 <body>
 <div class="of-app">
@@ -74,7 +74,7 @@
       <div class="of-kpis" id="ofKpis"></div>
     </div>
     <div class="of-filters">
-      <button class="of-coins-btn" id="ofCoinsBtn" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h10M4 12h16M4 18h7"/><circle cx="17" cy="6" r="2"/><circle cx="14" cy="18" r="2"/></svg><span>Monedas</span><b id="ofCoinsN">Top 50</b></button>
+      <button class="of-coins-btn" id="ofCoinsBtn" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h10M4 12h16M4 18h7"/><circle cx="17" cy="6" r="2"/><circle cx="14" cy="18" r="2"/></svg><span>Activos</span><b id="ofCoinsN">Cripto · Top 50</b></button>
       <div class="of-seg" id="ofSide" role="group" aria-label="Qué zona mostrar">
         <button data-side="ob"><span class="ar up">↑</span>Sobrecompradas</button>
         <button data-side="os"><span class="ar dn">↓</span>Sobrevendidas</button>
@@ -114,16 +114,34 @@
 <div class="of-drawer-bg" id="ofDrawerBg" hidden></div>
 <aside class="of-drawer" id="ofDrawer" hidden aria-label="Detalle de la moneda"></aside>
 
-<!-- selector de monedas -->
+<!-- selector de activos -->
 <div class="of-modal-bg" id="ofModalBg" hidden>
   <div class="of-modal" role="dialog" aria-modal="true" aria-labelledby="ofModalT">
-    <div class="of-mh"><h2 id="ofModalT">¿Qué monedas quieres olfatear?</h2><button class="of-ibtn" id="ofModalX" aria-label="Cerrar">✕</button></div>
-    <div class="of-presets" id="ofPresets"></div>
-    <div class="of-mine-h"><b>Mis monedas</b><span id="ofMineN">0 elegidas</span><span class="of-grow"></span><button class="of-link" id="ofMineClear">Limpiar</button></div>
-    <label class="of-search of-msearch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg>
-      <input id="ofMineQ" type="search" placeholder="Buscar para agregar (BTC, SOL, PEPE…)" autocomplete="off" spellcheck="false"></label>
-    <div class="of-mlist" id="ofMineList"></div>
-    <div class="of-mf"><span>Marca las que quieras y toca “Usar mis monedas”.</span><button class="of-primary" id="ofMineUse">Usar mis monedas</button></div>
+    <div class="of-mh"><h2 id="ofModalT">¿Qué quieres olfatear?</h2><button class="of-ibtn" id="ofModalX" aria-label="Cerrar">✕</button></div>
+    <div class="of-seg of-pktabs" id="ofPkTabs" role="tablist">
+      <button data-pktab="filtro" class="on">Filtros</button><button data-pktab="mano">Elegir a mano</button>
+    </div>
+    <div class="of-pkbody" id="ofPkFiltro">
+      <h3>Mercado</h3><div class="of-pkrow of-pkmkt" id="ofPkMkt"></div>
+      <h3>Ordenar por</h3><div class="of-pkrow" id="ofPkBy"></div>
+      <h3>Cuántos</h3><div class="of-pkrow" id="ofPkN"></div>
+      <div class="of-pkprev" id="ofPkPrev"></div>
+      <p class="of-pknote" id="ofPkNote" hidden>Acciones, índices, materias primas, divisas, ETF y bonos: son contratos perpetuos de Hyperliquid que siguen el precio de cada activo y operan 24/7 (no es la cotización oficial de la bolsa). Cargan más despacio que las criptos.</p>
+      <div class="of-mf"><span></span><button class="of-primary" id="ofPkUse">Usar este filtro</button></div>
+    </div>
+    <div class="of-pkbody" id="ofPkMano" hidden>
+      <div class="of-mine-h"><b>Mis activos</b><span id="ofMineN">0 elegidos</span><span class="of-grow"></span><button class="of-link" id="ofMineClear">Limpiar</button></div>
+      <div class="of-mrowq">
+        <label class="of-search of-msearch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg>
+          <input id="ofMineQ" type="search" placeholder="Buscar (BTC, NVDA, oro, S&amp;P…)" autocomplete="off" spellcheck="false"></label>
+        <label class="of-sel"><select id="ofMineCat" aria-label="Mercado">
+          <option value="all">Todos</option><option value="crypto">Cripto</option><option value="stock">Acciones</option><option value="index">Índices</option>
+          <option value="commodity">Materias primas</option><option value="forex">Divisas</option><option value="etf">ETF</option><option value="bond">Bonos</option>
+        </select></label>
+      </div>
+      <div class="of-mlist" id="ofMineList"></div>
+      <div class="of-mf"><span>Marca los que quieras (de cualquier mercado, hasta 60).</span><button class="of-primary" id="ofMineUse">Usar mis activos</button></div>
+    </div>
   </div>
 </div>
 <div class="of-toasts" id="ofToasts" aria-live="polite"></div>
@@ -135,6 +153,8 @@
     <a class="of-primary" href="/herramientas/rangos">Volver a La Guarida</a>
   </div>
 </div>
-<script src="/assets/js/olfato.js?v=625ea2a2"></script>
+<script src="/assets/js/grafico-pro/datos.js?v=a7b7263e"></script>
+<script src="/assets/js/grafico-pro/mercados.js?v=23042c52"></script>
+<script src="/assets/js/olfato.js?v=ec63876e"></script>
 </body>
 </html>
