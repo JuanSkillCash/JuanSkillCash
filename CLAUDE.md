@@ -399,4 +399,15 @@ Débil, Sobrevendido): Juan pidió no meter funding ni otros datos porque confun
   Lo no cripto son perpetuos de Hyperliquid (trade.xyz `HLX:` y Paragon `HLP:`) clasificados con
   `GPDatos.TRADFI_CATALOG` (por eso la página carga `grafico-pro/datos.js` + `mercados.js`; los que el catálogo marca
   'other' se omiten). Hyperliquid permite ~50 gráficos/min: van en fila (`hlGate`, 1,2 s) y se refrescan 2,5× más lento.
+- **Memoria, Bitácora, Máquina del tiempo y Alertas (Juan, 12-dic-2026, con capturas de CoinGlass: "hazlo diferente,
+  entendible para cualquiera")**: debajo del tablero, "La memoria del tiburón" (qué hizo el precio 3/6/12 velas después de que
+  una moneda ENTRÓ en cada zona: cambio promedio, "subió X de cada 10" con puntos, casos y confianza, y una conclusión en
+  palabras: modo inercia / rebote; sale de `zoneStats` en `analyze`, con las ~85 velas cerradas ya bajadas, sin pedidos
+  extra) y la "Bitácora del cazador" (cruces del nivel 70/30… en las últimas 24 velas cerradas; alcista = el RSI cruzó
+  hacia arriba). Ambas usan la temporalidad de la Temperatura (`state.mainTf`). El cajón de cada moneda tiene 3 pestañas:
+  Detalle (RSI en 10 temporalidades, 1m…1S; las extra solo existen en el cajón, `DTF_ORDER`), Máquina del tiempo
+  (backtest: `backtest()`, 1000 velas, entra/sale al cierre de vela cerrada, 0,1 % de comisión, recalcula al mover los
+  controles; "Probar en N activos" = la regla en todo el grupo con 500 velas, máx. 60, ranking mejor/peor) y Alertas
+  (`skc-olfato-alertas-v1`, máx. 40, "avísame cuando el RSI de 4H suba a 70": aviso, sonido y notificación del navegador,
+  SOLO con la página abierta; campana arriba con la lista). No volver a una tabla tipo CoinGlass.
 - Pendiente: filtro "solo monedas de Bitunix", historial del RSI promedio vs. BTC y alertas por Telegram.
