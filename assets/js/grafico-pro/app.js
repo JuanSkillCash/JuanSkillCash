@@ -202,12 +202,13 @@ const EX_LABEL = {};
 Object.keys(EXCHANGES).forEach(k => { EX_LABEL[k] = EXCHANGES[k].name; });
 /* marca del exchange (sin "Spot"/"Futuros") y su logo guardado en assets/img/exchanges/ */
 const EX_BRAND = k => (EXCHANGES[k] && EXCHANGES[k].brand) || EX_LABEL[k] || k;
-const EX_LOGO = k => { const b = String(EX_BRAND(k)).toLowerCase().replace(/[^a-z]/g, ''); return '/assets/img/exchanges/' + b + (b === 'hyperliquid' ? '.svg' : '.png'); }; // Hyperliquid: insignia neutra con sus iniciales (no su logo)
+const EX_LOGO = k => { if(EXCHANGES[k] && EXCHANGES[k].logo) return EXCHANGES[k].logo; const b = String(EX_BRAND(k)).toLowerCase().replace(/[^a-z]/g, ''); return '/assets/img/exchanges/' + b + (b === 'hyperliquid' ? '.svg' : '.png'); }; // Hyperliquid: insignia neutra con sus iniciales (no su logo)
 const EX_ORDER = {};
 (window.GPDatos.EX_ORDER || Object.keys(EXCHANGES)).forEach((k, i) => { EX_ORDER[k] = i; });
 function marketLabel(m, s){ return m === 'perp' ? 'Perpetuo' : s && s.stock ? 'Acción tokenizada' : 'Spot'; }
 function shortLabel(id){
   const p = parseSymbolId(id); if(!p) return id;
+  if(p.adapter.metaOf){ const m = p.adapter.metaOf(p.sym); if(m && m.label) return m.label; } // TOTAL3, BTC.D, CPI %, formulas...
   return p.sym + (id.endsWith('.P') ? '.P' : '');
 }
 
@@ -219,8 +220,9 @@ const TF_LABEL = { '1m': '1m', '3m': '3m', '5m': '5m', '15m': '15m', '30m': '30m
 /* D5: exchanges cuya vela semanal NATIVA no empieza el lunes (se detecta al cargarla): ahi la semana se
    arma juntando velas diarias desde el lunes 00:00 UTC */
 const NON_MONDAY = new Set((() => { try { return JSON.parse(localStorage.getItem('skc-gp-semana') || '[]'); } catch(e){ return []; } })());
-function parseTf(tf, adapter){
-  let tfs = adapter && adapter.tfs ? adapter.tfs : NATIVE_TFS;
+function parseTf(tf, adapter, sym){
+  // graficos combinados: las temporalidades dependen de la formula (datos diarios -> solo 1D, 1S, 1M)
+  let tfs = adapter && adapter.tfsFor && sym ? adapter.tfsFor(sym) : adapter && adapter.tfs ? adapter.tfs : NATIVE_TFS;
   if(adapter && NON_MONDAY.has(adapter.id)) tfs = tfs.filter(t => t !== '1w');
   if(tfs.includes(tf)) return { tf, ms: TF_MS[tf], base: tf, factor: 1 };
   let ms;
@@ -274,8 +276,16 @@ let prec = 2, precExact = false; // precExact: decimales reales del par (tick), 
    Para precios >= 0,0001 el resultado es el mismo de antes (precFromPrice). */
 const PREC_MAX = 12;
 const precGuess = p => !(p > 0) || !isFinite(p) ? 2 : Math.max(2, Math.min(PREC_MAX, Math.ceil(-Math.log10(p)) + 4));
+/* capitalizaciones, M2, balance de la Fed...: 3.21T / 845.6B, como TradingView */
+function fmtCompact(v){
+  if(v == null || !isFinite(v)) return '—';
+  const a = Math.abs(v), u = a >= 1e12 ? [1e12, 'T'] : a >= 1e9 ? [1e9, 'B'] : a >= 1e6 ? [1e6, 'M'] : a >= 1e3 ? [1e3, 'K'] : [1, ''];
+  return (v / u[0]).toLocaleString('en-US', { minimumFractionDigits: u[0] === 1 ? 0 : 2, maximumFractionDigits: u[0] === 1 ? 2 : 3 }) + u[1];
+}
+const isBigSym = () => !!(symInfo && symInfo.meta && symInfo.meta.big);
 function fmt(v){
   if(v == null || !isFinite(v)) return '—';
+  if(isBigSym()) return fmtCompact(v);
   const a = Math.abs(v);
   const p = a >= 1 || precExact ? prec : Math.max(prec, precGuess(a));
   return v.toLocaleString('en-US', { minimumFractionDigits: Math.min(p, PREC_MAX), maximumFractionDigits: Math.min(p, PREC_MAX) });
@@ -369,6 +379,7 @@ function applyChartStyle(){
 /* D6 (dic-2026): el paso minimo de la escala es el TICK real del par cuando el exchange lo informa (ej. Gate
    BNB perpetuo: 0,05), no 10^-decimales (que daria 0,01) */
 function priceFormat(){
+  if(isBigSym()) return { type: 'custom', formatter: fmtCompact, minMove: 1 };
   const t = precExact && symInfo && symInfo.meta && symInfo.meta.tick > 0 ? +symInfo.meta.tick : null;
   const p = Math.min(prec, PREC_MAX);
   return { type: 'price', precision: p, minMove: t && t >= Math.pow(10, -p) - 1e-15 ? t : Math.pow(10, -p) };
@@ -502,7 +513,7 @@ function fillsPrimitive(ind, def, plots){
 const htfCache = {};
 function htfBars(tf, warm){
   if(!symInfo || !bars.length || !tfInfo) return 'chart';
-  const info = parseTf(tf, symInfo.adapter);
+  const info = parseTf(tf, symInfo.adapter, symInfo.sym);
   if(!info || info.ms <= tfInfo.ms) return 'chart'; // igual o menor que el grafico: se calcula sobre el grafico
   const key = symInfo.id + '|' + tf;
   let c = htfCache[key];
@@ -1273,7 +1284,7 @@ const pageOf = (ad, endMs) => (ad.pageLimit ? ad.pageLimit(endMs) : ad.maxLimit)
 const firstPage = (adapter, info) => Math.min(initialCount(info), adapter.pageLimit ? adapter.pageLimit(null) : adapter.maxLimit);
 function prefetchBars(id, tf){
   const parsed = parseSymbolId(id); if(!parsed) return;
-  const info = parseTf(tf, parsed.adapter); if(!info) return;
+  const info = parseTf(tf, parsed.adapter, parsed.sym); if(!info) return;
   const k = barKey(parsed.id, info.tf);
   if(k === loadedKey || barCache.has(k) || prefetches.has(k)) return;
   const pr = fetchBack(parsed.adapter, parsed.sym, info.base, null, firstPage(parsed.adapter, info));
@@ -1299,7 +1310,9 @@ async function loadSymbol(){
   clearTimeout(liveTimer); liveTimer = null; pendingLive = null;
   const parsed = parseSymbolId(state.symbol) || parseSymbolId(DEFAULT_STATE.symbol);
   state.symbol = parsed.id;
-  tfInfo = parseTf(state.tf, parsed.adapter) || parseTf('1h', parsed.adapter);
+  tfInfo = parseTf(state.tf, parsed.adapter, parsed.sym) || parseTf('1h', parsed.adapter, parsed.sym) || parseTf('1d', parsed.adapter, parsed.sym);
+  // datos que solo existen por dia (TOTAL3, CPI, PMI...): una temporalidad menor pasa a 1D y se avisa
+  if(tfInfo.tf !== state.tf && TF_MS[state.tf] < TF_MS['1d'] && tfInfo.tf === '1d') toast('Este gráfico solo tiene datos diarios: se muestra en 1D (también sirven 1S y 1M).', 4500);
   state.tf = tfInfo.tf;
   saveState();
   if(!EMBED) history.replaceState(null, '', location.pathname + '?s=' + encodeURIComponent(state.symbol) + '&tf=' + encodeURIComponent(state.tf));
@@ -1745,7 +1758,7 @@ function paintCountdown(){
   requestAnimationFrame(paintCountdown);
   let show = false, top = 0, w = 0, txt = '', bg = '', fg = '';
   try {
-    if(mainSeries && bars.length && state.scaleOpts.lastLabel && !document.body.classList.contains('gp-tv-mode')){
+    if(mainSeries && bars.length && state.scaleOpts.lastLabel && !document.body.classList.contains('gp-tv-mode') && !(symInfo && symInfo.adapter.dataKind && symInfo.adapter.dataKind !== 'formula')){
       const d = mainSeries.data(), p = d[d.length - 1];
       const price = p ? (p.close != null ? p.close : p.value) : null;
       const y = price != null ? mainSeries.priceToCoordinate(price) : null;
@@ -2244,17 +2257,20 @@ const TYPE_ICON = {
   area: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l5-6 4 4 9-10v16H3z" fill="currentColor" fill-opacity=".25"/></svg>',
   ha: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 4v16M12 6v12M18 3v14"/><rect x="3.5" y="9" width="5" height="7" rx="1" fill="currentColor"/><rect x="9.5" y="8" width="5" height="6" rx="1" fill="currentColor"/><rect x="15.5" y="5" width="5" height="7" rx="1" fill="currentColor"/></svg>',
 };
+/* temporalidad que sirve para el grafico abierto (datos diarios o formulas con ellos: solo 1D, 3D, 1S, 1M...) */
+function tfOkHere(t){ const p = parseSymbolId(state.symbol); return !p || !!parseTf(t, p.adapter, p.sym); }
 function renderTfBar(){
-  const favs = state.favTfs.slice();
+  // las que no sirven para ESTE grafico no se muestran (vuelven al abrir otro grafico)
+  const favs = state.favTfs.filter(t => t === state.tf || tfOkHere(t));
   if(!favs.includes(state.tf)) favs.push(state.tf);
   $('#gpTfs').innerHTML = favs.map(t => '<button data-tf="' + t + '" class="' + (t === state.tf ? 'is-on' : '') + '">' + tfLabel(t) + '</button>').join('');
   // etapa 5 (celular): si la fila de temporalidades se desliza, la activa queda a la vista
   { const c = $('#gpTfs'), on = c.querySelector('.is-on'); if(on && c.scrollWidth > c.clientWidth) c.scrollLeft = on.offsetLeft - c.offsetLeft - (c.clientWidth - on.offsetWidth) / 2; }
-  $('#gpTfMenuList').innerHTML = NATIVE_TFS.map(t => '<button data-tf="' + t + '" class="' + (t === state.tf ? 'is-on' : '') + '">' + tfLabel(t) +
+  $('#gpTfMenuList').innerHTML = NATIVE_TFS.filter(t => t === state.tf || tfOkHere(t)).map(t => '<button data-tf="' + t + '" class="' + (t === state.tf ? 'is-on' : '') + '">' + tfLabel(t) +
     '<span class="gp-star' + (state.favTfs.includes(t) ? ' is-on' : '') + '" data-fav="' + t + '" title="Fijar en la barra">★</span></button>').join('');
 }
 function setTf(tf){
-  if(!parseTf(tf)) return;
+  if(!parseTf(tf) || !tfOkHere(tf)) return;
   state.tf = tf; closeMenus(); loadSymbol();
 }
 $('#gpTfs').addEventListener('click', e => { const b = e.target.closest('[data-tf]'); if(b) setTf(b.dataset.tf); });
@@ -2275,7 +2291,7 @@ $('#gpTfMenuList').addEventListener('click', e => {
 $('#gpTfCustom').addEventListener('submit', e => {
   e.preventDefault();
   const v = $('#gpTfCustomIn').value.trim().toLowerCase().replace(/\s+/g, '').replace(/s$/, 'w');
-  const info = parseTf(v);
+  const info = tfOkHere(v) ? parseTf(v) : null;
   if(!info){ $('#gpTfCustomIn').classList.add('is-bad'); return; }
   $('#gpTfCustomIn').classList.remove('is-bad');
   $('#gpTfCustomIn').value = '';
@@ -3000,7 +3016,7 @@ document.addEventListener('error', e => {
 const exLogo = (ex, cls) => '<img class="gp-exlogo ' + (cls || '') + '" alt="" src="' + EX_LOGO(ex) + '" title="' + escapeHtml(EX_LABEL[ex] || ex) + '">';
 /* dic-2026: instrumentos no cripto (acciones, indices, oro...) llevan su letra: no hay logo gratuito fiable */
 const isTradfiId = id => /^HL[XP]:/.test(id || '');
-function logoForSym(s, cls){ return s && (s.tradfi || symCat(s) !== 'crypto' && !COINS[s.base]) ? letterLogo(s.base, (cls || '') + ' gp-logo-tf') : coinLogo(s ? s.base : '', cls); }
+function logoForSym(s, cls){ return s && (s.letter || s.tradfi || symCat(s) !== 'crypto' && !COINS[s.base]) ? letterLogo(s.base, (cls || '') + ' gp-logo-tf') : coinLogo(s ? s.base : '', cls); }
 function logoFor(id, cls){ const m = symMeta(id); if(m) return logoForSym(m, cls); return isTradfiId(id) ? letterLogo(baseOf(id), (cls || '') + ' gp-logo-tf') : coinLogo(baseOf(id), cls); }
 function nameFor(id){ const m = symMeta(id); return (m && m.name) || coinName(baseOf(id)); }
 
@@ -3043,8 +3059,8 @@ function openSymbolSearch(initial, onPick){
    nombre, palabras en español/ingles y tolera un error de tipeo. Con la casilla vacia: favoritos, recientes y
    busquedas recientes. */
 const SYM_TYPES = [['all', 'Todo'], ['crypto', 'Cripto'], ['stock', 'Acciones'], ['index', 'Índices'], ['commodity', 'Materias primas'],
-  ['forex', 'Divisas'], ['etf', 'ETF'], ['bond', 'Bonos'], ['spot', 'Spot'], ['perp', 'Perpetuos']];
-const CAT_NAME = { crypto: 'Cripto', stock: 'Acción', index: 'Índice', commodity: 'Materia prima', forex: 'Divisa', etf: 'ETF', bond: 'Renta fija', other: 'Otro' };
+  ['forex', 'Divisas'], ['etf', 'ETF'], ['bond', 'Bonos'], ['macro', 'Economía'], ['spot', 'Spot'], ['perp', 'Perpetuos']];
+const CAT_NAME = { crypto: 'Cripto', stock: 'Acción', index: 'Índice', commodity: 'Materia prima', forex: 'Divisa', etf: 'ETF', bond: 'Renta fija', macro: 'Economía', formula: 'Fórmula', other: 'Otro' };
 /* activos no cripto que tambien listan los exchanges cripto (Bitunix, acciones tokenizadas...) */
 const CRYPTO_TRADFI = { XAU: 'commodity', XAG: 'commodity', CL: 'commodity', BZ: 'commodity', NG: 'commodity', COPPER: 'commodity', XPT: 'commodity', XPD: 'commodity',
   SPY: 'etf', QQQ: 'etf', IWM: 'etf', DIA: 'etf', GDX: 'etf', IBIT: 'etf', BITO: 'etf', EWZ: 'etf', EWJ: 'etf', EWY: 'etf', EWT: 'etf' };
@@ -3126,7 +3142,7 @@ function symWords(s){
   return w;
 }
 function symbolMatches(s, q, fuzzy){
-  if(!q) return COINS[s.base] ? 1 + (300 - Math.min(300, coinRank(s.base))) / 300 : s.tradfi ? 0.5 + Math.min(0.49, (s.vol24 || 0) / 1e9) : 0;
+  if(!q) return COINS[s.base] ? 1 + (300 - Math.min(300, coinRank(s.base))) / 300 : s.tradfi ? 0.5 + Math.min(0.49, (s.vol24 || 0) / 1e9) : s.market === 'index' ? 0.3 : 0; // TOTAL3, CPI...: al final, pero visibles con su filtro
   const pq = plain(q);
   if(s.sym === q) return 5;
   if(s.base === q) return 4.5;
@@ -3149,6 +3165,7 @@ function symbolMatches(s, q, fuzzy){
 }
 const QUOTE_RANK = { USDT: 0, USD: 1, USDC: 2, FDUSD: 3, EUR: 4 };
 function typeTag(s){
+  if(s.tag) return s.tag;
   const c = symCat(s);
   if(s.tradfi) return (CAT_NAME[c] || 'Otro').toUpperCase() + ' · CONTRATO PERPETUO';
   if(c !== 'crypto') return (CAT_NAME[c] || '').toUpperCase() + (s.market === 'perp' ? ' · PERPETUO CRIPTO' : ' · TOKENIZADO');
@@ -3162,7 +3179,7 @@ function hiLite(txt, q){
 const starSvg = on => '<svg viewBox="0 0 24 24" fill="' + (on ? 'currentColor' : 'none') + '" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.8z"/></svg>';
 function symRowHtml(s, q, more, groupKey, sub){
   const name = s.name || coinName(s.base);
-  const label = s.tradfi ? s.base : s.base + s.quote + (s.market === 'perp' ? '.P' : '');
+  const label = s.label || (s.tradfi ? s.base : s.base + s.quote + (s.market === 'perp' ? '.P' : ''));
   const fav = state.symFavs.includes(s.id);
   const where = s.tradfi ? [s.country, s.venue].filter(x => x && x !== '—').join(' · ') : '';
   return '<div class="gp-ss-row' + (sub ? ' gp-ss-subrow' : '') + '" role="button" tabindex="-1" data-id="' + s.id + '">' +
@@ -3221,6 +3238,12 @@ function renderSymbolResults(){
     return symRowHtml(first, q, rest.length, g.key) + (symOpen.has(g.key) ? rest.map(s => symRowHtml(s, q, 0, '', true)).join('') : '');
   }).join('');
   let html = '';
+  // formulas como ETH.D/BTC.D o (TOTAL3-USDT)/ETH: primera fila = abrir ese grafico combinado
+  const FXA = EXCHANGES.FX;
+  if(FXA && FXA.isFormula(raw)){
+    const ex = FXA.canonical(raw);
+    if(ex) html += '<div class="gp-sym-sec">Gráfico combinado <span>· cada vela se calcula con las velas de cada símbolo</span></div>' + symRowHtml(FXA.metaOf(ex), '', 0, '');
+  }
   if(!q){
     // casilla vacia: favoritos, recientes y busquedas recientes
     const metaOk = id => { const m = symMeta(id); return m && okTypeOf(m) ? m : null; };
@@ -3431,6 +3454,7 @@ function updateWatchPrice(ex, sym, price){
 function fmtPx(v, id){
   if(v == null || !isFinite(v)) return '—';
   const m = id ? symMeta(id) : null;
+  if(m && m.big) return fmtCompact(v);
   if(m && isFinite(m.prec)){ const d = Math.min(8, Math.max(0, m.prec)); return v.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d }); }
   return v.toLocaleString('en-US', { maximumFractionDigits: precFromPrice(Math.abs(v) || 1), minimumFractionDigits: Math.abs(v) >= 1 ? 2 : 0 });
 }
@@ -3456,6 +3480,7 @@ function paintWatchRow(id){
 const metaIdx = new Map(); // ex -> {list, map}: busqueda directa (se llama en cada precio de la lista)
 function symMeta(id){
   const p = parseSymbolId(id); if(!p) return null;
+  if(p.adapter.metaOf) return p.adapter.metaOf(p.sym); // fuentes de datos del sitio y formulas: catalogo propio
   const list = symbolCache[p.ex]; if(!list) return null;
   let ix = metaIdx.get(p.ex);
   if(!ix || ix.list !== list){ ix = { list, map: new Map(list.map(s => [s.id, s])) }; metaIdx.set(p.ex, ix); }
@@ -3573,12 +3598,13 @@ function renderDetail(){
   const m = symMeta(id), base = baseOf(id), quote = m ? m.quote : '';
   const nm = (m && m.name) || coinName(base);
   const perp = id.endsWith('.P'), tfi = !!(m && m.tradfi) || isTradfiId(id);
+  if(p.adapter.dataKind){ renderDataDetail(id, p, m); return; }
   $('#gpDetailHead').innerHTML = '<span class="gp-w-logo">' + logoFor(id, 'gp-logo-sm') + '</span><b>' + escapeHtml(shortLabel(id)) + '</b>' +
     '<span class="gp-grow"></span><button type="button" class="gp-icon-btn gp-d-btn" data-dact="fold" title="' + (state.detailCollapsed ? 'Desplegar' : 'Plegar') + '">' +
     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="' + (state.detailCollapsed ? 'M6 15l6-6 6 6' : 'M6 9l6 6 6-6') + '"/></svg></button>' +
     '<button type="button" class="gp-icon-btn gp-d-btn" data-dact="hide" title="Quitar el panel de detalle">' + ICON.x + '</button>';
   const st = detailStats || {}, c = COINS[base] || null;
-  const live = (watchPrices[id] && watchPrices[id].price) || (bars.length && symInfo && symInfo.id === id ? bars[bars.length - 1].close : null) || st.last;
+  const live = (watchPrices[id] && watchPrices[id].price) || (bars.length && symInfo && symInfo.id === id && loadedKey && loadedKey.startsWith(id + '|') ? bars[bars.length - 1].close : null) || st.last;
   const rows = [
     ['Volumen 24h', st.qvol != null ? fmtBig(st.qvol, quote && /USD/.test(quote) ? 'USD' : quote) : '—'],
     ['Volumen 24h (' + escapeHtml(base) + ')', fmtBig(st.vol)],
@@ -3611,6 +3637,38 @@ function renderDetail(){
     (detailStats ? '' : '<p class="gp-muted gp-d-wait">' + (detailStats === false ? 'Este exchange no entregó las estadísticas de 24 h desde tu red.' : 'Cargando estadísticas…') + '</p>');
   paintDetailPrice();
 }
+/* ficha de los datos del sitio (TOTAL3, CPI...) y de los graficos combinados: ultimo dato, fecha y de donde sale */
+function renderDataDetail(id, p, m){
+  const st = detailStats || {}, kind = p.adapter.dataKind;
+  const dt = t => t ? new Date(t * 1000).toLocaleDateString('es', { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'UTC' }) : '—';
+  $('#gpDetailHead').innerHTML = '<span class="gp-w-logo">' + logoFor(id, 'gp-logo-sm') + '</span><b>' + escapeHtml(shortLabel(id)) + '</b>' +
+    '<span class="gp-grow"></span><button type="button" class="gp-icon-btn gp-d-btn" data-dact="fold" title="' + (state.detailCollapsed ? 'Desplegar' : 'Plegar') + '">' +
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="' + (state.detailCollapsed ? 'M6 15l6-6 6 6' : 'M6 9l6 6 6-6') + '"/></svg></button>' +
+    '<button type="button" class="gp-icon-btn gp-d-btn" data-dact="hide" title="Quitar el panel de detalle">' + ICON.x + '</button>';
+  const rows = [];
+  if(m && m.unit) rows.push(['Unidad', m.unit]);
+  if(m && m.freq) rows.push(['Frecuencia del dato', m.freq]);
+  if(st.date) rows.push(['Último dato', dt(st.date)]);
+  if(st.prevDate) rows.push(['Dato anterior', dt(st.prevDate)]);
+  if(kind === 'formula'){
+    rows.push(['Fórmula', m ? m.label : p.sym]);
+    if(st.comps && st.comps.length) rows.push(['Símbolos', st.comps.map(shortLabel).join(', ')]);
+  }
+  rows.push(['Fuente', (m && m.src) || p.adapter.source || p.adapter.name]);
+  if(m && m.upd) rows.push(['Se actualiza', m.upd]);
+  const note = kind === 'formula' ? 'Cada vela se calcula en tu navegador con las velas de cada símbolo: apertura con aperturas, cierre con cierres, y el máximo/mínimo con los extremos que da la fórmula (como los gráficos de fórmulas de TradingView). Volumen: no aplica.'
+    : kind === 'ccap' ? 'Velas diarias de capitalización y dominancia (las mismas de TradingView) que el robot del sitio guarda cada día. No es un precio que se negocie: no tiene volumen ni velas de menos de un día.'
+    : 'Dato económico oficial, uno por publicación. Cada vela abre en el dato anterior y cierra en el nuevo, así el color dice si subió o bajó. No hay velas de menos de un día.';
+  $('#gpDetailBody').innerHTML =
+    '<div class="gp-d-name">' + escapeHtml((m && m.name) || shortLabel(id)) + ' <span>· ' + escapeHtml(p.adapter.name) + '</span></div>' +
+    '<div class="gp-d-kind">' + escapeHtml((m && m.kind) || '') + (m && m.desc ? ' · ' + escapeHtml(m.desc) : '') + '</div>' +
+    '<div class="gp-d-price"><b id="gpDPrice">' + fmtPx(st.last, id) + '</b><small></small><span id="gpDChg"></span></div>' +
+    '<h4 class="gp-d-h">Ficha del dato</h4>' +
+    '<div class="gp-d-stats">' + rows.map(([k, v]) => '<div><span>' + escapeHtml(k) + '</span><b>' + escapeHtml(String(v)) + '</b></div>').join('') + '</div>' +
+    '<p class="gp-d-note">' + note + '</p>' +
+    (detailStats ? '' : '<p class="gp-muted gp-d-wait">' + (detailStats === false ? 'No se pudo leer el último dato ahora mismo.' : 'Cargando…') + '</p>');
+  paintDetailPrice();
+}
 /* ficha de un instrumento no cripto: solo datos reales del catalogo y de la fuente (nada inventado) */
 function tradfiInfoHtml(m, p){
   const ad = p.adapter, rows = [];
@@ -3631,7 +3689,7 @@ function tradfiInfoHtml(m, p){
 function paintDetailPrice(){
   const pe = $('#gpDPrice'); if(!pe || !state.symbol) return;
   const id = state.symbol, st = detailStats || {};
-  const live = (watchPrices[id] && watchPrices[id].price) || (bars.length && symInfo && symInfo.id === id ? bars[bars.length - 1].close : null) || st.last;
+  const live = (watchPrices[id] && watchPrices[id].price) || (bars.length && symInfo && symInfo.id === id && loadedKey && loadedKey.startsWith(id + '|') ? bars[bars.length - 1].close : null) || st.last;
   const open = (watchPrices[id] && watchPrices[id].open) || st.open;
   pe.textContent = fmtPx(live, state.symbol);
   const ce = $('#gpDChg');
@@ -3640,7 +3698,7 @@ function paintDetailPrice(){
     ce.textContent = (d >= 0 ? '+' : '−') + fmtPx(Math.abs(d), state.symbol) + '  ' + (pc >= 0 ? '+' : '−') + Math.abs(pc).toFixed(2) + '%';
     ce.className = d >= 0 ? 'up' : 'dn'; pe.className = d >= 0 ? 'up' : 'dn';
   }
-  if(st.high > st.low && live){
+  if(st.high > st.low && live && $('#gpDRangeFill')){
     const f = Math.max(0, Math.min(1, (live - st.low) / (st.high - st.low)));
     $('#gpDRangeFill').style.width = (f * 100) + '%'; $('#gpDRangeDot').style.left = (f * 100) + '%';
   }
@@ -3897,7 +3955,7 @@ window.GPApp = {
         plots: plotsOf(def, p).map(pl => ({ key: pl.key, name: pl.name || pl.title || pl.label || PLOT_NAMES[pl.key] || pl.key })) };
     });
   },
-  getBars: (id, tf, endMs, limit) => { const p = parseSymbolId(id); if(!p) return Promise.reject(new Error('símbolo')); const info = parseTf(tf, p.adapter); if(!info) return Promise.reject(new Error('temporalidad'));
+  getBars: (id, tf, endMs, limit) => { const p = parseSymbolId(id); if(!p) return Promise.reject(new Error('símbolo')); const info = parseTf(tf, p.adapter, p.sym); if(!info) return Promise.reject(new Error('temporalidad'));
     return fetchBack(p.adapter, p.sym, info.base, endMs || null, limit || 500).then(nb => info.factor > 1 ? aggComplete(nb, info.ms, false) : nb); },
   tfLabel: t => tfLabel(t), fmtTime: t => fmtTimeAxis(t), themeInk: c => themeInk(c), prec: () => prec,
   drawingsKeyFor: (n, sym) => "skc-gp-dibujos" + (n > 1 ? "@p" + n : "") + ":" + sym, loadSymbol: () => loadSymbol(), isMulti: () => multiOn(),
@@ -4123,7 +4181,7 @@ if(EMBED){
     setSymbol(id, tf){
       let ch = false;
       if(id && parseSymbolId(id) && id !== state.symbol){ state.symbol = id; ch = true; }
-      if(tf && tf !== state.tf && parseTf(tf, (parseSymbolId(state.symbol) || {}).adapter)){ state.tf = tf; ch = true; }
+      if(tf && tf !== state.tf && (() => { const p = parseSymbolId(state.symbol); return p ? parseTf(tf, p.adapter, p.sym) : parseTf(tf); })()){ state.tf = tf; ch = true; }
       if(!ch) return;
       syncApplying = true; try { loadSymbol(); } finally { syncApplying = false; }
     },

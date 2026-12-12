@@ -324,6 +324,15 @@ mover el mouse sobre una tarjeta (no `"none"`).
   (el Trap Detector lleva "[BigBeluga]" + nota CC BY-NC-SA por pedido expreso de Juan: excepción a la regla de no
   nombrar el origen). En celular, multigráfico/espacios/replay/análisis van en el botón "⋯" (`#gpMoreBtn`).
   Pruebas: `scripts/test_integral_grafico_pro.js` (66, con datos simulados) además de dibujos (140) y expansión (81).
+- **Datos del sitio como gráficos + fórmulas (dic-2026)**: `macro.js` (cargado después de `mercados.js`) agrega 3 fuentes:
+  `CCAP` (TOTAL, TOTAL2, TOTAL3, OTHERS, BTC.D, ETH.D, USDT.D, USDC.D y capitalización de BTC/ETH; USDT/USDC = dominancia ×
+  TOTAL / 100) leída de la tabla `cryptocap_history`; `MACRO` (PMI, CPI y su % anual, PCE, PPI, nóminas y su cambio mensual,
+  desempleo, subsidios, tasa Fed, M2, balance Fed, TGA, RRP, liquidez neta, PIB, VIX, DXY) de `fred_series_history` y
+  `macro_tv_history` (mismos cálculos que la sección de indicadores macro); y `FX` = gráficos combinados (fórmulas tipo
+  TradingView, `FX:<fórmula>`; `canonical()` la normaliza a `CRYPTOCAP:X`/`MACRO:X`). Solo velas diarias (1S/1M se arman
+  desde el diario); cada fuente tiene `metaOf`, `dataKind` y su ficha propia (`renderDataDetail`). Números grandes en
+  formato corto (`fmtCompact`, `meta.big`). Se leen con la clave pública por REST (sin supabase-js). El robot sigue siendo
+  el diario de 00:30 UTC (se propuso uno cada hora, NO autorizado). Pruebas: sección 9 del integral (`ONLY=macro`).
 - **Preferencias en la cuenta**: con sesión iniciada, el estado se sube a la tabla
   `user_grafico_pro` (`scripts/sql/create_user_grafico_pro.sql`, Juan la corre una vez en Supabase).
   Sin la tabla o sin sesión, todo sigue guardándose solo en el navegador. La tabla YA existe en la base real

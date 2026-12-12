@@ -100,3 +100,11 @@ con `continue-on-error: true` mientras falta configurar `TELEGRAM_THREAD_ID` —
 archivo). Lee de `news_archive`, no pide nada nuevo a ninguna fuente — usa el campo `importancia`
 (alta/baja) que ya viene de la misma llamada a Workers AI que arma `resumen`/`sentimiento` en
 `workers/rss-news/worker.js`.
+
+## Gráfico Pro: los mismos datos como gráficos (dic-2026)
+
+`assets/js/grafico-pro/macro.js` lee, en vivo desde el navegador, las MISMAS tablas de arriba (no hay robot nuevo):
+`cryptocap_history` (TOTAL, TOTAL2, TOTAL3, OTHERS, dominancias, capitalización de BTC/ETH), `fred_series_history`
+(CPI, PCE, PPI, nóminas, desempleo, subsidios, tasa Fed, M2, balance Fed, TGA, RRP, PIB, VIX) y `macro_tv_history`
+(DXY, PMI `ECONOMICS:USBCOI`). Si un gráfico de estos se ve atrasado, la causa es el robot de esa tabla, no Gráfico Pro.
+

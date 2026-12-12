@@ -11,6 +11,7 @@ const { chromium, devices } = require('playwright');
 const path = require('path');
 const BASE = process.env.BASE || 'http://localhost:8080';
 const OUT = process.env.OUT || '.';
+const ONLY = process.env.ONLY || ''; // ONLY=macro corre solo la seccion 9
 const URL_GP = BASE + '/herramientas/grafico-pro.html';
 const results = [];
 function check(name, cond, info){ results.push({ name, ok: !!cond, info }); console.log((cond ? 'OK   ' : 'FALLA') + '  ' + name + (info !== undefined ? '  -> ' + (typeof info === 'string' ? info : JSON.stringify(info)) : '')); }
@@ -48,7 +49,29 @@ function hl(body){
   }
   return {};
 }
-const JSONH = { 'access-control-allow-origin': '*', 'content-type': 'application/json' };
+/* ---------- Supabase simulado (datos guardados por los robots del sitio) ---------- */
+const DAYMS = 864e5, D0 = Date.UTC(2024, 0, 1);
+function ccVal(sym, d){
+  const T = 2.5e12 * (1 + 0.2 * Math.sin(d / 60)), bd = 55 + 3 * Math.sin(d / 50), ed = 12 + 1.5 * Math.sin(d / 33), ud = 5 + 0.5 * Math.sin(d / 20), cd = 1.5;
+  return { TOTAL: T, 'BTC.D': bd, 'ETH.D': ed, 'USDT.D': ud, 'USDC.D': cd, TOTAL2: T * (1 - bd / 100), TOTAL3: T * (1 - (bd + ed) / 100), OTHERS: T * (1 - (bd + ed) / 100) * 0.3, BTC: T * bd / 100, ETH: T * ed / 100 }[sym];
+}
+const iso = t => new Date(t).toISOString().slice(0, 19);
+function sbTable(url){
+  const u = new URL(url), table = u.pathname.split('/').pop(), lim = +u.searchParams.get('limit') || 1000, off = +u.searchParams.get('offset') || 0;
+  const f = (u.searchParams.get('symbol') || u.searchParams.get('series_id') || '').replace(/^eq\./, '');
+  let rows = [];
+  if(table === 'cryptocap_history'){
+    const sym = f.replace('CRYPTOCAP:', ''), n = Math.floor((NOW - D0) / DAYMS);
+    if(ccVal(sym, 0) != null) for(let d = 0; d <= n; d++){ const o = ccVal(sym, d - 1), c = ccVal(sym, d); rows.push({ datetime: iso(D0 + d * DAYMS) + '+00:00', open: o, high: Math.max(o, c) * 1.002, low: Math.min(o, c) * 0.998, close: c }); }
+  } else if(table === 'fred_series_history'){
+    for(let m = 0; m < 84; m++){ const t = Date.UTC(2020, m, 1); if(t > NOW) break;
+      const v = { CPIAUCSL: 260 * Math.pow(1.003, m), PAYEMS: 150000 + 150 * m + (m % 2 ? 40 : 0), UNRATE: 4 + 0.1 * (m % 5) }[f]; if(v != null) rows.push({ date: new Date(t).toISOString().slice(0, 10), value: v }); }
+  } else if(table === 'macro_tv_history'){
+    if(f === 'ECONOMICS:USBCOI') for(let m = 0; m < 84; m++){ const t = Date.UTC(2020, m, 1); if(t > NOW) break; rows.push({ datetime: iso(t), value: 48 + 3 * Math.sin(m) }); }
+  }
+  return rows.slice(off, off + lim);
+}
+const JSONH = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'content-type': 'application/json' };
 async function open(viewport, state, extraLS, opts){
   const browser = await chromium.launch();
   const ctx = await browser.newContext(Object.assign({ viewport: viewport || { width: 1400, height: 860 } }, opts || {}));
@@ -66,6 +89,7 @@ async function open(viewport, state, extraLS, opts){
     const url = r.request().url();
     if(url.includes('/klines')) return r.fulfill({ body: JSON.stringify(klines(url)), headers: JSONH });
     if(url.includes('exchangeInfo')) return r.fulfill({ body: JSON.stringify({ symbols: ['BTCUSDT', 'ETHUSDT'].map(s => ({ symbol: s, status: 'TRADING', contractType: 'PERPETUAL', baseAsset: s.replace('USDT', ''), quoteAsset: 'USDT', filters: [{ filterType: 'PRICE_FILTER', tickSize: '0.01' }] })) }), headers: JSONH });
+    if(url.includes('.supabase.co/rest/v1/')) return r.request().method() === 'OPTIONS' ? r.fulfill({ status: 204, headers: JSONH }) : r.fulfill({ body: JSON.stringify(sbTable(url)), headers: JSONH });
     if(url.includes('api.hyperliquid.xyz/info')) return r.fulfill({ body: JSON.stringify(hl(r.request().postData())), headers: JSONH });
     return r.abort();
   });
@@ -83,7 +107,7 @@ const BASE_ST = { symbol: 'BINANCE:BTCUSDT', tf: '1h', type: 'candles', indicato
 
 (async () => {
   /* ================= 1) indicadores ================= */
-  {
+  if(!ONLY){
     const { browser, pg, errs } = await open(null, Object.assign({}, BASE_ST, { indicators: [{ id: 'vol', type: 'vol', params: {} }, { id: 'vw', type: 'vwap', params: {} }, { id: 'm1', type: 'marea', params: { sommiFlagShow: true, sommiDiamondShow: true, macdWTColorsShow: true, darkMode: true } }, { id: 'tr', type: 'trap', params: {} }] }));
     await sleep(3500);
     const r = await pg.evaluate(() => {
@@ -126,7 +150,7 @@ const BASE_ST = { symbol: 'BINANCE:BTCUSDT', tf: '1h', type: 'candles', indicato
   }
 
   /* ================= 2) buscador universal + Hyperliquid ================= */
-  {
+  if(!ONLY){
     const { browser, pg, errs } = await open(null, BASE_ST);
     const r = await pg.evaluate(async () => {
       const s = ms => new Promise(r => setTimeout(r, ms));
@@ -165,7 +189,7 @@ const BASE_ST = { symbol: 'BINANCE:BTCUSDT', tf: '1h', type: 'candles', indicato
   }
 
   /* ================= 3) multigrafico + 4) espacios de trabajo ================= */
-  {
+  if(!ONLY){
     const T0 = Date.UTC(2026, 11, 10) / 1000;
     const d1 = [{ id: 'p1d', type: 'hline', points: [{ t: T0, p: 91000 }] }], d2 = [{ id: 'p2d', type: 'hline', points: [{ t: T0, p: 93000 }] }, { id: 'p2e', type: 'hline', points: [{ t: T0, p: 94000 }] }];
     const { browser, pg, errs } = await open(null, BASE_ST, { 'skc-gp-dibujos:BINANCE:BTCUSDT': d1, 'skc-gp-dibujos@p2:BINANCE:BTCUSDT': d2,
@@ -238,7 +262,7 @@ const BASE_ST = { symbol: 'BINANCE:BTCUSDT', tf: '1h', type: 'candles', indicato
   }
 
   /* ================= 5) Bar Replay, 6) alertas con reglas, 7) analisis ================= */
-  {
+  if(!ONLY){
     const { browser, pg, errs } = await open(null, Object.assign({}, BASE_ST, { indicators: [{ id: 'vol', type: 'vol', params: {} }, { id: 'r1', type: 'rsi', params: {} }, { id: 'ma', type: 'mas', params: { lines: [{ on: true, type: 'EMA', len: 20, tf: '4h', color: '#5b8def' }] } }] }));
     await sleep(3000);
     const r = await pg.evaluate(async () => {
@@ -323,7 +347,7 @@ const BASE_ST = { symbol: 'BINANCE:BTCUSDT', tf: '1h', type: 'candles', indicato
   }
 
   /* ================= 8) temas y tamanos ================= */
-  for(const theme of ['azul', 'blanco', 'negro']){
+  if(!ONLY) for(const theme of ['azul', 'blanco', 'negro']){
     for(const vp of [{ width: 1400, height: 860, n: 'escritorio' }, { width: 390, height: 844, n: 'celular' }]){
       const { browser, pg, errs } = await open({ width: vp.width, height: vp.height }, Object.assign({}, BASE_ST, { theme, symbol: 'HLX:GOLD.P' }), null, vp.width < 500 ? { hasTouch: true, isMobile: true, deviceScaleFactor: 1 } : null);
       await sleep(2500);
@@ -344,6 +368,86 @@ const BASE_ST = { symbol: 'BINANCE:BTCUSDT', tf: '1h', type: 'candles', indicato
       check('Tema ' + theme + ' · ' + vp.n + ': sin errores de consola', !errs.length && !fe.length, errs.concat(fe));
       await browser.close();
     }
+  }
+
+  /* ================= 9) TOTAL3, dominancias, datos macro y graficos combinados ================= */
+  if(!ONLY || ONLY === 'macro'){
+    const { browser, pg, errs } = await open(null, BASE_ST);
+    await sleep(2500);
+    const r = await pg.evaluate(async () => {
+      const s = ms => new Promise(r => setTimeout(r, ms)), out = {};
+      const search = async (q, type) => {
+        document.getElementById('gpSymBtn').click(); await s(300);
+        if(type){ const b = document.querySelector('#gpSymTypes [data-st="' + type + '"]'); if(b && !b.classList.contains('is-on')) b.click(); }
+        const inp = document.getElementById('gpSymInput'); inp.value = q; inp.dispatchEvent(new Event('input', { bubbles: true })); await s(900);
+        const ids = [...document.querySelectorAll('#gpSymList .gp-ss-row')].map(x => x.dataset.id);
+        if(type){ const b = document.querySelector('#gpSymTypes [data-st="' + type + '"]'); if(b && b.classList.contains('is-on')) b.click(); }
+        GPApp.closeModal(document.getElementById('gpSymModal'));
+        return ids;
+      };
+      for(const q of ['TOTAL3', 'BTC.D', 'OTHERS', 'usbcoi', 'nóminas', 'CPI', 'inflación']) out['q:' + q] = (await search(q)).slice(0, 3);
+      out.macroChip = (await search('', 'macro')).slice(0, 40);
+      out.fxRow = (await search('ETH.D/BTC.D'))[0];
+      out.fxRow2 = (await search('(TOTAL3-CRYPTOCAP:USDT)/CRYPTOCAP:ETH'))[0];
+      // abrir TOTAL3 estando en 1H: pasa a 1D, escala compacta
+      GP.state.symbol = 'CCAP:TOTAL3'; GPApp.loadSymbol(); await s(2500);
+      const b = GP.bars;
+      out.total3 = { tf: GP.state.tf, n: b.length, last: b.length ? b[b.length - 1].close : null, lbl: document.getElementById('gpSymBtn').textContent };
+      out.tfsDaily = [...document.querySelectorAll('#gpTfs [data-tf], #gpTfMenuList [data-tf]')].map(x => x.dataset.tf);
+      out.fmt = (document.getElementById('gpDPrice') || {}).textContent || '';
+      out.ficha = (document.getElementById('gpDetailBody') || {}).textContent || '';
+      // semanal armado desde diario
+      GP.state.tf = '1w'; GPApp.loadSymbol(); await s(1500); out.weekly = { tf: GP.state.tf, n: GP.bars.length };
+      // formula de dominancias
+      GP.state.symbol = out.fxRow; GP.state.tf = '1d'; GPApp.loadSymbol(); await s(3000);
+      const fb = GP.bars; out.fx = { n: fb.length, last: fb.length ? fb[fb.length - 1].close : null, lbl: document.getElementById('gpSymBtn').textContent };
+      // formula con resta y parentesis
+      GP.state.symbol = out.fxRow2; GPApp.loadSymbol(); await s(3000);
+      const f2 = GP.bars; out.fx2 = { n: f2.length, last: f2.length ? f2[f2.length - 1].close : null };
+      // formula de precios en 1H (sin datos diarios)
+      GP.state.symbol = 'FX:BINANCE:BTCUSDT/BINANCE:ETHUSDT'; GP.state.tf = '1h'; GPApp.loadSymbol(); await s(3000);
+      const f3 = GP.bars; out.fx3 = { tf: GP.state.tf, n: f3.length, last: f3.length ? f3[f3.length - 1].close : null };
+      out.tfsFx3 = [...document.querySelectorAll('#gpTfMenuList [data-tf]')].map(x => x.dataset.tf);
+      // dato macro: inflacion anual calculada del CPI
+      GP.state.symbol = 'MACRO:CPIYOY'; GP.state.tf = '1d'; GPApp.loadSymbol(); await s(2500);
+      const mb = GP.bars; out.cpi = { n: mb.length, last: mb.length ? mb[mb.length - 1].close : null };
+      GP.state.symbol = 'MACRO:NFP'; GPApp.loadSymbol(); await s(2000);
+      out.nfp = GP.bars.slice(-2).map(x => x.close);
+      GP.state.symbol = 'MACRO:PMI'; GPApp.loadSymbol(); await s(2000);
+      out.pmi = { n: GP.bars.length, last: GP.bars.length ? GP.bars[GP.bars.length - 1].close : null };
+      out.formula = window.GPDatos.Macro.canonical('eth.d / btc.d');
+      return out;
+    });
+    const top = (q, id) => (r['q:' + q] || [])[0] === id;
+    check('Buscar “TOTAL3” → capitalización TOTAL3', top('TOTAL3', 'CCAP:TOTAL3'), r['q:TOTAL3']);
+    check('Buscar “BTC.D” → dominancia de Bitcoin', top('BTC.D', 'CCAP:BTCD'), r['q:BTC.D']);
+    check('Buscar “OTHERS”', top('OTHERS', 'CCAP:OTHERS'), r['q:OTHERS']);
+    check('Buscar “usbcoi” → PMI manufacturero', top('usbcoi', 'MACRO:PMI'), r['q:usbcoi']);
+    check('Buscar “nóminas” → nóminas no agrícolas', (r['q:nóminas'] || []).includes('MACRO:NFP'), r['q:nóminas']);
+    check('Buscar “CPI” → CPI', (r['q:CPI'] || []).some(x => /^MACRO:CPI/.test(x)), r['q:CPI']);
+    check('Filtro “Economía” solo muestra datos macro', r.macroChip.length >= 20 && r.macroChip.every(x => /^MACRO:/.test(x)), r.macroChip.length);
+    check('Escribir una fórmula ofrece el gráfico combinado', r.fxRow === 'FX:CRYPTOCAP:ETH.D/CRYPTOCAP:BTC.D', r.fxRow);
+    check('Fórmula normalizada (ETH.D/BTC.D = CRYPTOCAP:ETH.D/CRYPTOCAP:BTC.D)', r.formula === 'CRYPTOCAP:ETH.D/CRYPTOCAP:BTC.D', r.formula);
+    const dEnd = Math.floor((NOW - D0) / DAYMS);
+    const near = (a, b) => a != null && Math.abs(a - b) / Math.abs(b) < 1e-6;
+    check('TOTAL3 abre en 1D (datos diarios) con todo su historial', r.total3.tf === '1d' && r.total3.n > 1000, r.total3);
+    check('TOTAL3: último cierre = el dato guardado', near(r.total3.last, ccVal('TOTAL3', dEnd)), { v: r.total3.last });
+    check('Datos diarios: no se ofrecen 1m, 5m, 1H ni 4H', r.tfsDaily.includes('1d') && r.tfsDaily.includes('1w') && !r.tfsDaily.some(t => ['1m', '5m', '15m', '1h', '4h'].includes(t)), r.tfsDaily);
+    check('Gráfico de precios: vuelven las temporalidades cortas', ['1m', '1h', '4h'].every(t => r.tfsFx3.includes(t)), r.tfsFx3);
+    check('Precio en formato corto (T / B)', /[TB]$/.test(r.fmt), r.fmt);
+    check('Ficha del dato: fuente y frecuencia', /Ficha del dato/.test(r.ficha) && /TradingView/.test(r.ficha) && /Diaria/.test(r.ficha), r.ficha.slice(0, 160));
+    check('Semanal armado desde el diario', r.weekly.tf === '1w' && r.weekly.n > 100, r.weekly);
+    check('ETH.D/BTC.D: cada vela = ETH.D ÷ BTC.D', r.fx.n > 1000 && near(r.fx.last, ccVal('ETH.D', dEnd) / ccVal('BTC.D', dEnd)), r.fx);
+    const usdt = ccVal('USDT.D', dEnd) * ccVal('TOTAL', dEnd) / 100;
+    check('(TOTAL3 − USDT) ÷ ETH con paréntesis', near(r.fx2.last, (ccVal('TOTAL3', dEnd) - usdt) / ccVal('ETH', dEnd)), r.fx2);
+    check('Fórmula de precios en 1H (BTCUSDT ÷ ETHUSDT ≈ 30)', r.fx3.tf === '1h' && r.fx3.n > 200 && Math.abs(r.fx3.last - 30) < 0.01, r.fx3);
+    check('Inflación anual calculada del CPI (1.003^12 − 1 = 3.66 %)', r.cpi.n > 40 && Math.abs(r.cpi.last - (Math.pow(1.003, 12) - 1) * 100) < 0.01, r.cpi);
+    check('Nóminas: empleos creados en el mes (cambio)', r.nfp.length === 2 && r.nfp.every(v => v === 110 || v === 190), r.nfp);
+    check('PMI (USBCOI) con su historial', r.pmi.n > 40 && r.pmi.last > 40 && r.pmi.last < 60, r.pmi);
+    await pg.screenshot({ path: path.join(OUT, 'int-macro.png') });
+    const fe = await frameErrs(pg);
+    check('Datos del sitio y fórmulas: sin errores de consola', !errs.length && !fe.length, errs.concat(fe));
+    await browser.close();
   }
 
   const bad = results.filter(r => !r.ok);
