@@ -369,35 +369,3 @@ categoría `clamp(26px,3.3vw,40px)`, `.calc-title` (título dentro de cada herra
 `clamp(19px,2.6vw,26px)`. Sonar: pulido solo de CSS (bloque "SONAR DE MERCADO - pulido visual" en
 app.css): íconos con anillo cian, divisor + fundido al desplegar, "Ver indicador" relleno.
 
-<<<<<<< HEAD
-=======
-## Olfato del Cazador (`herramientas/olfato.html`, dic-2026, BETA, PUBLICADO)
-
-Tarjeta 2 de La Guarida (`data-open-olfato`, mismo candado `guaridaToolAllowed` que Gráfico Pro). Es un **radar del RSI
-de todo el mercado**, NO señales de compra/venta. **Solo RSI y nombres normales de zona** (Sobrecomprado, Fuerte, Neutral,
-Débil, Sobrevendido): Juan pidió no meter funding ni otros datos porque confunden.
-- **Diseño (Juan, 12-dic-2026)**: tablero de COLUMNAS verticales por temporalidad (5m/15m/1H/4H/1D, como el "Radar en
-  Vivo" de MLP) con tarjetas de las monedas en zona extrema. Juan rechazó el mapa de puntos (dispersión) porque era
-  "una vil copia de CoinGlass": NO volver a ese mapa. Filtros: Monedas (Top 10/20/50/100/200 o "Mis monedas", hasta 60,
-  elegidas a mano en el selector), Sobrecompradas/Sobrevendidas/Ambas, Zona 60/40·70/30·80/20, Orden, "Con divergencia",
-  buscador y temporalidad (una columna o Todas). Arriba el "Pulso": Temperatura del océano (medidor del RSI promedio),
-  Termómetro por temporalidad y Triple olfato (extremas en 3+ temporalidades). Cada tarjeta: precio, RSI, desde cuándo
-  está en la zona, mini RSI y etiquetas NUEVA / ×N / Div. Al tocarla abre un cajón con velas + RSI, RSI por temporalidad,
-  ☆ Mis monedas y "Abrir en Gráfico Pro" (`?s=BINANCEF:XUSDT.P&tf=4h`). Avisos (y sonido opcional) cuando una moneda
-  ENTRA en zona mientras la página está abierta.
-- **Código**: página hecha a mano (no la genera build_pages.py; `?v=` = sha1 de 8 caracteres de cada archivo):
-  `assets/js/olfato.js` + `assets/css/olfato.css`. Todo en el navegador: perpetuos USDT ordenados por volumen
-  (Binance Futuros; si falla, Bybit), 99 velas por moneda y temporalidad (peso 1 en Binance), 6 pedidos a la vez, RSI 14
-  Wilder con la vela en curso. Cada temporalidad se recalcula al vencerse (`TFS[tf].stale`: 2 min en 5m … 20 min en 1D);
-  se guarda en localStorage (`skc-olfato-datos-v2`, preferencias `skc-olfato-prefs-v2`). Logos: lista de CoinGecko
-  compartida con Gráfico Pro (`skc-gp-monedas-v1`). Divergencias: pivotes confirmados (3 velas a cada lado) en las
-  últimas 40 velas. Pruebas con datos simulados: servir la raíz en :8765 y correr un script de Playwright que
-  intercepte fapi.binance.com (el sandbox no llega a los exchanges).
-- **Selector "Activos" (Juan, 12-dic-2026: "no solo por volumen")**: pestaña Filtros = Mercado (Cripto, Acciones, Índices,
-  Materias primas, Divisas, ETF, Bonos) + Ordenar por (Capitalización —solo cripto, ranking de CoinGecko—, Volumen,
-  Más suben 24 h, Más caen 24 h) + Cuántos, con vista previa; pestaña Elegir a mano = "Mis activos" de cualquier mercado.
-  Lo no cripto son perpetuos de Hyperliquid (trade.xyz `HLX:` y Paragon `HLP:`) clasificados con
-  `GPDatos.TRADFI_CATALOG` (por eso la página carga `grafico-pro/datos.js` + `mercados.js`; los que el catálogo marca
-  'other' se omiten). Hyperliquid permite ~50 gráficos/min: van en fila (`hlGate`, 1,2 s) y se refrescan 2,5× más lento.
-- Pendiente: filtro "solo monedas de Bitunix", historial del RSI promedio vs. BTC y alertas por Telegram.
->>>>>>> origin/main
