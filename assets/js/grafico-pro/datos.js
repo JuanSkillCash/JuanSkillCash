@@ -639,6 +639,8 @@ const bybitS = bybitAdapter(true);
 const EXCHANGES = { BITUNIX: bitunix, BITGET: bitget, BYBIT: bybit, BINANCEF: binanceF, BITGETS: bitgetS, BYBITS: bybitS, BINANCE: binance };
 
 function parseSymbolId(id){
+  // graficos combinados (formulas, macro.js): todo lo que va despues de "FX:" es la formula
+  if(/^FX:./.test(id || '') && EXCHANGES.FX) return { id, ex: 'FX', sym: id.slice(3), adapter: EXCHANGES.FX };
   const m = /^([A-Z]+):([A-Z0-9]+)(\.P)?$/.exec(id || '');
   if(!m || !EXCHANGES[m[1]]) return null;
   return { id, ex: m[1], sym: m[2], adapter: EXCHANGES[m[1]] };

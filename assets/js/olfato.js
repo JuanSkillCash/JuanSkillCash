@@ -9,6 +9,16 @@
 (function(){
 'use strict';
 
+/* candado: igual que La Guarida (solo dueño y probadores), tambien para quien entra con el link directo. Se lee la
+   sesion guardada del sitio; mantener esta lista igual a WIP_UNLOCKED_USER_IDS de assets/js/app/01-core-01-base.js */
+const UNLOCKED = [
+  'e4309251-6078-4233-aab3-6ab8d6c624e1', // Juan (dueño)
+  '7fc2bf39-44e5-4055-aacb-e9f88bff6adc', // Jeison Velandia - probador
+];
+let sessionId = null;
+try { const j = JSON.parse(localStorage.getItem('sb-nbvgyouzjscwtfukzxok-auth-token') || 'null'); sessionId = j && j.user && j.user.id || null; } catch(e){}
+if(!UNLOCKED.includes(sessionId)){ document.getElementById('ofLock').hidden = false; document.body.classList.add('of-locked'); return; }
+
 const TFS = {
   '5m':  { label: '5m',  bin: '5m',  byb: '5',   ms: 3e5,   back: 12, backLbl: '1 h',  stale: 2 * 60e3 },
   '15m': { label: '15m', bin: '15m', byb: '15',  ms: 9e5,   back: 16, backLbl: '4 h',  stale: 3 * 60e3 },

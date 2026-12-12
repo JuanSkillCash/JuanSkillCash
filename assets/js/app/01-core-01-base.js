@@ -244,7 +244,7 @@ function updateWipLockVisuals(){
     const open = !isWipLockedForCurrentUser('guarida-herramientas');
     gSec.classList.toggle('guarida-unlocked', open);
     const cnt = document.getElementById('guaridaCounter');
-    if(cnt) cnt.textContent = open ? '3 / 8 para pruebas' : '0 / 8 · en construcción';
+    if(cnt) cnt.textContent = open ? '4 / 8 para pruebas' : '0 / 8 · en construcción';
   }
   WIP_OWNER_ONLY_CATEGORIES.forEach(cat => {
     const locked = isWipLockedForCurrentUser(cat);
@@ -1281,6 +1281,12 @@ document.querySelectorAll('[data-open-livechart]').forEach(btn => btn.addEventLi
 document.querySelectorAll('[data-open-olfato]').forEach(btn => btn.addEventListener('click', async () => {
   if(!(await guaridaToolAllowed())) return;
   location.href = '/herramientas/olfato';
+}));
+// dic-2026: "Barreras de Coral" (herramienta 5 de La Guarida) = pagina propia /herramientas/barreras-de-coral
+// (codigo en assets/js/barreras-coral/). La pagina tiene su propio candado por si alguien entra con el link.
+document.querySelectorAll('[data-open-barreras]').forEach(btn => btn.addEventListener('click', async () => {
+  if(!(await guaridaToolAllowed())) return;
+  location.href = '/herramientas/barreras-de-coral';
 }));
 {
   const colmBtn = document.getElementById('colmillosWalletBtn');
