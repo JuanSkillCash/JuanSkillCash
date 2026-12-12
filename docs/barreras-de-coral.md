@@ -71,7 +71,8 @@ desglosado por tipo de señal y por compras/ventas, y lo compara con el azar. Si
 
 - "Probar todo": 3 activos × 8 temporalidades = 24 pruebas (las velas quedan en memoria; cambiar un ajuste
   recalcula al instante). Guarda el último resultado en `localStorage` (`skc-bc-lab-v1`).
-- "La mejor": mayor R medio con **≥ 30 operaciones cerradas** (las de menos salen atenuadas).
+- "La mejor": mayor R medio con **≥ 100 operaciones cerradas** (las de menos salen atenuadas). Con 30 ganaba
+  "Oro 12H" con 51 operaciones: suerte (el error típico con ~50 operaciones es ±0,2 R).
 - Clic en una casilla: detalle por tipo de señal y "Ver en el gráfico".
 - Ajustes en `skc-bc-ajustes-v1`; activo/temporalidad/pestaña en `skc-bc-estado-v1`.
 
@@ -87,6 +88,12 @@ BASE=http://localhost:8765 node scripts/test_barreras_coral.js
 
 Sin `BASE` corre solo las del motor. Las de la página simulan Binance y Hyperliquid (no necesitan internet) y
 dejan capturas en `/tmp/bc-*.png`.
+
+## Primera corrida con datos reales (12-dic-2026, ajustes por defecto, BTC/ETH desde Hyperliquid)
+
+Las 24 combinaciones quedaron entre −0,08 R y +0,04 R por operación cerrando en TP1 (acierto TP1 46-52 %):
+**sin ventaja clara**. Lo "mejor": BTC 5m (+0,03 R en TP1) y ETH 1H/2H cerrando en TP2 (~+0,09 R).
+Siguiente paso: que Juan pruebe en el Laboratorio apagar tipos de señal, cambiar TP y el filtro EMA.
 
 ## Pendiente / ideas
 

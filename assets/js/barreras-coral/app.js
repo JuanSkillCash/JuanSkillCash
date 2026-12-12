@@ -516,7 +516,7 @@ async function runLab(){
 $('#bcLabRun').addEventListener('click', runLab);
 $('#bcExitMode').value = state.exit;
 $('#bcExitMode').addEventListener('change', e => { state.exit = e.target.value; saveState(); renderLab(); });
-const MIN_N = 30;
+const MIN_N = 100; // con menos operaciones el resultado puede ser suerte (error tipico ~0,1-0,2 R)
 const scoreOf = c => c && c.e ? c.e[state.exit] : null;
 function heat(v){
   if(v == null) return 'transparent';
