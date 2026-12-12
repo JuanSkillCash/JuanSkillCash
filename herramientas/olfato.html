@@ -3,116 +3,130 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<!-- Olfato del Cazador (dic-2026, BETA): mapa del RSI de todo el mercado de futuros. Pagina hecha a mano:
-     NO la genera scripts/build_pages.py. Codigo en assets/js/olfato.js y assets/css/olfato.css; sus ?v= son el
-     sha1 (8 caracteres) de cada archivo, igual que grafico-pro.html. noindex mientras sea beta. -->
+<!-- Olfato del Cazador (dic-2026, BETA): radar del RSI de todo el mercado de futuros, en columnas por temporalidad.
+     Pagina hecha a mano: NO la genera scripts/build_pages.py. Codigo en assets/js/olfato.js y assets/css/olfato.css;
+     sus ?v= son el sha1 (8 caracteres) de cada archivo, igual que grafico-pro.html. noindex mientras sea beta. -->
 <meta name="robots" content="noindex">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data:; connect-src 'self' https://fapi.binance.com https://api.bybit.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: https://coin-images.coingecko.com https://assets.coincap.io; connect-src 'self' https://fapi.binance.com https://api.bybit.com https://api.coingecko.com; object-src 'none'; base-uri 'self'; form-action 'self'">
 <title>Olfato del Cazador – SkillCash Tools</title>
-<meta name="description" content="Mapa del RSI de todo el mercado cripto en vivo: qué monedas están sobrecompradas o sobrevendidas en 15m, 1H, 4H y 1D.">
-<meta name="theme-color" content="#090b16">
+<meta name="description" content="Radar del RSI de todo el mercado cripto en vivo: qué monedas están sobrecompradas o sobrevendidas en 5m, 15m, 1H, 4H y 1D.">
+<meta name="theme-color" content="#080b17">
 <link rel="icon" type="image/png" href="/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
 <link rel="preconnect" href="https://fapi.binance.com" crossorigin>
-<link rel="stylesheet" href="/assets/css/olfato.css?v=7c2ceef5">
+<link rel="stylesheet" href="/assets/css/olfato.css?v=21455947">
 </head>
 <body>
 <div class="of-app">
   <header class="of-top">
-    <a class="of-home" href="/" title="Volver a SkillCash Tools"><img src="/logo-skillcash-600.webp" alt="SkillCash" width="30" height="30"></a>
+    <a class="of-home" href="/" title="Volver a SkillCash Tools"><img src="/logo-skillcash-600.webp" alt="SkillCash" width="32" height="32"></a>
     <a class="of-back" href="/herramientas/rangos">← La Guarida</a>
     <div class="of-title">
-      <h1>Olfato del Cazador</h1>
-      <p>El RSI de todo el mercado en un vistazo: qué monedas están sobrecompradas y cuáles sobrevendidas.</p>
+      <h1>Olfato del Cazador <span class="of-beta">BETA</span></h1>
+      <p><span class="of-live" id="ofLive"><i></i><span>Conectando…</span></span><span class="of-src" id="ofSrc"></span></p>
     </div>
-    <span class="of-beta">BETA</span>
+    <div class="of-top-act">
+      <button class="of-ibtn" id="ofSound" title="Sonido al aparecer una moneda nueva" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path class="s-on" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/><path class="s-off" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
+      <button class="of-ibtn" id="ofRefresh" title="Volver a calcular ahora"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button>
+      <button class="of-ibtn" id="ofHelpBtn" title="¿Cómo se lee?" aria-expanded="false" aria-controls="ofHelp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14"/><circle cx="12" cy="17" r=".6" fill="currentColor"/></svg></button>
+    </div>
   </header>
-
-  <div class="of-bar">
-    <div class="of-seg" id="ofTfs" role="group" aria-label="Temporalidad">
-      <button data-tf="15m">15m</button><button data-tf="1h">1H</button><button data-tf="4h" class="on">4H</button><button data-tf="1d">1D</button>
-    </div>
-    <label class="of-select"><span class="sr">Monedas</span>
-      <select id="ofTop" aria-label="Cuántas monedas">
-        <option value="50">Top 50 por volumen</option>
-        <option value="100">Top 100 por volumen</option>
-        <option value="200" selected>Top 200 por volumen</option>
-      </select>
-    </label>
-    <label class="of-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg>
-      <input id="ofSearch" type="search" placeholder="Buscar moneda" autocomplete="off" spellcheck="false" aria-label="Buscar moneda">
-    </label>
-    <span class="of-grow"></span>
-    <span class="of-status" id="ofStatus"><i></i><span>Cargando…</span></span>
-    <button class="of-btn" id="ofRefresh" title="Volver a calcular ahora"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg><span>Actualizar</span></button>
-    <button class="of-btn" id="ofHelpBtn" aria-expanded="false" aria-controls="ofHelp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14"/><circle cx="12" cy="17" r=".6" fill="currentColor"/></svg><span>¿Cómo se lee?</span></button>
-  </div>
 
   <section class="of-help" id="ofHelp" hidden>
     <ul>
-      <li><b>RSI</b> (de 0 a 100) mide la fuerza de las últimas subidas contra las últimas bajadas de cada moneda (14 velas de la temporalidad elegida, contando la vela que está en curso).</li>
-      <li><b class="z-ob">Sobrecomprado (70 o más)</b>: subió mucho y muy rápido. <b class="z-os">Sobrevendido (30 o menos)</b>: cayó mucho y muy rápido. Entre medias: <b class="z-st">Fuerte</b> (60–70), <b class="z-ne">Neutral</b> (40–60) y <b class="z-wk">Débil</b> (30–40).</li>
-      <li>Una <b>divergencia alcista</b> es cuando el precio marca un mínimo más bajo pero el RSI marca un mínimo más alto (la caída pierde fuerza); la <b>bajista</b> es lo contrario en los máximos.</li>
+      <li><b>RSI</b> (de 0 a 100) mide la fuerza de las últimas subidas contra las últimas bajadas de cada moneda (14 velas de cada temporalidad, contando la vela en curso).</li>
+      <li>Cada <b>columna</b> es una temporalidad y muestra solo las monedas que están en zona extrema: <b class="z-ob">sobrecompradas</b> (subieron mucho y muy rápido) o <b class="z-os">sobrevendidas</b> (cayeron mucho y muy rápido). Con <b>Zona</b> eliges qué tan extremas: 70/30 (normal), 80/20 (estricta) o 60/40 (amplia).</li>
+      <li><b>“hace 45 min”</b> es desde cuándo está en esa zona. <b>NUEVA</b> = acaba de entrar. <b>×3</b> = está igual de extrema en 3 o más temporalidades a la vez. <b>Div.</b> = divergencia: el precio hace un nuevo mínimo (o máximo) pero el RSI no lo acompaña.</li>
       <li>No es una señal de compra o venta: una moneda puede seguir sobrecomprada o sobrevendida mucho tiempo. Úsalo para saber <b>dónde mirar</b> y confírmalo en el gráfico.</li>
     </ul>
   </section>
 
-  <section class="of-cards">
-    <article class="of-card of-temp">
-      <svg class="of-gauge" id="ofGauge" viewBox="0 0 120 120" aria-hidden="true"></svg>
-      <div>
-        <h2>RSI promedio del mercado · <span class="tfl">4H</span></h2>
-        <div class="of-big"><b id="ofAvg">—</b><small id="ofMed"></small></div>
-        <div class="of-row"><span class="of-zone-pill" id="ofAvgZone">—</span><span id="ofAvgDelta" class="of-delta"></span></div>
-        <div class="of-dist" id="ofDist"><i class="d-os"></i><i class="d-ne"></i><i class="d-ob"></i></div>
-        <div class="of-dist-l" id="ofDistL"></div>
+  <!-- PULSO DEL MERCADO -->
+  <section class="of-pulse">
+    <div class="of-pcard of-temp">
+      <div class="of-gwrap"><svg class="of-gauge" id="ofGauge" viewBox="0 0 140 140" aria-hidden="true"></svg></div>
+      <div class="of-temp-info">
+        <h2>Temperatura del océano</h2>
+        <div class="of-temp-v"><b id="ofAvgZone">—</b></div>
+        <p id="ofAvgTxt" class="of-temp-txt">RSI promedio de tus monedas en <span class="mtf">4H</span>.</p>
+        <div class="of-mtf" id="ofMainTf" role="group" aria-label="Temporalidad de la temperatura"></div>
       </div>
-    </article>
-    <article class="of-card">
-      <h2>Monedas con RSI por encima de 50 · <span class="tfl">4H</span></h2>
-      <div class="of-big"><b id="ofAbove">—</b><small id="ofAboveN"></small></div>
-      <div class="of-tfbars" id="ofTfBars"></div>
-    </article>
-    <article class="of-card">
-      <h2>Más fuerte / más débil · <span class="tfl">4H</span></h2>
-      <div class="of-sw">
-        <div><h3>Más fuerte</h3><ol id="ofStrong"></ol></div>
-        <div><h3>Más débil</h3><ol id="ofWeak"></ol></div>
-      </div>
-    </article>
-    <article class="of-card">
-      <h2>Divergencias · <span class="tfl">4H</span></h2>
-      <div class="of-divs">
-        <button class="of-div-btn bull" id="ofDivBull" title="Resaltar en el mapa"><b>—</b><span>alcistas</span></button>
-        <button class="of-div-btn bear" id="ofDivBear" title="Resaltar en el mapa"><b>—</b><span>bajistas</span></button>
-      </div>
-      <p class="of-note">En las últimas 40 velas, ya confirmadas. Toca un número para verlas en el mapa.</p>
-    </article>
+    </div>
+    <div class="of-pcard of-breadth">
+      <h2>Termómetro por temporalidad <small>sobrevendidas · neutrales · sobrecompradas</small></h2>
+      <div id="ofBreadth"></div>
+    </div>
+    <div class="of-pcard of-triple">
+      <h2>Triple olfato <small>extremas en 3+ temporalidades</small></h2>
+      <div class="of-tlist" id="ofTriple"></div>
+    </div>
   </section>
 
-  <div class="of-main">
-    <section class="of-card of-mapcard">
-      <div class="of-maphead">
-        <h2>Mapa del RSI · <span class="tfl">4H</span></h2>
-        <div class="of-chips" id="ofChips"></div>
+  <!-- RADAR (TABLERO POR COLUMNAS) -->
+  <section class="of-board">
+    <div class="of-bhead">
+      <div class="of-bt">
+        <h2>Radar del Olfato</h2>
+        <p id="ofCount">Monedas en zona extrema, agrupadas por temporalidad.</p>
       </div>
-      <div class="of-filter" id="ofFilter" hidden><span></span><button type="button" aria-label="Quitar filtro">✕</button></div>
-      <div class="of-map" id="ofMap">
-        <div class="of-loading" id="ofLoading"><div class="of-prog"><i id="ofProg"></i></div><span id="ofProgT">Olfateando el mercado…</span></div>
+      <div class="of-kpis" id="ofKpis"></div>
+    </div>
+    <div class="of-filters">
+      <button class="of-coins-btn" id="ofCoinsBtn" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h10M4 12h16M4 18h7"/><circle cx="17" cy="6" r="2"/><circle cx="14" cy="18" r="2"/></svg><span>Monedas</span><b id="ofCoinsN">Top 50</b></button>
+      <div class="of-seg" id="ofSide" role="group" aria-label="Qué zona mostrar">
+        <button data-side="ob"><span class="ar up">↑</span>Sobrecompradas</button>
+        <button data-side="os"><span class="ar dn">↓</span>Sobrevendidas</button>
+        <button data-side="both" class="on">Ambas</button>
       </div>
-      <p class="of-axis">← más volumen · menos volumen → &nbsp;·&nbsp; toca un punto para ver la moneda</p>
-    </section>
+      <label class="of-sel"><span>Zona</span>
+        <select id="ofLevel" aria-label="Qué tan extrema">
+          <option value="60">60 / 40 · amplia</option>
+          <option value="70" selected>70 / 30 · normal</option>
+          <option value="80">80 / 20 · estricta</option>
+        </select>
+      </label>
+      <label class="of-sel"><span>Orden</span>
+        <select id="ofSort" aria-label="Orden de las tarjetas">
+          <option value="new">Más recientes</option>
+          <option value="ext">Más extremas</option>
+          <option value="vol">Más volumen</option>
+        </select>
+      </label>
+      <button class="of-tog" id="ofDivOnly" aria-pressed="false">Con divergencia</button>
+      <label class="of-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg>
+        <input id="ofSearch" type="search" placeholder="Buscar…" autocomplete="off" spellcheck="false" aria-label="Buscar moneda">
+      </label>
+      <span class="of-grow"></span>
+      <div class="of-seg of-tfs" id="ofTfs" role="group" aria-label="Temporalidad"></div>
+    </div>
+    <div class="of-cols-wrap">
+      <div class="of-cols" id="ofCols"></div>
+    </div>
+    <div class="of-loading" id="ofLoading" hidden><div class="of-prog"><i id="ofProg"></i></div><span id="ofProgT">Olfateando el mercado…</span></div>
+  </section>
 
-    <aside class="of-card of-detail" id="ofDetail">
-      <div class="of-d-empty">Toca una moneda del mapa para ver su detalle.</div>
-    </aside>
-  </div>
-
-  <p class="of-foot" id="ofFoot">El RSI no es una recomendación de compra o venta. Datos de futuros perpetuos USDT.</p>
-  <div class="of-tip" id="ofTip" hidden></div>
+  <p class="of-foot">El RSI no es una recomendación de compra o venta. Datos de futuros perpetuos USDT, calculados en tu navegador.</p>
 </div>
-<script src="/assets/js/olfato.js?v=3965e712"></script>
+
+<!-- detalle de una moneda -->
+<div class="of-drawer-bg" id="ofDrawerBg" hidden></div>
+<aside class="of-drawer" id="ofDrawer" hidden aria-label="Detalle de la moneda"></aside>
+
+<!-- selector de monedas -->
+<div class="of-modal-bg" id="ofModalBg" hidden>
+  <div class="of-modal" role="dialog" aria-modal="true" aria-labelledby="ofModalT">
+    <div class="of-mh"><h2 id="ofModalT">¿Qué monedas quieres olfatear?</h2><button class="of-ibtn" id="ofModalX" aria-label="Cerrar">✕</button></div>
+    <div class="of-presets" id="ofPresets"></div>
+    <div class="of-mine-h"><b>Mis monedas</b><span id="ofMineN">0 elegidas</span><span class="of-grow"></span><button class="of-link" id="ofMineClear">Limpiar</button></div>
+    <label class="of-search of-msearch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg>
+      <input id="ofMineQ" type="search" placeholder="Buscar para agregar (BTC, SOL, PEPE…)" autocomplete="off" spellcheck="false"></label>
+    <div class="of-mlist" id="ofMineList"></div>
+    <div class="of-mf"><span>Marca las que quieras y toca “Usar mis monedas”.</span><button class="of-primary" id="ofMineUse">Usar mis monedas</button></div>
+  </div>
+</div>
+<div class="of-toasts" id="ofToasts" aria-live="polite"></div>
+<script src="/assets/js/olfato.js?v=a0ee46a9"></script>
 </body>
 </html>
