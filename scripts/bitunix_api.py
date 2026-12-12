@@ -180,7 +180,7 @@ def query_pnl_and_trade_cnt_all(start_time: str, end_time: str, api_key: str, ap
 
 def total_asset_value(uid: str, api_key: str, api_secret: str) -> dict | None:
     """Saldo total de un UID ahora mismo (spot+futuros+copy-trading+lead-trader, en USDT) - ver
-    docs/bitunix-partner-api.md. dict con totalAssetValue/spotAccounts/futuresAccounts/
+    skillcash-privado/docs/bitunix-partner-api.md (repo privado). dict con totalAssetValue/spotAccounts/futuresAccounts/
     copyAccount/leadAccount (strings numericos), o None si la llamada fallo."""
     return call("GET", "/partner/api/v1/openapi/totalAssetValue", {"uid": uid}, api_key, api_secret)
 
@@ -190,7 +190,7 @@ def futures_positions_history_page(
 ) -> dict | None:
     """Una pagina de posiciones de futuros YA CERRADAS de un UID en un rango de fechas (max 180
     dias por llamada - paginar en ventanas mas chicas si hace falta cubrir mas). Formato de
-    fechas: "yyyy-MM-ddTHH:mm:ssZ". Campos de cada item (ver docs/bitunix-partner-api.md):
+    fechas: "yyyy-MM-ddTHH:mm:ssZ". Campos de cada item (ver skillcash-privado/docs/bitunix-partner-api.md (repo privado)):
     positionId, pair, category, side, leverage, marginMode, entryPrice, closePrice, positionPnl,
     ROI, maxHeld, closeQty, timeOpened, timeClosed, status."""
     return call(
@@ -217,7 +217,7 @@ def total_commission_earned_usdt(uid: str, start_time: str, end_time: str, api_k
     """Cuanto cashback (reembolso del 20% de comisiones, devuelto a la cuenta SPOT del propio
     usuario) gano un UID en un rango de fechas - suma totalCommission de todas las monedas/tipos
     de trading que devuelve totalTransaction en perspectiva userType='user' (ver
-    docs/bitunix-partner-api.md). None si la llamada fallo."""
+    skillcash-privado/docs/bitunix-partner-api.md (repo privado)). None si la llamada fallo."""
     result = call(
         "GET", "/partner/api/v1/openapi/totalTransaction",
         {"userType": "user", "uid": uid, "startTime": start_time, "endTime": end_time},

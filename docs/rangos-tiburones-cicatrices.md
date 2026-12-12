@@ -180,38 +180,6 @@ animación y la tarjeta para compartir en 1400px y 390px.
   localStorage ya no lleva el mes.
 - **Telegram** avisa: "por lo que operaste el mes pasado, este mes eres X".
 
-## Qué desbloquea cada tiburón (aprobado por Juan, dic-2026)
+## Qué desbloquea cada tiburón y planes de La Guarida
 
-**Nombres de las 8 herramientas de La Guarida (Juan, dic-2026, definitivos por ahora):** 1 Gráfico Pro
-(Juan pidió conservarlo), 2 Olfato del Cazador (mapa del RSI de todo el mercado, BETA dic-2026: `herramientas/olfato.html`), 3 Bitácora del Cazador (diario de
-operaciones, nombre elegido por Juan), 4 Brújula del Océano (tendencia multitemporal), 5 Barreras de
-Coral (soportes/resistencias dinámicos), 6 Laboratorio Submarino (backtesting), 7 Ojo del Depredador
-(súper indicador), 8 Mordida Final (indicador máximo + operar en un clic; Juan pidió conservar este nombre). Juan quiere temática
-de tiburón/océano pero con palabras que combinen bien; NO usar los nombres de Melapela/MLP
-(Radar, La Cubierta, Mapa BTC, Sniper, Tendencial, Tactical). Viven solo en index.html.
-
-| Tiburón | Volumen del mes anterior | Desbloquea |
-|---|---|---|
-| Tigre | 1ª operación | Gráfico Pro + Radar de Señales |
-| Martillo | $10.000 | Bitácora |
-| Mako | $50.000 | Mapa Tendencial |
-| Toro | $150.000 | Indicador Tendencial (1er indicador propio) |
-| Gran Blanco | $300.000 | Probador sin código (backtest de ideas propias) |
-| Ballena | $400.000 | Súper indicador (varias confirmaciones, con entradas/stop/objetivos) |
-| Megalodón | $500.000 | Súper indicador máximo + botón de ejecución en Bitunix |
-
-- **Gratis para todos**:
-  - Sala de Resultados (el acierto real de nuestros indicadores).
-  - Días gratis del 1 al 3 de cada mes (Gráfico Pro, Radar, Bitácora y Mapa Tendencial) para
-    quien inicie sesión. Lo propuse yo; falta que Juan dé el sí final.
-- **Radar**: Juan tiene dudas de si el de MLP era de sobrecompra/sobreventa. Se define sobre la
-  marcha. Ver `docs/referencia-competencia-mlp.md` (sección 3.1).
-- **Orden de construcción**:
-  1. Gráfico Pro.
-  2. Laboratorio de backtesting (privado).
-  3. Indicador y Mapa Tendencial.
-  4. Radar.
-  5. Sala de Resultados.
-  6. Probador, súper indicadores y botón de ejecución.
-- **Ningún indicador ni señal sale sin pasar por el laboratorio.**
-- **Investigación del Gráfico Pro**: prompt en `docs/prompt-investigacion-grafico-pro.md`.
+Está en el repositorio PRIVADO `JuanSkillCash/skillcash-privado` (`docs/guarida-planes-tiburones.md`).

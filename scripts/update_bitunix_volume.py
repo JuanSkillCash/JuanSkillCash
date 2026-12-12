@@ -1,7 +1,7 @@
 """
 Calcula el volumen de trading real (en USD) del MES EN CURSO de cada usuario ya conectado a
 Bitunix (user_exchange_connections, status='connected'), y con eso su rango dentro de la
-cajita "Rango de Manada" (ver docs/roadmap-plataforma-afiliados-tiers.md para los montos).
+cajita "Rango de Manada" (ver skillcash-privado/docs/roadmap-plataforma-afiliados-tiers.md (repo privado) para los montos).
 
 El volumen NUNCA se acumula (decision de Juan: si no, con el tiempo todo el mundo termina en
 Megalodon sin seguir operando): cada corrida vuelve a sumar desde el dia 1 del mes en curso (UTC)

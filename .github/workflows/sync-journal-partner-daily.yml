@@ -3,7 +3,7 @@ name: Bitácora (Partner API) para referidos sin clave personal de Bitunix
 # 04:59 UTC = 11:59 PM hora Colombia (UTC-5), pedido explicito de Juan. Usa las credenciales de
 # Partner API de Juan (las mismas de update-bitunix-rank.yml) para llenar la Bitacora de quien es
 # su referido pero no conecto su propia API key personal de Bitunix - ver
-# docs/bitunix-partner-api.md y scripts/sync_journal_partner.py.
+# skillcash-privado/docs/bitunix-partner-api.md (repo privado) y scripts/sync_journal_partner.py.
 #
 # OJO: el horario "schedule" de GitHub Actions NO es confiable para hora exacta en este repo -
 # confirmado con el historial real de corridas de post-dominance-telegram-daily.yml y

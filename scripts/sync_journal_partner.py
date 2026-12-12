@@ -2,14 +2,14 @@
 Llena la Bitacora de trading (trade_journal_trades/trade_journal_capital) para los usuarios
 conectados a Bitunix (user_exchange_connections, status='connected') que todavia NO conectaron
 su propia API key personal via la Edge Function trade-journal-sync - usando en su lugar el
-Partner API de Juan (ver docs/bitunix-partner-api.md), que ya puede leer el historial de
+Partner API de Juan (ver skillcash-privado/docs/bitunix-partner-api.md (repo privado)), que ya puede leer el historial de
 cualquier referido sin pedirle nada a esa persona.
 
 A quien SI tiene su clave personal conectada (trade_journal_sync.status='connected' con
 exchange='bitunix') se lo salta por completo en el paso de operaciones, para no duplicar filas
 entre las dos fuentes (source='bitunix' = clave personal, mas preciso: trae comisiones y
 funding exactos; source='bitunix_partner' = este robot, sin esos dos datos porque el Partner
-API no los da por posicion - ver docs/bitunix-partner-api.md).
+API no los da por posicion - ver skillcash-privado/docs/bitunix-partner-api.md (repo privado)).
 
 El saldo mensual (trade_journal_capital) SI se intenta guardar para TODOS los conectados, tengan
 o no clave personal - es information independiente (cuanto tenian al principio del mes) y el
@@ -138,7 +138,7 @@ def _map_closed(item: dict, user_id: str) -> dict:
         "leverage": _num(item.get("leverage")), "margin": None,
         "qty": _num(item.get("maxHeld")), "entry_price": _num(item.get("entryPrice")),
         "exit_price": _num(item.get("closePrice")), "pnl": _num(item.get("positionPnl")) or 0,
-        "fees": 0, "funding": 0,  # el Partner API no los da por posicion - ver docs/bitunix-partner-api.md
+        "fees": 0, "funding": 0,  # el Partner API no los da por posicion - ver skillcash-privado/docs/bitunix-partner-api.md (repo privado)
         "opened_at": _iso(item.get("timeOpened")) or datetime.now(timezone.utc).isoformat(),
         "closed_at": _iso(item.get("timeClosed")) or datetime.now(timezone.utc).isoformat(),
     }

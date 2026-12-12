@@ -1,6 +1,7 @@
 # SkillCash Tools
 
-Antes de trabajar en el screener/dashboard, lee docs/referencia-bcd-dashboard.md
+Antes de trabajar en el screener/dashboard, lee docs/referencia-bcd-dashboard.md del repositorio PRIVADO
+`JuanSkillCash/skillcash-privado` (ahí están también los estudios de la competencia y los planes de negocio).
 
 Antes de diagnosticar un indicador/dato "desactualizado" o decidir de dónde
 traer un dato nuevo, lee docs/fuentes-de-datos-indicadores.md — ahí está
@@ -338,15 +339,12 @@ mover el mouse sobre una tarjeta (no `"none"`).
   Sin la tabla o sin sesión, todo sigue guardándose solo en el navegador. La tabla YA existe en la base real
   (comprobado con `debug-supabase-preferencias.yml`). Prueba real entre dos aparatos pendiente: `docs/prueba-preferencias-dos-dispositivos.md`.
 
-## Barreras de Coral (`herramientas/barreras-de-coral.html`, dic-2026, EN PRUEBAS)
+## Herramientas de La Guarida (Olfato del Cazador, Barreras de Coral y las que vengan)
 
-Herramienta 5 de La Guarida (cerrada como el resto). Antes de tocarla, leer `docs/barreras-de-coral.md`.
-Indicador de zonas por grupos de mechas reconstruido desde cero a partir de un indicador de código cerrado que
-mandó Juan (NO nombrar el original en ningún lado). Valores por defecto = los de su captura. Solo Bitcoin,
-Ethereum y oro. `motor.js` (cálculo puro, también en Node) + `app.js` (página + Laboratorio que mide en qué activo
-y temporalidad funciona mejor). Página hecha a mano: actualizar sus `?v=` (sha1) al cambiar sus archivos. La lista
-`UNLOCKED` de `assets/js/barreras-coral/app.js` debe ser igual a `WIP_UNLOCKED_USER_IDS`. Pruebas:
-`BASE=http://localhost:8765 node scripts/test_barreras_coral.js` (33).
+Cómo funcionan por dentro NO se documenta en este repositorio (es público). Está en el repositorio PRIVADO
+`JuanSkillCash/skillcash-privado` (adjuntarlo con add_repo y leer su CLAUDE.md antes de tocarlas). Aquí NO escribir
+fórmulas, fuentes de datos, ajustes ni planes de esas herramientas: ni en docs, ni en comentarios, ni en commits.
+Gráfico Pro es la excepción (a Juan le da igual que se vea).
 
 ## Tarjetas internas "premium" (dic-2026)
 
@@ -371,26 +369,3 @@ categoría `clamp(26px,3.3vw,40px)`, `.calc-title` (título dentro de cada herra
 `clamp(19px,2.6vw,26px)`. Sonar: pulido solo de CSS (bloque "SONAR DE MERCADO - pulido visual" en
 app.css): íconos con anillo cian, divisor + fundido al desplegar, "Ver indicador" relleno.
 
-## Olfato del Cazador (`herramientas/olfato.html`, dic-2026, BETA, PUBLICADO)
-
-Tarjeta 2 de La Guarida (`data-open-olfato`, mismo candado `guaridaToolAllowed` que Gráfico Pro). Es un **radar del RSI
-de todo el mercado**, NO señales de compra/venta. **Solo RSI y nombres normales de zona** (Sobrecomprado, Fuerte, Neutral,
-Débil, Sobrevendido): Juan pidió no meter funding ni otros datos porque confunden.
-- **Diseño (Juan, 12-dic-2026)**: tablero de COLUMNAS verticales por temporalidad (5m/15m/1H/4H/1D, como el "Radar en
-  Vivo" de MLP) con tarjetas de las monedas en zona extrema. Juan rechazó el mapa de puntos (dispersión) porque era
-  "una vil copia de CoinGlass": NO volver a ese mapa. Filtros: Monedas (Top 10/20/50/100/200 o "Mis monedas", hasta 60,
-  elegidas a mano en el selector), Sobrecompradas/Sobrevendidas/Ambas, Zona 60/40·70/30·80/20, Orden, "Con divergencia",
-  buscador y temporalidad (una columna o Todas). Arriba el "Pulso": Temperatura del océano (medidor del RSI promedio),
-  Termómetro por temporalidad y Triple olfato (extremas en 3+ temporalidades). Cada tarjeta: precio, RSI, desde cuándo
-  está en la zona, mini RSI y etiquetas NUEVA / ×N / Div. Al tocarla abre un cajón con velas + RSI, RSI por temporalidad,
-  ☆ Mis monedas y "Abrir en Gráfico Pro" (`?s=BINANCEF:XUSDT.P&tf=4h`). Avisos (y sonido opcional) cuando una moneda
-  ENTRA en zona mientras la página está abierta.
-- **Código**: página hecha a mano (no la genera build_pages.py; `?v=` = sha1 de 8 caracteres de cada archivo):
-  `assets/js/olfato.js` + `assets/css/olfato.css`. Todo en el navegador: perpetuos USDT ordenados por volumen
-  (Binance Futuros; si falla, Bybit), 99 velas por moneda y temporalidad (peso 1 en Binance), 6 pedidos a la vez, RSI 14
-  Wilder con la vela en curso. Cada temporalidad se recalcula al vencerse (`TFS[tf].stale`: 2 min en 5m … 20 min en 1D);
-  se guarda en localStorage (`skc-olfato-datos-v2`, preferencias `skc-olfato-prefs-v2`). Logos: lista de CoinGecko
-  compartida con Gráfico Pro (`skc-gp-monedas-v1`). Divergencias: pivotes confirmados (3 velas a cada lado) en las
-  últimas 40 velas. Pruebas con datos simulados: servir la raíz en :8765 y correr un script de Playwright que
-  intercepte fapi.binance.com (el sandbox no llega a los exchanges).
-- Pendiente: filtro "solo monedas de Bitunix", historial del RSI promedio vs. BTC y alertas por Telegram.

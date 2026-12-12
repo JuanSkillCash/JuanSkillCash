@@ -647,7 +647,7 @@ document.querySelector('.cat-overview-card[data-category="rangos"]').addEventLis
 /* ===================================================================================
    COLMILLOS: moneda de coleccion por USAR la plataforma (visitar, conectar Telegram/
    Bitunix, completar el perfil) - a proposito NUNCA por volumen de trading, para no repetir
-   el error de BCD de empujar a sobreoperar por puntos (ver docs/referencia-bcd-dashboard.md).
+   el error de BCD de empujar a sobreoperar por puntos (ver docs/referencia-bcd-dashboard.md del repo privado).
    Totalmente aparte del rango de "Rango de Manada". Ledger append-only en
    user_colmillos_events (ver scripts/sql/create_colmillos.sql) - el saldo es la suma de las
    filas propias; period_key deduplica (fecha para diarios, 'once' para hitos de una sola vez).
