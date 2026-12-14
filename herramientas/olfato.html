@@ -7,7 +7,7 @@
      Pagina hecha a mano: NO la genera scripts/build_pages.py. Codigo en assets/js/olfato.js y assets/css/olfato.css;
      sus ?v= son el sha1 (8 caracteres) de cada archivo, igual que grafico-pro.html. noindex mientras sea beta. -->
 <meta name="robots" content="noindex">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: https://coin-images.coingecko.com https://assets.coincap.io; connect-src 'self' https://fapi.binance.com https://api.bybit.com https://api.coingecko.com https://api.hyperliquid.xyz; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: https://coin-images.coingecko.com https://assets.coincap.io; connect-src 'self' https://skillcash-mercados.juanchodigital86.workers.dev https://fapi.binance.com https://api.bybit.com https://api.coingecko.com https://api.hyperliquid.xyz; object-src 'none'; base-uri 'self'; form-action 'self'">
 <title>Olfato del Cazador – SkillCash Tools</title>
 <meta name="description" content="Radar del RSI de todo el mercado cripto en vivo: qué monedas están sobrecompradas o sobrevendidas en 5m, 15m, 1H, 4H y 1D.">
 <meta name="theme-color" content="#080b17">
@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
 <link rel="preconnect" href="https://fapi.binance.com" crossorigin>
-<link rel="stylesheet" href="/assets/css/olfato.css?v=e4144b7a">
+<link rel="stylesheet" href="/assets/css/olfato.css?v=ed023449">
 </head>
 <body>
 <div class="of-app">
@@ -42,8 +42,16 @@
       <li>Cada <b>columna</b> es una temporalidad y muestra solo las monedas que están en zona extrema: <b class="z-ob">sobrecompradas</b> (subieron mucho y muy rápido) o <b class="z-os">sobrevendidas</b> (cayeron mucho y muy rápido). Con <b>Zona</b> eliges qué tan extremas: 70/30 (normal), 80/20 (estricta) o 60/40 (amplia).</li>
       <li><b>“hace 45 min”</b> es desde cuándo está en esa zona. <b>NUEVA</b> = acaba de entrar. <b>×3</b> = está igual de extrema en 3 o más temporalidades a la vez. <b>Div.</b> = divergencia: el precio hace un nuevo mínimo (o máximo) pero el RSI no lo acompaña.</li>
       <li><b>La memoria del tiburón</b> te muestra qué hizo el precio después de entrar en cada zona; la <b>Bitácora</b>, las monedas que acaban de entrar o salir de zona extrema. Al tocar una moneda: <b>Máquina del tiempo</b> (prueba una regla con el pasado) y <b>Alertas</b> (🔔 te aviso cuando el RSI llegue a tu nivel, con esta página abierta).</li>
+      <li><b>La lectura del cazador</b> te resume el mercado en palabras; el <b>Historial</b> muestra cómo cambió la temperatura junto al precio de Bitcoin; el <b>Radar por sectores</b> te dice qué familia (memes, IA…) está caliente o fría. En el radar puedes cambiar a la vista <b>Mapa</b> (todas tus monedas en todas las temporalidades), filtrar <b>Solo Bitunix</b> y ver <b>“+30 vs BTC”</b> cuando una moneda va en contra de Bitcoin (sube fuerte con Bitcoin débil, o cae con Bitcoin fuerte).</li>
       <li>No es una señal de compra o venta: una moneda puede seguir sobrecomprada o sobrevendida mucho tiempo. Úsalo para saber <b>dónde mirar</b> y confírmalo en el gráfico.</li>
     </ul>
+  </section>
+
+  <!-- LA LECTURA DEL CAZADOR -->
+  <section class="of-read" id="ofRead">
+    <div class="of-read-ico" aria-hidden="true">🦈</div>
+    <div class="of-read-b"><h2>La lectura del cazador</h2><p id="ofReadTxt">Olfateando el mercado…</p></div>
+    <button class="of-share-btn" id="ofShareBtn" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><path d="M12 3v12"/><path d="M7.5 7.5L12 3l4.5 4.5"/></svg><span>Compartir imagen</span></button>
   </section>
 
   <!-- PULSO DEL MERCADO -->
@@ -67,14 +75,29 @@
     </div>
   </section>
 
-  <!-- RADAR (TABLERO POR COLUMNAS) -->
-  <section class="of-board">
+  <!-- HISTORIAL DE LA TEMPERATURA + RACHAS -->
+  <section class="of-pcard of-hist">
+    <div class="of-memh"><div><h2>📈 Historial de la temperatura</h2><p id="ofHistSub"></p></div><div class="of-mtf" id="ofHistTf" role="group" aria-label="Temporalidad"></div></div>
+    <div class="of-hchart" id="ofHistChart"></div>
+    <div class="of-hleg"><span><i class="t"></i>Temperatura (RSI promedio)</span><span><i class="b"></i>Precio de Bitcoin</span><span><i class="zo"></i>Zona caliente (70+)</span><span><i class="zs"></i>Zona fría (30-)</span></div>
+    <div class="of-streaks" id="ofStreaks"></div>
+  </section>
+
+  <!-- SECTORES -->
+  <section class="of-pcard of-sects">
+    <div class="of-memh"><div><h2>🧭 Radar por sectores</h2><p id="ofSectSub"></p></div><div class="of-mtf" id="ofSectTf" role="group" aria-label="Temporalidad"></div></div>
+    <div class="of-secs" id="ofSectors"></div>
+  </section>
+
+  <!-- RADAR (TABLERO POR COLUMNAS / MAPA) -->
+  <section class="of-board" id="ofBoard">
     <div class="of-bhead">
       <div class="of-bt">
         <h2>Radar del Olfato</h2>
         <p id="ofCount">Monedas en zona extrema, agrupadas por temporalidad.</p>
       </div>
       <div class="of-kpis" id="ofKpis"></div>
+      <div class="of-seg of-view" id="ofView" role="group" aria-label="Vista"><button data-view="cols" class="on">▥ Columnas</button><button data-view="map">▦ Mapa</button></div>
     </div>
     <div class="of-filters">
       <button class="of-coins-btn" id="ofCoinsBtn" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h10M4 12h16M4 18h7"/><circle cx="17" cy="6" r="2"/><circle cx="14" cy="18" r="2"/></svg><span>Activos</span><b id="ofCoinsN">Cripto · Top 50</b></button>
@@ -98,6 +121,8 @@
         </select>
       </label>
       <button class="of-tog" id="ofDivOnly" aria-pressed="false">Con divergencia</button>
+      <button class="of-tog of-btx" id="ofBitunix" aria-pressed="false" title="Mostrar solo activos que se pueden operar en Bitunix"><img src="/assets/img/exchanges/bitunix.png" alt="" width="16" height="16">Solo Bitunix</button>
+      <button class="of-tog of-sectchip" id="ofSectChip" hidden title="Quitar el filtro de sector"></button>
       <label class="of-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg>
         <input id="ofSearch" type="search" placeholder="Buscar…" autocomplete="off" spellcheck="false" aria-label="Buscar moneda">
       </label>
@@ -106,6 +131,7 @@
     </div>
     <div class="of-cols-wrap">
       <div class="of-cols" id="ofCols"></div>
+      <div class="of-map" id="ofMap" hidden></div>
     </div>
     <div class="of-loading" id="ofLoading" hidden><div class="of-prog"><i id="ofProg"></i></div><span id="ofProgT">Olfateando el mercado…</span></div>
   </section>
@@ -170,6 +196,14 @@
     </div>
   </div>
 </div>
+<!-- compartir como imagen -->
+<div class="of-modal-bg" id="ofShareBg" hidden>
+  <div class="of-modal of-share" role="dialog" aria-modal="true" aria-labelledby="ofShareT">
+    <div class="of-mh"><h2 id="ofShareT">Compartir el radar</h2><button class="of-ibtn" id="ofShareX" aria-label="Cerrar">✕</button></div>
+    <div class="of-share-prev" id="ofSharePrev"></div>
+    <div class="of-mf"><span>Una imagen con la temperatura y las monedas más extremas, lista para tu grupo o redes.</span><button class="of-link" id="ofShareGo" hidden>Compartir…</button><button class="of-primary" id="ofShareDl">Descargar imagen</button></div>
+  </div>
+</div>
 <div class="of-toasts" id="ofToasts" aria-live="polite"></div>
 <div class="of-lock" id="ofLock" hidden>
   <div class="of-lock-card">
@@ -181,6 +215,6 @@
 </div>
 <script src="/assets/js/grafico-pro/datos.js?v=a7b7263e"></script>
 <script src="/assets/js/grafico-pro/mercados.js?v=23042c52"></script>
-<script src="/assets/js/olfato.js?v=60863ed6"></script>
+<script src="/assets/js/olfato.js?v=26fc6bf2"></script>
 </body>
 </html>

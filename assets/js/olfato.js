@@ -186,7 +186,7 @@ function divergence(k, rsi){
   return bull > bear ? 'bull' : 'bear'; // si hay las dos, la mas reciente
 }
 const r1 = v => Math.round(v * 10) / 10;
-function analyze(k, tf){
+function analyze(k, tf, keepCl){
   if(!k || k.length < 30) return null;
   const rs = rsiSeries(k.map(x => x.c)), last = rs.length - 1;
   if(rs[last] == null) return null;
@@ -198,6 +198,7 @@ function analyze(k, tf){
     div: divergence(k, rs),
     rs: rs.slice(-KEEP).map(v => v == null ? null : r1(v)),
     st: zoneStats(k, rs),
+    cl: keepCl ? k.slice(-KEEP).map(x => x.c) : undefined,
   };
 }
 /* "memoria": cada vez que el RSI (vela cerrada) entra en una zona desde otra, cuanto cambio el precio 3/6/12 velas
@@ -306,12 +307,13 @@ const state = {
   hz: [0, 1, 2].includes(+prefs.hz) ? +prefs.hz : 2,           // memoria: 3 / 6 / 12 velas
   evf: ['all', 'up', 'dn'].includes(prefs.evf) ? prefs.evf : 'all', // bitacora: todo / alcistas / bajistas
   bt: cleanRule(prefs.bt),
+  view: prefs.view === 'map' ? 'map' : 'cols', bitunixOnly: !!prefs.bitunix, sector: null, mapAll: false,
   alerts: loadAlerts(),
   fresh: {},            // 'tf|sym' -> hora en que entro a zona extrema (para el brillo de "recien llegada")
   drawer: null,         // { sym, tf, k: velas }
   busy: false, err: null, gen: 0, prog: null,
 };
-const savePrefs = () => { try { localStorage.setItem(LS_PREFS, JSON.stringify({ pick: state.pick, useMine: state.useMine, mine: state.mine, tfSel: state.tfSel, mainTf: state.mainTf, level: state.level, side: state.side, sort: state.sort, divOnly: state.divOnly, sound: state.sound, hz: state.hz, evf: state.evf, bt: state.bt })); } catch(e){} };
+const savePrefs = () => { try { localStorage.setItem(LS_PREFS, JSON.stringify({ pick: state.pick, useMine: state.useMine, mine: state.mine, tfSel: state.tfSel, mainTf: state.mainTf, level: state.level, side: state.side, sort: state.sort, divOnly: state.divOnly, sound: state.sound, hz: state.hz, evf: state.evf, bt: state.bt, view: state.view, bitunix: state.bitunixOnly })); } catch(e){} };
 function saveCache(){
   try { localStorage.setItem(LS_DATA, JSON.stringify({ src: state.src, all: state.all.slice(0, 400), tradfi: state.tradfi, tickAt: state.tickAt, tfAt: state.tfAt, data: state.data })); }
   catch(e){ try { localStorage.removeItem(LS_DATA); } catch(_){} }
@@ -332,6 +334,7 @@ const mcapRank = c => { const k = COINS[cleanBase(c.base)]; return k && k.market
 function pickList(pick){
   pick = pick || state.pick;
   let list = pick.mkt === 'crypto' ? state.all.slice() : state.tradfi.filter(c => MKTS[pick.mkt].cats.includes(c.cat));
+  if(state.bitunixOnly) list = list.filter(onBitunix);
   if(pick.by === 'mcap' && pick.mkt === 'crypto'){
     const r = list.filter(c => mcapRank(c) > 0);
     if(r.length >= 10){ const seen = new Set(); list = r.sort((a, b) => mcapRank(a) - mcapRank(b)).filter(c => { const b = cleanBase(c.base); if(seen.has(b)) return false; seen.add(b); return true; }); }
@@ -341,11 +344,11 @@ function pickList(pick){
   return pick.n ? list.slice(0, pick.n) : list;
 }
 function groupCoins(){
-  if(state.useMine){ const g = state.mine.map(s => state.bySym[s]).filter(Boolean); if(g.length) return g; }
+  if(state.useMine){ const g = state.mine.map(s => state.bySym[s]).filter(Boolean).filter(c => !state.bitunixOnly || onBitunix(c)); if(g.length) return g; }
   return pickList();
 }
 function pickLabel(p){ p = p || state.pick; return MKTS[p.mkt].short + ' · ' + (p.n ? 'Top ' + p.n : 'Todos') + ' ' + BY_SHORT[p.by]; }
-const groupLabel = () => state.useMine && state.mine.length ? 'Mis activos (' + groupCoins().length + ')' : pickLabel();
+const groupLabel = () => (state.useMine && state.mine.length ? 'Mis activos (' + groupCoins().length + ')' : pickLabel()) + (state.bitunixOnly ? ' · en Bitunix' : '');
 const needTradfi = () => (state.useMine ? state.mine.some(s => /^HL[XP]:/.test(s)) : state.pick.mkt !== 'crypto') || state.alerts.some(a => !a.fired && /^HL[XP]:/.test(a.sym));
 const visTfs = () => state.tfSel === 'all' ? TF_ORDER : [state.tfSel];
 
@@ -433,8 +436,9 @@ function pendingJobs(force){
     const r = state.data[tf][c.sym];
     if(force || !r || now - r.at > staleOf(c, tf)) jobs.push({ sym: c.sym, tf });
   }));
-  // alertas activas de activos que no estan en el grupo (o de otra temporalidad)
   const seen = new Set(jobs.map(j => j.sym + '|' + j.tf));
+  // Bitcoin siempre (referencia "vs BTC" e historial), aunque no este en el grupo
+  if(state.bySym[BTC]) TF_ORDER.forEach(tf => { const r = state.data[tf][BTC]; if(!seen.has(BTC + '|' + tf) && (force || !r || !r.cl || now - r.at > staleOf(state.bySym[BTC], tf))){ seen.add(BTC + '|' + tf); jobs.push({ sym: BTC, tf }); } });
   state.alerts.forEach(a => {
     if(a.fired || seen.has(a.sym + '|' + a.tf) || (coins.some(c => c.sym === a.sym) && TF_ORDER.includes(a.tf))) return;
     const c = state.bySym[a.sym], r = state.data[a.tf][a.sym]; if(!c) return;
@@ -472,7 +476,7 @@ async function cycle(force){
           const j = jobs[i++];
           try {
             const asset = state.bySym[j.sym]; if(!asset){ fails++; continue; }
-            const a = analyze(await klinesOf(asset, j.tf), j.tf);
+            const a = analyze(await klinesOf(asset, j.tf), j.tf, j.sym === BTC);
             if(a){
               const old = state.data[j.tf][j.sym];
               const s1 = sideOf(a.rsi), s0 = old ? sideOf(old.rsi) : undefined;
@@ -559,7 +563,14 @@ function render(){
   $('ofLevel').value = String(state.level); $('ofSort').value = state.sort;
   $('ofDivOnly').setAttribute('aria-pressed', String(state.divOnly));
   $('ofSound').setAttribute('aria-pressed', String(state.sound));
-  renderPulse(); renderBoard(); renderMemory(); renderLog();
+  $('ofBitunix').setAttribute('aria-pressed', String(state.bitunixOnly));
+  document.querySelectorAll('#ofView [data-view]').forEach(b => b.classList.toggle('on', b.dataset.view === state.view));
+  const sc = $('ofSectChip');
+  sc.hidden = !state.sector; if(state.sector){ const si = sectorInfo(state.sector); sc.innerHTML = si.ico + ' ' + esc(si.name) + ' <b>✕</b>'; }
+  $('ofCols').hidden = state.view === 'map'; $('ofMap').hidden = state.view !== 'map';
+  renderReading(); renderPulse(); renderHistory(); renderSectors();
+  renderBoard(); if(state.view === 'map') renderMap();
+  renderMemory(); renderLog();
   if(state.drawer && state.drawer.tab === 'det') renderDrawer();
   else if(state.drawer && state.drawer.tab === 'al' && $('ofAlNow')) $('ofAlNow').innerHTML = alNowHtml();
 }
@@ -637,6 +648,7 @@ function boardItems(tf){
     const side = sideOf(r.rsi); if(!side) return;
     if(state.side !== 'both' && state.side !== side) return;
     if(state.divOnly && !r.div) return;
+    if(!inSector(r.coin)) return;
     if(q && !norm(r.coin.base).includes(q) && !norm(assetName(r.coin)).includes(q)) return;
     const k = barsIn(r, side);
     let x = 0; TF_ORDER.forEach(t => { const o = state.data[t][r.sym]; if(o && sideOf(o.rsi) === side) x++; });
@@ -646,11 +658,17 @@ function boardItems(tf){
   out.sort(state.sort === 'ext' ? (a, b) => ext(b) - ext(a) : state.sort === 'vol' ? (a, b) => b.r.coin.vol - a.r.coin.vol : (a, b) => b.since - a.since || ext(b) - ext(a));
   return out;
 }
+function vbTag(r, tf){
+  // solo cuando va en contra de Bitcoin: extrema arriba con BTC debil, o extrema abajo con BTC fuerte
+  const v = vsBtc(r, tf), bt = btcRec(tf), sd = sideOf(r.rsi); if(v == null || !bt || !sd) return '';
+  if(!((sd === 'ob' && bt.rsi <= 45) || (sd === 'os' && bt.rsi >= 55))) return '';
+  return '<span class="of-tag vb ' + (v > 0 ? 'up' : 'dn') + '" title="' + (v > 0 ? 'Sube con fuerza aunque Bitcoin está débil' : 'Cae con fuerza aunque Bitcoin está fuerte') + ' (RSI ' + Math.abs(v).toFixed(0) + ' puntos ' + (v > 0 ? 'por encima' : 'por debajo') + ' del de Bitcoin en ' + TFS[tf].label + ')">' + (v > 0 ? '+' : '−') + Math.abs(v).toFixed(0) + ' vs BTC</span>';
+}
 function card(it, tf){
   const r = it.r, c = r.coin, isNew = it.k <= 2;
   const fr = state.fresh[tf + '|' + r.sym] && Date.now() - state.fresh[tf + '|' + r.sym] < 10 * 60e3;
   const tags = (isNew ? '<span class="of-tag nw">NUEVA</span>' : '') + (it.x >= 3 ? '<span class="of-tag x3" title="Extrema en ' + it.x + ' temporalidades">×' + it.x + '</span>' : '') +
-    (r.div ? '<span class="of-tag dv" title="' + (r.div === 'bull' ? 'Divergencia alcista' : 'Divergencia bajista') + '">Div. ' + (r.div === 'bull' ? '↗' : '↘') + '</span>' : '');
+    (r.div ? '<span class="of-tag dv" title="' + (r.div === 'bull' ? 'Divergencia alcista' : 'Divergencia bajista') + '">Div. ' + (r.div === 'bull' ? '↗' : '↘') + '</span>' : '') + vbTag(r, tf);
   return '<button class="of-cd ' + it.side + (fr ? ' fresh' : '') + '" data-sym="' + esc(r.sym) + '" data-tf="' + tf + '">' +
     '<div class="of-cd1">' + logo(c.base, c) + '<div class="of-cdn"><b>' + esc(c.base) + '</b><small>' + pxTxt(c) + ' ' + fmtChg(c.chg) + '</small></div>' +
     '<div class="of-rsi"><b>' + (it.side === 'ob' ? '↑' : '↓') + ' ' + fmt1(r.rsi) + '</b><small>' + sinceTxt(r, tf, it.k) + '</small></div></div>' +
@@ -677,7 +695,381 @@ function renderBoard(){
   box.style.gridAutoColumns = vis.length === 1 ? 'minmax(0,1fr)' : '';
   if(vis.length === 1){ box.querySelector('.of-colb').style.display = 'grid'; box.querySelector('.of-colb').style.gridTemplateColumns = 'repeat(auto-fill,minmax(230px,1fr))'; box.querySelector('.of-colb').style.alignContent = 'start'; }
   $('ofKpis').innerHTML = '<div class="of-kpi ob"><b>' + nOb + '</b>sobrecompradas</div><div class="of-kpi os"><b>' + nOs + '</b>sobrevendidas</div><div class="of-kpi nw"><b>' + nNew + '</b>nuevas última hora</div>';
-  $('ofCount').textContent = groupLabel() + ' · ' + groupCoins().length + ' activos en zona ' + state.level + '/' + (100 - state.level) + ', agrupadas por temporalidad. Toca una tarjeta para ver el detalle.';
+  $('ofCount').textContent = groupLabel() + ' · ' + groupCoins().length + ' activos en zona ' + state.level + '/' + (100 - state.level) + (state.view === 'map' ? '. Mapa: cada fila es un activo y cada casilla su RSI en esa temporalidad (las encendidas están en zona extrema). Toca una para ver el detalle.' : ', agrupadas por temporalidad. Toca una tarjeta para ver el detalle.');
+}
+
+/* ===================================== referencias: Bitcoin, Bitunix, sectores ===================================== */
+const BTC = 'BTCUSDT';
+const btcRec = tf => state.data[tf] && state.data[tf][BTC];
+function vsBtc(r, tf){ const b = btcRec(tf); if(!b || !r || r.sym === BTC || r.coin && r.coin.tradfi) return null; return r.rsi - b.rsi; }
+
+const LS_BTX = 'skc-olfato-bitunix-v1';
+const BITUNIX = { set: null, at: 0, loading: null };
+try { const c = JSON.parse(localStorage.getItem(LS_BTX) || 'null'); if(c && Array.isArray(c.syms)){ BITUNIX.set = new Set(c.syms); BITUNIX.at = c.at || 0; } } catch(e){}
+function loadBitunix(){
+  if(BITUNIX.set && Date.now() - BITUNIX.at < 12 * 36e5) return Promise.resolve(true);
+  if(BITUNIX.loading) return BITUNIX.loading;
+  BITUNIX.loading = getJSON('https://skillcash-mercados.juanchodigital86.workers.dev/bitunix/api/v1/futures/market/trading_pairs', 15000).then(j => {
+    const syms = ((j && j.data) || []).filter(p => !p.symbolStatus || p.symbolStatus === 'OPEN').map(p => String(p.symbol || '').toUpperCase()).filter(Boolean);
+    if(syms.length < 20) throw new Error('lista vacia');
+    BITUNIX.set = new Set(syms); BITUNIX.at = Date.now();
+    try { localStorage.setItem(LS_BTX, JSON.stringify({ at: BITUNIX.at, syms })); } catch(e){}
+    return true;
+  }).finally(() => { BITUNIX.loading = null; });
+  return BITUNIX.loading;
+}
+function onBitunix(c){
+  const s = BITUNIX.set; if(!s) return true;
+  const b = cleanBase(c.base).toUpperCase();
+  return s.has(c.sym) || s.has(b + 'USDT') || s.has('1000' + b + 'USDT') || s.has('1000000' + b + 'USDT');
+}
+
+const SECTORS = [
+  { id: 'meme-token', name: 'Memes', ico: '🐸' },
+  { id: 'artificial-intelligence', name: 'Inteligencia artificial', ico: '🤖' },
+  { id: 'layer-1', name: 'Layer 1', ico: '⛓️' },
+  { id: 'layer-2', name: 'Layer 2', ico: '🧱' },
+  { id: 'decentralized-finance-defi', name: 'DeFi', ico: '🏦' },
+  { id: 'gaming', name: 'Juegos', ico: '🎮' },
+  { id: 'real-world-assets-rwa', name: 'Activos reales (RWA)', ico: '🏢' },
+];
+const TF_SECT = { stock: ['Acciones', '📈'], index: ['Índices', '📊'], crypto: ['Índices', '📊'], commodity: ['Materias primas', '🛢️'], forex: ['Divisas', '💱'], etf: ['ETF', '🧺'], bond: ['Bonos', '🏛️'] };
+const LS_SECT = 'skc-olfato-sectores-v1';
+const SECT = { map: {}, at: 0, busy: false }; // simbolo -> [ids]
+try { const c = JSON.parse(localStorage.getItem(LS_SECT) || 'null'); if(c && c.map){ SECT.map = c.map; SECT.at = c.at || 0; } } catch(e){}
+async function loadSectors(){
+  if(SECT.busy || (Object.keys(SECT.map).length && Date.now() - SECT.at < 24 * 36e5)) return;
+  SECT.busy = true; scheduleRender();
+  const map = {}; let ok = 0; const fresh = !Object.keys(SECT.map).length;
+  for(const s of SECTORS){
+    try {
+      const list = await getJSON('https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&order=market_cap_desc&per_page=250&page=1&category=' + s.id, 15000);
+      (list || []).forEach(c => { const k = String(c.symbol || '').toUpperCase(); if(!k) return; (map[k] = map[k] || []).includes(s.id) || map[k].push(s.id); });
+      ok++; if(fresh){ SECT.map = map; scheduleRender(); }
+    } catch(e){}
+    await sleep(2600); // la API gratuita permite pocos pedidos por minuto
+  }
+  SECT.busy = false;
+  if(ok >= 4){ SECT.map = map; SECT.at = Date.now(); try { localStorage.setItem(LS_SECT, JSON.stringify({ at: SECT.at, map })); } catch(e){} scheduleRender(); }
+}
+function sectorsOf(c){
+  if(c.tradfi){ const t = TF_SECT[c.cat]; return t ? ['tf:' + t[0]] : []; }
+  return SECT.map[cleanBase(c.base).toUpperCase()] || [];
+}
+function sectorInfo(id){
+  if(id.startsWith('tf:')){ const n = id.slice(3), e = Object.values(TF_SECT).find(x => x[0] === n); return { id, name: n, ico: e ? e[1] : '•' }; }
+  return SECTORS.find(s => s.id === id) || { id, name: id, ico: '•' };
+}
+const inSector = c => !state.sector || sectorsOf(c).includes(state.sector);
+
+/* ===================================== historial de la temperatura ===================================== */
+function tempHistory(tf){
+  const rs = recsOf(tf).filter(r => r.rs && r.rs.length);
+  if(rs.length < 3) return null;
+  const ms = TFS[tf].ms, T = Math.max(...rs.map(r => r.t0)), L = KEEP, lv = state.level;
+  const pts = [];
+  for(let i = 0; i < L; i++){
+    const t = T - (L - 1 - i) * ms;
+    let sum = 0, n = 0, ob = 0, os = 0;
+    rs.forEach(r => {
+      const j = r.rs.length - 1 - Math.round((r.t0 - t) / ms);
+      const v = j >= 0 && j < r.rs.length ? r.rs[j] : null; if(v == null) return;
+      sum += v; n++; if(v >= lv) ob++; else if(v <= 100 - lv) os++;
+    });
+    pts.push({ t, avg: n >= Math.max(3, rs.length * 0.5) ? sum / n : null, n, ob, os });
+  }
+  const b = btcRec(tf);
+  if(b && b.cl){ pts.forEach(p => { const j = b.cl.length - 1 - Math.round((b.t0 - p.t) / ms); p.btc = j >= 0 && j < b.cl.length ? b.cl[j] : null; }); }
+  return pts;
+}
+const tempClass = v => v >= 60 ? 'hot' : v <= 40 ? 'cold' : 'mild';
+const TEMP_WORD = { hot: ['caliente', '🔥', 'var(--ob)'], cold: ['frío', '❄️', 'var(--os)'], mild: ['templado', '🌤️', 'var(--muted)'] };
+function marketStreaks(pts, tf){
+  const v = pts.filter(p => p.avg != null); if(v.length < 4) return [];
+  const out = [], ms = TFS[tf].ms;
+  const cur = tempClass(v[v.length - 1].avg); let k = 0;
+  for(let i = v.length - 1; i >= 0 && tempClass(v[i].avg) === cur; i--) k++;
+  const W = TEMP_WORD[cur];
+  out.push({ ico: W[1], cls: cur, txt: k >= v.length ? 'El mercado lleva <b>más de ' + durTxt(v.length * ms) + '</b> ' + W[0] + ' en ' + TFS[tf].label : 'El mercado lleva <b>' + k + (k === 1 ? ' vela' : ' velas') + '</b> (' + durTxt(k * ms) + ') ' + W[0] + ' en ' + TFS[tf].label });
+  const dom = p => p.ob > p.os ? 'ob' : p.os > p.ob ? 'os' : 'eq';
+  const d0 = dom(v[v.length - 1]); let a = 0; for(let i = v.length - 1; i >= 0 && dom(v[i]) === d0; i--) a++;
+  let prev = 0; for(let i = v.length - 1 - a; i >= 0 && dom(v[i]) === dom(v[v.length - 1 - a] || {}); i--) prev++;
+  if(d0 !== 'eq'){
+    const lbl = d0 === 'ob' ? 'más sobrecompradas que sobrevendidas' : 'más sobrevendidas que sobrecompradas';
+    if(a <= 2 && v.length - a >= 6 && !v.slice(0, v.length - a).some(p => dom(p) === d0)) out.push({ ico: '⚡', cls: d0, txt: '<b>Primera vez en ' + durTxt((v.length - a) * ms) + '</b> que hay ' + lbl });
+    else out.push({ ico: d0 === 'ob' ? '↑' : '↓', cls: d0, txt: (a >= v.length ? 'Hace más de ' + durTxt(a * ms) : 'Hace ' + durTxt(a * ms)) + ' que hay ' + lbl });
+  }
+  const vals = v.map(p => p.avg), mx = Math.max(...vals), mn = Math.min(...vals), now = vals[vals.length - 1];
+  if(now >= mx - 0.05) out.push({ ico: '📈', cls: 'hot', txt: 'La temperatura está en su <b>punto más alto</b> de los últimos ' + durTxt(v.length * ms) });
+  else if(now <= mn + 0.05) out.push({ ico: '📉', cls: 'cold', txt: 'La temperatura está en su <b>punto más bajo</b> de los últimos ' + durTxt(v.length * ms) });
+  return out;
+}
+let histPts = null;
+function renderHistory(){
+  const tf = state.mainTf, pts = tempHistory(tf), box = $('ofHistChart');
+  histPts = pts;
+  $('ofHistTf').innerHTML = TF_ORDER.map(t => '<button data-mtf="' + t + '"' + (t === tf ? ' class="on"' : '') + '>' + TFS[t].label + '</button>').join('');
+  if(!pts || pts.filter(p => p.avg != null).length < 4){ box.innerHTML = '<p class="of-empty" style="padding:40px 0;text-align:center">Olfateando…</p>'; $('ofHistSub').textContent = ''; $('ofStreaks').innerHTML = ''; return; }
+  $('ofHistSub').innerHTML = 'RSI promedio de tus activos vela por vela (últimos ' + durTxt(KEEP * TFS[tf].ms) + ' en ' + TFS[tf].label + ')' + (pts.some(p => p.btc) ? ', junto al precio de <b style="color:#f7931a">Bitcoin</b>.' : '.');
+  const W = 900, H = 230, PL = 30, PR = 64, PT = 10, PB = 22, n = pts.length;
+  const x = i => PL + i / (n - 1) * (W - PL - PR), y = v => PT + (100 - v) / 100 * (H - PT - PB);
+  const vals = pts.filter(p => p.avg != null).map(p => p.avg), lo = Math.max(0, Math.floor(Math.min(...vals, 30) / 10) * 10), hi = Math.min(100, Math.ceil(Math.max(...vals, 70) / 10) * 10);
+  const yy = v => PT + (hi - v) / (hi - lo) * (H - PT - PB);
+  let s = '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" aria-hidden="true">';
+  s += '<rect x="' + PL + '" y="' + yy(hi) + '" width="' + (W - PL - PR) + '" height="' + Math.max(0, yy(Math.max(70, lo)) - yy(hi)) + '" fill="#ff4d6a" opacity=".07"/>';
+  s += '<rect x="' + PL + '" y="' + yy(Math.min(30, hi)) + '" width="' + (W - PL - PR) + '" height="' + Math.max(0, yy(lo) - yy(Math.min(30, hi))) + '" fill="#22c77a" opacity=".07"/>';
+  for(let g = lo; g <= hi; g += 10){ s += '<line x1="' + PL + '" x2="' + (W - PR) + '" y1="' + yy(g) + '" y2="' + yy(g) + '" stroke="#fff" stroke-opacity="' + (g === 50 ? .14 : .05) + '"/><text class="ax" x="' + (PL - 6) + '" y="' + (yy(g) + 3.5) + '" text-anchor="end">' + g + '</text>'; }
+  const bt = pts.map(p => p.btc).filter(v => v != null);
+  if(bt.length > 3){
+    const bl = Math.min(...bt), bh = Math.max(...bt), br = (bh - bl) || 1, by = v => PT + 6 + (bh - v) / br * (H - PT - PB - 12);
+    const bp = pts.map((p, i) => p.btc == null ? null : x(i).toFixed(1) + ',' + by(p.btc).toFixed(1)).filter(Boolean).join(' ');
+    s += '<polyline points="' + bp + '" fill="none" stroke="#f7931a" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="4 3"/>';
+    s += '<text class="ax btc" x="' + (W - PR + 6) + '" y="' + (by(bh) + 4) + '">' + fmtPx(bh) + '</text><text class="ax btc" x="' + (W - PR + 6) + '" y="' + (by(bl) + 4) + '">' + fmtPx(bl) + '</text>';
+  }
+  for(let i = 1; i < n; i++){
+    const a = pts[i - 1].avg, b = pts[i].avg; if(a == null || b == null) continue;
+    s += '<line x1="' + x(i - 1).toFixed(1) + '" y1="' + yy(a).toFixed(1) + '" x2="' + x(i).toFixed(1) + '" y2="' + yy(b).toFixed(1) + '" stroke="' + zoneOf((a + b) / 2).color + '" stroke-width="2.6" stroke-linecap="round"/>';
+  }
+  const last = pts[n - 1];
+  if(last.avg != null) s += '<circle cx="' + x(n - 1) + '" cy="' + yy(last.avg) + '" r="4.5" fill="' + zoneOf(last.avg).color + '" stroke="#0c1124" stroke-width="2"/>';
+  const step = Math.ceil(n / 6);
+  for(let i = 0; i < n; i += step) s += '<text class="ax" x="' + x(i) + '" y="' + (H - 6) + '" text-anchor="middle">' + tickTxt(pts[i].t, tf) + '</text>';
+  s += '<line id="ofHistCur" x1="0" x2="0" y1="' + PT + '" y2="' + (H - PB) + '" stroke="#fff" stroke-opacity=".35" visibility="hidden"/>';
+  box.innerHTML = s + '</svg><div class="of-htip" id="ofHistTip" hidden></div>';
+  box.dataset.pl = PL; box.dataset.pr = PR; box.dataset.w = W;
+  const st = marketStreaks(pts, tf);
+  $('ofStreaks').innerHTML = st.map(r => '<span class="of-streak ' + r.cls + '"><i>' + r.ico + '</i><span>' + r.txt + '</span></span>').join('');
+}
+function tickTxt(t, tf){
+  const d = new Date(t);
+  if(TFS[tf].ms >= 864e5) return d.toLocaleDateString('es', { day: 'numeric', month: 'short' });
+  if(TFS[tf].ms >= 36e5) return d.toLocaleDateString('es', { day: 'numeric', month: 'short' }) + ' ' + d.getHours() + 'h';
+  return d.toLocaleTimeString('es', { hour: '2-digit', minute: '2-digit', hour12: false });
+}
+function histHover(e){
+  const box = $('ofHistChart'), pts = histPts; if(!pts) return;
+  const svg = box.querySelector('svg'); if(!svg) return;
+  const rc = svg.getBoundingClientRect(), W = +box.dataset.w, PL = +box.dataset.pl, PR = +box.dataset.pr;
+  const fx = (e.clientX - rc.left) / rc.width * W, n = pts.length;
+  const i = Math.max(0, Math.min(n - 1, Math.round((fx - PL) / (W - PL - PR) * (n - 1))));
+  const p = pts[i], tip = $('ofHistTip'), cur = $('ofHistCur');
+  if(!p || p.avg == null){ tip.hidden = true; return; }
+  const xx = PL + i / (n - 1) * (W - PL - PR);
+  cur.setAttribute('x1', xx); cur.setAttribute('x2', xx); cur.setAttribute('visibility', 'visible');
+  const z = zoneOf(p.avg);
+  tip.innerHTML = '<b>' + dateTxt(p.t) + (i === n - 1 ? ' · ahora' : '') + '</b><span>Temperatura <em style="color:' + z.color + '">' + fmt1(p.avg) + ' · ' + z.name + '</em></span><span><em class="z-ob">' + p.ob + '</em> sobrecompradas · <em class="z-os">' + p.os + '</em> sobrevendidas</span>' + (p.btc ? '<span>Bitcoin <em style="color:#f7931a">$' + fmtPx(p.btc) + '</em></span>' : '');
+  tip.hidden = false;
+  const px = xx / W * rc.width;
+  tip.style.left = Math.max(4, Math.min(rc.width - tip.offsetWidth - 4, px + 12)) + 'px';
+}
+
+/* ===================================== sectores ===================================== */
+function sectorRows(){
+  const tf = state.mainTf, rows = {};
+  recsOf(tf).forEach(r => sectorsOf(r.coin).forEach(id => { (rows[id] = rows[id] || []).push(r); }));
+  return Object.entries(rows).filter(([, rs]) => rs.length >= 3).map(([id, rs]) => {
+    const avg = rs.reduce((a, r) => a + r.rsi, 0) / rs.length;
+    const ob = rs.filter(r => sideOf(r.rsi) === 'ob').length, os = rs.filter(r => sideOf(r.rsi) === 'os').length;
+    const top = rs.slice().sort((a, b) => Math.abs(b.rsi - 50) - Math.abs(a.rsi - 50))[0];
+    return Object.assign(sectorInfo(id), { rs, avg, ob, os, top });
+  }).sort((a, b) => b.avg - a.avg);
+}
+function renderSectors(){
+  const box = $('ofSectors'), list = sectorRows(), tf = state.mainTf;
+  $('ofSectTf').innerHTML = TF_ORDER.map(t => '<button data-mtf="' + t + '"' + (t === tf ? ' class="on"' : '') + '>' + TFS[t].label + '</button>').join('');
+  $('ofSectSub').innerHTML = 'Temperatura de cada familia de activos en <b>' + TFS[tf].label + '</b>. Toca una para ver solo esas en el radar.';
+  if(!list.length){ box.innerHTML = '<p class="of-empty">' + (SECT.busy ? 'Ordenando las monedas por sector…' : 'Con este grupo de activos no hay suficientes de un mismo sector (mínimo 3). Prueba con más monedas en “Activos”.') + '</p>'; return; }
+  box.innerHTML = list.map(s => {
+    const z = zoneOf(s.avg), w = TEMP_WORD[tempClass(s.avg)];
+    return '<button class="of-sec' + (state.sector === s.id ? ' on' : '') + '" data-sector="' + esc(s.id) + '" style="--zc:' + z.color + '">' +
+      '<span class="of-sec-h"><i>' + s.ico + '</i><b>' + esc(s.name) + '</b><small>' + s.rs.length + '</small></span>' +
+      '<span class="of-sec-t"><b>' + fmt1(s.avg) + '</b><em>' + w[1] + ' ' + w[0] + '</em></span>' +
+      '<span class="of-sec-bar"><i style="left:' + Math.max(0, Math.min(100, s.avg)) + '%"></i></span>' +
+      '<span class="of-sec-f"><span class="z-ob">↑' + s.ob + '</span><span class="z-os">↓' + s.os + '</span><span class="tp">' + esc(s.top.coin.base) + ' ' + fmt1(s.top.rsi) + '</span></span></button>';
+  }).join('');
+}
+
+/* ===================================== la lectura del cazador ===================================== */
+function readingParts(){
+  const tf = state.mainTf, rs = recsOf(tf); if(rs.length < 3) return null;
+  const avg = rs.reduce((a, r) => a + r.rsi, 0) / rs.length;
+  const pv = rs.filter(r => r.prev != null), avgPrev = pv.length ? pv.reduce((a, r) => a + r.prev, 0) / pv.length : null;
+  const cls = tempClass(avg), W = TEMP_WORD[cls], out = [];
+  let s1 = 'Ahora mismo el mercado está <b style="color:' + W[2] + '">' + W[0] + ' ' + W[1] + '</b> en ' + TFS[tf].label + ' (RSI promedio <b>' + fmt1(avg) + '</b>';
+  if(avgPrev != null){ const d = avg - avgPrev; s1 += Math.abs(d) < 1.5 ? ', casi igual que hace ' + TFS[tf].backLbl : ', ' + (d > 0 ? 'calentándose' : 'enfriándose') + ': ' + (d > 0 ? '+' : '') + d.toFixed(1) + ' en ' + TFS[tf].backLbl; }
+  out.push(s1 + ').');
+  const ob = rs.filter(r => sideOf(r.rsi) === 'ob'), os = rs.filter(r => sideOf(r.rsi) === 'os');
+  if(!ob.length && !os.length) out.push('Ninguna de tus ' + rs.length + ' monedas está en zona extrema.');
+  else {
+    let s2 = 'Hay <b class="z-ob">' + ob.length + ' sobrecompradas</b> y <b class="z-os">' + os.length + ' sobrevendidas</b>';
+    const big = ob.length >= os.length ? ob : os;
+    if(big.length >= 3){
+      const cnt = {}; big.forEach(r => sectorsOf(r.coin).forEach(id => { cnt[id] = (cnt[id] || 0) + 1; }));
+      const best = Object.entries(cnt).sort((a, b) => b[1] - a[1])[0];
+      if(best && best[1] / big.length >= 0.4) s2 += ' — ' + (best[1] / big.length >= 0.75 ? 'casi todas las ' : 'muchas de las ') + (big === ob ? 'sobrecompradas' : 'sobrevendidas') + ' son de <b>' + esc(sectorInfo(best[0]).name) + '</b>';
+    }
+    out.push(s2 + '.');
+  }
+  const b = btcRec(tf);
+  if(b){ const z = zoneOf(b.rsi); out.push('Bitcoin está <b style="color:' + z.color + '">' + z.name.toLowerCase() + '</b> (RSI ' + fmt1(b.rsi) + ').'); }
+  const ext = [...ob, ...os].sort((a, b) => Math.abs(b.rsi - 50) - Math.abs(a.rsi - 50))[0];
+  if(ext){ const sd = sideOf(ext.rsi); out.push('Lo más extremo: <b>' + esc(ext.coin.base) + '</b>, ' + (sd === 'ob' ? 'sobrecomprada' : 'sobrevendida') + ' (RSI ' + fmt1(ext.rsi) + ') ' + sinceTxt(ext, tf, barsIn(ext, sd)).replace('hace', 'desde hace').replace('ahora mismo', 'desde esta vela') + '.'); }
+  let tri = 0; groupCoins().forEach(c => { let o = 0, s = 0; TF_ORDER.forEach(t => { const r = state.data[t][c.sym]; const x = r && sideOf(r.rsi); if(x === 'ob') o++; else if(x === 'os') s++; }); if(o >= 3 || s >= 3) tri++; });
+  if(tri) out.push('<b>' + tri + (tri === 1 ? ' moneda está' : ' monedas están') + '</b> extremas en 3 o más temporalidades a la vez (mira “Triple olfato”).');
+  return { html: out, cls };
+}
+function renderReading(){
+  const p = readingParts(), box = $('ofReadTxt');
+  $('ofRead').dataset.cls = p ? p.cls : '';
+  box.innerHTML = p ? p.html.join(' ') : 'Olfateando el mercado… en unos segundos te cuento cómo está.';
+  $('ofShareBtn').disabled = !p;
+}
+
+/* ===================================== mapa de temporalidades ===================================== */
+function mapRows(){
+  const q = norm(state.q), out = [];
+  groupCoins().forEach(c => {
+    if(!inSector(c)) return;
+    if(q && !norm(c.base).includes(q) && !norm(assetName(c)).includes(q)) return;
+    const cells = TF_ORDER.map(t => state.data[t][c.sym] || null);
+    if(!cells.some(Boolean)) return;
+    let up = 0, dn = 0, heat = 0, n = 0;
+    cells.forEach(r => { if(!r) return; n++; heat += r.rsi - 50; const s = sideOf(r.rsi); if(s === 'ob') up++; else if(s === 'os') dn++; });
+    if(state.side === 'ob' && !up) return;
+    if(state.side === 'os' && !dn) return;
+    if(state.divOnly && !cells.some(r => r && r.div)) return;
+    out.push({ c, cells, up, dn, heat: heat / n, n });
+  });
+  const key = state.side === 'ob' ? r => r.heat : state.side === 'os' ? r => -r.heat : r => Math.abs(r.heat) + (r.up + r.dn) * 6;
+  out.sort(state.sort === 'vol' ? (a, b) => b.c.vol - a.c.vol : (a, b) => key(b) - key(a));
+  return out;
+}
+function renderMap(){
+  const rows = mapRows(), box = $('ofMap'), lim = state.mapAll ? 400 : 60;
+  if(!rows.length){ box.innerHTML = '<p class="of-empty" style="padding:30px;text-align:center">' + (recsOf(state.mainTf).length ? 'Ningún activo con estos filtros.' : 'Olfateando…') + '</p>'; return; }
+  const head = '<div class="of-mrow0"><span>Activo</span>' + TF_ORDER.map(t => '<span>' + TFS[t].label + '</span>').join('') + '<span>Coinciden</span><span>vs BTC</span></div>';
+  const body = rows.slice(0, lim).map(r => {
+    const c = r.c, agree = Math.max(r.up, r.dn), side = r.up >= r.dn ? 'ob' : 'os';
+    const vb = vsBtc(Object.assign({ sym: c.sym, coin: c }, state.data[state.mainTf][c.sym] || {}), state.mainTf);
+    return '<div class="of-mapr" data-sym="' + esc(c.sym) + '"><span class="of-mapn">' + logo(c.base, c) + '<b>' + esc(c.base) + '</b><small>' + pxTxt(c) + '</small></span>' +
+      r.cells.map((x, i) => {
+        if(!x) return '<button class="of-cell na" data-sym="' + esc(c.sym) + '" data-tf="' + TF_ORDER[i] + '">…</button>';
+        const z = zoneOf(x.rsi), s = sideOf(x.rsi);
+        return '<button class="of-cell' + (s ? ' ex ' + s : '') + '" data-sym="' + esc(c.sym) + '" data-tf="' + TF_ORDER[i] + '" style="--zc:' + z.color + '" title="' + TFS[TF_ORDER[i]].label + ': ' + z.name + '">' + fmt1(x.rsi) + (x.div ? '<i>' + (x.div === 'bull' ? '↗' : '↘') + '</i>' : '') + '</button>';
+      }).join('') +
+      '<span class="of-agree ' + (agree ? side : '') + '"><span class="dots">' + TF_ORDER.map((t, i) => '<i class="' + (r.cells[i] && sideOf(r.cells[i].rsi) === side && agree ? 'on' : '') + '"></i>').join('') + '</span><em>' + (agree ? agree + '/' + r.n + (side === 'ob' ? ' ↑' : ' ↓') : '—') + '</em></span>' +
+      '<span class="of-vb ' + (vb == null ? '' : vb >= 0 ? 'up' : 'dn') + '">' + (vb == null ? '—' : Math.round(vb) === 0 ? '0' : (vb > 0 ? '+' : '−') + Math.abs(vb).toFixed(0)) + '</span></div>';
+  }).join('');
+  box.innerHTML = head + body + (rows.length > lim ? '<button class="of-link of-mapmore" id="ofMapMore">Ver los ' + rows.length + ' activos</button>' : '');
+}
+
+/* ===================================== ¿cuánto suele durar? ===================================== */
+function zoneRuns(k, lv){
+  const rs = rsiSeries(k.map(x => x.c)), last = k.length - 2, runs = { ob: [], os: [] };
+  let cur = null, len = 0, start = -1;
+  for(let i = 15; i <= last; i++){
+    const s = rs[i] == null ? null : sideOf(rs[i], lv);
+    if(s === cur){ len++; continue; }
+    if(cur && start > 15) runs[cur].push(len); // la primera racha puede venir cortada
+    cur = s; len = 1; start = i;
+  }
+  const med = a => { if(!a.length) return null; const b = a.slice().sort((x, y) => x - y); return b[Math.floor(b.length / 2)]; };
+  return { ob: { n: runs.ob.length, med: med(runs.ob), max: runs.ob.length ? Math.max(...runs.ob) : null }, os: { n: runs.os.length, med: med(runs.os), max: runs.os.length ? Math.max(...runs.os) : null }, from: k[15] ? k[15].t : null, to: k[last] ? k[last].t : null };
+}
+function ensureLong(){
+  const d = state.drawer; if(!d) return;
+  const key = d.sym + '|' + d.tf + '|' + BT_BARS;
+  if(btCache.has(key) || d.longLoading === key) return;
+  d.longLoading = key;
+  klinesOf(state.bySym[d.sym], d.tf, BT_BARS).then(k => btPut(key, k)).catch(() => btPut(key, null)).finally(() => {
+    if(state.drawer && state.drawer.longLoading === key){ state.drawer.longLoading = null; renderDrawer(); }
+  });
+}
+function durHtml(){
+  const d = state.drawer, k = btCache.get(d.sym + '|' + d.tf + '|' + BT_BARS), a = state.data[d.tf][d.sym], c = state.bySym[d.sym];
+  if(k === undefined){ ensureLong(); return '<div class="of-dur"><h3>⏱️ ¿Cuánto suele durar?</h3><p class="of-empty">Revisando el pasado de ' + esc(c.base) + '…</p></div>'; }
+  if(!k || k.length < 60) return '';
+  const lv = state.level, ru = zoneRuns(k, lv), ms = TFS[d.tf].ms, span = durTxt(ru.to - ru.from);
+  const side = a && sideOf(a.rsi);
+  const nm = s => s === 'ob' ? 'sobrecompra' : 'sobreventa';
+  const line = s => ru[s].n ? 'En ' + nm(s) + ' suele quedarse <b>' + ru[s].med + (ru[s].med === 1 ? ' vela' : ' velas') + '</b> (' + durTxt(ru[s].med * ms) + '); lo más largo fue ' + ru[s].max + ' velas. <small>(' + ru[s].n + ' veces)</small>' : 'En los últimos ' + span + ' nunca entró en ' + nm(s) + ' (' + lv + '/' + (100 - lv) + ').';
+  let main = '';
+  if(side && ru[side].n){
+    const now = barsIn(a, side), m = ru[side].med, mx = ru[side].max;
+    const v = now > mx ? ['more', 'Más que nunca: ya superó su racha más larga en ' + span] : now > m * 1.5 ? ['more', 'Más de lo normal: ya está estirada'] : now >= m ? ['mid', 'Ya va en lo normal: suele salir por aquí'] : ['less', 'Recién llegada: suele quedarse más tiempo'];
+    main = '<div class="of-dur-now ' + v[0] + '"><b>Lleva ' + now + (now === 1 ? ' vela' : ' velas') + '</b> en ' + nm(side) + ' (' + durTxt(now * ms) + ') · normalmente ' + m + '<div class="of-dur-bar"><i style="width:' + Math.min(100, now / Math.max(mx, now) * 100).toFixed(0) + '%"></i><em style="left:' + Math.min(100, m / Math.max(mx, now) * 100).toFixed(0) + '%"></em></div><span>' + v[1] + '</span></div>';
+  }
+  return '<div class="of-dur"><h3>⏱️ ¿Cuánto suele durar? <small>' + TFS[d.tf].label + ' · últimos ' + span + '</small></h3>' + main +
+    '<p>' + line('os') + '</p><p>' + line('ob') + '</p></div>';
+}
+
+/* ===================================== compartir como imagen ===================================== */
+let shareBlob = null;
+function wrapLines(ctx, text, maxW){
+  const words = text.split(' '), lines = []; let cur = '';
+  words.forEach(w => { const t = cur ? cur + ' ' + w : w; if(ctx.measureText(t).width > maxW && cur){ lines.push(cur); cur = w; } else cur = t; });
+  if(cur) lines.push(cur);
+  return lines;
+}
+const stripTags = h => { const d = document.createElement('div'); d.innerHTML = h; return d.textContent; };
+async function buildShare(){
+  const W = 1080, H = 1350, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  const ctx = cv.getContext('2d'), F = '"Space Grotesk", system-ui, sans-serif', M = '"Space Mono", ui-monospace, monospace';
+  try { await Promise.all([document.fonts.load('700 40px "Space Grotesk"'), document.fonts.load('700 30px "Space Mono"')]); } catch(e){}
+  const g = ctx.createLinearGradient(0, 0, W, H); g.addColorStop(0, '#0d1430'); g.addColorStop(1, '#070a16'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  const rg = ctx.createRadialGradient(150, 80, 10, 150, 80, 700); rg.addColorStop(0, 'rgba(79,209,255,.16)'); rg.addColorStop(1, 'rgba(79,209,255,0)'); ctx.fillStyle = rg; ctx.fillRect(0, 0, W, H);
+  const rr = (x, y, w, h, r) => { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); };
+  try { const im = new Image(); im.src = '/logo-skillcash-600.webp'; await im.decode(); ctx.save(); rr(64, 60, 84, 84, 20); ctx.clip(); ctx.drawImage(im, 64, 60, 84, 84); ctx.restore(); } catch(e){}
+  const tf = state.mainTf, now = new Date();
+  ctx.fillStyle = '#e8ecf7'; ctx.font = '700 46px ' + F; ctx.fillText('Olfato del Cazador', 172, 104);
+  ctx.fillStyle = '#8b93ad'; ctx.font = '500 26px ' + F; ctx.fillText('Radar del RSI · ' + TFS[tf].label + ' · ' + now.toLocaleDateString('es', { day: 'numeric', month: 'long' }) + ', ' + now.toLocaleTimeString('es', { hour: '2-digit', minute: '2-digit', hour12: false }), 172, 140);
+  // temperatura
+  const rs = recsOf(tf), avg = rs.reduce((a, r) => a + r.rsi, 0) / rs.length, z = zoneOf(avg);
+  rr(64, 184, W - 128, 250, 28); ctx.fillStyle = 'rgba(255,255,255,.04)'; ctx.fill(); ctx.strokeStyle = 'rgba(255,255,255,.09)'; ctx.lineWidth = 2; ctx.stroke();
+  const cx = 230, cy = 330, R = 96, A0 = Math.PI * 0.75, SP = Math.PI * 1.5;
+  [[0, 30, '#22c77a'], [30, 40, '#2bc4b4'], [40, 60, '#323a5c'], [60, 70, '#f5a524'], [70, 100, '#ff4d6a']].forEach(([a, b, col]) => { ctx.beginPath(); ctx.arc(cx, cy, R, A0 + SP * a / 100 + 0.02, A0 + SP * b / 100 - 0.02); ctx.strokeStyle = col; ctx.lineWidth = 16; ctx.lineCap = 'round'; ctx.stroke(); });
+  const an = A0 + SP * avg / 100; ctx.beginPath(); ctx.arc(cx + R * Math.cos(an), cy + R * Math.sin(an), 13, 0, Math.PI * 2); ctx.fillStyle = '#fff'; ctx.fill();
+  ctx.textAlign = 'center'; ctx.fillStyle = '#e8ecf7'; ctx.font = '700 58px ' + M; ctx.fillText(avg.toFixed(1), cx, cy + 18);
+  ctx.textAlign = 'left'; ctx.fillStyle = '#8b93ad'; ctx.font = '600 26px ' + F; ctx.fillText('TEMPERATURA DEL MERCADO', 390, 262);
+  ctx.fillStyle = z.color; ctx.font = '700 64px ' + F; ctx.fillText(z.name, 390, 334);
+  const ob = rs.filter(r => sideOf(r.rsi) === 'ob'), os = rs.filter(r => sideOf(r.rsi) === 'os');
+  ctx.font = '600 28px ' + F; ctx.fillStyle = '#ff4d6a'; ctx.fillText(ob.length + ' sobrecompradas', 390, 390); const w1 = ctx.measureText(ob.length + ' sobrecompradas   ').width;
+  ctx.fillStyle = '#22c77a'; ctx.fillText(os.length + ' sobrevendidas', 390 + w1, 390);
+  // lectura
+  const p = readingParts(); let y = 500;
+  if(p){
+    ctx.font = '500 30px ' + F; ctx.fillStyle = '#c9cfe0';
+    const txt = stripTags(p.html.slice(0, 3).join(' '));
+    wrapLines(ctx, txt, W - 128).slice(0, 5).forEach(l => { ctx.fillText(l, 64, y); y += 42; });
+  }
+  // listas
+  y = Math.max(y + 24, 700);
+  const col = (title, arr, x, color) => {
+    ctx.fillStyle = color; ctx.font = '700 30px ' + F; ctx.fillText(title, x, y);
+    arr.slice(0, 5).forEach((r, i) => {
+      const yy = y + 34 + i * 92;
+      rr(x, yy, 440, 76, 18); ctx.fillStyle = 'rgba(255,255,255,.045)'; ctx.fill();
+      ctx.fillStyle = color; rr(x, yy, 7, 76, 3); ctx.fill();
+      ctx.beginPath(); ctx.arc(x + 52, yy + 38, 22, 0, Math.PI * 2); ctx.fillStyle = 'hsl(' + hueOf(r.coin.base) + ',45%,36%)'; ctx.fill();
+      ctx.fillStyle = '#fff'; ctx.font = '700 22px ' + F; ctx.textAlign = 'center'; ctx.fillText(cleanBase(r.coin.base).slice(0, 1), x + 52, yy + 46); ctx.textAlign = 'left';
+      ctx.fillStyle = '#e8ecf7'; ctx.font = '700 30px ' + F; ctx.fillText(r.coin.base.length > 11 ? r.coin.base.slice(0, 10) + '…' : r.coin.base, x + 88, yy + 49);
+      ctx.fillStyle = color; ctx.font = '700 32px ' + M; ctx.textAlign = 'right'; ctx.fillText(r.rsi.toFixed(1), x + 420, yy + 50); ctx.textAlign = 'left';
+    });
+    if(!arr.length){ ctx.fillStyle = '#5f6782'; ctx.font = '500 26px ' + F; ctx.fillText('Ninguna ahora mismo', x, y + 70); }
+  };
+  col('▲ Más sobrecompradas', ob.sort((a, b) => b.rsi - a.rsi), 64, '#ff4d6a');
+  col('▼ Más sobrevendidas', os.sort((a, b) => a.rsi - b.rsi), 576, '#22c77a');
+  ctx.fillStyle = 'rgba(255,255,255,.08)'; ctx.fillRect(64, H - 110, W - 128, 2);
+  ctx.fillStyle = '#4fd1ff'; ctx.font = '700 32px ' + F; ctx.fillText('juanskillcash.com', 64, H - 56);
+  ctx.fillStyle = '#5f6782'; ctx.font = '500 22px ' + F; ctx.textAlign = 'right'; ctx.fillText('El RSI no es una recomendación de compra o venta.', W - 64, H - 58); ctx.textAlign = 'left';
+  return new Promise(res => cv.toBlob(b => res({ blob: b, url: cv.toDataURL('image/png') }), 'image/png'));
+}
+async function openShare(){
+  $('ofShareBg').hidden = false; $('ofSharePrev').innerHTML = '<div class="of-bt-wait"><i class="of-spin"></i>Preparando la imagen…</div>';
+  const r = await buildShare(); shareBlob = r.blob;
+  $('ofSharePrev').innerHTML = '<img alt="Vista previa de la imagen para compartir" src="' + r.url + '">';
+  const f = new File([r.blob], 'olfato-del-cazador.png', { type: 'image/png' });
+  $('ofShareGo').hidden = !(navigator.canShare && navigator.canShare({ files: [f] }));
 }
 
 /* ------------------------------ memoria del tiburon + bitacora del cazador ------------------------------ */
@@ -776,14 +1168,14 @@ async function loadDrawer(){
     const k = await klinesOf(asset, d.tf, 99);
     if(!state.drawer || state.drawer.want !== want) return;
     state.drawer.k = k;
-    const a = analyze(k, d.tf); if(a){ state.data[d.tf][d.sym] = a; checkAlerts(d.sym, d.tf, a.rsi); }
+    const a = analyze(k, d.tf, d.sym === BTC); if(a){ state.data[d.tf][d.sym] = a; checkAlerts(d.sym, d.tf, a.rsi); }
   } catch(e){ if(state.drawer) state.drawer.k = null; }
   if(state.drawer && state.drawer.want === want){ state.drawer.loading = false; if(state.drawer.tab === 'det') renderDrawer(); }
   // completa las temporalidades que le falten a esta moneda (1m ... 1S)
   const now = Date.now(), asset = state.bySym[d.sym];
   const miss = DTF_ORDER.filter(t => { const r = state.data[t][d.sym]; return !r || now - r.at > staleOf(asset, t); });
   if(miss.length && asset){
-    await Promise.all(miss.map(async t => { try { const a = analyze(await klinesOf(asset, t), t); if(a){ state.data[t][d.sym] = a; checkAlerts(d.sym, t, a.rsi); } } catch(e){} }));
+    await Promise.all(miss.map(async t => { try { const a = analyze(await klinesOf(asset, t), t, d.sym === BTC); if(a){ state.data[t][d.sym] = a; checkAlerts(d.sym, t, a.rsi); } } catch(e){} }));
     if(state.drawer && state.drawer.sym === d.sym && state.drawer.tab !== 'bt') renderDrawer();
   }
 }
@@ -853,6 +1245,8 @@ function detHtml(){
     if(side) txt += ' (' + sinceTxt(a, d.tf, barsIn(a, side)).replace('ahora mismo', 'desde esta vela') + ')';
     txt += '.';
     if(a.prev != null){ const dd = a.rsi - a.prev; txt += ' Hace ' + TFS[d.tf].backLbl + ' estaba en ' + fmt1(a.prev) + ' (' + (dd >= 0 ? '+' : '') + dd.toFixed(1) + ').'; }
+    const vb = vsBtc(Object.assign({ sym: d.sym, coin: c }, a), d.tf), b = btcRec(d.tf);
+    if(vb != null) txt += '<span class="of-d-vb ' + (Math.abs(vb) < 5 ? '' : vb > 0 ? 'up' : 'dn') + '">Bitcoin en ' + TFS[d.tf].label + ': RSI ' + fmt1(b.rsi) + ' → ' + (Math.abs(vb) < 5 ? 'se mueve <b>parecido a Bitcoin</b>.' : 'está ' + Math.abs(vb).toFixed(0) + ' puntos ' + (vb > 0 ? 'por encima: <b>más fuerte que Bitcoin</b>.' : 'por debajo: <b>más débil que Bitcoin</b>.')) + '</span>';
   }
   let x = 0, xs = null; TF_ORDER.forEach(t => { const o = state.data[t][d.sym]; const s = o && sideOf(o.rsi); if(s){ if(!xs) xs = s; if(s === xs) x++; } });
   const badges = (a && a.div ? '<span class="of-tag dv">' + (a.div === 'bull' ? '↗ Divergencia alcista' : '↘ Divergencia bajista') + ' en ' + TFS[d.tf].label + '</span>' : '') +
@@ -872,7 +1266,7 @@ function detHtml(){
   return tfSelHtml(d.tf, 'dtf') +
     '<div class="of-d-chart">' + bigChart(d.k) + '</div>' +
     (badges ? '<div class="of-d-badges">' + badges + '</div>' : '') +
-    '<p class="of-d-txt">' + txt + '</p>' +
+    '<p class="of-d-txt">' + txt + '</p>' + durHtml() +
     '<div class="of-d-tfs"><h3>RSI en cada temporalidad <small>' + mood + '</small></h3><div class="of-d-scale"><span>0</span><span class="z-os">30</span><span>50</span><span class="z-ob">70</span><span>100</span></div>' + rows + '</div>' +
     '<div class="of-d-acts"><a class="of-d-go' + (gpOk ? '' : ' off') + '" href="' + (gpOk ? href : '#') + '">' + (gpOk ? 'Abrir en Gráfico Pro →' : 'No disponible en Gráfico Pro') + '</a>' +
     '<button class="of-d-star' + (mine ? ' on' : '') + '" id="ofStar" title="' + (mine ? 'Quitar de Mis activos' : 'Agregar a Mis activos') + '">' + (mine ? '★' : '☆') + '</button></div>';
@@ -1203,12 +1597,44 @@ function alClick(e){
 $('ofAlertsBtn').addEventListener('click', e => { e.stopPropagation(); const p = $('ofAlPop'); p.hidden = !p.hidden; renderAlertsBtn(); });
 $('ofAlPop').addEventListener('click', e => { e.stopPropagation(); alClick(e); });
 document.addEventListener('click', () => { $('ofAlPop').hidden = true; });
+$('ofBitunix').addEventListener('click', async () => {
+  state.bitunixOnly = !state.bitunixOnly; savePrefs();
+  if(state.bitunixOnly && !BITUNIX.set){
+    $('ofBitunix').classList.add('wait');
+    try { await loadBitunix(); } catch(e){ state.bitunixOnly = false; savePrefs(); toast('<span>No se pudo traer la lista de Bitunix. Intenta de nuevo en un momento.</span>'); }
+    $('ofBitunix').classList.remove('wait');
+  }
+  restart();
+});
+$('ofView').addEventListener('click', e => { const b = e.target.closest('[data-view]'); if(b && b.dataset.view !== state.view){ state.view = b.dataset.view; savePrefs(); render(); } });
+$('ofSectors').addEventListener('click', e => { const b = e.target.closest('[data-sector]'); if(!b) return; state.sector = state.sector === b.dataset.sector ? null : b.dataset.sector; render(); if(state.sector) $('ofBoard').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+$('ofSectChip').addEventListener('click', () => { state.sector = null; render(); });
+$('ofSectTf').addEventListener('click', e => { const b = e.target.closest('[data-mtf]'); if(b){ state.mainTf = b.dataset.mtf; savePrefs(); render(); } });
+$('ofMap').addEventListener('click', e => {
+  if(e.target.closest('#ofMapMore')){ state.mapAll = true; renderMap(); return; }
+  const c = e.target.closest('[data-sym]'); if(c) openDrawer(c.dataset.sym, c.dataset.tf || state.mainTf);
+});
+$('ofHistTf').addEventListener('click', e => { const b = e.target.closest('[data-mtf]'); if(b){ state.mainTf = b.dataset.mtf; savePrefs(); render(); } });
+$('ofHistChart').addEventListener('pointermove', histHover);
+$('ofHistChart').addEventListener('pointerleave', () => { const t = $('ofHistTip'), c = $('ofHistCur'); if(t) t.hidden = true; if(c) c.setAttribute('visibility', 'hidden'); });
+$('ofShareBtn').addEventListener('click', openShare);
+$('ofShareX').addEventListener('click', () => { $('ofShareBg').hidden = true; });
+$('ofShareBg').addEventListener('click', e => { if(e.target === $('ofShareBg')) $('ofShareBg').hidden = true; });
+$('ofShareDl').addEventListener('click', () => {
+  if(!shareBlob) return;
+  const a = document.createElement('a'); a.href = URL.createObjectURL(shareBlob); a.download = 'olfato-del-cazador-' + new Date().toISOString().slice(0, 10) + '.png';
+  document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+});
+$('ofShareGo').addEventListener('click', async () => {
+  if(!shareBlob) return;
+  try { await navigator.share({ files: [new File([shareBlob], 'olfato-del-cazador.png', { type: 'image/png' })], title: 'Olfato del Cazador', text: 'Así está el mercado ahora · juanskillcash.com' }); } catch(e){}
+});
 $('ofMemTf').addEventListener('click', e => { const b = e.target.closest('[data-mtf]'); if(b){ state.mainTf = b.dataset.mtf; savePrefs(); render(); } });
 $('ofMemHz').addEventListener('click', e => { const b = e.target.closest('[data-hz]'); if(b){ state.hz = +b.dataset.hz; savePrefs(); renderMemory(); } });
 $('ofMemHelpBtn').addEventListener('click', e => { const h = $('ofMemHelp'); h.hidden = !h.hidden; e.currentTarget.setAttribute('aria-expanded', String(!h.hidden)); });
 $('ofLogF').addEventListener('click', e => { const b = e.target.closest('[data-evf]'); if(b){ state.evf = b.dataset.evf; savePrefs(); renderLog(); } });
 $('ofLogList').addEventListener('click', e => { const b = e.target.closest('.of-ev'); if(b) openDrawer(b.dataset.sym, b.dataset.tf); });
-document.addEventListener('keydown', e => { if(e.key === 'Escape'){ if(!$('ofModalBg').hidden) closePicker(); else if(state.drawer) closeDrawer(); } });
+document.addEventListener('keydown', e => { if(e.key === 'Escape'){ if(!$('ofShareBg').hidden) $('ofShareBg').hidden = true; else if(!$('ofModalBg').hidden) closePicker(); else if(state.drawer) closeDrawer(); } });
 $('ofCoinsBtn').addEventListener('click', openPicker);
 $('ofModalX').addEventListener('click', closePicker);
 $('ofModalBg').addEventListener('click', e => { if(e.target === $('ofModalBg')) closePicker(); });
@@ -1245,6 +1671,8 @@ document.addEventListener('visibilitychange', () => { if(!document.hidden && !st
 /* ------------------------------------------- arranque ------------------------------------------- */
 loadCache();
 render(); renderAlertsBtn();
+if(state.bitunixOnly) loadBitunix().then(() => restart()).catch(() => {});
 cycle();
+setTimeout(loadSectors, 2500);
 window.SKCOlfato = { state, rsiSeries, divergence, analyze, sideOf, barsIn, backtest, zoneStats, events, checkAlerts }; // para las pruebas
 })();
