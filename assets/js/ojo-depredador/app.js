@@ -30,8 +30,8 @@ const ASSETS = {
   eth: { name: 'Ethereum', short: 'ETH', ids: ['BINANCE:ETHUSDT', 'HL:ETHUSDC.P'], dot: '#8c8cff' },
   oro: { name: 'Oro', short: 'XAU', ids: ['BINANCE:PAXGUSDT', 'HLX:GOLD.P'], dot: '#e3b341' },
 };
-const TFS = ['15m', '1h', '4h', '1d'];
-const TF_LABEL = { '15m': '15m', '1h': '1H', '4h': '4H', '1d': '1D' };
+const TFS = ['1m', '3m', '5m', '15m', '30m', '1h', '2h', '4h', '1d'];
+const TF_LABEL = { '1m': '1m', '3m': '3m', '5m': '5m', '15m': '15m', '30m': '30m', '1h': '1H', '2h': '2H', '4h': '4H', '1d': '1D' };
 const HIST = 5000;
 const C_UP = '#00e5a0', C_DN = '#ff2e63', C_BE = '#ffe600';
 const SALIDA = { stop: 'Stop', cruce: 'Cruce de EMAs en contra', objetivo: 'Objetivo', parcial: 'Parcial' };
@@ -116,7 +116,7 @@ async function loadBars(asset, tf, fresh){
   }
   throw lastErr || new Error('sin datos');
 }
-const tfMs = tf => D.TF_MS && D.TF_MS[tf] || { '15m': 9e5, '1h': 36e5, '4h': 144e5, '1d': 864e5 }[tf];
+const tfMs = tf => D.TF_MS && D.TF_MS[tf] || { '1m': 6e4, '3m': 18e4, '5m': 3e5, '15m': 9e5, '30m': 18e5, '1h': 36e5, '2h': 72e5, '4h': 144e5, '1d': 864e5 }[tf];
 const now = () => (D.serverNow ? D.serverNow() : Date.now());
 const closedCount = (bs, tf) => bs.length && bs[bs.length - 1].time * 1000 + tfMs(tf) > now() ? bs.length - 1 : bs.length;
 
@@ -346,8 +346,8 @@ function renderStudy(){
   if(!study){ el.hidden = true; return; }
   el.hidden = false;
   const es = study.estudio, rec = study.rec || {};
-  let html = '<div class="bc-study-head"><h3>Estudio completo de SkillCash</h3><span class="bc-dim">Binance 2019 → dic-2026 · comisiones incluidas</span></div>' +
-    '<p class="bc-study-sum">Es un <b>seguidor de tendencia</b>: funciona en <b>4H y 1D</b>. En 15m y 1H pierde siempre (demasiado ruido y comisiones).</p>' +
+  let html = '<div class="bc-study-head"><h3>Estudio completo de SkillCash</h3><span class="bc-dim">Binance 2019 → dic-2026 (1m, 3m y 5m desde 2022) · comisiones incluidas</span></div>' +
+    '<p class="bc-study-sum">Es un <b>seguidor de tendencia</b> que solo compra: funciona en <b>Bitcoin y Ethereum en 2H, 4H y 1D</b>. De 15m para abajo pierde siempre (ruido y comisiones); 30m y 1H quedan al límite. En el oro solo ganó cuando el oro subió fuerte (2024-2025).</p>' +
     '<div class="bc-lab-grid-wrap"><table class="bc-lab-grid bc-study-grid">' + head() + '<tbody>';
   TFS.forEach(tf => {
     html += '<tr><th>' + TF_LABEL[tf] + '</th>';
@@ -358,7 +358,7 @@ function renderStudy(){
       html += '<td class="bc-cell' + (ok ? ' is-top' : '') + '" style="--heat:' + heat(c[2]) + '">' +
         '<b class="' + (c[2] >= 1 ? 'is-buy' : 'is-sell') + '">' + (ok ? '✓ ' : '✗ ') + 'PF ' + fmtPF(c[2]) + '</b>' +
         '<span>Neto ' + sPct(c[3]) + ' · caída ' + sPct(-c[4]) + '</span>' +
-        '<small>' + fmtInt(c[0]) + ' op. · 2024-26: PF ' + fmtPF(c[5]) + ' (' + sPct(c[6]) + ')</small></td>';
+        '<small>' + fmtInt(c[0]) + ' op. desde ' + (c[7] || '') + ' · 2024-26: PF ' + fmtPF(c[5]) + ' (' + sPct(c[6]) + ')</small></td>';
     });
     html += '</tr>';
   });
@@ -395,7 +395,7 @@ function renderLab(){
   renderStudy();
   const grid = $('#bcLabGrid');
   if(!lab || !lab.cells || !Object.keys(lab.cells).length){
-    grid.innerHTML = '<tbody><tr><td class="bc-lab-empty">Toca <b>Probar todo</b> para medir el indicador en las últimas 5.000 velas de Bitcoin, Ethereum y oro (15m, 1H, 4H y 1D).</td></tr></tbody>';
+    grid.innerHTML = '<tbody><tr><td class="bc-lab-empty">Toca <b>Probar todo</b> para medir el indicador en las últimas 5.000 velas de Bitcoin, Ethereum y oro, en las 9 temporalidades.</td></tr></tbody>';
     return;
   }
   let html = head() + '<tbody>';
