@@ -165,7 +165,7 @@ function rsiSeries(c, n = 14){
 }
 /* divergencia con pivotes confirmados (3 velas a cada lado) dentro de las ultimas 40 velas */
 function divergence(k, rsi){
-  const n = k.length, P = 3, from = Math.max(P, n - 40), to = n - 1 - P;
+  const n = k.length - 1, P = 3, from = Math.max(P, n - 40), to = n - 1 - P; // solo velas cerradas: no cambia con la vela en curso
   const piv = (arr, low) => {
     const out = [];
     for(let i = from; i <= to; i++){
@@ -444,11 +444,12 @@ function pendingJobs(force){
   const jobs = [];
   tfs.forEach(tf => coins.forEach(c => {
     const r = state.data[tf][c.sym];
+    if(r && bySrv(c.sym)) return; // lo trae el servidor
     if(force || !r || now - r.at > staleOf(c, tf)) jobs.push({ sym: c.sym, tf });
   }));
   const seen = new Set(jobs.map(j => j.sym + '|' + j.tf));
   // Bitcoin siempre (referencia "vs BTC" e historial), aunque no este en el grupo
-  if(state.bySym[BTC]) TF_ORDER.forEach(tf => { const r = state.data[tf][BTC]; if(!seen.has(BTC + '|' + tf) && (force || !r || !r.cl || now - r.at > staleOf(state.bySym[BTC], tf))){ seen.add(BTC + '|' + tf); jobs.push({ sym: BTC, tf }); } });
+  if(state.bySym[BTC] && !bySrv(BTC)) TF_ORDER.forEach(tf => { const r = state.data[tf][BTC]; if(!seen.has(BTC + '|' + tf) && (force || !r || !r.cl || now - r.at > staleOf(state.bySym[BTC], tf))){ seen.add(BTC + '|' + tf); jobs.push({ sym: BTC, tf }); } });
   state.alerts.forEach(a => {
     if(a.fired || seen.has(a.sym + '|' + a.tf) || (coins.some(c => c.sym === a.sym) && TF_ORDER.includes(a.tf))) return;
     const c = state.bySym[a.sym], r = state.data[a.tf][a.sym]; if(!c) return;
@@ -457,13 +458,60 @@ function pendingJobs(force){
   return jobs;
 }
 const newsQueue = [];
+/* guarda un calculo nuevo; si la moneda acaba de entrar en zona extrema, la anota para el aviso */
+function putRec(sym, tf, a){
+  const old = state.data[tf][sym];
+  const s1 = sideOf(a.rsi), s0 = old ? sideOf(old.rsi) : undefined;
+  if(s1 && old && s0 !== s1){ state.fresh[tf + '|' + sym] = Date.now(); newsQueue.push({ sym, tf, side: s1, rsi: a.rsi }); }
+  state.data[tf][sym] = a; checkAlerts(sym, tf, a.rsi);
+}
+
+/* ------------------------------ servidor SkillCash: el radar ya calculado (1 pedido) ------------------------------
+   Para quien tiene acceso: las monedas con mas volumen llegan calculadas en las 5 temporalidades. Las demas (acciones,
+   monedas mas chicas, el detalle de cada moneda) se siguen calculando aqui. Si el servidor falla, todo sigue como antes. */
+const SRV_URL = 'https://skillcash-olfato.juanchodigital86.workers.dev/radar';
+const SB_URL = 'https://nbvgyouzjscwtfukzxok.supabase.co', SB_ANON = 'sb_publishable_uxAz2gqnTnMQup_lonppvw_0_EdXlRz', SB_LS = 'sb-nbvgyouzjscwtfukzxok-auth-token';
+const SRV = { ok: false, at: 0, syms: null, failAt: 0, off: false };
+async function sbToken(){
+  let j = null; try { j = JSON.parse(localStorage.getItem(SB_LS) || 'null'); } catch(e){}
+  if(!j || !j.access_token) return null;
+  if(!j.expires_at || j.expires_at * 1000 - Date.now() > 60e3) return j.access_token;
+  if(!j.refresh_token) return null;
+  try { // la sesion vencio: se renueva igual que lo hace el resto del sitio
+    const r = await fetch(SB_URL + '/auth/v1/token?grant_type=refresh_token', { method: 'POST', headers: { apikey: SB_ANON, 'Content-Type': 'application/json' }, body: JSON.stringify({ refresh_token: j.refresh_token }) });
+    if(!r.ok) return null;
+    const n = await r.json(); if(!n || !n.access_token) return null;
+    let cur = null; try { cur = JSON.parse(localStorage.getItem(SB_LS) || 'null'); } catch(e){}
+    if(cur && cur.refresh_token !== j.refresh_token && cur.access_token) return cur.access_token; // otra pestaña ya la renovo
+    try { localStorage.setItem(SB_LS, JSON.stringify(Object.assign({}, j, n))); } catch(e){}
+    return n.access_token;
+  } catch(e){ return null; }
+}
+async function loadServer(){
+  if(SRV.off || Date.now() - SRV.failAt < 5 * 60e3) return false;
+  const tok = await sbToken(); if(!tok){ SRV.ok = false; return false; }
+  try {
+    const f = await getJSON(SRV_URL, 20000, { headers: { Authorization: 'Bearer ' + tok } });
+    if(!f || !f.data || !Array.isArray(f.all) || f.all.length < 50 || Date.now() - f.at > 10 * 60e3) throw new Error('foto vieja');
+    if(state.src !== 'bybit'){ DTF_ORDER.forEach(tf => { state.data[tf] = {}; }); btCache.clear(); }
+    state.src = 'bybit'; setAll(f.all.filter(c => !STABLES.test(c.base))); state.tickAt = Date.now();
+    SRV.syms = new Set(Object.keys(f.data['5m'] || {}));
+    TF_ORDER.forEach(tf => Object.entries(f.data[tf] || {}).forEach(([sym, a]) => { const o = state.data[tf][sym]; if(!o || o.at < a.at) putRec(sym, tf, a); }));
+    SRV.ok = true; SRV.at = Date.now();
+    return true;
+  } catch(e){ SRV.ok = false; SRV.failAt = Date.now(); return false; }
+}
+const bySrv = sym => SRV.ok && SRV.syms && SRV.syms.has(sym) && Date.now() - SRV.at < 5 * 60e3;
 async function cycle(force){
   if(state.busy) return;
   state.busy = true; $('ofRefresh').disabled = true; $('ofRefresh').classList.add('spin');
   const gen = ++state.gen;
   state.err = null;
   try {
-    if(force || !state.all.length || Date.now() - state.tickAt > 60e3){ setLive('load', 'Buscando monedas…'); await loadTickers(); render(); }
+    if(force || !state.all.length || Date.now() - state.tickAt > 60e3){
+      setLive('load', 'Buscando monedas…');
+      if(await loadServer()) render(); else { await loadTickers(); render(); }
+    }
     if(needTradfi() && (force || !state.tradfi.length || Date.now() - state.tfAt > 3 * 60e3)){
       setLive('load', 'Buscando acciones, índices y más…');
       try { await loadTradfi(); } catch(e){ if(!state.tradfi.length) throw e; }
@@ -488,12 +536,7 @@ async function cycle(force){
           try {
             const asset = state.bySym[j.sym]; if(!asset){ fails++; continue; }
             const a = analyze(await klinesOf(asset, j.tf), j.tf, j.sym === BTC);
-            if(a){
-              const old = state.data[j.tf][j.sym];
-              const s1 = sideOf(a.rsi), s0 = old ? sideOf(old.rsi) : undefined;
-              if(s1 && old && s0 !== s1){ state.fresh[j.tf + '|' + j.sym] = Date.now(); newsQueue.push({ sym: j.sym, tf: j.tf, side: s1, rsi: a.rsi }); }
-              state.data[j.tf][j.sym] = a; checkAlerts(j.sym, j.tf, a.rsi);
-            } else fails++;
+            if(a) putRec(j.sym, j.tf, a); else fails++;
           } catch(e){ fails++; }
           if(state.prog && visSet.has(j.tf)){ state.prog.done++; progress(state.prog.done / state.prog.total); }
           scheduleRender();
