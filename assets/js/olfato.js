@@ -1,15 +1,8 @@
-/* Olfato del Cazador (dic-2026) - radar del RSI de todo el mercado de futuros perpetuos USDT.
-   Tablero por COLUMNAS (una por temporalidad) con las monedas en zona extrema (sobrecompradas / sobrevendidas),
-   desde cuando estan ahi, si estan extremas en varias temporalidades a la vez ("triple olfato") y divergencias.
-   Todo se calcula en el navegador de quien lo abre (como Grafico Pro): lista de monedas por volumen de 24 h y 99 velas
-   de cada moneda por temporalidad (peso 1 en Binance) -> RSI 14 de Wilder contando la vela en curso.
-   Fuente: Binance Futuros; si no responde (p. ej. bloqueado en el pais), Bybit. Cada temporalidad se recalcula cuando
-   "se vence" (STALE) y lo calculado se guarda en localStorage para que recargar sea instantaneo.
-   Logos, nombres y capitalizacion: la misma lista de CoinGecko que usa Grafico Pro (llave 'skc-gp-monedas-v1').
-   Acciones, indices, materias primas, divisas, ETF y bonos (dic-2026, pedido de Juan): perpetuos de Hyperliquid
-   (trade.xyz y Paragon) que SIGUEN al activo y operan 24/7; su categoria y nombre salen del catalogo de Grafico Pro
-   (GPDatos.TRADFI_CATALOG en grafico-pro/mercados.js, cargado antes que este archivo). Hyperliquid deja ~50 graficos
-   por minuto por IP: sus pedidos van en fila (hlGate) y se refrescan con menos frecuencia (TRADFI_STALE). */
+/* Olfato del Cazador (dic-2026) - radar del RSI de todo el mercado (columnas por temporalidad, memoria, bitacora,
+   maquina del tiempo, alertas...). Desde dic-2026 TODO se calcula en el servidor de SkillCash (repositorio privado);
+   esta pagina solo pide los resultados con la sesion de quien tiene acceso y los dibuja. Logos y capitalizacion: la
+   lista de CoinGecko que comparte con Grafico Pro; categorias y nombres de acciones/indices: el catalogo de Grafico Pro
+   (GPDatos.TRADFI_CATALOG, cargado antes que este archivo). */
 (function(){
 'use strict';
 
@@ -39,7 +32,7 @@ const TFS = {
 const TF_ORDER = ['5m', '15m', '1h', '4h', '1d'];
 const DTF_ORDER = ['1m', '5m', '15m', '30m', '1h', '2h', '4h', '12h', '1d', '1w']; // detalle de una moneda
 const HZ = [3, 6, 12]; // velas despues de entrar en una zona (memoria del tiburon)
-const LIMIT = 99, CONC = 6, KEEP = 40, MAX_MINE = 60, TRADFI_STALE = 2.5;
+const KEEP = 40, MAX_MINE = 60, TRADFI_STALE = 2.5;
 const GPD = window.GPDatos || {};
 const CATALOG = GPD.TRADFI_CATALOG || {}, CAT_LABEL = GPD.CAT_LABEL || {};
 /* mercados del selector: cada uno junta categorias del catalogo de Grafico Pro */
@@ -85,171 +78,11 @@ async function getJSON(url, ms = 12000, opts){
   }
   throw new Error('limite de pedidos');
 }
-const SOURCES = {
-  binance: {
-    name: 'Binance Futuros', gp: 'BINANCEF',
-    async tickers(){
-      const d = await getJSON('https://fapi.binance.com/fapi/v1/ticker/24hr');
-      const now = Date.now();
-      return d.filter(t => /USDT$/.test(t.symbol) && now - (+t.closeTime || 0) < 3 * 36e5 && +t.quoteVolume > 0)
-        .map(t => ({ sym: t.symbol, base: t.symbol.slice(0, -4), price: +t.lastPrice, chg: +t.priceChangePercent, vol: +t.quoteVolume }));
-    },
-    async klines(sym, tf, limit = LIMIT){
-      const d = await getJSON('https://fapi.binance.com/fapi/v1/klines?symbol=' + encodeURIComponent(sym) + '&interval=' + TFS[tf].bin + '&limit=' + limit);
-      return d.map(k => ({ t: +k[0], h: +k[2], l: +k[3], c: +k[4] }));
-    },
-  },
-  bybit: {
-    name: 'Bybit', gp: 'BYBIT',
-    async tickers(){
-      const d = await getJSON('https://api.bybit.com/v5/market/tickers?category=linear');
-      return ((d && d.result && d.result.list) || []).filter(t => /USDT$/.test(t.symbol) && +t.turnover24h > 0)
-        .map(t => ({ sym: t.symbol, base: t.symbol.slice(0, -4), price: +t.lastPrice, chg: +t.price24hPcnt * 100, vol: +t.turnover24h }));
-    },
-    async klines(sym, tf, limit = LIMIT){
-      const d = await getJSON('https://api.bybit.com/v5/market/kline?category=linear&symbol=' + encodeURIComponent(sym) + '&interval=' + TFS[tf].byb + '&limit=' + limit);
-      return ((d && d.result && d.result.list) || []).map(k => ({ t: +k[0], h: +k[2], l: +k[3], c: +k[4] })).reverse();
-    },
-  },
-};
-
-/* Hyperliquid (acciones, indices...): ~1200 de peso por minuto y por IP; cada grafico pesa ~22 -> uno cada 1,2 s */
-const HL_API = 'https://api.hyperliquid.xyz/info';
-const hlPost = body => getJSON(HL_API, 15000, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
-let hlNext = 0;
-async function hlGate(){ const now = Date.now(), at = Math.max(now, hlNext); hlNext = at + (window.__olfatoHlGap || 1200); if(at > now) await sleep(at - now); }
-const HL_DEX = { xyz: 'HLX', para: 'HLP' };
-async function hlUniverse(){
-  const out = [];
-  for(const dex of Object.keys(HL_DEX)){
-    await hlGate();
-    const j = await hlPost({ type: 'metaAndAssetCtxs', dex });
-    const uni = (j && j[0] && j[0].universe) || [], ctx = (j && j[1]) || [];
-    uni.forEach((a, i) => {
-      if(a.isDelisted) return;
-      const tick = String(a.name || '').split(':')[1] || '';
-      const info = CATALOG[tick]; if(!info || info[0] === 'other') return; // solo lo que tiene ficha verificada
-      const c = ctx[i] || {}, px = +(c.midPx || c.markPx), prev = +c.prevDayPx;
-      if(!(px > 0)) return;
-      out.push({ sym: HL_DEX[dex] + ':' + tick.replace(/[^A-Z0-9]/gi, '').toUpperCase(), base: tick.toUpperCase(), nat: a.name, gp: HL_DEX[dex],
-        tradfi: true, cat: info[0], name: info[1], price: px, chg: prev > 0 ? (px / prev - 1) * 100 : NaN, vol: +c.dayNtlVlm || 0 });
-    });
-  }
-  return out;
-}
-async function hlKlines(nat, tf, limit = LIMIT){
-  await hlGate();
-  const ms = TFS[tf].ms, end = Date.now() + ms;
-  const rows = await hlPost({ type: 'candleSnapshot', req: { coin: nat, interval: tf, startTime: end - ms * (limit + 1), endTime: end } });
-  return (Array.isArray(rows) ? rows : []).map(k => ({ t: +k.t, h: +k.h, l: +k.l, c: +k.c })).sort((a, b) => a.t - b.t).slice(-limit);
-}
-const klinesOf = (asset, tf, limit) => asset.tradfi ? hlKlines(asset.nat, tf, limit) : SOURCES[state.src].klines(asset.sym, tf, limit);
+/* Todo el calculo (RSI, divergencias, memoria, maquina del tiempo...) lo hace el servidor de SkillCash; esta pagina solo
+   pide los resultados y los dibuja. Ver "servidor" mas abajo. */
+const GP_SRC = 'BYBIT'; // fuente de las criptos en Grafico Pro (la misma del servidor)
 const staleOf = (asset, tf) => TFS[tf].stale * (asset && asset.tradfi ? TRADFI_STALE : 1);
 
-/* -------------------------------------------- calculos -------------------------------------------- */
-function rsiSeries(c, n = 14){
-  const out = new Array(c.length).fill(null);
-  if(c.length <= n) return out;
-  let g = 0, l = 0;
-  for(let i = 1; i <= n; i++){ const d = c[i] - c[i - 1]; if(d > 0) g += d; else l -= d; }
-  g /= n; l /= n;
-  const val = () => l === 0 ? (g === 0 ? 50 : 100) : 100 - 100 / (1 + g / l);
-  out[n] = val();
-  for(let i = n + 1; i < c.length; i++){
-    const d = c[i] - c[i - 1];
-    g = (g * (n - 1) + Math.max(d, 0)) / n;
-    l = (l * (n - 1) + Math.max(-d, 0)) / n;
-    out[i] = val();
-  }
-  return out;
-}
-/* divergencia con pivotes confirmados (3 velas a cada lado) dentro de las ultimas 40 velas */
-function divergence(k, rsi){
-  const n = k.length - 1, P = 3, from = Math.max(P, n - 40), to = n - 1 - P; // solo velas cerradas: no cambia con la vela en curso
-  const piv = (arr, low) => {
-    const out = [];
-    for(let i = from; i <= to; i++){
-      let ok = true;
-      for(let j = 1; j <= P && ok; j++){
-        if(low ? (arr[i] >= arr[i - j] || arr[i] > arr[i + j]) : (arr[i] <= arr[i - j] || arr[i] < arr[i + j])) ok = false;
-      }
-      if(ok && rsi[i] != null) out.push(i);
-    }
-    return out;
-  };
-  const lows = piv(k.map(x => x.l), true), highs = piv(k.map(x => x.h), false);
-  const lastTwo = a => { if(a.length < 2) return null; const b = a[a.length - 1]; for(let i = a.length - 2; i >= 0; i--) if(b - a[i] >= 5) return [a[i], b]; return null; };
-  const lo = lastTwo(lows), hi = lastTwo(highs);
-  const bull = lo && k[lo[1]].l < k[lo[0]].l && rsi[lo[1]] > rsi[lo[0]] && rsi[lo[1]] < 50 ? lo[1] : -1;
-  const bear = hi && k[hi[1]].h > k[hi[0]].h && rsi[hi[1]] < rsi[hi[0]] && rsi[hi[1]] > 50 ? hi[1] : -1;
-  if(bull < 0 && bear < 0) return null;
-  return bull > bear ? 'bull' : 'bear'; // si hay las dos, la mas reciente
-}
-const r1 = v => Math.round(v * 10) / 10;
-function analyze(k, tf, keepCl){
-  if(!k || k.length < 30) return null;
-  const rs = rsiSeries(k.map(x => x.c)), last = rs.length - 1;
-  if(rs[last] == null) return null;
-  const pi = last - TFS[tf].back;
-  return {
-    at: Date.now(), t0: k[last].t,
-    rsi: r1(rs[last]),
-    prev: pi >= 0 && rs[pi] != null ? r1(rs[pi]) : null,
-    div: divergence(k, rs),
-    rs: rs.slice(-KEEP).map(v => v == null ? null : r1(v)),
-    st: zoneStats(k, rs),
-    cl: keepCl ? k.slice(-KEEP).map(x => x.c) : undefined,
-  };
-}
-/* "memoria": cada vez que el RSI (vela cerrada) entra en una zona desde otra, cuanto cambio el precio 3/6/12 velas
-   despues. Solo cuenta si ya cerraron las 12 velas siguientes (las 3 columnas comparten la misma muestra).
-   Devuelve { zona: [casos, suma3, suben3, suma6, suben6, suma12, suben12] } */
-function zoneStats(k, rs){
-  const out = {}, last = k.length - 2, H = HZ[HZ.length - 1];
-  for(let i = 15; i + H <= last; i++){
-    if(rs[i] == null || rs[i - 1] == null) continue;
-    const z = zoneOf(rs[i]).id; if(z === zoneOf(rs[i - 1]).id) continue;
-    const a = out[z] || (out[z] = [0, 0, 0, 0, 0, 0, 0]);
-    a[0]++;
-    HZ.forEach((h, j) => { const r = k[i + h].c / k[i].c - 1; a[1 + j * 2] += r; if(r > 0) a[2 + j * 2]++; });
-  }
-  Object.values(out).forEach(a => { for(let j = 1; j < 7; j += 2) a[j] = Math.round(a[j] * 1e5) / 1e5; });
-  return out;
-}
-/* backtest de una regla de RSI sobre velas cerradas. rule = { dir:'long'|'short', ent, ext, max }.
-   Entra al cierre de la vela que CRUZA el nivel de entrada; sale al cierre de la primera vela que llega al nivel de
-   salida o al cumplir "max" velas. Comision 0,1 % ida y vuelta. */
-const FEE = 0.001;
-function backtest(k, rule, rsAll){
-  const rs = rsAll || rsiSeries(k.map(x => x.c)), last = k.length - 2, L = rule.dir === 'long';
-  const trades = []; let open = null, first = -1;
-  for(let i = 15; i <= last; i++){
-    if(rs[i] == null || rs[i - 1] == null) continue;
-    if(first < 0) first = i;
-    if(!open){
-      const cross = L ? (rs[i - 1] > rule.ent && rs[i] <= rule.ent) : (rs[i - 1] < rule.ent && rs[i] >= rule.ent);
-      if(cross) open = { i, pi: k[i].c, ti: k[i].t };
-      continue;
-    }
-    const hit = L ? rs[i] >= rule.ext : rs[i] <= rule.ext;
-    if(hit || i - open.i >= rule.max){
-      const po = k[i].c, ret = (L ? po / open.pi - 1 : 1 - po / open.pi) - FEE;
-      trades.push({ ti: open.ti, to: k[i].t, pi: open.pi, po, ret, bars: i - open.i, why: hit ? 'nivel' : 'tiempo' });
-      open = null;
-    }
-  }
-  let eq = 1, peak = 1, dd = 0, gw = 0, gl = 0, wins = 0;
-  const curve = [1];
-  trades.forEach(t => { eq *= 1 + t.ret; curve.push(eq); peak = Math.max(peak, eq); dd = Math.min(dd, eq / peak - 1); if(t.ret > 0){ wins++; gw += t.ret; } else gl -= t.ret; });
-  const n = trades.length;
-  return {
-    trades, open, curve, n, wins,
-    win: n ? wins / n : null, avg: n ? trades.reduce((a, t) => a + t.ret, 0) / n : null,
-    total: eq - 1, dd, pf: gl > 0 ? gw / gl : (gw > 0 ? Infinity : null), gw, gl,
-    hold: first >= 0 ? k[last].c / k[first].c - 1 : null,
-    from: first >= 0 ? k[first].t : null, to: k[last] ? k[last].t : null,
-  };
-}
 /* zona extrema segun el nivel elegido: 'ob' (>= nivel), 'os' (<= 100 - nivel) o null */
 const sideOf = (r, lv = state.level) => r == null ? null : r >= lv ? 'ob' : r <= 100 - lv ? 'os' : null;
 /* cuantas velas seguidas (contando la actual) lleva en esa zona */
@@ -324,7 +157,7 @@ function saveCache(){
 function loadCache(){
   try {
     const c = JSON.parse(localStorage.getItem(LS_DATA) || 'null');
-    if(!c || !SOURCES[c.src] || !Array.isArray(c.all) || !c.all.length) return false;
+    if(!c || c.src !== 'srv' || !Array.isArray(c.all) || !c.all.length) return false;
     state.src = c.src; state.tradfi = Array.isArray(c.tradfi) ? c.tradfi : []; state.tfAt = c.tfAt || 0; setAll(c.all); state.tickAt = c.tickAt || 0;
     TF_ORDER.forEach(tf => { state.data[tf] = (c.data && c.data[tf]) || {}; });
     return true;
@@ -416,62 +249,13 @@ function pxTxt(c, p){
 const assetName = c => c.tradfi ? (c.name || c.base) : coinName(c.base);
 const fmtChg = c => isFinite(c) ? '<span class="of-chg ' + (c >= 0 ? 'up' : 'dn') + '">' + (c >= 0 ? '+' : '') + c.toFixed(2) + '%</span>' : '';
 
-/* ------------------------------------------- carga ------------------------------------------- */
-async function loadTickers(){
-  const order = state.src ? [state.src, ...Object.keys(SOURCES).filter(s => s !== state.src)] : ['binance', 'bybit'];
-  let lastErr;
-  for(const s of order){
-    try {
-      const list = (await SOURCES[s].tickers()).filter(c => !STABLES.test(c.base)).sort((a, b) => b.vol - a.vol);
-      if(list.length < 20) throw new Error('lista corta');
-      if(s !== state.src){ DTF_ORDER.forEach(tf => { state.data[tf] = {}; }); btCache.clear(); }
-      state.src = s; setAll(list); state.tickAt = Date.now();
-      return;
-    } catch(e){ lastErr = e; }
-  }
-  throw lastErr || new Error('sin datos');
-}
-async function loadTradfi(){
-  if(!CATALOG || !Object.keys(CATALOG).length) throw new Error('sin catalogo');
-  const list = await hlUniverse();
-  if(!list.length) throw new Error('sin activos');
-  state.tradfi = list; state.tfAt = Date.now(); reindex();
-}
-/* trabajos pendientes: (moneda, temporalidad) sin calcular o vencidos; primero las columnas visibles */
-function pendingJobs(force){
-  const coins = groupCoins(), now = Date.now(), vis = visTfs();
-  const tfs = [...vis, ...TF_ORDER.filter(t => !vis.includes(t))];
-  const jobs = [];
-  tfs.forEach(tf => coins.forEach(c => {
-    const r = state.data[tf][c.sym];
-    if(r && bySrv(c.sym)) return; // lo trae el servidor
-    if(force || !r || now - r.at > staleOf(c, tf)) jobs.push({ sym: c.sym, tf });
-  }));
-  const seen = new Set(jobs.map(j => j.sym + '|' + j.tf));
-  // Bitcoin siempre (referencia "vs BTC" e historial), aunque no este en el grupo
-  if(state.bySym[BTC] && !bySrv(BTC)) TF_ORDER.forEach(tf => { const r = state.data[tf][BTC]; if(!seen.has(BTC + '|' + tf) && (force || !r || !r.cl || now - r.at > staleOf(state.bySym[BTC], tf))){ seen.add(BTC + '|' + tf); jobs.push({ sym: BTC, tf }); } });
-  state.alerts.forEach(a => {
-    if(a.fired || seen.has(a.sym + '|' + a.tf) || (coins.some(c => c.sym === a.sym) && TF_ORDER.includes(a.tf))) return;
-    const c = state.bySym[a.sym], r = state.data[a.tf][a.sym]; if(!c) return;
-    if(force || !r || now - r.at > staleOf(c, a.tf)){ seen.add(a.sym + '|' + a.tf); jobs.push({ sym: a.sym, tf: a.tf }); }
-  });
-  return jobs;
-}
-const newsQueue = [];
-/* guarda un calculo nuevo; si la moneda acaba de entrar en zona extrema, la anota para el aviso */
-function putRec(sym, tf, a){
-  const old = state.data[tf][sym];
-  const s1 = sideOf(a.rsi), s0 = old ? sideOf(old.rsi) : undefined;
-  if(s1 && old && s0 !== s1){ state.fresh[tf + '|' + sym] = Date.now(); newsQueue.push({ sym, tf, side: s1, rsi: a.rsi }); }
-  state.data[tf][sym] = a; checkAlerts(sym, tf, a.rsi);
-}
-
-/* ------------------------------ servidor SkillCash: el radar ya calculado (1 pedido) ------------------------------
-   Para quien tiene acceso: las monedas con mas volumen llegan calculadas en las 5 temporalidades. Las demas (acciones,
-   monedas mas chicas, el detalle de cada moneda) se siguen calculando aqui. Si el servidor falla, todo sigue como antes. */
-const SRV_URL = 'https://skillcash-olfato.juanchodigital86.workers.dev/radar';
+/* ------------------------------------------- servidor -------------------------------------------
+   Todo llega calculado del servidor de SkillCash, con la sesion de quien tiene acceso:
+   /radar = lista de monedas y activos + el radar ya armado (las monedas principales y acciones, indices...),
+   /calc  = cualquier otra moneda o temporalidad, /moneda = grafico + duracion, /bt y /btg = maquina del tiempo. */
+const SRV_BASE = 'https://skillcash-olfato.juanchodigital86.workers.dev';
 const SB_URL = 'https://nbvgyouzjscwtfukzxok.supabase.co', SB_ANON = 'sb_publishable_uxAz2gqnTnMQup_lonppvw_0_EdXlRz', SB_LS = 'sb-nbvgyouzjscwtfukzxok-auth-token';
-const SRV = { ok: false, at: 0, syms: null, failAt: 0, off: false };
+const SRV = { ok: false, at: 0, cov: new Set(), asked: new Set(), err: null };
 async function sbToken(){
   let j = null; try { j = JSON.parse(localStorage.getItem(SB_LS) || 'null'); } catch(e){}
   if(!j || !j.access_token) return null;
@@ -487,72 +271,120 @@ async function sbToken(){
     return n.access_token;
   } catch(e){ return null; }
 }
-async function loadServer(){
-  if(SRV.off || Date.now() - SRV.failAt < 5 * 60e3) return false;
-  const tok = await sbToken(); if(!tok){ SRV.ok = false; return false; }
+/* pedido al servidor; body = POST (JSON) o, sin body, GET */
+async function api(path, body, ms){
+  const tok = await sbToken();
+  if(!tok){ const e = new Error('sesion'); e.code = 'sesion'; throw e; }
+  const opts = { headers: { Authorization: 'Bearer ' + tok } };
+  if(body){ opts.method = 'POST'; opts.headers['Content-Type'] = 'application/json'; opts.body = JSON.stringify(body); }
+  const ac = new AbortController(), t = setTimeout(() => ac.abort(), ms || 25000);
   try {
-    const f = await getJSON(SRV_URL, 20000, { headers: { Authorization: 'Bearer ' + tok } });
-    if(!f || !f.data || !Array.isArray(f.all) || f.all.length < 50 || Date.now() - f.at > 10 * 60e3) throw new Error('foto vieja');
-    if(state.src !== 'bybit'){ DTF_ORDER.forEach(tf => { state.data[tf] = {}; }); btCache.clear(); }
-    state.src = 'bybit'; setAll(f.all.filter(c => !STABLES.test(c.base))); state.tickAt = Date.now();
-    SRV.syms = new Set(Object.keys(f.data['5m'] || {}));
-    TF_ORDER.forEach(tf => Object.entries(f.data[tf] || {}).forEach(([sym, a]) => { const o = state.data[tf][sym]; if(!o || o.at < a.at) putRec(sym, tf, a); }));
-    SRV.ok = true; SRV.at = Date.now();
-    return true;
-  } catch(e){ SRV.ok = false; SRV.failAt = Date.now(); return false; }
+    const r = await fetch(SRV_BASE + path, Object.assign({ signal: ac.signal, cache: 'no-store' }, opts));
+    if(r.status === 401 || r.status === 403){ const e = new Error('sesion'); e.code = 'sesion'; throw e; }
+    if(!r.ok) throw new Error('HTTP ' + r.status);
+    return await r.json();
+  } finally { clearTimeout(t); }
 }
-const bySrv = sym => SRV.ok && SRV.syms && SRV.syms.has(sym) && Date.now() - SRV.at < 5 * 60e3;
+/* acciones, indices...: el servidor manda la lista de Hyperliquid y aqui se le pone nombre y categoria con el catalogo */
+function tradfiList(raw){
+  return (raw || []).map(a => { const info = CATALOG[a.tick]; if(!info || info[0] === 'other') return null;
+    return { sym: a.sym, base: String(a.tick).toUpperCase(), nat: a.nat, gp: a.gp, tradfi: true, cat: info[0], name: info[1], price: a.price, chg: a.prev ? (a.price / a.prev - 1) * 100 : NaN, vol: a.vol || 0 }; }).filter(Boolean);
+}
+function radarSyms(){ const s = new Set(groupCoins().map(c => c.sym)); s.add(BTC); state.alerts.forEach(a => { if(!a.fired) s.add(a.sym); }); return [...s].slice(0, 700); }
+async function loadServer(){
+  const syms = state.all.length ? radarSyms() : [];
+  const f = await api('/radar', { syms });
+  if(!f || !Array.isArray(f.all) || f.all.length < 50 || !f.data) throw new Error('foto');
+  if(Date.now() - f.at > 10 * 60e3) throw new Error('foto vieja');
+  if(state.src !== 'srv'){ DTF_ORDER.forEach(tf => { state.data[tf] = {}; }); }
+  state.src = 'srv';
+  state.tradfi = tradfiList(f.hl); state.tfAt = Date.now();
+  setAll(f.all.filter(c => !STABLES.test(c.base))); state.tickAt = Date.now();
+  if(f.sect && Object.keys(f.sect).length) SECT.map = f.sect;
+  SRV.cov = new Set(f.cov || []); SRV.asked = new Set(syms); SRV.ok = true; SRV.at = Date.now(); SRV.err = null;
+  TF_ORDER.forEach(tf => Object.entries(f.data[tf] || {}).forEach(([sym, a]) => { const o = state.data[tf][sym]; if(!o || o.at < a.at) putRec(sym, tf, a); }));
+  if(!syms.length) return loadServer(); // primera vez: ya se sabe que activos hay, ahora el radar de tu grupo
+  return true;
+}
+/* calcula en el servidor pares (moneda, temporalidad) que no vienen en el radar: de a 60 */
+async function calcPairs(pairs, onDone){
+  const chunks = []; for(let i = 0; i < pairs.length; i += 60) chunks.push(pairs.slice(i, i + 60));
+  let i = 0, fails = 0;
+  await Promise.all(Array.from({ length: Math.min(2, chunks.length) }, async () => {
+    while(i < chunks.length){
+      const ch = chunks[i++];
+      try {
+        const r = await api('/calc', { pairs: ch.map(j => [j.sym, j.tf]) }, 60000);
+        ch.forEach(j => { const a = r.recs && r.recs[j.tf + '|' + j.sym]; if(a) putRec(j.sym, j.tf, a); else fails++; });
+      } catch(e){ if(e.code === 'sesion') throw e; fails += ch.length; }
+      if(onDone) onDone(ch);
+    }
+  }));
+  return fails;
+}
+/* trabajos pendientes: (moneda, temporalidad) sin calcular o vencidos; primero las columnas visibles.
+   Lo que viene en el radar del servidor no se pide aparte. */
+function pendingJobs(force){
+  const coins = groupCoins(), now = Date.now(), vis = visTfs();
+  const tfs = [...vis, ...TF_ORDER.filter(t => !vis.includes(t))];
+  const jobs = [];
+  tfs.forEach(tf => coins.forEach(c => {
+    if(SRV.cov.has(c.sym)) return;
+    const r = state.data[tf][c.sym];
+    if(force || !r || now - r.at > staleOf(c, tf)) jobs.push({ sym: c.sym, tf });
+  }));
+  const seen = new Set(jobs.map(j => j.sym + '|' + j.tf));
+  state.alerts.forEach(a => {
+    if(a.fired || seen.has(a.sym + '|' + a.tf) || (SRV.cov.has(a.sym) && TF_ORDER.includes(a.tf))) return;
+    const c = state.bySym[a.sym], r = state.data[a.tf][a.sym]; if(!c) return;
+    if(force || !r || now - r.at > staleOf(c, a.tf)){ seen.add(a.sym + '|' + a.tf); jobs.push({ sym: a.sym, tf: a.tf }); }
+  });
+  return jobs;
+}
+/* el radar no trae alguna moneda de tu grupo que si tiene (cambiaste de grupo): hay que pedirlo de nuevo */
+const radarMissing = () => radarSyms().some(s => SRV.cov.has(s) && !SRV.asked.has(s));
+const newsQueue = [];
+/* guarda un calculo nuevo; si la moneda acaba de entrar en zona extrema, la anota para el aviso */
+function putRec(sym, tf, a){
+  const old = state.data[tf][sym];
+  const s1 = sideOf(a.rsi), s0 = old ? sideOf(old.rsi) : undefined;
+  if(s1 && old && s0 !== s1){ state.fresh[tf + '|' + sym] = Date.now(); newsQueue.push({ sym, tf, side: s1, rsi: a.rsi }); }
+  state.data[tf][sym] = a; checkAlerts(sym, tf, a.rsi);
+}
 async function cycle(force){
   if(state.busy) return;
   state.busy = true; $('ofRefresh').disabled = true; $('ofRefresh').classList.add('spin');
   const gen = ++state.gen;
   state.err = null;
   try {
-    if(force || !state.all.length || Date.now() - state.tickAt > 60e3){
-      setLive('load', 'Buscando monedas…');
-      if(await loadServer()) render(); else { await loadTickers(); render(); }
+    if(force || !state.all.length || Date.now() - state.tickAt > 60e3 || radarMissing()){
+      setLive('load', 'Conectando con el servidor…');
+      await loadServer(); render();
     }
-    if(needTradfi() && (force || !state.tradfi.length || Date.now() - state.tfAt > 3 * 60e3)){
-      setLive('load', 'Buscando acciones, índices y más…');
-      try { await loadTradfi(); } catch(e){ if(!state.tradfi.length) throw e; }
-      render();
-    }
+    if(gen !== state.gen) return;
     const jobs = pendingJobs(force);
     if(jobs.length){
       const visSet = new Set(visTfs());
-      const visJobs = jobs.filter(j => visSet.has(j.tf)).length;
-      const vis0 = groupCoins().length * visSet.size;
-      const visHave = vis0 - visJobs;
-      state.prog = visHave < vis0 * 0.5 ? { done: 0, total: visJobs } : null;
+      const visJobs = jobs.filter(j => visSet.has(j.tf)).length, vis0 = groupCoins().length * visSet.size;
+      state.prog = vis0 - visJobs < vis0 * 0.5 ? { done: 0, total: visJobs } : null;
       showLoading(!!state.prog);
-      const slow = jobs.filter(j => state.bySym[j.sym] && state.bySym[j.sym].tradfi).length;
-      setLive('load', 'Olfateando ' + jobs.length + ' gráficos…' + (slow > 20 ? ' (acciones e índices cargan más despacio, ~' + Math.ceil(slow * 1.2 / 60) + ' min)' : ''));
-      let fails = 0;
-      const qFast = jobs.filter(j => !(state.bySym[j.sym] && state.bySym[j.sym].tradfi)), qSlow = jobs.filter(j => state.bySym[j.sym] && state.bySym[j.sym].tradfi);
-      const work = async q => {
-        while(q.length){
-          if(gen !== state.gen) return;
-          const j = q.shift();
-          try {
-            const asset = state.bySym[j.sym]; if(!asset){ fails++; continue; }
-            const a = analyze(await klinesOf(asset, j.tf), j.tf, j.sym === BTC);
-            if(a) putRec(j.sym, j.tf, a); else fails++;
-          } catch(e){ fails++; }
-          if(state.prog && visSet.has(j.tf)){ state.prog.done++; progress(state.prog.done / state.prog.total); }
-          scheduleRender();
-        }
-      };
-      await Promise.all([...Array.from({ length: CONC }, () => work(qFast)), work(qSlow), work(qSlow)]); // Hyperliquid va en fila (hlGate): 2 bastan
+      setLive('load', 'Olfateando ' + jobs.length + ' gráficos…');
+      const fails = await calcPairs(jobs, ch => {
+        if(gen !== state.gen) return;
+        if(state.prog){ state.prog.done += ch.filter(j => visSet.has(j.tf)).length; progress(state.prog.done / Math.max(1, state.prog.total)); }
+        scheduleRender();
+      });
       if(gen !== state.gen) return;
       if(fails > jobs.length * 0.6 && fails > 5) throw new Error('fallaron las velas');
-      saveCache();
     }
+    saveCache();
     setLive('ok');
     flushNews();
   } catch(e){
-    state.err = e;
+    state.err = e; SRV.err = e;
     const have = TF_ORDER.some(tf => Object.keys(state.data[tf]).length);
-    setLive('err', have ? 'Sin conexión: se muestran los últimos datos' : 'No se pudieron traer los datos. Revisa tu conexión y toca ⟳');
+    setLive('err', e.code === 'sesion' ? 'Tu sesión venció: vuelve a entrar en juanskillcash.com y abre el Olfato otra vez'
+      : have ? 'Sin conexión con el servidor: se muestran los últimos datos' : 'No se pudo conectar con el servidor. Revisa tu conexión y toca ⟳');
   } finally {
     if(gen === state.gen){ state.busy = false; state.prog = null; showLoading(false); $('ofRefresh').disabled = false; $('ofRefresh').classList.remove('spin'); render(); }
   }
@@ -600,7 +432,7 @@ function setLive(kind, txt){
   el.className = 'of-live' + (kind === 'ok' ? ' ok' : kind === 'err' ? ' err' : '');
   if(kind === 'ok') txt = 'En vivo · actualizado ' + agoTxt(lastAt());
   el.querySelector('span').textContent = txt;
-  $('ofSrc').textContent = state.src ? 'Datos: ' + SOURCES[state.src].name : '';
+  $('ofSrc').textContent = state.src ? 'Calculado en el servidor de SkillCash' : '';
 }
 function lastAt(){ let t = 0; visTfs().forEach(tf => groupCoins().forEach(c => { const r = state.data[tf][c.sym]; if(r && r.at > t) t = r.at; })); return t || Date.now(); }
 function showLoading(on){ $('ofLoading').hidden = !on; if(on) progress(0); }
@@ -799,24 +631,7 @@ const SECTORS = [
   { id: 'real-world-assets-rwa', name: 'Activos reales (RWA)', ico: '🏢' },
 ];
 const TF_SECT = { stock: ['Acciones', '📈'], index: ['Índices', '📊'], crypto: ['Índices', '📊'], commodity: ['Materias primas', '🛢️'], forex: ['Divisas', '💱'], etf: ['ETF', '🧺'], bond: ['Bonos', '🏛️'] };
-const LS_SECT = 'skc-olfato-sectores-v1';
-const SECT = { map: {}, at: 0, busy: false }; // simbolo -> [ids]
-try { const c = JSON.parse(localStorage.getItem(LS_SECT) || 'null'); if(c && c.map){ SECT.map = c.map; SECT.at = c.at || 0; } } catch(e){}
-async function loadSectors(){
-  if(SECT.busy || (Object.keys(SECT.map).length && Date.now() - SECT.at < 24 * 36e5)) return;
-  SECT.busy = true; scheduleRender();
-  const map = {}; let ok = 0; const fresh = !Object.keys(SECT.map).length;
-  for(const s of SECTORS){
-    try {
-      const list = await getJSON('https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&order=market_cap_desc&per_page=250&page=1&category=' + s.id, 15000);
-      (list || []).forEach(c => { const k = String(c.symbol || '').toUpperCase(); if(!k) return; (map[k] = map[k] || []).includes(s.id) || map[k].push(s.id); });
-      ok++; if(fresh){ SECT.map = map; scheduleRender(); }
-    } catch(e){}
-    await sleep(2600); // la API gratuita permite pocos pedidos por minuto
-  }
-  SECT.busy = false;
-  if(ok >= 4){ SECT.map = map; SECT.at = Date.now(); try { localStorage.setItem(LS_SECT, JSON.stringify({ at: SECT.at, map })); } catch(e){} scheduleRender(); }
-}
+const SECT = { map: {} }; // simbolo -> [ids] (llega con el radar del servidor)
 function sectorsOf(c){
   if(c.tradfi){ const t = TF_SECT[c.cat]; return t ? ['tf:' + t[0]] : []; }
   return SECT.map[cleanBase(c.base).toUpperCase()] || [];
@@ -943,7 +758,7 @@ function renderSectors(){
   const box = $('ofSectors'), list = sectorRows(), tf = state.mainTf;
   $('ofSectTf').innerHTML = TF_ORDER.map(t => '<button data-mtf="' + t + '"' + (t === tf ? ' class="on"' : '') + '>' + TFS[t].label + '</button>').join('');
   $('ofSectSub').innerHTML = 'Temperatura de cada familia de activos en <b>' + TFS[tf].label + '</b>. Toca una para ver solo esas en el radar.';
-  if(!list.length){ box.innerHTML = '<p class="of-empty">' + (SECT.busy ? 'Ordenando las monedas por sector…' : 'Con este grupo de activos no hay suficientes de un mismo sector (mínimo 3). Prueba con más monedas en “Activos”.') + '</p>'; return; }
+  if(!list.length){ box.innerHTML = '<p class="of-empty">' + (!Object.keys(SECT.map).length ? 'Ordenando las monedas por sector…' : 'Con este grupo de activos no hay suficientes de un mismo sector (mínimo 3). Prueba con más monedas en “Activos”.') + '</p>'; return; }
   box.innerHTML = list.map(s => {
     const z = zoneOf(s.avg), w = TEMP_WORD[tempClass(s.avg)];
     return '<button class="of-sec' + (state.sector === s.id ? ' on' : '') + '" data-sector="' + esc(s.id) + '" style="--zc:' + z.color + '">' +
@@ -1029,32 +844,11 @@ function renderMap(){
 }
 
 /* ===================================== ¿cuánto suele durar? ===================================== */
-function zoneRuns(k, lv){
-  const rs = rsiSeries(k.map(x => x.c)), last = k.length - 2, runs = { ob: [], os: [] };
-  let cur = null, len = 0, start = -1;
-  for(let i = 15; i <= last; i++){
-    const s = rs[i] == null ? null : sideOf(rs[i], lv);
-    if(s === cur){ len++; continue; }
-    if(cur && start > 15) runs[cur].push(len); // la primera racha puede venir cortada
-    cur = s; len = 1; start = i;
-  }
-  const med = a => { if(!a.length) return null; const b = a.slice().sort((x, y) => x - y); return b[Math.floor(b.length / 2)]; };
-  return { ob: { n: runs.ob.length, med: med(runs.ob), max: runs.ob.length ? Math.max(...runs.ob) : null }, os: { n: runs.os.length, med: med(runs.os), max: runs.os.length ? Math.max(...runs.os) : null }, from: k[15] ? k[15].t : null, to: k[last] ? k[last].t : null };
-}
-function ensureLong(){
-  const d = state.drawer; if(!d) return;
-  const key = d.sym + '|' + d.tf + '|' + BT_BARS;
-  if(btCache.has(key) || d.longLoading === key) return;
-  d.longLoading = key;
-  klinesOf(state.bySym[d.sym], d.tf, BT_BARS).then(k => btPut(key, k)).catch(() => btPut(key, null)).finally(() => {
-    if(state.drawer && state.drawer.longLoading === key){ state.drawer.longLoading = null; renderDrawer(); }
-  });
-}
-function durHtml(){
-  const d = state.drawer, k = btCache.get(d.sym + '|' + d.tf + '|' + BT_BARS), a = state.data[d.tf][d.sym], c = state.bySym[d.sym];
-  if(k === undefined){ ensureLong(); return '<div class="of-dur"><h3>⏱️ ¿Cuánto suele durar?</h3><p class="of-empty">Revisando el pasado de ' + esc(c.base) + '…</p></div>'; }
-  if(!k || k.length < 60) return '';
-  const lv = state.level, ru = zoneRuns(k, lv), ms = TFS[d.tf].ms, span = durTxt(ru.to - ru.from);
+function durHtml(){ // las rachas las cuenta el servidor (/moneda) para los niveles 60, 70 y 80
+  const d = state.drawer, a = state.data[d.tf][d.sym], c = state.bySym[d.sym];
+  if(d.loading) return '<div class="of-dur"><h3>⏱️ ¿Cuánto suele durar?</h3><p class="of-empty">Revisando el pasado de ' + esc(c.base) + '…</p></div>';
+  const ru = d.dur && d.dur[state.level]; if(!ru || !ru.to) return '';
+  const lv = state.level, ms = TFS[d.tf].ms, span = durTxt(ru.to - ru.from);
   const side = a && sideOf(a.rsi);
   const nm = s => s === 'ob' ? 'sobrecompra' : 'sobreventa';
   const line = s => ru[s].n ? 'En ' + nm(s) + ' suele quedarse <b>' + ru[s].med + (ru[s].med === 1 ? ' vela' : ' velas') + '</b> (' + durTxt(ru[s].med * ms) + '); lo más largo fue ' + ru[s].max + ' velas. <small>(' + ru[s].n + ' veces)</small>' : 'En los últimos ' + span + ' nunca entró en ' + nm(s) + ' (' + lv + '/' + (100 - lv) + ').';
@@ -1225,22 +1019,22 @@ async function openDrawer(sym, tf, tab){
   if(state.drawer.tab === 'bt') loadBt();
 }
 async function loadDrawer(){
-  const d = state.drawer; if(!d || !state.src) return;
+  const d = state.drawer; if(!d) return;
   const want = d.sym + '|' + d.tf;
   d.loading = true; d.want = want;
   try {
-    const asset = state.bySym[d.sym]; if(!asset) throw new Error('sin activo');
-    const k = await klinesOf(asset, d.tf, 99);
+    const r = await api('/moneda?sym=' + encodeURIComponent(d.sym) + '&tf=' + d.tf, null, 30000);
     if(!state.drawer || state.drawer.want !== want) return;
-    state.drawer.k = k;
-    const a = analyze(k, d.tf, d.sym === BTC); if(a){ state.data[d.tf][d.sym] = a; checkAlerts(d.sym, d.tf, a.rsi); }
-  } catch(e){ if(state.drawer) state.drawer.k = null; }
+    if(!r || !r.ok) throw new Error('sin datos');
+    Object.assign(state.drawer, { k: r.k, rs: r.rs, dur: r.dur });
+    if(r.rec){ const o = state.data[d.tf][d.sym]; if(!o || o.at <= r.rec.at) putRec(d.sym, d.tf, r.rec); }
+  } catch(e){ if(state.drawer && state.drawer.want === want) Object.assign(state.drawer, { k: null, rs: null, dur: null }); }
   if(state.drawer && state.drawer.want === want){ state.drawer.loading = false; if(state.drawer.tab === 'det') renderDrawer(); }
   // completa las temporalidades que le falten a esta moneda (1m ... 1S)
   const now = Date.now(), asset = state.bySym[d.sym];
   const miss = DTF_ORDER.filter(t => { const r = state.data[t][d.sym]; return !r || now - r.at > staleOf(asset, t); });
   if(miss.length && asset){
-    await Promise.all(miss.map(async t => { try { const a = analyze(await klinesOf(asset, t), t, d.sym === BTC); if(a){ state.data[t][d.sym] = a; checkAlerts(d.sym, t, a.rsi); } } catch(e){} }));
+    try { await calcPairs(miss.map(t => ({ sym: d.sym, tf: t }))); } catch(e){}
     if(state.drawer && state.drawer.sym === d.sym && state.drawer.tab !== 'bt') renderDrawer();
   }
 }
@@ -1248,7 +1042,8 @@ function closeDrawer(){ state.drawer = null; $('ofDrawer').hidden = true; $('ofD
 function bigChart(k){
   if(!k || k.length < 20) return '<div class="of-empty" style="padding:30px 0;text-align:center">' + (state.drawer && state.drawer.loading ? 'Cargando gráfico…' : 'No se pudo cargar el gráfico.') + '</div>';
   const W = 340, H1 = 110, G = 12, H2 = 64, H = H1 + G + H2;
-  const rsAll = rsiSeries(k.map(x => x.c)), N = 60, ks = k.slice(-N), rs = rsAll.slice(-N), n = ks.length;
+  const N = 60, ks = k.slice(-N), rs = (state.drawer.rs || []).slice(-N), n = ks.length; // RSI ya calculado en el servidor
+  if(rs.length !== n) return '<div class="of-empty" style="padding:30px 0;text-align:center">No se pudo cargar el gráfico.</div>';
   const hi = Math.max(...ks.map(x => x.h)), lo = Math.min(...ks.map(x => x.l)), cr = (hi - lo) || 1;
   const xs = i => 3 + (i + 0.5) / n * (W - 44), bw = Math.max(1.5, (W - 44) / n * 0.62);
   const py = v => 4 + (hi - v) / cr * (H1 - 8), ry = v => H1 + G + (100 - v) / 100 * H2;
@@ -1324,7 +1119,7 @@ function detHtml(){
     const o = state.data[t][d.sym], zz = o ? zoneOf(o.rsi) : null;
     return '<button class="of-d-tf' + (t === d.tf ? ' cur' : '') + '" data-dtf="' + t + '"><span>' + TFS[t].label + '</span><div class="tr">' + (o ? '<i style="left:' + o.rsi + '%;background:' + zz.color + '"></i>' : '') + '</div><em style="color:' + (zz ? zz.color : '#8b93ad') + '">' + (o ? fmt1(o.rsi) : '…') + '</em></button>';
   }).join('');
-  const gpId = c.tradfi ? c.sym + '.P' : SOURCES[state.src].gp + ':' + c.sym + '.P';
+  const gpId = c.tradfi ? c.sym + '.P' : GP_SRC + ':' + c.sym + '.P';
   const gpOk = /^[A-Z]+:[A-Z0-9]+\.P$/.test(gpId);
   const href = '/herramientas/grafico-pro?s=' + encodeURIComponent(gpId) + '&tf=' + d.tf;
   const mine = state.mine.includes(c.sym);
@@ -1338,17 +1133,26 @@ function detHtml(){
 }
 
 /* ---------------------------------- maquina del tiempo (backtest) ----------------------------------
-   Velas largas en memoria (sym|tf -> velas) para que mover los controles recalcule al instante. */
-const BT_BARS = 1000, BTG_BARS = 500, BTG_MAX = 60;
-const btCache = new Map();
-function btPut(key, k){ btCache.set(key, k); if(btCache.size > 140) btCache.delete(btCache.keys().next().value); }
-async function loadBt(){
+   La prueba la hace el servidor con ~1000 velas; aqui se guardan los resultados por (moneda, temporalidad, regla) para
+   que volver a una regla ya probada sea instantaneo. Mover los controles pide de nuevo (con una pequeña espera). */
+const BTG_MAX = 60;
+const btRes = new Map(); // 'sym|tf|regla' -> resultado (o null si fallo)
+const btKey = d => d.sym + '|' + d.tf + '|' + JSON.stringify(state.bt);
+const fixPf = r => { if(r && r.pf === 'inf') r.pf = Infinity; return r; };
+let btT = 0;
+function loadBt(){
   const d = state.drawer; if(!d) return;
-  const key = d.sym + '|' + d.tf + '|' + BT_BARS;
-  if(btCache.has(key)){ renderBtRes(); return; }
-  d.btLoading = key; renderBtRes();
-  try { const asset = state.bySym[d.sym]; btPut(key, await klinesOf(asset, d.tf, BT_BARS)); } catch(e){ btPut(key, null); }
-  if(state.drawer && state.drawer.btLoading === key){ state.drawer.btLoading = null; if(state.drawer.tab === 'bt') renderBtRes(); }
+  const key = btKey(d);
+  if(btRes.has(key)){ renderBtRes(); return; }
+  clearTimeout(btT);
+  btT = setTimeout(async () => {
+    if(!state.drawer || btKey(state.drawer) !== key || d.btLoading === key) return;
+    d.btLoading = key;
+    try { const r = await api('/bt', { sym: d.sym, tf: d.tf, rule: state.bt }, 40000); btRes.set(key, r && r.ok ? fixPf(r.res) : null); } catch(e){ btRes.set(key, null); }
+    if(btRes.size > 200) btRes.delete(btRes.keys().next().value);
+    if(state.drawer && state.drawer.btLoading === key) state.drawer.btLoading = null;
+    if(state.drawer && state.drawer.tab === 'bt') renderBtRes();
+  }, d.btLoading ? 350 : 150);
 }
 function ruleTxt(r, tf){
   const L = r.dir === 'long';
@@ -1392,10 +1196,16 @@ function equitySvg(curve){
 function kpi(lbl, val, cls, hint){ return '<div class="of-bk"><span>' + lbl + '</span><b class="' + (cls || '') + '">' + val + '</b><small>' + hint + '</small></div>'; }
 function renderBtRes(){
   const d = state.drawer, box = $('ofBtRes'); if(!d || !box) return;
-  const key = d.sym + '|' + d.tf + '|' + BT_BARS, k = btCache.get(key), c = state.bySym[d.sym];
-  if(!btCache.has(key)){ box.innerHTML = '<div class="of-bt-wait"><i class="of-spin"></i>Viajando al pasado de ' + esc(c.base) + '…</div>'; if(d.btLoading !== key) loadBt(); renderBtGroup(); return; }
-  if(!k || k.length < 40){ box.innerHTML = '<p class="of-empty">No se pudo traer el historial de esta moneda. Prueba de nuevo en un momento.</p>'; renderBtGroup(); return; }
-  const r = state.bt, res = backtest(k, r), v = btVerdict(res), L = r.dir === 'long';
+  const key = btKey(d), c = state.bySym[d.sym];
+  if(!btRes.has(key)){
+    if(box.querySelector('.of-verd')) box.classList.add('of-busy'); // se queda el resultado anterior, atenuado
+    else box.innerHTML = '<div class="of-bt-wait"><i class="of-spin"></i>Viajando al pasado de ' + esc(c.base) + '…</div>';
+    loadBt(); renderBtGroup(); return;
+  }
+  box.classList.remove('of-busy');
+  const res = btRes.get(key);
+  if(!res){ box.innerHTML = '<p class="of-empty">No se pudo traer el historial de esta moneda. Prueba de nuevo en un momento.</p>'; renderBtGroup(); return; }
+  const r = state.bt, v = btVerdict(res), L = r.dir === 'long';
   const span = res.from ? durTxt(res.to - res.from) : '';
   const hold = res.hold == null ? null : (L ? res.hold : -res.hold);
   const sent = res.n ? 'En los últimos <b>' + span + '</b> de ' + esc(c.base) + ' (' + TFS[d.tf].label + '), esta regla habría hecho <b>' + res.n + ' operaciones</b>: <b class="up">' + res.wins + ' ganaron</b> y <b class="dn">' + (res.n - res.wins) + ' perdieron</b>. Resultado: <b class="' + pcls(res.total) + '">' + pct(res.total) + '</b>.' : 'Periodo revisado: <b>' + span + '</b>.';
@@ -1419,23 +1229,23 @@ function renderBtRes(){
 }
 
 /* probar la misma regla en todos los activos del grupo */
-let btg = null; // { key, total, done, running, gen }
-const btgKey = () => JSON.stringify(state.bt) + '|' + state.drawer.tf + '|' + groupLabel();
-async function runBtGroup(){
+let btg = null; // { tf, label, rule, total, syms, running, res: { per, agg } }
+let btgT = 0;
+function runBtGroup(soft){
   const d = state.drawer; if(!d) return;
-  const tf = d.tf, coins = groupCoins().slice(0, BTG_MAX), g = { tf, label: groupLabel(), total: coins.length, done: 0, running: true, syms: coins.map(c => c.sym), id: Date.now() };
-  btg = g; renderBtGroup();
-  let i = 0;
-  const work = async () => {
-    while(i < coins.length){
-      if(btg !== g) return;
-      const c = coins[i++], key = c.sym + '|' + tf + '|' + BTG_BARS;
-      if(!btCache.has(key) && !btCache.has(c.sym + '|' + tf + '|' + BT_BARS)){ try { btPut(key, await klinesOf(c, tf, BTG_BARS)); } catch(e){ btPut(key, null); } }
-      g.done++; if(state.drawer && state.drawer.tab === 'bt') renderBtGroup();
-    }
-  };
-  await Promise.all(Array.from({ length: 4 }, work));
-  if(btg === g){ g.running = false; if(state.drawer && state.drawer.tab === 'bt') renderBtGroup(); }
+  const tf = d.tf, coins = groupCoins().slice(0, BTG_MAX), rule = JSON.stringify(state.bt);
+  const g = { tf, label: groupLabel(), rule, total: coins.length, syms: coins.map(c => c.sym), running: true, res: soft && btg && btg.tf === tf ? btg.res : null };
+  btg = g;
+  clearTimeout(btgT);
+  btgT = setTimeout(async () => {
+    if(btg !== g) return;
+    if(!soft) renderBtGroup();
+    try { const r = await api('/btg', { syms: g.syms, tf, rule: JSON.parse(rule) }, 120000); if(btg !== g) return; g.res = r && r.ok ? r : { err: true }; }
+    catch(e){ if(btg !== g) return; g.res = { err: true }; }
+    g.running = false;
+    if(state.drawer && state.drawer.tab === 'bt') renderBtGroup();
+  }, soft ? 450 : 0);
+  if(!soft) renderBtGroup();
 }
 function renderBtGroup(){
   const box = $('ofBtG'), d = state.drawer; if(!box || !d) return;
@@ -1446,12 +1256,13 @@ function renderBtGroup(){
       '<button class="of-primary" id="ofBtGo">Probar en ' + n + ' activos · ' + TFS[d.tf].label + '</button>';
     return;
   }
-  if(btg.running){ box.innerHTML = '<h4>Probando en tu grupo…</h4><div class="of-prog"><i style="width:' + Math.round(btg.done / btg.total * 100) + '%"></i></div><p>' + btg.done + ' de ' + btg.total + ' activos</p>'; return; }
-  const per = btg.syms.map(s => { const k = btCache.get(s + '|' + d.tf + '|' + BT_BARS) || btCache.get(s + '|' + d.tf + '|' + BTG_BARS); return k && k.length > 40 ? { sym: s, r: backtest(k, state.bt) } : null; }).filter(Boolean);
-  const all = per.flatMap(p => p.r.trades), N = all.length;
+  if(btg.rule !== JSON.stringify(state.bt) && !btg.running){ runBtGroup(true); }
+  if(!btg.res){ box.innerHTML = '<h4>Probando en tu grupo…</h4><div class="of-bt-wait"><i class="of-spin"></i>Probando la regla en ' + btg.total + ' activos (puede tardar unos segundos)…</div>'; return; }
+  if(btg.res.err){ box.innerHTML = '<h4>Resultado en tu grupo</h4><p>No se pudo hacer la prueba ahora. Intenta de nuevo en un momento.</p><button class="of-link" id="ofBtGo">Volver a probar</button>'; return; }
+  const per = btg.res.per.map(p => ({ sym: p.sym, r: p })), A = btg.res.agg, N = A.N;
+  box.classList.toggle('of-busy', !!btg.running);
   if(!N){ box.innerHTML = '<h4>Resultado en tu grupo</h4><p>La regla no se activó en ningún activo. Prueba un nivel menos extremo.</p><button class="of-link" id="ofBtGo">Volver a probar</button>'; return; }
-  const wins = all.filter(t => t.ret > 0).length, avg = all.reduce((a, t) => a + t.ret, 0) / N;
-  const gw = all.filter(t => t.ret > 0).reduce((a, t) => a + t.ret, 0), gl = -all.filter(t => t.ret <= 0).reduce((a, t) => a + t.ret, 0), pf = gl ? gw / gl : Infinity;
+  const wins = A.wins, avg = A.avg, gw = A.gw, gl = A.gl, pf = gl ? gw / gl : Infinity;
   const act = per.filter(p => p.r.n), good = act.filter(p => p.r.total > 0).length;
   const ranked = act.slice().sort((a, b) => b.r.total - a.r.total);
   const row = p => { const c = state.bySym[p.sym]; return c ? '<button class="of-rk" data-bsym="' + esc(p.sym) + '">' + logo(c.base, c) + '<b>' + esc(c.base) + '</b><span>' + p.r.n + ' op. · ' + Math.round(p.r.win * 100) + '%</span><em class="' + pcls(p.r.total) + '">' + pct(p.r.total, 1) + '</em></button>' : ''; };
@@ -1551,7 +1362,7 @@ function openPicker(){
   $('ofMineQ').value = ''; $('ofMineCat').value = 'all'; $('ofModalBg').hidden = false; renderPicker();
   if(!state.tradfi.length && !state.pkLoading){ // para poder mostrar acciones, indices... con su cantidad
     state.pkLoading = true;
-    loadTradfi().catch(() => {}).finally(() => { state.pkLoading = false; if(!$('ofModalBg').hidden) renderPicker(); });
+    loadServer().catch(() => {}).finally(() => { state.pkLoading = false; if(!$('ofModalBg').hidden) renderPicker(); });
   }
 }
 function closePicker(){ $('ofModalBg').hidden = true; }
@@ -1615,7 +1426,7 @@ $('ofDrawer').addEventListener('click', e => {
   const t = e.target.closest('[data-dtf]');
   if(t){ d.tf = t.dataset.dtf; d.k = null; renderDrawer(); loadDrawer(); return; }
   const bt = e.target.closest('[data-bttf]');
-  if(bt){ d.tf = bt.dataset.bttf; d.k = null; renderDrawer(); loadBt(); return; }
+  if(bt){ d.tf = bt.dataset.bttf; d.k = null; d.dur = null; renderDrawer(); loadBt(); loadDrawer(); return; }
   const dir = e.target.closest('[data-btdir]');
   if(dir && dir.dataset.btdir !== state.bt.dir){ state.bt = cleanRule({ dir: dir.dataset.btdir, ext: state.bt.ext, max: state.bt.max }); savePrefs(); renderDrawer(); return; }
   if(e.target.closest('#ofBtGo')){ runBtGroup(); return; }
@@ -1739,15 +1550,11 @@ async function alertTick(){
   });
   if(!todo.length) return;
   alBusy = true;
-  try {
-    for(const a of todo){
-      try { const x = analyze(await klinesOf(state.bySym[a.sym], a.tf), a.tf, a.sym === BTC); if(x){ state.data[a.tf][a.sym] = x; checkAlerts(a.sym, a.tf, x.rsi); } } catch(e){}
-    }
-  } finally { alBusy = false; }
+  try { await calcPairs(todo.map(a => ({ sym: a.sym, tf: a.tf }))); } catch(e){} finally { alBusy = false; }
 }
 setInterval(() => {
   if(document.hidden){ alertTick(); return; }
-  if(!state.busy && (pendingJobs().length || Date.now() - state.tickAt > 60e3)) cycle();
+  if(!state.busy && (pendingJobs().length || Date.now() - state.tickAt > 60e3 || radarMissing())) cycle();
   else if(!state.busy && !state.err) setLive('ok');
 }, 30e3);
 document.addEventListener('visibilitychange', () => { if(!document.hidden && !state.busy) cycle(); });
@@ -1802,6 +1609,5 @@ loadCache();
 render(); renderAlertsBtn();
 if(state.bitunixOnly) loadBitunix().then(() => restart()).catch(() => {});
 cycle();
-setTimeout(loadSectors, 2500);
-window.SKCOlfato = { state, rsiSeries, divergence, analyze, sideOf, barsIn, backtest, zoneStats, events, checkAlerts, alertTick }; // para las pruebas
+window.SKCOlfato = { state, sideOf, barsIn, events, checkAlerts, alertTick, loadServer, calcPairs }; // para las pruebas
 })();

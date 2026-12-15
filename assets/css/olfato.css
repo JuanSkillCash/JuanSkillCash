@@ -581,3 +581,6 @@ button.of-d-tf:hover{background:rgba(255,255,255,.03)}
 .of-tour-b .of-primary{padding:8px 14px;font-size:13.5px}
 @media (prefers-reduced-motion:reduce){ .of-tour-hole{transition:none} .of-tour-tip{animation:none} }
 @media (max-width:640px){ .of-more-h{gap:8px} .of-xtabs{width:100%;display:grid;grid-template-columns:repeat(2,1fr)} .of-xtabs button{justify-content:center;padding:9px 8px;font-size:13px} }
+
+/* resultado anterior atenuado mientras llega el nuevo */
+.of-busy{opacity:.55;transition:opacity .2s;pointer-events:none}
