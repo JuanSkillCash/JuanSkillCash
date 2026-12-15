@@ -300,7 +300,7 @@ async function loadServer(){
   state.src = 'srv';
   state.tradfi = tradfiList(f.hl); state.tfAt = Date.now();
   setAll(f.all.filter(c => !STABLES.test(c.base))); state.tickAt = Date.now();
-  if(f.sect && Object.keys(f.sect).length) SECT.map = f.sect;
+  if(f.sect && Object.keys(f.sect).length){ SECT.map = f.sect; SECT.srv = true; } else setTimeout(loadSectors, 0);
   SRV.cov = new Set(f.cov || []); SRV.asked = new Set(syms); SRV.ok = true; SRV.at = Date.now(); SRV.err = null;
   TF_ORDER.forEach(tf => Object.entries(f.data[tf] || {}).forEach(([sym, a]) => { const o = state.data[tf][sym]; if(!o || o.at < a.at) putRec(sym, tf, a); }));
   if(!syms.length) return loadServer(); // primera vez: ya se sabe que activos hay, ahora el radar de tu grupo
@@ -632,6 +632,26 @@ const SECTORS = [
 ];
 const TF_SECT = { stock: ['Acciones', '📈'], index: ['Índices', '📊'], crypto: ['Índices', '📊'], commodity: ['Materias primas', '🛢️'], forex: ['Divisas', '💱'], etf: ['ETF', '🧺'], bond: ['Bonos', '🏛️'] };
 const SECT = { map: {} }; // simbolo -> [ids] (llega con el radar del servidor)
+const LS_SECT = 'skc-olfato-sectores-v1';
+try { const c = JSON.parse(localStorage.getItem(LS_SECT) || 'null'); if(c && c.map){ SECT.map = c.map; SECT.at = c.at || 0; } } catch(e){}
+/* respaldo: si el servidor todavia no tiene la lista de sectores, se arma aqui (solo es la lista de que moneda va en
+   que sector; se guarda un dia en el navegador) */
+async function loadSectors(){
+  if(SECT.busy || SECT.srv || (Object.keys(SECT.map).length && Date.now() - SECT.at < 24 * 36e5)) return;
+  SECT.busy = true;
+  const map = {}; let ok = 0; const fresh = !Object.keys(SECT.map).length;
+  for(const s of SECTORS){
+    if(SECT.srv) break;
+    try {
+      const list = await getJSON('https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&order=market_cap_desc&per_page=250&page=1&category=' + s.id, 15000);
+      (list || []).forEach(c => { const k = String(c.symbol || '').toUpperCase(); if(!k) return; (map[k] = map[k] || []).includes(s.id) || map[k].push(s.id); });
+      ok++; if(fresh && !SECT.srv){ SECT.map = map; scheduleRender(); }
+    } catch(e){}
+    await sleep(2600);
+  }
+  SECT.busy = false;
+  if(ok >= 4 && !SECT.srv){ SECT.map = map; SECT.at = Date.now(); try { localStorage.setItem(LS_SECT, JSON.stringify({ at: SECT.at, map })); } catch(e){} scheduleRender(); }
+}
 function sectorsOf(c){
   if(c.tradfi){ const t = TF_SECT[c.cat]; return t ? ['tf:' + t[0]] : []; }
   return SECT.map[cleanBase(c.base).toUpperCase()] || [];
