@@ -285,6 +285,24 @@ async function api(path, body, ms){
     return await r.json();
   } finally { clearTimeout(t); }
 }
+/* si algo falla aqui, se le avisa al dueño (el servidor le escribe por Telegram). Si ni siquiera hay conexion con el
+   servidor, el aviso queda guardado y sale apenas vuelva. Maximo 6 avisos por visita. */
+const LS_REP = 'skc-olfato-reporte-pend', repSeen = new Set();
+const donde = () => (innerWidth < 700 ? 'celular' : 'computador');
+function report(tipo, msg){
+  msg = String(msg || '').slice(0, 400); const k = tipo + '|' + msg.slice(0, 120);
+  if(repSeen.has(k) || repSeen.size >= 6) return; repSeen.add(k);
+  api('/reporte', { tipo, msg, donde: donde() }, 15000).catch(e => {
+    if(e.code === 'sesion') return;
+    try { const p = JSON.parse(localStorage.getItem(LS_REP) || '[]'); p.push({ tipo, msg, at: Date.now() }); localStorage.setItem(LS_REP, JSON.stringify(p.slice(-5))); } catch(_){}
+  });
+}
+function flushReports(){
+  let p = []; try { p = JSON.parse(localStorage.getItem(LS_REP) || '[]'); localStorage.removeItem(LS_REP); } catch(e){}
+  p.forEach(r => report(r.tipo, r.msg + ' (pasó a las ' + new Date(r.at).toLocaleTimeString('es-CO', { hour: 'numeric', minute: '2-digit' }) + ')'));
+}
+window.addEventListener('error', e => { if(/olfato/.test(e.filename || '')) report('js', (e.message || 'error') + ' · ' + String(e.filename).split('/').pop().split('?')[0] + ':' + e.lineno); });
+window.addEventListener('unhandledrejection', e => { const r = e.reason; if(r && r.stack && /olfato/.test(r.stack) && r.code !== 'sesion') report('js', 'promesa: ' + (r.message || r)); });
 /* acciones, indices...: el servidor manda la lista de Hyperliquid y aqui se le pone nombre y categoria con el catalogo */
 function tradfiList(raw){
   return (raw || []).map(a => { const info = CATALOG[a.tick]; if(!info || info[0] === 'other') return null;
@@ -304,6 +322,7 @@ async function loadServer(){
   SRV.stale = Date.now() - f.at > 3 * 60e3;
   SRV.cov = SRV.stale ? new Set() : new Set(f.cov || []); SRV.asked = new Set(syms); SRV.ok = true; SRV.at = Date.now(); SRV.err = null;
   if(!SRV.stale) TF_ORDER.forEach(tf => Object.entries(f.data[tf] || {}).forEach(([sym, a]) => { const o = state.data[tf][sym]; if(!o || o.at < a.at) putRec(sym, tf, a); }));
+  flushReports();
   if(!syms.length) return loadServer(); // primera vez: ya se sabe que activos hay, ahora el radar de tu grupo
   return true;
 }
@@ -364,6 +383,7 @@ async function cycle(force){
       catch(e){ // PLAN B: sin radar armado pero con la lista de activos ya conocida, se piden los calculos uno a uno
         if(e.code === 'sesion' || !state.all.length) throw e;
         SRV.cov = new Set(); SRV.stale = true;
+        report('servidor', 'El radar del servidor no contestó (' + (e.name === 'AbortError' ? 'tardó demasiado' : e.message) + '); la página pasó al respaldo de pedir los cálculos uno a uno.');
       }
       render();
     }
@@ -388,6 +408,7 @@ async function cycle(force){
     flushNews();
   } catch(e){
     state.err = e; SRV.err = e;
+    if(e.code !== 'sesion') report('servidor', 'La página no pudo actualizar el radar: ' + (e.name === 'AbortError' ? 'el servidor tardó demasiado' : e.message));
     const have = TF_ORDER.some(tf => Object.keys(state.data[tf]).length);
     setLive('err', e.code === 'sesion' ? 'Tu sesión venció: vuelve a entrar en juanskillcash.com y abre el Olfato otra vez'
       : have ? 'Sin conexión con el servidor: se muestran los últimos datos' : 'No se pudo conectar con el servidor. Revisa tu conexión y toca ⟳');
@@ -1054,7 +1075,7 @@ async function loadDrawer(){
     if(!r || !r.ok) throw new Error('sin datos');
     Object.assign(state.drawer, { k: r.k, rs: r.rs, dur: r.dur });
     if(r.rec){ const o = state.data[d.tf][d.sym]; if(!o || o.at <= r.rec.at) putRec(d.sym, d.tf, r.rec); }
-  } catch(e){ if(state.drawer && state.drawer.want === want) Object.assign(state.drawer, { k: null, rs: null, dur: null }); }
+  } catch(e){ if(e.code !== 'sesion') report('detalle', 'No cargó el detalle de ' + d.sym + ' (' + d.tf + '): ' + e.message); if(state.drawer && state.drawer.want === want) Object.assign(state.drawer, { k: null, rs: null, dur: null }); }
   if(state.drawer && state.drawer.want === want){ state.drawer.loading = false; if(state.drawer.tab === 'det') renderDrawer(); }
   // completa las temporalidades que le falten a esta moneda (1m ... 1S)
   const now = Date.now(), asset = state.bySym[d.sym];
@@ -1174,7 +1195,7 @@ function loadBt(){
   btT = setTimeout(async () => {
     if(!state.drawer || btKey(state.drawer) !== key || d.btLoading === key) return;
     d.btLoading = key;
-    try { const r = await api('/bt', { sym: d.sym, tf: d.tf, rule: state.bt }, 40000); btRes.set(key, r && r.ok ? fixPf(r.res) : null); } catch(e){ btRes.set(key, null); }
+    try { const r = await api('/bt', { sym: d.sym, tf: d.tf, rule: state.bt }, 40000); btRes.set(key, r && r.ok ? fixPf(r.res) : null); if(!(r && r.ok)) report('maquina', 'La máquina del tiempo no tuvo velas para ' + d.sym + ' (' + d.tf + ').'); } catch(e){ btRes.set(key, null); if(e.code !== 'sesion') report('maquina', 'Falló la máquina del tiempo de ' + d.sym + ' (' + d.tf + '): ' + e.message); }
     if(btRes.size > 200) btRes.delete(btRes.keys().next().value);
     if(state.drawer && state.drawer.btLoading === key) state.drawer.btLoading = null;
     if(state.drawer && state.drawer.tab === 'bt') renderBtRes();
@@ -1267,7 +1288,7 @@ function runBtGroup(soft){
     if(btg !== g) return;
     if(!soft) renderBtGroup();
     try { const r = await api('/btg', { syms: g.syms, tf, rule: JSON.parse(rule) }, 120000); if(btg !== g) return; g.res = r && r.ok ? r : { err: true }; }
-    catch(e){ if(btg !== g) return; g.res = { err: true }; }
+    catch(e){ if(btg !== g) return; g.res = { err: true }; if(e.code !== 'sesion') report('maquina', 'Falló la prueba en grupo (' + tf + '): ' + e.message); }
     g.running = false;
     if(state.drawer && state.drawer.tab === 'bt') renderBtGroup();
   }, soft ? 450 : 0);
