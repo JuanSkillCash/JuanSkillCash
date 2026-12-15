@@ -25,6 +25,9 @@ const ASSETS = {
   oro: { name: 'Oro', short: 'XAU', ids: ['BINANCE:PAXGUSDT', 'HLX:GOLD.P'], dot: '#e3b341' },
 };
 const TFS = ['1h', '4h', '12h', '1d'];
+/* solo las temporalidades que ganaron en el estudio (dic-2026): las demas no se muestran */
+const WIN = { btc: ['12h'], eth: ['1d'], oro: ['4h', '12h', '1d'] };
+const tfsOf = a => WIN[a] || [];
 const TF_LABEL = { '1h': '1H', '4h': '4H', '12h': '12H', '1d': '1D' };
 const HIST = 5000, BULL = '#00e5a0', BEAR = '#ff2e63';
 const WHY = { SL: 'Stop', BE: 'Stop en entrada', TP3: 'Llegó a TP3', FLIP: 'Giró la tendencia', TIMEOUT: 'Tiempo máximo' };
@@ -32,7 +35,7 @@ const STORE = 'skc-bo-estado-v1';
 let state = { asset: 'oro', tf: '4h', tab: 'grafico' };
 try { Object.assign(state, JSON.parse(localStorage.getItem(STORE) || '{}')); } catch(e){}
 if(!ASSETS[state.asset]) state.asset = 'oro';
-if(!TFS.includes(state.tf)) state.tf = '4h';
+if(!tfsOf(state.asset).includes(state.tf)) state.tf = tfsOf(state.asset)[0];
 const save = () => { try { localStorage.setItem(STORE, JSON.stringify(state)); } catch(e){} };
 
 /* ------------------------------------------------ utilidades ------------------------------------------------ */
@@ -277,16 +280,16 @@ function renderStudy(){
   $('#boVerdict').innerHTML =
     '<div>⭐ <b>Donde funciona: ' + (ok.length ? esc(ok.join(', ')) : 'ninguna casilla pasa todavía') + '.</b> Ganó en los años de ajuste y también en los de comprobación, por encima de entrar al azar.</div>' +
     (prom.length ? '<div><b>Prometedoras:</b> ' + esc(prom.join(', ')) + '. Van bien, pero con pocas operaciones: tómalas como pista, no como regla.</div>' : '') +
-    '<div><b>Bitcoin y Ethereum en 1H y 4H:</b> sin ventaja. Lo que ganaba en 2017-2022 dejó de ganar en 2023-2026. Por debajo de 1H pierde por las comisiones.</div>';
-  let h = '<tr><th></th>' + TFS.map(tf => '<th>' + TF_LABEL[tf] + '</th>').join('') + '</tr>';
+    '<div><b>Solo se muestran las temporalidades que ganaron.</b> Se probaron 1m, 3m, 5m, 15m, 30m, 1H, 4H, 12H y 1D: por debajo de 1H pierde en todo por las comisiones, y Bitcoin y Ethereum en 1H y 4H dejaron de ganar en 2023-2026.</div>';
+  let h = '';
   Object.keys(ASSETS).forEach(a => {
     h += '<tr><th><i style="display:inline-block;width:9px;height:9px;border-radius:50%;background:' + ASSETS[a].dot + ';margin-right:6px"></i>' + ASSETS[a].name + '</th>';
-    TFS.forEach(tf => {
-      const c = E[a] && E[a][tf]; if(!c){ h += '<td>–</td>'; return; }
-      const k = c.ok ? 'ok' : c.prom ? 'prom' : 'no';
-      h += '<td class="' + k + '" data-a="' + a + '" data-tf="' + tf + '"><div class="r">' + fmtR(c.oos) + '</div>' +
+    tfsOf(a).forEach(tf => {
+      const c = E[a] && E[a][tf]; if(!c) return;
+      const k = c.ok ? 'ok' : 'prom';
+      h += '<td class="' + k + '" data-a="' + a + '" data-tf="' + tf + '"><div class="s"><b>' + TF_LABEL[tf] + '</b></div><div class="r">' + fmtR(c.oos) + '</div>' +
         '<div class="s">ventaja ' + fmtR(c.ex) + '<br>' + c.oosN + ' operaciones · acierto ' + c.win + ' %<br>años en verde ' + esc(c.anos) + (c.dirs === 'long' ? '<br>solo compras' : '') + '</div>' +
-        '<div class="tag">' + (k === 'ok' ? '⭐ Recomendada' : k === 'prom' ? 'Prometedora' : 'Sin ventaja') + '</div></td>';
+        '<div class="tag">' + (k === 'ok' ? '⭐ Recomendada' : 'Prometedora') + '</div></td>';
     });
     h += '</tr>';
   });
@@ -301,12 +304,12 @@ $('#boGrid').addEventListener('click', e => {
 const RECS = { oro: { '4h': 1 } }; // la estrella se confirma con el estudio del servidor
 function renderPickers(){
   $('#boAssets').innerHTML = Object.keys(ASSETS).map(a => '<button type="button" role="radio" data-a="' + a + '" aria-checked="' + (a === state.asset) + '"><i style="background:' + ASSETS[a].dot + '"></i>' + ASSETS[a].name + '</button>').join('');
-  $('#boTfs').innerHTML = TFS.map(tf => {
+  $('#boTfs').innerHTML = tfsOf(state.asset).map(tf => {
     const star = estudio ? (estudio[state.asset] && estudio[state.asset][tf] && estudio[state.asset][tf].ok) : (RECS[state.asset] && RECS[state.asset][tf]);
     return '<button type="button" role="radio" data-tf="' + tf + '" aria-checked="' + (tf === state.tf) + '">' + TF_LABEL[tf] + (star ? ' <span class="bo-star">★</span>' : '') + '</button>';
   }).join('');
 }
-$('#boAssets').addEventListener('click', e => { const b = e.target.closest('[data-a]'); if(!b || b.dataset.a === state.asset) return; state.asset = b.dataset.a; save(); renderPickers(); load(); });
+$('#boAssets').addEventListener('click', e => { const b = e.target.closest('[data-a]'); if(!b || b.dataset.a === state.asset) return; state.asset = b.dataset.a; if(!tfsOf(state.asset).includes(state.tf)) state.tf = tfsOf(state.asset)[0]; save(); renderPickers(); load(); });
 $('#boTfs').addEventListener('click', e => { const b = e.target.closest('[data-tf]'); if(!b || b.dataset.tf === state.tf) return; state.tf = b.dataset.tf; save(); renderPickers(); load(); });
 function setTab(t){
   state.tab = t; save();
