@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- Ojo del Depredador (dic-2026, EN PRUEBAS). Herramienta 7 de La Guarida. Pagina hecha a mano: NO la genera
+     scripts/build_pages.py. assets/js/ojo-depredador/app.js solo dibuja: el calculo lo hace el servidor de SkillCash.
+     Cerrada como el resto de La Guarida (solo dueño y probadores). Usa los estilos de Barreras de Coral.
+     Al cambiar un .js/.css de aqui, actualizar su ?v= (sha1, 8 caracteres) igual que en grafico-pro.html. -->
+<meta name="robots" content="noindex">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data:; connect-src 'self' https://skillcash-ojo.juanchodigital86.workers.dev https://nbvgyouzjscwtfukzxok.supabase.co https://data-api.binance.vision wss://data-stream.binance.vision https://api.hyperliquid.xyz wss://api.hyperliquid.xyz; object-src 'none'; base-uri 'self'; form-action 'self'">
+<title>Ojo del Depredador – SkillCash Tools</title>
+<meta name="description" content="Ojo del Depredador: súper indicador con varias confirmaciones, entrada, stop que se mueve solo y un laboratorio que muestra dónde funciona.">
+<meta name="theme-color" content="#0b1020">
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/css/barreras-coral.css?v=d8dce4b2">
+<link rel="stylesheet" href="/assets/css/ojo-depredador.css?v=d37a0a56">
+</head>
+<body>
+<div class="bc-app" id="bcApp">
+  <header class="bc-top">
+    <a class="bc-back" href="/herramientas/rangos" title="Volver a La Guarida"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg><span>La Guarida</span></a>
+    <div class="bc-brand">
+      <span class="bc-logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r=".6" fill="currentColor"/></svg></span>
+      <h1>Ojo del Depredador</h1>
+      <span class="bc-pill">EN PRUEBAS</span>
+    </div>
+    <nav class="bc-tabs" role="tablist" aria-label="Vista">
+      <button type="button" role="tab" class="bc-tab" data-tab="grafico" aria-selected="true">Gráfico</button>
+      <button type="button" role="tab" class="bc-tab" data-tab="lab" aria-selected="false">Laboratorio</button>
+    </nav>
+  </header>
+
+  <div class="bc-bar">
+    <div class="bc-seg bc-assets" id="bcAssets" role="radiogroup" aria-label="Activo"></div>
+    <div class="bc-seg bc-tfs" id="bcTfs" role="radiogroup" aria-label="Temporalidad"></div>
+    <div class="bc-quote" id="bcQuote" aria-live="polite"></div>
+  </div>
+
+  <main class="bc-main">
+    <section class="bc-view bc-chart-view" id="bcChartView" data-view="grafico">
+      <div class="oj-now" id="ojNow" hidden></div>
+      <div class="bc-chart-wrap">
+        <div class="bc-chart" id="bcChart"></div>
+        <div class="bc-stats" id="bcStats" data-pos="tr" hidden></div>
+        <div class="bc-tip" id="bcTip" hidden></div>
+        <div class="bc-status" id="bcStatus" hidden></div>
+      </div>
+      <div class="oj-legend"><span><i style="background:#00F5D4"></i>EMA rápida</span><span><i style="background:#FF9F1C"></i>EMA lenta</span><span><i style="background:#8a93a8"></i>Tendencia mayor</span><span><i style="background:#ff2e63"></i>Stop</span><span><i style="background:#ffe600"></i>Stop protegido (ya no se pierde)</span></div>
+      <div class="bc-foot" id="bcFoot"></div>
+    </section>
+
+    <section class="bc-view bc-lab" id="bcLabView" data-view="lab" hidden>
+      <div class="bc-lab-head">
+        <div>
+          <h2>Laboratorio: ¿dónde funciona mejor?</h2>
+          <p class="bc-lab-sub">Arriba, el <b>estudio completo</b> de SkillCash: Binance desde 2019, con comisiones, y comprobado en 2024-2026 (años que no se usaron para ajustar). Abajo, una <b>prueba rápida</b> con las últimas 5.000 velas de cada activo y temporalidad.</p>
+        </div>
+        <div class="bc-lab-ctrls"><button type="button" class="bc-btn bc-primary" id="bcLabRun">Probar todo</button></div>
+      </div>
+      <div class="bc-study" id="bcStudy" hidden></div>
+      <h3 class="bc-quick-title">Prueba rápida: últimas 5.000 velas</h3>
+      <div class="bc-progress" id="bcLabProgress" hidden><div class="bc-progress-bar"><span id="bcLabBar"></span></div><span id="bcLabMsg"></span></div>
+      <div class="bc-lab-grid-wrap"><table class="bc-lab-grid" id="bcLabGrid"></table></div>
+      <details class="bc-help">
+        <summary>¿Cómo leer estos números?</summary>
+        <ul>
+          <li><b>Factor de beneficio (PF)</b>: lo ganado dividido entre lo perdido. Más de 1 = gana; 2 = gana el doble de lo que pierde.</li>
+          <li><b>Neto</b>: cómo habría crecido la cuenta usando todo el capital en cada operación (sin apalancamiento), con comisiones.</li>
+          <li><b>R</b> es lo que arriesgas en cada operación (de la entrada al stop inicial).</li>
+          <li>Es un seguidor de tendencia: acierta menos de la mitad de las veces, pero las ganadoras son mucho más grandes que las perdedoras.</li>
+          <li>Las señales salen solo con velas cerradas: no se repintan.</li>
+        </ul>
+      </details>
+    </section>
+  </main>
+
+  <div class="bc-lock" id="bcLock" hidden>
+    <div class="bc-lock-card">
+      <div class="bc-lock-ico" aria-hidden="true">🚧</div>
+      <h2>Ojo del Depredador está en construcción</h2>
+      <p>Muy pronto se desbloquea con tu tiburón. Mientras tanto lo estamos probando.</p>
+      <a class="bc-btn bc-primary" href="/herramientas/rangos">Volver a La Guarida</a>
+    </div>
+  </div>
+</div>
+
+<script src="/assets/vendor/lightweight-charts-5.3.0/lightweight-charts.standalone.production.js"></script>
+<script src="/assets/js/grafico-pro/datos.js?v=6aa549ab"></script>
+<script src="/assets/js/grafico-pro/mercados.js?v=23042c52"></script>
+<script src="/assets/js/ojo-depredador/app.js?v=88dabbd8"></script>
+</body>
+</html>

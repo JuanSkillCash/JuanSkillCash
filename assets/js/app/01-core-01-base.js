@@ -1288,6 +1288,12 @@ document.querySelectorAll('[data-open-barreras]').forEach(btn => btn.addEventLis
   if(!(await guaridaToolAllowed())) return;
   location.href = '/herramientas/barreras-de-coral';
 }));
+// dic-2026: "Ojo del Depredador" (herramienta 7 de La Guarida) = pagina propia /herramientas/ojo-del-depredador
+// (codigo en assets/js/ojo-depredador/). La pagina tiene su propio candado por si alguien entra con el link.
+document.querySelectorAll('[data-open-ojo]').forEach(btn => btn.addEventListener('click', async () => {
+  if(!(await guaridaToolAllowed())) return;
+  location.href = '/herramientas/ojo-del-depredador';
+}));
 {
   const colmBtn = document.getElementById('colmillosWalletBtn');
   if(colmBtn) colmBtn.addEventListener('click', () => {
