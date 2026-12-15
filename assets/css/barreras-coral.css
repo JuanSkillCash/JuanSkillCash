@@ -208,3 +208,15 @@ button{cursor:pointer}
   .bc-row select{width:130px}
 }
 @media (prefers-reduced-motion:reduce){.bc-progress-bar span{transition:none}}
+
+/* --- servidor (dic-2026): recomendacion en el panel, estudio completo en el Laboratorio --- */
+.bc-rec{font-size:11px;font-weight:600;margin:2px 0 6px;letter-spacing:.2px}
+.bc-rec.is-ok{color:var(--bc-buy,#00e5a0)}
+.bc-rec.is-no{color:#9aa4bd}
+.bc-form-note{font-size:12px;margin:6px 2px 0;line-height:1.45}
+.bc-study{display:flex;flex-direction:column;gap:8px;padding:12px 14px;border-radius:var(--bc-radius);border:1px solid var(--bc-border-2);background:var(--bc-panel)}
+.bc-study-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px}
+.bc-study-head h3{margin:0;font-size:15px}
+.bc-study-sum{margin:0;font-size:14px;line-height:1.5}
+.bc-study-grid .bc-cell{cursor:default}
+.bc-quick-title{margin:6px 0 0;font-size:15px}

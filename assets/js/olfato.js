@@ -80,7 +80,7 @@ async function getJSON(url, ms = 12000, opts){
 }
 /* Todo el calculo (RSI, divergencias, memoria, maquina del tiempo...) lo hace el servidor de SkillCash; esta pagina solo
    pide los resultados y los dibuja. Ver "servidor" mas abajo. */
-const GP_SRC = 'BYBIT'; // fuente de las criptos en Grafico Pro (la misma del servidor)
+const GP_SRC = 'BYBIT'; // simbolo con el que se abre en Grafico Pro
 const staleOf = (asset, tf) => TFS[tf].stale * (asset && asset.tradfi ? TRADFI_STALE : 1);
 
 /* zona extrema segun el nivel elegido: 'ob' (>= nivel), 'os' (<= 100 - nivel) o null */
@@ -303,7 +303,7 @@ function flushReports(){
 }
 window.addEventListener('error', e => { if(/olfato/.test(e.filename || '')) report('js', (e.message || 'error') + ' · ' + String(e.filename).split('/').pop().split('?')[0] + ':' + e.lineno); });
 window.addEventListener('unhandledrejection', e => { const r = e.reason; if(r && r.stack && /olfato/.test(r.stack) && r.code !== 'sesion') report('js', 'promesa: ' + (r.message || r)); });
-/* acciones, indices...: el servidor manda la lista de Hyperliquid y aqui se le pone nombre y categoria con el catalogo */
+/* acciones, indices...: el servidor manda la lista y aqui se le pone nombre y categoria con el catalogo */
 function tradfiList(raw){
   return (raw || []).map(a => { const info = CATALOG[a.tick]; if(!info || info[0] === 'other') return null;
     return { sym: a.sym, base: String(a.tick).toUpperCase(), nat: a.nat, gp: a.gp, tradfi: true, cat: info[0], name: info[1], price: a.price, chg: a.prev ? (a.price / a.prev - 1) * 100 : NaN, vol: a.vol || 0 }; }).filter(Boolean);

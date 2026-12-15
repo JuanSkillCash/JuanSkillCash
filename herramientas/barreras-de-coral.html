@@ -4,20 +4,19 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- Barreras de Coral (dic-2026, EN PRUEBAS). Herramienta 5 de La Guarida. Pagina hecha a mano: NO la genera
-     scripts/build_pages.py. Codigo en assets/js/barreras-coral/ (motor.js = calculo puro, app.js = pagina) y
-     assets/css/barreras-coral.css. Reusa la capa de datos de Grafico Pro (datos.js + mercados.js) y Lightweight
-     Charts. Solo Bitcoin, Ethereum y oro. Cerrada como el resto de La Guarida (solo dueño y probadores).
+     scripts/build_pages.py. assets/js/barreras-coral/app.js solo dibuja: el calculo lo hace el servidor de SkillCash.
+     Cerrada como el resto de La Guarida (solo dueño y probadores).
      Al cambiar un .js/.css de aqui, actualizar su ?v= (sha1, 8 caracteres) igual que en grafico-pro.html. -->
 <meta name="robots" content="noindex">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data:; connect-src 'self' https://data-api.binance.vision wss://data-stream.binance.vision https://api.hyperliquid.xyz wss://api.hyperliquid.xyz; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data:; connect-src 'self' https://skillcash-barreras.juanchodigital86.workers.dev https://nbvgyouzjscwtfukzxok.supabase.co https://data-api.binance.vision wss://data-stream.binance.vision https://api.hyperliquid.xyz wss://api.hyperliquid.xyz; object-src 'none'; base-uri 'self'; form-action 'self'">
 <title>Barreras de Coral – SkillCash Tools</title>
-<meta name="description" content="Barreras de Coral: zonas donde el precio rechazó varias veces, con señales, stop y objetivos, y un laboratorio que mide en qué activo y temporalidad funciona mejor.">
+<meta name="description" content="Barreras de Coral: zonas donde el precio rechazó varias veces, con señales, stop y objetivos, y un laboratorio que muestra en qué activo y temporalidad funciona.">
 <meta name="theme-color" content="#0b1020">
 <link rel="icon" type="image/png" href="/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/css/barreras-coral.css?v=1729a1e2">
+<link rel="stylesheet" href="/assets/css/barreras-coral.css?v=d8dce4b2">
 </head>
 <body>
 <div class="bc-app" id="bcApp">
@@ -56,7 +55,7 @@
       <div class="bc-lab-head">
         <div>
           <h2>Laboratorio: ¿dónde funciona mejor?</h2>
-          <p class="bc-lab-sub">Se prueba el indicador, con tus ajustes actuales, sobre las últimas <b>5.000 velas</b> de cada activo y temporalidad. Solo cuentan las operaciones que ya terminaron (en TP2 o en el stop). No incluye comisiones.</p>
+          <p class="bc-lab-sub">Arriba, el <b>estudio completo</b> de SkillCash: toda la historia disponible, con comisiones, y comprobado en años que no se usaron para ajustar. Abajo, una <b>prueba rápida</b> con las últimas 5.000 velas de cada activo y temporalidad (sin comisiones; solo cuentan las operaciones que ya terminaron).</p>
         </div>
         <div class="bc-lab-ctrls">
           <label class="bc-field-inline">Cómo cierras la operación
@@ -69,6 +68,8 @@
           <button type="button" class="bc-btn bc-primary" id="bcLabRun">Probar todo</button>
         </div>
       </div>
+      <div class="bc-study" id="bcStudy" hidden></div>
+      <h3 class="bc-quick-title">Prueba rápida: últimas 5.000 velas</h3>
       <div class="bc-progress" id="bcLabProgress" hidden><div class="bc-progress-bar"><span id="bcLabBar"></span></div><span id="bcLabMsg"></span></div>
       <div class="bc-lab-best" id="bcLabBest" hidden></div>
       <div class="bc-lab-grid-wrap"><table class="bc-lab-grid" id="bcLabGrid"></table></div>
@@ -112,7 +113,6 @@
 <script src="/assets/vendor/lightweight-charts-5.3.0/lightweight-charts.standalone.production.js"></script>
 <script src="/assets/js/grafico-pro/datos.js?v=6aa549ab"></script>
 <script src="/assets/js/grafico-pro/mercados.js?v=23042c52"></script>
-<script src="/assets/js/barreras-coral/motor.js?v=f406ceca"></script>
-<script src="/assets/js/barreras-coral/app.js?v=045beade"></script>
+<script src="/assets/js/barreras-coral/app.js?v=9883c2f4"></script>
 </body>
 </html>
