@@ -560,3 +560,24 @@ button.of-d-tf:hover{background:rgba(255,255,255,.03)}
   .of-cell{font-size:11px;padding:7px 0}
   .of-map{max-height:65vh}
 }
+
+/* ------------------------ orden de la pagina: "Analisis a fondo" en pestañas + recorrido (dic-2026) ------------------------ */
+.of-more{margin-top:14px}
+.of-more-h{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:0 0 10px}
+.of-more-h h2{margin:0;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.of-xtabs{overflow-x:auto;scrollbar-width:none;max-width:100%}
+.of-xtabs::-webkit-scrollbar{display:none}
+.of-xtabs button{padding:8px 14px;font-size:13.5px}
+.of-more .of-hist,.of-more .of-sects{margin-bottom:0}
+.of-more [data-xpanel][hidden]{display:none}
+.of-tour-again{display:inline-block;margin-top:6px}
+.of-tour{position:fixed;inset:0;z-index:80}
+.of-tour-hole{position:fixed;border-radius:16px;box-shadow:0 0 0 9999px rgba(3,5,12,.72),0 0 0 2px var(--glow),0 0 26px rgba(79,209,255,.35);transition:left .25s,top .25s,width .25s,height .25s;pointer-events:none}
+.of-tour-tip{position:fixed;width:min(340px,calc(100vw - 16px));background:linear-gradient(170deg,#18213f,#10162c);border:1px solid rgba(79,209,255,.35);border-radius:16px;padding:14px 16px 12px;box-shadow:0 22px 50px rgba(0,0,0,.55);animation:ofFade .2s}
+.of-tour-tip small{color:var(--glow);font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+.of-tour-tip h3{margin:4px 0 6px;font-size:17px}
+.of-tour-tip p{margin:0;font-size:14px;line-height:1.55;color:#d6dcec}
+.of-tour-b{display:flex;align-items:center;gap:8px;margin-top:12px}
+.of-tour-b .of-primary{padding:8px 14px;font-size:13.5px}
+@media (prefers-reduced-motion:reduce){ .of-tour-hole{transition:none} .of-tour-tip{animation:none} }
+@media (max-width:640px){ .of-more-h{gap:8px} .of-xtabs{width:100%;display:grid;grid-template-columns:repeat(2,1fr)} .of-xtabs button{justify-content:center;padding:9px 8px;font-size:13px} }

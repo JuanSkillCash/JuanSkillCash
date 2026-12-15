@@ -307,15 +307,18 @@ const state = {
   hz: [0, 1, 2].includes(+prefs.hz) ? +prefs.hz : 2,           // memoria: 3 / 6 / 12 velas
   evf: ['all', 'up', 'dn'].includes(prefs.evf) ? prefs.evf : 'all', // bitacora: todo / alcistas / bajistas
   bt: cleanRule(prefs.bt),
-  view: prefs.view === 'map' ? 'map' : 'cols', bitunixOnly: !!prefs.bitunix, sector: null, mapAll: false,
+  view: prefs.view === 'map' ? 'map' : 'cols', xtab: ['hist', 'sect', 'mem', 'log'].includes(prefs.xtab) ? prefs.xtab : 'hist', bitunixOnly: !!prefs.bitunix, sector: null, mapAll: false,
   alerts: loadAlerts(),
   fresh: {},            // 'tf|sym' -> hora en que entro a zona extrema (para el brillo de "recien llegada")
   drawer: null,         // { sym, tf, k: velas }
   busy: false, err: null, gen: 0, prog: null,
 };
-const savePrefs = () => { try { localStorage.setItem(LS_PREFS, JSON.stringify({ pick: state.pick, useMine: state.useMine, mine: state.mine, tfSel: state.tfSel, mainTf: state.mainTf, level: state.level, side: state.side, sort: state.sort, divOnly: state.divOnly, sound: state.sound, hz: state.hz, evf: state.evf, bt: state.bt, view: state.view, bitunix: state.bitunixOnly })); } catch(e){} };
+const savePrefs = () => { try { localStorage.setItem(LS_PREFS, JSON.stringify({ pick: state.pick, useMine: state.useMine, mine: state.mine, tfSel: state.tfSel, mainTf: state.mainTf, level: state.level, side: state.side, sort: state.sort, divOnly: state.divOnly, sound: state.sound, hz: state.hz, evf: state.evf, bt: state.bt, view: state.view, bitunix: state.bitunixOnly, xtab: state.xtab })); } catch(e){} };
 function saveCache(){
-  try { localStorage.setItem(LS_DATA, JSON.stringify({ src: state.src, all: state.all.slice(0, 400), tradfi: state.tradfi, tickAt: state.tickAt, tfAt: state.tfAt, data: state.data })); }
+  const all = state.all.slice(0, 400), inAll = new Set(all.map(c => c.sym));
+  state.mine.forEach(s => { const c = state.bySym[s]; if(c && !c.tradfi && !inAll.has(s)) all.push(c); }); // "Mis activos" fuera del top 400
+  const data = {}; TF_ORDER.forEach(tf => { data[tf] = state.data[tf]; });
+  try { localStorage.setItem(LS_DATA, JSON.stringify({ src: state.src, all, tradfi: state.tradfi, tickAt: state.tickAt, tfAt: state.tfAt, data })); }
   catch(e){ try { localStorage.removeItem(LS_DATA); } catch(_){} }
 }
 function loadCache(){
@@ -343,7 +346,13 @@ function pickList(pick){
   else list.sort((a, b) => b.vol - a.vol);
   return pick.n ? list.slice(0, pick.n) : list;
 }
-function groupCoins(){
+let gcKey = '', gcVal = null;
+function groupCoins(){ // se llama muchas veces por dibujo: se guarda mientras no cambie nada de lo que la define
+  const k = [state.useMine, state.mine.join(), state.pick.mkt, state.pick.by, state.pick.n, state.bitunixOnly, state.all.length, state.tickAt, state.tradfi.length, state.tfAt, BITUNIX.at, nCoins].join('|');
+  if(k === gcKey && gcVal) return gcVal;
+  gcKey = k; gcVal = groupCoins0(); return gcVal;
+}
+function groupCoins0(){
   if(state.useMine){ const g = state.mine.map(s => state.bySym[s]).filter(Boolean).filter(c => !state.bitunixOnly || onBitunix(c)); if(g.length) return g; }
   return pickList();
 }
@@ -354,11 +363,12 @@ const visTfs = () => state.tfSel === 'all' ? TF_ORDER : [state.tfSel];
 
 /* ---------------------------------------- logos (CoinGecko) ---------------------------------------- */
 const COINS = {};
+let nCoins = 0; // cambia cada vez que llega la lista de CoinGecko (el orden por capitalizacion depende de ella)
 (function(){
   const KEY = 'skc-gp-monedas-v1';
   let cached = null;
   try { cached = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch(e){}
-  const set = list => (list || []).forEach(c => { const k = String(c.symbol || '').toUpperCase(); if(k && !COINS[k]) COINS[k] = c; });
+  const set = list => { (list || []).forEach(c => { const k = String(c.symbol || '').toUpperCase(); if(k && !COINS[k]) COINS[k] = c; }); nCoins++; };
   if(cached && cached.list) set(cached.list);
   if(cached && Date.now() - cached.t < 12 * 36e5) return;
   fetch('https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&order=market_cap_desc&per_page=250&page=1')
@@ -414,7 +424,7 @@ async function loadTickers(){
     try {
       const list = (await SOURCES[s].tickers()).filter(c => !STABLES.test(c.base)).sort((a, b) => b.vol - a.vol);
       if(list.length < 20) throw new Error('lista corta');
-      if(s !== state.src) TF_ORDER.forEach(tf => { state.data[tf] = {}; });
+      if(s !== state.src){ DTF_ORDER.forEach(tf => { state.data[tf] = {}; }); btCache.clear(); }
       state.src = s; setAll(list); state.tickAt = Date.now();
       return;
     } catch(e){ lastErr = e; }
@@ -469,11 +479,12 @@ async function cycle(force){
       showLoading(!!state.prog);
       const slow = jobs.filter(j => state.bySym[j.sym] && state.bySym[j.sym].tradfi).length;
       setLive('load', 'Olfateando ' + jobs.length + ' gráficos…' + (slow > 20 ? ' (acciones e índices cargan más despacio, ~' + Math.ceil(slow * 1.2 / 60) + ' min)' : ''));
-      let i = 0, fails = 0;
-      const work = async () => {
-        while(i < jobs.length){
+      let fails = 0;
+      const qFast = jobs.filter(j => !(state.bySym[j.sym] && state.bySym[j.sym].tradfi)), qSlow = jobs.filter(j => state.bySym[j.sym] && state.bySym[j.sym].tradfi);
+      const work = async q => {
+        while(q.length){
           if(gen !== state.gen) return;
-          const j = jobs[i++];
+          const j = q.shift();
           try {
             const asset = state.bySym[j.sym]; if(!asset){ fails++; continue; }
             const a = analyze(await klinesOf(asset, j.tf), j.tf, j.sym === BTC);
@@ -488,7 +499,7 @@ async function cycle(force){
           scheduleRender();
         }
       };
-      await Promise.all(Array.from({ length: CONC }, work));
+      await Promise.all([...Array.from({ length: CONC }, () => work(qFast)), work(qSlow), work(qSlow)]); // Hyperliquid va en fila (hlGate): 2 bastan
       if(gen !== state.gen) return;
       if(fails > jobs.length * 0.6 && fails > 5) throw new Error('fallaron las velas');
       saveCache();
@@ -568,11 +579,19 @@ function render(){
   const sc = $('ofSectChip');
   sc.hidden = !state.sector; if(state.sector){ const si = sectorInfo(state.sector); sc.innerHTML = si.ico + ' ' + esc(si.name) + ' <b>✕</b>'; }
   $('ofCols').hidden = state.view === 'map'; $('ofMap').hidden = state.view !== 'map';
-  renderReading(); renderPulse(); renderHistory(); renderSectors();
+  renderReading(); renderPulse();
   renderBoard(); if(state.view === 'map') renderMap();
-  renderMemory(); renderLog();
+  renderXtab();
   if(state.drawer && state.drawer.tab === 'det') renderDrawer();
   else if(state.drawer && state.drawer.tab === 'al' && $('ofAlNow')) $('ofAlNow').innerHTML = alNowHtml();
+}
+
+/* --- "Analisis a fondo": pestañas (solo se dibuja la abierta) --- */
+const XTABS = { hist: () => renderHistory(), sect: () => renderSectors(), mem: () => renderMemory(), log: () => renderLog() };
+function renderXtab(){
+  document.querySelectorAll('#ofXTabs [data-xtab]').forEach(b => { const on = b.dataset.xtab === state.xtab; b.classList.toggle('on', on); b.setAttribute('aria-selected', String(on)); });
+  document.querySelectorAll('[data-xpanel]').forEach(p => { p.hidden = p.dataset.xpanel !== state.xtab; });
+  XTABS[state.xtab]();
 }
 
 /* --- pulso del mercado --- */
@@ -681,6 +700,7 @@ function renderBoard(){
     const items = boardItems(tf), loaded = recsOf(tf).length, total = groupCoins().length;
     items.forEach(it => { if(it.side === 'ob') nOb++; else nOs++; if(Date.now() - it.since <= 60 * 60e3) nNew++; });
     const ob = items.filter(i => i.side === 'ob').length, os = items.length - ob;
+    if(state.view === 'map') return '';
     const body = items.length ? items.map(it => card(it, tf)).join('')
       : '<div class="of-cempty">' + (loaded < total * 0.5 ? 'Olfateando…' : 'Nada en zona extrema ahora mismo en ' + TFS[tf].label + '.<br>Aguas tranquilas 🦈') + '</div>';
     return '<section class="of-col"><header class="of-colh"><b>' + TFS[tf].label.toUpperCase() + '</b>' +
@@ -689,11 +709,13 @@ function renderBoard(){
       '<div class="of-colb">' + body + '</div></section>';
   });
   const box = $('ofCols');
+  if(state.view !== 'map'){
   const scrolls = [...box.querySelectorAll('.of-colb')].map(e => e.scrollTop);
   box.innerHTML = cols.join('');
   box.querySelectorAll('.of-colb').forEach((e, i) => { if(scrolls[i]) e.scrollTop = scrolls[i]; });
   box.style.gridAutoColumns = vis.length === 1 ? 'minmax(0,1fr)' : '';
   if(vis.length === 1){ box.querySelector('.of-colb').style.display = 'grid'; box.querySelector('.of-colb').style.gridTemplateColumns = 'repeat(auto-fill,minmax(230px,1fr))'; box.querySelector('.of-colb').style.alignContent = 'start'; }
+  }
   $('ofKpis').innerHTML = '<div class="of-kpi ob"><b>' + nOb + '</b>sobrecompradas</div><div class="of-kpi os"><b>' + nOs + '</b>sobrevendidas</div><div class="of-kpi nw"><b>' + nNew + '</b>nuevas última hora</div>';
   $('ofCount').textContent = groupLabel() + ' · ' + groupCoins().length + ' activos en zona ' + state.level + '/' + (100 - state.level) + (state.view === 'map' ? '. Mapa: cada fila es un activo y cada casilla su RSI en esa temporalidad (las encendidas están en zona extrema). Toca una para ver el detalle.' : ', agrupadas por temporalidad. Toca una tarjeta para ver el detalle.');
 }
@@ -1253,7 +1275,7 @@ function detHtml(){
     (x >= 3 ? '<span class="of-tag x3">Triple olfato: ' + (xs === 'ob' ? 'sobrecomprada' : 'sobrevendida') + ' en ' + x + ' temporalidades</span>' : '');
   // resumen de todas las temporalidades en una frase
   const have = DTF_ORDER.map(t => state.data[t][d.sym]).filter(Boolean);
-  const nOb = have.filter(o => o.rsi >= 70).length, nOs = have.filter(o => o.rsi <= 30).length;
+  const nOb = have.filter(o => sideOf(o.rsi) === 'ob').length, nOs = have.filter(o => sideOf(o.rsi) === 'os').length;
   const mood = have.length < 5 ? '' : nOb >= 3 && nOb > nOs ? 'Está <b class="z-ob">caliente</b> en ' + nOb + ' de ' + have.length + ' temporalidades.' : nOs >= 3 && nOs > nOb ? 'Está <b class="z-os">fría</b> en ' + nOs + ' de ' + have.length + ' temporalidades.' : 'Sin extremos fuertes en la mayoría de temporalidades.';
   const rows = DTF_ORDER.map(t => {
     const o = state.data[t][d.sym], zz = o ? zoneOf(o.rsi) : null;
@@ -1530,7 +1552,8 @@ $('ofSide').addEventListener('click', e => { const b = e.target.closest('[data-s
 $('ofLevel').addEventListener('change', e => { state.level = +e.target.value; savePrefs(); render(); });
 $('ofSort').addEventListener('change', e => { state.sort = e.target.value; savePrefs(); render(); });
 $('ofDivOnly').addEventListener('click', () => { state.divOnly = !state.divOnly; savePrefs(); render(); });
-$('ofSearch').addEventListener('input', e => { state.q = e.target.value; render(); });
+let qT = 0;
+$('ofSearch').addEventListener('input', e => { state.q = e.target.value; clearTimeout(qT); qT = setTimeout(render, 180); });
 $('ofSearch').addEventListener('keydown', e => { if(e.key === 'Escape'){ e.target.value = ''; state.q = ''; render(); } });
 $('ofRefresh').addEventListener('click', () => cycle(true));
 $('ofSound').addEventListener('click', () => { state.sound = !state.sound; savePrefs(); render(); if(state.sound) beep('ob'); });
@@ -1629,6 +1652,7 @@ $('ofShareGo').addEventListener('click', async () => {
   if(!shareBlob) return;
   try { await navigator.share({ files: [new File([shareBlob], 'olfato-del-cazador.png', { type: 'image/png' })], title: 'Olfato del Cazador', text: 'Así está el mercado ahora · juanskillcash.com' }); } catch(e){}
 });
+$('ofXTabs').addEventListener('click', e => { const b = e.target.closest('[data-xtab]'); if(b && b.dataset.xtab !== state.xtab){ state.xtab = b.dataset.xtab; savePrefs(); renderXtab(); } });
 $('ofMemTf').addEventListener('click', e => { const b = e.target.closest('[data-mtf]'); if(b){ state.mainTf = b.dataset.mtf; savePrefs(); render(); } });
 $('ofMemHz').addEventListener('click', e => { const b = e.target.closest('[data-hz]'); if(b){ state.hz = +b.dataset.hz; savePrefs(); renderMemory(); } });
 $('ofMemHelpBtn').addEventListener('click', e => { const h = $('ofMemHelp'); h.hidden = !h.hidden; e.currentTarget.setAttribute('aria-expanded', String(!h.hidden)); });
@@ -1661,12 +1685,74 @@ $('ofMineList').addEventListener('change', e => {
 $('ofMineClear').addEventListener('click', () => { tmpMine = []; renderPicker(); });
 $('ofMineUse').addEventListener('click', () => { if(!tmpMine.length) return; state.mine = tmpMine.slice(); state.useMine = true; savePrefs(); closePicker(); restart(); });
 
+/* con la pestaña escondida no se recalcula el radar, pero las alertas siguen vigilando (el texto lo promete) */
+let alBusy = false;
+async function alertTick(){
+  if(alBusy || state.busy) return;
+  const now = Date.now(), seen = new Set();
+  const todo = state.alerts.filter(a => !a.fired && state.bySym[a.sym]).filter(a => {
+    const k = a.sym + '|' + a.tf, r = state.data[a.tf][a.sym]; if(seen.has(k)) return false; seen.add(k);
+    return !r || now - r.at > staleOf(state.bySym[a.sym], a.tf);
+  });
+  if(!todo.length) return;
+  alBusy = true;
+  try {
+    for(const a of todo){
+      try { const x = analyze(await klinesOf(state.bySym[a.sym], a.tf), a.tf, a.sym === BTC); if(x){ state.data[a.tf][a.sym] = x; checkAlerts(a.sym, a.tf, x.rsi); } } catch(e){}
+    }
+  } finally { alBusy = false; }
+}
 setInterval(() => {
-  if(document.hidden) return;
+  if(document.hidden){ alertTick(); return; }
   if(!state.busy && (pendingJobs().length || Date.now() - state.tickAt > 60e3)) cycle();
   else if(!state.busy && !state.err) setLive('ok');
 }, 30e3);
 document.addEventListener('visibilitychange', () => { if(!document.hidden && !state.busy) cycle(); });
+
+/* ------------------------------------ recorrido de bienvenida ------------------------------------
+   5-6 pasos la primera vez (se guarda en el navegador); se puede repetir desde "¿Cómo se lee?". */
+const LS_TOUR = 'skc-olfato-recorrido-v1';
+const TOUR = [
+  ['#ofRead', '🦈 La lectura del cazador', 'Aquí te resumo en palabras cómo está el mercado ahora mismo. Si solo tienes 10 segundos, lee esto.'],
+  ['.of-pulse', '🌡️ La temperatura', 'El RSI promedio de tus activos: <b class="z-ob">rojo</b> = caliente (subieron mucho), <b class="z-os">verde</b> = frío (cayeron mucho). Toca una temporalidad para cambiarla.'],
+  ['#ofCoinsBtn', '🎯 ¿Qué quieres olfatear?', 'Elige el grupo: las criptos más grandes, acciones, índices, oro… o arma tu propia lista con “Elegir a mano”.'],
+  ['#ofBoard', '📡 El radar', 'Cada columna es una temporalidad y muestra solo las monedas en zona extrema. <b>Toca una tarjeta</b> para ver su detalle, probar una regla con el pasado o crearle una alerta.'],
+  ['#ofMore', '🔎 Análisis a fondo', 'Cuando quieras más: el historial de la temperatura, los sectores (memes, IA…), la memoria del tiburón y la bitácora de cruces.'],
+  ['#ofAlertsBtn', '🔔 Tus alertas', 'Aquí ves todas las alertas que creaste. Te aviso mientras esta página esté abierta, aunque estés en otra pestaña.'],
+];
+let tourI = -1;
+function tourPlace(){
+  if(tourI < 0) return;
+  const el = document.querySelector(TOUR[tourI][0]), hole = $('ofTourHole'), tip = $('ofTourTip'); if(!el) return;
+  const r = el.getBoundingClientRect(), vw = innerWidth, vh = innerHeight, pad = 6;
+  const top = Math.max(8, r.top - pad), bot = Math.min(vh - 8, r.bottom + pad);
+  Object.assign(hole.style, { left: Math.max(6, r.left - pad) + 'px', top: top + 'px', width: Math.min(vw - 12, r.width + pad * 2) + 'px', height: Math.max(0, bot - top) + 'px' });
+  const th = tip.offsetHeight, tw = tip.offsetWidth;
+  let y = bot + 12 + th < vh ? bot + 12 : top - 12 - th > 0 ? top - 12 - th : vh - th - 12;
+  tip.style.top = Math.max(8, y) + 'px';
+  tip.style.left = Math.max(8, Math.min(vw - tw - 8, r.left + r.width / 2 - tw / 2)) + 'px';
+}
+function tourShow(i){
+  if(i < 0 || i >= TOUR.length){ tourEnd(); return; }
+  tourI = i; const [sel, t, txt] = TOUR[i], el = document.querySelector(sel);
+  if(!el){ tourShow(i + 1); return; }
+  $('ofTour').hidden = false;
+  $('ofTourTip').innerHTML = '<small>' + (i + 1) + ' de ' + TOUR.length + '</small><h3>' + t + '</h3><p>' + txt + '</p>' +
+    '<div class="of-tour-b"><button class="of-link" data-tour="skip">Saltar</button><span class="of-grow"></span>' + (i ? '<button class="of-link" data-tour="prev">← Atrás</button>' : '') +
+    '<button class="of-primary" data-tour="next">' + (i === TOUR.length - 1 ? '¡Listo!' : 'Siguiente →') + '</button></div>';
+  const r = el.getBoundingClientRect();
+  if(r.top < 70 || r.bottom > innerHeight - 40) el.scrollIntoView({ block: r.height > innerHeight * 0.6 ? 'start' : 'center' });
+  tourPlace(); setTimeout(tourPlace, 120); setTimeout(tourPlace, 450);
+  $('ofTourTip').querySelector('[data-tour="next"]').focus({ preventScroll: true });
+}
+function tourEnd(){ tourI = -1; $('ofTour').hidden = true; try { localStorage.setItem(LS_TOUR, '1'); } catch(e){} }
+$('ofTourTip').addEventListener('click', e => { const b = e.target.closest('[data-tour]'); if(!b) return; const k = b.dataset.tour; if(k === 'skip') tourEnd(); else tourShow(tourI + (k === 'next' ? 1 : -1)); });
+$('ofTour').addEventListener('click', e => { if(e.target === $('ofTour') || e.target === $('ofTourHole')) tourShow(tourI + 1); });
+document.addEventListener('keydown', e => { if(tourI < 0) return; if(e.key === 'Escape'){ e.stopImmediatePropagation(); tourEnd(); } else if(e.key === 'ArrowRight') tourShow(tourI + 1); else if(e.key === 'ArrowLeft' && tourI) tourShow(tourI - 1); }, true);
+addEventListener('resize', tourPlace); addEventListener('scroll', tourPlace, { passive: true });
+$('ofTourAgain').addEventListener('click', () => { $('ofHelp').hidden = true; $('ofHelpBtn').setAttribute('aria-expanded', 'false'); scrollTo(0, 0); tourShow(0); });
+let tourSeen = false; try { tourSeen = !!localStorage.getItem(LS_TOUR); } catch(e){ tourSeen = true; }
+if(!tourSeen && !window.__olfatoNoTour) setTimeout(() => { if(state.drawer || !$('ofModalBg').hidden || !$('ofShareBg').hidden) return; tourShow(0); }, 1500);
 
 /* ------------------------------------------- arranque ------------------------------------------- */
 loadCache();
@@ -1674,5 +1760,5 @@ render(); renderAlertsBtn();
 if(state.bitunixOnly) loadBitunix().then(() => restart()).catch(() => {});
 cycle();
 setTimeout(loadSectors, 2500);
-window.SKCOlfato = { state, rsiSeries, divergence, analyze, sideOf, barsIn, backtest, zoneStats, events, checkAlerts }; // para las pruebas
+window.SKCOlfato = { state, rsiSeries, divergence, analyze, sideOf, barsIn, backtest, zoneStats, events, checkAlerts, alertTick }; // para las pruebas
 })();
