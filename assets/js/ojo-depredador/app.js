@@ -28,14 +28,14 @@ if(!LW || !D){ $('#bcStatus').hidden = false; $('#bcStatus').textContent = 'No s
 const ASSETS = {
   btc: { name: 'Bitcoin', short: 'BTC', ids: ['BINANCE:BTCUSDT', 'HL:BTCUSDC.P'], dot: '#f7931a' },
   eth: { name: 'Ethereum', short: 'ETH', ids: ['BINANCE:ETHUSDT', 'HL:ETHUSDC.P'], dot: '#8c8cff' },
-  oro: { name: 'Oro', short: 'XAU', ids: ['BINANCE:PAXGUSDT', 'HLX:GOLD.P'], dot: '#e3b341' },
 };
-const TFS = ['1m', '3m', '5m', '15m', '30m', '1h', '2h', '4h', '1d'];
-const TF_LABEL = { '1m': '1m', '3m': '3m', '5m': '5m', '15m': '15m', '30m': '30m', '1h': '1H', '2h': '2H', '4h': '4H', '1d': '1D' };
+// solo los pares y temporalidades que pasaron el estudio (Juan, 15-dic-2026: "deja solo lo que funciona")
+const TFS = ['2h', '4h', '1d'];
+const TF_LABEL = { '2h': '2H', '4h': '4H', '1d': '1D' };
 const HIST = 5000;
 const C_UP = '#00e5a0', C_DN = '#ff2e63', C_BE = '#ffe600';
 const SALIDA = { stop: 'Stop', cruce: 'Cruce de EMAs en contra', objetivo: 'Objetivo', parcial: 'Parcial' };
-const STORE_STATE = 'skc-ojo-estado-v1', STORE_LAB = 'skc-ojo-lab-v1';
+const STORE_STATE = 'skc-ojo-estado-v1', STORE_LAB = 'skc-ojo-lab-v2';
 const state = { asset: 'btc', tf: '4h', tab: 'grafico' };
 try { Object.assign(state, JSON.parse(localStorage.getItem(STORE_STATE) || '{}')); } catch(e){}
 if(!ASSETS[state.asset]) state.asset = 'btc';
@@ -346,8 +346,8 @@ function renderStudy(){
   if(!study){ el.hidden = true; return; }
   el.hidden = false;
   const es = study.estudio, rec = study.rec || {};
-  let html = '<div class="bc-study-head"><h3>Estudio completo de SkillCash</h3><span class="bc-dim">Binance 2019 → dic-2026 (1m, 3m y 5m desde 2022) · comisiones incluidas</span></div>' +
-    '<p class="bc-study-sum">Es un <b>seguidor de tendencia</b> que solo compra: funciona en <b>Bitcoin y Ethereum en 2H, 4H y 1D</b>. De 15m para abajo pierde siempre (ruido y comisiones); 30m y 1H quedan al límite. En el oro solo ganó cuando el oro subió fuerte (2024-2025).</p>' +
+  let html = '<div class="bc-study-head"><h3>Estudio completo de SkillCash</h3><span class="bc-dim">Binance 2019 → dic-2026 · comisiones incluidas</span></div>' +
+    '<p class="bc-study-sum">Es un <b>seguidor de tendencia</b> que solo compra. Aquí quedan solo los pares y temporalidades que ganaron en el estudio (2019-2023) y también en la comprobación (2024-2026): <b>Bitcoin y Ethereum en 2H, 4H y 1D</b>. Las demás (1m a 1H y el oro) se quitaron porque pierden.</p>' +
     '<div class="bc-lab-grid-wrap"><table class="bc-lab-grid bc-study-grid">' + head() + '<tbody>';
   TFS.forEach(tf => {
     html += '<tr><th>' + TF_LABEL[tf] + '</th>';
@@ -395,7 +395,7 @@ function renderLab(){
   renderStudy();
   const grid = $('#bcLabGrid');
   if(!lab || !lab.cells || !Object.keys(lab.cells).length){
-    grid.innerHTML = '<tbody><tr><td class="bc-lab-empty">Toca <b>Probar todo</b> para medir el indicador en las últimas 5.000 velas de Bitcoin, Ethereum y oro, en las 9 temporalidades.</td></tr></tbody>';
+    grid.innerHTML = '<tbody><tr><td class="bc-lab-empty">Toca <b>Probar todo</b> para medir el indicador en las últimas 5.000 velas de Bitcoin y Ethereum en 2H, 4H y 1D.</td></tr></tbody>';
     return;
   }
   let html = head() + '<tbody>';
