@@ -1284,6 +1284,12 @@ document.querySelectorAll('[data-open-olfato]').forEach(btn => btn.addEventListe
 }));
 // dic-2026: "Barreras de Coral" (herramienta 5 de La Guarida) = pagina propia /herramientas/barreras-de-coral
 // (codigo en assets/js/barreras-coral/). La pagina tiene su propio candado por si alguien entra con el link.
+// dic-2026: "Brújula del Océano" (herramienta 4 de La Guarida) = pagina propia /herramientas/brujula-del-oceano
+// (codigo en assets/js/brujula/). La pagina tiene su propio candado por si alguien entra con el link.
+document.querySelectorAll('[data-open-brujula]').forEach(btn => btn.addEventListener('click', async () => {
+  if(!(await guaridaToolAllowed())) return;
+  location.href = '/herramientas/brujula-del-oceano';
+}));
 document.querySelectorAll('[data-open-barreras]').forEach(btn => btn.addEventListener('click', async () => {
   if(!(await guaridaToolAllowed())) return;
   location.href = '/herramientas/barreras-de-coral';

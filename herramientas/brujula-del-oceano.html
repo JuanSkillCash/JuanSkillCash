@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- Brújula del Océano (dic-2026, EN PRUEBAS). Herramienta 4 de La Guarida. Pagina hecha a mano: NO la genera
+     scripts/build_pages.py. assets/js/brujula/app.js solo dibuja: el calculo lo hace el servidor de SkillCash.
+     Cerrada como el resto de La Guarida. Al cambiar un .js/.css de aqui, actualizar su ?v= (sha1, 8 caracteres). -->
+<meta name="robots" content="noindex">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data:; connect-src 'self' https://skillcash-brujula.juanchodigital86.workers.dev https://nbvgyouzjscwtfukzxok.supabase.co https://data-api.binance.vision wss://data-stream.binance.vision https://api.hyperliquid.xyz wss://api.hyperliquid.xyz; object-src 'none'; base-uri 'self'; form-action 'self'">
+<title>Brújula del Océano – SkillCash Tools</title>
+<meta name="description" content="Brújula del Océano: la tendencia con su calidad, señales de giro con stop y objetivos, y el estudio de dónde funciona.">
+<meta name="theme-color" content="#0b1020">
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/css/barreras-coral.css?v=d8dce4b2">
+<link rel="stylesheet" href="/assets/css/brujula.css?v=abf8bf87">
+</head>
+<body>
+<div class="bc-app" id="boApp">
+  <header class="bc-top">
+    <a class="bc-back" href="/herramientas/rangos" title="Volver a La Guarida"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg><span>La Guarida</span></a>
+    <div class="bc-brand">
+      <span class="bc-logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg></span>
+      <h1>Brújula del Océano</h1>
+      <span class="bc-pill">EN PRUEBAS</span>
+    </div>
+    <nav class="bc-tabs" role="tablist" aria-label="Vista">
+      <button type="button" role="tab" class="bc-tab" data-tab="grafico" aria-selected="true">Gráfico</button>
+      <button type="button" role="tab" class="bc-tab" data-tab="lab" aria-selected="false">¿Dónde funciona?</button>
+    </nav>
+  </header>
+
+  <div class="bc-bar">
+    <div class="bc-seg" id="boAssets" role="radiogroup" aria-label="Activo"></div>
+    <div class="bc-seg bc-tfs" id="boTfs" role="radiogroup" aria-label="Temporalidad"></div>
+    <span class="bo-badge" id="boBadge" hidden></span>
+    <div class="bc-quote" id="boQuote" aria-live="polite"></div>
+  </div>
+
+  <main class="bc-main">
+    <section class="bc-view" id="boChartView" data-view="grafico">
+      <div class="bc-chart-wrap">
+        <div class="bc-chart" id="boChart"></div>
+        <div class="bc-stats bo-stats" id="boStats" data-pos="tr" hidden></div>
+        <div class="bc-status" id="boStatus" hidden></div>
+      </div>
+      <div class="bc-foot" id="boFoot"></div>
+    </section>
+
+    <section class="bc-view bo-lab" id="boLabView" data-view="lab" hidden>
+      <h2>¿Dónde funciona la Brújula?</h2>
+      <p>Estudio de SkillCash con toda la historia disponible (Bitcoin y Ethereum desde 2017, oro desde 2020), con comisiones de 0,1 % por operación. Los ajustes se eligieron con los años viejos y se <b>comprobaron en años que no se usaron</b> (2023-2026; oro 2024-2026). Los números de abajo son de esos años de comprobación.</p>
+      <div class="bo-verdict" id="boVerdict"></div>
+      <table class="bo-grid" id="boGrid"></table>
+      <ul class="bo-help">
+        <li><b>R</b> es lo que arriesgas en cada operación (de la entrada al stop). <b>+0,15 R</b> = en promedio cada operación ganó el 15 % de lo arriesgado, ya con comisiones.</li>
+        <li><b>Ventaja</b> = cuánto mejor le fue que a entradas al azar con el mismo stop, la misma dirección y el mismo tiempo. Es lo que dice si el indicador sirve o si solo era la tendencia del mercado.</li>
+        <li>⭐ <b>Recomendada</b>: positiva en los años de ajuste y en los de comprobación, con al menos 100 operaciones y la mayoría de los años en verde. <b>Prometedora</b>: va bien pero con pocas operaciones (puede ser suerte).</li>
+        <li>Las señales salen solo con velas cerradas: no se repintan. Si en una vela se tocan el stop y un objetivo, cuenta el stop.</li>
+      </ul>
+    </section>
+  </main>
+
+  <div class="bc-lock" id="boLock" hidden>
+    <div class="bc-lock-card">
+      <div class="bc-lock-ico" aria-hidden="true">🚧</div>
+      <h2>Brújula del Océano está en construcción</h2>
+      <p>Muy pronto se desbloquea con tu tiburón. Mientras tanto la estamos probando.</p>
+      <a class="bc-btn bc-primary" href="/herramientas/rangos">Volver a La Guarida</a>
+    </div>
+  </div>
+</div>
+
+<script src="/assets/vendor/lightweight-charts-5.3.0/lightweight-charts.standalone.production.js"></script>
+<script src="/assets/js/grafico-pro/datos.js?v=6aa549ab"></script>
+<script src="/assets/js/grafico-pro/mercados.js?v=23042c52"></script>
+<script src="/assets/js/brujula/app.js?v=9d0b073d"></script>
+</body>
+</html>
