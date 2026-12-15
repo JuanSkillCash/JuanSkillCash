@@ -295,14 +295,15 @@ async function loadServer(){
   const syms = state.all.length ? radarSyms() : [];
   const f = await api('/radar', { syms });
   if(!f || !Array.isArray(f.all) || f.all.length < 50 || !f.data) throw new Error('foto');
-  if(Date.now() - f.at > 10 * 60e3) throw new Error('foto vieja');
   if(state.src !== 'srv'){ DTF_ORDER.forEach(tf => { state.data[tf] = {}; }); }
   state.src = 'srv';
   state.tradfi = tradfiList(f.hl); state.tfAt = Date.now();
   setAll(f.all.filter(c => !STABLES.test(c.base))); state.tickAt = Date.now();
   if(f.sect && Object.keys(f.sect).length){ SECT.map = f.sect; SECT.srv = true; } else setTimeout(loadSectors, 0);
-  SRV.cov = new Set(f.cov || []); SRV.asked = new Set(syms); SRV.ok = true; SRV.at = Date.now(); SRV.err = null;
-  TF_ORDER.forEach(tf => Object.entries(f.data[tf] || {}).forEach(([sym, a]) => { const o = state.data[tf][sym]; if(!o || o.at < a.at) putRec(sym, tf, a); }));
+  // PLAN B: si el radar armado del servidor se quedo atras (mas de 3 min), cada grafico se pide calculado al momento
+  SRV.stale = Date.now() - f.at > 3 * 60e3;
+  SRV.cov = SRV.stale ? new Set() : new Set(f.cov || []); SRV.asked = new Set(syms); SRV.ok = true; SRV.at = Date.now(); SRV.err = null;
+  if(!SRV.stale) TF_ORDER.forEach(tf => Object.entries(f.data[tf] || {}).forEach(([sym, a]) => { const o = state.data[tf][sym]; if(!o || o.at < a.at) putRec(sym, tf, a); }));
   if(!syms.length) return loadServer(); // primera vez: ya se sabe que activos hay, ahora el radar de tu grupo
   return true;
 }
@@ -359,7 +360,12 @@ async function cycle(force){
   try {
     if(force || !state.all.length || Date.now() - state.tickAt > 60e3 || radarMissing()){
       setLive('load', 'Conectando con el servidor…');
-      await loadServer(); render();
+      try { await loadServer(); }
+      catch(e){ // PLAN B: sin radar armado pero con la lista de activos ya conocida, se piden los calculos uno a uno
+        if(e.code === 'sesion' || !state.all.length) throw e;
+        SRV.cov = new Set(); SRV.stale = true;
+      }
+      render();
     }
     if(gen !== state.gen) return;
     const jobs = pendingJobs(force);
