@@ -783,8 +783,8 @@ function sectorRows(){
 function renderSectors(){
   const box = $('ofSectors'), list = sectorRows(), tf = state.mainTf;
   $('ofSectTf').innerHTML = TF_ORDER.map(t => '<button data-mtf="' + t + '"' + (t === tf ? ' class="on"' : '') + '>' + TFS[t].label + '</button>').join('');
-  $('ofSectSub').innerHTML = 'Temperatura de cada familia de activos en <b>' + TFS[tf].label + '</b>. Toca una para ver solo esas en el radar.';
-  if(!list.length){ box.innerHTML = '<p class="of-empty">' + (!Object.keys(SECT.map).length ? 'Ordenando las monedas por sector…' : 'Con este grupo de activos no hay suficientes de un mismo sector (mínimo 3). Prueba con más monedas en “Activos”.') + '</p>'; return; }
+  $('ofSectSub').innerHTML = 'Temperatura de cada narrativa en <b>' + TFS[tf].label + '</b>. Toca una para ver solo esas en el radar.';
+  if(!list.length){ box.innerHTML = '<p class="of-empty">' + (!Object.keys(SECT.map).length ? 'Ordenando las monedas por narrativa…' : 'Con este grupo de activos no hay suficientes de una misma narrativa (mínimo 3). Prueba con más monedas en “Activos”.') + '</p>'; return; }
   box.innerHTML = list.map(s => {
     const z = zoneOf(s.avg), w = TEMP_WORD[tempClass(s.avg)];
     return '<button class="of-sec' + (state.sector === s.id ? ' on' : '') + '" data-sector="' + esc(s.id) + '" style="--zc:' + z.color + '">' +
@@ -812,7 +812,7 @@ function readingParts(){
     if(big.length >= 3){
       const cnt = {}; big.forEach(r => sectorsOf(r.coin).forEach(id => { cnt[id] = (cnt[id] || 0) + 1; }));
       const best = Object.entries(cnt).sort((a, b) => b[1] - a[1])[0];
-      if(best && best[1] / big.length >= 0.4) s2 += ' — ' + (best[1] / big.length >= 0.75 ? 'casi todas las ' : 'muchas de las ') + (big === ob ? 'sobrecompradas' : 'sobrevendidas') + ' son de <b>' + esc(sectorInfo(best[0]).name) + '</b>';
+      if(best && best[1] / big.length >= 0.4) s2 += ' — ' + (best[1] / big.length >= 0.75 ? 'casi todas las ' : 'muchas de las ') + (big === ob ? 'sobrecompradas' : 'sobrevendidas') + ' son de ' + (best[0].startsWith('tf:') ? '' : 'la narrativa ') + '<b>' + esc(sectorInfo(best[0]).name) + '</b>';
     }
     out.push(s2 + '.');
   }
@@ -1593,7 +1593,7 @@ const TOUR = [
   ['.of-pulse', '🌡️ La temperatura', 'El RSI promedio de tus activos: <b class="z-ob">rojo</b> = caliente (subieron mucho), <b class="z-os">verde</b> = frío (cayeron mucho). Toca una temporalidad para cambiarla.'],
   ['#ofCoinsBtn', '🎯 ¿Qué quieres olfatear?', 'Elige el grupo: las criptos más grandes, acciones, índices, oro… o arma tu propia lista con “Elegir a mano”.'],
   ['#ofBoard', '📡 El radar', 'Cada columna es una temporalidad y muestra solo las monedas en zona extrema. <b>Toca una tarjeta</b> para ver su detalle, probar una regla con el pasado o crearle una alerta.'],
-  ['#ofMore', '🔎 Análisis a fondo', 'Cuando quieras más: el historial de la temperatura, los sectores (memes, IA…), la memoria del tiburón y la bitácora de cruces.'],
+  ['#ofMore', '🔎 Análisis a fondo', 'Cuando quieras más: el historial de la temperatura, las narrativas (memes, IA, RWA…), la memoria del tiburón y la bitácora de cruces.'],
   ['#ofAlertsBtn', '🔔 Tus alertas', 'Aquí ves todas las alertas que creaste. Te aviso mientras esta página esté abierta, aunque estés en otra pestaña.'],
 ];
 let tourI = -1;

@@ -42,8 +42,8 @@
       <li>Cada <b>columna</b> es una temporalidad y muestra solo las monedas que están en zona extrema: <b class="z-ob">sobrecompradas</b> (subieron mucho y muy rápido) o <b class="z-os">sobrevendidas</b> (cayeron mucho y muy rápido). Con <b>Zona</b> eliges qué tan extremas: 70/30 (normal), 80/20 (estricta) o 60/40 (amplia).</li>
       <li><b>“hace 45 min”</b> es desde cuándo está en esa zona. <b>NUEVA</b> = acaba de entrar. <b>×3</b> = está igual de extrema en 3 o más temporalidades a la vez. <b>Div.</b> = divergencia: el precio hace un nuevo mínimo (o máximo) pero el RSI no lo acompaña.</li>
       <li><b>La memoria del tiburón</b> te muestra qué hizo el precio después de entrar en cada zona; la <b>Bitácora</b>, las monedas que acaban de entrar o salir de zona extrema. Al tocar una moneda: <b>Máquina del tiempo</b> (prueba una regla con el pasado) y <b>Alertas</b> (🔔 te aviso cuando el RSI llegue a tu nivel, con esta página abierta).</li>
-      <li><b>La lectura del cazador</b> te resume el mercado en palabras; el <b>Historial</b> muestra cómo cambió la temperatura junto al precio de Bitcoin; el <b>Radar por sectores</b> te dice qué familia (memes, IA…) está caliente o fría. En el radar puedes cambiar a la vista <b>Mapa</b> (todas tus monedas en todas las temporalidades), filtrar <b>Solo Bitunix</b> y ver <b>“+30 vs BTC”</b> cuando una moneda va en contra de Bitcoin (sube fuerte con Bitcoin débil, o cae con Bitcoin fuerte).</li>
-      <li>Más abajo, en <b>Análisis a fondo</b>, están en pestañas el Historial, los Sectores, la Memoria y la Bitácora.</li>
+      <li><b>La lectura del cazador</b> te resume el mercado en palabras; el <b>Historial</b> muestra cómo cambió la temperatura junto al precio de Bitcoin; el <b>Radar de narrativas</b> te dice qué narrativa (memes, IA, RWA…) está caliente o fría. En el radar puedes cambiar a la vista <b>Mapa</b> (todas tus monedas en todas las temporalidades), filtrar <b>Solo Bitunix</b> y ver <b>“+30 vs BTC”</b> cuando una moneda va en contra de Bitcoin (sube fuerte con Bitcoin débil, o cae con Bitcoin fuerte).</li>
+      <li>Más abajo, en <b>Análisis a fondo</b>, están en pestañas el Historial, las Narrativas, la Memoria y la Bitácora.</li>
       <li>No es una señal de compra o venta: una moneda puede seguir sobrecomprada o sobrevendida mucho tiempo. Úsalo para saber <b>dónde mirar</b> y confírmalo en el gráfico.</li>
     </ul>
     <button class="of-link of-tour-again" id="ofTourAgain">▶ Ver el recorrido de bienvenida</button>
@@ -110,7 +110,7 @@
       </label>
       <button class="of-tog" id="ofDivOnly" aria-pressed="false">Con divergencia</button>
       <button class="of-tog of-btx" id="ofBitunix" aria-pressed="false" title="Mostrar solo activos que se pueden operar en Bitunix"><img src="/assets/img/exchanges/bitunix.png" alt="" width="16" height="16">Solo Bitunix</button>
-      <button class="of-tog of-sectchip" id="ofSectChip" hidden title="Quitar el filtro de sector"></button>
+      <button class="of-tog of-sectchip" id="ofSectChip" hidden title="Quitar el filtro de narrativa"></button>
       <label class="of-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg>
         <input id="ofSearch" type="search" placeholder="Buscar…" autocomplete="off" spellcheck="false" aria-label="Buscar moneda">
       </label>
@@ -127,7 +127,7 @@
   <!-- ANALISIS A FONDO: pestañas (solo se calcula la abierta) -->
   <section class="of-more" id="ofMore">
     <div class="of-more-h"><h2>Análisis a fondo</h2>
-      <div class="of-seg of-xtabs" id="ofXTabs" role="tablist" aria-label="Análisis a fondo"><button role="tab" data-xtab="hist" class="on">📈 Historial</button><button role="tab" data-xtab="sect">🧭 Sectores</button><button role="tab" data-xtab="mem">🧠 Memoria</button><button role="tab" data-xtab="log">📓 Bitácora</button></div>
+      <div class="of-seg of-xtabs" id="ofXTabs" role="tablist" aria-label="Análisis a fondo"><button role="tab" data-xtab="hist" class="on">📈 Historial</button><button role="tab" data-xtab="sect">🧭 Narrativas</button><button role="tab" data-xtab="mem">🧠 Memoria</button><button role="tab" data-xtab="log">📓 Bitácora</button></div>
     </div>
     <section class="of-pcard of-hist" data-xpanel="hist" role="tabpanel">
       <div class="of-memh"><div><h2>📈 Historial de la temperatura</h2><p id="ofHistSub"></p></div><div class="of-mtf" id="ofHistTf" role="group" aria-label="Temporalidad"></div></div>
@@ -136,7 +136,7 @@
       <div class="of-streaks" id="ofStreaks"></div>
     </section>
     <section class="of-pcard of-sects" data-xpanel="sect" role="tabpanel" hidden>
-      <div class="of-memh"><div><h2>🧭 Radar por sectores</h2><p id="ofSectSub"></p></div><div class="of-mtf" id="ofSectTf" role="group" aria-label="Temporalidad"></div></div>
+      <div class="of-memh"><div><h2>🧭 Radar de narrativas</h2><p id="ofSectSub"></p></div><div class="of-mtf" id="ofSectTf" role="group" aria-label="Temporalidad"></div></div>
       <div class="of-secs" id="ofSectors"></div>
     </section>
     <div class="of-pcard of-memo" data-xpanel="mem" role="tabpanel" hidden>
@@ -218,6 +218,6 @@
 </div>
 <script src="/assets/js/grafico-pro/datos.js?v=a7b7263e"></script>
 <script src="/assets/js/grafico-pro/mercados.js?v=23042c52"></script>
-<script src="/assets/js/olfato.js?v=f55eb136"></script>
+<script src="/assets/js/olfato.js?v=5fd47aa3"></script>
 </body>
 </html>
