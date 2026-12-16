@@ -41,3 +41,5 @@
 .bo-how{color:var(--bc-text-2);line-height:1.55;font-size:14px}
 .bo-how li{margin:6px 0}
 @media (max-width:700px){.bc-stats[data-pos="tr"]{top:44px;left:8px;right:auto}.bo-sheet{top:auto;height:85vh;width:100vw;border-left:0;border-top:1px solid var(--bc-border-2);border-radius:16px 16px 0 0}}
+.bo-maxlev{color:#f2b33d}
+.bo-maxlev b{color:#f2b33d}
