@@ -57,7 +57,7 @@
       <div class="bc-lab-head">
         <div>
           <h2>Laboratorio: ¿dónde funciona mejor?</h2>
-          <p class="bc-lab-sub">Arriba, el <b>estudio completo</b> de SkillCash: Binance desde 2019, con comisiones, y comprobado en 2024-2026 (años que no se usaron para ajustar). Abajo, una <b>prueba rápida</b> con las últimas 5.000 velas de cada par y temporalidad.</p>
+          <p class="bc-lab-sub">Arriba, la <b>auditoría</b> de SkillCash: Binance desde 2017, máximo 15 velas por operación, con comisiones y funding, ajustada con 2017-2022 y comprobada en 2023-2026. Abajo, una <b>prueba rápida</b> con las últimas 5.000 velas de cada combinación ganadora.</p>
         </div>
         <div class="bc-lab-ctrls"><button type="button" class="bc-btn bc-primary" id="bcLabRun">Probar todo</button></div>
       </div>
@@ -68,10 +68,11 @@
       <details class="bc-help">
         <summary>¿Cómo leer estos números?</summary>
         <ul>
-          <li><b>Factor de beneficio (PF)</b>: lo ganado dividido entre lo perdido. Más de 1 = gana; 2 = gana el doble de lo que pierde.</li>
-          <li><b>Neto</b>: cómo habría crecido la cuenta usando todo el capital en cada operación (sin apalancamiento), con comisiones.</li>
-          <li><b>R</b> es lo que arriesgas en cada operación (de la entrada al stop inicial).</li>
-          <li>Es un seguidor de tendencia: acierta pocas veces (2 o 3 de cada 10), pero las ganadoras son mucho más grandes que las perdedoras. Muchas salidas quedan en cero o casi cero porque el stop sube a la entrada.</li>
+          <li><b>R</b> es lo que arriesgas en cada operación (de la entrada al stop inicial). <b>Neto (1 %)</b>: cómo habría crecido la cuenta arriesgando 1 % por operación.</li>
+          <li><b>12x</b>: tu forma de operar (cierras 1/4 en +20, +30, +40 y +50 % del margen, stop a la entrada en +20 %). El número es el % del margen promedio por operación, con comisión normal o con orden límite.</li>
+          <li><b>Factor de beneficio (PF)</b>: lo ganado dividido entre lo perdido. Más de 1 = gana.</li>
+          <li>Toda operación se cierra como máximo a las 15 velas. Si en una misma vela se tocan el stop y un objetivo, cuenta el stop.</li>
+          <li><b>Azar</b>: lo que dan entradas al azar con las mismas reglas. <b>p</b> = probabilidad de que el azar lo iguale; menos de 0,05 = la ventaja no parece suerte.</li>
           <li>Las señales salen solo con velas cerradas: no se repintan.</li>
         </ul>
       </details>
@@ -91,6 +92,6 @@
 <script src="/assets/vendor/lightweight-charts-5.3.0/lightweight-charts.standalone.production.js"></script>
 <script src="/assets/js/grafico-pro/datos.js?v=6aa549ab"></script>
 <script src="/assets/js/grafico-pro/mercados.js?v=23042c52"></script>
-<script src="/assets/js/ojo-depredador/app.js?v=ea035bbc"></script>
+<script src="/assets/js/ojo-depredador/app.js?v=a8b4f794"></script>
 </body>
 </html>
