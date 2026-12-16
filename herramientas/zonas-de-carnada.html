@@ -9,14 +9,14 @@
 <meta name="robots" content="noindex">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data:; connect-src 'self' https://skillcash-liquidaciones.juanchodigital86.workers.dev https://nbvgyouzjscwtfukzxok.supabase.co https://fapi.binance.com wss://fstream.binance.com wss://stream.bybit.com">
 <title>Zonas de Carnada – SkillCash Tools</title>
-<meta name="description" content="Zonas de Carnada: mapa de zonas estimadas de liquidación de Bitcoin, con heatmap, perfil y tabla.">
+<meta name="description" content="Zonas de Carnada: mapa de zonas estimadas de liquidación de Bitcoin y las principales criptomonedas, con heatmap, perfil y tabla.">
 <meta name="theme-color" content="#0b1020">
 <link rel="icon" type="image/png" href="/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/css/barreras-coral.css?v=d8dce4b2">
-<link rel="stylesheet" href="/assets/css/carnada.css?v=82998e77">
+<link rel="stylesheet" href="/assets/css/carnada.css?v=861fbdb0">
 </head>
 <body>
 <div class="bc-app zc-app" id="zcApp">
@@ -27,11 +27,11 @@
       <h1>Zonas de Carnada</h1>
       <span class="bc-pill">EN PRUEBAS</span>
     </div>
-    <span class="zc-sub">Mapa de liquidaciones estimadas · BTCUSDT perpetuo</span>
+    <span class="zc-sub" id="zcSub">Mapa de liquidaciones estimadas · BTCUSDT perpetuo</span>
   </header>
 
   <div class="bc-bar zc-bar">
-    <div class="zc-cotiza"><span class="zc-sym">BTCUSDT <small>Perpetuo</small></span><b id="zcPrecio">–</b><span class="zc-cambio" id="zcCambio"></span></div>
+    <div class="zc-cotiza"><label class="zc-sym"><span class="bc-sr">Moneda</span><select id="zcSym" aria-label="Moneda"></select><small>USDT · Perpetuo</small></label><b id="zcPrecio">–</b><span class="zc-cambio" id="zcCambio"></span></div>
     <div class="bc-seg" id="zcTfs" role="radiogroup" aria-label="Temporalidad">
       <button type="button" role="radio" data-tf="5m" aria-checked="false">5m</button>
       <button type="button" role="radio" data-tf="15m" aria-checked="true">15m</button>
@@ -40,8 +40,39 @@
       <button type="button" role="radio" data-tf="4h" aria-checked="false">4H</button>
     </div>
     <span class="zc-ventana" id="zcVentana"></span>
-    <label class="zc-brillo" for="zcBrillo">Brillo <input type="range" id="zcBrillo" min="0" max="100" step="1" value="45"><output id="zcBrilloV">45</output></label>
-    <button type="button" class="bc-btn zc-pesos-btn" id="zcPesosBtn" aria-expanded="false" aria-controls="zcPesos">⚙️ Apalancamiento</button>
+    <div class="zc-botones">
+      <button type="button" class="bc-btn" id="zcAjBtn" aria-expanded="false" aria-controls="zcAjustes">🎛️ Ajustes</button>
+      <button type="button" class="bc-btn" id="zcAlBtn" aria-expanded="false" aria-controls="zcAlertas">🔔 Alertas</button>
+      <button type="button" class="bc-btn" id="zcPesosBtn" aria-expanded="false" aria-controls="zcPesos">⚙️ Apalancamiento</button>
+    </div>
+  </div>
+
+  <div class="zc-pesos zc-ajustes" id="zcAjustes" hidden>
+    <div class="zc-aj-col">
+      <div class="zc-aj-fila"><span>Sensibilidad</span><div class="bc-seg" id="zcSens" role="radiogroup" aria-label="Sensibilidad">
+        <button type="button" role="radio" data-v="alta">Alta</button><button type="button" role="radio" data-v="media">Media</button><button type="button" role="radio" data-v="baja">Baja</button></div></div>
+      <label class="zc-brillo" for="zcBrillo">Brillo fino <input type="range" id="zcBrillo" min="0" max="100" step="1" value="45"><output id="zcBrilloV">45</output></label>
+      <canvas id="zcHist" width="300" height="74" aria-label="Cuántas celdas hay de cada intensidad y dónde está el techo de color"></canvas>
+      <p class="zc-small">Las barras muestran cuántas celdas del mapa hay de cada tamaño. Lo que pasa la línea punteada (techo) se pinta con el color más fuerte. Más sensibilidad = más zonas brillantes.</p>
+      <label class="zc-check"><input type="checkbox" id="zcVisible"> Calcular el brillo solo con lo que se ve en pantalla</label>
+    </div>
+    <div class="zc-aj-col">
+      <div class="zc-aj-fila"><span>Unidad</span><div class="bc-seg" id="zcUnidad" role="radiogroup" aria-label="Unidad">
+        <button type="button" role="radio" data-v="usd">USD</button><button type="button" role="radio" data-v="moneda">Moneda</button></div></div>
+      <div class="zc-aj-fila"><span>Colores</span><div class="bc-seg" id="zcPaleta" role="radiogroup" aria-label="Colores">
+        <button type="button" role="radio" data-v="clasica">Clásica</button><button type="button" role="radio" data-v="fuego">Fuego</button><button type="button" role="radio" data-v="hielo">Hielo</button></div></div>
+      <div class="zc-aj-fila"><span>Mostrar</span><div class="bc-seg" id="zcMostrar" role="radiogroup" aria-label="Mostrar">
+        <button type="button" role="radio" data-v="ambos">Ambos</button><button type="button" role="radio" data-v="mapa">Mapa</button><button type="button" role="radio" data-v="perfil">Perfil</button></div></div>
+    </div>
+  </div>
+
+  <div class="zc-pesos zc-alertas" id="zcAlertas" hidden>
+    <p>Funcionan <b>con esta página abierta</b> (en el celular, con la pantalla encendida). Solo para la moneda que estás viendo.</p>
+    <label class="zc-check"><input type="checkbox" id="zcAlZona"> Avisarme cuando el precio esté a menos de <input type="number" id="zcAlDist" min="0.1" max="5" step="0.1" inputmode="decimal"> % de una zona con intensidad de <input type="number" id="zcAlMin" min="10" max="100" step="5" inputmode="numeric"> o más</label>
+    <form class="zc-al-form" id="zcAlForm"><label>Alerta de precio <input type="text" id="zcAlPrecio" inputmode="decimal" placeholder="Ej.: 90000" autocomplete="off"></label><button type="submit" class="bc-btn">Agregar</button></form>
+    <ul class="zc-al-lista" id="zcAlLista"></ul>
+    <label class="zc-check"><input type="checkbox" id="zcAlSonido"> Sonido</label>
+    <label class="zc-check"><input type="checkbox" id="zcAlNotif"> Notificación del navegador</label> <span class="zc-small" id="zcAlNotifNota"></span>
   </div>
 
   <div class="zc-pesos" id="zcPesos" hidden>
@@ -53,18 +84,24 @@
   <main class="zc-main">
     <div class="zc-estado" id="zcEstado" role="status" aria-live="polite"></div>
 
-    <section class="zc-mapa-wrap">
+    <section class="zc-mapa-wrap" id="zcMapaWrap">
       <div class="zc-mapa" id="zcMapa">
         <div class="zc-chart" id="zcChart"></div>
         <div class="zc-ohlc" id="zcOhlc"></div>
         <div class="zc-tip" id="zcTip" hidden></div>
         <div class="zc-cargando" id="zcCargando">Cargando el mapa…</div>
         <button type="button" class="zc-ahora" id="zcAhora" title="Volver a la última vela" hidden>Ahora ›</button>
+        <div class="zc-herr"><button type="button" id="zcShare" title="Compartir imagen" aria-label="Compartir imagen">📷</button><button type="button" id="zcFull" title="Pantalla completa" aria-label="Pantalla completa">⛶</button></div>
       </div>
       <div class="zc-leyenda">
-        <span class="zc-escala"><i></i>Menos</span><span>Más posiciones por liquidar</span>
+        <span class="zc-escala"><i id="zcEscala"></i>Menos</span><span>Más posiciones por liquidar</span>
         <span class="zc-perfil-ley"><i class="zc-l"></i>Longs <i class="zc-s"></i>Shorts (perfil de la última vela)</span>
       </div>
+    </section>
+
+    <section class="zc-lectura-fila">
+      <div class="zc-card zc-lectura" id="zcLectura"></div>
+      <div class="zc-card zc-balanza" id="zcBalanza"></div>
     </section>
 
     <section class="zc-cards" id="zcCards"></section>
@@ -83,12 +120,19 @@
         </div>
       </div>
       <div class="zc-tabla-scroll"><table class="zc-tabla" id="zcTabla"></table></div>
-      <p class="zc-nota">Zonas de 250 USD con la última vela. <b>Long</b> = posiciones compradas que se liquidarían si el precio baja hasta ahí. <b>Short</b> = vendidas que se liquidarían si sube.</p>
+      <p class="zc-nota"><span id="zcZonaTxt">Zonas</span> con la última vela. <b>Long</b> = posiciones compradas que se liquidarían si el precio baja hasta ahí. <b>Short</b> = vendidas que se liquidarían si sube.</p>
+    </section>
+
+    <section class="zc-tabla-box zc-lab">
+      <div class="zc-tabla-head"><h2>🧪 Laboratorio: ¿aciertan las zonas?</h2><div class="zc-ctrls"><button type="button" class="bc-btn" id="zcLabBtn">Ver resultado</button></div></div>
+      <p class="zc-small">El servidor guarda solo, cada 15 minutos, una foto de las zonas (BTC, ETH y SOL, 15m y 1H) y todas las liquidaciones reales de Bybit (y de OKX como control). Con unas semanas de datos se sabe si las zonas fuertes atrapan más liquidaciones que el azar.</p>
+      <div id="zcLabRes"></div>
     </section>
 
     <p class="zc-aviso">⚠️ Zonas estimadas con un modelo propio. Solo cuenta posiciones abiertas dentro del rango elegido. No son órdenes reales ni asesoría financiera.</p>
   </main>
 
+  <div class="zc-toast" id="zcToast" aria-live="assertive"></div>
   <div class="bc-lock" id="zcLock" hidden>
     <div class="bc-lock-card">
       <div class="bc-lock-ico" aria-hidden="true">🚧</div>
@@ -100,6 +144,6 @@
 </div>
 
 <script src="/assets/vendor/lightweight-charts-5.3.0/lightweight-charts.standalone.production.js"></script>
-<script src="/assets/js/carnada/app.js?v=3ed678fb"></script>
+<script src="/assets/js/carnada/app.js?v=e5a55a10"></script>
 </body>
 </html>
