@@ -1,0 +1,82 @@
+/* Zonas de Carnada (dic-2026) - herramienta 9 de La Guarida. Pagina propia: herramientas/zonas-de-carnada.html.
+   Usa la base de barreras-coral.css (barra superior, botones, candado); aqui solo lo propio. */
+.zc-app{height:auto;min-height:100vh;min-height:100dvh}
+html,body{height:auto;overflow-x:hidden}
+.zc-sub{color:var(--bc-dim);font-size:12.5px;margin-left:auto}
+.zc-bar{gap:10px 14px}
+.zc-brillo{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--bc-text-2)}
+.zc-brillo input{width:120px;accent-color:var(--bc-gold)}
+.zc-brillo output{font-family:'Space Mono',monospace;font-size:12px;min-width:2ch;color:#fff}
+.zc-pesos-btn{margin-left:auto}
+.zc-pesos{padding:12px 16px;background:var(--bc-panel);border-bottom:1px solid var(--bc-border)}
+.zc-pesos p{margin:0 0 10px;color:var(--bc-text-2);font-size:13px;max-width:720px}
+.zc-pesos-grid{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.zc-pesos-grid label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--bc-dim);background:var(--bc-surface);border:1px solid var(--bc-border);border-radius:9px;padding:7px 10px;min-width:74px}
+.zc-pesos-grid b{color:#fff;font-size:13.5px}
+.zc-pesos-grid input{width:62px;padding:4px 6px;border-radius:6px;border:1px solid var(--bc-border-2);background:var(--bc-bg)}
+.zc-pesos-grid small{color:var(--bc-faint)}
+
+.zc-main{padding:12px 16px 28px;display:flex;flex-direction:column;gap:14px;max-width:1400px;width:100%;margin:0 auto;min-width:0}
+.zc-estado{font-size:12.5px;color:var(--bc-text-2);display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;min-height:22px}
+.zc-estado .zc-dot{width:8px;height:8px;border-radius:50%;background:var(--bc-buy);box-shadow:0 0 8px var(--bc-buy);display:inline-block}
+.zc-estado[data-k="parcial"] .zc-dot,.zc-estado[data-k="viejo"] .zc-dot{background:var(--bc-gold);box-shadow:0 0 8px var(--bc-gold)}
+.zc-estado[data-k="error"] .zc-dot{background:var(--bc-sell);box-shadow:0 0 8px var(--bc-sell)}
+.zc-estado[data-k="cargando"] .zc-dot{background:var(--bc-accent);animation:zcPulse 1s infinite alternate}
+.zc-estado .bc-btn{padding:4px 10px;font-size:12.5px}
+@keyframes zcPulse{to{opacity:.3}}
+
+.zc-mapa-wrap{background:var(--bc-panel);border:1px solid var(--bc-border);border-radius:var(--bc-radius);padding:8px;min-width:0}
+.zc-mapa{position:relative;height:540px;width:100%;touch-action:pan-y}
+.zc-mapa canvas{display:block;width:100%;height:100%;cursor:crosshair}
+.zc-cargando{position:absolute;inset:0;display:grid;place-items:center;color:var(--bc-text-2);font-size:14px;background:rgb(10 14 28 / .55)}
+.zc-tip{position:absolute;z-index:3;pointer-events:none;background:rgb(12 17 38 / .95);border:1px solid var(--bc-border-2);border-radius:8px;padding:7px 10px;font-size:12px;line-height:1.5;white-space:nowrap;box-shadow:var(--bc-shadow)}
+.zc-tip b{color:#fff}
+.zc-tip .zc-l{color:#3ddc97} .zc-tip .zc-s{color:#ff9a3d}
+.zc-leyenda{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;font-size:11.5px;color:var(--bc-dim);padding:8px 4px 2px}
+.zc-escala{display:inline-flex;align-items:center;gap:6px}
+.zc-escala i{width:120px;height:8px;border-radius:4px;background:linear-gradient(90deg,rgb(15,11,24),rgb(45,28,88),rgb(58,72,140),rgb(42,120,142),rgb(72,172,118),rgb(180,215,70),rgb(255,250,40))}
+.zc-perfil-ley{display:inline-flex;align-items:center;gap:6px;margin-left:auto}
+.zc-perfil-ley i{width:10px;height:10px;border-radius:2px;display:inline-block}
+i.zc-l{background:#3ddc97} i.zc-s{background:#ff9a3d}
+
+.zc-cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.zc-card{background:var(--bc-panel);border:1px solid var(--bc-border);border-radius:var(--bc-radius);padding:12px 14px;min-width:0}
+.zc-card h3{margin:0 0 6px;font-size:12px;font-weight:600;color:var(--bc-dim);text-transform:uppercase;letter-spacing:.05em}
+.zc-card .zc-big{font-size:22px;font-weight:700;color:#fff;font-variant-numeric:tabular-nums}
+.zc-card .zc-small{font-size:12.5px;color:var(--bc-text-2);margin-top:3px}
+.zc-card.is-s .zc-big{color:#ff9a3d} .zc-card.is-l .zc-big{color:#3ddc97}
+.zc-split{display:flex;height:8px;border-radius:4px;overflow:hidden;margin:8px 0 4px;background:var(--bc-surface)}
+.zc-split span:first-child{background:#ff9a3d} .zc-split span:last-child{background:#3ddc97}
+
+.zc-tabla-box{background:var(--bc-panel);border:1px solid var(--bc-border);border-radius:var(--bc-radius);padding:12px 14px;min-width:0}
+.zc-tabla-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-bottom:10px}
+.zc-tabla-head h2{margin:0;font-size:16px}
+.zc-ctrls{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-left:auto}
+.zc-orden{font-size:13px;color:var(--bc-text-2);display:inline-flex;gap:6px;align-items:center}
+.zc-orden select{background:var(--bc-surface);border:1px solid var(--bc-border-2);border-radius:8px;padding:6px 8px}
+.zc-tabla-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.zc-tabla{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums;min-width:520px}
+.zc-tabla th{text-align:left;font-weight:600;color:var(--bc-dim);font-size:11.5px;text-transform:uppercase;letter-spacing:.04em;padding:6px 8px;border-bottom:1px solid var(--bc-border)}
+.zc-tabla td{padding:7px 8px;border-bottom:1px solid rgb(31 40 80 / .6);white-space:nowrap}
+.zc-tabla td.num,.zc-tabla th.num{text-align:right}
+.zc-lado{font-weight:700;font-size:12px;padding:2px 8px;border-radius:999px}
+.zc-lado.is-l{color:#3ddc97;background:rgb(61 220 151 / .12)} .zc-lado.is-s{color:#ff9a3d;background:rgb(255 154 61 / .12)}
+.zc-int{display:inline-flex;align-items:center;gap:8px}
+.zc-int i{display:inline-block;height:6px;border-radius:3px;background:linear-gradient(90deg,rgb(72,172,118),rgb(255,250,40));width:calc(var(--w) * .6px)}
+.zc-tabla tr.is-empty td{color:var(--bc-dim);text-align:center;padding:16px}
+.zc-nota{font-size:12px;color:var(--bc-dim);margin:10px 0 0}
+.zc-aviso{margin:0;padding:10px 14px;border-radius:10px;font-size:12.5px;color:var(--bc-text-2);border:1px solid rgb(217 165 74 / .45);background:rgb(217 165 74 / .07)}
+
+@media (max-width:900px){.zc-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:640px){
+  .zc-sub{display:none}
+  .zc-main{padding:10px 10px 24px}
+  .zc-mapa{height:430px}
+  .zc-mapa-wrap{padding:4px}
+  .zc-pesos-btn{margin-left:0}
+  .zc-brillo input{width:96px}
+  .zc-card{padding:10px 12px}
+  .zc-card .zc-big{font-size:18px}
+  .zc-ctrls{margin-left:0}
+  .zc-perfil-ley{margin-left:0}
+}

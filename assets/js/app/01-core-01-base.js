@@ -244,7 +244,7 @@ function updateWipLockVisuals(){
     const open = !isWipLockedForCurrentUser('guarida-herramientas');
     gSec.classList.toggle('guarida-unlocked', open);
     const cnt = document.getElementById('guaridaCounter');
-    if(cnt) cnt.textContent = open ? gSec.querySelectorAll('.guarida-tool:not(.guarida-soon)').length + ' / 8 para pruebas' : '0 / 8 · en construcción';
+    if(cnt) cnt.textContent = open ? gSec.querySelectorAll('.guarida-tool:not(.guarida-soon)').length + ' / 9 para pruebas' : '0 / 9 · en construcción';
   }
   WIP_OWNER_ONLY_CATEGORIES.forEach(cat => {
     const locked = isWipLockedForCurrentUser(cat);
@@ -1299,6 +1299,12 @@ document.querySelectorAll('[data-open-brujula]').forEach(btn => btn.addEventList
 document.querySelectorAll('[data-open-ojo]').forEach(btn => btn.addEventListener('click', async () => {
   if(!(await guaridaToolAllowed())) return;
   location.href = '/herramientas/ojo-del-depredador';
+}));
+// dic-2026: "Zonas de Carnada" (herramienta 9 de La Guarida) = pagina propia /herramientas/zonas-de-carnada
+// (codigo en assets/js/carnada/). La pagina tiene su propio candado por si alguien entra con el link.
+document.querySelectorAll('[data-open-carnada]').forEach(btn => btn.addEventListener('click', async () => {
+  if(!(await guaridaToolAllowed())) return;
+  location.href = '/herramientas/zonas-de-carnada';
 }));
 {
   const colmBtn = document.getElementById('colmillosWalletBtn');
