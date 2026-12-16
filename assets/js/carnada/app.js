@@ -129,11 +129,13 @@ async function cargar(opt){
     else { data = null; ponDatos(null); estado('error', e.code === 'oi' ? 'No llegó el interés abierto de ningún exchange (Binance ni Bybit). Intenta de nuevo en un momento.' : 'No se pudieron traer los datos. Revisa tu conexión e intenta de nuevo.', true); }
   } finally { if(my === seq) cargando = false; }
 }
-function b64u16(s){ const bin = atob(s), u8 = new Uint8Array(bin.length); for(let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i); return new Uint16Array(u8.buffer); }
+function b64u8(s){ const bin = atob(s), u8 = new Uint8Array(bin.length); for(let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i); return u8; }
 function decodifica(j){
-  const W = j.velas.length, h = j.h, qL = b64u16(j.qL), qS = b64u16(j.qS), top = j.top;
+  /* matriz en 8 bits (q8) o 16 bits (version anterior del servidor) */
+  const W = j.velas.length, h = j.h, top = j.top, M = j.q8 ? 255 : 65535;
+  const qL = j.q8 ? b64u8(j.qL) : new Uint16Array(b64u8(j.qL).buffer), qS = j.q8 ? b64u8(j.qS) : new Uint16Array(b64u8(j.qS).buffer);
   const L = new Float32Array(W * h), S = new Float32Array(W * h);
-  for(let i = 0; i < W * h; i++){ const a = qL[i] / 65535, b = qS[i] / 65535; L[i] = a * a * top; S[i] = b * b * top; }
+  for(let i = 0; i < W * h; i++){ const a = qL[i] / M, b = qS[i] / M; L[i] = a * a * top; S[i] = b * b * top; }
   const velas = j.velas.map(v => ({ t: v[0], o: v[1], h: v[2], l: v[3], c: v[4] }));
   return { tf: j.tf, ms: TFS[j.tf].ms, bin: j.bin, lo: j.lo, a: j.a, h, W, L, S, velas, ultL: j.ultL, ultS: j.ultS, hechoEn: j.hechoEn,
     pMin: (j.lo + j.a) * j.bin, pMax: (j.lo + j.a + h) * j.bin, precio: velas[W - 1].c };
@@ -226,13 +228,18 @@ const capa = (() => {
 /* perfil de la ultima columna: dentro del grafico, pegado a la derecha (16 % del ancho), alineado con los precios */
 const PERFIL = 0.16;
 function dibujaPerfil(c, W, H){
-  const last = data.W - 1, x0 = W * (1 - PERFIL), ancho = W * PERFIL - 4; let mx = 0;
-  for(let k = 0; k < data.h; k++) mx = Math.max(mx, data.L[last * data.h + k] + data.S[last * data.h + k]);
+  /* rejilla COMPLETA de la ultima vela (ultL/ultS), no solo la ventana del heatmap: asi se ven tambien las zonas lejanas */
+  const x0 = W * (1 - PERFIL), ancho = W * PERFIL - 4, uL = data.ultL, uS = data.ultS, P0 = precioVivo();
+  const pTop = series.coordinateToPrice(0), pBot = series.coordinateToPrice(H);
+  if(pTop == null || pBot == null) return;
+  const k0 = Math.max(0, Math.floor(pBot / data.bin) - data.lo), k1 = Math.min(uL.length - 1, Math.ceil(pTop / data.bin) - data.lo);
+  let mx = 0;
+  for(let k = k0; k <= k1; k++){ const p = (data.lo + k) * data.bin; mx = Math.max(mx, (p + data.bin > P0 ? 0 : uL[k]) + (p < P0 ? 0 : uS[k])); }
   if(!(mx > 0)) return;
-  for(let k = 0; k < data.h; k++){
-    const l = data.L[last * data.h + k], s = data.S[last * data.h + k]; if(l + s <= 0) continue;
-    const y1 = series.priceToCoordinate(data.pMin + (k + 1) * data.bin), y2 = series.priceToCoordinate(data.pMin + k * data.bin);
-    if(y1 == null || y2 == null || y2 < 0 || y1 > H) continue;
+  for(let k = k0; k <= k1; k++){
+    const p = (data.lo + k) * data.bin, l = p + data.bin > P0 ? 0 : uL[k], s = p < P0 ? 0 : uS[k]; if(l + s <= 0) continue;
+    const y1 = series.priceToCoordinate(p + data.bin), y2 = series.priceToCoordinate(p);
+    if(y1 == null || y2 == null) continue;
     const hh = Math.max(1, y2 - y1 - (y2 - y1 > 3 ? 1 : 0)), wl = l / mx * ancho, ws = s / mx * ancho;
     // barras que crecen hacia la izquierda desde el eje de precios: shorts (naranja) y longs (verde)
     c.fillStyle = C_S; c.fillRect(W - 2 - ws, y1, ws, hh);
