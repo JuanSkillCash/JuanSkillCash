@@ -1282,8 +1282,12 @@ document.querySelectorAll('[data-open-olfato]').forEach(btn => btn.addEventListe
   if(!(await guaridaToolAllowed())) return;
   location.href = '/herramientas/olfato';
 }));
-// dic-2026: "Barreras de Coral" (caja 5 de La Guarida) se CERRO del todo por pedido de Juan (16-dic-2026): la
-// tarjeta es .guarida-soon (no abre) y su pagina solo muestra "en construccion". El codigo sigue en assets/js/barreras-coral/.
+// dic-2026: "Barreras de Coral" (herramienta 5 de La Guarida) = pagina propia /herramientas/barreras-de-coral
+// (codigo en assets/js/barreras-coral/). Desde el 16-dic-2026 solo ETH 8H, en pruebas. La pagina tiene su propio candado.
+document.querySelectorAll('[data-open-barreras]').forEach(btn => btn.addEventListener('click', async () => {
+  if(!(await guaridaToolAllowed())) return;
+  location.href = '/herramientas/barreras-de-coral';
+}));
 // dic-2026: "Brújula del Océano" (herramienta 4 de La Guarida) = pagina propia /herramientas/brujula-del-oceano
 // (codigo en assets/js/brujula/). La pagina tiene su propio candado por si alguien entra con el link.
 document.querySelectorAll('[data-open-brujula]').forEach(btn => btn.addEventListener('click', async () => {

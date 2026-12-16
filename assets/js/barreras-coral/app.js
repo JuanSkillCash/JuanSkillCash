@@ -1,6 +1,7 @@
-/* Barreras de Coral - PAGINA (dic-2026). Solo ZONAS (decision de Juan, 15-dic-2026): sin senales de compra/venta,
-   sin stop/objetivos, sin panel de resultados y sin Laboratorio. El calculo lo hace el servidor de SkillCash con la
-   sesion de quien tiene acceso; esta pagina trae las velas, manda las cerradas y pinta solo las zonas que vuelven.
+/* Barreras de Coral - PAGINA (dic-2026). Desde el 16-dic-2026 (pedido de Juan) SOLO ETH 8H, en pruebas: zonas +
+   las operaciones que el servidor devuelve ya resueltas con la forma de operar de Juan (12x, 1/4 en +20/+30/+40/+50 %
+   del margen, stop a la entrada tras +20 %, maximo 15 velas). El calculo lo hace el servidor de SkillCash con la
+   sesion de quien tiene acceso; esta pagina trae las velas, manda las cerradas y solo dibuja lo que vuelve.
    Candado: igual que La Guarida (solo dueño y probadores; WIP_UNLOCKED_USER_IDS en assets/js/app/01-core-01-base.js). */
 (function(){
 'use strict';
@@ -26,12 +27,10 @@ if(!LW || !D){ $('#bcStatus').hidden = false; $('#bcStatus').textContent = 'No s
 
 /* ------------------------------------------------ constantes ------------------------------------------------ */
 const ASSETS = {
-  btc: { name: 'Bitcoin', short: 'BTC', ids: ['BINANCE:BTCUSDT', 'HL:BTCUSDC.P'], dot: '#f7931a' },
   eth: { name: 'Ethereum', short: 'ETH', ids: ['BINANCE:ETHUSDT', 'HL:ETHUSDC.P'], dot: '#8c8cff' },
-  oro: { name: 'Oro', short: 'XAU', ids: ['BINANCE:PAXGUSDT', 'HLX:GOLD.P'], dot: '#e3b341' },
 };
-const TFS = ['5m', '15m', '30m', '1h', '2h', '4h', '12h', '1d'];
-const TF_LABEL = { '5m': '5m', '15m': '15m', '30m': '30m', '1h': '1H', '2h': '2H', '4h': '4H', '12h': '12H', '1d': '1D' };
+const TFS = ['8h'];
+const TF_LABEL = { '8h': '8H' };
 const HIST = 5000;
 const TXT_PX = { tiny: 9, small: 11, normal: 13, large: 16 };
 const STORE_OPTS = 'skc-bc-dibujo-v2', STORE_STATE = 'skc-bc-estado-v1';
@@ -39,17 +38,20 @@ try { ['skc-bc-ajustes-v1', 'skc-bc-lab-v1', 'skc-bc-lab-v2'].forEach(k => local
 
 /* ------------------------------------------------ ajustes (solo dibujo) ------------------------------------------------ */
 const VIS_DEFAULTS = {
-  zoneSize: 'tiny', keepFinished: false,
-  cBuy: '#00e5a0', cSell: '#ff2e63', cDone: '#787b86',
+  zoneSize: 'tiny', keepFinished: false, showZones: true, showTrades: true, showPast: true,
+  cBuy: '#00e5a0', cSell: '#ff2e63', cDone: '#787b86', cTp: '#00e5a0', cStop: '#ff2e63', cEntry: '#c0c0c0',
   zoneTransp: 82,
 };
 const FORM = [
   ['1', 'Qué se dibuja', [
+    ['showZones', 'chk', 'Zonas'],
     ['keepFinished', 'chk', 'Conservar las zonas terminadas (en gris)'],
+    ['showTrades', 'chk', 'Operaciones (entrada, stop y cierres)'],
+    ['showPast', 'chk', 'Mostrar también las operaciones ya cerradas'],
   ]],
   ['2', 'Estilo', [
     ['zoneSize', 'sel', 'Tamaño del texto de las zonas', '', { opts: [['tiny', 'Diminuto'], ['small', 'Pequeño'], ['normal', 'Normal'], ['large', 'Grande']] }],
-    ['colors', 'colors', 'Colores', '', { list: [['cBuy', 'Soporte (demanda)'], ['cSell', 'Resistencia (oferta)'], ['cDone', 'Terminada']] }],
+    ['colors', 'colors', 'Colores', '', { list: [['cBuy', 'Soporte / compra'], ['cSell', 'Resistencia / venta'], ['cDone', 'Terminada'], ['cTp', 'Cierres'], ['cStop', 'Stop'], ['cEntry', 'Entrada']] }],
     ['zoneTransp', 'int', 'Transparencia de las zonas', '0 = color sólido, 100 = invisible.', { min: 0, max: 100 }],
   ]],
 ];
@@ -63,10 +65,10 @@ function loadOpts(){
 }
 function saveOpts(){ try { localStorage.setItem(STORE_OPTS, JSON.stringify(opts)); } catch(e){} }
 
-let state = { asset: 'btc', tf: '12h' };
+let state = { asset: 'eth', tf: '8h' };
 try { Object.assign(state, JSON.parse(localStorage.getItem(STORE_STATE) || '{}')); } catch(e){}
-if(!ASSETS[state.asset]) state.asset = 'btc';
-if(!TFS.includes(state.tf)) state.tf = '12h';
+if(!ASSETS[state.asset]) state.asset = 'eth';
+if(!TFS.includes(state.tf)) state.tf = '8h';
 const saveState = () => { try { localStorage.setItem(STORE_STATE, JSON.stringify(state)); } catch(e){} };
 
 /* ------------------------------------------------ utilidades ------------------------------------------------ */
@@ -177,12 +179,15 @@ const now = () => (D.serverNow ? D.serverNow() : Date.now());
 // cuantas velas de "bars" ya cerraron (la ultima puede estar en curso)
 const closedCount = (bars, tf) => bars.length && bars[bars.length - 1].time * 1000 + tfMs(tf) > now() ? bars.length - 1 : bars.length;
 
-/* lo que devuelve el servidor, en la forma que usa el dibujo: SOLO las zonas */
+/* lo que devuelve el servidor, en la forma que usa el dibujo: zonas + operaciones ya resueltas */
 function shapeResult(srv){
   const zones = (srv.zones || []).map(z => ({ type: z.type === 'd' ? 'demand' : 'supply', count: z.n, bot: z.bot, top: z.top, startAt: z.a, endAt: z.b,
     state: z.b != null ? 'finished' : 'active', role: z.role, flipped: !!z.fl }));
-  return { opts: Object.assign({}, opts), zones, n: srv.n };
+  const trades = (srv.trades || []).filter(t => t && t.lv && t.lv.length === 4);
+  return { opts: Object.assign({}, opts), zones, trades, resumen: srv.resumen || null, estudio: srv.estudio || null, lev: srv.lev || 12, cap: srv.cap || 15, n: srv.n };
 }
+const fmtPct = (v, d) => v == null || !isFinite(v) ? '–' : (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toLocaleString('es', { minimumFractionDigits: d == null ? 1 : d, maximumFractionDigits: d == null ? 1 : d }) + ' %';
+const HOW = { stop: 'stop', liquidacion: 'liquidación', entrada: 'stop en la entrada', objetivos: 'los 4 cierres', tiempo: 'cierre a las 15 velas' };
 
 /* ------------------------------------------------ grafico ------------------------------------------------ */
 const CANDLE_UP = '#b7d8e7', CANDLE_DN = '#3e5e8d', CHART_BG = '#101418';
@@ -229,7 +234,7 @@ const layer = (() => {
       c.save();
       c.lineJoin = 'round';
       /* zonas */
-      result.zones.forEach(z => {
+      if(o.showZones) result.zones.forEach(z => {
         const done = z.state === 'finished';
         if(done && !o.keepFinished) return;
         const a = z.startAt, b = done ? z.endAt : last + 2;
@@ -251,6 +256,51 @@ const layer = (() => {
           c.font = '500 ' + zfs + 'px "Space Grotesk", system-ui, sans-serif';
           c.fillStyle = rgba(col, done ? 0.7 : 0.95); c.textAlign = 'right'; c.textBaseline = 'middle';
           c.fillText(name, xb - 5, y1 + h / 2);
+        }
+      });
+      /* operaciones: marca en la vela de la senal + lineas de entrada, stop y los 4 cierres hasta donde termino */
+      if(o.showTrades) result.trades.forEach(t => {
+        if(!t.open && !o.showPast) return;
+        const endI = t.open ? last + Math.max(1, t.quedan) : t.end;
+        if(endI < lo || t.i > hi) return;
+        const bar = bars[t.i]; if(!bar) return;
+        const x1 = xOf(t.i), x2 = xOf(Math.min(endI, last)) ?? null;
+        if(x1 == null) return;
+        const xe = t.open ? Math.min(W, (xOf(last) ?? x1) + sp * Math.max(1, t.quedan)) : (x2 == null ? x1 : x2);
+        const buy = t.d > 0, col = buy ? o.cBuy : o.cSell;
+        // marca
+        const ym = yOf(buy ? bar.low : bar.high);
+        if(ym != null){
+          const s2 = Math.max(4, Math.min(7, sp * 0.45)), yy = buy ? ym + 6 : ym - 6;
+          c.fillStyle = col; c.beginPath();
+          if(buy){ c.moveTo(x1, yy); c.lineTo(x1 - s2, yy + s2 * 1.4); c.lineTo(x1 + s2, yy + s2 * 1.4); }
+          else { c.moveTo(x1, yy); c.lineTo(x1 - s2, yy - s2 * 1.4); c.lineTo(x1 + s2, yy - s2 * 1.4); }
+          c.closePath(); c.fill();
+        }
+        if(xe - x1 < 2) return;
+        const seg = (p, color, w, dash, alpha) => { const y = yOf(p); if(y == null) return null;
+          c.strokeStyle = rgba(color, alpha); c.lineWidth = w; c.setLineDash(dash || []);
+          c.beginPath(); c.moveTo(x1, Math.round(y) + 0.5); c.lineTo(xe, Math.round(y) + 0.5); c.stroke(); c.setLineDash([]); return y; };
+        const a = t.open ? 1 : 0.55;
+        const ye = seg(t.e, o.cEntry, 1, [], 0.9 * a);
+        const ys = seg(t.st, o.cStop, 1.2, [], 0.9 * a);
+        const yl = t.lv.map((p, k) => seg(p, o.cTp, 1, k < t.tps ? [] : [4, 3], (k < t.tps ? 0.95 : 0.6) * a));
+        // zona de riesgo y de objetivo (muy suave)
+        if(ye != null && ys != null){ c.fillStyle = rgba(o.cStop, 0.07 * a); c.fillRect(x1, Math.min(ye, ys), xe - x1, Math.abs(ys - ye)); }
+        if(ye != null && yl[3] != null){ c.fillStyle = rgba(o.cTp, 0.06 * a); c.fillRect(x1, Math.min(ye, yl[3]), xe - x1, Math.abs(yl[3] - ye)); }
+        c.font = '500 10px "Space Grotesk", system-ui, sans-serif'; c.textBaseline = 'middle';
+        if(t.open || xe - x1 > 70){
+          c.textAlign = 'left';
+          const lab = (y, txt, color) => { if(y == null) return; c.fillStyle = rgba(color, 0.95); c.fillText(txt, xe + 4, y); };
+          if(t.open){
+            lab(ye, 'Entrada', o.cEntry); lab(ys, t.be ? 'Stop (ya en la entrada)' : 'Stop', o.cStop);
+            ['+20 %', '+30 %', '+40 %', '+50 %'].forEach((txt, k) => lab(yl[k], txt + (k < t.tps ? ' ✓' : ''), o.cTp));
+          }
+        }
+        if(!t.open && t.pnl != null){
+          const yr = t.pnl >= 0 ? (yl[Math.max(0, t.tps - 1)] ?? ye) : ys;
+          if(yr != null){ c.textAlign = 'center'; c.fillStyle = t.pnl >= 0 ? o.cTp : o.cStop; c.textBaseline = t.d > 0 === t.pnl >= 0 ? 'bottom' : 'top';
+            c.fillText(fmtPct(t.pnl), (x1 + xe) / 2, t.d > 0 === t.pnl >= 0 ? yr - 3 : yr + 3); }
         }
       });
       c.restore();
@@ -299,10 +349,34 @@ function renderFoot(){
   const el = $('#bcFoot'); if(!current){ el.textContent = ''; return; }
   const parts = [];
   if(bars.length) parts.push('<span>' + fmtInt(bars.length) + ' velas · desde ' + esc(fmtDate(bars[0].time)) + '</span>');
-  if(result) parts.push('<span>' + fmtInt(result.zones.filter(z => z.state === 'active').length) + ' zonas activas</span>');
+  if(result){
+    const r = result.resumen && result.resumen.todo;
+    if(r && r.n) parts.push('<span>En estas velas: ' + fmtInt(r.n) + ' operaciones · tocaron +20 %: ' + r.aciertos + ' % · promedio <b class="' + (r.media >= 0 ? 'is-buy' : 'is-sell') + '">' + fmtPct(r.media) + '</b> del margen por operación</span>');
+  }
   if(calcBusy) parts.push('<span class="bc-dim">Calculando…</span>');
-  parts.push('<span class="bc-dim">Zonas calculadas solo con velas cerradas: no se repintan.</span>');
+  parts.push('<span class="bc-dim">' + (result ? result.lev : 12) + 'x · comisión 0,05 % por lado incluida, sin funding · solo velas cerradas: no se repinta.</span>');
   el.innerHTML = parts.join('');
+  renderTrade();
+}
+function renderTrade(){
+  const el = $('#bcTrade'); if(!el) return;
+  if(!result){ el.innerHTML = ''; el.hidden = true; return; }
+  el.hidden = false;
+  const t = result.trades.find(x => x.open), es = result.estudio;
+  let h = '';
+  if(t){
+    const buy = t.d > 0;
+    h += '<div class="bc-trade-h"><b class="' + (buy ? 'is-buy' : 'is-sell') + '">' + (buy ? '▲ Compra abierta' : '▼ Venta abierta') + '</b>' +
+      '<span>' + (t.vivo != null ? 'va <b class="' + (t.vivo >= 0 ? 'is-buy' : 'is-sell') + '">' + fmtPct(t.vivo) + '</b> del margen · ' : '') + 'quedan ' + t.quedan + ' velas</span></div>' +
+      '<div class="bc-trade-g"><span>Entrada <b>' + fmtP(t.e) + '</b></span><span>Stop <b class="is-sell">' + fmtP(t.st) + '</b>' + (t.be ? ' (en la entrada)' : '') + '</span>' +
+      t.lv.map((p, k) => '<span>+' + (20 + 10 * k) + ' % <b class="is-buy">' + fmtP(p) + '</b>' + (k < t.tps ? ' ✓' : '') + '</span>').join('') + '</div>';
+  } else {
+    h += '<div class="bc-trade-h"><b>Sin operación abierta</b><span>Esperando la próxima ruptura de una zona (se revisa al cerrar cada vela de 8H).</span></div>';
+    const lastT = result.trades.filter(x => !x.open).slice(-1)[0];
+    if(lastT) h += '<div class="bc-trade-g"><span>Última: ' + (lastT.d > 0 ? 'compra' : 'venta') + ' del ' + esc(fmtDateTime(bars[lastT.i] ? bars[lastT.i].time : 0)) + ' · terminó por ' + esc(HOW[lastT.how] || lastT.how) + ' · <b class="' + (lastT.pnl >= 0 ? 'is-buy' : 'is-sell') + '">' + fmtPct(lastT.pnl) + '</b></span></div>';
+  }
+  if(es) h += '<div class="bc-trade-n">🚧 En pruebas. En la comprobación 2023-2026 (años que no se usaron para elegir los ajustes) dio <b>' + fmtPct(es.margen) + '</b> del margen por operación en ' + es.ops + ' operaciones; ' + es.aciertos + ' % tocaron +20 %. Todavía no está demostrado: no es una recomendación de inversión.</div>';
+  el.innerHTML = h;
 }
 function setStatus(txt, kind){
   const el = $('#bcStatus');
