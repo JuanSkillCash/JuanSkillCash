@@ -3,20 +3,20 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<!-- Barreras de Coral (dic-2026). Herramienta 5 de La Guarida. Pagina hecha a mano: NO la genera scripts/build_pages.py.
-     CERRADA PARA TODOS desde el 16-dic-2026 (pedido de Juan): solo muestra el aviso de "en construccion" y no carga la
-     herramienta (el codigo sigue en assets/js/barreras-coral/). Para reabrirla: volver a poner `hidden` en #bcLock y
-     restaurar los 4 <script> del final (ver historial de git). Al cambiar un .js/.css, actualizar su ?v= (sha1, 8). -->
+<!-- Barreras de Coral (dic-2026, EN PRUEBAS). Herramienta 5 de La Guarida. Pagina hecha a mano: NO la genera
+     scripts/build_pages.py. Desde el 16-dic-2026 solo ETH 8H (pedido de Juan). assets/js/barreras-coral/app.js solo dibuja:
+     el calculo lo hace el servidor de SkillCash. Cerrada como el resto de La Guarida (solo dueño y probadores).
+     Al cambiar un .js/.css de aqui, actualizar su ?v= (sha1, 8 caracteres) igual que en grafico-pro.html. -->
 <meta name="robots" content="noindex">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data:; connect-src 'self' https://skillcash-barreras.juanchodigital86.workers.dev https://nbvgyouzjscwtfukzxok.supabase.co https://data-api.binance.vision wss://data-stream.binance.vision https://api.hyperliquid.xyz wss://api.hyperliquid.xyz; object-src 'none'; base-uri 'self'; form-action 'self'">
 <title>Barreras de Coral – SkillCash Tools</title>
-<meta name="description" content="Barreras de Coral: zonas donde el precio rechazó varias veces (soportes y resistencias), dibujadas sobre el gráfico.">
+<meta name="description" content="Barreras de Coral (en pruebas): Ethereum 8H, zonas y rupturas con salidas a 12x.">
 <meta name="theme-color" content="#0b1020">
 <link rel="icon" type="image/png" href="/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/css/barreras-coral.css?v=41045120">
+<link rel="stylesheet" href="/assets/css/barreras-coral.css?v=1cfcaca2">
 </head>
 <body>
 <div class="bc-app" id="bcApp">
@@ -25,7 +25,7 @@
     <div class="bc-brand">
       <span class="bc-logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l5-5 4 3 8-8"/><path d="M15 7h5v5"/></svg></span>
       <h1>Barreras de Coral</h1>
-      <span class="bc-pill">EN PRUEBAS</span>
+      <span class="bc-pill">EN PRUEBAS · ETH 8H</span>
     </div>
     <button type="button" class="bc-btn bc-gear" id="bcSettingsBtn" aria-controls="bcSettings" aria-expanded="false" title="Ajustes del dibujo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3h0a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8v0a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span>Ajustes</span></button>
   </header>
@@ -38,6 +38,7 @@
 
   <main class="bc-main">
     <section class="bc-view bc-chart-view" id="bcChartView" data-view="grafico">
+      <div class="bc-trade" id="bcTrade" hidden aria-live="polite"></div>
       <div class="bc-chart-wrap">
         <div class="bc-chart" id="bcChart"></div>
         <div class="bc-status" id="bcStatus" hidden></div>
@@ -60,15 +61,19 @@
   </aside>
   <div class="bc-scrim" id="bcScrim" hidden></div>
 
-  <div class="bc-lock" id="bcLock">
+  <div class="bc-lock" id="bcLock" hidden>
     <div class="bc-lock-card">
       <div class="bc-lock-ico" aria-hidden="true">🚧</div>
       <h2>Barreras de Coral está en construcción</h2>
-      <p>Esta herramienta todavía no está disponible.</p>
+      <p>Muy pronto se desbloquea con tu tiburón. Mientras tanto la estamos probando.</p>
       <a class="bc-btn bc-primary" href="/herramientas/rangos">Volver a La Guarida</a>
     </div>
   </div>
 </div>
 
+<script src="/assets/vendor/lightweight-charts-5.3.0/lightweight-charts.standalone.production.js"></script>
+<script src="/assets/js/grafico-pro/datos.js?v=a7b7263e"></script>
+<script src="/assets/js/grafico-pro/mercados.js?v=23042c52"></script>
+<script src="/assets/js/barreras-coral/app.js?v=2563497f"></script>
 </body>
 </html>
