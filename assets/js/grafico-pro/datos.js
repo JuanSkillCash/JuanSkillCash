@@ -376,7 +376,8 @@ const binance = binanceAdapter({
 const binanceF = binanceAdapter({
   id: 'BINANCEF', name: 'Binance Futuros', market: 'perp', maxLimit: 1500,
   rest: 'https://fapi.binance.com', klines: '/fapi/v1/klines', priceAll: '/fapi/v1/ticker/price', ticker24: '/fapi/v1/ticker/24hr', info: '/fapi/v1/exchangeInfo',
-  ws: 'wss://fstream.binance.com',
+  // dic-2026: desde el 23-abr-2026 Binance Futuros manda velas y miniTicker solo por /market (la ruta vieja /ws quedo muda)
+  ws: 'wss://fstream.binance.com/market',
 });
 
 /* WebSocket compartido generico (Bitget, Bybit): varias suscripciones por una sola conexion.

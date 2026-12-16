@@ -236,6 +236,8 @@ mover el mouse sobre una tarjeta (no `"none"`).
   debajo (se arrastra, pliega o quita); botones A/L abajo de la escala; clic derecho en la escala de
   precio abre su menú (Alt+R/I/P/L). `grafico-pro.html` es a mano: sus `?v=` se actualizan con el hash
   (sha1, 8 caracteres) de cada archivo, igual que `build_pages.py`.
+- Binance Futuros en vivo (dic-2026): desde el 23-abr-2026 el WebSocket de velas y miniTicker va por
+  `wss://fstream.binance.com/market/ws` (la ruta vieja `/ws` conecta pero no manda nada: el precio se quedaba quieto).
 - Probar exchanges con datos reales: `debug-grafico-pro-exchanges.yml` (sirve la rama en local).
 - Tras publicar, verificar en el sitio real con `debug-grafico-pro-indicadores.yml` /
   `scripts/debug_grafico_pro_indicadores.js` (actualizar su condición de espera al nuevo indicador).
