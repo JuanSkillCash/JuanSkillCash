@@ -299,32 +299,56 @@ function ponDatos(prev){
 const precioVivo = () => barras.length ? barras[barras.length - 1].close : (data ? data.precio : null);
 
 /* ------------------------------------------------ precio en vivo ------------------------------------------------ */
-let ws = null, wsTf = null, wsFallas = 0, wsTimer = 0, ping = 0, ultTabla = 0;
+/* Fuentes en orden: Binance (ruta /market: desde abril 2026 la vieja /ws ya no manda velas) y Bybit.
+   Vigilante: si en 10 s no llega ningun precio se pasa a la otra fuente y, mientras tanto, se consulta el precio
+   por REST cada 3 s. Asi el precio nunca se queda quieto aunque un WebSocket se "cuelgue" sin cerrarse. */
+let ws = null, wsTf = null, wsFuente = 0, wsTimer = 0, ping = 0, ultTabla = 0, ultMsg = 0, vigia = 0, sondeo = 0;
 function vela(t, o, h, l, c){
   if(!barras.length || state.tf !== wsTf) return;
   const b = { time: Math.floor(t / 1000), open: o, high: h, low: l, close: c }, last = barras[barras.length - 1];
-  if(b.time < last.time) return;
+  if(!(b.time >= last.time) || ![o, h, l, c].every(isFinite)) return;
   if(b.time === last.time) barras[barras.length - 1] = b; else barras.push(b);
   series.update(b); pintaCabecera(); pintaLeyenda(b);
   if(Date.now() - ultTabla > 1000){ ultTabla = Date.now(); if(data){ const zs = zonas(); tarjetas(zs); tabla(zs); } }
 }
+function cierraWs(){ clearTimeout(wsTimer); clearInterval(ping); if(ws){ ws.onclose = ws.onmessage = ws.onerror = null; try { ws.close(); } catch(e){} ws = null; } }
+function recibido(){ ultMsg = Date.now(); if(sondeo){ clearInterval(sondeo); sondeo = 0; } }
 function conecta(){
-  clearTimeout(wsTimer); clearInterval(ping);
-  if(ws){ ws.onclose = null; try { ws.close(); } catch(e){} ws = null; }
+  cierraWs();
   if(document.visibilityState !== 'visible') return;
-  const R = TFS[state.tf], tf = wsTf = state.tf, bybit = wsFallas % 2 === 1;
+  const R = TFS[state.tf], tf = wsTf = state.tf, fuente = wsFuente;
+  ultMsg = Date.now();
   try {
-    if(!bybit){
-      ws = new WebSocket(`wss://fstream.binance.com/ws/${SYM.toLowerCase()}@kline_${R.tf}`);
-      ws.onmessage = e => { try { const k = JSON.parse(e.data).k; if(k) vela(k.t, +k.o, +k.h, +k.l, +k.c); wsFallas = 0; } catch(x){} };
+    if(fuente === 0){
+      ws = new WebSocket(`wss://fstream.binance.com/market/ws/${SYM.toLowerCase()}@kline_${R.tf}`);
+      ws.onmessage = e => { try { const k = JSON.parse(e.data).k; if(k){ recibido(); vela(k.t, +k.o, +k.h, +k.l, +k.c); } } catch(x){} };
     } else {
       ws = new WebSocket('wss://stream.bybit.com/v5/public/linear');
       ws.onopen = () => { ws.send(JSON.stringify({ op: 'subscribe', args: [`kline.${R.by}.${SYM}`] })); ping = setInterval(() => { try { ws.send('{"op":"ping"}'); } catch(e){} }, 20000); };
-      ws.onmessage = e => { try { const j = JSON.parse(e.data); (j.data || []).forEach(k => vela(+k.start, +k.open, +k.high, +k.low, +k.close)); } catch(x){} };
+      ws.onmessage = e => { try { const j = JSON.parse(e.data); if(Array.isArray(j.data) && j.data.length){ recibido(); j.data.forEach(k => vela(+k.start, +k.open, +k.high, +k.low, +k.close)); } } catch(x){} };
     }
-    ws.onclose = () => { if(wsTf !== tf) return; wsFallas++; wsTimer = setTimeout(conecta, Math.min(15000, 1000 * wsFallas)); };
-  } catch(e){ wsFallas++; wsTimer = setTimeout(conecta, 3000); }
+    ws.onclose = () => { if(wsTf !== tf) return; wsFuente = 1 - fuente; wsTimer = setTimeout(conecta, 2000); };
+  } catch(e){ wsFuente = 1 - fuente; wsTimer = setTimeout(conecta, 3000); }
 }
+/* respaldo por REST: ultima vela de Binance; si falla, de Bybit */
+async function sondea(){
+  const R = TFS[state.tf], tf = state.tf;
+  try {
+    const j = await getJSON(`https://fapi.binance.com/fapi/v1/klines?symbol=${SYM}&interval=${R.tf}&limit=1`);
+    const k = j[0]; if(tf === state.tf && k) vela(k[0], +k[1], +k[2], +k[3], +k[4]); return;
+  } catch(e){}
+  try {
+    const j = await getJSON(`https://api.bybit.com/v5/market/kline?category=linear&symbol=${SYM}&interval=${R.by}&limit=1`);
+    const k = j.result.list[0]; if(tf === state.tf && k) vela(+k[0], +k[1], +k[2], +k[3], +k[4]);
+  } catch(e){}
+}
+vigia = setInterval(() => {
+  if(document.visibilityState !== 'visible' || !barras.length) return;
+  if(Date.now() - ultMsg > 10000){
+    if(!sondeo){ sondea(); sondeo = setInterval(sondea, 3000); }
+    wsFuente = 1 - wsFuente; conecta(); // probar la otra fuente; ultMsg se reinicia
+  }
+}, 2000);
 
 /* ------------------------------------------------ zonas, tarjetas y tabla ------------------------------------------------ */
 function zonas(){
@@ -402,7 +426,7 @@ $('#zcPesosReset').addEventListener('click', () => { state.pesos = Object.assign
 setInterval(() => { if(document.visibilityState === 'visible' && !cargando && Date.now() - ultimoIntento >= REFRESCO) cargar(); }, 5000);
 document.addEventListener('visibilitychange', () => {
   if(document.visibilityState === 'visible'){ if(!ws) conecta(); if(!cargando && Date.now() - ultimoIntento >= REFRESCO) cargar(); }
-  else { clearTimeout(wsTimer); clearInterval(ping); if(ws){ ws.onclose = null; try { ws.close(); } catch(e){} ws = null; } }
+  else { cierraWs(); if(sondeo){ clearInterval(sondeo); sondeo = 0; } }
 });
 conecta();
 cargar({ nuevo: true });
