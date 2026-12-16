@@ -21,18 +21,17 @@ if(!LW || !D){ status('No se pudo cargar la herramienta. Recarga la página.', '
 /* ------------------------------------------------ constantes ------------------------------------------------ */
 const ASSETS = {
   btc: { name: 'Bitcoin', short: 'BTC', ids: ['BINANCE:BTCUSDT', 'HL:BTCUSDC.P'], dot: '#f7931a' },
-  eth: { name: 'Ethereum', short: 'ETH', ids: ['BINANCE:ETHUSDT', 'HL:ETHUSDC.P'], dot: '#8c8cff' },
   oro: { name: 'Oro', short: 'XAU', ids: ['BINANCE:PAXGUSDT', 'HLX:GOLD.P'], dot: '#e3b341' },
 };
 const TFS = ['1h', '4h', '12h', '1d'];
 /* solo las temporalidades que ganaron en el estudio (dic-2026): las demas no se muestran */
-const WIN = { btc: ['12h'], eth: ['1d'], oro: ['4h', '12h', '1d'] };
+const WIN = { btc: ['12h', '1d'], oro: ['12h'] };
 const tfsOf = a => WIN[a] || [];
 const TF_LABEL = { '1h': '1H', '4h': '4H', '12h': '12H', '1d': '1D' };
 const HIST = 5000, BULL = '#00e5a0', BEAR = '#ff2e63';
-const WHY = { SL: 'Stop', BE: 'Stop en entrada', TP3: 'Llegó a TP3', FLIP: 'Giró la tendencia', TIMEOUT: 'Tiempo máximo' };
+const WHY = { SL: 'Stop', BE: 'Stop en entrada', TP3: 'Llegó a TP3', FLIP: 'Giró la tendencia', TIMEOUT: 'Pasaron 15 velas' };
 const STORE = 'skc-bo-estado-v1';
-let state = { asset: 'oro', tf: '4h', tab: 'grafico' };
+let state = { asset: 'oro', tf: '12h', tab: 'grafico' };
 try { Object.assign(state, JSON.parse(localStorage.getItem(STORE) || '{}')); } catch(e){}
 if(!ASSETS[state.asset]) state.asset = 'oro';
 if(!tfsOf(state.asset).includes(state.tf)) state.tf = tfsOf(state.asset)[0];
@@ -337,7 +336,7 @@ function renderStudy(){
   $('#boVerdict').innerHTML =
     '<div>⭐ <b>Donde funciona: ' + (ok.length ? esc(ok.join(', ')) : 'ninguna casilla pasa todavía') + '.</b> Ganó en los años de ajuste y también en los de comprobación, por encima de entrar al azar.</div>' +
     (prom.length ? '<div><b>Prometedoras:</b> ' + esc(prom.join(', ')) + '. Van bien, pero con pocas operaciones: tómalas como pista, no como regla.</div>' : '') +
-    '<div><b>Solo se muestran las temporalidades que ganaron.</b> Se probaron 1m, 3m, 5m, 15m, 30m, 1H, 4H, 12H y 1D: por debajo de 1H pierde en todo por las comisiones, y Bitcoin y Ethereum en 1H y 4H dejaron de ganar en 2023-2026.</div>';
+    '<div><b>Solo se muestran las temporalidades que ganaron.</b> Cada operación dura como máximo 15 velas (en 12H, unos 7 días; en 1D, unas 2 semanas). Se probaron 1m, 3m, 5m, 15m, 30m, 1H, 4H, 12H y 1D en Bitcoin, Ethereum y oro: por debajo de 1H pierde en todo por las comisiones, Ethereum no ganó en ninguna y el resto dejó de ganar en 2023-2026.</div>';
   let h = '';
   Object.keys(ASSETS).forEach(a => {
     h += '<tr><th><i style="display:inline-block;width:9px;height:9px;border-radius:50%;background:' + ASSETS[a].dot + ';margin-right:6px"></i>' + ASSETS[a].name + '</th>';
@@ -358,7 +357,7 @@ $('#boGrid').addEventListener('click', e => {
 });
 
 /* ------------------------------------------------ controles ------------------------------------------------ */
-const RECS = { oro: { '4h': 1 } }; // la estrella se confirma con el estudio del servidor
+const RECS = { oro: { '12h': 1 } }; // la estrella se confirma con el estudio del servidor
 function renderPickers(){
   $('#boAssets').innerHTML = Object.keys(ASSETS).map(a => '<button type="button" role="radio" data-a="' + a + '" aria-checked="' + (a === state.asset) + '"><i style="background:' + ASSETS[a].dot + '"></i>' + ASSETS[a].name + '</button>').join('');
   $('#boTfs').innerHTML = tfsOf(state.asset).map(tf => {
