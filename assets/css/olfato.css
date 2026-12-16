@@ -584,3 +584,9 @@ button.of-d-tf:hover{background:rgba(255,255,255,.03)}
 
 /* resultado anterior atenuado mientras llega el nuevo */
 .of-busy{opacity:.55;transition:opacity .2s;pointer-events:none}
+
+/* aviso de datos que faltan (dic-2026: aquí solo se muestran datos en vivo) */
+.of-aviso{margin:0 0 14px;padding:10px 14px;border-radius:12px;font-size:13px;line-height:1.45;color:var(--ink);
+  background:rgba(245,165,36,.1);border:1px solid rgba(245,165,36,.35)}
+.of-aviso.err{background:rgba(255,77,106,.1);border-color:rgba(255,77,106,.4)}
+.of-aviso b{font-weight:700}
