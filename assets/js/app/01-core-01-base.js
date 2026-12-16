@@ -244,7 +244,7 @@ function updateWipLockVisuals(){
     const open = !isWipLockedForCurrentUser('guarida-herramientas');
     gSec.classList.toggle('guarida-unlocked', open);
     const cnt = document.getElementById('guaridaCounter');
-    if(cnt) cnt.textContent = open ? '4 / 8 para pruebas' : '0 / 8 · en construcción';
+    if(cnt) cnt.textContent = open ? gSec.querySelectorAll('.guarida-tool:not(.guarida-soon)').length + ' / 8 para pruebas' : '0 / 8 · en construcción';
   }
   WIP_OWNER_ONLY_CATEGORIES.forEach(cat => {
     const locked = isWipLockedForCurrentUser(cat);
@@ -1282,17 +1282,13 @@ document.querySelectorAll('[data-open-olfato]').forEach(btn => btn.addEventListe
   if(!(await guaridaToolAllowed())) return;
   location.href = '/herramientas/olfato';
 }));
-// dic-2026: "Barreras de Coral" (herramienta 5 de La Guarida) = pagina propia /herramientas/barreras-de-coral
-// (codigo en assets/js/barreras-coral/). La pagina tiene su propio candado por si alguien entra con el link.
+// dic-2026: "Barreras de Coral" (caja 5 de La Guarida) se CERRO del todo por pedido de Juan (16-dic-2026): la
+// tarjeta es .guarida-soon (no abre) y su pagina solo muestra "en construccion". El codigo sigue en assets/js/barreras-coral/.
 // dic-2026: "Brújula del Océano" (herramienta 4 de La Guarida) = pagina propia /herramientas/brujula-del-oceano
 // (codigo en assets/js/brujula/). La pagina tiene su propio candado por si alguien entra con el link.
 document.querySelectorAll('[data-open-brujula]').forEach(btn => btn.addEventListener('click', async () => {
   if(!(await guaridaToolAllowed())) return;
   location.href = '/herramientas/brujula-del-oceano';
-}));
-document.querySelectorAll('[data-open-barreras]').forEach(btn => btn.addEventListener('click', async () => {
-  if(!(await guaridaToolAllowed())) return;
-  location.href = '/herramientas/barreras-de-coral';
 }));
 // dic-2026: "Ojo del Depredador" (herramienta 7 de La Guarida) = pagina propia /herramientas/ojo-del-depredador
 // (codigo en assets/js/ojo-depredador/). La pagina tiene su propio candado por si alguien entra con el link.
