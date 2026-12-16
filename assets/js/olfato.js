@@ -318,13 +318,33 @@ async function loadServer(){
   state.tradfi = tradfiList(f.hl); state.tfAt = Date.now();
   setAll(f.all.filter(c => !STABLES.test(c.base))); state.tickAt = Date.now();
   if(f.sect && Object.keys(f.sect).length){ SECT.map = f.sect; SECT.srv = true; } else setTimeout(loadSectors, 0);
-  // PLAN B: si el radar armado del servidor se quedo atras (mas de 3 min), cada grafico se pide calculado al momento
-  SRV.stale = Date.now() - f.at > 3 * 60e3;
+  // PLAN B: si el radar armado del servidor se quedo atras (mas de 3 min), cada grafico se pide calculado al momento.
+  // Con f.fresh el servidor ya manda solo lo que esta en vivo y en cov solo lo que no hay que pedir aparte.
+  SRV.stale = !f.fresh && Date.now() - f.at > 3 * 60e3;
+  SRV.hl = f.hlEstado || null;
   SRV.cov = SRV.stale ? new Set() : new Set(f.cov || []); SRV.asked = new Set(syms); SRV.ok = true; SRV.at = Date.now(); SRV.err = null;
   if(!SRV.stale) TF_ORDER.forEach(tf => Object.entries(f.data[tf] || {}).forEach(([sym, a]) => { const o = state.data[tf][sym]; if(!o || o.at < a.at) putRec(sym, tf, a); }));
+  pruneStale();
   flushReports();
   if(!syms.length) return loadServer(); // primera vez: ya se sabe que activos hay, ahora el radar de tu grupo
   return true;
+}
+/* "en vivo o nada" (dic-2026): lo que lleva mas de 5 min sin ponerse al dia no se muestra */
+const VIVO_MAX = 5 * 60e3;
+function pruneStale(){
+  const now = Date.now();
+  TF_ORDER.forEach(tf => Object.keys(state.data[tf]).forEach(sym => { const r = state.data[tf][sym]; if(!r || now - (r.at || 0) > VIVO_MAX) delete state.data[tf][sym]; }));
+  showAviso();
+}
+/* aviso arriba cuando faltan datos de acciones, indices y demas (vienen en fila desde el servidor) */
+function showAviso(){
+  const el = $('ofAviso'); if(!el) return;
+  const h = SRV.hl, faltan = h && h.total ? h.total - h.listos : 0;
+  if(!faltan || state.err){ el.hidden = true; return; }
+  const n = '<b>' + h.listos + ' de ' + h.total + '</b>';
+  el.hidden = false;
+  if(h.calentando){ el.className = 'of-aviso'; el.innerHTML = '⏳ <b>Acciones, índices y demás se están poniendo al día</b> (' + n + ' gráficos listos). Los que faltan aparecen en un momento: aquí solo se muestran datos en vivo.'; }
+  else { el.className = 'of-aviso err'; el.innerHTML = '⚠️ <b>Acciones, índices y demás:</b> la fuente de datos no está respondiendo bien ahora mismo (' + n + ' gráficos en vivo). Lo que no está al día no se muestra. Ya se avisó al equipo y se reintenta solo.'; }
 }
 /* calcula en el servidor pares (moneda, temporalidad) que no vienen en el radar: de a 60 */
 async function calcPairs(pairs, onDone){
@@ -377,7 +397,8 @@ async function cycle(force){
   const gen = ++state.gen;
   state.err = null;
   try {
-    if(force || !state.all.length || Date.now() - state.tickAt > 60e3 || radarMissing()){
+    pruneStale();
+    if(force || !state.all.length || Date.now() - state.tickAt > 25e3 || radarMissing()){
       setLive('load', 'Conectando con el servidor…');
       try { await loadServer(); }
       catch(e){ // PLAN B: sin radar armado pero con la lista de activos ya conocida, se piden los calculos uno a uno
@@ -409,9 +430,10 @@ async function cycle(force){
   } catch(e){
     state.err = e; SRV.err = e;
     if(e.code !== 'sesion') report('servidor', 'La página no pudo actualizar el radar: ' + (e.name === 'AbortError' ? 'el servidor tardó demasiado' : e.message));
+    pruneStale(); // en vivo o nada: si el servidor no contesta, los datos viejos se van quitando
     const have = TF_ORDER.some(tf => Object.keys(state.data[tf]).length);
     setLive('err', e.code === 'sesion' ? 'Tu sesión venció: vuelve a entrar en juanskillcash.com y abre el Olfato otra vez'
-      : have ? 'Sin conexión con el servidor: se muestran los últimos datos' : 'No se pudo conectar con el servidor. Revisa tu conexión y toca ⟳');
+      : have ? 'El servidor no contestó: solo se muestra lo que sigue en vivo (se reintenta solo cada 30 s)' : 'No se pudieron traer datos en vivo ahora. Se reintenta solo cada 30 s (o toca ⟳). Ya se avisó al equipo.');
   } finally {
     if(gen === state.gen){ state.busy = false; state.prog = null; showLoading(false); $('ofRefresh').disabled = false; $('ofRefresh').classList.remove('spin'); render(); }
   }
@@ -1601,7 +1623,7 @@ async function alertTick(){
 }
 setInterval(() => {
   if(document.hidden){ alertTick(); return; }
-  if(!state.busy && (pendingJobs().length || Date.now() - state.tickAt > 60e3 || radarMissing())) cycle();
+  if(!state.busy && (pendingJobs().length || Date.now() - state.tickAt > 25e3 || radarMissing())) cycle();
   else if(!state.busy && !state.err) setLive('ok');
 }, 30e3);
 document.addEventListener('visibilitychange', () => { if(!document.hidden && !state.busy) cycle(); });
