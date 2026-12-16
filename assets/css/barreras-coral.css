@@ -234,3 +234,8 @@ button{cursor:pointer}
 .bc-trade-n{font-size:11.5px;color:var(--bc-dim);line-height:1.45}
 .bc-trade-n b{color:var(--bc-text-2)}
 @media (max-width:700px){.bc-trade{padding:8px 12px}.bc-trade-g{gap:3px 12px;font-size:11.5px}}
+.bc-tip-r{display:flex;justify-content:space-between;gap:14px;padding:2px 0;border-top:1px solid rgb(255 255 255 / .05)}
+.bc-tip-r span:first-child{color:var(--bc-dim);white-space:nowrap} .bc-tip-r span:last-child{text-align:right}
+.bc-tip-n{font-size:11px;color:var(--bc-dim);margin:3px 0 2px;line-height:1.4}
+.bc-tip .is-buy{color:var(--bc-buy)} .bc-tip .is-sell{color:var(--bc-sell)}
+.bc-tip[hidden]{display:none}

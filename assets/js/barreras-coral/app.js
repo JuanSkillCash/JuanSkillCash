@@ -344,6 +344,44 @@ async function compute(){
   renderFoot();
 }
 let retryTimer = 0;
+/* ficha de una operacion: al pasar el mouse (o tocar, en celular) sobre ella */
+const tipEl = (() => { const d = document.createElement('div'); d.className = 'bc-tip'; d.id = 'bcTip'; d.hidden = true; $('.bc-chart-wrap').appendChild(d); return d; })();
+function tradeAt(idx){
+  if(!result || !opts.showTrades || idx == null) return null;
+  const last = bars.length - 1; let best = null;
+  result.trades.forEach(t => { if(!t.open && !opts.showPast) return; const end = t.open ? last + Math.max(1, t.quedan) : t.end; if(idx >= t.i && idx <= end) best = t; });
+  return best;
+}
+function tradeHtml(t){
+  const lev = result.lev || 12, buy = t.d > 0, liqPct = (100 / lev - 0.4);
+  const when = bars[t.i] ? fmtDateTime(bars[t.i].time) : '';
+  const row = (k, v) => '<div class="bc-tip-r"><span>' + k + '</span><span>' + v + '</span></div>';
+  let h = '<div class="bc-tip-h ' + (buy ? 'is-buy' : 'is-sell') + '">' + (buy ? '▲ Compra' : '▼ Venta') + ' · ' + esc(when) + (t.open ? ' · ABIERTA' : '') + '</div>';
+  h += row('Apalancamiento', '<b>' + lev + 'x</b>');
+  h += row('Entrada', '<b>' + fmtP(t.e) + '</b>');
+  h += row('Stop', '<b class="is-sell">' + fmtP(t.st) + '</b> (' + fmtPct(t.spct, 2) + ' del precio = −' + Math.round(t.spct * lev) + ' % del margen)');
+  if(t.rec) h += '<div class="bc-tip-n">El stop del indicador estaba en ' + fmtP(t.sto) + ' (' + fmtPct(t.sopct, 2) + '): no cabía a ' + lev + 'x, se puso en 80 ÷ ' + lev + ' = ' + fmtPct(80 / lev, 2) + '. La liquidación queda a ~' + fmtPct(liqPct, 1) + '.</div>';
+  h += row('Cierres (1/4 c/u)', t.lv.map((p, k) => '+' + (20 + 10 * k) + ' %: <b class="is-buy">' + fmtP(p) + '</b>' + (k < t.tps ? ' ✓' : '')).join('<br>'));
+  h += row('Stop a la entrada', t.be ? 'sí (tocó +20 %)' : 'todavía no');
+  if(t.open) h += row('Va', '<b class="' + (t.vivo >= 0 ? 'is-buy' : 'is-sell') + '">' + fmtPct(t.vivo) + '</b> del margen · quedan ' + t.quedan + ' velas');
+  else h += row('Terminó por', esc(HOW[t.how] || t.how) + ' · <b class="' + (t.pnl >= 0 ? 'is-buy' : 'is-sell') + '">' + fmtPct(t.pnl) + '</b> del margen');
+  return h + '<div class="bc-tip-n">Resultado con comisión 0,05 % por lado (≈ ' + (2 * 0.05 * lev).toLocaleString('es', { maximumFractionDigits: 1 }) + ' % del margen), sin funding.</div>';
+}
+let tipPinned = false;
+function showTip(param, pin){
+  const t = param && param.point ? tradeAt(param.logical != null ? Math.round(param.logical) : null) : null;
+  if(!t){ if(pin || !tipPinned){ tipEl.hidden = true; tipPinned = false; } return; }
+  if(pin) tipPinned = true; else if(tipPinned) return;
+  tipEl.innerHTML = tradeHtml(t); tipEl.hidden = false;
+  const W = chartEl.clientWidth, H = chartEl.clientHeight, w = tipEl.offsetWidth, h = tipEl.offsetHeight;
+  let x = param.point.x + 16, y = param.point.y + 12;
+  if(x + w > W - 60) x = Math.max(6, param.point.x - w - 16);
+  if(x + w > W) x = Math.max(4, (W - w) / 2);
+  if(y + h > H - 6) y = Math.max(6, H - h - 6);
+  tipEl.style.left = x + 'px'; tipEl.style.top = y + 'px';
+}
+chart.subscribeCrosshairMove(param => showTip(param, false));
+chart.subscribeClick(param => showTip(param, true)); // tocar (celular) o hacer clic: la ficha queda fija; tocar fuera la cierra
 function redraw(){ if(result) result.opts = Object.assign({}, opts); layer.refresh(); }
 function renderFoot(){
   const el = $('#bcFoot'); if(!current){ el.textContent = ''; return; }
@@ -368,12 +406,12 @@ function renderTrade(){
     const buy = t.d > 0;
     h += '<div class="bc-trade-h"><b class="' + (buy ? 'is-buy' : 'is-sell') + '">' + (buy ? '▲ Compra abierta' : '▼ Venta abierta') + '</b>' +
       '<span>' + (t.vivo != null ? 'va <b class="' + (t.vivo >= 0 ? 'is-buy' : 'is-sell') + '">' + fmtPct(t.vivo) + '</b> del margen · ' : '') + 'quedan ' + t.quedan + ' velas</span></div>' +
-      '<div class="bc-trade-g"><span>Entrada <b>' + fmtP(t.e) + '</b></span><span>Stop <b class="is-sell">' + fmtP(t.st) + '</b>' + (t.be ? ' (en la entrada)' : '') + '</span>' +
+      '<div class="bc-trade-g"><span>Apalancamiento <b>' + (result.lev || 12) + 'x</b></span><span>Entrada <b>' + fmtP(t.e) + '</b></span><span>Stop <b class="is-sell">' + fmtP(t.st) + '</b> (' + fmtPct(t.spct, 2) + ')' + (t.be ? ' · ya en la entrada' : '') + '</span>' +
       t.lv.map((p, k) => '<span>+' + (20 + 10 * k) + ' % <b class="is-buy">' + fmtP(p) + '</b>' + (k < t.tps ? ' ✓' : '') + '</span>').join('') + '</div>';
   } else {
     h += '<div class="bc-trade-h"><b>Sin operación abierta</b><span>Esperando la próxima ruptura de una zona (se revisa al cerrar cada vela de 8H).</span></div>';
     const lastT = result.trades.filter(x => !x.open).slice(-1)[0];
-    if(lastT) h += '<div class="bc-trade-g"><span>Última: ' + (lastT.d > 0 ? 'compra' : 'venta') + ' del ' + esc(fmtDateTime(bars[lastT.i] ? bars[lastT.i].time : 0)) + ' · terminó por ' + esc(HOW[lastT.how] || lastT.how) + ' · <b class="' + (lastT.pnl >= 0 ? 'is-buy' : 'is-sell') + '">' + fmtPct(lastT.pnl) + '</b></span></div>';
+    if(lastT) h += '<div class="bc-trade-g"><span>Toca una operación del gráfico para ver su stop, cierres y resultado. Última: ' + (lastT.d > 0 ? 'compra' : 'venta') + ' del ' + esc(fmtDateTime(bars[lastT.i] ? bars[lastT.i].time : 0)) + ' · terminó por ' + esc(HOW[lastT.how] || lastT.how) + ' · <b class="' + (lastT.pnl >= 0 ? 'is-buy' : 'is-sell') + '">' + fmtPct(lastT.pnl) + '</b></span></div>';
   }
   if(es) h += '<div class="bc-trade-n">🚧 En pruebas. En la comprobación 2023-2026 (años que no se usaron para elegir los ajustes) dio <b>' + fmtPct(es.margen) + '</b> del margen por operación en ' + es.ops + ' operaciones; ' + es.aciertos + ' % tocaron +20 %. Todavía no está demostrado: no es una recomendación de inversión.</div>';
   el.innerHTML = h;
