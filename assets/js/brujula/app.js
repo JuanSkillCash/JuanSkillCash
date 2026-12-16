@@ -45,7 +45,13 @@ const fmtP = v => v == null || !isFinite(v) ? '–' : v.toLocaleString('es', { m
 const fmtR = v => v == null ? '–' : (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toLocaleString('es', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' R';
 const pct = v => v == null ? '–' : Math.round(v * 100) + ' %';
 const pad = n => String(n).padStart(2, '0');
-const fmtDT = t => { const d = new Date(t * 1000); return d.toLocaleDateString('es', { day: '2-digit', month: 'short' }) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes()); };
+/* todas las horas van en la hora del aparato (Colombia = UTC-5) y se dice cual es */
+const TZ = (() => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch(e){ return ''; } })();
+const TZ_NAMES = { 'America/Bogota': 'Colombia', 'America/Mexico_City': 'México', 'America/Lima': 'Perú', 'America/Guayaquil': 'Ecuador', 'America/Caracas': 'Venezuela',
+  'America/Santiago': 'Chile', 'America/Argentina/Buenos_Aires': 'Argentina', 'America/Panama': 'Panamá', 'America/Costa_Rica': 'Costa Rica', 'Europe/Madrid': 'España', 'America/New_York': 'Nueva York', 'UTC': 'UTC' };
+const TZ_LABEL = 'hora ' + (TZ_NAMES[TZ] || (TZ ? TZ.split('/').pop().replace(/_/g, ' ') : 'local'));
+const hhmm = d => { const h = d.getHours(), h12 = h % 12 || 12; return h12 + ':' + pad(d.getMinutes()) + (h < 12 ? ' a. m.' : ' p. m.'); };
+const fmtDT = t => { const d = new Date(t * 1000); return d.toLocaleDateString('es', { day: 'numeric', month: 'short' }) + ', ' + hhmm(d); };
 const tfMs = tf => D.TF_MS[tf] || 36e5;
 const now = () => (D.serverNow ? D.serverNow() : Date.now());
 const closedCount = (bs, tf) => bs.length && bs[bs.length - 1].time * 1000 + tfMs(tf) > now() ? bs.length - 1 : bs.length;
@@ -116,7 +122,11 @@ const chart = LW.createChart($('#boChart'), {
   layout: { background: { type: 'solid', color: '#101418' }, textColor: '#9aa4bd', fontFamily: "'Space Grotesk', sans-serif", attributionLogo: true },
   grid: { vertLines: { color: '#1b2027' }, horzLines: { color: '#1b2027' } },
   rightPriceScale: { borderColor: '#262d3a', scaleMargins: { top: 0.08, bottom: 0.08 } },
-  timeScale: { borderColor: '#262d3a', rightOffset: 10, barSpacing: 7, timeVisible: true, secondsVisible: false },
+  timeScale: { borderColor: '#262d3a', rightOffset: 10, barSpacing: 7, timeVisible: true, secondsVisible: false,
+    tickMarkFormatter: (t, type) => { const d = new Date(t * 1000);
+      // dias y meses: el grafico los marca a la medianoche UTC (se muestran en UTC para no correr el dia); horas: hora local
+      if(type === 0) return String(d.getUTCFullYear()); if(type === 1) return d.toLocaleDateString('es', { month: 'short', timeZone: 'UTC' });
+      if(type === 2) return d.getUTCDate() + ' ' + d.toLocaleDateString('es', { month: 'short', timeZone: 'UTC' }); return hhmm(d); } },
   localization: { locale: 'es', priceFormatter: p => fmtP(p), timeFormatter: t => fmtDT(t) },
   crosshair: { mode: LW.CrosshairMode.Normal },
 });
@@ -160,7 +170,7 @@ function draw(){
   result.trades.forEach(t => {
     const b = bars[t.i]; if(!b) return;
     mk.push({ time: b.time, position: t.d > 0 ? 'belowBar' : 'aboveBar', color: t.d > 0 ? BULL : BEAR, shape: t.d > 0 ? 'arrowUp' : 'arrowDown', text: t.d > 0 ? 'COMPRA' : 'VENTA' });
-    if(t.end != null && bars[t.end] && t.r != null) mk.push({ time: bars[t.end].time, position: t.d > 0 ? 'aboveBar' : 'belowBar', color: t.r > 0 ? '#86abff' : '#8a8f9c', shape: 'circle', size: 0.6, text: fmtR(t.r) });
+    if(t.end != null && bars[t.end] && t.r != null) mk.push({ time: bars[t.end].time, position: t.d > 0 ? 'aboveBar' : 'belowBar', color: t.r > 0 ? '#86abff' : '#8a8f9c', shape: 'circle', size: 0.6, text: 'cerró ' + fmtR(t.r) });
   });
   mk.sort((a, b) => a.time - b.time);
   markers && markers.setMarkers(mk);
@@ -174,9 +184,12 @@ function draw(){
     }
   }
 }
+let statsOpen = innerWidth >= 700;
 function renderStats(){
-  const el = $('#boStats');
-  if(!result || !result.stats || !result.stats.n){ el.hidden = true; return; }
+  const el = $('#boStats'), btn = $('#boStatsBtn'), has = !!(result && result.stats && result.stats.n);
+  btn.hidden = !has; btn.setAttribute('aria-expanded', String(statsOpen));
+  btn.textContent = statsOpen ? '✕ Resultados' : '📊 Resultados';
+  if(!has || !statsOpen){ el.hidden = true; return; }
   const s = result.stats, L = result.byDir['1'] || {}, S = result.byDir['-1'] || {};
   const row = (k, v, cls) => '<tr><th>' + k + '</th><td class="' + (cls || '') + '">' + v + '</td></tr>';
   const rc = v => v > 0 ? 'is-buy' : v < 0 ? 'is-sell' : '';
@@ -201,13 +214,17 @@ function renderFoot(msg){
   const st = result.st[result.n - 1], open = result.trades.find(t => t.end == null);
   const last = result.trades[result.trades.length - 1];
   const parts = ['Tendencia ahora: <b class="' + (st === 1 ? 'is-buy' : 'is-sell') + '">' + (st === 1 ? 'Alcista ▲' : 'Bajista ▼') + '</b>'];
-  if(open) parts.push('Operación abierta: <b class="' + (open.d > 0 ? 'is-buy' : 'is-sell') + '">' + (open.d > 0 ? 'COMPRA' : 'VENTA') + '</b> desde ' + fmtDT(bars[open.i].time) + ' · entrada <b>' + fmtP(open.e) + '</b> · stop <b>' + fmtP(open.sl) + '</b>' + (Math.abs(open.t1 - open.e) < Math.abs(open.e) * 0.6 ? ' · TP1 <b>' + fmtP(open.t1) + '</b> · TP2 <b>' + fmtP(open.t2) + '</b> · TP3 <b>' + fmtP(open.t3) + '</b>' : ' · sale cuando gire la tendencia'));
+  if(open) parts.push('Operación abierta: <b class="' + (open.d > 0 ? 'is-buy' : 'is-sell') + '">' + (open.d > 0 ? 'COMPRA' : 'VENTA') + '</b> desde el ' + fmtDT(bars[open.i].time) + ' (' + TZ_LABEL + ') · entrada <b>' + fmtP(open.e) + '</b> · stop <b>' + fmtP(open.sl) + '</b> (a ' + pctDist(open) + ' de la entrada)' + (Math.abs(open.t1 - open.e) < Math.abs(open.e) * 0.6 ? ' · TP1 <b>' + fmtP(open.t1) + '</b> · TP2 <b>' + fmtP(open.t2) + '</b> · TP3 <b>' + fmtP(open.t3) + '</b>' : ' · sale cuando gire la tendencia'));
   else if(last) parts.push('Última operación: ' + (last.d > 0 ? 'compra' : 'venta') + ' del ' + fmtDT(bars[last.i].time) + ' → <b>' + (WHY[last.why] || last.why) + ' ' + fmtR(last.r) + '</b>');
   else parts.push('Sin señales en este tramo');
+  if(open) parts.push('<button type="button" class="bc-btn bc-primary bo-calc-btn" id="boCalcBtn">🧮 ¿Cuánto meto y a cuántas x?</button>');
+  parts.push('<button type="button" class="bc-btn bo-how-btn" id="boHowBtn">¿Cómo se cierran las operaciones?</button>');
   if(result.dirs === 'long') parts.push('<span class="bc-dim">Aquí solo se toman compras</span>');
   const src = (barCache.get(state.asset + '|' + state.tf) || {}).src || '';
   if(src && src !== ASSETS[state.asset].ids[0]) parts.push('<span class="bc-dim">Velas de la fuente de respaldo</span>');
   f.innerHTML = parts.map(p => '<span>' + p + '</span>').join('');
+  const cb = $('#boCalcBtn'); if(cb) cb.onclick = () => openCalc();
+  $('#boHowBtn').onclick = () => { $('#boHow').hidden = false; $('#boScrim').hidden = false; };
 }
 function renderQuote(){
   const q = $('#boQuote'), b = bars[bars.length - 1];
@@ -265,6 +282,46 @@ async function load(fresh){
   } catch(e){}
 }
 
+/* ------------------------------------------------ calculadora: cuanto meter y a cuantas x ------------------------------------------------ */
+function pctDist(t){ return (Math.abs(t.e - t.sl) / t.e * 100).toLocaleString('es', { maximumFractionDigits: 2 }) + ' %'; }
+const STORE_CALC = 'skc-bo-calc-v1';
+let calc = { cap: 1000, risk: 1 };
+try { Object.assign(calc, JSON.parse(localStorage.getItem(STORE_CALC) || '{}')); } catch(e){}
+const usd = v => '$' + v.toLocaleString('es', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+function openCalc(){
+  $('#boCalcCap').value = calc.cap; $('#boCalcRisk').value = calc.risk;
+  $('#boCalc').hidden = false; $('#boScrim').hidden = false; renderCalc();
+}
+function renderCalc(){
+  const out = $('#boCalcOut'), open = result && result.trades.find(t => t.end == null);
+  if(!open){ out.innerHTML = '<p>Ahora no hay una operación abierta en esta temporalidad.</p>'; return; }
+  const cap = Math.max(0, +$('#boCalcCap').value || 0), rk = Math.min(10, Math.max(0.1, +$('#boCalcRisk').value || 1));
+  calc = { cap, risk: rk }; try { localStorage.setItem(STORE_CALC, JSON.stringify(calc)); } catch(e){}
+  const dist = Math.abs(open.e - open.sl) / open.e;        // distancia al stop (fraccion del precio)
+  const loss = cap * rk / 100;                              // lo que pierdes si toca el stop
+  const pos = dist > 0 ? loss / dist : 0;                   // tamano de la posicion
+  const lev = cap > 0 ? pos / cap : 0;                      // apalancamiento necesario
+  const maxLev = Math.max(1, Math.floor(0.8 / dist));       // por encima de esto te liquidan antes del stop
+  const useLev = Math.max(1, Math.ceil(lev));
+  const tps = [open.t1, open.t2, open.t3], R = tps.map(p => Math.abs(p - open.e) / Math.abs(open.e - open.sl));
+  out.innerHTML =
+    '<div class="bo-calc-row"><span>Operación</span><b class="' + (open.d > 0 ? 'is-buy' : 'is-sell') + '">' + (open.d > 0 ? 'COMPRA (long)' : 'VENTA (short)') + '</b></div>' +
+    '<div class="bo-calc-row"><span>Entrada → stop</span><b>' + fmtP(open.e) + ' → ' + fmtP(open.sl) + '</b></div>' +
+    '<div class="bo-calc-row"><span>Distancia al stop</span><b>' + pctDist(open) + '</b></div>' +
+    '<div class="bo-calc-big"><span>Tamaño de la posición</span><b>' + usd(pos) + '</b></div>' +
+    '<div class="bo-calc-big"><span>Apalancamiento</span><b>' + useLev + 'x</b></div>' +
+    '<div class="bo-calc-row"><span>Margen que usas a ' + useLev + 'x</span><b>' + usd(pos / useLev) + '</b></div>' +
+    '<div class="bo-calc-row is-sell"><span>Si toca el stop pierdes</span><b>−' + usd(loss) + ' (' + rk + ' % de tu cuenta)</b></div>' +
+    tps.map((p, k) => '<div class="bo-calc-row is-buy"><span>TP' + (k + 1) + ' ' + fmtP(p) + ' (cierras 1/3)</span><b>+' + usd(loss * R[k] / 3) + '</b></div>').join('') +
+    '<div class="bo-calc-row is-buy"><span>Si llega hasta TP3, en total</span><b>+' + usd(loss * (R[0] + R[1] + R[2]) / 3) + '</b></div>' +
+    '<p class="bo-calc-note">⚠️ <b>No subas de ' + maxLev + 'x</b>: con más, el exchange te liquida antes de que el precio llegue al stop. Subir las x solo cambia cuánto margen bloqueas; lo que arriesgas lo pone el tamaño de la posición. Si la tendencia gira antes, la operación se cierra en ese momento, ganando o perdiendo menos que esto. Con orden límite pagas menos comisión.</p>';
+}
+['#boCalcCap', '#boCalcRisk'].forEach(id => $(id).addEventListener('input', renderCalc));
+const closeSheets = () => { $('#boCalc').hidden = true; $('#boHow').hidden = true; $('#boScrim').hidden = true; };
+$('#boScrim').addEventListener('click', closeSheets);
+document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', closeSheets));
+$('#boStatsBtn').addEventListener('click', () => { statsOpen = !statsOpen; renderStats(); });
+
 /* ------------------------------------------------ "donde funciona" ------------------------------------------------ */
 let estudio = null;
 async function loadStudy(){
@@ -320,6 +377,7 @@ function setTab(t){
 document.querySelectorAll('.bc-tab').forEach(b => b.addEventListener('click', () => setTab(b.dataset.tab)));
 document.addEventListener('visibilitychange', () => { if(!document.hidden && bars.length && closedCount(bars, state.tf) !== (result && result.n)) compute(); });
 
+{ const z = document.getElementById('boTzNote'); if(z) z.textContent = 'Todas las horas están en tu hora local (' + TZ_LABEL + ').'; }
 window.BO = { get result(){ return result; }, get bars(){ return bars; }, get state(){ return state; } };
 renderPickers();
 setTab(state.tab === 'lab' ? 'lab' : 'grafico');

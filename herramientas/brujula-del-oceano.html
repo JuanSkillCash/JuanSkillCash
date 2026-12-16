@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/css/barreras-coral.css?v=d8dce4b2">
-<link rel="stylesheet" href="/assets/css/brujula.css?v=abf8bf87">
+<link rel="stylesheet" href="/assets/css/brujula.css?v=7ffe9a50">
 </head>
 <body>
 <div class="bc-app" id="boApp">
@@ -44,6 +44,7 @@
     <section class="bc-view" id="boChartView" data-view="grafico">
       <div class="bc-chart-wrap">
         <div class="bc-chart" id="boChart"></div>
+        <button type="button" class="bc-btn bo-stats-btn" id="boStatsBtn" aria-controls="boStats" hidden>📊 Resultados</button>
         <div class="bc-stats bo-stats" id="boStats" data-pos="tr" hidden></div>
         <div class="bc-status" id="boStatus" hidden></div>
       </div>
@@ -64,6 +65,32 @@
     </section>
   </main>
 
+  <div class="bc-scrim" id="boScrim" hidden></div>
+  <aside class="bc-drawer bo-sheet" id="boCalc" hidden aria-label="Calculadora de la operación">
+    <div class="bc-drawer-head"><h2>🧮 ¿Cuánto meto?</h2><button type="button" class="bc-icon-btn" data-close title="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="bc-form">
+      <div class="bc-row"><label for="boCalcCap">Tu capital en el exchange (USD)</label><input type="number" id="boCalcCap" min="0" step="10" inputmode="decimal"></div>
+      <div class="bc-row"><label for="boCalcRisk">Cuánto arriesgas por operación (%)</label><input type="number" id="boCalcRisk" min="0.1" max="10" step="0.1" inputmode="decimal"></div>
+      <p class="bo-calc-note">Recomendado: 1 %. Si toca el stop pierdes solo el 1 % de tu cuenta. Los resultados del estudio están medidos así.</p>
+      <div id="boCalcOut"></div>
+    </div>
+  </aside>
+  <aside class="bc-drawer bo-sheet" id="boHow" hidden aria-label="Cómo se cierran las operaciones">
+    <div class="bc-drawer-head"><h2>¿Cómo se cierran?</h2><button type="button" class="bc-icon-btn" data-close title="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="bc-form bo-how">
+      <p>Cada flecha <b class="is-buy">COMPRA</b> o <b class="is-sell">VENTA</b> abre una operación al cierre de esa vela. Se cierra por lo primero que pase:</p>
+      <ol>
+        <li><b>Toca el stop</b>: pierdes lo arriesgado (−1 R).</li>
+        <li><b>Toca los objetivos</b>: en TP1 cierras 1/3, en TP2 otro 1/3 y en TP3 el resto.</li>
+        <li><b>La tendencia gira</b> (la línea cambia de color): se cierra ahí mismo, con lo que vaya ganando o perdiendo, aunque no haya tocado ni el stop ni los TP. Es lo que pasa la mayoría de las veces.</li>
+      </ol>
+      <p>El punto que dice "<b>cerró +0,84 R</b>" o "<b>cerró −0,39 R</b>" marca dónde terminó y cuánto dio. Las operaciones pegaditas son giros rápidos de tendencia: se cerraron con un resultado pequeño, a favor o en contra.</p>
+      <p>Una operación cuenta como <b>ganada</b> solo si terminó en positivo o si alcanzó a tocar TP1. Las que cerraron en negativo cuentan como perdidas.</p>
+      <p><b>R</b> = lo que arriesgas (de la entrada al stop). Si arriesgas el 1 % de tu cuenta, +0,14 R por operación = +0,14 % de tu cuenta por operación, en promedio.</p>
+      <p id="boTzNote">Las horas están en la hora de tu celular o computador.</p>
+    </div>
+  </aside>
+
   <div class="bc-lock" id="boLock" hidden>
     <div class="bc-lock-card">
       <div class="bc-lock-ico" aria-hidden="true">🚧</div>
@@ -77,6 +104,6 @@
 <script src="/assets/vendor/lightweight-charts-5.3.0/lightweight-charts.standalone.production.js"></script>
 <script src="/assets/js/grafico-pro/datos.js?v=6aa549ab"></script>
 <script src="/assets/js/grafico-pro/mercados.js?v=23042c52"></script>
-<script src="/assets/js/brujula/app.js?v=b9dad045"></script>
+<script src="/assets/js/brujula/app.js?v=8ebae637"></script>
 </body>
 </html>

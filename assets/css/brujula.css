@@ -28,3 +28,16 @@
 .bo-help{max-width:860px;color:var(--bc-text-2);margin-top:16px}
 .bo-help li{margin:5px 0}
 @media (max-width:700px){.bc-brand h1{font-size:15px}.bc-tabs{margin-left:0}.bc-top{flex-wrap:wrap}.bo-grid .r{font-size:14px}.bc-stats[data-pos="tr"]{right:60px;top:6px;min-width:170px;font-size:11px}}
+.bo-stats-btn{position:absolute;top:8px;left:8px;z-index:5;padding:6px 10px;font-size:12.5px}
+.bo-calc-btn,.bo-how-btn{padding:6px 12px;font-size:12.5px}
+.bo-sheet .bc-row input{width:120px}
+.bo-sheet .bc-row label{flex:1;color:var(--bc-text-2);font-size:13.5px}
+.bo-calc-row,.bo-calc-big{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--bc-border);font-size:13.5px;color:var(--bc-text-2)}
+.bo-calc-row b{color:#fff;text-align:right}
+.bo-calc-row.is-buy b{color:var(--bc-buy)} .bo-calc-row.is-sell b{color:var(--bc-sell)}
+.bo-calc-big{padding:10px 0}
+.bo-calc-big b{font-size:20px;color:var(--bc-gold);font-family:'Space Mono',monospace}
+.bo-calc-note{font-size:12.5px;color:var(--bc-dim);line-height:1.5}
+.bo-how{color:var(--bc-text-2);line-height:1.55;font-size:14px}
+.bo-how li{margin:6px 0}
+@media (max-width:700px){.bc-stats[data-pos="tr"]{top:44px;left:8px;right:auto}.bo-sheet{top:auto;height:85vh;width:100vw;border-left:0;border-top:1px solid var(--bc-border-2);border-radius:16px 16px 0 0}}
