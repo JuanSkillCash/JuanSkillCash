@@ -15,20 +15,31 @@ function sessionUserId(){ try { const j = JSON.parse(localStorage.getItem(SB_LS)
 if(!UNLOCKED.includes(sessionUserId())){ $('#zcLock').hidden = false; $('#zcApp').classList.add('bc-locked'); return; }
 
 /* ------------------------------------------------ constantes ------------------------------------------------ */
+const LW = window.LightweightCharts;
 const SYM = 'BTCUSDT';
-const RANGOS = { '3d': { tf: '15m', ms: 9e5, n: 288 }, '7d': { tf: '30m', ms: 18e5, n: 336 }, '30d': { tf: '1h', ms: 36e5, n: 696 } };
+/* No hay 3m: los exchanges no publican el interes abierto por debajo de 5 minutos. */
+const TFS = {
+  '5m': { tf: '5m', ms: 3e5, n: 576, by: '5', ventana: '2 días' },
+  '15m': { tf: '15m', ms: 9e5, n: 672, by: '15', ventana: '7 días' },
+  '30m': { tf: '30m', ms: 18e5, n: 672, by: '30', ventana: '14 días' },
+  '1h': { tf: '1h', ms: 36e5, n: 696, by: '60', ventana: '29 días' },
+  '4h': { tf: '4h', ms: 144e5, n: 174, by: '240', ventana: '29 días' },
+};
 const PESOS0 = { 5: 10, 10: 25, 25: 30, 50: 20, 100: 15 };
 const PALETA = [[15,11,24],[45,28,88],[58,72,140],[42,120,142],[72,172,118],[180,215,70],[255,250,40]];
 const C_L = '#3ddc97', C_S = '#ff9a3d', ZONA = 250, TIMEOUT = 9000, REFRESCO = 60e3;
-const STORE = 'skc-zc-v1';
-let state = { rango: '7d', brillo: 45, filtro: 5, orden: 'fuerza', pesos: Object.assign({}, PESOS0) };
+const STORE = 'skc-zc-v2';
+let state = { tf: '15m', brillo: 45, filtro: 5, orden: 'fuerza', pesos: Object.assign({}, PESOS0) };
 try { const s = JSON.parse(localStorage.getItem(STORE) || '{}'); Object.assign(state, s); state.pesos = Object.assign({}, PESOS0, s.pesos || {}); } catch(e){}
-if(!RANGOS[state.rango]) state.rango = '7d';
+if(!TFS[state.tf]) state.tf = '15m';
 const save = () => { try { localStorage.setItem(STORE, JSON.stringify(state)); } catch(e){} };
+if(!LW){ $('#zcEstado').textContent = 'No se pudo cargar el gráfico. Recarga la página.'; return; }
 
 /* ------------------------------------------------ formato (es-CO) ------------------------------------------------ */
 const nf0 = new Intl.NumberFormat('es-CO', { maximumFractionDigits: 0 });
 const nf1 = new Intl.NumberFormat('es-CO', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const nf2 = new Intl.NumberFormat('es-CO', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const fP1 = v => v == null || !isFinite(v) ? '–' : nf1.format(v);
 const fP = v => v == null || !isFinite(v) ? '–' : nf0.format(Math.round(v));
 const fUSD = v => { if(v == null || !isFinite(v)) return '–'; const a = Math.abs(v);
   return a >= 1e6 ? '$' + nf1.format(v / 1e6) + ' M' : a >= 1e3 ? '$' + nf1.format(v / 1e3) + ' mil' : '$' + nf0.format(v); };
@@ -91,31 +102,31 @@ async function servidor(body){
 let data = null, seq = 0, cargando = false, bnCache = null, ultimoIntento = 0;
 async function cargar(opt){
   opt = opt || {};
-  const my = ++seq, rango = state.rango, R = RANGOS[rango];
+  const my = ++seq, tf = state.tf, R = TFS[tf];
   cargando = true; ultimoIntento = Date.now();
   if(!data || opt.nuevo) estado('cargando', 'Cargando datos reales…');
   try {
-    let bn = bnCache && bnCache.rango === rango && Date.now() - bnCache.at < 55e3 ? bnCache : null;
+    let bn = bnCache && bnCache.tf === tf && Date.now() - bnCache.at < 55e3 ? bnCache : null;
     if(!bn){
       const [v, o] = await Promise.allSettled([binanceVelas(R), binanceOI(R)]);
-      bn = { rango, at: Date.now(), velas: v.status === 'fulfilled' ? v.value : null, oi: o.status === 'fulfilled' ? o.value : null };
+      bn = { tf, at: Date.now(), velas: v.status === 'fulfilled' ? v.value : null, oi: o.status === 'fulfilled' ? o.value : null };
       if(my === seq) bnCache = bn;
     }
-    if(my !== seq) return; // el usuario cambio de rango: se ignora
-    const j = await servidor({ sym: SYM, rango, pesos: state.pesos, bn: { velas: bn.velas, oi: bn.oi } });
+    if(my !== seq) return; // el usuario cambio de temporalidad: se ignora
+    const j = await servidor({ sym: SYM, tf, pesos: state.pesos, bn: { velas: bn.velas, oi: bn.oi } });
     if(my !== seq) return;
+    const prev = data && data.tf === tf ? data : null;
     data = decodifica(j);
-    const f = j.fuentes || {}, fallas = f.fallas || [];
-    const parcial = (f.oi || []).length < 2;
+    const f = j.fuentes || {}, fallas = f.fallas || [], parcial = (f.oi || []).length < 2;
     estado(parcial ? 'parcial' : 'ok', `<b>Datos reales</b> · Velas ${esc(f.velas || '–')} · Interés abierto ${esc((f.oi || []).join(' + '))} · ${hhmm(new Date(j.hechoEn || Date.now()))}` +
       (parcial ? ` · <span>Falla parcial: no llegó ${esc(fallas.filter(x => x.startsWith('OI')).map(x => 'el interés abierto de ' + x.slice(3)).join(' ni ') || 'una fuente')}; se usa solo ${esc((f.oi || []).join(''))}.</span>` : ''));
-    dibujaTodo();
+    ponDatos(prev);
   } catch(e){
     if(my !== seq) return;
     if(e.code === 'sesion' || e.code === 'sin-sesion') estado('error', 'Tu sesión venció. Vuelve a entrar a SkillCash e intenta de nuevo.', true);
     else if(e.code === 'sin-acceso') estado('error', 'Tu cuenta todavía no tiene acceso a esta herramienta.');
-    else if(data && data.rango === rango) estado('viejo', `No se pudo actualizar. Se muestran los datos de las ${hhmm(new Date(data.hechoEn))}: <b>no son nuevos</b>.`, true);
-    else { data = null; dibujaTodo(); estado('error', e.code === 'oi' ? 'No llegó el interés abierto de ningún exchange (Binance ni Bybit). Intenta de nuevo en un momento.' : 'No se pudieron traer los datos. Revisa tu conexión e intenta de nuevo.', true); }
+    else if(data && data.tf === tf) estado('viejo', `No se pudo actualizar el mapa. Se muestra el de las ${hhmm(new Date(data.hechoEn))}: <b>no es nuevo</b> (el precio sí sigue en vivo).`, true);
+    else { data = null; ponDatos(null); estado('error', e.code === 'oi' ? 'No llegó el interés abierto de ningún exchange (Binance ni Bybit). Intenta de nuevo en un momento.' : 'No se pudieron traer los datos. Revisa tu conexión e intenta de nuevo.', true); }
   } finally { if(my === seq) cargando = false; }
 }
 function b64u16(s){ const bin = atob(s), u8 = new Uint8Array(bin.length); for(let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i); return new Uint16Array(u8.buffer); }
@@ -124,7 +135,7 @@ function decodifica(j){
   const L = new Float32Array(W * h), S = new Float32Array(W * h);
   for(let i = 0; i < W * h; i++){ const a = qL[i] / 65535, b = qS[i] / 65535; L[i] = a * a * top; S[i] = b * b * top; }
   const velas = j.velas.map(v => ({ t: v[0], o: v[1], h: v[2], l: v[3], c: v[4] }));
-  return { rango: j.rango, bin: j.bin, lo: j.lo, a: j.a, h, W, L, S, velas, ultL: j.ultL, ultS: j.ultS, hechoEn: j.hechoEn,
+  return { tf: j.tf, ms: TFS[j.tf].ms, bin: j.bin, lo: j.lo, a: j.a, h, W, L, S, velas, ultL: j.ultL, ultS: j.ultS, hechoEn: j.hechoEn,
     pMin: (j.lo + j.a) * j.bin, pMax: (j.lo + j.a + h) * j.bin, precio: velas[W - 1].c };
 }
 
@@ -139,9 +150,29 @@ function estado(k, html, reintentar){
   const b = $('#zcRetry'); if(b) b.onclick = () => { bnCache = null; cargar({ nuevo: true }); };
 }
 
-/* ------------------------------------------------ heatmap ------------------------------------------------ */
-const cv = $('#zcCanvas'), box = $('#zcMapa'), tip = $('#zcTip');
-let geo = null, img = null, imgKey = '';
+/* ------------------------------------------------ grafico (se mueve y hace zoom) ------------------------------------------------ */
+const box = $('#zcMapa'), tip = $('#zcTip'), leyenda = $('#zcOhlc');
+const pad2 = n => String(n).padStart(2, '0');
+const chart = LW.createChart($('#zcChart'), {
+  autoSize: true,
+  layout: { background: { type: 'solid', color: 'rgb(15,11,24)' }, textColor: '#9aa4bd', fontFamily: "'Space Grotesk', sans-serif", attributionLogo: true },
+  grid: { vertLines: { visible: false }, horzLines: { color: 'rgba(255,255,255,.05)' } },
+  rightPriceScale: { borderColor: '#262d3a', scaleMargins: { top: 0.06, bottom: 0.06 } },
+  timeScale: { borderColor: '#262d3a', rightOffset: 4, barSpacing: 4, minBarSpacing: 0.5, timeVisible: true, secondsVisible: false,
+    tickMarkFormatter: (t, type) => { const d = new Date(t * 1000);
+      if(type === 0) return String(d.getFullYear()); if(type === 1) return d.toLocaleDateString('es-CO', { month: 'short' });
+      if(type === 2) return d.getDate() + ' ' + d.toLocaleDateString('es-CO', { month: 'short' });
+      return pad2(d.getHours()) + ':' + pad2(d.getMinutes()); } },
+  localization: { locale: 'es-CO', priceFormatter: p => fP(p), timeFormatter: t => fFecha(t * 1000) },
+  crosshair: { mode: LW.CrosshairMode.Normal, vertLine: { color: '#8891ad', labelBackgroundColor: '#2a3550' }, horzLine: { color: '#8891ad', labelBackgroundColor: '#2a3550' } },
+  kineticScroll: { touch: true, mouse: false },
+  handleScale: { axisPressedMouseMove: { time: true, price: true } },
+});
+const series = chart.addSeries(LW.CandlestickSeries, { upColor: 'rgba(0,229,160,.95)', downColor: 'rgba(255,46,99,.95)', borderVisible: false,
+  wickUpColor: 'rgba(0,229,160,.95)', wickDownColor: 'rgba(255,46,99,.95)', priceLineVisible: true, priceLineColor: '#e9edf7', priceLineStyle: 2, lastValueVisible: true,
+  priceFormat: { type: 'custom', formatter: p => fP(p), minMove: 0.1 } });
+let barras = []; // velas que se ven (las del mapa + las que llegan en vivo)
+
 function color(t){
   t = Math.max(0, Math.min(1, t)) * (PALETA.length - 1);
   const i = Math.min(PALETA.length - 2, Math.floor(t)), f = t - i, a = PALETA[i], b = PALETA[i + 1];
@@ -155,99 +186,160 @@ function techo(){
   const p = 1 - 0.002 - 0.15 * state.brillo / 100;
   return vals[Math.min(vals.length - 1, Math.floor(p * (vals.length - 1)))] || 1;
 }
+let img = null, imgKey = '';
 function imagen(){
-  const key = data.hechoEn + '|' + data.rango + '|' + state.brillo + '|' + data.W;
+  const key = data.hechoEn + '|' + data.tf + '|' + state.brillo;
   if(img && imgKey === key) return img;
   const W = data.W, h = data.h, c = document.createElement('canvas'); c.width = W; c.height = h;
   const g = c.getContext('2d'), id = g.createImageData(W, h), top = techo();
   for(let i = 0; i < W; i++) for(let k = 0; k < h; k++){
-    const v = data.L[i * h + k] + data.S[i * h + k], col = color(Math.pow(Math.min(1, v / top), 0.75)), p = ((h - 1 - k) * W + i) * 4;
+    const v = data.L[i * h + k] + data.S[i * h + k], p = ((h - 1 - k) * W + i) * 4;
+    if(!(v > 0)){ id.data[p + 3] = 0; continue; }
+    const col = color(Math.pow(Math.min(1, v / top), 0.75));
     id.data[p] = col[0]; id.data[p + 1] = col[1]; id.data[p + 2] = col[2]; id.data[p + 3] = 255;
   }
   g.putImageData(id, 0, 0); img = c; imgKey = key; return c;
 }
-function niceStep(range, n){ const raw = range / n, m = Math.pow(10, Math.floor(Math.log10(raw))), f = raw / m; return (f < 1.5 ? 1 : f < 3 ? 2 : f < 7 ? 5 : 10) * m; }
-function dibujaMapa(){
-  const dpr = window.devicePixelRatio || 1, Wc = box.clientWidth, Hc = box.clientHeight;
-  cv.width = Math.round(Wc * dpr); cv.height = Math.round(Hc * dpr);
-  const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, Wc, Hc);
-  if(!data){ geo = null; return; }
-  const movil = Wc < 640, axW = movil ? 50 : 62, axH = 22, prW = Math.round((Wc - axW) * 0.16), plW = Wc - axW - prW, plH = Hc - axH;
-  const y = p => plH - (p - data.pMin) / (data.pMax - data.pMin) * plH, colW = plW / data.W;
-  geo = { plW, plH, prW, axW, colW, y, Wc };
-  // matriz
-  g.imageSmoothingEnabled = false; g.drawImage(imagen(), 0, 0, plW, plH);
-  // velas
-  const bw = Math.max(1, Math.min(8, colW * 0.6));
-  data.velas.forEach((v, i) => {
-    const x = (i + 0.5) * colW, up = v.c >= v.o; g.strokeStyle = g.fillStyle = up ? 'rgba(0,229,160,.95)' : 'rgba(255,46,99,.95)';
-    g.lineWidth = 1; g.beginPath(); g.moveTo(Math.round(x) + 0.5, y(v.h)); g.lineTo(Math.round(x) + 0.5, y(v.l)); g.stroke();
-    const t = y(Math.max(v.o, v.c)), b = y(Math.min(v.o, v.c)); g.fillRect(x - bw / 2, t, bw, Math.max(1, b - t));
-  });
-  // perfil (ultima columna, solo la ventana visible)
-  g.fillStyle = '#0c1126'; g.fillRect(plW, 0, prW, plH);
-  const last = data.W - 1; let mx = 0;
+/* capa del heatmap: primitiva de la serie, debajo de las velas; se mueve con el grafico */
+const capa = (() => {
+  let api = null;
+  const ts = () => chart.timeScale();
+  const renderer = { draw(target){
+    if(!data) return;
+    target.useMediaCoordinateSpace(({ context: c }) => {
+      const sp = ts().options().barSpacing, x0 = ts().logicalToCoordinate(0), x1 = ts().logicalToCoordinate(data.W - 1);
+      const yTop = series.priceToCoordinate(data.pMax), yBot = series.priceToCoordinate(data.pMin);
+      if(x0 == null || x1 == null || yTop == null || yBot == null) return;
+      c.save(); c.imageSmoothingEnabled = false;
+      c.drawImage(imagen(), x0 - sp / 2, yTop, x1 - x0 + sp, yBot - yTop);
+      c.restore();
+    });
+  } };
+  const rTop = { draw(target){
+    if(!data) return;
+    target.useMediaCoordinateSpace(({ context: c, mediaSize }) => dibujaPerfil(c, mediaSize.width, mediaSize.height));
+  } };
+  const view = { renderer: () => renderer, zOrder: () => 'bottom' }, vTop = { renderer: () => rTop, zOrder: () => 'top' };
+  series.attachPrimitive({ attached(p){ api = p; }, detached(){ api = null; }, paneViews(){ return [view, vTop]; }, updateAllViews(){} });
+  return { refresh(){ if(api && api.requestUpdate) api.requestUpdate(); } };
+})();
+/* perfil de la ultima columna: dentro del grafico, pegado a la derecha (16 % del ancho), alineado con los precios */
+const PERFIL = 0.16;
+function dibujaPerfil(c, W, H){
+  const last = data.W - 1, x0 = W * (1 - PERFIL), ancho = W * PERFIL - 4; let mx = 0;
   for(let k = 0; k < data.h; k++) mx = Math.max(mx, data.L[last * data.h + k] + data.S[last * data.h + k]);
-  const binH = plH / data.h;
-  if(mx > 0) for(let k = 0; k < data.h; k++){
+  if(!(mx > 0)) return;
+  for(let k = 0; k < data.h; k++){
     const l = data.L[last * data.h + k], s = data.S[last * data.h + k]; if(l + s <= 0) continue;
-    const yy = plH - (k + 1) * binH, wl = l / mx * (prW - 4), ws = s / mx * (prW - 4), hh = Math.max(1, binH - (binH > 3 ? 1 : 0));
-    g.fillStyle = C_L; g.fillRect(plW + 2, yy, wl, hh); g.fillStyle = C_S; g.fillRect(plW + 2 + wl, yy, ws, hh);
-  }
-  g.strokeStyle = '#1f2850'; g.beginPath(); g.moveTo(plW + 0.5, 0); g.lineTo(plW + 0.5, plH); g.moveTo(0, plH + 0.5); g.lineTo(Wc, plH + 0.5); g.stroke();
-  // eje de precios
-  g.font = (movil ? 10 : 11) + 'px "Space Mono", monospace'; g.textBaseline = 'middle'; g.fillStyle = '#8891ad';
-  const st = niceStep(data.pMax - data.pMin, movil ? 6 : 9);
-  for(let p = Math.ceil(data.pMin / st) * st; p < data.pMax; p += st){
-    const yy = Math.round(y(p)) + 0.5; g.strokeStyle = 'rgba(255,255,255,.06)'; g.beginPath(); g.moveTo(0, yy); g.lineTo(plW + prW, yy); g.stroke();
-    if(Math.abs(yy - y(data.precio)) > 14) g.fillText(fP(p), plW + prW + 6, yy);
-  }
-  // precio actual
-  const yp = y(data.precio); g.setLineDash([5, 4]); g.strokeStyle = '#e9edf7'; g.lineWidth = 1; g.beginPath(); g.moveTo(0, Math.round(yp) + 0.5); g.lineTo(plW + prW, Math.round(yp) + 0.5); g.stroke(); g.setLineDash([]);
-  g.fillStyle = '#e9edf7'; g.fillRect(plW + prW + 1, yp - 9, axW - 2, 18); g.fillStyle = '#0a0e1c'; g.font = 'bold ' + (movil ? 10 : 11) + 'px "Space Mono", monospace'; g.fillText(fP(data.precio), plW + prW + 4, yp);
-  // eje de fechas (hora local)
-  g.font = (movil ? 10 : 11) + 'px "Space Grotesk", sans-serif'; g.fillStyle = '#8891ad'; g.textBaseline = 'alphabetic';
-  const nl = movil ? 2 : 5;
-  for(let j = 0; j < nl; j++){
-    const i = Math.round((j + 0.5) / nl * (data.W - 1)), x = (i + 0.5) * colW, s = fFecha(data.velas[i].t), w = g.measureText(s).width;
-    g.fillText(s, Math.max(0, Math.min(plW - w, x - w / 2)), Hc - 6);
+    const y1 = series.priceToCoordinate(data.pMin + (k + 1) * data.bin), y2 = series.priceToCoordinate(data.pMin + k * data.bin);
+    if(y1 == null || y2 == null || y2 < 0 || y1 > H) continue;
+    const hh = Math.max(1, y2 - y1 - (y2 - y1 > 3 ? 1 : 0)), wl = l / mx * ancho, ws = s / mx * ancho;
+    // barras que crecen hacia la izquierda desde el eje de precios: shorts (naranja) y longs (verde)
+    c.fillStyle = C_S; c.fillRect(W - 2 - ws, y1, ws, hh);
+    c.fillStyle = C_L; c.fillRect(W - 2 - ws - wl, y1, wl, hh);
   }
 }
-function tocar(ev){
-  if(!data || !geo) return;
-  const r = cv.getBoundingClientRect(), pt = ev.touches ? ev.touches[0] : ev, x = pt.clientX - r.left, yy = pt.clientY - r.top;
-  if(x < 0 || x > geo.plW || yy < 0 || yy > geo.plH){ tip.hidden = true; return; }
-  const i = Math.min(data.W - 1, Math.floor(x / geo.colW)), k = Math.min(data.h - 1, Math.floor((geo.plH - yy) / geo.plH * data.h));
-  const precio = data.pMin + (k + 0.5) * data.bin, l = data.L[i * data.h + k], s = data.S[i * data.h + k];
-  tip.innerHTML = `<b>${esc(fFecha(data.velas[i].t))}</b><br>Precio: <b>${fP(precio)}</b><br><span class="zc-l">Longs: ${fUSD(l)}</span><br><span class="zc-s">Shorts: ${fUSD(s)}</span>`;
+/* leyenda OHLC (vela bajo el cursor o la ultima) y precio de la cabecera */
+function pintaLeyenda(b){
+  if(!b){ leyenda.textContent = ''; return; }
+  const ch = (b.close - b.open) / b.open * 100, cl = b.close >= b.open ? 'is-buy' : 'is-sell';
+  leyenda.innerHTML = `<b>BTCUSDT</b> <span class="bc-dim">${esc(TFS[state.tf].tf)} · Perpetuo</span> <span class="${cl}">O ${fP1(b.open)} H ${fP1(b.high)} L ${fP1(b.low)} C ${fP1(b.close)} ${ch >= 0 ? '+' : ''}${nf2.format(ch)} %</span>`;
+}
+function pintaCabecera(){
+  if(!barras.length) return;
+  const p = precioVivo(), ref = barras[Math.max(0, barras.length - 1 - Math.round(864e5 / TFS[state.tf].ms))].open, ch = (p - ref) / ref * 100;
+  $('#zcPrecio').textContent = fP1(p);
+  const e = $('#zcCambio'); e.textContent = (ch >= 0 ? '+' : '') + nf2.format(ch) + ' %'; e.className = 'zc-cambio ' + (ch >= 0 ? 'is-up' : 'is-dn');
+}
+/* tooltip: fecha, precio, longs y shorts de la celda */
+chart.subscribeCrosshairMove(p => {
+  pintaLeyenda(p.logical != null && barras[Math.round(p.logical)] || barras[barras.length - 1]);
+  if(!data || !p.point || p.logical == null){ tip.hidden = true; return; }
+  const i = Math.round(p.logical), precio = series.coordinateToPrice(p.point.y);
+  if(i < 0 || i >= barras.length || precio == null){ tip.hidden = true; return; }
+  const k = Math.floor((precio - data.pMin) / data.bin), dentro = i < data.W && k >= 0 && k < data.h;
+  const l = dentro ? data.L[i * data.h + k] : 0, s = dentro ? data.S[i * data.h + k] : 0;
+  tip.innerHTML = `<b>${esc(fFecha(barras[i].time * 1000))}</b><br>Precio: <b>${fP(precio)}</b><br><span class="zc-l">Longs: ${fUSD(l)}</span><br><span class="zc-s">Shorts: ${fUSD(s)}</span>`;
   tip.hidden = false;
-  const tw = tip.offsetWidth, th = tip.offsetHeight;
-  tip.style.left = Math.max(4, Math.min(geo.Wc - tw - 4, x + (x > geo.plW / 2 ? -tw - 14 : 14))) + 'px';
-  tip.style.top = Math.max(4, Math.min(geo.plH - th - 4, yy - th / 2)) + 'px';
+  const tw = tip.offsetWidth, th = tip.offsetHeight, cw = $('#zcChart').clientWidth, x = p.point.x, y = p.point.y;
+  tip.style.left = Math.max(4, Math.min(cw - tw - 4, x + (x > cw / 2 ? -tw - 14 : 14))) + 'px';
+  tip.style.top = Math.max(4, y - th - 12) + 'px';
+});
+/* boton "Ahora" cuando el usuario se aleja de la ultima vela */
+const ahora = $('#zcAhora');
+chart.timeScale().subscribeVisibleLogicalRangeChange(r => { ahora.hidden = !r || r.to >= barras.length - 2; });
+ahora.addEventListener('click', () => { const ts = chart.timeScale(), r = ts.getVisibleLogicalRange(); if(!r) return; const n = r.to - r.from;
+  ts.setVisibleLogicalRange({ from: barras.length - 1 - n * 0.8, to: barras.length - 1 + n * 0.2 }); });
+/* poner datos nuevos sin perder el zoom ni la posicion del usuario */
+function ponDatos(prev){
+  if(!data){ barras = []; series.setData([]); capa.refresh(); dibujaTodo(); return; }
+  const ts = chart.timeScale(), rango = prev ? ts.getVisibleLogicalRange() : null;
+  const vivo = barras.length && prev ? barras[barras.length - 1] : null;
+  barras = data.velas.map(v => ({ time: v.t / 1000, open: v.o, high: v.h, low: v.l, close: v.c }));
+  if(vivo && vivo.time >= barras[barras.length - 1].time){
+    if(vivo.time === barras[barras.length - 1].time) barras[barras.length - 1] = vivo; else barras.push(vivo);
+  }
+  series.setData(barras);
+  if(rango && prev){
+    const corr = Math.round((data.velas[0].t - prev.velas[0].t) / data.ms);
+    ts.setVisibleLogicalRange({ from: rango.from - corr, to: rango.to - corr });
+  } else {
+    const vis = Math.min(barras.length, Math.max(60, Math.round($('#zcChart').clientWidth / 4)));
+    ts.setVisibleLogicalRange({ from: barras.length - vis, to: barras.length - 1 + vis * 0.24 });
+  }
+  capa.refresh(); dibujaTodo(); pintaCabecera(); pintaLeyenda(barras[barras.length - 1]);
 }
-cv.addEventListener('mousemove', tocar); cv.addEventListener('mouseleave', () => { tip.hidden = true; });
-cv.addEventListener('touchstart', tocar, { passive: true }); cv.addEventListener('touchmove', tocar, { passive: true });
-document.addEventListener('touchstart', e => { if(!box.contains(e.target)) tip.hidden = true; }, { passive: true });
+const precioVivo = () => barras.length ? barras[barras.length - 1].close : (data ? data.precio : null);
+
+/* ------------------------------------------------ precio en vivo ------------------------------------------------ */
+let ws = null, wsTf = null, wsFallas = 0, wsTimer = 0, ping = 0, ultTabla = 0;
+function vela(t, o, h, l, c){
+  if(!barras.length || state.tf !== wsTf) return;
+  const b = { time: Math.floor(t / 1000), open: o, high: h, low: l, close: c }, last = barras[barras.length - 1];
+  if(b.time < last.time) return;
+  if(b.time === last.time) barras[barras.length - 1] = b; else barras.push(b);
+  series.update(b); pintaCabecera(); pintaLeyenda(b);
+  if(Date.now() - ultTabla > 1000){ ultTabla = Date.now(); if(data){ const zs = zonas(); tarjetas(zs); tabla(zs); } }
+}
+function conecta(){
+  clearTimeout(wsTimer); clearInterval(ping);
+  if(ws){ ws.onclose = null; try { ws.close(); } catch(e){} ws = null; }
+  if(document.visibilityState !== 'visible') return;
+  const R = TFS[state.tf], tf = wsTf = state.tf, bybit = wsFallas % 2 === 1;
+  try {
+    if(!bybit){
+      ws = new WebSocket(`wss://fstream.binance.com/ws/${SYM.toLowerCase()}@kline_${R.tf}`);
+      ws.onmessage = e => { try { const k = JSON.parse(e.data).k; if(k) vela(k.t, +k.o, +k.h, +k.l, +k.c); wsFallas = 0; } catch(x){} };
+    } else {
+      ws = new WebSocket('wss://stream.bybit.com/v5/public/linear');
+      ws.onopen = () => { ws.send(JSON.stringify({ op: 'subscribe', args: [`kline.${R.by}.${SYM}`] })); ping = setInterval(() => { try { ws.send('{"op":"ping"}'); } catch(e){} }, 20000); };
+      ws.onmessage = e => { try { const j = JSON.parse(e.data); (j.data || []).forEach(k => vela(+k.start, +k.open, +k.high, +k.low, +k.close)); } catch(x){} };
+    }
+    ws.onclose = () => { if(wsTf !== tf) return; wsFallas++; wsTimer = setTimeout(conecta, Math.min(15000, 1000 * wsFallas)); };
+  } catch(e){ wsFallas++; wsTimer = setTimeout(conecta, 3000); }
+}
 
 /* ------------------------------------------------ zonas, tarjetas y tabla ------------------------------------------------ */
 function zonas(){
-  const m = new Map();
+  const m = new Map(), P0 = precioVivo();
   for(let k = 0; k < data.ultL.length; k++){
-    const l = data.ultL[k], s = data.ultS[k]; if(!(l + s > 0)) continue;
-    const p = (data.lo + k) * data.bin, z = Math.floor(p / ZONA), e = m.get(z) || { z, L: 0, S: 0 };
+    const p = (data.lo + k) * data.bin;
+    // lo que el precio en vivo ya cruzo se da por liquidado: longs por encima y shorts por debajo del precio
+    const l = p + data.bin > P0 ? 0 : data.ultL[k], s = p < P0 ? 0 : data.ultS[k]; if(!(l + s > 0)) continue;
+    const z = Math.floor(p / ZONA), e = m.get(z) || { z, L: 0, S: 0 };
     e.L += l; e.S += s; m.set(z, e);
   }
-  const P = data.precio;
+  const P = precioVivo();
   return Array.from(m.values()).map(e => { const desde = e.z * ZONA, mid = desde + ZONA / 2;
     return { desde, hasta: desde + ZONA, L: e.L, S: e.S, v: e.L + e.S, lado: e.L >= e.S ? 'l' : 's', dist: (mid - P) / P * 100 }; });
 }
 function tarjetas(zs){
-  const P = data.precio;
+  const P = precioVivo();
   const sh = zs.filter(z => z.dist > 0 && z.dist <= 5).sort((a, b) => b.S - a.S)[0];
   const lg = zs.filter(z => z.dist < 0 && z.dist >= -5).sort((a, b) => b.L - a.L)[0];
   let s3 = 0, l3 = 0;
   for(let k = 0; k < data.ultL.length; k++){ const p = (data.lo + k + 0.5) * data.bin, d = (p - P) / P * 100;
-    if(d > 0 && d <= 3) s3 += data.ultS[k]; if(d < 0 && d >= -3) l3 += data.ultL[k]; }
+    const pb = (data.lo + k) * data.bin; if(d > 0 && d <= 3 && pb >= P) s3 += data.ultS[k]; if(d < 0 && d >= -3 && pb + data.bin <= P) l3 += data.ultL[k]; }
   const tot = s3 + l3 || 1;
   const zona = (z, lado) => z ? `<div class="zc-big">${fP(z.desde)} – ${fP(z.hasta)}</div><div class="zc-small">${fUSD(lado === 's' ? z.S : z.L)} · a ${fPct(z.dist)}</div>` : '<div class="zc-big">–</div><div class="zc-small">Sin zonas en ±5 %</div>';
   $('#zcCards').innerHTML =
@@ -270,7 +362,7 @@ function tabla(zs){
   $('#zcTabla').innerHTML = head + '<tbody>' + body + '</tbody>';
 }
 function dibujaTodo(){
-  dibujaMapa();
+  capa.refresh();
   if(!data){ $('#zcCards').innerHTML = ''; $('#zcTabla').innerHTML = ''; return; }
   $('#zcCargando').hidden = true;
   const zs = zonas(); tarjetas(zs); tabla(zs);
@@ -278,14 +370,15 @@ function dibujaTodo(){
 
 /* ------------------------------------------------ controles ------------------------------------------------ */
 function marcaSeg(sel, attr, val){ document.querySelectorAll(sel + ' button').forEach(b => b.setAttribute('aria-checked', String(b.dataset[attr] === String(val)))); }
-marcaSeg('#zcRangos', 'r', state.rango); marcaSeg('#zcFiltro', 'f', state.filtro);
-$('#zcRangos').addEventListener('click', e => { const b = e.target.closest('button'); if(!b || b.dataset.r === state.rango) return;
-  state.rango = b.dataset.r; save(); marcaSeg('#zcRangos', 'r', state.rango); data = null; img = null; dibujaTodo(); cargar({ nuevo: true }); });
+const ventana = () => { $('#zcVentana').textContent = 'Últimos ' + TFS[state.tf].ventana; };
+marcaSeg('#zcTfs', 'tf', state.tf); marcaSeg('#zcFiltro', 'f', state.filtro); ventana();
+$('#zcTfs').addEventListener('click', e => { const b = e.target.closest('button'); if(!b || b.dataset.tf === state.tf) return;
+  state.tf = b.dataset.tf; save(); marcaSeg('#zcTfs', 'tf', state.tf); ventana(); data = null; img = null; ponDatos(null); conecta(); cargar({ nuevo: true }); });
 $('#zcFiltro').addEventListener('click', e => { const b = e.target.closest('button'); if(!b) return; state.filtro = +b.dataset.f; save(); marcaSeg('#zcFiltro', 'f', state.filtro); if(data) tabla(zonas()); });
 $('#zcOrden').value = state.orden;
 $('#zcOrden').addEventListener('change', e => { state.orden = e.target.value; save(); if(data) tabla(zonas()); });
 const br = $('#zcBrillo'); br.value = state.brillo; $('#zcBrilloV').textContent = state.brillo;
-br.addEventListener('input', () => { state.brillo = +br.value; $('#zcBrilloV').textContent = state.brillo; save(); dibujaMapa(); });
+br.addEventListener('input', () => { state.brillo = +br.value; $('#zcBrilloV').textContent = state.brillo; save(); capa.refresh(); });
 $('#zcPesosBtn').addEventListener('click', () => { const p = $('#zcPesos'); p.hidden = !p.hidden; $('#zcPesosBtn').setAttribute('aria-expanded', String(!p.hidden)); });
 function pintaPesos(){
   const sum = Object.values(state.pesos).reduce((a, b) => a + (+b || 0), 0) || 1;
@@ -294,14 +387,16 @@ function pintaPesos(){
 pintaPesos();
 let tPesos = 0;
 $('#zcPesosGrid').addEventListener('input', e => { const x = e.target.dataset.x; if(!x) return;
-  const v = Math.max(0, Math.min(100, Math.round(+e.target.value || 0))); state.pesos[x] = v; save();
+  state.pesos[x] = Math.max(0, Math.min(100, Math.round(+e.target.value || 0))); save();
   clearTimeout(tPesos); tPesos = setTimeout(() => { pintaPesos(); cargar(); }, 600); });
 $('#zcPesosReset').addEventListener('click', () => { state.pesos = Object.assign({}, PESOS0); save(); pintaPesos(); cargar(); });
 
 /* ------------------------------------------------ arranque y refresco ------------------------------------------------ */
-let tRes = 0;
-window.addEventListener('resize', () => { clearTimeout(tRes); tRes = setTimeout(dibujaMapa, 120); });
 setInterval(() => { if(document.visibilityState === 'visible' && !cargando && Date.now() - ultimoIntento >= REFRESCO) cargar(); }, 5000);
-document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'visible' && !cargando && Date.now() - ultimoIntento >= REFRESCO) cargar(); });
+document.addEventListener('visibilitychange', () => {
+  if(document.visibilityState === 'visible'){ if(!ws) conecta(); if(!cargando && Date.now() - ultimoIntento >= REFRESCO) cargar(); }
+  else { clearTimeout(wsTimer); clearInterval(ping); if(ws){ ws.onclose = null; try { ws.close(); } catch(e){} ws = null; } }
+});
+conecta();
 cargar({ nuevo: true });
 })();

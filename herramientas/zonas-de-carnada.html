@@ -7,7 +7,7 @@
      scripts/build_pages.py. assets/js/carnada/app.js solo dibuja: el calculo lo hace el servidor de SkillCash.
      Cerrada como el resto de La Guarida. Al cambiar un .js/.css de aqui, actualizar su ?v= (sha1, 8 caracteres). -->
 <meta name="robots" content="noindex">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data:; connect-src 'self' https://skillcash-liquidaciones.juanchodigital86.workers.dev https://nbvgyouzjscwtfukzxok.supabase.co https://fapi.binance.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data:; connect-src 'self' https://skillcash-liquidaciones.juanchodigital86.workers.dev https://nbvgyouzjscwtfukzxok.supabase.co https://fapi.binance.com wss://fstream.binance.com wss://stream.bybit.com">
 <title>Zonas de Carnada – SkillCash Tools</title>
 <meta name="description" content="Zonas de Carnada: mapa de zonas estimadas de liquidación de Bitcoin, con heatmap, perfil y tabla.">
 <meta name="theme-color" content="#0b1020">
@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/css/barreras-coral.css?v=d8dce4b2">
-<link rel="stylesheet" href="/assets/css/carnada.css?v=c31b29bc">
+<link rel="stylesheet" href="/assets/css/carnada.css?v=82998e77">
 </head>
 <body>
 <div class="bc-app zc-app" id="zcApp">
@@ -31,11 +31,15 @@
   </header>
 
   <div class="bc-bar zc-bar">
-    <div class="bc-seg" id="zcRangos" role="radiogroup" aria-label="Rango">
-      <button type="button" role="radio" data-r="3d" aria-checked="false">3 días</button>
-      <button type="button" role="radio" data-r="7d" aria-checked="true">7 días</button>
-      <button type="button" role="radio" data-r="30d" aria-checked="false">30 días</button>
+    <div class="zc-cotiza"><span class="zc-sym">BTCUSDT <small>Perpetuo</small></span><b id="zcPrecio">–</b><span class="zc-cambio" id="zcCambio"></span></div>
+    <div class="bc-seg" id="zcTfs" role="radiogroup" aria-label="Temporalidad">
+      <button type="button" role="radio" data-tf="5m" aria-checked="false">5m</button>
+      <button type="button" role="radio" data-tf="15m" aria-checked="true">15m</button>
+      <button type="button" role="radio" data-tf="30m" aria-checked="false">30m</button>
+      <button type="button" role="radio" data-tf="1h" aria-checked="false">1H</button>
+      <button type="button" role="radio" data-tf="4h" aria-checked="false">4H</button>
     </div>
+    <span class="zc-ventana" id="zcVentana"></span>
     <label class="zc-brillo" for="zcBrillo">Brillo <input type="range" id="zcBrillo" min="0" max="100" step="1" value="45"><output id="zcBrilloV">45</output></label>
     <button type="button" class="bc-btn zc-pesos-btn" id="zcPesosBtn" aria-expanded="false" aria-controls="zcPesos">⚙️ Apalancamiento</button>
   </div>
@@ -51,9 +55,11 @@
 
     <section class="zc-mapa-wrap">
       <div class="zc-mapa" id="zcMapa">
-        <canvas id="zcCanvas"></canvas>
+        <div class="zc-chart" id="zcChart"></div>
+        <div class="zc-ohlc" id="zcOhlc"></div>
         <div class="zc-tip" id="zcTip" hidden></div>
         <div class="zc-cargando" id="zcCargando">Cargando el mapa…</div>
+        <button type="button" class="zc-ahora" id="zcAhora" title="Volver a la última vela" hidden>Ahora ›</button>
       </div>
       <div class="zc-leyenda">
         <span class="zc-escala"><i></i>Menos</span><span>Más posiciones por liquidar</span>
@@ -93,6 +99,7 @@
   </div>
 </div>
 
-<script src="/assets/js/carnada/app.js?v=f7838cfc"></script>
+<script src="/assets/vendor/lightweight-charts-5.3.0/lightweight-charts.standalone.production.js"></script>
+<script src="/assets/js/carnada/app.js?v=e47374c7"></script>
 </body>
 </html>
