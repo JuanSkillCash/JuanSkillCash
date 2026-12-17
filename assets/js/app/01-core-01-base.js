@@ -1306,12 +1306,6 @@ document.querySelectorAll('[data-open-carnada]').forEach(btn => btn.addEventList
   if(!(await guaridaToolAllowed())) return;
   location.href = '/herramientas/zonas-de-carnada';
 }));
-// dic-2026: "Twitter Screenshot" (herramienta 10 de La Guarida) = pagina propia /herramientas/twitter-screenshot
-// (codigo en assets/js/twitter/). La pagina tiene su propio candado por si alguien entra con el link.
-document.querySelectorAll('[data-open-twitter]').forEach(btn => btn.addEventListener('click', async () => {
-  if(!(await guaridaToolAllowed())) return;
-  location.href = '/herramientas/twitter-screenshot';
-}));
 {
   const colmBtn = document.getElementById('colmillosWalletBtn');
   if(colmBtn) colmBtn.addEventListener('click', () => {

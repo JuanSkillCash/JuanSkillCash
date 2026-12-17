@@ -351,10 +351,6 @@ Gráfico Pro es la excepción (a Juan le da igual que se vea).
 Zonas de Carnada (tarjeta 9, `data-open-carnada`, dic-2026): página hecha a mano `herramientas/zonas-de-carnada.html` +
 `assets/js/carnada/app.js` + `assets/css/carnada.css` (actualizar sus `?v=` = sha1 de 8 caracteres). Gráfico con Lightweight Charts 5.3 (vendor), temporalidades 5m-4H y precio en vivo. Cómo funciona: repo privado.
 
-Twitter Screenshot (tarjeta 10, `data-open-twitter`, 17-dic-2026): página hecha a mano `herramientas/twitter-screenshot.html` +
-`assets/js/twitter/app.js` + `assets/css/twitter-screenshot.css` (actualizar sus `?v=` = sha1 de 8 caracteres). Solo dibuja lo
-que manda su servidor. Cómo se probó y los resultados: repo privado.
-
 ## Tarjetas internas "premium" (dic-2026)
 
 Las `.tool-card` de Zona de Caza (8), El Banco (5), La Coraza (5) y La Guarida (8) llevan la clase `.tc-premium` y, en vez del banner
