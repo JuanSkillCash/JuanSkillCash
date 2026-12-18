@@ -29,7 +29,7 @@ const ASSETS = {
   eth: { name: 'Ethereum', short: 'ETH', sym: 'ETHUSDT' },
   sol: { name: 'Solana', short: 'SOL', sym: 'SOLUSDT' },
 };
-const DIRS = { L: 'Solo compras', LS: 'Compras y ventas' };
+const DIRS = { L: 'Solo compras', S: 'Solo ventas', LS: 'Compras y ventas' };
 const PERIODOS = { todo: 'Todo el historial', '3a': 'Últimos 3 años', '1a': 'Último año', '6m': 'Últimos 6 meses' };
 const TF_MS = 2 * 3600e3, START = Date.UTC(2017, 7, 1);
 const STORE = 'skc-vmc-estado-v1';
@@ -141,7 +141,7 @@ async function run(){
     if(!r || !r.ok) throw new Error(r && r.error || 'servidor');
     d.ref = r.ref;
     result = r; nombres = r.nombres || nombres;
-    if(r.regla !== state.regla){ state.regla = r.regla; save(); }
+    if(r.regla !== state.regla || r.dirs !== state.dirs){ state.regla = r.regla; state.dirs = r.dirs; save(); }
     status('');
     renderControls(); renderAll();
   } catch(e){
@@ -156,7 +156,9 @@ async function run(){
 const selAsset = $('#vmAsset'), selRegla = $('#vmRegla'), selDirs = $('#vmDirs'), selPer = $('#vmPeriodo'), selSl = $('#vmSl');
 selAsset.innerHTML = Object.keys(ASSETS).map(k => '<option value="' + k + '">' + esc(ASSETS[k].name) + ' (' + ASSETS[k].short + ')</option>').join('');
 function renderControls(){
-  selAsset.value = state.asset; selDirs.value = state.dirs; selPer.value = state.periodo; selSl.value = String(state.sl);
+  selAsset.value = state.asset; selDirs.value = state.dirs;
+  selDirs.disabled = !!(result && result.fijo);
+  selDirs.title = selDirs.disabled ? 'Esta estrategia ya trae su dirección' : ''; selPer.value = state.periodo; selSl.value = String(state.sl);
   if(nombres){
     selRegla.innerHTML = Object.keys(nombres).map(k => '<option value="' + k + '">' + esc(nombres[k][0]) + '</option>').join('');
     selRegla.value = state.regla;

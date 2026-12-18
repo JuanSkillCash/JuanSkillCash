@@ -112,3 +112,4 @@
   .vm-table{font-size:12.5px}
   .vm-table th,.vm-table td{padding:6px 7px}
 }
+.vm-field select:disabled{opacity:.55;cursor:not-allowed}
