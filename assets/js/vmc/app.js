@@ -28,6 +28,21 @@ const ASSETS = {
   btc: { name: 'Bitcoin', short: 'BTC', sym: 'BTCUSDT' },
   eth: { name: 'Ethereum', short: 'ETH', sym: 'ETHUSDT' },
   sol: { name: 'Solana', short: 'SOL', sym: 'SOLUSDT' },
+  bnb: { name: 'BNB', short: 'BNB', sym: 'BNBUSDT' },
+  xrp: { name: 'XRP', short: 'XRP', sym: 'XRPUSDT' },
+  ada: { name: 'Cardano', short: 'ADA', sym: 'ADAUSDT' },
+  doge: { name: 'Dogecoin', short: 'DOGE', sym: 'DOGEUSDT' },
+  ltc: { name: 'Litecoin', short: 'LTC', sym: 'LTCUSDT' },
+  link: { name: 'Chainlink', short: 'LINK', sym: 'LINKUSDT' },
+  dot: { name: 'Polkadot', short: 'DOT', sym: 'DOTUSDT' },
+  avax: { name: 'Avalanche', short: 'AVAX', sym: 'AVAXUSDT' },
+  trx: { name: 'TRON', short: 'TRX', sym: 'TRXUSDT' },
+  bch: { name: 'Bitcoin Cash', short: 'BCH', sym: 'BCHUSDT' },
+  atom: { name: 'Cosmos', short: 'ATOM', sym: 'ATOMUSDT' },
+  etc: { name: 'Ethereum Classic', short: 'ETC', sym: 'ETCUSDT' },
+  xlm: { name: 'Stellar', short: 'XLM', sym: 'XLMUSDT' },
+  near: { name: 'NEAR', short: 'NEAR', sym: 'NEARUSDT' },
+  uni: { name: 'Uniswap', short: 'UNI', sym: 'UNIUSDT' },
 };
 const DIRS = { L: 'Solo compras', S: 'Solo ventas', LS: 'Compras y ventas' };
 const PERIODOS = { todo: 'Todo el historial', '3a': 'Últimos 3 años', '1a': 'Último año', '6m': 'Últimos 6 meses' };
