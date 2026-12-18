@@ -1,0 +1,58 @@
+/* Matrix (dic-2026) - herramienta 11 de La Guarida. Pagina propia: herramientas/matrix.html.
+   Base: barreras-coral.css (variables --bc-*) + vmc.css (barra, tarjetas, tablas, resultados). Aqui solo lo propio. */
+.mx-more{align-self:flex-end;position:relative}
+.mx-more summary{list-style:none;cursor:pointer;font-size:13px;font-weight:600;color:var(--bc-text-2);border:1px solid var(--bc-border-2);border-radius:9px;padding:8px 12px;background:var(--bc-surface)}
+.mx-more summary::-webkit-details-marker{display:none}
+.mx-more[open] summary{border-color:var(--bc-accent);color:var(--bc-text)}
+.mx-more-body{position:absolute;z-index:30;top:calc(100% + 6px);left:0;display:flex;flex-direction:column;gap:10px;padding:12px;border-radius:12px;border:1px solid var(--bc-border-2);background:var(--bc-panel);box-shadow:0 14px 40px rgb(0 0 0 / .45);min-width:280px}
+
+/* ---------- gráfico ---------- */
+.mx-chart-card{padding-bottom:10px}
+.mx-opts{gap:12px;flex-wrap:wrap}
+.mx-opts select{background:var(--bc-surface);color:var(--bc-text);border:1px solid var(--bc-border-2);border-radius:7px;padding:3px 6px;font:inherit;font-size:12.5px}
+.mx-chart-wrap{position:relative;margin-top:10px}
+.mx-price{height:min(68vh,620px);min-height:380px;border-radius:10px;overflow:hidden;border:1px solid var(--bc-border)}
+.mx-board{position:absolute;top:10px;right:74px;z-index:5;width:250px;font-size:12px;line-height:1.35;border:1px solid rgb(56 255 139 / .35);border-radius:8px;background:rgb(6 10 16 / .88);color:#d9e2f5;overflow:hidden;pointer-events:none}
+.mx-b-h{padding:5px 9px;font-weight:700;letter-spacing:.03em;color:#38ff8b;background:rgb(56 255 139 / .1);border-bottom:1px solid rgb(56 255 139 / .25)}
+.mx-b-r{display:flex;justify-content:space-between;gap:8px;padding:4px 9px;border-bottom:1px solid rgb(255 255 255 / .06)}
+.mx-b-r span{color:#8e9abb}
+.mx-b-r b{font-weight:600;text-align:right}
+.mx-b-r i{font-style:normal}
+.mx-b-r .up,.mx-board .up{color:#38ff8b} .mx-b-r .dn,.mx-board .dn{color:#ff3d71}
+.mx-b-plan{padding:6px 9px;border-bottom:1px solid rgb(255 255 255 / .06);font-size:11.5px}
+.mx-b-dim{color:#8e9abb}
+.mx-b-st{border-bottom:0}
+.mx-tip{position:absolute;z-index:6;max-width:300px;padding:8px 10px;border-radius:8px;border:1px solid var(--bc-border-2);background:rgb(8 12 20 / .96);color:#e6ecf8;font-size:12.5px;line-height:1.45;pointer-events:none;box-shadow:0 10px 30px rgb(0 0 0 / .5)}
+.mx-tip .up{color:#38ff8b} .mx-tip .dn{color:#ff3d71}
+.mx-legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:10px;font-size:12.5px;color:var(--bc-text-2)}
+.mx-legend span{display:inline-flex;align-items:center;gap:5px}
+.mx-legend i{display:inline-block;width:12px;height:3px;border-radius:2px}
+.mx-tiers i{width:8px;height:10px;border-radius:2px;margin-right:-3px}
+.mx-tiers i:last-of-type{margin-right:3px}
+.mx-legend .mx-cloud-up{width:14px;height:10px;background:linear-gradient(180deg,rgb(0 230 140 / .45),rgb(0 200 120 / .15))}
+.mx-note{margin:6px 0 0;font-size:12.5px}
+.mx-sub{font-size:12.5px;margin:4px 0 6px}
+.mx-omit{margin:10px 0 0;font-size:12.5px}
+.mx-src{font:700 11px 'Space Mono',monospace;color:var(--bc-text-2)}
+.mx-dim{color:var(--bc-dim)}
+
+/* ---------- mapa ---------- */
+.mx-map-note{margin:6px 0 12px;font-size:13px}
+.mx-map{border-collapse:separate;border-spacing:3px;width:100%;min-width:760px}
+.mx-map th{font-size:12px;font-weight:600;color:var(--bc-dim);padding:4px 6px;text-align:center;white-space:nowrap}
+.mx-map tbody th{text-align:left;color:var(--bc-text)}
+.mx-cell{position:relative;text-align:center;padding:7px 3px;border-radius:7px;cursor:pointer;border:1px solid transparent;min-width:48px}
+.mx-cell b{display:block;font-size:13.5px}
+.mx-cell small{display:block;font-size:10.5px;color:var(--bc-text-2)}
+.mx-cell small.up{color:#7dffc4} .mx-cell small.dn{color:#ff9db4}
+.mx-cell i{position:absolute;top:1px;right:4px;font-style:normal;font-size:11px;color:#ffe066}
+.mx-cell.is-reco{border-color:rgb(255 224 102 / .7)}
+.mx-cell.is-cur{outline:2px solid var(--bc-accent);outline-offset:1px}
+.mx-cell:hover{border-color:var(--bc-accent)}
+.mx-cell.is-empty{cursor:default;color:var(--bc-dim)}
+
+@media (max-width:720px){
+  .mx-board{right:60px;top:6px;width:200px;font-size:11px}
+  .mx-price{height:62vh;min-height:340px}
+  .mx-more-body{left:auto;right:0}
+}
