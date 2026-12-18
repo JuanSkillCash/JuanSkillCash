@@ -197,15 +197,18 @@ const nameOf = () => nombres && nombres[result.regla] ? nombres[result.regla][0]
 function renderRead(){
   const r = result.resumen, a = ASSETS[state.asset], T = r.todas;
   const n = T.ops, ganC = n ? Math.round(T.acierto * 10) : 0;
+  const z = result.azar, cien = z ? Math.round(z.gana * 100) : 0;
   let verdict;
   if(!n) verdict = 'En este periodo la estrategia no hizo ninguna operación.';
-  else if(r.netoPct < 0) verdict = '<b class="dn">Veredicto: pierde plata.</b>';
-  else if(r.netoPct < r.hold) verdict = '<b>Veredicto: gana, pero menos que comprar y aguantar.</b>';
-  else verdict = '<b class="up">Veredicto: le ganó a comprar y aguantar.</b>';
+  else if(r.netoPct < 0) verdict = '<b class="dn">Veredicto: pierde plata' + (z ? '; operar al azar le fue mejor en ' + (100 - cien) + ' de cada 100 pruebas' : '') + '.</b>';
+  else if(!z) verdict = '<b>Veredicto: gana plata.</b>';
+  else if(z.gana >= 0.9) verdict = '<b class="up">Veredicto: gana y tiene ventaja: le ganó a operar al azar en ' + cien + ' de cada 100 pruebas.</b>';
+  else if(z.gana >= 0.7) verdict = '<b>Veredicto: gana, con algo de ventaja sobre operar al azar (le ganó en ' + cien + ' de cada 100 pruebas), pero no del todo segura.</b>';
+  else verdict = '<b class="dn">Veredicto: gana, pero no se distingue de operar al azar (le ganó solo en ' + cien + ' de cada 100 pruebas): puede ser suerte.</b>';
   $('#vmRead').innerHTML =
     '<p>Con <b>' + esc(nameOf()) + '</b> (' + esc(DIRS[result.dirs].toLowerCase()) + (result.sl ? ', stop de ' + pct(result.sl) : '') + ') en <b>' + esc(a.name) + ' 2H</b>, del ' + fdate(r.desde) + ' al ' + fdate(r.hasta) +
     ', <b>$1.000</b> se habrían convertido en <b class="' + cls(r.netoPct) + '">' + money(r.final) + '</b> (<span class="' + cls(r.netoPct) + '">' + sPct(r.netoPct) + '</span>). ' +
-    'Comprando y aguantando sin hacer nada: <b>' + money(r.holdFinal) + '</b> (<span class="' + cls(r.hold) + '">' + sPct(r.hold) + '</span>). ' + verdict + '</p>' +
+    (z && n ? 'Operando al azar (las mismas ' + nf(n) + ' operaciones, del mismo largo y con los mismos costos, pero en momentos al azar), $1.000 terminaban normalmente en <b>' + money(z.med) + '</b>. ' : '') + verdict + '</p>' +
     (n ? '<p>Acertó <b>' + ganC + ' de cada 10</b> operaciones (' + nf(n) + ' en total). Cuando ganó, ganó en promedio <span class="up">' + sPct(T.promGan) + '</span>; cuando perdió, perdió <span class="dn">' + sPct(T.promPer) + '</span>. ' +
       'En el peor momento la cuenta llegó a caer <span class="dn">' + sPct(-r.maxDD, 0) + '</span> desde su punto más alto.' +
       (result.abierta ? ' Ahora mismo hay una ' + (result.abierta.d > 0 ? 'compra' : 'venta') + ' abierta desde el ' + fdate(result.abierta.ta) + ' (' + sPct(result.abierta.pct) + ').' : '') + '</p>' : '');
@@ -220,7 +223,8 @@ function renderKpis(){
     kpi('Factor de beneficio', pf(T.pf), 'ganado ÷ perdido (más de 1 = gana)', T.pf >= 1 ? 'up' : 'dn') +
     kpi('Caída máxima', sPct(-r.maxDD, 1), 'llegó a perder ' + money(r.maxDDabs) + ' desde el máximo', 'dn') +
     kpi('Promedio por operación', sPct(T.prom, 2), 'duran ' + dur(r.velasProm) + ' en promedio', cls(T.prom)) +
-    kpi('Comprar y aguantar', sPct(r.hold), money(r.holdFinal) + ' sin hacer nada', cls(r.hold));
+    (result.azar ? kpi('Contra el azar', Math.round(result.azar.gana * 100) + ' de 100', 'pruebas en que le ganó a operar al azar (al azar: ' + money(result.azar.med) + ')', result.azar.gana >= 0.9 ? 'up' : result.azar.gana < 0.7 ? 'dn' : '')
+      : kpi('Contra el azar', '—', 'sin operaciones para comparar'));
 }
 
 /* curva de capital + caída (dos graficos sincronizados) */
@@ -343,7 +347,7 @@ function renderCmp(){
   const C = result.comparar.slice(), order = nombres ? Object.keys(nombres) : [];
   C.sort((a, b) => (order.indexOf(a.regla) - order.indexOf(b.regla)) || (a.dirs < b.dirs ? -1 : 1));
   const best = C.reduce((m, x) => x.neto > m.neto ? x : m, C[0]);
-  $('#vmCmpSub').textContent = ASSETS[state.asset].name + ' 2H · ' + PERIODOS[result.periodo] + (result.sl ? ' · stop ' + pct(result.sl) : '') + ' · comprar y aguantar ' + sPct(result.resumen.hold);
+  $('#vmCmpSub').textContent = ASSETS[state.asset].name + ' 2H · ' + PERIODOS[result.periodo] + (result.sl ? ' · stop ' + pct(result.sl) : '');
   $('#vmCmp').innerHTML = '<thead><tr><th>Estrategia</th><th>Operar</th><th>$1.000 →</th><th>Neto</th><th>Acierto</th><th>Factor</th><th>Caída máx.</th><th>Ops</th></tr></thead><tbody>' +
     C.map(x => '<tr data-r="' + x.regla + '" data-d="' + x.dirs + '" class="' + (x.regla === result.regla && x.dirs === result.dirs ? 'is-cur' : '') + '"><th>' + esc(nombres && nombres[x.regla] ? nombres[x.regla][0] : x.regla) + (x === best && x.neto > 0 ? '<span class="vm-best">MEJOR</span>' : '') + '</th>' +
       '<td>' + DIRS[x.dirs] + '</td><td class="' + cls(x.neto) + '">' + money(Math.max(0, 1000 * (1 + x.neto))) + '</td><td class="' + cls(x.neto) + '">' + sPct(x.neto) + '</td><td>' + pct(x.acierto) + '</td>' +
