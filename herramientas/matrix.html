@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- Matrix (dic-2026, EN PRUEBAS). Herramienta 11 de La Guarida: indicador con planes de operacion + probador. Pagina hecha a
+     mano: NO la genera scripts/build_pages.py. assets/js/matrix/app.js solo dibuja: el calculo lo hace el servidor de SkillCash.
+     Cerrada como el resto de La Guarida (solo dueño y probadores). Usa la base de estilos de Barreras de Coral y de VMC.
+     Al cambiar un .js/.css de aqui, actualizar su ?v= (sha1, 8 caracteres) igual que en grafico-pro.html. -->
+<meta name="robots" content="noindex">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data:; connect-src 'self' https://skillcash-matrix.juanchodigital86.workers.dev https://nbvgyouzjscwtfukzxok.supabase.co https://data-api.binance.vision https://fapi.binance.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+<title>Matrix – SkillCash Tools</title>
+<meta name="theme-color" content="#0b1020">
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/css/barreras-coral.css?v=1cfcaca2">
+<link rel="stylesheet" href="/assets/css/vmc.css?v=5db0f1bf">
+<link rel="stylesheet" href="/assets/css/matrix.css?v=f8e006ba">
+</head>
+<body>
+<div class="bc-app vm-app mx-app" id="bcApp">
+  <header class="bc-top">
+    <a class="bc-back" href="/herramientas/rangos" title="Volver a La Guarida"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg><span>La Guarida</span></a>
+    <div class="bc-brand">
+      <span class="bc-logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="6" y1="4" x2="6" y2="20"/><rect x="4" y="8" width="4" height="7" rx="1"/><line x1="13" y1="3" x2="13" y2="17"/><rect x="11" y="6" width="4" height="6" rx="1"/><path d="M17 7h4M17 13h4M17 19h4" stroke-dasharray="1.5 2"/></svg></span>
+      <h1>Matrix</h1>
+      <span class="bc-pill">EN PRUEBAS</span>
+    </div>
+    <nav class="bc-tabs" role="tablist" aria-label="Vista">
+      <button type="button" role="tab" class="bc-tab" data-tab="indicador" aria-selected="true">Indicador</button>
+      <button type="button" role="tab" class="bc-tab" data-tab="resultados" aria-selected="false">Resultados</button>
+      <button type="button" role="tab" class="bc-tab" data-tab="planes" aria-selected="false">Planes</button>
+      <button type="button" role="tab" class="bc-tab" data-tab="mapa" aria-selected="false">¿Dónde funciona?</button>
+    </nav>
+  </header>
+
+  <div class="vm-bar">
+    <label class="vm-field"><span>Activo</span><select id="mxAsset"></select></label>
+    <label class="vm-field"><span>Temporalidad</span><select id="mxTf"></select></label>
+    <label class="vm-field"><span>Operar</span><select id="mxDirs"><option value="LS">Compras y ventas</option><option value="L">Solo compras</option><option value="S">Solo ventas</option></select></label>
+    <label class="vm-field"><span>Señales</span><select id="mxFuentes"><option value="def">Bandera + Disparo + Píldora</option><option value="flag">Solo Bandera</option><option value="fire">Solo Disparo</option><option value="pill">Solo Píldora</option><option value="giro">Solo Giro de la nube</option><option value="conGiro">Las 3 + Giro de la nube</option></select></label>
+    <label class="vm-field"><span>Salida</span><select id="mxSalida"><option value="nube">Nube rápida en contra</option><option value="trail">Stop que persigue tras el objetivo 1</option><option value="opuesta">Señal contraria</option><option value="ninguna">Solo objetivos y stop</option></select></label>
+    <details class="mx-more">
+      <summary>Más ajustes</summary>
+      <div class="mx-more-body">
+        <label class="vm-field"><span>Objetivos</span><select id="mxObj"><option value="grilla">Niveles del ATR diario</option><option value="r">2, 3 y 4 veces lo arriesgado</option><option value="atr">2, 3 y 4 ATR del gráfico</option></select></label>
+        <label class="vm-field"><span>Stop</span><select id="mxStop"><option value="estructura">Estructura (piso o techo cercano)</option><option value="atr">1 ATR del gráfico</option></select></label>
+        <label class="vm-field"><span>Al llegar al objetivo 1</span><select id="mxBe"><option value="1">Subir el stop a la entrada</option><option value="0">Dejar el stop donde estaba</option></select></label>
+        <label class="vm-field"><span>Filtro de convicción</span><select id="mxFiltro"><option value="0">Apagado</option><option value="1">Solo a favor de la nube lenta y la convicción</option></select></label>
+      </div>
+    </details>
+  </div>
+
+  <main class="bc-main vm-main">
+    <div class="vm-status" id="mxStatus" hidden></div>
+
+    <section class="vm-view" data-view="indicador">
+      <div class="vm-card mx-chart-card">
+        <div class="vm-card-head">
+          <h2>Matrix en el gráfico</h2>
+          <div class="vm-legend mx-opts">
+            <label>Planes <select id="mxVer"><option value="1">Último</option><option value="2">Últimos 2</option><option value="5">Últimos 5</option><option value="todos">Todos</option></select></label>
+            <label><input type="checkbox" id="mxShowTab">Tablero</label>
+            <label><input type="checkbox" id="mxShowVwap">Precio promedio del día</label>
+            <label><input type="checkbox" id="mxShowOmit">Señales omitidas</label>
+          </div>
+        </div>
+        <div class="mx-chart-wrap">
+          <div class="mx-price" id="mxPrice"></div>
+          <div class="mx-board" id="mxBoard" hidden></div>
+          <div class="mx-tip" id="mxTip" hidden></div>
+        </div>
+        <div class="mx-legend">
+          <span><i style="background:#2fd4ff"></i>Entrada</span><span><i style="background:#ff3d71"></i>Stop</span><span><i style="background:#38ff8b"></i>Objetivos 1-2-3</span>
+          <span class="mx-tiers" title="Velas de convicción: de muy alcista a muy bajista"><i style="background:#39ff14"></i><i style="background:#00e676"></i><i style="background:#00e5ff"></i><i style="background:#5f6b8c"></i><i style="background:#b388ff"></i><i style="background:#ff2e8a"></i><i style="background:#ff1744"></i>Convicción</span>
+          <span><i class="mx-cloud-up"></i>Nube rápida 9/21 y lenta 34/50</span>
+        </div>
+        <p class="bc-dim mx-note">Pasa el mouse (o toca) la etiqueta de un plan para ver su entrada, stop y objetivos. Todo se calcula con velas cerradas: no se repinta.</p>
+      </div>
+      <details class="bc-help vm-help">
+        <summary>¿Cómo leer Matrix?</summary>
+        <ul>
+          <li>Cada señal trae un <b>plan completo</b>: entrada (celeste), stop (rojo) y 3 objetivos (verdes). El objetivo 1 siempre paga <b>al menos 2 veces lo que arriesgas</b>; si no llega, la señal se omite.</li>
+          <li>Al tocar el <b>objetivo 1</b> se cierra un tercio y el stop sube a la entrada (ya no se puede perder). En el objetivo 2 otro tercio y en el <b>objetivo 3</b> todo.</li>
+          <li>Si antes la <b>nube rápida</b> cambia en contra, el plan se cierra al cierre de esa vela ("SALIDA").</li>
+          <li><b>Velas de colores</b>: verde fuerte = muy alcista … gris = neutral … rojo = muy bajista. Resumen la tendencia y la fuerza del momento en un solo color.</li>
+          <li>Solo hay <b>un plan abierto a la vez</b>.</li>
+        </ul>
+      </details>
+    </section>
+
+    <section class="vm-view" data-view="resultados" hidden>
+      <div class="vm-read" id="mxRead"></div>
+      <div class="vm-kpis" id="mxKpis"></div>
+      <div class="vm-card">
+        <div class="vm-card-head">
+          <h2>¿Cómo habría crecido $1.000?</h2>
+          <div class="vm-legend"><span><i class="vm-dot-est"></i>Siguiendo Matrix</span><label><input type="checkbox" id="mxShowHold" checked><i class="vm-dot-hold"></i>Comprar y aguantar</label></div>
+        </div>
+        <div class="bc-dim mx-sub" id="mxSub"></div>
+        <div class="vm-eq" id="mxEq"></div>
+        <div class="vm-dd-title">Caída desde el máximo</div>
+        <div class="vm-dd" id="mxDd"></div>
+      </div>
+      <div class="vm-two">
+        <div class="vm-card">
+          <h2>Año por año</h2>
+          <div id="mxYears"></div>
+        </div>
+        <div class="vm-card">
+          <h2>Rendimiento en detalle</h2>
+          <div class="vm-table-wrap"><table class="vm-table" id="mxPerf"></table></div>
+          <p class="bc-dim mx-omit" id="mxOmit"></p>
+        </div>
+      </div>
+      <details class="bc-help vm-help">
+        <summary>¿Cómo se hizo esta prueba?</summary>
+        <ul>
+          <li>Se bajan hasta <b>50.000 velas</b> de Binance (en 1 minuto son unos 35 días; de 2 horas para arriba, todo el historial). El oro es PAXG y Hyperliquid son sus futuros (desde mayo de 2025).</li>
+          <li>Se empieza con <b>$1.000</b> y cada plan usa todo el capital, sin apalancamiento. Se cobra <b>0,05 %</b> de comisión al entrar y en cada salida.</li>
+          <li>Las señales salen al <b>cierre de la vela</b> y se entra a ese precio. Si una vela toca el stop y un objetivo a la vez, se cuenta el stop.</li>
+          <li><b>Factor de beneficio</b>: todo lo ganado dividido entre todo lo perdido. Más de 1 = gana; menos de 1 = pierde.</li>
+          <li>Que algo haya funcionado antes no asegura que funcione después.</li>
+        </ul>
+      </details>
+    </section>
+
+    <section class="vm-view" data-view="planes" hidden>
+      <div class="vm-card">
+        <div class="vm-card-head"><h2>Lista de planes</h2><span class="bc-dim" id="mxOpsCount"></span></div>
+        <div class="vm-table-wrap vm-ops-wrap"><table class="vm-table vm-ops" id="mxOps"></table></div>
+      </div>
+    </section>
+
+    <section class="vm-view" data-view="mapa" hidden>
+      <div class="vm-card">
+        <div class="vm-card-head"><h2>¿Dónde funciona Matrix?</h2></div>
+        <p class="bc-dim mx-map-note">Estudio largo con la configuración por defecto y <b>todo el historial</b> de cada activo (Bitcoin y Ethereum desde 2017; 1 y 3 minutos desde 2022). Número grande = factor de beneficio (más de 1 gana); abajo, cuánto ganó o perdió $1.000. <b>★ = recomendada</b>: ganó antes y después de 2023 y le ganó a entrar al azar con el mismo manejo. Toca una casilla para verla en el gráfico.</p>
+        <div class="vm-table-wrap" id="mxMapa"><p class="bc-dim">Cargando el estudio…</p></div>
+      </div>
+    </section>
+  </main>
+
+  <div class="bc-lock" id="bcLock" hidden>
+    <div class="bc-lock-card">
+      <div class="bc-lock-ico" aria-hidden="true">🚧</div>
+      <h2>Matrix está en construcción</h2>
+      <p>Muy pronto se desbloquea con tu tiburón. Mientras tanto lo estamos probando.</p>
+      <a class="bc-btn bc-primary" href="/herramientas/rangos">Volver a La Guarida</a>
+    </div>
+  </div>
+</div>
+
+<script src="/assets/vendor/lightweight-charts-5.3.0/lightweight-charts.standalone.production.js"></script>
+<script src="/assets/js/matrix/app.js?v=44d93a85"></script>
+</body>
+</html>

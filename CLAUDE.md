@@ -355,6 +355,10 @@ VMC (tarjeta 10, `data-open-vmc`, 18-dic-2026, SIN descripción por pedido de Ju
 `assets/js/vmc/app.js` + `assets/css/vmc.css` (actualizar sus `?v=`). Probador de estrategias tipo TradingView en palabras
 (dólares y %, nunca "R"). Cómo funciona: repo privado.
 
+Matrix (tarjeta 11, `data-open-matrix`, 18-dic-2026): página hecha a mano `herramientas/matrix.html` + `assets/js/matrix/app.js` +
+`assets/css/matrix.css` (también carga `barreras-coral.css` y `vmc.css`; actualizar sus `?v=`). Indicador con planes de operación
++ resultados + mapa de dónde funciona, en 5 activos y 14 temporalidades. Cómo funciona: repo privado.
+
 ## Tarjetas internas "premium" (dic-2026)
 
 Las `.tool-card` de Zona de Caza (8), El Banco (5), La Coraza (5) y La Guarida (8) llevan la clase `.tc-premium` y, en vez del banner
