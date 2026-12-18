@@ -239,3 +239,34 @@ button{cursor:pointer}
 .bc-tip-n{font-size:11px;color:var(--bc-dim);margin:3px 0 2px;line-height:1.4}
 .bc-tip .is-buy{color:var(--bc-buy)} .bc-tip .is-sell{color:var(--bc-sell)}
 .bc-tip[hidden]{display:none}
+
+/* ---------- 18-dic-2026: solo zonas, selector de moneda y explicacion de los recuadros ---------- */
+.bc-coin{position:relative;display:inline-flex;align-items:center;gap:8px;background:var(--bc-panel);border:1px solid var(--bc-border);border-radius:10px;padding:0 10px;height:38px;cursor:pointer}
+.bc-coin:hover,.bc-coin:focus-within{border-color:var(--bc-border-2)}
+.bc-coin i{width:10px;height:10px;border-radius:50%;flex:none}
+.bc-coin select{appearance:none;-webkit-appearance:none;border:0;background:transparent;font-weight:600;font-size:14px;color:#fff;padding:0 22px 0 0;height:100%;cursor:pointer;outline:none}
+.bc-coin select option{background:var(--bc-panel);color:var(--bc-text)}
+.bc-coin svg{position:absolute;right:9px;width:15px;height:15px;color:var(--bc-dim);pointer-events:none}
+.bc-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.bc-help{flex:none;background:var(--bc-chrome);border-bottom:1px solid var(--bc-border);font-size:13px;color:var(--bc-text-2)}
+.bc-help summary{cursor:pointer;list-style:none;padding:8px 16px;font-weight:600;color:var(--bc-text);display:flex;align-items:center;gap:8px}
+.bc-help summary::-webkit-details-marker{display:none}
+.bc-help summary::before{content:'';width:7px;height:7px;border-right:2px solid var(--bc-dim);border-bottom:2px solid var(--bc-dim);transform:rotate(-45deg);transition:transform .15s}
+.bc-help[open] summary::before{transform:rotate(45deg)}
+.bc-help-body{padding:0 16px 10px;line-height:1.5}
+.bc-help-body p{margin:0 0 6px}
+.bc-help-body ul{list-style:none;margin:0 0 6px;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px 22px}
+.bc-help-body li{display:flex;gap:9px;align-items:flex-start}
+.bc-help-body b{color:#fff}
+.bc-sw{flex:none;width:22px;height:14px;border-radius:3px;border:1px solid;margin-top:3px}
+.bc-sw-dash{border-style:dashed;background:transparent}
+.bc-sw-n{border-color:var(--bc-border-2);font-style:normal;font-size:10px;font-weight:700;display:grid;place-items:center;color:var(--bc-text);font-family:'Space Mono',monospace}
+.bc-foot b.is-buy{color:var(--bc-buy)} .bc-foot b.is-sell{color:var(--bc-sell)}
+@media (max-width:820px){
+  .bc-assets{display:flex}
+  .bc-coin{flex:1;min-width:0}
+  .bc-coin select{flex:1;min-width:0;font-size:15px}
+  .bc-help summary{padding:7px 12px}
+  .bc-help-body{padding:0 12px 8px;font-size:12.5px;max-height:38vh;overflow-y:auto}
+  .bc-help-body ul{grid-template-columns:1fr}
+}
