@@ -1,0 +1,114 @@
+/* VMC (dic-2026) - herramienta 10 de La Guarida: probador de estrategias. Pagina propia: herramientas/vmc.html.
+   Base de colores y barra superior: barreras-coral.css (variables --bc-*). */
+.vm-app{height:auto;min-height:100vh;min-height:100dvh}
+.vm-main{display:block;padding:14px 18px 40px;max-width:1280px;width:100%;margin:0 auto}
+.vm-view{display:flex;flex-direction:column;gap:14px}
+
+/* ---------- controles ---------- */
+.vm-bar{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 12px;padding:10px 18px;background:var(--bc-chrome);border-bottom:1px solid var(--bc-border)}
+.vm-field{display:flex;flex-direction:column;gap:4px;min-width:0}
+.vm-field span{font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--bc-dim)}
+.vm-field select{appearance:none;-webkit-appearance:none;background:var(--bc-surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238891ad' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 9px center/14px;
+  border:1px solid var(--bc-border-2);border-radius:9px;padding:8px 30px 8px 11px;font-size:14px;font-weight:600;color:var(--bc-text);min-width:130px;max-width:100%}
+.vm-field select:hover,.vm-field select:focus{border-color:var(--bc-accent);outline:none}
+.vm-field-wide select{min-width:260px}
+.vm-tf{margin-left:auto;align-self:center;font:700 13px 'Space Mono',monospace;color:var(--bc-accent-hi);border:1px solid var(--bc-border-2);border-radius:8px;padding:7px 11px;background:var(--bc-panel)}
+.vm-rule{margin:0;padding:8px 18px;font-size:13px;color:var(--bc-text-2);background:var(--bc-panel);border-bottom:1px solid var(--bc-border)}
+.vm-rule:empty{display:none}
+
+.vm-status{padding:12px 14px;border-radius:var(--bc-radius);border:1px solid var(--bc-border-2);background:var(--bc-panel);color:var(--bc-text-2);margin-bottom:14px;font-size:14px}
+.vm-status.is-err{border-color:rgb(255 46 99 / .5);color:#ffb3c4}
+.vm-status .bc-progress-bar{display:block;margin-top:8px;max-width:360px}
+
+/* ---------- lectura ---------- */
+.vm-read{padding:14px 16px;border-radius:var(--bc-radius);border:1px solid var(--bc-border-2);background:linear-gradient(135deg,var(--bc-surface),var(--bc-panel));font-size:15px;line-height:1.55;color:var(--bc-text)}
+.vm-read b{color:#fff}
+.vm-read .up{color:var(--bc-buy)} .vm-read .dn{color:var(--bc-sell)}
+.vm-read p{margin:0}
+.vm-read p + p{margin-top:6px;color:var(--bc-text-2);font-size:14px}
+
+/* ---------- tarjetas de números ---------- */
+.vm-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.vm-kpi{padding:12px 14px;border-radius:var(--bc-radius);border:1px solid var(--bc-border);background:var(--bc-panel);min-width:0}
+.vm-kpi-k{font-size:11.5px;font-weight:600;color:var(--bc-dim);letter-spacing:.02em}
+.vm-kpi-v{font:700 21px/1.2 'Space Grotesk',sans-serif;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vm-kpi-s{font-size:12px;color:var(--bc-text-2);margin-top:2px}
+.vm-kpi .up{color:var(--bc-buy)} .vm-kpi .dn{color:var(--bc-sell)}
+
+/* ---------- tarjetas ---------- */
+.vm-card{padding:14px 16px;border-radius:var(--bc-radius);border:1px solid var(--bc-border);background:var(--bc-panel);min-width:0}
+.vm-card h2{margin:0;font-size:15.5px;font-weight:700}
+.vm-card > h2{margin-bottom:10px}
+.vm-card-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 14px;margin-bottom:10px}
+.vm-legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12.5px;color:var(--bc-text-2)}
+.vm-legend span,.vm-legend label{display:inline-flex;align-items:center;gap:6px}
+.vm-legend label{cursor:pointer}
+.vm-legend input{accent-color:var(--bc-accent);margin:0}
+.vm-legend i{display:inline-block;width:14px;height:3px;border-radius:2px}
+.vm-dot-est{background:var(--bc-accent-hi)} .vm-dot-hold{background:#8891ad}
+.vm-mk-buy{background:var(--bc-buy)} .vm-mk-sell{background:var(--bc-sell)} .vm-mk-exit{background:#ffe600}
+.vm-eq{height:300px}
+.vm-dd-title{font-size:11.5px;font-weight:600;color:var(--bc-dim);margin:10px 0 4px}
+.vm-dd{height:110px}
+.vm-two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.vm-price{height:min(560px,62vh)}
+
+/* ---------- años ---------- */
+.vm-year{display:grid;grid-template-columns:44px 1fr 64px;align-items:center;gap:4px 10px;padding:5px 0;border-bottom:1px solid var(--bc-border);font-size:13px}
+.vm-year:last-child{border-bottom:0}
+.vm-year b{font-family:'Space Mono',monospace;font-size:12.5px;color:var(--bc-text-2)}
+.vm-year-bars{display:flex;flex-direction:column;gap:3px;min-width:0}
+.vm-yb{position:relative;height:9px;background:rgb(255 255 255 / .04);border-radius:3px}
+.vm-yb span{position:absolute;top:0;bottom:0;border-radius:3px}
+.vm-yb::after{content:"";position:absolute;left:50%;top:-2px;bottom:-2px;width:1px;background:var(--bc-border-2)}
+.vm-yb.est span{background:var(--bc-accent-hi)} .vm-yb.est span.neg{background:var(--bc-sell)}
+.vm-yb.hold span{background:#5a6485}
+.vm-year-v{text-align:right;font-weight:700;font-size:13px}
+.vm-year-v small{display:block;font-weight:500;color:var(--bc-dim);font-size:11px}
+.vm-year-v.up{color:var(--bc-buy)} .vm-year-v.dn{color:var(--bc-sell)}
+.vm-years-note{font-size:11.5px;color:var(--bc-dim);margin-top:8px}
+
+/* ---------- tablas ---------- */
+.vm-table-wrap{overflow:auto;max-width:100%}
+.vm-table{width:100%;border-collapse:collapse;font-size:13px}
+.vm-table th,.vm-table td{padding:7px 9px;border-bottom:1px solid var(--bc-border);text-align:right;white-space:nowrap}
+.vm-table th:first-child,.vm-table td:first-child{text-align:left}
+.vm-table thead th{font-size:11.5px;font-weight:600;color:var(--bc-dim);position:sticky;top:0;background:var(--bc-panel);z-index:1}
+.vm-table tbody th{font-weight:500;color:var(--bc-text-2)}
+.vm-table .up{color:var(--bc-buy)} .vm-table .dn{color:var(--bc-sell)} .vm-table .dim{color:var(--bc-dim)}
+.vm-ops-wrap{max-height:70vh}
+.vm-ops td small{display:block;color:var(--bc-dim);font-size:11px}
+.vm-ops .vm-tag{display:inline-block;font-size:11px;font-weight:700;padding:2px 7px;border-radius:6px}
+.vm-tag.buy{color:var(--bc-buy);background:rgb(0 229 160 / .1)} .vm-tag.sell{color:var(--bc-sell);background:rgb(255 46 99 / .1)}
+.vm-ops tr.is-open td{background:rgb(91 141 239 / .07)}
+.vm-cmp tbody tr{cursor:pointer}
+.vm-cmp tbody tr:hover td,.vm-cmp tbody tr:hover th{background:var(--bc-surface)}
+.vm-cmp tr.is-cur th,.vm-cmp tr.is-cur td{background:rgb(91 141 239 / .12)}
+.vm-cmp tr.is-cur th{box-shadow:inset 3px 0 0 var(--bc-accent)}
+.vm-cmp-note{margin:-4px 0 10px;font-size:12.5px}
+.vm-best{font-size:10.5px;font-weight:700;color:var(--bc-gold);border:1px solid rgb(217 165 74 / .5);border-radius:5px;padding:1px 5px;margin-left:6px}
+
+.vm-help{margin-top:2px}
+
+@media (max-width:900px){
+  .vm-two{grid-template-columns:1fr}
+}
+@media (max-width:820px){
+  .vm-bar{padding:8px 10px;gap:8px}
+  .vm-field{flex:1 1 calc(50% - 8px)}
+  .vm-field select{min-width:0;width:100%}
+  .vm-field-wide{flex-basis:100%;order:-1}
+  .vm-field-wide select{min-width:0}
+  .vm-tf{display:none}
+  .vm-rule{padding:8px 10px;font-size:12.5px}
+  .vm-main{padding:10px 10px 30px}
+  .vm-read{font-size:14px;padding:12px}
+  .vm-kpis{grid-template-columns:1fr 1fr;gap:8px}
+  .vm-kpi{padding:10px 11px}
+  .vm-kpi-v{font-size:18px}
+  .vm-card{padding:12px}
+  .vm-eq{height:240px}
+  .vm-dd{height:90px}
+  .vm-table{font-size:12.5px}
+  .vm-table th,.vm-table td{padding:6px 7px}
+}

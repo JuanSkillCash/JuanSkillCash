@@ -244,7 +244,8 @@ function updateWipLockVisuals(){
     const open = !isWipLockedForCurrentUser('guarida-herramientas');
     gSec.classList.toggle('guarida-unlocked', open);
     const cnt = document.getElementById('guaridaCounter');
-    if(cnt) cnt.textContent = open ? gSec.querySelectorAll('.guarida-tool:not(.guarida-soon)').length + ' / 9 para pruebas' : '0 / 9 · en construcción';
+    const tot = gSec.querySelectorAll('.guarida-tool').length;
+    if(cnt) cnt.textContent = open ? gSec.querySelectorAll('.guarida-tool:not(.guarida-soon)').length + ' / ' + tot + ' para pruebas' : '0 / ' + tot + ' · en construcción';
   }
   WIP_OWNER_ONLY_CATEGORIES.forEach(cat => {
     const locked = isWipLockedForCurrentUser(cat);
@@ -1305,6 +1306,12 @@ document.querySelectorAll('[data-open-ojo]').forEach(btn => btn.addEventListener
 document.querySelectorAll('[data-open-carnada]').forEach(btn => btn.addEventListener('click', async () => {
   if(!(await guaridaToolAllowed())) return;
   location.href = '/herramientas/zonas-de-carnada';
+}));
+// dic-2026: "VMC" (herramienta 10 de La Guarida) = probador de estrategias, pagina propia /herramientas/vmc
+// (codigo en assets/js/vmc/). La pagina tiene su propio candado por si alguien entra con el link.
+document.querySelectorAll('[data-open-vmc]').forEach(btn => btn.addEventListener('click', async () => {
+  if(!(await guaridaToolAllowed())) return;
+  location.href = '/herramientas/vmc';
 }));
 {
   const colmBtn = document.getElementById('colmillosWalletBtn');

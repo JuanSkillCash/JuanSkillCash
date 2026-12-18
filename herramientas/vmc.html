@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- VMC (dic-2026, EN PRUEBAS). Herramienta 10 de La Guarida: probador de estrategias del VMC en 2H. Pagina hecha a mano:
+     NO la genera scripts/build_pages.py. assets/js/vmc/app.js solo dibuja: el calculo lo hace el servidor de SkillCash.
+     Cerrada como el resto de La Guarida (solo dueño y probadores). Usa la base de estilos de Barreras de Coral.
+     Al cambiar un .js/.css de aqui, actualizar su ?v= (sha1, 8 caracteres) igual que en grafico-pro.html. -->
+<meta name="robots" content="noindex">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data:; connect-src 'self' https://skillcash-vmc.juanchodigital86.workers.dev https://nbvgyouzjscwtfukzxok.supabase.co https://data-api.binance.vision; object-src 'none'; base-uri 'self'; form-action 'self'">
+<title>VMC – SkillCash Tools</title>
+<meta name="theme-color" content="#0b1020">
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/css/barreras-coral.css?v=41045120">
+<link rel="stylesheet" href="/assets/css/vmc.css?v=cd714446">
+</head>
+<body>
+<div class="bc-app vm-app" id="bcApp">
+  <header class="bc-top">
+    <a class="bc-back" href="/herramientas/rangos" title="Volver a La Guarida"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg><span>La Guarida</span></a>
+    <div class="bc-brand">
+      <span class="bc-logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12c2.5-5 5-5 7.5 0s5 5 7.5 0 3.5-4 5-2"/><circle cx="6" cy="16" r="1.2" fill="currentColor"/><circle cx="17" cy="7.5" r="1.2" fill="currentColor"/></svg></span>
+      <h1>VMC</h1>
+      <span class="bc-pill">EN PRUEBAS</span>
+    </div>
+    <nav class="bc-tabs" role="tablist" aria-label="Vista">
+      <button type="button" role="tab" class="bc-tab" data-tab="resumen" aria-selected="true">Resumen</button>
+      <button type="button" role="tab" class="bc-tab" data-tab="ops" aria-selected="false">Operaciones</button>
+      <button type="button" role="tab" class="bc-tab" data-tab="grafico" aria-selected="false">Gráfico</button>
+      <button type="button" role="tab" class="bc-tab" data-tab="comparar" aria-selected="false">Comparar</button>
+    </nav>
+  </header>
+
+  <div class="vm-bar">
+    <label class="vm-field"><span>Activo</span><select id="vmAsset"></select></label>
+    <label class="vm-field vm-field-wide"><span>Estrategia</span><select id="vmRegla"><option>Cargando…</option></select></label>
+    <label class="vm-field"><span>Operar</span><select id="vmDirs"><option value="L">Solo compras</option><option value="LS">Compras y ventas</option></select></label>
+    <label class="vm-field"><span>Periodo</span><select id="vmPeriodo"><option value="todo">Todo el historial</option><option value="3a">Últimos 3 años</option><option value="1a">Último año</option><option value="6m">Últimos 6 meses</option></select></label>
+    <label class="vm-field"><span>Stop de pérdida</span><select id="vmSl"><option value="0">Sin stop</option><option value="0.03">3 %</option><option value="0.05">5 %</option><option value="0.1">10 %</option></select></label>
+    <div class="vm-tf" title="Temporalidad del gráfico">2H</div>
+  </div>
+  <p class="vm-rule" id="vmRule"></p>
+
+  <main class="bc-main vm-main">
+    <div class="vm-status" id="vmStatus" hidden></div>
+
+    <section class="vm-view" data-view="resumen">
+      <div class="vm-read" id="vmRead"></div>
+      <div class="vm-kpis" id="vmKpis"></div>
+      <div class="vm-card">
+        <div class="vm-card-head">
+          <h2>¿Cómo habría crecido $1.000?</h2>
+          <div class="vm-legend"><span><i class="vm-dot-est"></i>Con la estrategia</span><label><input type="checkbox" id="vmShowHold" checked><i class="vm-dot-hold"></i>Comprar y aguantar</label></div>
+        </div>
+        <div class="vm-eq" id="vmEq"></div>
+        <div class="vm-dd-title">Caída desde el máximo</div>
+        <div class="vm-dd" id="vmDd"></div>
+      </div>
+      <div class="vm-two">
+        <div class="vm-card">
+          <h2>Año por año</h2>
+          <div id="vmYears"></div>
+        </div>
+        <div class="vm-card">
+          <h2>Rendimiento en detalle</h2>
+          <div class="vm-table-wrap"><table class="vm-table" id="vmPerf"></table></div>
+        </div>
+      </div>
+      <details class="bc-help vm-help">
+        <summary>¿Cómo se hizo esta prueba?</summary>
+        <ul>
+          <li>Se usan velas de <b>2 horas</b> de Binance (desde 2017 en Bitcoin y Ethereum, desde 2020 en Solana). La vela de 4H se arma con dos de 2H.</li>
+          <li>Las señales salen <b>solo cuando la vela cierra</b> (no se repintan). Se compra o se vende en la apertura de la vela siguiente.</li>
+          <li>Se empieza con <b>$1.000</b> y cada operación usa todo el capital, sin apalancamiento. Se cobra <b>0,05 %</b> de comisión al entrar y al salir.</li>
+          <li><b>Comprar y aguantar</b>: lo que habrías hecho comprando el primer día y sin vender nunca. Sirve para saber si la estrategia aporta algo.</li>
+          <li><b>Factor de beneficio</b>: todo lo ganado dividido entre todo lo perdido. Más de 1 = gana; menos de 1 = pierde.</li>
+          <li><b>Caída máxima</b>: lo máximo que llegó a bajar la cuenta desde su punto más alto. Mide cuánto aguante emocional pide.</li>
+          <li>Que algo haya funcionado antes no asegura que funcione después.</li>
+        </ul>
+      </details>
+    </section>
+
+    <section class="vm-view" data-view="ops" hidden>
+      <div class="vm-card">
+        <div class="vm-card-head"><h2>Lista de operaciones</h2><span class="bc-dim" id="vmOpsCount"></span></div>
+        <div class="vm-table-wrap vm-ops-wrap"><table class="vm-table vm-ops" id="vmOps"></table></div>
+      </div>
+    </section>
+
+    <section class="vm-view" data-view="grafico" hidden>
+      <div class="vm-card vm-chart-card">
+        <div class="vm-card-head"><h2>Entradas y salidas en el gráfico</h2><div class="vm-legend"><span><i class="vm-mk-buy"></i>Compra</span><span><i class="vm-mk-sell"></i>Venta</span><span><i class="vm-mk-exit"></i>Salida</span></div></div>
+        <div class="vm-price" id="vmPrice"></div>
+      </div>
+    </section>
+
+    <section class="vm-view" data-view="comparar" hidden>
+      <div class="vm-card">
+        <div class="vm-card-head"><h2>Todas las estrategias</h2><span class="bc-dim" id="vmCmpSub"></span></div>
+        <p class="bc-dim vm-cmp-note">Mismo activo, periodo y stop. Toca una fila para verla completa.</p>
+        <div class="vm-table-wrap"><table class="vm-table vm-cmp" id="vmCmp"></table></div>
+      </div>
+    </section>
+  </main>
+
+  <div class="bc-lock" id="bcLock" hidden>
+    <div class="bc-lock-card">
+      <div class="bc-lock-ico" aria-hidden="true">🚧</div>
+      <h2>VMC está en construcción</h2>
+      <p>Muy pronto se desbloquea con tu tiburón. Mientras tanto lo estamos probando.</p>
+      <a class="bc-btn bc-primary" href="/herramientas/rangos">Volver a La Guarida</a>
+    </div>
+  </div>
+</div>
+
+<script src="/assets/vendor/lightweight-charts-5.3.0/lightweight-charts.standalone.production.js"></script>
+<script src="/assets/js/vmc/app.js?v=9af61142"></script>
+</body>
+</html>

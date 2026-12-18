@@ -351,6 +351,10 @@ Gráfico Pro es la excepción (a Juan le da igual que se vea).
 Zonas de Carnada (tarjeta 9, `data-open-carnada`, dic-2026): página hecha a mano `herramientas/zonas-de-carnada.html` +
 `assets/js/carnada/app.js` + `assets/css/carnada.css` (actualizar sus `?v=` = sha1 de 8 caracteres). Gráfico con Lightweight Charts 5.3 (vendor), temporalidades 5m-4H y precio en vivo. Cómo funciona: repo privado.
 
+VMC (tarjeta 10, `data-open-vmc`, 18-dic-2026, SIN descripción por pedido de Juan): página hecha a mano `herramientas/vmc.html` +
+`assets/js/vmc/app.js` + `assets/css/vmc.css` (actualizar sus `?v=`). Probador de estrategias tipo TradingView en palabras
+(dólares y %, nunca "R"). Cómo funciona: repo privado.
+
 ## Tarjetas internas "premium" (dic-2026)
 
 Las `.tool-card` de Zona de Caza (8), El Banco (5), La Coraza (5) y La Guarida (8) llevan la clase `.tc-premium` y, en vez del banner
@@ -360,7 +364,7 @@ Juan aprobó el estilo tras retoques: ilustración fundida con máscaras por los
 recuadro), cian de `--sb-glow`, filo de luz arriba, marco de cristal, y la descripción + botón
 SIEMPRE sobre fondo limpio debajo. Los SVG se generaron con un script de Python (IDs con prefijo
 por tarjeta: Zona de Caza `tch tbe tfe tpr tdc tuc tpc ttz`; El Banco `brq bpf bco bmc bff`; La Coraza
-`sck swc sap sih stk`; La Guarida `ggp gol gbi gbr gba gla gojo gmf gzc`); si se extiende a otras
+`sck swc sap sih stk`; La Guarida `ggp gol gbi gbr gba gla gojo gmf gzc gvm`); si se extiende a otras
 categorías, usar prefijos nuevos para no repetir IDs. En La Guarida reemplazaron el ícono
 provisional `.guarida-ph` (sin fotos de tiburones, como pidió Juan); el bloqueo sigue igual. El hover mueve `.tch-device`/`.tch-panel`
 con CSS `transform`: un escalado fijo va en un `<g transform>` ENVOLVENTE, no en ese mismo `<g>`.
