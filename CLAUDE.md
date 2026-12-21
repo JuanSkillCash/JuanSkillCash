@@ -367,6 +367,9 @@ No usar las iniciales de la plataforma de referencia en el nombre ni en ningún 
 Corrientes Cruzadas (tarjeta 13, `data-open-corrientes`, 21-dic-2026, EN PRUEBAS, publicada): mapa combinado. Página hecha a mano
 `herramientas/corrientes-cruzadas.html` que usa el MISMO `assets/js/marea/app.js` + `marea.css` con `data-mapa="mix"` en `#mrApp`
 (rombos dorados = confluencia). Al cambiar app.js, actualizar su `?v=` en las DOS páginas. Cómo funciona: repo privado.
+Laboratorio Submarino (tarjeta 6, `data-open-lab`, 21-dic-2026, EN PRUEBAS): prueba de los 3 mapas de liquidez hasta el 31-dic-2026.
+Página hecha a mano `herramientas/laboratorio-submarino.html` + `assets/js/laboratorio/app.js` + `assets/css/laboratorio.css` (actualizar sus `?v=`;
+también carga `barreras-coral.css` y `carnada.css`). Solo muestra el resultado del servidor. Cómo funciona: repo privado.
 Orden pedido por Juan (21-dic-2026): los mapas van seguidos y al final: 9 VMC, 10 Matrix, 11 Zonas de Carnada, 12 Marea, 13 Corrientes.
 
 ## Tarjetas internas "premium" (dic-2026)

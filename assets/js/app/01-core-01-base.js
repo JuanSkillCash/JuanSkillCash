@@ -1325,6 +1325,12 @@ document.querySelectorAll('[data-open-marea]').forEach(btn => btn.addEventListen
   if(!(await guaridaToolAllowed())) return;
   location.href = '/herramientas/marea-de-liquidaciones';
 }));
+// 21-dic-2026: "Laboratorio Submarino" (herramienta 6 de La Guarida) = prueba de los 3 mapas de liquidez hasta fin de año,
+// pagina propia /herramientas/laboratorio-submarino (assets/js/laboratorio/). Tiene su propio candado.
+document.querySelectorAll('[data-open-lab]').forEach(btn => btn.addEventListener('click', async () => {
+  if(!(await guaridaToolAllowed())) return;
+  location.href = '/herramientas/laboratorio-submarino';
+}));
 // dic-2026: "Corrientes Cruzadas" (herramienta 13 de La Guarida) = mapa combinado, pagina propia /herramientas/corrientes-cruzadas
 // (usa assets/js/marea/ con data-mapa="mix"). La pagina tiene su propio candado por si alguien entra con el link.
 document.querySelectorAll('[data-open-corrientes]').forEach(btn => btn.addEventListener('click', async () => {
