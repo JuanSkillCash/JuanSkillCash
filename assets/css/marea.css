@@ -1,0 +1,34 @@
+/* Marea de Liquidaciones (dic-2026) - herramienta 12 de La Guarida. Pagina propia: herramientas/marea-de-liquidaciones.html.
+   Usa la base de barreras-coral.css y carnada.css; aqui solo lo propio. */
+.mr-app .zc-mapa-wrap{background:rgb(10,14,34);border-color:#1a2244}
+.mr-mapa{height:600px}
+.mr-sym{font-size:13px;color:#fff;display:inline-flex;align-items:baseline;gap:6px}
+.mr-sym small{font-weight:500;color:var(--bc-dim);font-size:11px}
+#mrPrecio{font-size:19px;font-variant-numeric:tabular-nums;color:#fff}
+.mr-levs{display:flex;gap:4px;flex-wrap:wrap}
+.mr-lev{border:1px solid var(--bc-border);background:var(--bc-panel);color:var(--bc-dim);border-radius:8px;padding:5px 9px;font:700 12.5px 'Space Grotesk',sans-serif;display:inline-flex;align-items:center;gap:6px}
+.mr-lev::before{content:"";width:9px;height:9px;border-radius:3px;background:var(--c);opacity:.35}
+.mr-lev[aria-pressed="true"]{color:#fff;border-color:color-mix(in srgb,var(--c) 60%,transparent);background:color-mix(in srgb,var(--c) 14%,var(--bc-panel))}
+.mr-lev[aria-pressed="true"]::before{opacity:1}
+.mr-slider{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--bc-text-2)}
+.mr-slider>span{min-width:110px}
+.mr-slider small{color:var(--bc-dim);font-size:11.5px}
+.mr-slider input{width:130px;accent-color:var(--bc-gold)}
+.mr-slider output{font-family:'Space Mono',monospace;font-size:12px;color:#fff;min-width:4ch}
+.mr-ayuda p{max-width:860px}
+.mr-tip{line-height:1.6}
+.mr-tl{display:inline-flex;align-items:center;gap:4px;margin-right:9px;white-space:nowrap}
+.mr-tl i{width:8px;height:8px;border-radius:2px;display:inline-block}
+.mr-tl b{color:#fff;font-weight:600}
+.mr-tl-cel{font-size:12px}
+.mr-perfil-ley i{width:10px;height:10px;border-radius:2px;display:inline-block;margin-left:6px}
+.mr-split span:first-child{background:#ff5a6e} .mr-split span:last-child{background:#2fd27a}
+.mr-app .zc-card.is-s .zc-big{color:#ff7a8a}
+.mr-app .zc-tip .zc-s,.mr-app .zc-lado.is-s{color:#ff7a8a}
+.mr-app .zc-lado.is-s{background:rgb(255 90 110 / .12)}
+@media (max-width:640px){
+  .mr-mapa{height:470px}
+  .mr-slider>span{min-width:0}
+  .mr-slider input{width:110px}
+  .mr-levs{order:5;width:100%}
+}

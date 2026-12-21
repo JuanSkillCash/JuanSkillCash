@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- Marea de Liquidaciones (dic-2026, EN PRUEBAS). Herramienta 12 de La Guarida. Pagina hecha a mano: NO la genera
+     scripts/build_pages.py. assets/js/marea/app.js solo dibuja: el calculo lo hace el servidor de SkillCash.
+     Cerrada como el resto de La Guarida. Al cambiar un .js/.css de aqui, actualizar su ?v= (sha1, 8 caracteres). -->
+<meta name="robots" content="noindex">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data:; connect-src 'self' https://skillcash-marea.juanchodigital86.workers.dev https://nbvgyouzjscwtfukzxok.supabase.co https://fapi.binance.com https://api.bybit.com wss://fstream.binance.com wss://stream.bybit.com">
+<title>Marea de Liquidaciones – SkillCash Tools</title>
+<meta name="description" content="Marea de Liquidaciones: mapa de calor de zonas estimadas de liquidación de Bitcoin, en modo Scalping y Swing.">
+<meta name="theme-color" content="#0b1020">
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/css/barreras-coral.css?v=d8dce4b2">
+<link rel="stylesheet" href="/assets/css/carnada.css?v=861fbdb0">
+<link rel="stylesheet" href="/assets/css/marea.css?v=7b2563d2">
+</head>
+<body>
+<div class="bc-app zc-app mr-app" id="mrApp">
+  <header class="bc-top">
+    <a class="bc-back" href="/herramientas/rangos" title="Volver a La Guarida"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg><span>La Guarida</span></a>
+    <div class="bc-brand">
+      <span class="bc-logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 8c2.5-2 4.5-2 7 0s4.5 2 7 0 4.5-2 6 0"/><path d="M2 13c2.5-2 4.5-2 7 0s4.5 2 7 0 4.5-2 6 0"/><path d="M2 18c2.5-2 4.5-2 7 0s4.5 2 7 0 4.5-2 6 0"/></svg></span>
+      <h1>Marea de Liquidaciones</h1>
+      <span class="bc-pill">EN PRUEBAS</span>
+    </div>
+    <span class="zc-sub" id="mrSub">BTCUSDT perpetuo · Binance</span>
+  </header>
+
+  <div class="bc-bar zc-bar mr-bar">
+    <div class="zc-cotiza"><b class="mr-sym">BTC<small>USDT · Perpetuo</small></b><b id="mrPrecio">–</b><span class="zc-cambio" id="mrCambio"></span></div>
+    <div class="bc-seg" id="mrModo" role="radiogroup" aria-label="Mapa">
+      <button type="button" role="radio" data-modo="scalp" aria-checked="true" title="Para operar en 5m, 15m y 1H">Scalping</button>
+      <button type="button" role="radio" data-modo="swing" aria-checked="false" title="Para operar en 4H y 1D">Swing</button>
+    </div>
+    <div class="bc-seg" id="mrTfs" role="radiogroup" aria-label="Temporalidad"></div>
+    <div class="mr-levs" id="mrLevs" role="group" aria-label="Apalancamientos"></div>
+    <div class="zc-botones">
+      <button type="button" class="bc-btn" id="mrAjBtn" aria-expanded="false" aria-controls="mrAjustes">🎛️ Ajustes</button>
+      <button type="button" class="bc-btn" id="mrAyBtn" aria-expanded="false" aria-controls="mrAyuda">❓ Cómo leerlo</button>
+    </div>
+  </div>
+
+  <div class="zc-pesos zc-ajustes mr-ajustes" id="mrAjustes" hidden>
+    <div class="zc-aj-col">
+      <label class="mr-slider" for="mrEnfoque"><span>Enfoque</span><small>Todo</small><input type="range" id="mrEnfoque" min="0" max="100" step="1"><small>Ballenas</small></label>
+      <label class="mr-slider" for="mrMinimo"><span>Mínimo a pintar</span><input type="range" id="mrMinimo" min="0" max="60" step="1"><output id="mrMinimoV"></output></label>
+      <div class="zc-aj-fila"><span>Agrupar niveles</span><div class="bc-seg" id="mrAgrupar" role="radiogroup" aria-label="Agrupar niveles">
+        <button type="button" role="radio" data-v="1">1</button><button type="button" role="radio" data-v="2">2</button><button type="button" role="radio" data-v="4">4</button><button type="button" role="radio" data-v="8">8</button></div></div>
+    </div>
+    <div class="zc-aj-col">
+      <div class="zc-aj-fila"><span>Comparar con</span><div class="bc-seg" id="mrEscala" role="radiogroup" aria-label="Escala de color">
+        <button type="button" role="radio" data-v="pantalla" title="Un mismo color significa lo mismo en todo lo que se ve">Toda la pantalla</button><button type="button" role="radio" data-v="vela" title="Cada vela se compara solo consigo misma">Cada vela</button></div></div>
+      <div class="zc-aj-fila"><span>Colores</span><div class="bc-seg" id="mrPaleta" role="radiogroup" aria-label="Colores">
+        <button type="button" role="radio" data-v="marea">Marea</button><button type="button" role="radio" data-v="fuego">Fuego</button><button type="button" role="radio" data-v="hielo">Hielo</button></div></div>
+      <label class="zc-check"><input type="checkbox" id="mrProyectar"> Proyectar los niveles vivos hacia la derecha</label>
+      <label class="zc-check"><input type="checkbox" id="mrTocados"> Atenuar los niveles que el precio ya tocó</label>
+      <label class="zc-check"><input type="checkbox" id="mrPerfil"> Mostrar el perfil a la derecha</label>
+    </div>
+  </div>
+
+  <div class="zc-pesos mr-ayuda" id="mrAyuda" hidden>
+    <p><b>Qué es:</b> zonas donde se acumulan posiciones apalancadas que se liquidarían si el precio llega ahí. <b>Abajo del precio</b> = longs (compras) que caen si el precio baja. <b>Arriba</b> = shorts (ventas) que caen si el precio sube.</p>
+    <p><b>Más brillante = más intensidad</b>: más dinero negociado abrió posiciones con liquidación en ese nivel. Cuando el precio toca un nivel, ese nivel se borra (esas posiciones ya se liquidaron).</p>
+    <p><b>Scalping</b> (5m, 15m, 1H) mira las últimas semanas. <b>Swing</b> (4H, 1D) mira años, y lo viejo se va desvaneciendo poco a poco.</p>
+    <p><b>Perfil de la derecha:</b> cuánto hay en cada nivel ahora mismo, por apalancamiento, y la línea que va sumando: hacia arriba los shorts, hacia abajo los longs.</p>
+  </div>
+
+  <main class="zc-main">
+    <div class="zc-estado" id="mrEstado" role="status" aria-live="polite"></div>
+
+    <section class="zc-mapa-wrap">
+      <div class="zc-mapa mr-mapa" id="mrMapa">
+        <div class="zc-chart" id="mrChart"></div>
+        <div class="zc-ohlc" id="mrOhlc"></div>
+        <div class="zc-tip mr-tip" id="mrTip" hidden></div>
+        <div class="zc-cargando" id="mrCargando">Cargando el mapa…</div>
+        <button type="button" class="zc-ahora" id="mrAhora" title="Volver a la última vela" hidden>Ahora ›</button>
+        <div class="zc-herr"><button type="button" id="mrFull" title="Pantalla completa" aria-label="Pantalla completa">⛶</button></div>
+      </div>
+      <div class="zc-leyenda">
+        <span class="zc-escala"><i id="mrEscalaBar"></i>Menos</span><span>Más intensidad</span>
+        <span class="zc-perfil-ley mr-perfil-ley" id="mrLeyLev"></span>
+      </div>
+    </section>
+
+    <section class="zc-cards" id="mrCards"></section>
+
+    <section class="zc-tabla-box">
+      <div class="zc-tabla-head"><h2>Zonas más fuertes ahora</h2><span class="zc-small" id="mrZonasNota"></span></div>
+      <div class="zc-tabla-scroll"><table class="zc-tabla" id="mrTabla"></table></div>
+    </section>
+
+    <p class="zc-aviso">⚠️ Zonas estimadas con un modelo propio de SkillCash. No son órdenes reales ni asesoría financiera. La intensidad sirve para comparar niveles entre sí: no es la cantidad exacta de dólares que se liquidaría.</p>
+  </main>
+
+  <div class="bc-lock" id="mrLock" hidden>
+    <div class="bc-lock-card">
+      <div class="bc-lock-ico" aria-hidden="true">🚧</div>
+      <h2>Marea de Liquidaciones está en construcción</h2>
+      <p>Muy pronto se desbloquea con tu tiburón. Mientras tanto la estamos probando.</p>
+      <a class="bc-btn bc-primary" href="/herramientas/rangos">Volver a La Guarida</a>
+    </div>
+  </div>
+</div>
+
+<script src="/assets/vendor/lightweight-charts-5.3.0/lightweight-charts.standalone.production.js"></script>
+<script src="/assets/js/marea/app.js?v=3135db65"></script>
+</body>
+</html>

@@ -1319,6 +1319,12 @@ document.querySelectorAll('[data-open-matrix]').forEach(btn => btn.addEventListe
   if(!(await guaridaToolAllowed())) return;
   location.href = '/herramientas/matrix';
 }));
+// dic-2026: "Marea de Liquidaciones" (herramienta 12 de La Guarida) = pagina propia /herramientas/marea-de-liquidaciones
+// (codigo en assets/js/marea/). La pagina tiene su propio candado por si alguien entra con el link.
+document.querySelectorAll('[data-open-marea]').forEach(btn => btn.addEventListener('click', async () => {
+  if(!(await guaridaToolAllowed())) return;
+  location.href = '/herramientas/marea-de-liquidaciones';
+}));
 {
   const colmBtn = document.getElementById('colmillosWalletBtn');
   if(colmBtn) colmBtn.addEventListener('click', () => {

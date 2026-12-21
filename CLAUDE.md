@@ -359,6 +359,11 @@ Matrix (tarjeta 11, `data-open-matrix`, 18-dic-2026): página hecha a mano `herr
 `assets/css/matrix.css` (también carga `barreras-coral.css` y `vmc.css`; actualizar sus `?v=`). Indicador con planes de operación
 + resultados + mapa de dónde funciona, en 5 activos y 14 temporalidades. Cómo funciona: repo privado.
 
+Marea de Liquidaciones (tarjeta 12, `data-open-marea`, 21-dic-2026, EN PRUEBAS, NO publicada hasta que Juan autorice): página
+hecha a mano `herramientas/marea-de-liquidaciones.html` + `assets/js/marea/app.js` + `assets/css/marea.css` (también carga
+`barreras-coral.css` y `carnada.css`; actualizar sus `?v=`). Mapa de calor + perfil lateral. Cómo funciona: repo privado.
+No usar las iniciales de la plataforma de referencia en el nombre ni en ningún lado.
+
 ## Tarjetas internas "premium" (dic-2026)
 
 Las `.tool-card` de Zona de Caza (8), El Banco (5), La Coraza (5) y La Guarida (8) llevan la clase `.tc-premium` y, en vez del banner
