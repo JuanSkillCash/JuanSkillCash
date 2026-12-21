@@ -135,7 +135,7 @@ async function cargar(opt){
 function b64u8(s){ const bin = atob(s), u8 = new Uint8Array(bin.length); for(let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i); return u8; }
 function decodifica(j){
   const W = j.velas.length, h = j.h, q = b64u8(j.q), vals = new Float32Array(W * h * 4), lb = Math.log1p(j.paso);
-  for(let p = 0; p < q.length; p++) if(q[p]){ const a = q[p] / 255; vals[p] = a * a * j.top; }
+  for(let p = 0; p < q.length; p++) if(q[p]) vals[p] = Math.pow(q[p] / 255, j.pot || 2) * j.top;
   const velas = j.velas.map(v => ({ t: v[0], o: v[1], h: v[2], l: v[3], c: v[4], cerrada: !!v[5] }));
   // fila r del mapa = precios [exp((k0 + r*g)*lb), exp((k0 + (r+1)*g)*lb))
   const pr = r => Math.exp((j.k0 + r * j.g) * lb);
