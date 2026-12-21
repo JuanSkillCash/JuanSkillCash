@@ -14,6 +14,8 @@ if(!UNLOCKED.includes(sessionUserId())){ $('#lbLock').hidden = false; $('#lbApp'
 const SRV = 'https://skillcash-marea.juanchodigital86.workers.dev', STORE = 'skc-laboratorio-v1';
 const MAPAS = { carnada: { n: 11, nombre: 'Zonas de Carnada' }, marea: { n: 12, nombre: 'Marea de Liquidaciones' }, corrientes: { n: 13, nombre: 'Corrientes Cruzadas' } };
 const ORDEN = ['carnada', 'marea', 'corrientes'];
+// 4.º mapa: entró con la prueba ya empezada; se compara aparte y no cambia el resultado de los 3
+const ORDEN4 = [...ORDEN, 'ecosonda']; MAPAS.ecosonda = { n: 14, nombre: 'Ecosonda de Liquidez' };
 let tf = '15m'; try { tf = JSON.parse(localStorage.getItem(STORE) || '{}').tf || '15m'; } catch(e){}
 let data = null;
 
@@ -56,8 +58,7 @@ async function carga(){
 }
 
 // valores de un mapa en la temporalidad elegida (o el promedio de las dos)
-function de(m){
-  const J = data.justa || {};
+function de(m, J = data.justa || {}){
   if(tf !== 'todo') return J[tf] && J[tf][m];
   const a = J['15m'] && J['15m'][m], b = J['1h'] && J['1h'][m]; if(!a || !b) return a || b;
   const vs = [a.ventaja, b.ventaja].filter(v => v != null), ts = [a.tasa, b.tasa].filter(v => v != null), zs = [a.tasaAzar, b.tasaAzar].filter(v => v != null);
@@ -91,6 +92,7 @@ function pinta(){
       ? `<b>Resultado final:</b> el mapa más acertado con la liquidez real fue <b>${MAPAS[lider].nombre}</b> (${fX(v1.ventaja)} mejor que el azar), ${frase}.`
       : `Por ahora va adelante <b>${MAPAS[lider].nombre}</b> (${fX(v1.ventaja)} mejor que el azar), ${frase}. Con pocos días el orden todavía puede cambiar: el resultado final sale el <b>1 de enero</b>.`; }
   else V.hidden = true;
+  pintaCuatro();
   // tabla por día
   const tfs = tf === 'todo' ? ['15m', '1h'] : [tf], filas = {};
   for (const t of tfs) for (const m of ORDEN) for (const x of (d.mapas[m] && d.mapas[m][t] && d.mapas[m][t].dias) || []) ((filas[x.dia] ||= {})[m] ||= []).push(x);
@@ -100,6 +102,20 @@ function pinta(){
     (dias.length ? dias.map(dia => { const vs = ORDEN.map(m => val(filas[dia][m])), mx = Math.max(...vs.filter(v => v != null)), n = Math.max(...ORDEN.map(m => (filas[dia][m] || []).reduce((a, x) => Math.max(a, x.n), 0)));
       return `<tr><td>${fDia(dia)}</td>${vs.map((v, i) => `<td class="${v != null && v === mx && vs.filter(x => x != null).length > 1 ? 'lb-mejor' : ''}">${v != null ? fX(v) : filas[dia][ORDEN[i]] ? '<span class="bc-dim" title="Ese día no marcó zonas fuertes donde hubo liquidaciones">–</span>' : '<span class="bc-dim">pendiente</span>'}</td>`).join('')}<td>${nf0.format(n)}</td></tr>`; }).join('')
       : `<tr><td colspan="5" class="bc-dim">Todavía no hay días calificados.</td></tr>`) + '</tbody>';
+}
+
+// los 4 mapas, solo con los días que tienen los cuatro
+function pintaCuatro(){
+  const C = data.con4, sec = $('#lbCuatro'); sec.hidden = !C; if(!C) return;
+  const vs = ORDEN4.map(m => [m, de(m, C.justa || {})]), con = vs.filter(([, v]) => v && v.ventaja != null).sort((a, b) => b[1].ventaja - a[1].ventaja), lider = C.nDias > 0 && con.length ? con[0][0] : null;
+  const lista = [...con, ...vs.filter(x => !con.includes(x))], tfs = tf === 'todo' ? ['15m', '1h'] : [tf], porDia = {};
+  for(const t of tfs) for(const x of (data.mapas.ecosonda && data.mapas.ecosonda[t] && data.mapas.ecosonda[t].dias) || []) if(x.ventaja != null && (!C.desde || x.dia >= C.desde)) (porDia[x.dia] ||= []).push(x.ventaja);
+  $('#lbCuatroNota').textContent = C.desde ? `Desde el ${fDia(C.desde)} · ${C.nDias} ${C.nDias === 1 ? 'día calificado' : 'días calificados'}` : 'Todavía sin fecha de inicio';
+  $('#lbCuatroTxt').innerHTML = !C.nDias ? `La <b>Ecosonda de Liquidez</b> (herramienta 14) entró con la prueba ya empezada. Para que sea justo, los cuatro se comparan solo con los días completos que tienen los cuatro. <b>El primer resultado sale cuando termine su primer día completo</b> y lleguen los datos de ese día.`
+    : `Con los mismos días para los cuatro, ${data.terminado ? 'ganó' : 'va adelante'} <b>${MAPAS[lider] ? MAPAS[lider].nombre : '–'}</b>${lider ? ` (${fX(con[0][1].ventaja)} mejor que el azar)` : ''}. Esto no cambia el resultado de los 3 mapas de arriba.`;
+  $('#lbCuatroTabla').innerHTML = `<thead><tr><th>Mapa</th><th>Contra el azar</th><th>Atrapó</th><th>El azar</th><th>Mejor de los cuatro</th></tr></thead><tbody>` + lista.map(([m, v]) => { const okv = v && v.ventaja != null, dt = v && (v.diasTot || v.dias) || 0;
+    return `<tr><td>${MAPAS[m].n} · ${MAPAS[m].nombre}</td><td class="${m === lider ? 'lb-mejor' : ''}">${fX(okv ? v.ventaja : null)}</td><td>${fPct(okv ? v.tasa : null)}</td><td>${fPct(okv ? v.tasaAzar : null)}</td><td>${okv ? `${v.diasGanados} de ${dt}` : '–'}</td></tr>`; }).join('') + '</tbody>';
+  const ds = Object.keys(porDia).sort(); $('#lbCuatroDias').innerHTML = ds.length ? '<b>La Ecosonda día por día:</b> ' + ds.map(d => `${fDia(d)} ${fX(porDia[d].reduce((a, b) => a + b, 0) / porDia[d].length)}`).join(' · ') : '';
 }
 
 for (const b of document.querySelectorAll('#lbTf [data-tf]')) {

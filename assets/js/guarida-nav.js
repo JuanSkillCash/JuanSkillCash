@@ -25,6 +25,7 @@ const TOOLS = [
   { n: 11, name: 'Zonas de Carnada', href: '/herramientas/zonas-de-carnada' },
   { n: 12, name: 'Marea de Liquidaciones', href: '/herramientas/marea-de-liquidaciones' },
   { n: 13, name: 'Corrientes Cruzadas', href: '/herramientas/corrientes-cruzadas' },
+  { n: 14, name: 'Ecosonda de Liquidez', href: '/herramientas/ecosonda-de-liquidez' },
 ];
 const here = location.pathname.replace(/\.html$/, '').replace(/\/$/, '');
 const idx = TOOLS.findIndex(t => t.href === here);

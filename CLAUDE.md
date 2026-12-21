@@ -383,7 +383,11 @@ SOLO con La Guarida (Juan lo pidió "igualito al arrecife"). Página hecha a man
 los 3 mapas, precio, Laboratorio; los da el servidor). Se guarda en el navegador (`skc-panel-guarida-v2`); en celular (1 columna) solo se
 guardan altas/bajas, nunca el acomodo. Herramienta nueva = sumarla a `CAT` de app.js. Barra rápida entre herramientas: `assets/js/guarida-nav.js` + `assets/css/guarida-nav.css`, cargada en cada página hecha a mano
 de La Guarida (no en Gráfico Pro; no sale dentro de un iframe); herramienta nueva = sumarla a `TOOLS` de guarida-nav.js y del panel.
-Orden pedido por Juan (21-dic-2026): los mapas van seguidos y al final: 9 VMC, 10 Matrix, 11 Zonas de Carnada, 12 Marea, 13 Corrientes.
+Orden pedido por Juan (21-dic-2026): los mapas van seguidos y al final: 9 VMC, 10 Matrix, 11 Zonas de Carnada, 12 Marea, 13 Corrientes, 14 Ecosonda.
+Ecosonda de Liquidez (tarjeta 14, `data-open-ecosonda`, 21-dic-2026, EN PRUEBAS): página hecha a mano `herramientas/ecosonda-de-liquidez.html` +
+`assets/js/ecosonda/app.js` + `assets/css/ecosonda.css` (también carga `barreras-coral.css`, `carnada.css` y `marea.css`; actualizar sus `?v=`). La
+página solo dibuja. En el Laboratorio sale en su propio cuadro, "Los 4 mapas" (`pintaCuatro`), sin cambiar el resultado de los otros 3. `ecosonda` está
+en `tools` del paquete `rangos` de `build_pages.py` para que la tarjeta abra directo su página. Cómo funciona: repo privado.
 
 ## Tarjetas internas "premium" (dic-2026)
 
@@ -394,7 +398,7 @@ Juan aprobó el estilo tras retoques: ilustración fundida con máscaras por los
 recuadro), cian de `--sb-glow`, filo de luz arriba, marco de cristal, y la descripción + botón
 SIEMPRE sobre fondo limpio debajo. Los SVG se generaron con un script de Python (IDs con prefijo
 por tarjeta: Zona de Caza `tch tbe tfe tpr tdc tuc tpc ttz`; El Banco `brq bpf bco bmc bff brd brn`; La Coraza
-`sck swc sap sih stk`; La Guarida `ggp gol gbi gbr gba gla gojo gmf gzc gvm gmx gmr gcc`); si se extiende a otras
+`sck swc sap sih stk`; La Guarida `ggp gol gbi gbr gba gla gojo gmf gzc gvm gmx gmr gcc gec`); si se extiende a otras
 categorías, usar prefijos nuevos para no repetir IDs. En La Guarida reemplazaron el ícono
 provisional `.guarida-ph` (sin fotos de tiburones, como pidió Juan); el bloqueo sigue igual. El hover mueve `.tch-device`/`.tch-panel`
 con CSS `transform`: un escalado fijo va en un `<g transform>` ENVOLVENTE, no en ese mismo `<g>`.

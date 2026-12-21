@@ -18,7 +18,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/css/barreras-coral.css?v=d8dce4b2">
 <link rel="stylesheet" href="/assets/css/carnada.css?v=861fbdb0">
-<link rel="stylesheet" href="/assets/css/laboratorio.css?v=276f6704">
+<link rel="stylesheet" href="/assets/css/laboratorio.css?v=51f93535">
 <link rel="stylesheet" href="/assets/css/guarida-nav.css?v=1057a9e2">
 </head>
 <body>
@@ -30,7 +30,7 @@
       <h1>Laboratorio Submarino</h1>
       <span class="bc-pill">EN PRUEBAS</span>
     </div>
-    <span class="zc-sub">Prueba de los 3 mapas de liquidez · BTC</span>
+    <span class="zc-sub">Prueba de los mapas de liquidez · BTC</span>
   </header>
 
   <div class="bc-bar zc-bar">
@@ -50,6 +50,7 @@
     <p><b>Cómo:</b> cada 15 minutos se guarda una foto de las zonas que cada mapa marcaba en ese momento. Después se mira dónde ocurrieron de verdad las liquidaciones del mercado en los minutos siguientes, y cuánto de ese dinero cayó dentro de las zonas más fuertes de cada mapa.</p>
     <p><b>Contra el azar:</b> para que sea justo, se compara con zonas elegidas al azar a la misma distancia del precio. <b>1,00x</b> = igual que adivinar. <b>Más de 1</b> = el mapa sí ve la liquidez. Gana el que más veces supere al azar.</p>
     <p><b>Por qué a veces un mapa va atrasado:</b> Marea y Corrientes se califican cuando se completan los datos del día (normalmente a la mañana siguiente). La comparación entre los tres solo usa los días que ya tienen los tres.</p>
+    <p><b>El 4.º mapa:</b> la Ecosonda de Liquidez (14) llegó con la prueba empezada. Se mide con las mismas reglas, pero en su propio cuadro, para no cambiar la prueba de los otros tres.</p>
   </div>
 
   <main class="zc-main">
@@ -59,6 +60,12 @@
     <section class="zc-tabla-box">
       <div class="zc-tabla-head"><h2>Día por día</h2><span class="zc-small">Veces mejor que el azar (el mejor de cada día en verde)</span></div>
       <div class="zc-tabla-scroll"><table class="zc-tabla lb-tabla" id="lbTabla"></table></div>
+    </section>
+    <section class="zc-tabla-box lb-cuatro" id="lbCuatro" hidden>
+      <div class="zc-tabla-head"><h2>Los 4 mapas</h2><span class="zc-small" id="lbCuatroNota"></span></div>
+      <p id="lbCuatroTxt"></p>
+      <div class="zc-tabla-scroll"><table class="zc-tabla lb-tabla" id="lbCuatroTabla"></table></div>
+      <p class="zc-small" id="lbCuatroDias"></p>
     </section>
     <p class="zc-aviso">⚠️ Prueba interna de SkillCash con datos reales del mercado. Un buen resultado en pocos días no garantiza el futuro ni es asesoría financiera.</p>
   </main>
@@ -72,7 +79,7 @@
     </div>
   </div>
 </div>
-<script src="/assets/js/laboratorio/app.js?v=2e0b10cf"></script>
-<script src="/assets/js/guarida-nav.js?v=09385c33"></script>
+<script src="/assets/js/laboratorio/app.js?v=67c2768c"></script>
+<script src="/assets/js/guarida-nav.js?v=1a8607a1"></script>
 </body>
 </html>

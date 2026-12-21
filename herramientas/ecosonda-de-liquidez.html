@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- Ecosonda de Liquidez (21-dic-2026, EN PRUEBAS). Herramienta 14 de La Guarida. Pagina hecha a mano: NO la genera
+     scripts/build_pages.py. assets/js/ecosonda/app.js solo dibuja: el calculo lo hace el servidor de SkillCash.
+     Cerrada como el resto de La Guarida. Al cambiar un .js/.css de aqui, actualizar su ?v= (sha1, 8 caracteres). -->
+<meta name="robots" content="noindex">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data:; connect-src 'self' https://skillcash-marea.juanchodigital86.workers.dev https://nbvgyouzjscwtfukzxok.supabase.co https://fapi.binance.com https://api.bybit.com wss://fstream.binance.com wss://stream.bybit.com">
+<title>Ecosonda de Liquidez – SkillCash Tools</title>
+<meta name="description" content="Ecosonda de Liquidez: mapa de liquidez de Bitcoin que separa lo medido de lo estimado.">
+<meta name="theme-color" content="#0b1020">
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/css/barreras-coral.css?v=d8dce4b2">
+<link rel="stylesheet" href="/assets/css/carnada.css?v=861fbdb0">
+<link rel="stylesheet" href="/assets/css/marea.css?v=7b2563d2">
+<link rel="stylesheet" href="/assets/css/ecosonda.css?v=b154e66d">
+<link rel="stylesheet" href="/assets/css/guarida-nav.css?v=1057a9e2">
+</head>
+<body>
+<div class="bc-app zc-app mr-app ec-app" id="ecApp">
+  <header class="bc-top">
+    <a class="bc-back" href="/herramientas/rangos" title="Volver a La Guarida"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg><span>La Guarida</span></a>
+    <div class="bc-brand">
+      <span class="bc-logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v3"/><path d="M8.5 10a5 5 0 0 1 7 0"/><path d="M5.5 14a9 9 0 0 1 13 0"/><path d="M3 20l4-2 4 2 4-3 6 3"/><circle cx="12" cy="6.5" r="1" fill="currentColor"/></svg></span>
+      <h1>Ecosonda de Liquidez</h1>
+      <span class="bc-pill">EN PRUEBAS</span>
+    </div>
+    <span class="zc-sub">Bitcoin · lo medido y lo estimado, por separado</span>
+  </header>
+
+  <div class="bc-bar zc-bar mr-bar">
+    <div class="zc-cotiza"><b class="mr-sym">BTC<small>Perpetuo</small></b><b id="ecPrecio">–</b><span class="zc-cambio" id="ecCambio"></span></div>
+    <div class="bc-seg" id="ecTfs" role="radiogroup" aria-label="Temporalidad">
+      <button type="button" role="radio" data-v="15m" aria-checked="true">15m</button><button type="button" role="radio" data-v="1h" aria-checked="false">1H</button><button type="button" role="radio" data-v="4h" aria-checked="false">4H</button>
+    </div>
+    <div class="mr-levs" id="ecCapas" role="group" aria-label="Capas del mapa"></div>
+    <div class="zc-botones">
+      <button type="button" class="bc-btn" id="ecAjBtn" aria-expanded="false" aria-controls="ecAjustes">🎛️ Ajustes</button>
+      <button type="button" class="bc-btn" id="ecAyBtn" aria-expanded="false" aria-controls="ecAyuda">❓ Cómo leerlo</button>
+    </div>
+  </div>
+
+  <div class="zc-pesos zc-ajustes mr-ajustes" id="ecAjustes" hidden>
+    <div class="zc-aj-col">
+      <label class="mr-slider" for="ecEnfoque"><span>Enfoque</span><small>Todo</small><input type="range" id="ecEnfoque" min="0" max="100" step="1"><small>Ballenas</small></label>
+      <label class="mr-slider" for="ecMinimo"><span>Mínimo a pintar</span><input type="range" id="ecMinimo" min="0" max="60" step="1"><output id="ecMinimoV"></output></label>
+      <div class="zc-aj-fila"><span>Agrupar niveles</span><div class="bc-seg" id="ecAgrupar" role="radiogroup" aria-label="Agrupar niveles">
+        <button type="button" role="radio" data-v="1">1</button><button type="button" role="radio" data-v="2">2</button><button type="button" role="radio" data-v="4">4</button><button type="button" role="radio" data-v="8">8</button></div></div>
+    </div>
+    <div class="zc-aj-col">
+      <div class="zc-aj-fila"><span>Comparar con</span><div class="bc-seg" id="ecEscala" role="radiogroup" aria-label="Escala de color">
+        <button type="button" role="radio" data-v="pantalla" title="Un mismo color significa lo mismo en todo lo que se ve">Toda la pantalla</button><button type="button" role="radio" data-v="vela" title="Cada vela se compara solo consigo misma">Cada vela</button></div></div>
+      <div class="zc-aj-fila"><span>Colores</span><div class="bc-seg" id="ecPaleta" role="radiogroup" aria-label="Colores">
+        <button type="button" role="radio" data-v="marea">Marea</button><button type="button" role="radio" data-v="fuego">Fuego</button><button type="button" role="radio" data-v="hielo">Hielo</button></div></div>
+      <label class="zc-check"><input type="checkbox" id="ecProyectar"> Proyectar las zonas vivas hacia la derecha</label>
+      <label class="zc-check"><input type="checkbox" id="ecTocados"> Atenuar los niveles que el precio ya tocó</label>
+      <label class="zc-check"><input type="checkbox" id="ecPerfil"> Mostrar el perfil a la derecha</label>
+    </div>
+  </div>
+
+  <div class="zc-pesos mr-ayuda" id="ecAyuda" hidden>
+    <p><b>Qué es:</b> una ecosonda no adivina el fondo: lo mide. Este mapa muestra dónde se liquidarían las posiciones de Bitcoin si el precio llega ahí. <b>Abajo del precio</b> = longs (compras). <b>Arriba</b> = shorts (ventas). Más brillante = zona más fuerte.</p>
+    <p><b>Tres capas que puedes prender y apagar:</b> <b style="color:#2fe6c8">Medido</b> = posiciones reales con su precio de liquidación verdadero. <b style="color:#8c98ff">Estimado</b> = lo que todavía no se puede medir y se calcula. <b style="color:#ffc94d">Muros</b> = refuerzo donde, además, hay órdenes grandes esperando.</p>
+    <p><b>El rombo dorado ◆</b> marca una zona fuerte que coincide con un muro: ahí el precio tiene dos motivos para reaccionar.</p>
+    <p><b>Se llena solo:</b> trabaja las 24 horas y cada día mide más posiciones. La raya «Empezó a medir» separa lo vivido en directo de lo que está a su izquierda, que es una reconstrucción estimada.</p>
+    <p><b>Aprende solo:</b> cada día se califica contra las liquidaciones que de verdad pasaron, y una vez por semana ajusta sus pesos. Solo cambia si el ajuste también funciona en días que no había visto.</p>
+  </div>
+
+  <main class="zc-main">
+    <div class="zc-estado" id="ecEstado" role="status" aria-live="polite"></div>
+
+    <section class="zc-mapa-wrap">
+      <div class="zc-mapa mr-mapa" id="ecMapa">
+        <div class="zc-chart" id="ecChart"></div>
+        <div class="zc-ohlc" id="ecOhlc"></div>
+        <div class="zc-tip mr-tip" id="ecTip" hidden></div>
+        <div class="zc-cargando" id="ecCargando">Escuchando el fondo…</div>
+        <button type="button" class="zc-ahora" id="ecAhora" title="Volver a la última vela" hidden>Ahora ›</button>
+        <div class="zc-herr"><button type="button" id="ecFull" title="Pantalla completa" aria-label="Pantalla completa">⛶</button></div>
+      </div>
+      <div class="zc-leyenda">
+        <span class="zc-escala"><i id="ecEscalaBar"></i>Menos</span><span>Más fuerza</span>
+        <span class="ec-ley"><span><i style="background:#2fe6c8"></i>Medido</span><span><i style="background:#6d7bff"></i>Estimado</span><span><i style="background:#ffc94d"></i>Muros</span><span><i style="background:#ff5a6e"></i>Shorts</span><span><i style="background:#2fd27a"></i>Longs (curva)</span><span><b style="color:#ffc94d">◆</b>Muro + zona</span></span>
+      </div>
+    </section>
+
+    <section class="zc-cards" id="ecCards"></section>
+
+    <section class="zc-tabla-box">
+      <div class="zc-tabla-head"><h2>Zonas más fuertes ahora</h2><span class="zc-small" id="ecZonasNota"></span></div>
+      <div class="zc-tabla-scroll"><table class="zc-tabla" id="ecTabla"></table></div>
+    </section>
+
+    <p class="zc-aviso">⚠️ Modelo propio de SkillCash en pruebas. Solo una parte del mercado se puede medir; el resto es una estimación. La fuerza sirve para comparar zonas entre sí. No es asesoría financiera. Mira cómo le va contra los otros mapas en el <a href="/herramientas/laboratorio-submarino">Laboratorio Submarino</a>.</p>
+  </main>
+
+  <div class="bc-lock" id="ecLock" hidden>
+    <div class="bc-lock-card">
+      <div class="bc-lock-ico" aria-hidden="true">🚧</div>
+      <h2>Ecosonda de Liquidez está en construcción</h2>
+      <p>Muy pronto se desbloquea con tu tiburón. Mientras tanto la estamos probando.</p>
+      <a class="bc-btn bc-primary" href="/herramientas/rangos">Volver a La Guarida</a>
+    </div>
+  </div>
+</div>
+
+<script src="/assets/vendor/lightweight-charts-5.3.0/lightweight-charts.standalone.production.js"></script>
+<script src="/assets/js/ecosonda/app.js?v=c73d5969"></script>
+<script src="/assets/js/guarida-nav.js?v=1a8607a1"></script>
+</body>
+</html>
