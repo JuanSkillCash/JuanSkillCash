@@ -209,6 +209,13 @@ function escalaPantalla(v){
   const p = 0.985 + 0.0145 * state.enfoque / 100; // Ballenas: casi el maximo; Todo: recorta mas picos
   return vals[Math.min(vals.length - 1, Math.floor(p * (vals.length - 1)))] || vals[vals.length - 1];
 }
+/* "Cada vela": percentil alto de la columna (no el maximo), para que unas pocas filas enormes no apaguen el resto */
+function topVela(i, HR){
+  const vals = []; for(let R = 0; R < HR; R++){ const x = celda(i, R); if(x > 0) vals.push(x); }
+  if(!vals.length) return 0; vals.sort((a, b) => a - b);
+  const p = 0.95 + 0.045 * state.enfoque / 100;
+  return vals[Math.floor(p * (vals.length - 1))] || vals[vals.length - 1];
+}
 const gamma = () => 0.4 + 0.9 * state.enfoque / 100; // Todo realza lo chico; Ballenas solo destaca lo grande
 /* minimo/maximo de las velas que vienen despues de cada columna (para atenuar lo ya tocado y la proyeccion) */
 function despues(){
@@ -227,7 +234,7 @@ function imagen(){
   const ds = state.tocados ? despues() : null;
   for(let i = 0; i < W; i++){
     let tc = top;
-    if(state.escala === 'vela'){ tc = 0; for(let R = 0; R < HR; R++){ const x = celda(i, R); if(x > tc) tc = x; } }
+    if(state.escala === 'vela') tc = topVela(i, HR);
     if(!(tc > 0)) continue;
     const cl = data.velas[i] ? data.velas[i].c : 0;
     for(let R = 0; R < HR; R++){
@@ -250,7 +257,7 @@ function proyeccion(){
   if(proy && proyKey === key) return proy;
   const HR = Math.ceil(data.h / AG()), c = document.createElement('canvas'); c.width = 1; c.height = HR;
   const g = c.getContext('2d'), id = g.createImageData(1, HR), i = data.ult, ds = despues(), cl = data.velas[i].c, gm = gamma(), mn = state.minimo / 100;
-  let tc = 0; if(state.escala === 'vela'){ for(let R = 0; R < HR; R++) tc = Math.max(tc, celda(i, R)); } else tc = escalaPantalla(vis());
+  const tc = state.escala === 'vela' ? topVela(i, HR) : escalaPantalla(vis());
   for(let R = 0; R < HR; R++){
     const x = celda(i, R); if(!(x > 0) || !(tc > 0)) continue;
     const pl = data.pr(R * AG()), ph = data.pr((R + 1) * AG());
