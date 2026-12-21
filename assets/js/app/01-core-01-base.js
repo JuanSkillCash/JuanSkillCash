@@ -1331,6 +1331,12 @@ document.querySelectorAll('[data-open-lab]').forEach(btn => btn.addEventListener
   if(!(await guaridaToolAllowed())) return;
   location.href = '/herramientas/laboratorio-submarino';
 }));
+// 21-dic-2026: "Panel de La Guarida" = resumen de toda La Guarida en una pantalla, pagina propia /herramientas/panel-guarida
+// (assets/js/panel-guarida/). Tiene su propio candado.
+document.querySelectorAll('[data-open-panel-guarida]').forEach(btn => btn.addEventListener('click', async () => {
+  if(!(await guaridaToolAllowed())) return;
+  location.href = '/herramientas/panel-guarida';
+}));
 // dic-2026: "Corrientes Cruzadas" (herramienta 13 de La Guarida) = mapa combinado, pagina propia /herramientas/corrientes-cruzadas
 // (usa assets/js/marea/ con data-mapa="mix"). La pagina tiene su propio candado por si alguien entra con el link.
 document.querySelectorAll('[data-open-corrientes]').forEach(btn => btn.addEventListener('click', async () => {

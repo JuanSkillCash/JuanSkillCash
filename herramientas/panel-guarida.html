@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- Panel de La Guarida (21-dic-2026, EN PRUEBAS): toda La Guarida en una pantalla (resumen de los mapas de liquidez,
+     el Laboratorio y acceso a cada herramienta, con opcion de verla aqui mismo). Pagina hecha a mano: NO la genera
+     scripts/build_pages.py. assets/js/panel-guarida/app.js solo muestra lo que devuelve el servidor de SkillCash.
+     Cerrada como el resto de La Guarida. Al cambiar un .js/.css de aqui, actualizar su ?v= (sha1, 8 caracteres). -->
+<meta name="robots" content="noindex">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data:; frame-src 'self'; connect-src 'self' https://skillcash-marea.juanchodigital86.workers.dev https://nbvgyouzjscwtfukzxok.supabase.co https://fapi.binance.com">
+<title>Panel de La Guarida – SkillCash Tools</title>
+<meta name="description" content="Panel de La Guarida: todas las herramientas de La Guarida de SkillCash en una sola pantalla.">
+<meta name="theme-color" content="#0b1020">
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/css/barreras-coral.css?v=7f5a9078">
+<link rel="stylesheet" href="/assets/css/carnada.css?v=861fbdb0">
+<link rel="stylesheet" href="/assets/css/panel-guarida.css?v=d5b024f1">
+<link rel="stylesheet" href="/assets/css/guarida-nav.css?v=3be07ab2">
+</head>
+<body>
+<div class="bc-app zc-app pg-app" id="pgApp">
+  <header class="bc-top">
+    <a class="bc-back" href="/herramientas/rangos" title="Volver a La Guarida"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg><span>La Guarida</span></a>
+    <div class="bc-brand">
+      <span class="bc-logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg></span>
+      <h1>Panel de La Guarida</h1>
+      <span class="bc-pill">EN PRUEBAS</span>
+    </div>
+    <span class="zc-sub">Toda La Guarida en una pantalla · BTC</span>
+  </header>
+
+  <main class="zc-main">
+    <section class="pg-precio" id="pgPrecio" aria-live="polite">
+      <div><span class="pg-k">Bitcoin (perpetuo)</span><b id="pgP">–</b><span id="pgCambio" class="pg-cambio"></span></div>
+      <div class="pg-acc">
+        <span class="pg-act" id="pgAct"></span>
+        <button type="button" class="bc-btn" id="pgRecargar">↻ Actualizar</button>
+      </div>
+    </section>
+
+    <section class="pg-bloque">
+      <div class="pg-head"><h2>Liquidez cerca del precio</h2><span class="zc-small">Los 3 mapas en Scalping · velas de 15 minutos</span></div>
+      <div class="pg-coinc" id="pgCoinc" hidden></div>
+      <div class="pg-mapas" id="pgMapas"></div>
+    </section>
+
+    <section class="pg-bloque">
+      <div class="pg-head"><h2>Laboratorio Submarino</h2><span class="zc-small">¿Cuál mapa atrapa más liquidaciones reales?</span></div>
+      <div class="pg-lab" id="pgLab"><span class="pg-cargando">Consultando…</span></div>
+    </section>
+
+    <section class="pg-bloque">
+      <div class="pg-head"><h2>Todas las herramientas</h2><span class="zc-small">“Ver aquí” la abre dentro de este panel</span></div>
+      <div class="pg-tools" id="pgTools"></div>
+      <div class="pg-vistas" id="pgVistas"></div>
+    </section>
+
+    <p class="zc-aviso">⚠️ Resumen automático con datos reales del mercado. No es asesoría financiera.</p>
+  </main>
+
+  <div class="bc-lock" id="pgLock" hidden>
+    <div class="bc-lock-card">
+      <div class="bc-lock-ico" aria-hidden="true">🚧</div>
+      <h2>El Panel de La Guarida está en construcción</h2>
+      <p>Muy pronto se desbloquea con tu tiburón. Mientras tanto lo estamos probando.</p>
+      <a class="bc-btn bc-primary" href="/herramientas/rangos">Volver a La Guarida</a>
+    </div>
+  </div>
+</div>
+<script src="/assets/js/panel-guarida/app.js?v=ba51d55d"></script>
+<script src="/assets/js/guarida-nav.js?v=50792478"></script>
+</body>
+</html>

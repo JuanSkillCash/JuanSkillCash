@@ -370,6 +370,11 @@ Corrientes Cruzadas (tarjeta 13, `data-open-corrientes`, 21-dic-2026, EN PRUEBAS
 Laboratorio Submarino (tarjeta 6, `data-open-lab`, 21-dic-2026, EN PRUEBAS): prueba de los 3 mapas de liquidez hasta el 31-dic-2026.
 Página hecha a mano `herramientas/laboratorio-submarino.html` + `assets/js/laboratorio/app.js` + `assets/css/laboratorio.css` (actualizar sus `?v=`;
 también carga `barreras-coral.css` y `carnada.css`). Solo muestra el resultado del servidor. Cómo funciona: repo privado.
+Panel de La Guarida (tarjeta ★ al inicio de La Guarida, `data-open-panel-guarida`, 21-dic-2026, EN PRUEBAS): página hecha a mano
+`herramientas/panel-guarida.html` + `assets/js/panel-guarida/app.js` + `assets/css/panel-guarida.css` (actualizar sus `?v=`). Resumen de los 3
+mapas y del Laboratorio (lo da el servidor), precio en vivo y acceso a cada herramienta; "Ver aquí" la abre en un recuadro (iframe a
+`ruta.html`). Barra rápida entre herramientas: `assets/js/guarida-nav.js` + `assets/css/guarida-nav.css`, cargada en cada página hecha a mano
+de La Guarida (no en Gráfico Pro; no sale dentro de un iframe); herramienta nueva = sumarla a `TOOLS` de guarida-nav.js y del panel.
 Orden pedido por Juan (21-dic-2026): los mapas van seguidos y al final: 9 VMC, 10 Matrix, 11 Zonas de Carnada, 12 Marea, 13 Corrientes.
 
 ## Tarjetas internas "premium" (dic-2026)
