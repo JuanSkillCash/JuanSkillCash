@@ -163,13 +163,15 @@ function loadCache(){
     return true;
   } catch(e){ return false; }
 }
-function setAll(list){ if(list) state.all = list; state.all.forEach((c, i) => { c.rank = i + 1; }); reindex(); }
+/* c.nc = lo marca el servidor: acciones, ETF, metales... que el exchange lista como si fueran monedas. No cuentan como cripto
+   (ya estan en Acciones, Indices, Materias primas...); solo se conservan si alguien las tenia en "Mis activos". */
+function setAll(list){ if(list) state.all = list; let n = 0; state.all.forEach(c => { c.rank = c.nc ? n + 1 : ++n; }); reindex(); }
 function reindex(){ state.bySym = {}; state.all.forEach(c => { state.bySym[c.sym] = c; }); state.tradfi.forEach(c => { state.bySym[c.sym] = c; }); }
 const mcapRank = c => { const k = COINS[cleanBase(c.base)]; return k && k.market_cap_rank || 0; };
 /* lista de un mercado, ordenada segun el filtro */
 function pickList(pick){
   pick = pick || state.pick;
-  let list = pick.mkt === 'crypto' ? state.all.slice() : state.tradfi.filter(c => MKTS[pick.mkt].cats.includes(c.cat));
+  let list = pick.mkt === 'crypto' ? state.all.filter(c => !c.nc) : state.tradfi.filter(c => MKTS[pick.mkt].cats.includes(c.cat));
   if(state.bitunixOnly) list = list.filter(onBitunix);
   if(pick.by === 'mcap' && pick.mkt === 'crypto'){
     const r = list.filter(c => mcapRank(c) > 0);
@@ -271,8 +273,18 @@ async function sbToken(){
     return n.access_token;
   } catch(e){ return null; }
 }
-/* pedido al servidor; body = POST (JSON) o, sin body, GET */
+/* pedido al servidor; body = POST (JSON) o, sin body, GET. Un corte suelto de internet o del servidor se reintenta
+   solo (a los 1,5 s y a los 4 s) antes de darlo por fallido. */
 async function api(path, body, ms){
+  for(let a = 0; ; a++){
+    try { return await apiUna(path, body, ms); }
+    catch(e){
+      if(!(e instanceof TypeError || e.http >= 500) || a >= 2 || path === '/reporte') throw e;
+      await sleep(a ? 4000 : 1500);
+    }
+  }
+}
+async function apiUna(path, body, ms){
   const tok = await sbToken();
   if(!tok){ const e = new Error('sesion'); e.code = 'sesion'; throw e; }
   const opts = { headers: { Authorization: 'Bearer ' + tok } };
@@ -281,7 +293,7 @@ async function api(path, body, ms){
   try {
     const r = await fetch(SRV_BASE + path, Object.assign({ signal: ac.signal, cache: 'no-store' }, opts));
     if(r.status === 401 || r.status === 403){ const e = new Error('sesion'); e.code = 'sesion'; throw e; }
-    if(!r.ok) throw new Error('HTTP ' + r.status);
+    if(!r.ok){ const e = new Error('HTTP ' + r.status); e.http = r.status; throw e; }
     return await r.json();
   } finally { clearTimeout(t); }
 }
@@ -296,6 +308,14 @@ function report(tipo, msg){
     if(e.code === 'sesion') return;
     try { const p = JSON.parse(localStorage.getItem(LS_REP) || '[]'); p.push({ tipo, msg, at: Date.now() }); localStorage.setItem(LS_REP, JSON.stringify(p.slice(-5))); } catch(_){}
   });
+}
+/* el servidor no contesta: solo se le avisa al dueño si pasa varios minutos SEGUIDOS (un corte de un momento no cuenta) */
+const MALA = { n: 0, desde: 0, ult: 0 };
+function fallaServidor(msg){
+  const now = Date.now();
+  if(now - MALA.ult > 150e3){ MALA.n = 0; MALA.desde = now; }
+  MALA.n++; MALA.ult = now;
+  if(MALA.n >= 4 && now - MALA.desde >= 3 * 60e3) report('servidor', msg);
 }
 function flushReports(){
   let p = []; try { p = JSON.parse(localStorage.getItem(LS_REP) || '[]'); localStorage.removeItem(LS_REP); } catch(e){}
@@ -321,7 +341,7 @@ async function loadServer(){
   // PLAN B: si el radar armado del servidor se quedo atras (mas de 3 min), cada grafico se pide calculado al momento.
   // Con f.fresh el servidor ya manda solo lo que esta en vivo y en cov solo lo que no hay que pedir aparte.
   SRV.stale = !f.fresh && Date.now() - f.at > 3 * 60e3;
-  SRV.hl = f.hlEstado || null;
+  SRV.hl = f.hlEstado || null; SRV.cr = f.crEstado || null; MALA.n = 0; MALA.ult = 0;
   SRV.cov = SRV.stale ? new Set() : new Set(f.cov || []); SRV.asked = new Set(syms); SRV.ok = true; SRV.at = Date.now(); SRV.err = null;
   if(!SRV.stale) TF_ORDER.forEach(tf => Object.entries(f.data[tf] || {}).forEach(([sym, a]) => { const o = state.data[tf][sym]; if(!o || o.at < a.at) putRec(sym, tf, a); }));
   pruneStale();
@@ -339,12 +359,17 @@ function pruneStale(){
 /* aviso arriba cuando faltan datos de acciones, indices y demas (vienen en fila desde el servidor) */
 function showAviso(){
   const el = $('ofAviso'); if(!el) return;
-  const h = SRV.hl, faltan = h && h.total ? h.total - h.listos : 0;
+  const h = SRV.hl, faltan = h && h.total ? h.total - h.listos : 0, c = SRV.cr;
+  if(!state.err && c && c.bloqueo && c.listos < c.total * .9){ // la fuente principal de criptos esta en pausa: se usa la de respaldo
+    el.hidden = false; el.className = 'of-aviso';
+    el.innerHTML = '⏳ <b>Criptos: se están completando con la fuente de respaldo</b> (<b>' + c.listos + ' de ' + c.total + '</b> gráficos listos). Los que faltan aparecen en un momento: aquí solo se muestran datos en vivo.';
+    return;
+  }
   if(!faltan || state.err){ el.hidden = true; return; }
   const n = '<b>' + h.listos + ' de ' + h.total + '</b>';
   el.hidden = false;
   if(h.calentando){ el.className = 'of-aviso'; el.innerHTML = '⏳ <b>Acciones, índices y demás se están poniendo al día</b> (' + n + ' gráficos listos). Los que faltan aparecen en un momento: aquí solo se muestran datos en vivo.'; }
-  else { el.className = 'of-aviso err'; el.innerHTML = '⚠️ <b>Acciones, índices y demás:</b> la fuente de datos no está respondiendo bien ahora mismo (' + n + ' gráficos en vivo). Lo que no está al día no se muestra. Ya se avisó al equipo y se reintenta solo.'; }
+  else { el.className = 'of-aviso err'; el.innerHTML = '⚠️ <b>Acciones, índices y demás:</b> la fuente de datos no está respondiendo bien ahora mismo (' + n + ' gráficos en vivo). Lo que no está al día no se muestra. Se reintenta solo; si sigue así, se le avisa al equipo.'; }
 }
 /* calcula en el servidor pares (moneda, temporalidad) que no vienen en el radar: de a 60 */
 async function calcPairs(pairs, onDone){
@@ -404,7 +429,7 @@ async function cycle(force){
       catch(e){ // PLAN B: sin radar armado pero con la lista de activos ya conocida, se piden los calculos uno a uno
         if(e.code === 'sesion' || !state.all.length) throw e;
         SRV.cov = new Set(); SRV.stale = true;
-        report('servidor', 'El radar del servidor no contestó (' + (e.name === 'AbortError' ? 'tardó demasiado' : e.message) + '); la página pasó al respaldo de pedir los cálculos uno a uno.');
+        fallaServidor('Desde hace varios minutos el radar del servidor no contesta (' + (e.name === 'AbortError' ? 'tarda demasiado' : e.message) + '); la página está pidiendo los cálculos uno a uno como respaldo.');
       }
       render();
     }
@@ -429,11 +454,11 @@ async function cycle(force){
     flushNews();
   } catch(e){
     state.err = e; SRV.err = e;
-    if(e.code !== 'sesion') report('servidor', 'La página no pudo actualizar el radar: ' + (e.name === 'AbortError' ? 'el servidor tardó demasiado' : e.message));
+    if(e.code !== 'sesion') fallaServidor('Desde hace varios minutos la página no puede actualizar el radar: ' + (e.name === 'AbortError' ? 'el servidor tardó demasiado' : e.message));
     pruneStale(); // en vivo o nada: si el servidor no contesta, los datos viejos se van quitando
     const have = TF_ORDER.some(tf => Object.keys(state.data[tf]).length);
     setLive('err', e.code === 'sesion' ? 'Tu sesión venció: vuelve a entrar en juanskillcash.com y abre el Olfato otra vez'
-      : have ? 'El servidor no contestó: solo se muestra lo que sigue en vivo (se reintenta solo cada 30 s)' : 'No se pudieron traer datos en vivo ahora. Se reintenta solo cada 30 s (o toca ⟳). Ya se avisó al equipo.');
+      : have ? 'El servidor no contestó: solo se muestra lo que sigue en vivo (se reintenta solo cada 30 s)' : 'No se pudieron traer datos en vivo ahora. Se reintenta solo cada 30 s (o toca ⟳); si sigue así, se le avisa al equipo.');
   } finally {
     if(gen === state.gen){ state.busy = false; state.prog = null; showLoading(false); $('ofRefresh').disabled = false; $('ofRefresh').classList.remove('spin'); render(); }
   }
@@ -1440,7 +1465,7 @@ function renderPicker(){
   $('ofPkFiltro').hidden = pkTab !== 'filtro'; $('ofPkMano').hidden = pkTab !== 'mano';
   if(pkTab === 'filtro'){
     const p = tmpPick, isC = p.mkt === 'crypto';
-    const count = m => m === 'crypto' ? state.all.length : state.tradfi.filter(c => MKTS[m].cats.includes(c.cat)).length;
+    const count = m => m === 'crypto' ? state.all.filter(c => !c.nc).length : state.tradfi.filter(c => MKTS[m].cats.includes(c.cat)).length;
     $('ofPkMkt').innerHTML = MKT_ORDER.map(m => {
       const n = count(m), wait = m !== 'crypto' && !state.tradfi.length;
       return '<button class="of-pk' + (p.mkt === m ? ' on' : '') + '" data-mkt="' + m + '"' + (!wait && !n ? ' disabled' : '') + '>' + MKTS[m].label + '<small>' + (wait ? (state.pkLoading ? 'cargando…' : '—') : n + ' activos') + '</small></button>';
@@ -1456,7 +1481,8 @@ function renderPicker(){
   }
   $('ofMineN').textContent = tmpMine.length + ' elegidos' + (tmpMine.length >= MAX_MINE ? ' (máximo)' : '');
   const q = norm($('ofMineQ').value), cat = $('ofMineCat').value;
-  let list = cat === 'crypto' ? state.all.slice(0, 400) : cat === 'all' ? [...state.all.slice(0, 400), ...state.tradfi] : state.tradfi.filter(c => MKTS[cat].cats.includes(c.cat));
+  const cri = state.all.filter(c => !c.nc || tmpMine.includes(c.sym)).slice(0, 400);
+  let list = cat === 'crypto' ? cri : cat === 'all' ? [...cri, ...state.tradfi] : state.tradfi.filter(c => MKTS[cat].cats.includes(c.cat));
   if(q) list = list.filter(c => norm(c.base).includes(q) || norm(assetName(c)).includes(q));
   const sel = new Set(tmpMine);
   list = [...tmpMine.map(s => state.bySym[s]).filter(c => c && list.includes(c)), ...list.filter(c => !sel.has(c.sym))].slice(0, 160);
