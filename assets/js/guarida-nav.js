@@ -8,7 +8,8 @@ const UNLOCKED = ['e4309251-6078-4233-aab3-6ab8d6c624e1', '7fc2bf39-44e5-4055-aa
 const SB_LS = 'sb-nbvgyouzjscwtfukzxok-auth-token';
 let uid = null; try { const j = JSON.parse(localStorage.getItem(SB_LS) || 'null'); uid = j && j.user && j.user.id; } catch(e){}
 if(!UNLOCKED.includes(uid)) return;
-if(window.top !== window) return; // dentro del Panel de La Guarida ("Ver aquí") no hace falta
+// dentro de un recuadro del Panel de La Guarida: sin barra ni botón de volver (el recuadro ya trae su nombre y "abrir en grande")
+if(window.top !== window){ document.documentElement.classList.add('gn-embed'); return; }
 
 const TOOLS = [
   { n: '★', name: 'Panel de La Guarida', href: '/herramientas/panel-guarida' },

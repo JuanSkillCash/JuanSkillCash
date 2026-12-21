@@ -31,3 +31,6 @@ a.gn-item:hover{background:var(--bc-surface,rgba(255,255,255,.06))}
   .gn-btn{width:32px;padding:0}
   .gn-pop{position:fixed;left:10px;right:10px;top:calc(env(safe-area-inset-top) + 58px);width:auto;max-height:calc(100dvh - env(safe-area-inset-top) - 76px)}
 }
+
+/* dentro de un recuadro del Panel de La Guarida */
+html.gn-embed .bc-back,html.gn-embed .of-back{display:none!important}
