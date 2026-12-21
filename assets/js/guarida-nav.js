@@ -1,0 +1,58 @@
+/* Barra rápida de La Guarida (21-dic-2026, pedido de Juan: "pasar de una herramienta a otra más fácil").
+   Se mete sola en la cabecera de cada herramienta de La Guarida con página propia: botón "Herramientas" (lista de todas,
+   la abierta marcada) + flechas ‹ › (anterior / siguiente). Solo la ven las cuentas con acceso a La Guarida.
+   Herramienta nueva con página propia: sumarla a TOOLS y cargar este archivo + guarida-nav.css en su página. */
+(function(){
+'use strict';
+const UNLOCKED = ['e4309251-6078-4233-aab3-6ab8d6c624e1', '7fc2bf39-44e5-4055-aacb-e9f88bff6adc'];
+const SB_LS = 'sb-nbvgyouzjscwtfukzxok-auth-token';
+let uid = null; try { const j = JSON.parse(localStorage.getItem(SB_LS) || 'null'); uid = j && j.user && j.user.id; } catch(e){}
+if(!UNLOCKED.includes(uid)) return;
+
+const TOOLS = [
+  { n: '★', name: 'Panel de La Guarida', href: '/herramientas/panel-guarida' },
+  { n: 1, name: 'Gráfico Pro', href: '/herramientas/grafico-pro' },
+  { n: 2, name: 'Olfato del Cazador', href: '/herramientas/olfato' },
+  { n: 4, name: 'Brújula del Océano', href: '/herramientas/brujula-del-oceano' },
+  { n: 5, name: 'Barreras de Coral', href: '/herramientas/barreras-de-coral' },
+  { n: 6, name: 'Laboratorio Submarino', href: '/herramientas/laboratorio-submarino' },
+  { n: 7, name: 'Ojo del Depredador', href: '/herramientas/ojo-del-depredador' },
+  { n: 8, name: 'Mordida Final', href: null },
+  { n: 9, name: 'VMC', href: '/herramientas/vmc' },
+  { n: 10, name: 'Matrix', href: '/herramientas/matrix' },
+  { n: 11, name: 'Zonas de Carnada', href: '/herramientas/zonas-de-carnada' },
+  { n: 12, name: 'Marea de Liquidaciones', href: '/herramientas/marea-de-liquidaciones' },
+  { n: 13, name: 'Corrientes Cruzadas', href: '/herramientas/corrientes-cruzadas' },
+];
+const here = location.pathname.replace(/\.html$/, '').replace(/\/$/, '');
+const idx = TOOLS.findIndex(t => t.href === here);
+const nav = TOOLS.filter(t => t.href);                       // las que se pueden abrir, en orden
+const pos = nav.findIndex(t => t.href === here);
+const prev = pos > 0 ? nav[pos - 1] : nav[nav.length - 1], next = pos >= 0 && pos < nav.length - 1 ? nav[pos + 1] : nav[0];
+
+const host = document.querySelector('.bc-top .bc-back') || document.querySelector('.of-top .of-back');
+if(!host) return;
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const ICO = {
+  izq: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>',
+  der: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>',
+  grid: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg>',
+};
+const box = document.createElement('div');
+box.className = 'gn';
+box.innerHTML =
+  `<a class="gn-flecha" href="${prev.href}" title="Anterior: ${esc(prev.name)}" aria-label="Herramienta anterior: ${esc(prev.name)}">${ICO.izq}</a>` +
+  `<button type="button" class="gn-btn" aria-haspopup="true" aria-expanded="false" title="Cambiar de herramienta">${ICO.grid}<span>Herramientas</span><i class="gn-caret" aria-hidden="true">▾</i></button>` +
+  `<a class="gn-flecha" href="${next.href}" title="Siguiente: ${esc(next.name)}" aria-label="Herramienta siguiente: ${esc(next.name)}">${ICO.der}</a>` +
+  `<div class="gn-pop" role="menu" hidden><div class="gn-pop-head">La Guarida<a href="/herramientas/rangos">Ver todas las tarjetas</a></div><div class="gn-lista">` +
+  TOOLS.map((t, i) => t.href
+    ? `<a role="menuitem" class="gn-item${i === idx ? ' gn-aqui' : ''}" href="${t.href}"${i === idx ? ' aria-current="page"' : ''}><b>${t.n}</b><span>${esc(t.name)}</span>${i === idx ? '<em>Aquí</em>' : ''}</a>`
+    : `<span class="gn-item gn-off" aria-disabled="true"><b>${t.n}</b><span>${esc(t.name)}</span><em>Pronto</em></span>`).join('') +
+  `</div></div>`;
+host.insertAdjacentElement('afterend', box);
+const btn = box.querySelector('.gn-btn'), pop = box.querySelector('.gn-pop');
+const abre = v => { pop.hidden = !v; btn.setAttribute('aria-expanded', String(v)); if(v){ const a = pop.querySelector('.gn-aqui') || pop.querySelector('a.gn-item'); if(a){ a.focus({ preventScroll: true }); a.scrollIntoView({ block: 'nearest' }); } } };
+btn.addEventListener('click', e => { e.stopPropagation(); abre(pop.hidden); });
+document.addEventListener('click', e => { if(!pop.hidden && !box.contains(e.target)) abre(false); });
+document.addEventListener('keydown', e => { if(e.key === 'Escape' && !pop.hidden){ abre(false); btn.focus(); } });
+})();

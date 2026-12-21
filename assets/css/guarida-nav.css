@@ -1,0 +1,33 @@
+/* Barra rápida de La Guarida (ver assets/js/guarida-nav.js). Sirve en páginas con .bc-top y en Olfato (.of-top). */
+.gn{position:relative;display:inline-flex;align-items:center;gap:4px;flex:none}
+.gn-btn,.gn-flecha{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:32px;border-radius:8px;
+  border:1px solid var(--bc-border,rgba(255,255,255,.14));background:transparent;color:var(--bc-text-2,#c9d3ea);
+  font:inherit;font-size:13px;text-decoration:none;cursor:pointer;padding:0 10px}
+.gn-flecha{width:32px;padding:0}
+.gn-btn svg,.gn-flecha svg{width:16px;height:16px}
+.gn-btn:hover,.gn-flecha:hover,.gn-btn[aria-expanded="true"]{color:#fff;border-color:var(--bc-border-2,rgba(255,255,255,.28));background:var(--bc-surface,rgba(255,255,255,.06))}
+.gn-btn:focus-visible,.gn-flecha:focus-visible,.gn-item:focus-visible{outline:2px solid var(--bc-accent,#5b8def);outline-offset:2px}
+.gn-caret{font-style:normal;font-size:10px;opacity:.7}
+.gn-pop{position:absolute;top:calc(100% + 8px);left:0;z-index:60;width:300px;max-height:min(70vh,560px);overflow:auto;
+  background:var(--bc-panel,#111a33);border:1px solid var(--bc-border-2,rgba(255,255,255,.2));border-radius:12px;
+  box-shadow:0 18px 40px rgba(0,0,0,.5);padding:8px}
+.gn-pop[hidden]{display:none}
+.gn-pop-head{display:flex;justify-content:space-between;align-items:center;padding:4px 8px 8px;font-size:11.5px;font-weight:700;
+  text-transform:uppercase;letter-spacing:.06em;color:var(--bc-dim,#8b96b3)}
+.gn-pop-head a{text-transform:none;letter-spacing:0;font-weight:500;color:var(--bc-accent,#5b8def);text-decoration:none}
+.gn-pop-head a:hover{text-decoration:underline}
+.gn-lista{display:flex;flex-direction:column;gap:2px}
+.gn-item{display:flex;align-items:center;gap:10px;padding:7px 8px;border-radius:8px;color:var(--bc-text,#e8edf8);text-decoration:none;font-size:13.5px}
+.gn-item b{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:11.5px;
+  border:1.5px solid var(--bc-accent,#5b8def);color:var(--bc-accent,#5b8def)}
+.gn-item span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gn-item em{font-style:normal;font-size:11px;color:var(--bc-dim,#8b96b3)}
+a.gn-item:hover{background:var(--bc-surface,rgba(255,255,255,.06))}
+.gn-aqui{background:color-mix(in srgb,var(--bc-accent,#5b8def) 16%,transparent)}
+.gn-aqui em{color:var(--bc-accent,#5b8def);font-weight:700}
+.gn-off{opacity:.45;cursor:default}
+@media (max-width:760px){
+  .gn-btn span,.gn-caret,.gn-flecha{display:none}
+  .gn-btn{width:32px;padding:0}
+  .gn-pop{position:fixed;left:10px;right:10px;top:calc(env(safe-area-inset-top) + 58px);width:auto;max-height:calc(100dvh - env(safe-area-inset-top) - 76px)}
+}
