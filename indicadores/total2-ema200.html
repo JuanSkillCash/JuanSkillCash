@@ -96,18 +96,17 @@
      la ventaja (y el navegador baja el archivo dos veces). supabase-js ya tiene su propio
      preload mas arriba. -->
 <!-- app-modules:preload:start -->
-<link rel="preload" as="script" href="/assets/js/app/01-core-01-base.js?v=18eb030d">
-<link rel="preload" as="script" href="/assets/js/app/01b-core-utils.js?v=2c281ae3">
+<link rel="preload" as="script" href="/assets/js/app/01-core-01-base.js?v=13f6b734">
+<link rel="preload" as="script" href="/assets/js/app/01b-core-utils.js?v=2d09730b">
 <link rel="preload" as="script" href="/assets/js/app/03b-core-frases.js?v=9c0e7738">
-<link rel="preload" as="script" href="/assets/js/app/04-core-02-buscador.js?v=b578da3b">
+<link rel="preload" as="script" href="/assets/js/app/04-core-02-buscador.js?v=7fcebec0">
 <link rel="preload" as="script" href="/assets/js/app/05-core-03-precios.js?v=916d561c">
 <link rel="preload" as="script" href="/assets/js/app/06-core-supabase.js?v=f06fb824">
 <link rel="preload" as="script" href="/assets/js/app/07-core-04-cuenta.js?v=05deea4f">
 <link rel="preload" as="script" href="/assets/js/app/26b-core-fng.js?v=45e0f075">
-<link rel="preload" as="script" href="/assets/js/app/27-indicadores.js?v=7e44d473">
+<link rel="preload" as="script" href="/assets/js/app/27-indicadores.js?v=11780c5b">
 <link rel="preload" as="script" href="/assets/js/app/28-core-05-panorama.js?v=bf3bf6a5">
 <link rel="preload" as="script" href="/assets/js/app/29-core-06-extras.js?v=45120b61">
-<link rel="preload" as="script" href="/assets/js/app/29b-milista.js?v=5ec865d7">
 <link rel="preload" as="script" href="/assets/js/app/29c-core-06b-extras.js?v=f6b37b5d">
 <link rel="preload" as="script" href="/assets/js/app/29d-core-06c-progreso.js?v=98a55a05">
 <link rel="preload" as="script" href="/assets/js/app/30-core-07-arranque.js?v=d29dc549">
@@ -382,12 +381,6 @@
       <button class="sb-item sb-item--sub" data-indic-jump="optionsoi">
         <span class="sb-item-icon">📐</span><span class="sb-item-label">Interés abierto en opciones</span>
       </button>
-      <button class="sb-item sb-item--sub" data-indic-jump="delistradar">
-        <span class="sb-item-icon">🚨</span><span class="sb-item-label">Radar de deslistados</span>
-      </button>
-      <button class="sb-item sb-item--sub" data-indic-jump="newlistradar">
-        <span class="sb-item-icon">🆕</span><span class="sb-item-label">Radar de nuevos listados</span>
-      </button>
       <div class="indic-cat-label">Sentimiento</div>
       <button class="sb-item sb-item--sub" data-indic-jump="fng">
         <span class="sb-item-icon">😐</span><span class="sb-item-label">Índice de miedo y codicia</span>
@@ -515,6 +508,12 @@
       </button>
       <button class="sb-item" data-tool="fifreedom">
         <span class="sb-item-icon">🏝️</span><span class="sb-item-label">Libertad financiera</span>
+      </button>
+      <button class="sb-item" data-tool="delistradar">
+        <span class="sb-item-icon">🚨</span><span class="sb-item-label">Radar de deslistados</span>
+      </button>
+      <button class="sb-item" data-tool="newlistradar">
+        <span class="sb-item-icon">🆕</span><span class="sb-item-label">Radar de nuevos listados</span>
       </button>
 
       <div class="sb-cat-label" data-category="trading"><span class="sb-line-icon" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 6.2c0-2.4-1.9-4.2-4.3-4.2s-4.3 1.9-4.3 4.3 1.9 4.3 4.3 4.3c1.2 0 2.2-1 2.2-2.2s-1-2.2-2.2-2.2-2.2 1-2.2 2.2"/></svg></span>Zona de Caza</div>
@@ -737,12 +736,6 @@
       </button>
       <button type="button" class="sb-item indic-mobile-active" data-indic-jump="optionsoi">
         <span class="sb-item-icon">📐</span><span class="sb-item-label">Interés abierto en opciones</span>
-      </button>
-      <button type="button" class="sb-item indic-mobile-active" data-indic-jump="delistradar">
-        <span class="sb-item-icon">🚨</span><span class="sb-item-label">Radar de deslistados</span>
-      </button>
-      <button type="button" class="sb-item indic-mobile-active" data-indic-jump="newlistradar">
-        <span class="sb-item-icon">🆕</span><span class="sb-item-label">Radar de nuevos listados</span>
       </button>
       <div class="indic-cat-label">Sentimiento</div>
       <button type="button" class="sb-item indic-mobile-active" data-indic-jump="fng">
@@ -1204,7 +1197,7 @@
         </div>
         <div class="arr-img" aria-hidden="true"><img src="/assets/img/categorias/inversion.webp" alt="" width="1248" height="760" loading="lazy" decoding="async"></div>
       </button>
-      <div class="cat-flip-back" data-category="inversion" style="--c:var(--accent);--bc:color-mix(in srgb, var(--white) 16%, transparent);--tint:color-mix(in srgb, var(--accent) 7%, transparent)"><div class="cat-flip-back-head"><div class="cat-flip-back-title">El Banco</div><div class="cat-flip-back-eyebrow">LAS 5 HERRAMIENTAS</div></div><ul class="cat-flip-back-list"><li><span class="cat-flip-back-check">✓</span>Perfil de Riesgo</li><li><span class="cat-flip-back-check">✓</span>Simulador de Portafolio</li><li><span class="cat-flip-back-check">✓</span>Monitor de Correlación</li><li><span class="cat-flip-back-check">✓</span>Comparador de Market Cap</li><li><span class="cat-flip-back-check">✓</span>Tiempo hasta la Libertad Financiera</li></ul><div class="cat-flip-back-cta">Abrir →</div><svg class="bite-mark" viewBox="0 0 64 64" aria-hidden="true"><path d="M36,64 A28,28 0 0,1 64,36 L64,64 Z" fill="var(--bg)"/><path d="M36,64 A28,28 0 0,1 64,36" fill="none" stroke="#000" stroke-opacity=".25" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/><path d="M36,64 A28,28 0 0,1 64,36" fill="none" stroke="var(--c)" stroke-opacity=".6" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/></svg></div>
+      <div class="cat-flip-back" data-category="inversion" style="--c:var(--accent);--bc:color-mix(in srgb, var(--white) 16%, transparent);--tint:color-mix(in srgb, var(--accent) 7%, transparent)"><div class="cat-flip-back-head"><div class="cat-flip-back-title">El Banco</div><div class="cat-flip-back-eyebrow">LAS 7 HERRAMIENTAS</div></div><ul class="cat-flip-back-list"><li><span class="cat-flip-back-check">✓</span>Perfil de Riesgo</li><li><span class="cat-flip-back-check">✓</span>Simulador de Portafolio</li><li><span class="cat-flip-back-check">✓</span>Monitor de Correlación</li><li><span class="cat-flip-back-check">✓</span>Comparador de Market Cap</li><li><span class="cat-flip-back-check">✓</span>Tiempo hasta la Libertad Financiera</li><li><span class="cat-flip-back-check">✓</span>Radar de Deslistados</li><li><span class="cat-flip-back-check">✓</span>Radar de Nuevos Listados</li></ul><div class="cat-flip-back-cta">Abrir →</div><svg class="bite-mark" viewBox="0 0 64 64" aria-hidden="true"><path d="M36,64 A28,28 0 0,1 64,36 L64,64 Z" fill="var(--bg)"/><path d="M36,64 A28,28 0 0,1 64,36" fill="none" stroke="#000" stroke-opacity=".25" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/><path d="M36,64 A28,28 0 0,1 64,36" fill="none" stroke="var(--c)" stroke-opacity=".6" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/></svg></div>
       </div>
       </div>
 
@@ -4060,178 +4053,6 @@
           </div>
         </div>
 
-        <div class="indic-panel" data-indic="delistradar" style="display:none">
-          <div class="indic-chart-card">
-            <div class="calc">
-              <div class="calc-head" style="padding-bottom:8px;margin-bottom:14px">
-                <div class="calc-eyebrow">
-                  <img src="/logo-skillcash-600.webp" alt="SkillCash" width="256" height="256" loading="lazy" decoding="async">
-                  <div class="calc-eyebrow-word">SKILL<span>CASH</span><span class="sb-logo-tools" style="font-size:1.15em">Tools</span></div>
-                </div>
-                <h2 class="calc-title" style="margin-bottom:2px">🚨 Radar de Deslistados</h2>
-              </div>
-
-              <div class="indic-chart-body" id="delistRadarBody">
-                <div class="indic-chart-soon" id="delistRadarLoading">
-                  <div class="indic-placeholder-icon indic-loading-logo"><img src="/logo-skillcash-600.webp" alt="" width="256" height="256" loading="lazy" decoding="async"></div>
-                  <div class="indic-placeholder-title">Cargando avisos de deslistado…</div>
-                  <div class="indic-placeholder-text">Consultando Bitunix, BingX, OKX, Bitget, KuCoin, Bybit, Binance, Gate, MEXC, Kraken, LBank, Pionex, CoinW, Weex y Blofin.</div>
-                </div>
-                <div class="indic-chart-soon" id="delistRadarError" style="display:none">
-                  <div class="indic-placeholder-icon">⚠️</div>
-                  <div class="indic-placeholder-title">No se pudo cargar el dato</div>
-                  <div class="indic-placeholder-text">Revisa tu conexión e intenta de nuevo en unos segundos.</div>
-                </div>
-
-                <div id="delistRadarWrap" style="display:none">
-                  <div class="radar-tabs" id="delistRadarTabs">
-                    <button type="button" class="radar-tab active" data-tab="upcoming">Próximos</button>
-                    <button type="button" class="radar-tab" data-tab="history">Historial</button>
-                  </div>
-                  <div class="radar-asset-filter" id="delistRadarAssetFilter">
-                    <button type="button" class="radar-asset-chip active" data-asset="all">Todos</button>
-                    <button type="button" class="radar-asset-chip" data-asset="crypto">Cripto</button>
-                    <button type="button" class="radar-asset-chip" data-asset="stock">Acciones</button>
-                    <button type="button" class="radar-asset-chip" data-asset="index">Índices</button>
-                    <button type="button" class="radar-asset-chip" data-asset="commodity">Commodities</button>
-                  </div>
-                  <div class="radar-search">
-                    <svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="9" cy="9" r="6.5"/><path d="M18 18l-4.5-4.5"/></svg>
-                    <input type="text" id="delistRadarSearchInput" placeholder="Buscar moneda o par (ej. BTC)…" autocomplete="off">
-                  </div>
-
-                  <div class="watchlist-box" id="delistWatchlistBox">
-                    <div class="watchlist-box-head" id="delistWatchlistToggle">
-                      <span>⭐ Mi Lista de seguimiento (deslistados)</span>
-                      <span class="watchlist-box-arrow">▾</span>
-                    </div>
-                    <div class="watchlist-box-body" id="delistWatchlistBody" style="display:none">
-                      <div id="delistWatchlistAuthGate">
-                        <div class="asset-empty">🔒 Inicia sesión para seguir monedas y recibir un aviso cuando se deslisten.</div>
-                      </div>
-                      <div id="delistWatchlistApp" style="display:none">
-                        <p class="watchlist-box-hint">Agrega la moneda y el exchange donde la tienes (o "cualquier exchange") — te avisamos aquí y en la campanita si aparece un deslistado que coincida.</p>
-                        <div class="asset-search" id="delistWatchlistSearchWrap">
-                          <input type="text" id="delistWatchlistSearchInput" class="search-highlight" placeholder="Busca una moneda para seguir..." autocomplete="off">
-                          <div class="asset-dropdown" id="delistWatchlistAssetDropdown"></div>
-                        </div>
-                        <div id="delistWatchlistPendingBox"></div>
-                        <div class="notif-list" id="delistWatchlistList"></div>
-                        <div class="portfolio-empty" id="delistWatchlistEmptyMsg" style="display:none">Aún no sigues ninguna moneda aquí.</div>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div class="delist-hero" id="delistRadarHero"></div>
-                  <div class="delist-exchange-grid" id="delistRadarExchanges"></div>
-                  <div class="delist-ex-toolbar">
-                    <button type="button" id="delistRadarSelectAll">Todos</button>
-                    <button type="button" id="delistRadarSelectNone">Ninguno</button>
-                  </div>
-                  <div class="delist-list" id="delistRadarList"></div>
-                  <div class="indic-chart-soon" id="delistRadarEmpty" style="display:none">
-                    <div class="indic-placeholder-icon">✅</div>
-                    <div class="indic-placeholder-title">No hay deslistados próximos en los exchanges que elegiste</div>
-                  </div>
-                </div>
-              </div>
-
-              <div class="calc-disclaimer" style="margin-top:18px">
-                🚨 Avisos <b>reales</b> de deslistado (cuándo una moneda deja de poderse comprar/vender en un exchange) recolectados cada hora directo del centro de anuncios público de cada uno — no es una lista completa de "todos los exchanges del mundo", solo los que logramos leer de forma confiable: <b>Bitunix, BingX, OKX, Bitget, KuCoin, Bybit, Binance, Gate, MEXC, Kraken, LBank, Pionex, CoinW, Weex y Blofin</b>. Si algún intercambio aparece en gris es porque en este momento no tiene avisos que mostrar con el filtro elegido (o su fuente está temporalmente bloqueada) — no porque falte integrarlo.<br>
-                📅 La fecha es la de <b>cese de trading spot</b> (no de futuros, ni de depósitos/retiros, que suelen tener fechas distintas) cuando el aviso lo distingue.<br>
-                🔎 Toca una moneda para abrir el anuncio original del exchange.<br>
-                <strong>Un aviso de deslistado NO es una señal de compra ni de venta. Herramienta educativa. No constituye asesoría financiera.</strong>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div class="indic-panel" data-indic="newlistradar" style="display:none">
-          <div class="indic-chart-card">
-            <div class="calc">
-              <div class="calc-head" style="padding-bottom:8px;margin-bottom:14px">
-                <div class="calc-eyebrow">
-                  <img src="/logo-skillcash-600.webp" alt="SkillCash" width="256" height="256" loading="lazy" decoding="async">
-                  <div class="calc-eyebrow-word">SKILL<span>CASH</span><span class="sb-logo-tools" style="font-size:1.15em">Tools</span></div>
-                </div>
-                <h2 class="calc-title" style="margin-bottom:2px">🆕 Radar de Nuevos Listados</h2>
-              </div>
-
-              <div class="indic-chart-body" id="newListRadarBody">
-                <div class="indic-chart-soon" id="newListRadarLoading">
-                  <div class="indic-placeholder-icon indic-loading-logo"><img src="/logo-skillcash-600.webp" alt="" width="256" height="256" loading="lazy" decoding="async"></div>
-                  <div class="indic-placeholder-title">Cargando nuevos listados…</div>
-                  <div class="indic-placeholder-text">Consultando Binance, OKX, Bybit, Bitget, Gate, KuCoin, MEXC, BingX, Kraken, LBank, Pionex, CoinW, Weex, Bitunix y Blofin.</div>
-                </div>
-                <div class="indic-chart-soon" id="newListRadarError" style="display:none">
-                  <div class="indic-placeholder-icon">⚠️</div>
-                  <div class="indic-placeholder-title">No se pudo cargar el dato</div>
-                  <div class="indic-placeholder-text">Revisa tu conexión e intenta de nuevo en unos segundos.</div>
-                </div>
-
-                <div id="newListRadarWrap" style="display:none">
-                  <div class="radar-tabs" id="newListRadarTabs">
-                    <button type="button" class="radar-tab" data-tab="upcoming">Próximos</button>
-                    <button type="button" class="radar-tab active" data-tab="history">Historial</button>
-                  </div>
-                  <div class="radar-asset-filter" id="newListRadarAssetFilter">
-                    <button type="button" class="radar-asset-chip active" data-asset="all">Todos</button>
-                    <button type="button" class="radar-asset-chip" data-asset="crypto">Cripto</button>
-                    <button type="button" class="radar-asset-chip" data-asset="stock">Acciones</button>
-                    <button type="button" class="radar-asset-chip" data-asset="index">Índices</button>
-                    <button type="button" class="radar-asset-chip" data-asset="commodity">Commodities</button>
-                  </div>
-                  <div class="radar-search">
-                    <svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="9" cy="9" r="6.5"/><path d="M18 18l-4.5-4.5"/></svg>
-                    <input type="text" id="newListRadarSearchInput" placeholder="Buscar moneda o par (ej. BTC)…" autocomplete="off">
-                  </div>
-
-                  <div class="watchlist-box" id="newlistWatchlistBox">
-                    <div class="watchlist-box-head" id="newlistWatchlistToggle">
-                      <span>⭐ Mi Lista de seguimiento (nuevos listados)</span>
-                      <span class="watchlist-box-arrow">▾</span>
-                    </div>
-                    <div class="watchlist-box-body" id="newlistWatchlistBody" style="display:none">
-                      <div id="newlistWatchlistAuthGate">
-                        <div class="asset-empty">🔒 Inicia sesión para seguir monedas y recibir un aviso cuando se listen.</div>
-                      </div>
-                      <div id="newlistWatchlistApp" style="display:none">
-                        <p class="watchlist-box-hint">Agrega la moneda y el exchange donde quieres que se liste (o "cualquier exchange") — te avisamos aquí y en la campanita si aparece un nuevo listado que coincida.</p>
-                        <div class="asset-search" id="newlistWatchlistSearchWrap">
-                          <input type="text" id="newlistWatchlistSearchInput" class="search-highlight" placeholder="Busca una moneda para seguir..." autocomplete="off">
-                          <div class="asset-dropdown" id="newlistWatchlistAssetDropdown"></div>
-                        </div>
-                        <div id="newlistWatchlistPendingBox"></div>
-                        <div class="notif-list" id="newlistWatchlistList"></div>
-                        <div class="portfolio-empty" id="newlistWatchlistEmptyMsg" style="display:none">Aún no sigues ninguna moneda aquí.</div>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div class="delist-hero" id="newListRadarHero"></div>
-                  <div class="delist-exchange-grid" id="newListRadarExchanges"></div>
-                  <div class="delist-ex-toolbar">
-                    <button type="button" id="newListRadarSelectAll">Todos</button>
-                    <button type="button" id="newListRadarSelectNone">Ninguno</button>
-                  </div>
-                  <div class="delist-list" id="newListRadarList"></div>
-                  <div class="indic-chart-soon" id="newListRadarEmpty" style="display:none">
-                    <div class="indic-placeholder-icon">🔍</div>
-                    <div class="indic-placeholder-title">No hay nuevos listados para lo que elegiste</div>
-                  </div>
-                </div>
-              </div>
-
-              <div class="calc-disclaimer" style="margin-top:18px">
-                🆕 Avisos <b>reales</b> de nuevo listado (cripto, y también acciones/índices/oro cuando el exchange los lista en futuros perpetuos, estilo xStock/bStocks) recolectados cada hora directo del centro de anuncios público de cada uno: <b>Binance, OKX, Bybit, Bitget, Gate, KuCoin, MEXC, BingX, Kraken, LBank, Pionex, CoinW, Weex, Bitunix y Blofin</b>. Si algún intercambio aparece en gris es porque en este momento no tiene avisos que mostrar con el filtro elegido (o su fuente está temporalmente bloqueada) — no porque falte integrarlo.<br>
-                📈📊🥇 Usa el filtro para ver solo acciones, índices u oro/commodities tokenizados — lo que no tiene ícono es cripto normal.<br>
-                🔎 Toca una moneda para abrir el anuncio original del exchange.<br>
-                <strong>Un aviso de nuevo listado NO es una señal de compra ni de venta. Herramienta educativa. No constituye asesoría financiera.</strong>
-              </div>
-            </div>
-          </div>
-        </div>
-
         <div class="indic-panel" data-indic="treasuries" style="display:none">
           <div class="indic-chart-card">
             <div class="calc">
@@ -5675,6 +5496,12 @@
 <!-- ===== MODAL: COMPARADOR DE MARKET CAP ===== -->
 
 
+<!-- ===== MODAL: RADAR DE DESLISTADOS ===== -->
+
+
+<!-- ===== MODAL: RADAR DE NUEVOS LISTADOS ===== -->
+
+
 <!-- ===== MODAL: LIBERTAD FINANCIERA ===== -->
 
 
@@ -6074,18 +5901,17 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2"></script>
 <script>window.SKC_PAGE = {"tools": [], "categories": ["indicadores"], "indicadores": true, "home": false};</script>
 <!-- app-modules:script:start -->
-<script src="/assets/js/app/01-core-01-base.js?v=18eb030d"></script>
-<script src="/assets/js/app/01b-core-utils.js?v=2c281ae3"></script>
+<script src="/assets/js/app/01-core-01-base.js?v=13f6b734"></script>
+<script src="/assets/js/app/01b-core-utils.js?v=2d09730b"></script>
 <script src="/assets/js/app/03b-core-frases.js?v=9c0e7738"></script>
-<script src="/assets/js/app/04-core-02-buscador.js?v=b578da3b"></script>
+<script src="/assets/js/app/04-core-02-buscador.js?v=7fcebec0"></script>
 <script src="/assets/js/app/05-core-03-precios.js?v=916d561c"></script>
 <script src="/assets/js/app/06-core-supabase.js?v=f06fb824"></script>
 <script src="/assets/js/app/07-core-04-cuenta.js?v=05deea4f"></script>
 <script src="/assets/js/app/26b-core-fng.js?v=45e0f075"></script>
-<script src="/assets/js/app/27-indicadores.js?v=7e44d473"></script>
+<script src="/assets/js/app/27-indicadores.js?v=11780c5b"></script>
 <script src="/assets/js/app/28-core-05-panorama.js?v=bf3bf6a5"></script>
 <script src="/assets/js/app/29-core-06-extras.js?v=45120b61"></script>
-<script src="/assets/js/app/29b-milista.js?v=5ec865d7"></script>
 <script src="/assets/js/app/29c-core-06b-extras.js?v=f6b37b5d"></script>
 <script src="/assets/js/app/29d-core-06c-progreso.js?v=98a55a05"></script>
 <script src="/assets/js/app/30-core-07-arranque.js?v=d29dc549"></script>

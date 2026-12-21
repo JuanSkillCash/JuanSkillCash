@@ -144,6 +144,18 @@
   "description": "Con tu aporte mensual y un rendimiento esperado conservador, cuánto tardarías en llegar a tu meta."
  },
  {
+  "route": "herramientas/inversion/delistradar",
+  "bundle": "inversion",
+  "title": "Radar de Deslistados – SkillCash Tools",
+  "description": "Qué monedas van a retirar los exchanges grandes, con cuenta regresiva y avisos para las que tú sigues."
+ },
+ {
+  "route": "herramientas/inversion/newlistradar",
+  "bundle": "inversion",
+  "title": "Radar de Nuevos Listados – SkillCash Tools",
+  "description": "Las monedas, acciones e índices que acaban de llegar a los exchanges grandes, con avisos para las que tú sigues."
+ },
+ {
   "route": "herramientas/seguridad/checklist",
   "bundle": "seguridad",
   "title": "Checklist de seguridad – SkillCash Tools",
@@ -340,18 +352,6 @@
   "bundle": "indicadores",
   "title": "Interés abierto en opciones – SkillCash Tools",
   "description": "Interés abierto en opciones: indicador gratuito del mercado cripto con datos reales, en el Sonar de Mercado de SkillCash Tools. Herramienta educativa, no asesoría financiera."
- },
- {
-  "route": "indicadores/radar-de-deslistados",
-  "bundle": "indicadores",
-  "title": "Radar de deslistados – SkillCash Tools",
-  "description": "Agrega la moneda y el exchange donde la tienes (o \"cualquier exchange\") — te avisamos aquí y en la campanita si aparece un deslistado que coincida."
- },
- {
-  "route": "indicadores/radar-de-nuevos-listados",
-  "bundle": "indicadores",
-  "title": "Radar de nuevos listados – SkillCash Tools",
-  "description": "Agrega la moneda y el exchange donde quieres que se liste (o \"cualquier exchange\") — te avisamos aquí y en la campanita si aparece un nuevo listado que coincida."
  },
  {
   "route": "indicadores/indice-de-miedo-y-codicia",

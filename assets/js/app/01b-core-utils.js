@@ -48,3 +48,43 @@ function validateField(el, wrapId, isValid){
   wrap.classList.toggle('invalid', !isValid);
   return isValid;
 }
+
+/* ---- exchanges de los radares de Deslistados / Nuevos Listados: viven en el core (no en
+   29a-radares.js) porque la campanita de avisos (29-core-06-extras.js) usa sus nombres en TODAS
+   las paginas, tambien en las que no traen los radares ---- */
+const DELIST_EXCHANGES = [
+  { id: 'bitunix',  label: 'Bitunix',  color: '#ff5c3d' },
+  { id: 'bingx',    label: 'BingX',    color: '#2f6bff' },
+  { id: 'okx',      label: 'OKX',      color: '#b9bdc7' },
+  { id: 'bitget',   label: 'Bitget',   color: '#00d4b5' },
+  { id: 'kucoin',   label: 'KuCoin',   color: '#2ecc71' },
+  { id: 'bybit',    label: 'Bybit',    color: '#f7a600' },
+  { id: 'binance',  label: 'Binance',  color: '#f0b90b' },
+  { id: 'gate',     label: 'Gate',     color: '#e63946' },
+  { id: 'mexc',     label: 'MEXC',     color: '#4d7cfe' },
+  { id: 'kraken',   label: 'Kraken',   color: '#a970ff' },
+  { id: 'lbank',    label: 'LBank',    color: '#00b4d8' },
+  { id: 'pionex',   label: 'Pionex',   color: '#8338ec' },
+  { id: 'coinw',    label: 'CoinW',    color: '#06d6a0' },
+  { id: 'weex',     label: 'Weex',     color: '#ff6b6b' },
+  { id: 'blofin',   label: 'Blofin',   color: '#9b5de5' },
+];
+const DELIST_EX_BY_ID = Object.fromEntries(DELIST_EXCHANGES.map(e => [e.id, e]));
+const NEWLIST_EXCHANGES = [
+  { id: 'bingx',    label: 'BingX',    color: '#2f6bff' },
+  { id: 'okx',      label: 'OKX',      color: '#b9bdc7' },
+  { id: 'bitget',   label: 'Bitget',   color: '#00d4b5' },
+  { id: 'kucoin',   label: 'KuCoin',   color: '#2ecc71' },
+  { id: 'binance',  label: 'Binance',  color: '#f0b90b' },
+  { id: 'mexc',     label: 'MEXC',     color: '#4d7cfe' },
+  { id: 'bybit',    label: 'Bybit',    color: '#f7a600' },
+  { id: 'gate',     label: 'Gate',     color: '#e63946' },
+  { id: 'lbank',    label: 'LBank',    color: '#00b4d8' },
+  { id: 'pionex',   label: 'Pionex',   color: '#8338ec' },
+  { id: 'coinw',    label: 'CoinW',    color: '#06d6a0' },
+  { id: 'weex',     label: 'Weex',     color: '#ff6b6b' },
+  { id: 'blofin',   label: 'Blofin',   color: '#9b5de5' },
+  { id: 'bitunix',  label: 'Bitunix',  color: '#00c2a8' },
+  { id: 'kraken',   label: 'Kraken',   color: '#5841d8' },
+];
+const NEWLIST_EX_BY_ID = Object.fromEntries(NEWLIST_EXCHANGES.map(e => [e.id, e]));

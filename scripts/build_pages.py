@@ -58,9 +58,9 @@ BUNDLES = {
     },
     'inversion': {
         'categories': ['inversion'],
-        'tools': ['quiz', 'portafolio', 'correlacion', 'mcapcompare', 'fifreedom'],
-        'modals': ['quizModal', 'portfolioModal', 'assetDetailModal', 'correlationModal', 'mcapCompareModal', 'fiFreedomModal'],
-        'modules': ['quiz', 'portafolio-sim', 'portafolio', 'correlacion', 'mcapcompare', 'fifreedom'],
+        'tools': ['quiz', 'portafolio', 'correlacion', 'mcapcompare', 'fifreedom', 'delistradar', 'newlistradar'],
+        'modals': ['quizModal', 'portfolioModal', 'assetDetailModal', 'correlationModal', 'mcapCompareModal', 'fiFreedomModal', 'delistRadarModal', 'newListRadarModal'],
+        'modules': ['quiz', 'portafolio-sim', 'portafolio', 'correlacion', 'mcapcompare', 'fifreedom', 'radares', 'milista'],
     },
     'seguridad': {
         'categories': ['seguridad'],
@@ -76,7 +76,7 @@ BUNDLES = {
     },
     # 'extra_sections': secciones que se conservan (ocultas) sin ser categorias de la pagina - el
     # panel Calendario economico usa la tarjeta de Noticias > Calendario Economico
-    'indicadores': {'categories': ['indicadores'], 'extra_sections': ['eventos-calendario'], 'indicadores': True, 'tools': [], 'modals': [], 'modules': ['indicadores', 'milista']},
+    'indicadores': {'categories': ['indicadores'], 'extra_sections': ['eventos-calendario'], 'indicadores': True, 'tools': [], 'modals': [], 'modules': ['indicadores']},
     'rangos': {'categories': ['rangos'], 'tools': ['journal', 'livechart'], 'modals': [], 'modules': []},
     'portafolio': {'full': True},
     'partners': {'categories': ['partners'], 'tools': [], 'modals': [], 'modules': []},
@@ -87,6 +87,11 @@ BUNDLES = {
     'eventos-noticias': {'categories': ['eventos-noticias'], 'tools': [], 'modals': [], 'modules': []},
 }
 PAGES_FILE = 'scripts/pages.json'
+# direcciones viejas de herramientas que se mudaron: se escribe una paginita que lleva a la nueva
+REDIRECTS = {
+    'indicadores/radar-de-deslistados': 'herramientas/inversion/delistradar',
+    'indicadores/radar-de-nuevos-listados': 'herramientas/inversion/newlistradar',
+}
 
 def div_end(text, start):
     """indice justo despues del </div> que cierra el <div que empieza en start."""
@@ -157,6 +162,14 @@ def build_page(base_html, page_cfg, all_routes):
     html = re.sub(r'<link rel="preload" as="script" href="/assets/js/arrecife\.js\?v=[0-9a-f]+">\n?', '', html)
     return write_page(route, set_meta(html, route, cfg), all_routes)
 
+def write_redirect(old, new):
+    url = 'https://juanskillcash.com/' + new
+    open(old + '.html', 'w', encoding='utf-8').write(
+        '<!DOCTYPE html>\n<!-- PAGINA GENERADA por scripts/build_pages.py (REDIRECTS) - NO editar a mano -->\n'
+        f'<html lang="es"><head><meta charset="utf-8"><title>SkillCash Tools</title><link rel="canonical" href="{url}">'
+        f'<meta http-equiv="refresh" content="0; url=/{new}"><script>location.replace("/{new}" + location.search + location.hash)</script></head>'
+        f'<body><a href="/{new}">Esta herramienta ahora está en El Banco</a></body></html>\n')
+
 def write_sitemap(routes):
     """sitemap.xml para Google = la home + cada pagina propia de pages.json (asi nunca queda con
     rutas viejas que ya no existen). La fecha solo cambia cuando cambia la lista de rutas."""
@@ -184,6 +197,8 @@ if __name__ == '__main__':
     sizes = {}
     for p in pages:
         sizes.setdefault(p['bundle'], build_page(html, p, routes))
+    for old, new in REDIRECTS.items():
+        write_redirect(old, new)
     write_sitemap([p['route'] for p in pages if p.get('sitemap', True)])
     for bundle, size in sizes.items():
         n = sum(1 for p in pages if p['bundle'] == bundle)

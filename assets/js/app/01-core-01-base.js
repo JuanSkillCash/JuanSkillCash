@@ -21,6 +21,8 @@ const TOOL_ICONS = {
   dcaexit: '<rect x="3" y="9" width="8" height="8" rx="1"/><path d="M11 9L17 3M17 3h-5M17 3v5"/>',
   mcapcompare: '<line x1="3" y1="17" x2="17" y2="17"/><rect x="5" y="9" width="4" height="8"/><rect x="11" y="5" width="4" height="12"/>',
   fifreedom: '<line x1="5" y1="17" x2="5" y2="3"/><path d="M5 4h9l-2.5 3L14 10H5"/>',
+  delistradar: '<circle cx="10" cy="10" r="7.5"/><circle cx="10" cy="10" r="3.5"/><path d="M10 10l5.3-5.3"/>',
+  newlistradar: '<circle cx="10" cy="10" r="7.5"/><path d="M10 6.5v7M6.5 10h7"/>',
   quiz: '<circle cx="10" cy="10" r="7"/><circle cx="10" cy="10" r="4"/><circle cx="10" cy="10" r="1" fill="currentColor" stroke="none"/>',
   portafolio: '<circle cx="10" cy="10" r="7"/><path d="M10 3v7h7"/>',
   correlacion: '<circle cx="5" cy="6" r="2.2"/><circle cx="15" cy="6" r="2.2"/><circle cx="10" cy="15" r="2.2"/><line x1="6.6" y1="7.5" x2="8.7" y2="13.2"/><line x1="13.4" y1="7.5" x2="11.3" y2="13.2"/><line x1="7.2" y1="6" x2="12.8" y2="6"/>',
@@ -523,7 +525,7 @@ const ICON_SVG = {
 const INDIC_ICON_KEY = {
   bitcoinguia:'book', whitepaper:'scroll', halving:'hourglass', btcmacro:'bank', pisomercado:'anchor', rsimensual:'bars', ciclosoporte:'trendline', rainbow:'bands', picycle:'cycle', ma4y:'trendline', ema200:'trendline', treasuries:'briefcase', govtreasuries:'bank', btcxau:'scale', btcaapl:'scale', btcreturns:'calendar', sthmvrv:'wave', treascb:'diamond', epochpl:'piepercent',
   ethereumguia:'book', ethlogreg:'bands', ethvwap:'target', ethpmi:'house', ethreturns:'calendar',
-  tradingguia:'book', cbpremium:'badge', longshort:'scale', optionsoi:'layers', delistradar:'warning', newlistradar:'pluscircle',
+  tradingguia:'book', cbpremium:'badge', longshort:'scale', optionsoi:'layers',
   fng:'gauge', btctrends:'search', cryptobubbles:'bubbles',
   macroguia:'book', dxy:'dollar', pmius:'house', payrolls:'briefcase', unrate:'badge', icsa:'calendar', cpi:'basket', cpiyoy:'trendline', pce:'basket', ppi:'house', fedfundsrate:'bank', m2supply:'coins', vixindex:'gauge', netliquidity:'droplet', gdpgrowth:'trendline', fedbalance:'bank', econcalendar:'calendar',
   dominanciaguia:'book', domratio:'scale', domall:'burst', dombtc:'pie', domusdt:'pie', ethbtc:'scale',
@@ -554,7 +556,7 @@ function indicDepthColor(t){
 const INDIC_GROUPS = {
   bitcoin: [{ id: 'whitepaper', label: 'Whitepaper de Bitcoin' }, { id: 'halving', label: 'Ciclos de halving' }, { id: 'btcmacro', label: 'BTC + datos macroeconómicos' }, { id: 'pisomercado', label: 'Pulso de fondo' }, { id: 'rsimensual', label: 'RSI mensual' }, { id: 'ciclosoporte', label: 'Techo anterior' }, { id: 'rainbow', label: 'Rainbow Chart' }, { id: 'picycle', label: 'Techo Pi Cycle' }, { id: 'ma4y', label: 'Media móvil de 4 años' }, { id: 'ema200', label: 'Medias móviles 200' }, { id: 'treasuries', label: 'Balances corporativos' }, { id: 'govtreasuries', label: 'Reservas gubernamentales' }, { id: 'btcxau', label: 'BTC/XAU' }, { id: 'btcaapl', label: 'BTC/AAPL' }, { id: 'btcreturns', label: 'Retornos de Bitcoin' }, { id: 'sthmvrv', label: 'STH-MVRV' }, { id: 'treascb', label: 'Costo base institucional' }, { id: 'epochpl', label: '% Supply en pérdida por época' }],
   ethereum: [{ id: 'ethlogreg', label: 'Bandas log de ETH' }, { id: 'ethvwap', label: 'VWAP anclado de ETH' }, { id: 'ethpmi', label: 'Precio de ETH + PMI manufacturero' }, { id: 'ethreturns', label: 'Retornos de Ethereum' }],
-  trading: [{ id: 'cbpremium', label: 'Coinbase Premium' }, { id: 'longshort', label: 'Ratio largo/corto' }, { id: 'optionsoi', label: 'Interés abierto en opciones' }, { id: 'delistradar', label: 'Radar de deslistados' }, { id: 'newlistradar', label: 'Radar de nuevos listados' }],
+  trading: [{ id: 'cbpremium', label: 'Coinbase Premium' }, { id: 'longshort', label: 'Ratio largo/corto' }, { id: 'optionsoi', label: 'Interés abierto en opciones' }],
   sentimiento: [{ id: 'fng', label: 'Índice de miedo y codicia' }, { id: 'btctrends', label: 'BTC + Google Trends' }, { id: 'cryptobubbles', label: 'Burbujas cripto' }],
   mineria: [],
   macro: [
@@ -590,7 +592,7 @@ const INDIC_GROUPS = {
   const count = Object.values(INDIC_GROUPS).flat().filter(it => !it.id.endsWith('guia')).length;
   el.textContent = count + ' INDICADORES';
 })();
-const INDIC_ID_TO_GROUP = { whitepaper: 'bitcoin', bitcoinguia: 'bitcoin', ethereumguia: 'ethereum', tradingguia: 'trading', dominanciaguia: 'dominancia', altcoinsguia: 'altcoins', halving: 'bitcoin', btcmacro: 'bitcoin', pisomercado: 'bitcoin', rsimensual: 'bitcoin', ciclosoporte: 'bitcoin', rainbow: 'bitcoin', picycle: 'bitcoin', ma4y: 'bitcoin', ema200: 'bitcoin', treasuries: 'bitcoin', govtreasuries: 'bitcoin', btcxau: 'bitcoin', btcaapl: 'bitcoin', btcreturns: 'bitcoin', sthmvrv: 'bitcoin', treascb: 'bitcoin', epochpl: 'bitcoin', ethlogreg: 'ethereum', ethvwap: 'ethereum', ethpmi: 'ethereum', ethreturns: 'ethereum', cbpremium: 'trading', longshort: 'trading', optionsoi: 'trading', delistradar: 'trading', newlistradar: 'trading', fng: 'sentimiento', btctrends: 'sentimiento', cryptobubbles: 'sentimiento', domratio: 'dominancia', domall: 'dominancia', dombtc: 'dominancia', domusdt: 'dominancia', ethbtc: 'dominancia', othersbtc: 'altcoins', altfever: 'altcoins', ethvsalt: 'altcoins', total2: 'altcoins', others: 'altcoins', macroguia: 'macro', dxy: 'macro', pmius: 'macro', payrolls: 'macro', unrate: 'macro', icsa: 'macro', cpi: 'macro', cpiyoy: 'macro', pce: 'macro', ppi: 'macro', fedfundsrate: 'macro', m2supply: 'macro', vixindex: 'macro', netliquidity: 'macro', gdpgrowth: 'macro', fedbalance: 'macro', econcalendar: 'macro' };
+const INDIC_ID_TO_GROUP = { whitepaper: 'bitcoin', bitcoinguia: 'bitcoin', ethereumguia: 'ethereum', tradingguia: 'trading', dominanciaguia: 'dominancia', altcoinsguia: 'altcoins', halving: 'bitcoin', btcmacro: 'bitcoin', pisomercado: 'bitcoin', rsimensual: 'bitcoin', ciclosoporte: 'bitcoin', rainbow: 'bitcoin', picycle: 'bitcoin', ma4y: 'bitcoin', ema200: 'bitcoin', treasuries: 'bitcoin', govtreasuries: 'bitcoin', btcxau: 'bitcoin', btcaapl: 'bitcoin', btcreturns: 'bitcoin', sthmvrv: 'bitcoin', treascb: 'bitcoin', epochpl: 'bitcoin', ethlogreg: 'ethereum', ethvwap: 'ethereum', ethpmi: 'ethereum', ethreturns: 'ethereum', cbpremium: 'trading', longshort: 'trading', optionsoi: 'trading', fng: 'sentimiento', btctrends: 'sentimiento', cryptobubbles: 'sentimiento', domratio: 'dominancia', domall: 'dominancia', dombtc: 'dominancia', domusdt: 'dominancia', ethbtc: 'dominancia', othersbtc: 'altcoins', altfever: 'altcoins', ethvsalt: 'altcoins', total2: 'altcoins', others: 'altcoins', macroguia: 'macro', dxy: 'macro', pmius: 'macro', payrolls: 'macro', unrate: 'macro', icsa: 'macro', cpi: 'macro', cpiyoy: 'macro', pce: 'macro', ppi: 'macro', fedfundsrate: 'macro', m2supply: 'macro', vixindex: 'macro', netliquidity: 'macro', gdpgrowth: 'macro', fedbalance: 'macro', econcalendar: 'macro' };
 
 /* ========= RUTEO CON URLs REALES (/indicadores/<slug>, /herramientas/<categoria>/<tool>) =========
    El slug de cada indicador sale de su label (INDIC_GROUPS) en vez de una lista aparte a mano —
@@ -779,8 +781,6 @@ function renderIndicSubtabs(group){
       if(btn.dataset.indic === 'ethreturns') ensureEthReturnsLoaded();
       if(btn.dataset.indic === 'longshort') ensureLongShortLoaded();
       if(btn.dataset.indic === 'optionsoi') ensureOptionsOiLoaded();
-      if(btn.dataset.indic === 'delistradar') ensureDelistRadarLoaded();
-      if(btn.dataset.indic === 'newlistradar') ensureNewListRadarLoaded();
       if(btn.dataset.indic === 'econcalendar') { if(typeof mountEconCalendar === 'function') mountEconCalendar(); }
       if(btn.dataset.indic === 'domratio') ensureDomRatioLoaded();
       if(btn.dataset.indic === 'domall') ensureDomAllLoaded();
@@ -842,8 +842,6 @@ function jumpToIndicator(id){
     if(id === 'ethreturns') ensureEthReturnsLoaded();
     if(id === 'longshort') ensureLongShortLoaded();
     if(id === 'optionsoi') ensureOptionsOiLoaded();
-    if(id === 'delistradar') ensureDelistRadarLoaded();
-    if(id === 'newlistradar') ensureNewListRadarLoaded();
     if(id === 'econcalendar') { if(typeof mountEconCalendar === 'function') mountEconCalendar(); }
     if(id === 'domratio') ensureDomRatioLoaded();
     if(id === 'domall') ensureDomAllLoaded();
@@ -1352,10 +1350,21 @@ document.querySelectorAll('[data-open-corrientes]').forEach(btn => btn.addEventL
       .catch(() => showWipToast('⚠️ No se pudo cargar Sharkoins, revisa tu conexión e intenta de nuevo.'));
   });
 }
+const MOVED_INDIC_SLUGS = {
+  'radar-de-deslistados': '/herramientas/inversion/delistradar',
+  'radar-de-nuevos-listados': '/herramientas/inversion/newlistradar',
+};
 function applyRoute(path){
   path = path.replace(/\/+$/, '') || '/';
   closeAnyOpenToolInline();
   const segs = path.split('/').filter(Boolean);
+  if(segs[0] === 'indicadores' && MOVED_INDIC_SLUGS[segs[1]]){
+    // los dos radares se mudaron de Sonar de Mercado a El Banco: un link viejo abre el nuevo lugar
+    const dest = MOVED_INDIC_SLUGS[segs[1]];
+    if(!skcPageHas('tools', dest.split('/').pop())){ skcGoTo(dest); return; }
+    applyRoute(dest);
+    return;
+  }
   if(segs[0] === 'indicadores'){
     showCategoryDetail('indicadores');
     const seg = segs[1];

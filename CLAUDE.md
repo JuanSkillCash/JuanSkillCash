@@ -61,6 +61,12 @@ Código común (core) NO puede asumir que existen elementos de otras herramienta
 `if(el)` / `typeof fn === 'function'`. Al agregar una página nueva, verificar con Playwright que
 carga sin errores (las dependencias cruzadas aparecen ahí como "X is not defined"/"null").
 
+**Radares de Deslistados / Nuevos Listados (dic-2026)**: Juan pidió sacarlos de Sonar de Mercado; ahora son las
+herramientas 6 y 7 de El Banco (`data-tool="delistradar"` / `"newlistradar"`, ventanas `#delistRadarModal` /
+`#newListRadarModal`, módulo `29a-radares.js` + `29b-milista.js`; la lista de exchanges está en `01b-core-utils.js`
+porque la campanita la usa en todas las páginas). Las direcciones viejas (`/indicadores/radar-de-...`) redirigen:
+`REDIRECTS` en `build_pages.py` y `MOVED_INDIC_SLUGS` en `01-core-01-base.js`.
+
 **Secciones "dormidas"**: el contenido de Guías (`.tool-section[data-category="guias"]`) y de la
 página de Sharkoins (`#colmillosPageView`) va dentro de un `<template data-lazy-section>`: no existe
 como elementos reales hasta que `hydrateLazySection()` lo despierta — al abrir la categoría, antes
@@ -381,19 +387,19 @@ Orden pedido por Juan (21-dic-2026): los mapas van seguidos y al final: 9 VMC, 1
 
 ## Tarjetas internas "premium" (dic-2026)
 
-Las `.tool-card` de Zona de Caza (8), El Banco (5), La Coraza (5) y La Guarida (8) llevan la clase `.tc-premium` y, en vez del banner
+Las `.tool-card` de Zona de Caza (8), El Banco (7), La Coraza (5) y La Guarida (8) llevan la clase `.tc-premium` y, en vez del banner
 `.icon-bleed` (ícono grande + "iconos fantasma"), una franja `.tc-holo` con una ilustración 3D
 en SVG hecha a mano (calculadora, balanza, recibo, barras, escalera DCA, monedas, %, globo+reloj).
 Juan aprobó el estilo tras retoques: ilustración fundida con máscaras por los 4 lados (sin
 recuadro), cian de `--sb-glow`, filo de luz arriba, marco de cristal, y la descripción + botón
 SIEMPRE sobre fondo limpio debajo. Los SVG se generaron con un script de Python (IDs con prefijo
-por tarjeta: Zona de Caza `tch tbe tfe tpr tdc tuc tpc ttz`; El Banco `brq bpf bco bmc bff`; La Coraza
+por tarjeta: Zona de Caza `tch tbe tfe tpr tdc tuc tpc ttz`; El Banco `brq bpf bco bmc bff brd brn`; La Coraza
 `sck swc sap sih stk`; La Guarida `ggp gol gbi gbr gba gla gojo gmf gzc gvm gmx gmr gcc`); si se extiende a otras
 categorías, usar prefijos nuevos para no repetir IDs. En La Guarida reemplazaron el ícono
 provisional `.guarida-ph` (sin fotos de tiburones, como pidió Juan); el bloqueo sigue igual. El hover mueve `.tch-device`/`.tch-panel`
 con CSS `transform`: un escalado fijo va en un `<g transform>` ENVOLVENTE, no en ese mismo `<g>`.
 
-**Revisión final (dic-2026)**: en las 26 tarjetas `.tc-premium` la etiqueta (GRATIS / EN
+**Revisión final (dic-2026)**: en las tarjetas `.tc-premium` la etiqueta (GRATIS / EN
 CONSTRUCCIÓN) va DEBAJO del título en las 4 categorías (antes solo en La Guarida); el título usa
 `cqi` (14,5–16px según el ancho de cada tarjeta); botón anclado abajo; entre 901 y 1150px la
 cuadrícula pasa a 2 columnas (en 3 las tarjetas bajaban a ~180px). Clases `tl-h1/tl-h2/tl-l1/tl-l2`

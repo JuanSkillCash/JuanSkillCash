@@ -586,29 +586,18 @@
       mount: arrecifeMountGenericNode(() => { const list = document.getElementById('eventsNewsMacro'); return list ? list.closest('.events-card') : null; }, () => { if(typeof window.ensureEventsNewsLoaded === 'function') window.ensureEventsNewsLoaded('macro'); }),
       unmount: arrecifeUnmountGenericNode(() => document.getElementById('eventsNewsMacro') ? document.getElementById('eventsNewsMacro').closest('.events-card') : null),
     },
-    // ---- Fase 2 (lote 3): los 2 radares (ver docs/arrecife-widget-inventario.md sección 7) -
-    // el contenedor correcto a reparentar es el .indic-panel COMPLETO (data-indic="delistradar"/
-    // "newlistradar"), NO el #delistRadarWrap/#newListRadarWrap interno que proponía el doc: ese
-    // wrap vive display:none hasta que cargan los datos, con el loading/error como HERMANOS
-    // fuera de él dentro de indic-chart-body - mover solo el wrap habría dejado el loading/error
-    // atrás en su ubicación original, mostrando un hueco vacío durante la primera carga. El
-    // .indic-panel completo sí incluye loading+error+wrap+disclaimer juntos, igual que todos los
-    // demás widgets de gráfico. Tabs, filtro de activo, buscador, Mi Lista (favoritos),
-    // paginación y la grilla de exchanges YA viven todos dentro de ese mismo wrap (confirmado
-    // leyendo el HTML) - se reparentan de un solo golpe, nada queda suelto afuera. El countdown
-    // en vivo de cada aviso (tickDelistCountdowns, cada 1s) es un setInterval GLOBAL que ya
-    // corría desde que carga la página entera, independiente de este widget - vuelve a buscar
-    // sus elementos [data-countdown] por selector en cada tick, así que sigue funcionando sin
-    // cambios sin importar en qué parte del DOM estén en ese momento. ----
+    // ---- los 2 radares (herramientas de El Banco desde dic-2026, antes paneles de Sonar): se
+    // reparenta la ventana COMPLETA (carga + error + contenido + aviso legal). La cuenta regresiva
+    // (tickDelistCountdowns) es un setInterval global: sigue andando sin importar donde este. ----
     'w-radar-delist': {
       id:'w-radar-delist', label:'Radar de Deslistados', family:'table',
-      mount: arrecifeMountGenericNode(() => document.querySelector('.indic-panel[data-indic="delistradar"]'), () => { if(typeof ensureDelistRadarLoaded === 'function') ensureDelistRadarLoaded(); }),
-      unmount: arrecifeUnmountGenericNode(() => document.querySelector('.indic-panel[data-indic="delistradar"]')),
+      mount: arrecifeMountModalWidget('delistRadarModal', () => { if(typeof ensureDelistRadarLoaded === 'function') ensureDelistRadarLoaded(); }),
+      unmount: arrecifeUnmountModalWidget('delistRadarModal'),
     },
     'w-radar-newlist': {
       id:'w-radar-newlist', label:'Radar de Nuevos Listados', family:'table',
-      mount: arrecifeMountGenericNode(() => document.querySelector('.indic-panel[data-indic="newlistradar"]'), () => { if(typeof ensureNewListRadarLoaded === 'function') ensureNewListRadarLoaded(); }),
-      unmount: arrecifeUnmountGenericNode(() => document.querySelector('.indic-panel[data-indic="newlistradar"]')),
+      mount: arrecifeMountModalWidget('newListRadarModal', () => { if(typeof ensureNewListRadarLoaded === 'function') ensureNewListRadarLoaded(); }),
+      unmount: arrecifeUnmountModalWidget('newListRadarModal'),
     },
     // "Precio Rápido" (pedido de Juan, 21-nov-2026): a diferencia de TODOS los demás widgets de
     // arriba (una sola instancia, reparentan contenido que ya vive en otra parte del sitio), este

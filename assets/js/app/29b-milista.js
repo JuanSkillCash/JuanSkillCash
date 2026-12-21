@@ -1,4 +1,4 @@
-// Modulo "milista" (Mi Lista de los radares de Deslistados/Nuevos Listados - va con Indicadores). Se carga con <script src> en orden (ver index.html): todos
+// Modulo "milista" (Mi Lista de los radares de Deslistados/Nuevos Listados - va con 29a-radares.js, en El Banco). Se carga con <script src> en orden (ver index.html): todos
 // comparten el mismo ambito global, igual que cuando eran un solo archivo (assets/js/app.js).
 /* ===================================================================================
    MI LISTA: vive DENTRO de cada radar (Deslistados / Nuevos Listados), no en la campanita
