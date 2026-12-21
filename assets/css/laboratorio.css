@@ -17,4 +17,8 @@
 .lb-tabla td.lb-mejor{color:#2fd27a;font-weight:700}
 .lb-tabla td,.lb-tabla th{text-align:center}
 .lb-tabla td:first-child,.lb-tabla th:first-child{text-align:left}
+.lb-cuatro p{margin:0 0 10px;font-size:14px;line-height:1.5;color:var(--bc-text-2)}
+.lb-cuatro p b{color:#fff}
+.lb-cuatro #lbCuatroDias{margin:10px 0 0;font-size:12.5px}
+.lb-cuatro #lbCuatroDias:empty{display:none}
 @media (max-width:760px){.lb-cards{grid-template-columns:1fr}.lb-card .lb-big{font-size:26px}}

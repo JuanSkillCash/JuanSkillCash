@@ -1,6 +1,6 @@
 /* Panel de La Guarida - PAGINA (21-dic-2026). Tablero tipo Mi Arrecife SOLO con La Guarida: cada herramienta va en un
    recuadro (la pagina real de la herramienta, en un iframe) que se arrastra y se agranda con gridstack; varios paneles con
-   pestañas; todo se guarda en este navegador. Ademas 3 resumenes propios (liquidez de los 3 mapas, precio y Laboratorio)
+   pestañas; todo se guarda en este navegador. Ademas 3 resumenes propios (liquidez de los mapas, precio y Laboratorio)
    que calcula el servidor de SkillCash con la sesion de quien tiene acceso. Candado igual que La Guarida. */
 (function(){
 'use strict';
@@ -24,20 +24,21 @@ const hhmm = t => { const d = new Date(t), h = d.getHours(); return (h % 12 || 1
 /* ------------------------------------------- catálogo ------------------------------------------- */
 // tam = [ancho, alto por defecto, ancho mínimo, alto mínimo] en una grilla de 12 columnas y filas de 80 px
 const CAT = [
-  { id: 'liquidez', grupo: 'Resúmenes', n: '★', name: 'Liquidez cerca del precio', d: 'Las zonas de los 3 mapas de un vistazo.', tam: [12, 4, 6, 3] },
+  { id: 'liquidez', grupo: 'Resúmenes', n: '★', name: 'Liquidez cerca del precio', d: 'Las zonas de los 4 mapas de un vistazo.', tam: [12, 4, 6, 3] },
   { id: 'precio', grupo: 'Resúmenes', n: '$', name: 'Precio de Bitcoin', d: 'Precio en vivo y cambio de 24 h.', tam: [3, 2, 2, 2] },
   { id: 'lab', grupo: 'Resúmenes', n: '6', name: 'Laboratorio: quién va ganando', d: 'Qué mapa atrapa más liquidaciones reales.', tam: [5, 2, 3, 2] },
   { id: 'grafico-pro', grupo: 'Herramientas', n: 1, name: 'Gráfico Pro', href: '/herramientas/grafico-pro', d: 'Tu gráfico de trading con indicadores y dibujos.', tam: [8, 8, 4, 5] },
   { id: 'olfato', grupo: 'Herramientas', n: 2, name: 'Olfato del Cazador', href: '/herramientas/olfato', d: 'RSI de todo el mercado en vivo.', tam: [6, 8, 4, 5] },
   { id: 'brujula', grupo: 'Herramientas', n: 4, name: 'Brújula del Océano', href: '/herramientas/brujula-del-oceano', d: 'La tendencia en todas las temporalidades.', tam: [6, 7, 4, 4] },
   { id: 'barreras', grupo: 'Herramientas', n: 5, name: 'Barreras de Coral', href: '/herramientas/barreras-de-coral', d: 'Pisos y techos del precio.', tam: [6, 8, 4, 5] },
-  { id: 'laboratorio', grupo: 'Herramientas', n: 6, name: 'Laboratorio Submarino', href: '/herramientas/laboratorio-submarino', d: 'Prueba de los 3 mapas de liquidez.', tam: [6, 7, 4, 4] },
+  { id: 'laboratorio', grupo: 'Herramientas', n: 6, name: 'Laboratorio Submarino', href: '/herramientas/laboratorio-submarino', d: 'Prueba de los mapas de liquidez.', tam: [6, 7, 4, 4] },
   { id: 'ojo', grupo: 'Herramientas', n: 7, name: 'Ojo del Depredador', href: '/herramientas/ojo-del-depredador', d: 'Indicador de La Guarida.', tam: [6, 8, 4, 5] },
   { id: 'vmc', grupo: 'Herramientas', n: 9, name: 'VMC', href: '/herramientas/vmc', d: 'Probador de estrategias.', tam: [6, 8, 4, 5] },
   { id: 'matrix', grupo: 'Herramientas', n: 10, name: 'Matrix', href: '/herramientas/matrix', d: 'Planes de operación y dónde funcionan.', tam: [6, 8, 4, 5] },
   { id: 'carnada', grupo: 'Herramientas', n: 11, name: 'Zonas de Carnada', href: '/herramientas/zonas-de-carnada', d: 'Mapa de calor de liquidaciones.', tam: [6, 8, 4, 5] },
   { id: 'marea', grupo: 'Herramientas', n: 12, name: 'Marea de Liquidaciones', href: '/herramientas/marea-de-liquidaciones', d: 'Mapa de liquidez y perfil lateral.', tam: [6, 8, 4, 5] },
   { id: 'corrientes', grupo: 'Herramientas', n: 13, name: 'Corrientes Cruzadas', href: '/herramientas/corrientes-cruzadas', d: 'Mapa combinado con confluencias.', tam: [6, 8, 4, 5] },
+  { id: 'ecosonda', grupo: 'Herramientas', n: 14, name: 'Ecosonda de Liquidez', href: '/herramientas/ecosonda-de-liquidez', d: 'Mapa de liquidez medido, con muros.', tam: [6, 8, 4, 5] },
 ];
 const DEF = id => CAT.find(c => c.id === id);
 // panel con el que arranca quien entra por primera vez (luego lo cambia a su gusto)
@@ -93,7 +94,7 @@ function pintaPanel(){
   pintando = true; grid.removeAll(true);
   for(const it of (board().layout || []).slice().sort((a, b) => (a.y ?? 1e9) - (b.y ?? 1e9) || (a.x ?? 0) - (b.x ?? 0))) agrega(it);
   // en celular (1 columna) los resúmenes necesitan más alto que en computador; no se guarda (ver leeLayout)
-  if(grid.getColumn() === 1) for(const el of grid.getGridItems()){ const h = { liquidez: 10, lab: 3 }[el.dataset.w]; if(h) grid.update(el, { h }); }
+  if(grid.getColumn() === 1) for(const el of grid.getGridItems()){ const h = { liquidez: 13, lab: 3 }[el.dataset.w]; if(h) grid.update(el, { h }); }
   pintando = false; vacio(); pintaTabs();
   if(board().layout.some(it => !DEF(it.id)?.href)) cargaDatos();
 }
@@ -195,8 +196,9 @@ async function cargaDatos(){
   cargando = true; ultima = Date.now();
   try {
     const tok = await sbToken();
-    if(!tok){ res = { carnada: { ok: false, error: 'sin-sesion' }, marea: { ok: false, error: 'sin-sesion' }, corrientes: { ok: false, error: 'sin-sesion' } }; lab = { ok: false, error: 'sin-sesion' }; return; }
+    if(!tok){ res = { carnada: { ok: false, error: 'sin-sesion' }, marea: { ok: false, error: 'sin-sesion' }, corrientes: { ok: false, error: 'sin-sesion' }, ecosonda: { ok: false, error: 'sin-sesion' } }; lab = { ok: false, error: 'sin-sesion' }; return; }
     const tareas = [servidor({ que: 'base' }, tok).then(j => { res.carnada = j.ok ? j.carnada : j; lab = j.ok ? (j.lab || { ok: false }) : j; pintaRes(); })];
+    if(hay('liquidez')) tareas.push(servidor({ que: 'ecosonda' }, tok).then(j => { res.ecosonda = j; pintaRes(); }));
     if(hay('liquidez')){ let vivo = null; try { vivo = await traeReciente(); } catch(e){}
       tareas.push(servidor({ que: 'marea', vivo }, tok).then(j => { res.marea = j; pintaRes(); }), servidor({ que: 'corrientes', vivo }, tok).then(j => { res.corrientes = j; pintaRes(); })); }
     await Promise.all(tareas);
@@ -205,8 +207,9 @@ async function cargaDatos(){
 
 const MAPAS = [
   { k: 'carnada', n: 11, nombre: 'Zonas de Carnada' }, { k: 'marea', n: 12, nombre: 'Marea de Liquidaciones' }, { k: 'corrientes', n: 13, nombre: 'Corrientes Cruzadas' },
+  { k: 'ecosonda', n: 14, nombre: 'Ecosonda de Liquidez' },
 ];
-const NOM = { carnada: 'Zonas de Carnada', marea: 'Marea de Liquidaciones', corrientes: 'Corrientes Cruzadas' };
+const NOM = { carnada: 'Zonas de Carnada', marea: 'Marea de Liquidaciones', corrientes: 'Corrientes Cruzadas', ecosonda: 'Ecosonda de Liquidez' };
 const ERR = { 'sin-sesion': 'Tu sesión venció. Vuelve a entrar a SkillCash.', 'sin-acceso': 'Tu cuenta todavía no tiene acceso.', 'preparando': 'El mapa se está preparando. Intenta en unos minutos.', 'sin-datos': 'Todavía no hay foto del mapa.' };
 const mid = z => (z.de + z.a) / 2;
 function zonaHtml(z, P, lado){
@@ -217,13 +220,13 @@ function zonaHtml(z, P, lado){
     `<div class="pg-z2">${misma ? 'Es también la más fuerte' : `Más fuerte: ${fP(mid(z.fuerte))} <em>${fPct(df)}</em>`}</div></div>`;
 }
 function coincidencias(){
-  const frases = [];
+  const frases = [], hayN = MAPAS.filter(m => res[m.k] && res[m.k].ok).length; // mapas que contestaron
   for(const lado of ['arriba', 'abajo']){
     const zs = MAPAS.map(m => res[m.k] && res[m.k].ok && res[m.k].zonas && res[m.k].zonas[lado] ? { m, x: mid(res[m.k].zonas[lado].cercana) } : null).filter(Boolean);
     let mejor = null;
     for(const a of zs){ const g = zs.filter(b => Math.abs(b.x / a.x - 1) < 0.006); if(g.length >= 2 && (!mejor || g.length > mejor.length)) mejor = g; }
     if(mejor){ const x = mejor.reduce((s, b) => s + b.x, 0) / mejor.length;
-      frases.push(`🎯 <b>${mejor.length === 3 ? 'Los 3 mapas' : '2 de los 3 mapas'}</b> marcan liquidez ${lado} cerca de <b>${fP(x)}</b>${precio ? ` (${fPct((x / precio - 1) * 100)})` : ''}`); }
+      frases.push(`🎯 <b>${mejor.length === hayN ? `Los ${hayN} mapas` : `${mejor.length} de los ${hayN} mapas`}</b> marcan liquidez ${lado} cerca de <b>${fP(x)}</b>${precio ? ` (${fPct((x / precio - 1) * 100)})` : ''}`); }
   }
   return frases.length ? `<div class="pg-coinc">${frases.map(f => `<div>${f}</div>`).join('')}</div>` : '';
 }
@@ -237,11 +240,12 @@ function pintaRes(){
       const ord = lab.orden || [], p = lab.puntaje || {};
       el.innerHTML = `<div class="pg-lab"><div>${!lab.nDias ? 'Guardando datos. <b>La primera calificación sale mañana</b>; el resultado final, el <b>1 de enero</b>.'
         : `${lab.terminado ? '🏆 Ganador final' : 'Va adelante'}: <b>${NOM[ord[0]] || '–'}</b> (${fX(p[ord[0]])} mejor que el azar) · ${lab.nDias} día${lab.nDias === 1 ? '' : 's'}`}</div>` +
+        (lab.con4 && lab.con4.nDias ? `<small>Con los 4 mapas: va adelante <b>${NOM[(lab.con4.orden || [])[0]] || '–'}</b> (${fX((lab.con4.puntaje || {})[(lab.con4.orden || [])[0]])}) · ${lab.con4.nDias} día${lab.con4.nDias === 1 ? '' : 's'}</small>` : '') +
         `<small class="bc-dim">${nf0.format(lab.nLiq || 0)} liquidaciones reales registradas</small></div>`;
     } else if(k === 'liquidez'){
       el.innerHTML = coincidencias() + `<div class="pg-mapas">${MAPAS.map(m => { const r = res[m.k], P = precio || (r && r.P0);
         const cuerpo = !r ? '<div class="pg-cargando">Calculando…</div>' : !r.ok ? `<div class="bc-dim pg-err">${esc(ERR[r.error] || 'No se pudo consultar. Intenta de nuevo en un momento.')}</div>`
-          : zonaHtml(r.zonas.arriba, P, 'arriba') + zonaHtml(r.zonas.abajo, P, 'abajo') + `<div class="pg-pie">Vela de las ${hhmm(r.hasta - 9e5)}${r.conf != null ? ` · ${r.conf} confluencia${r.conf === 1 ? '' : 's'}` : ''}</div>`;
+          : zonaHtml(r.zonas.arriba, P, 'arriba') + zonaHtml(r.zonas.abajo, P, 'abajo') + `<div class="pg-pie">${m.k === 'ecosonda' ? `Medido a las ${hhmm(r.hasta)}` : `Vela de las ${hhmm(r.hasta - 9e5)}`}${r.conf != null ? ` · ${r.conf} confluencia${r.conf === 1 ? '' : 's'}` : ''}</div>`;
         return `<div class="pg-mapa"><div class="pg-mapa-h"><span class="pg-n">${m.n}</span><b>${m.nombre}</b></div>${cuerpo}</div>`; }).join('')}</div>`;
     }
   }

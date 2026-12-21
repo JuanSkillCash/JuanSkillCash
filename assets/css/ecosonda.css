@@ -1,0 +1,17 @@
+/* Ecosonda de Liquidez (21-dic-2026) - herramienta 14 de La Guarida. Pagina propia: herramientas/ecosonda-de-liquidez.html.
+   Usa la base de barreras-coral.css, carnada.css y marea.css; aqui solo lo propio. */
+#ecPrecio{font-size:19px;font-variant-numeric:tabular-nums;color:#fff}
+.ec-app .zc-cards{grid-template-columns:repeat(3,minmax(0,1fr))}
+.ec-app .zc-big small{font-size:13px;font-weight:500;color:var(--bc-dim);margin-left:6px}
+.ec-med .zc-big{color:#2fe6c8}
+.ec-barra{height:6px;border-radius:4px;background:rgb(255 255 255 / .08);margin:8px 0 6px;overflow:hidden}
+.ec-barra i{display:block;height:100%;border-radius:4px;background:#2fe6c8}
+.ec-ley{display:inline-flex;align-items:center;flex-wrap:wrap;gap:4px 12px;margin-left:auto}
+.ec-ley span{display:inline-flex;align-items:center;gap:6px}
+.ec-ley i{width:10px;height:10px;border-radius:2px;display:inline-block}
+.ec-app .zc-estado{flex-wrap:nowrap}
+.ec-app .zc-estado .zc-dot{flex:none}
+.ec-app .zc-estado>span:nth-child(2){min-width:0}
+.ec-app .zc-aviso a{color:#ffc94d}
+@media (max-width:900px){.ec-app .zc-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:640px){.ec-ley{margin-left:0}.ec-app .mr-lev{padding:7px 11px}}
