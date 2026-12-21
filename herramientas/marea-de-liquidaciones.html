@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<!-- Marea de Liquidaciones (dic-2026, EN PRUEBAS). Herramienta 12 de La Guarida. Pagina hecha a mano: NO la genera
+<!-- Marea de Liquidaciones (dic-2026, EN PRUEBAS). Herramienta 12 de La Guarida. assets/js/marea/app.js tambien lo usa Corrientes Cruzadas (13). Pagina hecha a mano: NO la genera
      scripts/build_pages.py. assets/js/marea/app.js solo dibuja: el calculo lo hace el servidor de SkillCash.
      Cerrada como el resto de La Guarida. Al cambiar un .js/.css de aqui, actualizar su ?v= (sha1, 8 caracteres). -->
 <meta name="robots" content="noindex">
@@ -66,7 +66,7 @@
   <div class="zc-pesos mr-ayuda" id="mrAyuda" hidden>
     <p><b>Qué es:</b> zonas donde se acumulan posiciones apalancadas que se liquidarían si el precio llega ahí. <b>Abajo del precio</b> = longs (compras) que caen si el precio baja. <b>Arriba</b> = shorts (ventas) que caen si el precio sube.</p>
     <p><b>Más brillante = más intensidad</b>: más dinero negociado abrió posiciones con liquidación en ese nivel. Cuando el precio toca un nivel, ese nivel se borra (esas posiciones ya se liquidaron).</p>
-    <p><b>Scalping</b> (5m, 15m, 1H) mira las últimas semanas. <b>Swing</b> (4H, 1D) mira años, y lo viejo se va desvaneciendo poco a poco.</p>
+    <p><b>Scalping</b> (5m, 15m, 1H) mira las últimas semanas. <b>Swing</b> (4H, 1D) mira varios meses, y lo viejo se va desvaneciendo poco a poco.</p>
     <p><b>Perfil de la derecha:</b> cuánto hay en cada nivel ahora mismo, por apalancamiento, y la línea que va sumando: hacia arriba los shorts, hacia abajo los longs.</p>
   </div>
 
@@ -109,6 +109,6 @@
 </div>
 
 <script src="/assets/vendor/lightweight-charts-5.3.0/lightweight-charts.standalone.production.js"></script>
-<script src="/assets/js/marea/app.js?v=3135db65"></script>
+<script src="/assets/js/marea/app.js?v=3cac7f49"></script>
 </body>
 </html>

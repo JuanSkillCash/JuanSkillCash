@@ -348,14 +348,14 @@ Cómo funcionan por dentro NO se documenta en este repositorio (es público). Es
 fórmulas, fuentes de datos, ajustes ni planes de esas herramientas: ni en docs, ni en comentarios, ni en commits.
 Gráfico Pro es la excepción (a Juan le da igual que se vea).
 
-Zonas de Carnada (tarjeta 9, `data-open-carnada`, dic-2026): página hecha a mano `herramientas/zonas-de-carnada.html` +
+Zonas de Carnada (tarjeta 11, `data-open-carnada`, dic-2026): página hecha a mano `herramientas/zonas-de-carnada.html` +
 `assets/js/carnada/app.js` + `assets/css/carnada.css` (actualizar sus `?v=` = sha1 de 8 caracteres). Gráfico con Lightweight Charts 5.3 (vendor), temporalidades 5m-4H y precio en vivo. Cómo funciona: repo privado.
 
-VMC (tarjeta 10, `data-open-vmc`, 18-dic-2026, SIN descripción por pedido de Juan): página hecha a mano `herramientas/vmc.html` +
+VMC (tarjeta 9, `data-open-vmc`, 18-dic-2026, SIN descripción por pedido de Juan): página hecha a mano `herramientas/vmc.html` +
 `assets/js/vmc/app.js` + `assets/css/vmc.css` (actualizar sus `?v=`). Probador de estrategias tipo TradingView en palabras
 (dólares y %, nunca "R"). Cómo funciona: repo privado.
 
-Matrix (tarjeta 11, `data-open-matrix`, 18-dic-2026): página hecha a mano `herramientas/matrix.html` + `assets/js/matrix/app.js` +
+Matrix (tarjeta 10, `data-open-matrix`, 18-dic-2026): página hecha a mano `herramientas/matrix.html` + `assets/js/matrix/app.js` +
 `assets/css/matrix.css` (también carga `barreras-coral.css` y `vmc.css`; actualizar sus `?v=`). Indicador con planes de operación
 + resultados + mapa de dónde funciona, en 5 activos y 14 temporalidades. Cómo funciona: repo privado.
 
@@ -363,6 +363,11 @@ Marea de Liquidaciones (tarjeta 12, `data-open-marea`, 21-dic-2026, EN PRUEBAS, 
 hecha a mano `herramientas/marea-de-liquidaciones.html` + `assets/js/marea/app.js` + `assets/css/marea.css` (también carga
 `barreras-coral.css` y `carnada.css`; actualizar sus `?v=`). Mapa de calor + perfil lateral. Cómo funciona: repo privado.
 No usar las iniciales de la plataforma de referencia en el nombre ni en ningún lado.
+
+Corrientes Cruzadas (tarjeta 13, `data-open-corrientes`, 21-dic-2026, EN PRUEBAS, publicada): mapa combinado. Página hecha a mano
+`herramientas/corrientes-cruzadas.html` que usa el MISMO `assets/js/marea/app.js` + `marea.css` con `data-mapa="mix"` en `#mrApp`
+(rombos dorados = confluencia). Al cambiar app.js, actualizar su `?v=` en las DOS páginas. Cómo funciona: repo privado.
+Orden pedido por Juan (21-dic-2026): los mapas van seguidos y al final: 9 VMC, 10 Matrix, 11 Zonas de Carnada, 12 Marea, 13 Corrientes.
 
 ## Tarjetas internas "premium" (dic-2026)
 
@@ -373,7 +378,7 @@ Juan aprobó el estilo tras retoques: ilustración fundida con máscaras por los
 recuadro), cian de `--sb-glow`, filo de luz arriba, marco de cristal, y la descripción + botón
 SIEMPRE sobre fondo limpio debajo. Los SVG se generaron con un script de Python (IDs con prefijo
 por tarjeta: Zona de Caza `tch tbe tfe tpr tdc tuc tpc ttz`; El Banco `brq bpf bco bmc bff`; La Coraza
-`sck swc sap sih stk`; La Guarida `ggp gol gbi gbr gba gla gojo gmf gzc gvm`); si se extiende a otras
+`sck swc sap sih stk`; La Guarida `ggp gol gbi gbr gba gla gojo gmf gzc gvm gmx gmr gcc`); si se extiende a otras
 categorías, usar prefijos nuevos para no repetir IDs. En La Guarida reemplazaron el ícono
 provisional `.guarida-ph` (sin fotos de tiburones, como pidió Juan); el bloqueo sigue igual. El hover mueve `.tch-device`/`.tch-panel`
 con CSS `transform`: un escalado fijo va en un `<g transform>` ENVOLVENTE, no en ese mismo `<g>`.

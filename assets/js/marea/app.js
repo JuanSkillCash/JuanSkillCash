@@ -29,9 +29,13 @@ const PALETAS = {
   fuego: [[15,11,24],[55,12,40],[115,20,45],[180,45,35],[230,105,30],[250,180,50],[255,245,190]],
   hielo: [[10,14,34],[18,28,70],[28,62,125],[36,115,175],[70,175,215],[160,225,245],[250,253,255]],
 };
-const C_L = '#2fd27a', C_S = '#ff5a6e', TIMEOUT = 12000, REFRESCO = 60e3, STORE = 'skc-marea-v1';
-let state = { modo: 'scalp', tf: '15m', off: {}, enfoque: 35, minimo: 12, agrupar: 1, escala: 'pantalla', paleta: 'marea', proyectar: true, tocados: false, perfil: true };
+// la misma página sirve a dos herramientas: Marea (vol) y Corrientes Cruzadas (mix: la página pone data-mapa="mix" en #mrApp)
+const MAPA = document.getElementById('mrApp')?.dataset.mapa === 'mix' ? 'mix' : 'vol', C_CF = '#ffc94d';
+const C_L = '#2fd27a', C_S = '#ff5a6e', TIMEOUT = 12000, REFRESCO = 60e3, STORE = MAPA === 'mix' ? 'skc-corrientes-v1' : 'skc-marea-v1';
+let state = { ver: 2, modo: 'scalp', tf: '15m', off: {}, enfoque: 35, minimo: 12, agrupar: 1, escala: 'vela', paleta: 'marea', proyectar: true, tocados: false, perfil: true };
 try { Object.assign(state, JSON.parse(localStorage.getItem(STORE) || '{}')); } catch(e){}
+// v2: por defecto cada vela se compara consigo misma (con 'toda la pantalla' las zonas viejas tapaban las de hoy)
+if(state.ver !== 2){ state.ver = 2; state.escala = 'vela'; }
 if(!TFS[state.tf]) state.tf = '15m';
 state.modo = TFS[state.tf].modo;
 if(!PALETAS[state.paleta]) state.paleta = 'marea';
@@ -109,13 +113,13 @@ async function cargar(opt){
     try { await traeReciente(); sinReciente = false; } catch(e){ sinReciente = true; }
     if(my !== seq) return;
     const vivo = guardadoHasta ? reciente.filter(v => v[0] >= guardadoHasta) : reciente;
-    const j = await servidor({ modo, tf, vivo });
+    const j = await servidor({ modo, tf, vivo, mapa: MAPA });
     if(my !== seq) return;
     if(j.guardadoHasta) guardadoHasta = j.guardadoHasta;
     const prev = data && data.tf === tf ? data : null;
     data = decodifica(j);
     const atraso = j.atraso || 0, viejo = atraso > 15 * 6e4;
-    estado(viejo || j.hueco ? 'parcial' : 'ok', `<b>Mapa ${modo === 'swing' ? 'Swing' : 'Scalping'}</b> · actualizado ${hhmm(new Date(j.hechoEn))}` +
+    estado(viejo || j.hueco ? 'parcial' : 'ok', `<b>${MAPA === 'mix' ? 'Mapa combinado · ' : 'Mapa '}${modo === 'swing' ? 'Swing' : 'Scalping'}</b> · actualizado ${hhmm(new Date(j.hechoEn))}` +
       (viejo ? ` · <span>Los datos llegan hasta ${esc(fFecha(j.hasta))}${sinReciente ? ' (no se pudo traer lo más reciente de Binance)' : ''}.</span>` : '') +
       (j.hueco ? ` · <span>Faltan datos de ${esc(fFecha(j.hueco[0]))} a ${esc(fFecha(j.hueco[1]))}: ese tramo no se dibuja.</span>` : ''));
     ponDatos(prev);
@@ -136,7 +140,7 @@ function decodifica(j){
   // fila r del mapa = precios [exp((k0 + r*g)*lb), exp((k0 + (r+1)*g)*lb))
   const pr = r => Math.exp((j.k0 + r * j.g) * lb);
   return { modo: j.modo, tf: j.tf, ms: TFS[j.tf].ms, lev: j.lev, W, h, vals, velas, ult: j.ult, hechoEn: j.hechoEn, k0: j.k0, g: j.g, lb, pr,
-    perfil: j.perfil.map(x => ({ k: x[0], lado: x[1], v: x.slice(2) })), paso: j.paso };
+    perfil: j.perfil.map(x => ({ k: x[0], lado: x[1], v: x.slice(2) })), paso: j.paso, conf: new Set(j.conf || []) };
 }
 
 /* ------------------------------------------------ estado ------------------------------------------------ */
@@ -292,7 +296,8 @@ function filasPerfil(){
   for(const f of data.perfil){
     const p = Math.exp(f.k * data.lb);
     if(f.lado === 1 ? ds.lo[i + 1] <= p * Math.exp(data.lb) : ds.hi[i + 1] >= p) continue;
-    const R = Math.floor((f.k - data.k0) / gpx); let e = m.get(R); if(!e){ e = { R, lado: f.lado, v: [0, 0, 0, 0] }; m.set(R, e); }
+    const R = Math.floor((f.k - data.k0) / gpx); let e = m.get(R); if(!e){ e = { R, lado: f.lado, v: [0, 0, 0, 0], conf: false }; m.set(R, e); }
+    if(data.conf.has(f.k)) e.conf = true;
     for(let j = 0; j < 4; j++) if(on[j]) e.v[j] += f.v[j];
   }
   return Array.from(m.values()).map(e => Object.assign(e, { t: e.v[0] + e.v[1] + e.v[2] + e.v[3], pl: Math.exp((data.k0 + e.R * gpx) * data.lb), ph: Math.exp((data.k0 + (e.R + 1) * gpx) * data.lb) })).filter(e => e.t > 0);
@@ -309,6 +314,10 @@ function dibujaPerfil(c, W, H){
     for(let j = 0; j < 4; j++){ if(!f.v[j]) continue; const w = f.v[j] / mx * ancho; x -= w; c.fillStyle = COL_LEV[data.lev[j]]; c.fillRect(x, y1, w, hh); }
   }
   c.globalAlpha = 1;
+  // confluencia (mapa combinado): rombo dorado a la izquierda del perfil
+  if(data.conf.size){ c.fillStyle = C_CF; for(const f of filas){ if(!f.conf) continue;
+    const y = series.priceToCoordinate((f.pl + f.ph) / 2); if(y == null || y < 0 || y > H) continue;
+    c.beginPath(); c.moveTo(x0 - 12, y - 4); c.lineTo(x0 - 8, y); c.lineTo(x0 - 12, y + 4); c.lineTo(x0 - 16, y); c.closePath(); c.fill(); } }
   // curva acumulada desde el precio: hacia arriba shorts (rojo), hacia abajo longs (verde)
   const up = filas.filter(f => f.lado === 2).sort((a, b) => a.pl - b.pl), dn = filas.filter(f => f.lado === 1).sort((a, b) => b.pl - a.pl);
   let su = 0, sd = 0; up.forEach(f => su += f.t); dn.forEach(f => sd += f.t);
@@ -332,7 +341,7 @@ function dibujaPerfil(c, W, H){
 function pintaLeyenda(b){
   if(!b){ leyenda.textContent = ''; return; }
   const ch = (b.close - b.open) / b.open * 100, cl = b.close >= b.open ? 'is-buy' : 'is-sell';
-  leyenda.innerHTML = `<b>BTCUSDT</b> <span class="bc-dim">${esc(TFS[state.tf].txt)} · ${state.modo === 'swing' ? 'Swing' : 'Scalping'}</span> <span class="${cl}">O ${fP(b.open)} H ${fP(b.high)} L ${fP(b.low)} C ${fP(b.close)} ${ch >= 0 ? '+' : ''}${nf2.format(ch)} %</span>`;
+  leyenda.innerHTML = `<b>BTCUSDT</b> <span class="bc-dim">${esc(TFS[state.tf].txt)} · ${MAPA === 'mix' ? 'Combinado · ' : ''}${state.modo === 'swing' ? 'Swing' : 'Scalping'}</span> <span class="${cl}">O ${fP(b.open)} H ${fP(b.high)} L ${fP(b.low)} C ${fP(b.close)} ${ch >= 0 ? '+' : ''}${nf2.format(ch)} %</span>`;
 }
 function pintaCabecera(){
   if(!barras.length) return;
@@ -361,7 +370,7 @@ chart.subscribeCrosshairMove(p => {
       perfilHover = f;
       const lado = f.lado === 2 ? filas.filter(x => x.lado === 2 && x.pl <= f.pl) : filas.filter(x => x.lado === 1 && x.pl >= f.pl);
       const acc = lado.reduce((a, x) => a + x.t, 0);
-      cartel(`<b>${fP(f.pl)} – ${fP(f.ph)}</b> · <span class="${f.lado === 2 ? 'zc-s' : 'zc-l'}">${f.lado === 2 ? 'Shorts' : 'Longs'}</span> · ${fPct(dist)}<br>${filaLev(f.v)}<br>Total <b>${fI(f.t)}</b> · Acumulado hasta aquí <b>${fI(acc)}</b>`, p.point.x, p.point.y);
+      cartel(`<b>${fP(f.pl)} – ${fP(f.ph)}</b> · <span class="${f.lado === 2 ? 'zc-s' : 'zc-l'}">${f.lado === 2 ? 'Shorts' : 'Longs'}</span> · ${fPct(dist)}<br>${filaLev(f.v)}<br>Total <b>${fI(f.t)}</b> · Acumulado hasta aquí <b>${fI(acc)}</b>${f.conf ? `<br><span style="color:${C_CF}">◆ Confluencia: los dos modelos marcan esta zona</span>` : ''}`, p.point.x, p.point.y);
       capa.refresh(); return;
     }
   }
@@ -452,7 +461,7 @@ function paneles(){
   const rows = cerca.slice().sort((a, b) => b.t - a.t).slice(0, 10), mx = rows.reduce((a, f) => Math.max(a, f.t), 0) || 1;
   $('#mrZonasNota').textContent = `Hasta ±${lim} % del precio, con los apalancamientos encendidos.`;
   $('#mrTabla').innerHTML = `<thead><tr><th>Zona</th><th>Lado</th><th class="num">Distancia</th><th>Intensidad</th><th>Por apalancamiento</th></tr></thead><tbody>` +
-    (rows.length ? rows.map(f => `<tr><td>${fP(f.pl)} – ${fP(f.ph)}</td><td><span class="zc-lado ${f.lado === 2 ? 'is-s' : 'is-l'}">${f.lado === 2 ? 'Short' : 'Long'}</span></td><td class="num">${dist(f)}</td>` +
+    (rows.length ? rows.map(f => `<tr><td>${f.conf ? `<span style="color:${C_CF}" title="Confluencia: los dos modelos marcan esta zona">◆</span> ` : ''}${fP(f.pl)} – ${fP(f.ph)}</td><td><span class="zc-lado ${f.lado === 2 ? 'is-s' : 'is-l'}">${f.lado === 2 ? 'Short' : 'Long'}</span></td><td class="num">${dist(f)}</td>` +
       `<td><span class="zc-int"><i style="--w:${Math.round(f.t / mx * 100)}"></i>${fI(f.t)}</span></td><td class="mr-tl-cel">${filaLev(f.v)}</td></tr>`).join('') : '<tr class="is-empty"><td colspan="5">Sin zonas cerca del precio</td></tr>') + '</tbody>';
 }
 
@@ -461,7 +470,7 @@ function seg(sel, val){ document.querySelectorAll(sel + ' [role=radio]').forEach
 function pintaTfs(){
   $('#mrTfs').innerHTML = MODOS[state.modo].tfs.map(tf => `<button type="button" role="radio" data-tf="${tf}" aria-checked="${tf === state.tf}">${TFS[tf].txt}</button>`).join('');
   $('#mrLevs').innerHTML = MODOS[state.modo].lev.map(L => `<button type="button" class="mr-lev" data-lev="${L}" aria-pressed="${!state.off[L]}" style="--c:${COL_LEV[L]}" title="Mostrar u ocultar ${L}x">${L}x</button>`).join('');
-  $('#mrLeyLev').innerHTML = MODOS[state.modo].lev.map(L => `<i style="background:${COL_LEV[L]}"></i>${L}x`).join(' ') + ` <i class="zc-s"></i>Shorts <i class="zc-l"></i>Longs (curva)`;
+  $('#mrLeyLev').innerHTML = MODOS[state.modo].lev.map(L => `<i style="background:${COL_LEV[L]}"></i>${L}x`).join(' ') + ` <i class="zc-s"></i>Shorts <i class="zc-l"></i>Longs (curva)` + (MAPA === 'mix' ? ` <span style="color:${C_CF}">◆</span> Confluencia` : '');
   seg('#mrModo', state.modo);
   const P = PALETAS[state.paleta]; $('#mrEscalaBar').style.background = `linear-gradient(90deg,${P.map(c => `rgb(${c.join(',')})`).join(',')})`;
 }

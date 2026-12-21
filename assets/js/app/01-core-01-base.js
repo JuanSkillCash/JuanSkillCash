@@ -1301,19 +1301,19 @@ document.querySelectorAll('[data-open-ojo]').forEach(btn => btn.addEventListener
   if(!(await guaridaToolAllowed())) return;
   location.href = '/herramientas/ojo-del-depredador';
 }));
-// dic-2026: "Zonas de Carnada" (herramienta 9 de La Guarida) = pagina propia /herramientas/zonas-de-carnada
+// dic-2026: "Zonas de Carnada" (herramienta 11 de La Guarida) = pagina propia /herramientas/zonas-de-carnada
 // (codigo en assets/js/carnada/). La pagina tiene su propio candado por si alguien entra con el link.
 document.querySelectorAll('[data-open-carnada]').forEach(btn => btn.addEventListener('click', async () => {
   if(!(await guaridaToolAllowed())) return;
   location.href = '/herramientas/zonas-de-carnada';
 }));
-// dic-2026: "VMC" (herramienta 10 de La Guarida) = probador de estrategias, pagina propia /herramientas/vmc
+// dic-2026: "VMC" (herramienta 9 de La Guarida) = probador de estrategias, pagina propia /herramientas/vmc
 // (codigo en assets/js/vmc/). La pagina tiene su propio candado por si alguien entra con el link.
 document.querySelectorAll('[data-open-vmc]').forEach(btn => btn.addEventListener('click', async () => {
   if(!(await guaridaToolAllowed())) return;
   location.href = '/herramientas/vmc';
 }));
-// dic-2026: "Matrix" (herramienta 11 de La Guarida) = indicador con planes de operacion + probador, pagina propia
+// dic-2026: "Matrix" (herramienta 10 de La Guarida) = indicador con planes de operacion + probador, pagina propia
 // /herramientas/matrix (codigo en assets/js/matrix/). La pagina tiene su propio candado por si alguien entra con el link.
 document.querySelectorAll('[data-open-matrix]').forEach(btn => btn.addEventListener('click', async () => {
   if(!(await guaridaToolAllowed())) return;
@@ -1324,6 +1324,12 @@ document.querySelectorAll('[data-open-matrix]').forEach(btn => btn.addEventListe
 document.querySelectorAll('[data-open-marea]').forEach(btn => btn.addEventListener('click', async () => {
   if(!(await guaridaToolAllowed())) return;
   location.href = '/herramientas/marea-de-liquidaciones';
+}));
+// dic-2026: "Corrientes Cruzadas" (herramienta 13 de La Guarida) = mapa combinado, pagina propia /herramientas/corrientes-cruzadas
+// (usa assets/js/marea/ con data-mapa="mix"). La pagina tiene su propio candado por si alguien entra con el link.
+document.querySelectorAll('[data-open-corrientes]').forEach(btn => btn.addEventListener('click', async () => {
+  if(!(await guaridaToolAllowed())) return;
+  location.href = '/herramientas/corrientes-cruzadas';
 }));
 {
   const colmBtn = document.getElementById('colmillosWalletBtn');
