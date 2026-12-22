@@ -1,6 +1,6 @@
 """
 Respaldo UNICO (correr una sola vez a mano) del historico COMPLETO de los
-indicadores macro que no estan en FRED, via TradingView (tvDatafeed) - mismo
+indicadores macro que no estan en FRED, via TradingView (velas_tv.py) - mismo
 mecanismo que ya usa este repo para CRYPTOCAP:BTC.D, ETH.D, etc.
 
 Simbolos que trae:
@@ -11,7 +11,7 @@ Simbolos que trae:
 ninguna funciono - agregar de vuelta en cuanto se confirme el correcto)
 
 Estos dos ultimos son simbolos de "calendario economico" de TradingView, no
-un precio que se negocia - tvDatafeed los trae igual como una serie de velas
+un precio que se negocia - TradingView los trae igual como una serie de velas
 (con open=high=low=close=el valor publicado ese mes), asi que solo se guarda
 el "close" como el valor real del indicador.
 
@@ -22,7 +22,7 @@ Variables de entorno requeridas:
 Uso (una sola vez, desde tu maquina o donde tengas acceso a internet):
     export SUPABASE_URL="https://xxxxx.supabase.co"
     export SUPABASE_SERVICE_ROLE_KEY="eyJ..."
-    pip install "git+https://github.com/rongardF/tvdatafeed.git"
+    pip install websocket-client requests
     python scripts/backfill_macro_tv.py
 """
 
@@ -31,7 +31,8 @@ import sys
 import logging
 
 import requests
-from tvDatafeed import TvDatafeed, Interval
+
+from velas_tv import trae_diarias
 
 logging.basicConfig(level=logging.INFO, format="%(levelname)s: %(message)s")
 log = logging.getLogger("backfill_macro_tv")
@@ -46,21 +47,6 @@ SUPABASE_URL = os.environ.get("SUPABASE_URL", "").rstrip("/")
 SUPABASE_KEY = os.environ.get("SUPABASE_SERVICE_ROLE_KEY", "")
 TABLE = "macro_tv_history"
 BATCH_SIZE = 1000
-
-
-def connect_tv():
-    username = os.environ.get("TV_USERNAME")
-    password = os.environ.get("TV_PASSWORD")
-    if username and password:
-        return TvDatafeed(username=username, password=password)
-    return TvDatafeed()
-
-
-def rows_from_df(symbol_full: str, df) -> list[dict]:
-    rows = []
-    for ts, r in df.iterrows():
-        rows.append({"symbol": symbol_full, "datetime": ts.isoformat(), "value": float(r["close"])})
-    return rows
 
 
 def upsert_rows(rows: list[dict]):
@@ -85,20 +71,12 @@ def main():
         log.error("Faltan SUPABASE_URL o SUPABASE_SERVICE_ROLE_KEY en el entorno.")
         sys.exit(1)
 
-    tv = connect_tv()
     ok, failed = [], []
     for item in MACRO_TV_SYMBOLS:
         symbol_full = f"{item['exchange']}:{item['symbol']}"
         try:
-            df = tv.get_hist(
-                symbol=item["symbol"],
-                exchange=item["exchange"],
-                interval=Interval.in_daily,
-                n_bars=N_BARS_FULL_HISTORY,
-            )
-            if df is None or df.empty:
-                raise RuntimeError("get_hist devolvio vacio")
-            rows = rows_from_df(symbol_full, df)
+            velas = trae_diarias(item["exchange"], item["symbol"], N_BARS_FULL_HISTORY)
+            rows = [{"symbol": symbol_full, "datetime": v["datetime"], "value": v["close"]} for v in velas]
             upsert_rows(rows)
             ok.append((symbol_full, len(rows)))
             log.info(f"{symbol_full}: {len(rows)} datos respaldados")

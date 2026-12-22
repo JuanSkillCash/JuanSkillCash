@@ -20,8 +20,7 @@ jobs:
           python-version: "3.11"
 
       - name: Instalar dependencias
-        run: |
-          pip install --no-cache-dir "git+https://github.com/rongardF/tvdatafeed.git" requests pandas
+        run: pip install --no-cache-dir "websocket-client>=1.8,<2" requests
 
       - name: Descargar y subir historico completo de DXY y PMI
         env:

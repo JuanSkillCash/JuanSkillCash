@@ -3,7 +3,7 @@ Actualizacion diaria de la tabla cryptocap_history en Supabase.
 
 A diferencia de la carga inicial (que trajo TODO el historico), este script
 trae solo los ultimos dias de cada simbolo (suficiente para cubrir el dia
-nuevo, mas un margen por si el robot no corrio uno o dos dias) y los sube a
+nuevo, mas un margen amplio por si el robot estuvo parado) y los sube a
 Supabase con upsert: si la fecha ya existia, la reemplaza con el valor mas
 reciente (la vela de "hoy" en TradingView se sigue moviendo hasta el cierre);
 si no existia, la inserta.
@@ -27,7 +27,8 @@ import time
 import logging
 
 import requests
-from tvDatafeed import TvDatafeed, Interval
+
+from velas_tv import trae_diarias
 
 logging.basicConfig(level=logging.INFO, format="%(levelname)s: %(message)s")
 log = logging.getLogger("cryptocap_daily")
@@ -46,34 +47,11 @@ SYMBOLS = [
     "USDC.D",
     "USDT.D",
 ]
-N_BARS_DAILY_UPDATE = 15  # margen de sobra: cubre fines de semana largos o si el robot fallo un dia
+N_BARS_DAILY_UPDATE = 45  # margen amplio: si el robot se queda parado (paso 18 dias en dic-2026), al volver rellena el hueco solo
 
 SUPABASE_URL = os.environ.get("SUPABASE_URL", "").rstrip("/")
 SUPABASE_KEY = os.environ.get("SUPABASE_SERVICE_ROLE_KEY", "")
 TABLE = "cryptocap_history"
-
-
-def connect_tv():
-    username = os.environ.get("TV_USERNAME")
-    password = os.environ.get("TV_PASSWORD")
-    if username and password:
-        return TvDatafeed(username=username, password=password)
-    return TvDatafeed()
-
-
-def rows_from_df(symbol_full: str, df) -> list[dict]:
-    rows = []
-    for ts, r in df.iterrows():
-        rows.append({
-            "datetime": ts.isoformat(),
-            "symbol": symbol_full,
-            "open": float(r["open"]),
-            "high": float(r["high"]),
-            "low": float(r["low"]),
-            "close": float(r["close"]),
-            "volume": float(r["volume"]),
-        })
-    return rows
 
 
 def upsert_rows(rows: list[dict]):
@@ -96,25 +74,14 @@ def main():
         log.error("Faltan SUPABASE_URL o SUPABASE_SERVICE_ROLE_KEY en el entorno.")
         sys.exit(1)
 
-    tv = connect_tv()
-
     ok, failed = [], []
     for sym in SYMBOLS:
         symbol_full = f"{EXCHANGE}:{sym}"
         try:
-            df = tv.get_hist(
-                symbol=sym,
-                exchange=EXCHANGE,
-                interval=Interval.in_daily,
-                n_bars=N_BARS_DAILY_UPDATE,
-            )
-            if df is None or df.empty:
-                raise RuntimeError("get_hist devolvio vacio")
-
-            rows = rows_from_df(symbol_full, df)
+            rows = [{"symbol": symbol_full, **v} for v in trae_diarias(EXCHANGE, sym, N_BARS_DAILY_UPDATE, max_dias=3)]
             upsert_rows(rows)
             ok.append((symbol_full, len(rows)))
-            log.info(f"{symbol_full}: {len(rows)} velas subidas/actualizadas")
+            log.info(f"{symbol_full}: {len(rows)} velas subidas/actualizadas, ultima={rows[-1]['datetime'][:10]}")
         except Exception as e:
             failed.append((symbol_full, str(e)))
             log.error(f"{symbol_full}: FALLO -> {e}")

@@ -4,7 +4,7 @@ name: Respaldar historico completo de NEAR (una sola vez)
 # workflow -> boton "Run workflow". No corre solo ni tiene horario - es un
 # respaldo unico para traer TODO el historico de CRYPTOCAP:NEAR de una vez
 # (el robot diario ya lo mantiene al dia desde que se agrego a su lista, pero
-# solo trae los ultimos 15 dias en cada corrida, no el historico completo).
+# solo trae los ultimos dias en cada corrida, no el historico completo).
 on:
   workflow_dispatch: {}
 
@@ -21,8 +21,7 @@ jobs:
           python-version: "3.11"
 
       - name: Instalar dependencias
-        run: |
-          pip install --no-cache-dir "git+https://github.com/rongardF/tvdatafeed.git" requests pandas
+        run: pip install --no-cache-dir "websocket-client>=1.8,<2" requests
 
       - name: Descargar y subir historico completo de CRYPTOCAP:NEAR
         env:

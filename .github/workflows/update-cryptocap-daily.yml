@@ -19,10 +19,7 @@ jobs:
   update:
     runs-on: ubuntu-latest
     env:
-      # tvDatafeed convierte las fechas usando la hora local de la maquina
-      # que corre el script (no fuerza UTC internamente) - fijar TZ=UTC aqui
-      # asegura que las velas queden siempre con la fecha/hora correcta,
-      # sin depender de que el runner de GitHub siga usando UTC por defecto
+      # todas las fechas de las tablas van en UTC, sin depender de la hora local del runner de GitHub
       TZ: UTC
     steps:
       - uses: actions/checkout@v4
@@ -31,23 +28,30 @@ jobs:
         with:
           python-version: "3.11"
 
+      # Cada paso de abajo lleva "if: !cancelled() && deps": son datos independientes, si uno falla los demas
+      # corren igual y la corrida queda en rojo de todas formas (antes un solo fallo los detenia a todos)
       - name: Instalar dependencias
-        run: |
-          pip install --no-cache-dir "git+https://github.com/rongardF/tvdatafeed.git" requests pandas pytrends beautifulsoup4
+        id: deps
+        # solo paquetes de PyPI: antes una libreria se bajaba del GitHub de otra persona, desaparecio el
+        # 4-dic-2026 y el robot estuvo parado 18 dias (ahora: scripts/velas_tv.py, codigo propio)
+        run: pip install --no-cache-dir "websocket-client>=1.8,<2" requests
 
       - name: Descargar y subir datos del dia (CRYPTOCAP)
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
         run: python scripts/update_cryptocap_daily.py
 
       - name: Respaldar historico de Miedo y Codicia
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
         run: python scripts/update_fng_daily.py
 
       - name: Respaldar historico de Miedo y Codicia de CoinMarketCap
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
@@ -55,6 +59,7 @@ jobs:
         run: python scripts/update_cmc_fng_daily.py
 
       - name: Actualizar series macro de FRED (CPI, desempleo, tasa de la Fed, etc.)
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
         # continue-on-error: un fallo aqui (ej. FRED_API_KEY faltante o caida momentanea de FRED)
         # no debe impedir que el siguiente paso (DXY/PMI, que no depende de FRED) corra igual
         continue-on-error: true
@@ -65,12 +70,14 @@ jobs:
         run: python scripts/update_fred_series_daily.py
 
       - name: Actualizar DXY y PMI (TradingView)
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
         run: python scripts/update_macro_tv_daily.py
 
       - name: Actualizar Google Trends
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
         # continue-on-error: esta es la fuente mas fragil del pipeline (pytrends no es una API
         # oficial, Google bloquea trafico automatizado repetido) - un fallo aqui no debe tumbar
         # el resto de pasos ya corridos arriba. timeout-minutes: sin esto, un bloqueo de Google
@@ -83,9 +90,12 @@ jobs:
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
-        run: python scripts/update_google_trends_daily.py
+        run: |
+          pip install --no-cache-dir pytrends pandas
+          python scripts/update_google_trends_daily.py
 
       - name: Actualizar STH-MVRV
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
         # continue-on-error: Bitview/bitcoin-data.com son fuentes comunitarias sin SLA - un
         # fallo aqui no debe tumbar el resto de pasos ya corridos arriba
         continue-on-error: true
@@ -95,6 +105,7 @@ jobs:
         run: python scripts/update_sth_mvrv_daily.py
 
       - name: Actualizar % Supply en Perdida por Epoca de Halving
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
         # continue-on-error: Bitview es una fuente comunitaria sin SLA - un fallo aqui no debe
         # tumbar el resto de pasos ya corridos arriba
         continue-on-error: true
@@ -104,6 +115,7 @@ jobs:
         run: python scripts/update_epoch_profit_loss_daily.py
 
       - name: Actualizar Costo de Produccion (Pulso de Fondo)
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
         # continue-on-error: el frontend tiene su propio respaldo en vivo si esta tabla queda
         # desactualizada - un fallo aqui no debe tumbar el resto de pasos ya corridos arriba
         continue-on-error: true
@@ -113,6 +125,7 @@ jobs:
         run: python scripts/update_cost_of_production_daily.py
 
       - name: Actualizar Costo Base Institucional (Treasuries corporativas)
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
         # continue-on-error: depende de la API publica de CoinGecko (companies/public_treasury
         # + entities/list + transaction_history) - un fallo o un entity_id que cambie de nombre
         # no debe tumbar el resto de pasos ya corridos arriba
@@ -123,6 +136,7 @@ jobs:
         run: python scripts/update_treasury_cost_basis_daily.py
 
       - name: Actualizar Costo Base Institucional (ETFs spot)
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
         # continue-on-error: raspa la tabla publica de Farside Investors con un navegador
         # headless (esta detras de un challenge JS de Cloudflare, un simple requests.get no
         # alcanza) - un fallo aqui no debe tumbar el resto de pasos ya corridos arriba
@@ -131,6 +145,6 @@ jobs:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
         run: |
-          pip install --no-cache-dir playwright
+          pip install --no-cache-dir playwright beautifulsoup4
           playwright install --with-deps chromium
           python scripts/update_etf_cost_basis_daily.py

@@ -12,8 +12,8 @@ de halving en vez de los cortes de año propios (no publicados) de checkonchain:
 Fuente: Bitview / Bitcoin Research Kit (bitview.space, bitcoinresearchkit/brk en GitHub) - mismo
 API REST gratuito que ya usa update_sth_mvrv_daily.py. Confirmado en su codigo fuente publico
 (bitview_client/__init__.py) que expone, por cada epoca N (0 a 4), tres series reales en BTC:
-"epoch_N_supply" (supply total que sigue sin moverse desde esa epoca), "epoch_N_supply_in_profit"
-y "epoch_N_supply_in_loss" - el porcentaje en perdida se calcula como in_loss/supply*100 aqui
+"halving_epoch_N_supply" (supply total que sigue sin moverse desde esa epoca), "halving_epoch_N_supply_in_profit"
+y "halving_epoch_N_supply_in_loss" - el porcentaje en perdida se calcula como in_loss/supply*100 aqui
 mismo, no viene precalculado. Validado con una corrida real (ver historial de Actions): a precio
 de hoy, las epocas 0-3 estan en ~0% de perdida (monedas viejas, comprabas muy baratas) y la epoca
 4 (la mas reciente, comprada a precios de $60K-120K+) es la unica con perdida significativa.
@@ -86,9 +86,17 @@ def main():
     in_loss = {}
     for n in EPOCHS:
         log.info(f"Trayendo epoch_{n}_supply / epoch_{n}_supply_in_loss de Bitview...")
-        supply[n] = fetch_bitview_series(f"epoch_{n}_supply")
-        in_loss[n] = fetch_bitview_series(f"epoch_{n}_supply_in_loss")
+        # hasta el 31-oct-2026 se llamaban "epoch_N_supply"; Bitview les cambio el nombre
+        supply[n] = fetch_bitview_series(f"halving_epoch_{n}_supply")
+        in_loss[n] = fetch_bitview_series(f"halving_epoch_{n}_supply_in_loss")
         log.info(f"  epoca {n}: {len(supply[n])} dias de supply, {len(in_loss[n])} dias de in_loss")
+
+    # si Bitview vuelve a cambiar algo (nombre, unidades), mejor salir en rojo que guardar cifras sin sentido
+    hoy = max(supply[0])
+    total = sum(supply[n].get(hoy, 0) for n in EPOCHS)
+    if not 15_000_000 < total < 21_000_000 or any(in_loss[n].get(hoy, 0) > supply[n].get(hoy, 0) * 1.001 for n in EPOCHS):
+        raise RuntimeError(f"cifras sin sentido el {hoy}: supply total {total:,.0f} BTC - no se guarda nada")
+    log.info(f"ultimo dia {hoy}: {total:,.0f} BTC en total")
 
     all_dates = set()
     for n in EPOCHS:

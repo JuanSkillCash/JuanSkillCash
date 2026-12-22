@@ -60,7 +60,9 @@ jobs:
           python-version: "3.11"
 
       - name: Instalar dependencias
-        run: pip install --no-cache-dir "git+https://github.com/rongardF/tvdatafeed.git" requests
+        # solo paquetes de PyPI: antes una libreria se bajaba del GitHub de otra persona, desaparecio el
+        # 4-dic-2026 y el robot estuvo parado 18 dias (ahora: scripts/velas_tv.py, codigo propio)
+        run: pip install --no-cache-dir "websocket-client>=1.8,<2" requests
 
       - name: Actualizar series macro de FRED (CPI, desempleo, tasa de la Fed, etc.)
         continue-on-error: true

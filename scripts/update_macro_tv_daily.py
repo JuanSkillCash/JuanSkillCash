@@ -16,14 +16,16 @@ import sys
 import logging
 
 import requests
-from tvDatafeed import TvDatafeed, Interval
+
+from velas_tv import trae_diarias
 
 logging.basicConfig(level=logging.INFO, format="%(levelname)s: %(message)s")
 log = logging.getLogger("update_macro_tv_daily")
 
 MACRO_TV_SYMBOLS = [
-    {"exchange": "TVC", "symbol": "DXY"},
-    {"exchange": "ECONOMICS", "symbol": "USBCOI"},
+    # max_dias: si el ultimo dato es mas viejo que esto, algo anda mal y el robot debe salir en rojo
+    {"exchange": "TVC", "symbol": "DXY", "max_dias": 7},
+    {"exchange": "ECONOMICS", "symbol": "USBCOI", "max_dias": 80},  # mensual
     # "ECONOMICS:USSPMI" (PMI de Servicios de EEUU) se quito de aqui: probado en vivo contra 8
     # variantes de simbolo distintas, todas vacias - no se encontro el correcto. Agregar de vuelta
     # en cuanto se confirme.
@@ -41,21 +43,6 @@ FRED_TABLE = "fred_series_history"
 SUPABASE_URL = os.environ.get("SUPABASE_URL", "").rstrip("/")
 SUPABASE_KEY = os.environ.get("SUPABASE_SERVICE_ROLE_KEY", "")
 TABLE = "macro_tv_history"
-
-
-def connect_tv():
-    username = os.environ.get("TV_USERNAME")
-    password = os.environ.get("TV_PASSWORD")
-    if username and password:
-        return TvDatafeed(username=username, password=password)
-    return TvDatafeed()
-
-
-def rows_from_df(symbol_full: str, df) -> list[dict]:
-    rows = []
-    for ts, r in df.iterrows():
-        rows.append({"symbol": symbol_full, "datetime": ts.isoformat(), "value": float(r["close"])})
-    return rows
 
 
 def upsert_rows(rows: list[dict]):
@@ -93,41 +80,24 @@ def main():
         log.error("Faltan SUPABASE_URL o SUPABASE_SERVICE_ROLE_KEY en el entorno.")
         sys.exit(1)
 
-    tv = connect_tv()
     ok, failed = [], []
     for item in MACRO_TV_SYMBOLS:
         symbol_full = f"{item['exchange']}:{item['symbol']}"
         try:
-            df = tv.get_hist(
-                symbol=item["symbol"],
-                exchange=item["exchange"],
-                interval=Interval.in_daily,
-                n_bars=N_BARS_DAILY_UPDATE,
-            )
-            if df is None or df.empty:
-                raise RuntimeError("get_hist devolvio vacio")
-            rows = rows_from_df(symbol_full, df)
+            velas = trae_diarias(item["exchange"], item["symbol"], N_BARS_DAILY_UPDATE, max_dias=item["max_dias"])
+            rows = [{"symbol": symbol_full, "datetime": v["datetime"], "value": v["close"]} for v in velas]
             upsert_rows(rows)
             ok.append((symbol_full, len(rows)))
-            log.info(f"{symbol_full}: {len(rows)} datos subidos/actualizados")
+            log.info(f"{symbol_full}: {len(rows)} datos subidos/actualizados, ultimo={rows[-1]['datetime'][:10]}")
         except Exception as e:
             failed.append((symbol_full, str(e)))
             log.error(f"{symbol_full}: FALLO -> {e}")
 
     vix_full = f"{VIX_TV_SYMBOL['exchange']}:{VIX_TV_SYMBOL['symbol']}"
     try:
-        df = tv.get_hist(
-            symbol=VIX_TV_SYMBOL["symbol"],
-            exchange=VIX_TV_SYMBOL["exchange"],
-            interval=Interval.in_daily,
-            n_bars=N_BARS_DAILY_UPDATE,
-        )
-        if df is None or df.empty:
-            raise RuntimeError("get_hist devolvio vacio")
-        rows = [
-            {"series_id": VIX_FRED_SERIES_ID, "date": ts.date().isoformat(), "value": float(r["close"])}
-            for ts, r in df.iterrows()
-        ]
+        velas = trae_diarias(VIX_TV_SYMBOL["exchange"], VIX_TV_SYMBOL["symbol"], N_BARS_DAILY_UPDATE, max_dias=7)
+        # dict: una sola fila por fecha (Supabase rechaza un envio con la misma clave dos veces)
+        rows = list({v["datetime"][:10]: {"series_id": VIX_FRED_SERIES_ID, "date": v["datetime"][:10], "value": v["close"]} for v in velas}.values())
         upsert_fred_rows(rows)
         ultima_fecha = max((r["date"] for r in rows), default="(sin datos)")
         ok.append((vix_full, len(rows)))

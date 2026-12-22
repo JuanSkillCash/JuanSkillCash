@@ -5,7 +5,7 @@ CRYPTOCAP:NEAR en Supabase.
 Por que existe: la tabla cryptocap_history ya tenia TOTAL/TOTAL2/TOTAL3/
 OTHERS/BTC/ETH/BTC.D/ETH.D/USDC.D/USDT.D con su historico completo desde
 antes, pero NEAR se agrego despues a update_cryptocap_daily.py - ese script
-diario solo trae los ultimos 15 dias (para no repetir la carga completa cada
+diario solo trae los ultimos dias (para no repetir la carga completa cada
 vez), asi que sin este respaldo "Valoracion Relativa NEAR vs Altcoins" se
 quedaria sin datos historicos durante mucho tiempo, acumulando de a un dia
 por corrida.
@@ -13,7 +13,7 @@ por corrida.
 Uso (una sola vez, desde tu maquina o donde tengas acceso a internet):
     export SUPABASE_URL="https://xxxxx.supabase.co"
     export SUPABASE_SERVICE_ROLE_KEY="eyJ..."
-    pip install "git+https://github.com/rongardF/tvdatafeed.git" requests
+    pip install websocket-client requests
     python scripts/backfill_cryptocap_near.py
 
 Despues de correrlo una vez no hace falta volver a correrlo - el robot
@@ -25,7 +25,8 @@ import sys
 import logging
 
 import requests
-from tvDatafeed import TvDatafeed, Interval
+
+from velas_tv import trae_diarias
 
 logging.basicConfig(level=logging.INFO, format="%(levelname)s: %(message)s")
 log = logging.getLogger("backfill_near")
@@ -39,29 +40,6 @@ SUPABASE_URL = os.environ.get("SUPABASE_URL", "").rstrip("/")
 SUPABASE_KEY = os.environ.get("SUPABASE_SERVICE_ROLE_KEY", "")
 TABLE = "cryptocap_history"
 BATCH_SIZE = 500
-
-
-def connect_tv():
-    username = os.environ.get("TV_USERNAME")
-    password = os.environ.get("TV_PASSWORD")
-    if username and password:
-        return TvDatafeed(username=username, password=password)
-    return TvDatafeed()
-
-
-def rows_from_df(df) -> list[dict]:
-    rows = []
-    for ts, r in df.iterrows():
-        rows.append({
-            "datetime": ts.isoformat(),
-            "symbol": SYMBOL_FULL,
-            "open": float(r["open"]),
-            "high": float(r["high"]),
-            "low": float(r["low"]),
-            "close": float(r["close"]),
-            "volume": float(r["volume"]),
-        })
-    return rows
 
 
 def upsert_rows(rows: list[dict]):
@@ -85,13 +63,7 @@ def main():
         sys.exit(1)
 
     log.info(f"Descargando historico completo de {SYMBOL_FULL} desde TradingView...")
-    tv = connect_tv()
-    df = tv.get_hist(symbol=SYMBOL, exchange=EXCHANGE, interval=Interval.in_daily, n_bars=N_BARS_FULL_HISTORY)
-    if df is None or df.empty:
-        log.error("TradingView devolvio vacio - revisa que el simbolo exista tal cual (CRYPTOCAP:NEAR).")
-        sys.exit(1)
-
-    rows = rows_from_df(df)
+    rows = [{"symbol": SYMBOL_FULL, **v} for v in trae_diarias(EXCHANGE, SYMBOL, N_BARS_FULL_HISTORY)]
     log.info(f"{len(rows)} velas descargadas ({rows[0]['datetime']} a {rows[-1]['datetime']}), subiendo a Supabase...")
     upsert_rows(rows)
     log.info(f"Listo: {len(rows)} velas de {SYMBOL_FULL} respaldadas en '{TABLE}'.")

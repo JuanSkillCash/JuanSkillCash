@@ -30,7 +30,7 @@ log = logging.getLogger("update_cmc_fng_daily")
 
 CMC_URL = "https://pro-api.coinmarketcap.com/v3/fear-and-greed/historical"
 CMC_API_KEY = os.environ.get("CMC_API_KEY", "")
-DAYS_MARGIN = 10  # margen de dias por si alguna corrida diaria falla o se salta
+DAYS_MARGIN = 60  # margen amplio: si el robot se queda parado (paso 18 dias en dic-2026), al volver rellena el hueco solo
 
 SUPABASE_URL = os.environ.get("SUPABASE_URL", "").rstrip("/")
 SUPABASE_KEY = os.environ.get("SUPABASE_SERVICE_ROLE_KEY", "")
