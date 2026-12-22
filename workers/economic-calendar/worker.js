@@ -49,7 +49,7 @@
  *    por error el dato del mes/trimestre ANTERIOR como si fuera el actual recién publicado.
  *
  * Descartadas (verificado, no reinvestigar): Trading Economics (cuenta de invitado discontinuada),
- * BCE/Eurostat para zona euro (las series que se probaron quedaron desactualizadas o dan 404).
+ * y Europa entera (22-dic-2026, pedido de Juan: el calendario es SOLO de EE.UU.).
  *
  * Caché en 2 capas igual que antes: Cache API (caches.default) por petición completa, con TTL
  * de 60s si hay algún evento de importancia alta dentro de [0, 30min] después de su hora sin
@@ -58,7 +58,7 @@
  * Cron Trigger.
  */
 
-const CACHE_VERSION = '3'; // ver comentario en fetch()
+const CACHE_VERSION = '4'; // ver comentario en fetch()
 const CACHE_SECONDS_DEFAULT = 900;
 const BROWSER_MAX_AGE = 60; // el navegador nunca guarda más de 1 min (la página pide cada minuto)
 const CACHE_SECONDS_NEAR_EVENT = 60;
@@ -72,8 +72,11 @@ const FF_KV_KEY = 'ff_cache_semana';
 const FF_STALE_AFTER_MS = 70 * 60 * 1000; // el cron corre cada 30 min - más de 70 min sin refrescar = algo falló
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36';
 
-const COUNTRY_WHITELIST = ['US', 'EU'];
-const PAIS_A_DIVISA_FF = { US: 'USD', EU: 'EUR' };
+// 22-dic-2026 (Juan): SOLO Estados Unidos. Europa se quitó del todo: ni se muestra ni se guarda
+// (Supabase, KV y las copias de Nasdaq guardan únicamente filas de EE.UU.).
+const COUNTRY_WHITELIST = ['US'];
+const PAIS_A_DIVISA_FF = { US: 'USD' };
+const soloEEUU = (filasNasdaq) => (filasNasdaq || []).filter((f) => String(f.country || '').trim().toLowerCase() === 'united states');
 
 const FF_URL = 'https://nfs.faireconomy.media/ff_calendar_thisweek.json';
 // llave publica (anon/publishable) de Supabase - la misma que ya viaja a cada navegador dentro
@@ -95,9 +98,7 @@ const FRED_URL = 'https://api.stlouisfed.org/fred/series/observations';
 // usan para la semana siguiente). Si el indicador no está en el diccionario se deja en inglés
 // (mejor eso que una traducción inventada) - para agregar uno, solo añadirlo a INDICADORES_ES.
 const PAISES_PREFIJO_ES = [
-  [/^(german|germany)\s+/i, 'Alemania'], [/^(french|france)\s+/i, 'Francia'],
-  [/^(italian|italy)\s+/i, 'Italia'], [/^(spanish|spain)\s+/i, 'España'],
-  [/^(eurozone|euro zone)\s+/i, 'Eurozona'], [/^(us|u\.s\.)\s+/i, 'EE.UU.'],
+  [/^(us|u\.s\.)\s+/i, 'EE.UU.'],
 ];
 const ETAPAS_ES = [
   [/\bprelim(inary)?\s+flash\b/i, 'preliminar'], [/\bflash estimate\b/i, 'preliminar'],
@@ -135,7 +136,6 @@ const INDICADORES_ES = {
   'ism non-manufacturing business activity': 'Actividad de servicios ISM',
   'manufacturing pmi': 'PMI manufacturero', 'services pmi': 'PMI de servicios', 'composite pmi': 'PMI compuesto', 'construction pmi': 'PMI de construcción',
   's&p global manufacturing pmi': 'PMI manufacturero S&P Global', 's&p global services pmi': 'PMI de servicios S&P Global', 's&p global composite pmi': 'PMI compuesto S&P Global',
-  'hcob manufacturing pmi': 'PMI manufacturero HCOB', 'hcob services pmi': 'PMI de servicios HCOB', 'hcob composite pmi': 'PMI compuesto HCOB', 'hcob construction pmi': 'PMI de construcción HCOB',
   'chicago pmi': 'PMI de Chicago', 'philly fed manufacturing index': 'Índice manufacturero de la Fed de Filadelfia',
   'philadelphia fed manufacturing index': 'Índice manufacturero de la Fed de Filadelfia', 'empire state manufacturing index': 'Índice manufacturero Empire State (NY)',
   'ny empire state manufacturing index': 'Índice manufacturero Empire State (NY)', 'richmond manufacturing index': 'Índice manufacturero de Richmond',
@@ -164,27 +164,17 @@ const INDICADORES_ES = {
   'tic long-term purchases': 'Compras de largo plazo TIC', 'total vehicle sales': 'Ventas totales de vehículos', 'omdia total vehicle sales': 'Ventas totales de vehículos',
   'federal funds rate': 'Decisión de tasas de la Fed', 'fomc statement': 'Comunicado del FOMC', 'fomc press conference': 'Rueda de prensa del FOMC',
   'fomc meeting minutes': 'Actas de la reunión del FOMC', 'fomc economic projections': 'Proyecciones económicas del FOMC', 'beige book': 'Libro Beige',
-  'main refinancing rate': 'Decisión de tasas del BCE', 'ecb interest rate decision': 'Decisión de tasas del BCE', 'deposit facility rate': 'Tasa de depósito del BCE',
-  'monetary policy statement': 'Comunicado de política monetaria del BCE', 'ecb press conference': 'Rueda de prensa del BCE',
-  'account of monetary policy meeting': 'Actas de política monetaria del BCE', 'ecb economic bulletin': 'Boletín económico del BCE', 'economic bulletin': 'Boletín económico del BCE',
-  'ifo business climate': 'Clima empresarial Ifo', 'zew economic sentiment': 'Sentimiento económico ZEW', 'sentix investor confidence': 'Confianza del inversor Sentix',
-  'gfk consumer climate': 'Clima del consumidor GfK', 'm3 money supply': 'Oferta monetaria M3', 'private loans': 'Préstamos privados',
-  'buba monthly report': 'Informe mensual del Bundesbank', 'eurogroup meetings': 'Reunión del Eurogrupo', 'ecofin meetings': 'Reunión del Ecofin',
-  'parliamentary election': 'Elecciones parlamentarias', 'general election': 'Elecciones generales', 'bank holiday': 'Feriado bancario',
+      'parliamentary election': 'Elecciones parlamentarias', 'general election': 'Elecciones generales', 'bank holiday': 'Feriado bancario',
   'car registration': 'Matriculación de autos', 'treasury currency report': 'Informe de divisas del Tesoro',
   'opec meeting': 'Reunión de la OPEP', 'fed interest rate decision': 'Decisión de tasas de la Fed',
   'employment change': 'Variación del empleo', 'exports': 'Exportaciones', 'imports': 'Importaciones',
   'nfib small business optimism': 'Optimismo de pequeñas empresas NFIB', 'real earnings': 'Ingresos reales',
   'ny fed 1-year consumer inflation expectations': 'Expectativas de inflación a 1 año (Fed de Nueva York)',
   'cb employment trends index': 'Tendencias de empleo (Conference Board)', 'wholesale trade sales': 'Ventas mayoristas', 'texas services sector outlook': 'Perspectivas de servicios de Texas',
-  'italian business confidence': 'Confianza empresarial (Italia)', 'italian consumer confidence': 'Confianza del consumidor (Italia)',
 };
 // personas/cargos en "X Speaks" -> "Discurso de X"
 const CARGOS_ES = [
   [/^fed chair(man)?\s+/i, 'del presidente de la Fed '], [/^fomc member\s+/i, 'del miembro del FOMC '],
-  [/^ecb president\s+/i, 'de la presidenta del BCE '], [/^ecb chief economist\s+/i, 'del economista jefe del BCE '],
-  [/^ecb vice president\s+/i, 'del vicepresidente del BCE '], [/^ecb's\s+/i, 'de '], [/^ecb\s+/i, 'del BCE: '],
-  [/^german buba president\s+/i, 'del presidente del Bundesbank '], [/^german buba vice president\s+/i, 'del vicepresidente del Bundesbank '],
   [/^treasury secretary\s+/i, 'del secretario del Tesoro '], [/^fed\s+/i, 'de la Fed: '], [/^president\s+/i, 'del presidente '],
 ];
 
@@ -200,23 +190,16 @@ function traduceEvento(tituloIngles) {
     for (const [re, es] of CARGOS_ES) { if (re.test(quien)) { quien = quien.replace(re, es); return 'Discurso ' + quien.trim(); } }
     return 'Discurso: ' + quien;
   }
-  // subastas de bonos/letras ("10-y Bond Auction", "German 10-y Bond Auction", "3-Month Bill Auction")
-  const mSub = t.match(/^(?:(german|french|italian|spanish)\s+)?(\d+)[-\s]?(y|year|month|week)s?\b.*\b(bond|note|bill|bobl|bund|letras|btp|bonos|gilt|btf)\b.*auction$/i);
+  // subastas de bonos/letras ("10-y Bond Auction", "3-Month Bill Auction")
+  const mSub = t.match(/^(\d+)[-\s]?(y|year|month|week)s?\b.*\b(bond|note|bill)\b.*auction$/i);
   if (mSub) {
-    const unidad = /^y/i.test(mSub[3]) ? 'años' : /^m/i.test(mSub[3]) ? 'meses' : 'semanas';
-    const paisSub = mSub[1] ? ' (' + ({ german: 'Alemania', french: 'Francia', italian: 'Italia', spanish: 'España' })[mSub[1].toLowerCase()] + ')' : '';
-    return 'Subasta de deuda a ' + mSub[2] + ' ' + unidad + paisSub;
+    const unidad = /^y/i.test(mSub[2]) ? 'años' : /^m/i.test(mSub[2]) ? 'meses' : 'semanas';
+    return 'Subasta de deuda a ' + mSub[1] + ' ' + unidad;
   }
 
   let pais = null, etapa = null, periodo = null;
   for (const [re, es] of PERIODOS_ES) { if (re.test(t)) { periodo = es; t = t.replace(re, ''); break; } }
   for (const [re, es] of PAISES_PREFIJO_ES) { if (re.test(t)) { pais = es; t = t.replace(re, ''); break; } }
-  // nombres de Nasdaq tipo "HCOB Germany Manufacturing PMI" (el país va en el medio)
-  const mMedio = t.match(/^(hcob|s&p global)\s+(germany|france|italy|spain|eurozone)\s+(.*)$/i);
-  if (mMedio) {
-    pais = ({ germany: 'Alemania', france: 'Francia', italy: 'Italia', spain: 'España', eurozone: 'Eurozona' })[mMedio[2].toLowerCase()];
-    t = mMedio[1] + ' ' + mMedio[3];
-  }
   for (const [re, es] of ETAPAS_ES) { if (re.test(t)) { etapa = es; t = t.replace(re, '').replace(/\s+/g, ' ').trim(); break; } }
 
   const clave = t.toLowerCase().trim();
@@ -263,8 +246,6 @@ const ALIAS_FF_A_NASDAQ = {
   'industrial production m/m': 'industrial production',
   'business inventories m/m': 'business inventories',
   'import prices m/m': 'import price index',
-  'german zew economic sentiment': 'german zew economic sentiment',
-  'zew economic sentiment': 'zew economic sentiment',
   'adp weekly employment change': 'adp employment change weekly',
   'final core cpi y/y': 'core cpi',
   // 9-dic-2026: nombre real visto con ?debug=1 el día de la decisión (única fila con ese nombre)
@@ -272,36 +253,14 @@ const ALIAS_FF_A_NASDAQ = {
   // agregados 4-dic-2026: Juan reportó que casi toda la semana 30-nov/4-dic decía "Pendiente..."
   // (ISM, JOLTS, PMIs, ADP, Michigan...) aunque Nasdaq ya tenía el dato - estos títulos de Forex
   // Factory no estaban aquí. Sacados de los nombres REALES de Nasdaq de esa semana (?debug=1).
-  // Un valor puede ser un objeto { USD: ..., EUR: ... } cuando FF usa el MISMO título para EE.UU.
-  // y zona euro pero Nasdaq los llama distinto (ej. "Final Manufacturing PMI").
-  'german import prices m/m': 'german import price index',
-  'german prelim cpi m/m': 'german cpi',
-  'italian prelim cpi m/m': 'italian cpi',
-  'spanish prelim cpi y/y': 'spanish cpi',
-  'french prelim cpi m/m': 'french cpi',
-  'cpi flash estimate y/y': 'cpi',
-  'core cpi flash estimate y/y': 'core cpi',
-  'spanish manufacturing pmi': 'hcob spain manufacturing pmi',
-  'italian manufacturing pmi': 'hcob italy manufacturing pmi',
-  'french final manufacturing pmi': 'hcob france manufacturing pmi',
-  'german final manufacturing pmi': 'hcob germany manufacturing pmi',
-  'french flash manufacturing pmi': 'hcob france manufacturing pmi',
-  'german flash manufacturing pmi': 'hcob germany manufacturing pmi',
-  'spanish services pmi': 'hcob spain services pmi',
-  'italian services pmi': 'hcob italy services pmi',
-  'french final services pmi': 'hcob france services pmi',
-  'german final services pmi': 'hcob germany services pmi',
-  'french flash services pmi': 'hcob france services pmi',
-  'german flash services pmi': 'hcob germany services pmi',
-  'final manufacturing pmi': { USD: 's&p global manufacturing pmi', EUR: 'hcob eurozone manufacturing pmi' },
-  'flash manufacturing pmi': { USD: 's&p global manufacturing pmi', EUR: 'hcob eurozone manufacturing pmi' },
-  'final services pmi': { USD: 's&p global services pmi', EUR: 'hcob eurozone services pmi' },
-  'flash services pmi': { USD: 's&p global services pmi', EUR: 'hcob eurozone services pmi' },
+  'final manufacturing pmi': 's&p global manufacturing pmi',
+  'flash manufacturing pmi': 's&p global manufacturing pmi',
+  'final services pmi': 's&p global services pmi',
+  'flash services pmi': 's&p global services pmi',
   'ism services pmi': 'ism non-manufacturing pmi',
   'ism services prices': 'ism non-manufacturing prices',
   'rcm/tipp economic optimism': 'ibd/tipp economic optimism',
   'api weekly statistical bulletin': 'api weekly crude oil stock',
-  'french gov budget balance': 'french government budget balance',
   'adp non-farm employment change': 'adp nonfarm employment change',
   'challenger job cuts y/y': 'challenger job cuts',
   'prelim uom consumer sentiment': 'michigan consumer sentiment',
@@ -314,9 +273,9 @@ const ALIAS_FF_A_NASDAQ = {
   // "Pending Home Sales" vs "Pending Home Sales Index" - ¿cuál es el % de cambio que manda FF?):
   // si alguno de estos sigue en "Pendiente..." después de este cambio, es resultado de NO haber
   // adivinado mal a propósito, no un descuido - "pending home sales m/m" (Pending Home Sales /
-  // Pending Home Sales Index), "current account" EUR (Current Account / Current Account n.s.a.),
-  // "tic long-term purchases" (TIC Net Long-Term Transactions / ...including Swaps), "final cpi
-  // y/y" EUR (CPI / CPI, n.s.a). "Cleveland Fed Inflation Expectations" ni siquiera aparece en
+  // Pending Home Sales Index),
+  // "tic long-term purchases" (TIC Net Long-Term Transactions / ...including Swaps).
+  // "Cleveland Fed Inflation Expectations" ni siquiera aparece en
   // los nombres de Nasdaq esa semana - no es un alias faltante, Nasdaq simplemente no lo cubre.
 };
 
@@ -446,7 +405,7 @@ async function obtenerDeForexFactory() {
   if (!resp.ok) throw new Error('Forex Factory respondió ' + resp.status);
   const items = await resp.json();
   const impactMap = { Low: 1, Medium: 2, High: 3 };
-  return (Array.isArray(items) ? items : []).map((it) => {
+  return (Array.isArray(items) ? items : []).filter((it) => it.country === 'USD').map((it) => {
     const esFeriado = it.impact === 'Holiday';
     const previsionNum = toNum(String(it.forecast || '').replace(/[%KMB]/gi, ''));
     const anteriorNum = toNum(String(it.previous || '').replace(/[%KMB]/gi, ''));
@@ -524,7 +483,7 @@ async function obtenerDeNasdaq(fechaObjetivoStr, debug, env) {
       const guardada = await kv.get(NASDAQ_KV_PREFIX + fechaObjetivoStr, 'json');
       if (guardada && Array.isArray(guardada.filas)) {
         if (debug && debug[fechaObjetivoStr]) debug[fechaObjetivoStr].respaldoKV = guardada.guardado;
-        return guardada.filas;
+        return soloEEUU(guardada.filas);
       }
     } catch (_) { /* sin respaldo */ }
   }
@@ -547,7 +506,7 @@ async function obtenerDeNasdaqDirecto(fechaObjetivoStr, debug) {
     if (debug) debug[fechaObjetivoStr] = { status: resp.status };
     if (!resp.ok) return null;
     const data = await resp.json();
-    const filas = (data && data.data && Array.isArray(data.data.rows)) ? data.data.rows : [];
+    const filas = soloEEUU(data && data.data && Array.isArray(data.data.rows) ? data.data.rows : []);
     if (debug) {
       debug[fechaObjetivoStr].filas = filas.length;
       // volcado de nombres+país tal cual los manda Nasdaq (solo con ?debug=1) - para poder ver
@@ -561,16 +520,6 @@ async function obtenerDeNasdaqDirecto(fechaObjetivoStr, debug) {
     if (debug) debug[fechaObjetivoStr] = { error: String(err) };
     return null;
   }
-}
-
-function paisNasdaqEsperado(evFF) {
-  const t = String(evFF.evento || '').toLowerCase();
-  if (evFF.divisa === 'USD') return 'united states';
-  if (t.startsWith('german')) return 'germany';
-  if (t.startsWith('french')) return 'france';
-  if (t.startsWith('italian')) return 'italy';
-  if (t.startsWith('spanish')) return 'spain';
-  return 'euro zone';
 }
 
 function limpiaValorNasdaq(v) {
@@ -595,13 +544,10 @@ function normalizaNombreEvento(s) {
     .replace(/\s+(m\/m|q\/q|y\/y|3m\/3m)$/, '').trim();
 }
 
-// alias explícito de ALIAS_FF_A_NASDAQ (puede depender de la divisa) o null
+// alias explícito de ALIAS_FF_A_NASDAQ o null
 function aliasNasdaqPara(evFF) {
   const claveFF = String(evFF.evento || '').trim().toLowerCase();
-  const alias = ALIAS_FF_A_NASDAQ[claveFF];
-  if (!alias) return null;
-  if (typeof alias === 'string') return alias;
-  return alias[evFF.divisa] || null;
+  return ALIAS_FF_A_NASDAQ[claveFF] || null;
 }
 
 function buscaFilaNasdaq(evFF, filasDelDia) {
@@ -611,11 +557,10 @@ function buscaFilaNasdaq(evFF, filasDelDia) {
   // ej. "ISM Manufacturing PMI", "JOLTS Job Openings", "Chicago PMI", "Factory Orders m/m")
   const aliasNasdaq = aliasNasdaqPara(evFF) || normalizaNombreEvento(evFF.evento);
   if (!aliasNasdaq) return null;
-  const paisEsperado = paisNasdaqEsperado(evFF);
   const candidatas = filasDelDia.filter((f) => {
     const nombre = normalizaNombreEvento(f.eventName);
     const pais = String(f.country || '').trim().toLowerCase();
-    return nombre === aliasNasdaq && pais === paisEsperado;
+    return nombre === aliasNasdaq && pais === 'united states';
   });
   if (candidatas.length === 0) return null;
   if (candidatas.length === 1) return candidatas[0];
@@ -974,17 +919,16 @@ function importanciaFinal(ev) {
 // Nasdaq no trae importancia - se asigna por nombre con las listas de abajo (mismo criterio que
 // usa FF para los indicadores más conocidos); lo que no está en ninguna lista queda en 1 estrella.
 const PAIS_NASDAQ_A_DIVISA = {
-  'united states': 'USD', 'euro zone': 'EUR', 'germany': 'EUR', 'france': 'EUR', 'italy': 'EUR', 'spain': 'EUR',
+  'united states': 'USD',
 };
 const NASDAQ_IMPORTANCIA_3 = {
   USD: ['nonfarm payrolls', 'unemployment rate', 'average hourly earnings', 'cpi', 'core cpi', 'ppi', 'core ppi',
     'retail sales', 'core retail sales', 'initial jobless claims', 'ism manufacturing pmi', 'ism non-manufacturing pmi',
     'gdp', 'gdp growth rate', 'pce price index', 'core pce price index', 'fed interest rate decision',
     'interest rate decision', 'fomc statement', 'fomc press conference', 'cb consumer confidence'],
-  EUR: ['ecb interest rate decision', 'deposit facility rate', 'main refinancing rate', 'ecb press conference', 'ecb monetary policy statement'],
 };
 const NASDAQ_IMPORTANCIA_2_PATRONES = [/pmi/, /jolts/, /\badp\b/, /michigan/, /durable/, /housing starts/, /building permits/,
-  /home sales/, /speaks/, /zew/, /\bifo\b/, /industrial production/, /philadelphia fed/, /empire state/, /crude oil inventories/,
+  /home sales/, /speaks/, /industrial production/, /philadelphia fed/, /empire state/, /crude oil inventories/,
   /consumer confidence/, /trade balance/, /fomc meeting minutes/, /\bcpi\b/, /\bgdp\b/, /unemployment/, /retail sales/, /\bppi\b/];
 // ruido que Nasdaq trae y Forex Factory no muestra (posiciones CFTC, IPC de cada estado alemán,
 // subastas de letras, hipotecas MBA, detalle de la EIA, etc.) - no se muestra

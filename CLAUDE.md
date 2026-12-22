@@ -84,6 +84,9 @@ recuerda en `skc-fut-comisiones`. Direcciones, favoritos y widgets viejos de Mi 
 **Sin "Bienvenido a..." en las categorías (22-dic-2026)**: el banner ya dice el nombre; debajo va directo la descripción. No volver a
 ponerlo (`.section-intro-title` sigue en uso para los títulos de las Guías).
 
+**Calendario Económico: SOLO Estados Unidos (22-dic-2026, pedido de Juan)**: sin filtro de divisa y sin guardar nada de Europa ni de
+otros países (robot, Supabase, KV y Worker filtran). No volver a agregarlos.
+
 **Título de cada herramienta/indicador (`.calc-head`)**: SIEMPRE centrado (3 columnas, las de los lados iguales; ≤1100px va
 debajo del logo) y su ícono (`.calc-title-emoji`) con `var(--accent)`, nunca `color:initial` (salía negro).
 

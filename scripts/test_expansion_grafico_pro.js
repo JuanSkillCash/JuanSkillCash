@@ -107,7 +107,7 @@ async function noOverflow(pg){ return pg.evaluate(() => document.documentElement
 
 const CAL_FIX = { eventos: [
   { id: 'e1', fechaUTC: new Date(Date.now() + 3 * 3600e3).toISOString(), divisa: 'USD', evento: 'Nonfarm Payrolls', eventoES: 'Nóminas no agrícolas', importancia: 3, actual: null, prevision: '180K', anterior: '175K' },
-  { id: 'e2', fechaUTC: new Date(Date.now() + 26 * 3600e3).toISOString(), divisa: 'EUR', evento: 'ECB Rate', eventoES: 'Tasa del BCE', importancia: 3, actual: null, prevision: '2.15%', anterior: '2.15%' }] };
+  { id: 'e2', fechaUTC: new Date(Date.now() + 26 * 3600e3).toISOString(), divisa: 'USD', evento: 'Federal Funds Rate', eventoES: 'Decisión de tasas de la Fed', importancia: 3, actual: null, prevision: '2.15%', anterior: '2.15%' }] };
 const PNG1 = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAYAAADED76LAAAAI0lEQVR4nGNkYGD4z0AEYBzVSFUNjKMaqaqBcVQjVTUwAgB0VQIJ5dzq+gAAAABJRU5ErkJggg==', 'base64');
 const nDraw = pg => pg.evaluate(() => gpDraw.count());
 const tool = pg => pg.evaluate(() => gpDraw.getTool());
