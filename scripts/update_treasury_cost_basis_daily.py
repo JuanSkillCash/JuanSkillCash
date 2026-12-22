@@ -231,12 +231,10 @@ def build_company_series(txs: list[dict]) -> list[tuple]:
     return series
 
 
-def delete_all_rows():
-    # la tabla la llena solo este robot y se reconstruye completa cada corrida - se borra todo
-    # antes de insertar en vez de solo hacer upsert, para que un run anterior con datos malos
-    # (ej. el bug de fechas que una vez dejo 90323 dias de basura) no deje filas huerfanas que un
-    # upsert nunca borra
-    url = f"{SUPABASE_URL}/rest/v1/{TABLE}?date=gte.1900-01-01"
+def delete_rows_outside(desde: str, hasta: str):
+    # la tabla la llena solo este robot y se reconstruye completa cada corrida (un dia por fila, sin huecos): lo que
+    # quede por fuera del rango es de una corrida vieja con datos malos (una vez dejo 90323 dias de basura)
+    url = f"{SUPABASE_URL}/rest/v1/{TABLE}?or=(date.lt.{desde},date.gt.{hasta})"
     headers = {
         "apikey": SUPABASE_KEY,
         "Authorization": f"Bearer {SUPABASE_KEY}",
@@ -346,8 +344,10 @@ def main():
         log.info(f"avg_cost_basis_usd en el historico: min=${min(costs):,.0f} max=${max(costs):,.0f} hoy=${costs[-1]:,.0f}")
         log.info(f"cost_basis_std_usd hoy: ${rows[-1]['cost_basis_std_usd']:,.0f} ({rows[-1]['cost_basis_std_usd'] / rows[-1]['avg_cost_basis_usd'] * 100:.1f}% del costo base)")
 
-    delete_all_rows()
+    # primero sube lo nuevo y despues borra lo que quede por fuera del rango: asi la tabla nunca queda vacia a la mitad, y
+    # se van tambien las filas basura con fechas anteriores a 1900 (el filtro viejo empezaba en 1900 y no las veia)
     upsert_rows(rows)
+    delete_rows_outside(rows[0]["date"], rows[-1]["date"])
     log.info(f"{len(rows)} dias actualizados a partir de {len(company_series)} empresas")
 
 

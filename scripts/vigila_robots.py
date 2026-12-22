@@ -59,7 +59,11 @@ DATOS = (
         ("Google Trends", "google_trends_history", {}, "date", 40),
         ("STH-MVRV", "sth_mvrv_history", {}, "date", 3),
         ("Supply en pérdida por época", "epoch_profit_loss_daily", {}, "date", 3),
-        ("Costo de producción", "cost_of_production_history", {}, "date", 4),
+        # columna por columna: en dic-2026 la fecha avanzaba pero la dificultad, las comisiones y el precio llegaban vacios
+        ("Pulso de Fondo: dificultad", "cost_of_production_history", {"difficulty": "not.is.null"}, "date", 4),
+        ("Pulso de Fondo: comisiones", "cost_of_production_history", {"fees_btc": "not.is.null"}, "date", 4),
+        ("Pulso de Fondo: bloques", "cost_of_production_history", {"blocks_mined": "not.is.null"}, "date", 4),
+        ("Pulso de Fondo: precio", "cost_of_production_history", {"price_usd": "not.is.null"}, "date", 4),
         ("Miedo y Codicia en vivo", "cmc_fng_latest", {}, "update_time", 1),
         ("Calendario económico", "economic_calendar_ff_cache", {}, "actualizado", 1),
         ("Noticias", "news_archive", {}, "inserted_at", 1),
@@ -85,6 +89,9 @@ ROBOTS = {
     "award-colm-leaderboard-weekly.yml": ("Premios semanales de Sharkoins", 180),
     "award-colm-leaderboard-monthly.yml": ("Premios mensuales de Sharkoins", 770),
 }
+# el calendario tal como lo recibe la pagina (el robot puede ir bien y aun asi faltar el dato "Actual")
+CALENDARIO = "https://skillcash-calendario.juanchodigital86.workers.dev/?paises=US"
+HORAS_SIN_ACTUAL = 6
 # estos NO se vigilan a si mismos ni necesitan aviso
 SIN_VIGILAR = {"vigila-robots.yml"}
 # el Worker de Cloudflare (workers/cron-dispatcher) lanza este cada 15 min: si deja de lanzarlo, se paro el reloj de todos
@@ -157,6 +164,16 @@ def robots_parados(lecturas: list[tuple], ahora: datetime) -> dict[str, str]:
         desde = f"no termina bien desde el {_fecha(buena.date())}" if buena else "nunca ha terminado bien"
         mal[f"robot:{archivo}"] = f"{nombre}: {desde}; {porque}"
     return mal
+
+
+def calendario_sin_actual(eventos: list[dict], ahora: datetime) -> dict[str, str]:
+    """Eventos de impacto medio o alto, con prevision, que pasaron hace mas de HORAS_SIN_ACTUAL y siguen sin dato."""
+    faltan = [e.get("eventoES") or e["evento"] for e in eventos
+              if e.get("importancia", 0) >= 2 and e.get("prevision") and e.get("actual") is None
+              and datetime.fromisoformat(e["fechaUTC"].replace("Z", "+00:00")) < ahora - timedelta(hours=HORAS_SIN_ACTUAL)]
+    if not faltan:
+        return {}
+    return {"dato:calendario-actual": f"Calendario económico: sin dato \"Actual\" en {len(faltan)} evento(s): " + ", ".join(faltan[:4])}
 
 
 def decide(problemas: dict[str, str], estado: dict, hoy: date) -> tuple[str | None, dict]:
@@ -262,6 +279,11 @@ def main(modo: str) -> int:
     ahora = datetime.now(timezone.utc)
     datos, robots = lee_datos(), lee_robots()
     problemas = {**datos_atrasados(datos, ahora.date()), **robots_parados(robots, ahora), **reloj_parado(ahora)}
+    try:
+        problemas |= calendario_sin_actual(_pide(CALENDARIO).get("eventos", []), ahora)
+    except Exception as e:
+        print(f"no pude leer el calendario: {e}")
+        problemas["dato:calendario"] = "Calendario económico: no responde"
     print(f"Revisados {len(datos)} datos y {len(robots)} robots: {len(problemas)} problema(s)")
     for t in problemas.values():
         print(" -", t)

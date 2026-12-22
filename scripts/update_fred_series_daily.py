@@ -87,7 +87,8 @@ def derive_fomc_decisions(dff_rows: list[dict]) -> list[dict]:
     decisions = []
     prev_value = None
     for row in ordered:
-        if prev_value is not None and row["value"] != prev_value:
+        # DFF es la tasa EFECTIVA: se mueve 0.01 casi a diario. Una decision de la Fed es de 0.25 (o mas)
+        if prev_value is not None and abs(row["value"] - prev_value) >= 0.2:
             decisions.append({"date": row["date"], "old_rate": prev_value, "new_rate": row["value"]})
         prev_value = row["value"]
     return decisions

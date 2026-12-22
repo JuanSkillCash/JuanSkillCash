@@ -27,6 +27,13 @@ r = V.robots_parados([("a.yml", "A", 8, H(24 * 18), "failure"), ("b.yml", "B", 8
 t("robot que falla, que no corre, que nunca sirvio", "desde el 4 dic; la última corrida falló" in r["robot:a.yml"] and "no ha vuelto a correr" in r["robot:b.yml"]
   and "nunca" in r["robot:c.yml"] and "no pude revisar" in r["robot:d.yml"], r)
 
+from datetime import datetime as _dt, timezone as _tz
+E = lambda h, **k: {"eventoES": "PCE", "evento": "PCE", "importancia": 3, "prevision": "0,2%", "actual": None, "fechaUTC": f"2026-12-22T{h:02d}:30:00.000Z", **k}
+AH = _dt(2026, 12, 22, 21, 0, tzinfo=_tz.utc)
+c = V.calendario_sin_actual([E(13), E(16), E(13, actual="0,2%"), E(13, importancia=1), E(13, prevision=None)], AH)
+t("calendario: solo cuenta el que ya deberia tener dato", "1 evento(s): PCE" in c.get("dato:calendario-actual", ""), c)
+t("calendario al dia = nada", V.calendario_sin_actual([E(13, actual="1")], AH) == {})
+
 P = {"dato:Dom": "Dom: último dato del 4 dic (hace 18 días)"}
 m, e = V.decide({}, {}, HOY)
 t("todo bien = silencio", m is None and e == {}, m)

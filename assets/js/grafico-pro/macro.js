@@ -50,7 +50,7 @@ const fredRaw = id => rawSeries('fr|' + id, async () => {
 }, 30 * 6e4);
 const tvRaw = sym => rawSeries('tv|' + sym, async () => {
   const rows = await sbRows('macro_tv_history', 'datetime,value', 'symbol=eq.' + encodeURIComponent(sym), 'datetime.asc');
-  return dedupe(rows.map(r => { const v = +r.value; return { t: dayOf(r.datetime), o: v, h: v, l: v, c: v }; }));
+  return dedupe(rows.map(r => { const v = +r.value; return { t: dayOf(new Date(Date.parse(r.datetime) + 4 * 36e5).toISOString()), o: v, h: v, l: v, c: v }; })); // +4 h: la vela del lunes abre el domingo en la noche
 }, 30 * 6e4);
 function dedupe(pts){
   const m = new Map(); pts.forEach(p => { if(isFinite(p.t) && isFinite(p.c)) m.set(p.t, p); });

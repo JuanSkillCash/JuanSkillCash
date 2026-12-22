@@ -4808,111 +4808,56 @@ const DOM_LIVE_LABELS = { btc: 'BTC', eth: 'ETH', usdt: 'USDT', usdc: 'USDC' };
 // (tabla cryptocap_history: symbol tipo "CRYPTOCAP:BTC.D", una fila por día, se actualiza sola
 // todos los días) — a diferencia de domRows (canasta CoinGecko limitada a ~12 meses), esto tiene
 // el historial completo desde que TradingView empezó a calcular cada símbolo
-let cryptocapSeriesCache = {};
-async function fetchCryptocapSeries(symbolFull){
-  if(cryptocapSeriesCache[symbolFull]) return cryptocapSeriesCache[symbolFull];
-  const rows = [];
-  const pageSize = 1000;
-  // los indicadores que combinan 2-4 símbolos (Euforia de Altcoins, Valoración Relativa,
-  // Descompresión Cripto) disparan varias páginas de varios símbolos en paralelo al cargar —
-  // una sola de esas peticiones fallando por un hipo momentáneo de Supabase tumba todo el
-  // Promise.all. Con reintentos, un fallo puntual en una sola página ya no arruina el indicador
-  // completo
-  for(let from = 0; ; from += pageSize){
-    const { data, error } = await withRetry(() => sbClient
-      .from('cryptocap_history')
-      .select('datetime,close')
-      .eq('symbol', symbolFull)
-      .order('datetime', { ascending: true })
-      .range(from, from + pageSize - 1), 3, 500);
-    if(error) throw error;
-    if(!data || data.length === 0) break;
-    rows.push(...data);
-    if(data.length < pageSize) break;
+// trae TODAS las filas de una serie. Supabase entrega maximo 1000 por pedido: la primera pagina dice cuantas hay y las
+// demas se piden al mismo tiempo (antes iban una detras de otra: la tasa de la Fed eran ~26 pedidos en fila)
+async function sbSeriesRows(table, dateCol, valueCol, filterCol, filterVal){
+  const pageSize = 1000, rows = [];
+  const page = (from, count) => withRetry(async () => {
+    const r = await sbClient.from(table).select(dateCol + ',' + valueCol, count ? { count: 'exact' } : undefined)
+      .eq(filterCol, filterVal).order(dateCol, { ascending: true }).range(from, from + pageSize - 1);
+    if(r.error) throw r.error;
+    return r;
+  }, 3, 500);
+  const first = await page(0, true);
+  rows.push(...(first.data || []));
+  const starts = [];
+  for(let from = pageSize; from < (first.count || 0); from += pageSize) starts.push(from);
+  for(let i = 0; i < starts.length; i += 6){
+    (await Promise.all(starts.slice(i, i + 6).map(f => page(f)))).forEach(r => rows.push(...(r.data || [])));
   }
-  const series = rows
-    .map(r => ({ t: Date.parse(r.datetime), c: Number(r.close) }))
-    .filter(r => isFinite(r.t) && isFinite(r.c));
-  cryptocapSeriesCache[symbolFull] = series;
-  return series;
+  return rows.map(r => ({ t: Date.parse(r[dateCol]), c: Number(r[valueCol]) })).filter(r => isFinite(r.t) && isFinite(r.c));
+}
+// una serie se pide una sola vez aunque la usen varios graficos a la vez; si falla, el siguiente intento vuelve a pedirla
+function cachedSeries(cache, key, load){
+  if(!cache[key]) cache[key] = load().catch(err => { delete cache[key]; throw err; });
+  return cache[key];
+}
+let cryptocapSeriesCache = {};
+function fetchCryptocapSeries(symbolFull){
+  return cachedSeries(cryptocapSeriesCache, symbolFull, () => sbSeriesRows('cryptocap_history', 'datetime', 'close', 'symbol', symbolFull));
 }
 // series macro de FRED (Federal Reserve Economic Data) ya guardadas en Supabase por el robot
 // diario (tabla fred_series_history: series_id, date, value) - se usa aqui solo para traer el
 // balance de la Fed (WALCL) como referencia superpuesta en OTHERS/BTC, pero sirve para cualquier
 // otra serie de esa tabla
 let fredSeriesCache = {};
-async function fetchFredSeries(seriesId){
-  if(fredSeriesCache[seriesId]) return fredSeriesCache[seriesId];
-  const rows = [];
-  const pageSize = 1000;
-  for(let from = 0; ; from += pageSize){
-    const { data, error } = await withRetry(() => sbClient
-      .from('fred_series_history')
-      .select('date,value')
-      .eq('series_id', seriesId)
-      .order('date', { ascending: true })
-      .range(from, from + pageSize - 1), 3, 500);
-    if(error) throw error;
-    if(!data || data.length === 0) break;
-    rows.push(...data);
-    if(data.length < pageSize) break;
-  }
-  const series = rows
-    .map(r => ({ t: Date.parse(r.date), c: Number(r.value) }))
-    .filter(r => isFinite(r.t) && isFinite(r.c));
-  fredSeriesCache[seriesId] = series;
-  return series;
+function fetchFredSeries(seriesId){
+  return cachedSeries(fredSeriesCache, seriesId, () => sbSeriesRows('fred_series_history', 'date', 'value', 'series_id', seriesId));
 }
 // igual que fetchFredSeries pero para la tabla macro_tv_history (DXY, PMI de EEUU - via
 // TradingView/tvdatafeed, no FRED)
 let macroTvSeriesCache = {};
-async function fetchMacroTvSeries(symbolFull){
-  if(macroTvSeriesCache[symbolFull]) return macroTvSeriesCache[symbolFull];
-  const rows = [];
-  const pageSize = 1000;
-  for(let from = 0; ; from += pageSize){
-    const { data, error } = await withRetry(() => sbClient
-      .from('macro_tv_history')
-      .select('datetime,value')
-      .eq('symbol', symbolFull)
-      .order('datetime', { ascending: true })
-      .range(from, from + pageSize - 1), 3, 500);
-    if(error) throw error;
-    if(!data || data.length === 0) break;
-    rows.push(...data);
-    if(data.length < pageSize) break;
-  }
-  const series = rows
-    .map(r => ({ t: Date.parse(r.datetime), c: Number(r.value) }))
-    .filter(r => isFinite(r.t) && isFinite(r.c));
-  macroTvSeriesCache[symbolFull] = series;
-  return series;
+function fetchMacroTvSeries(symbolFull){
+  // la vela del dolar abre la noche anterior (21:00-23:00 UTC): sin correrla, la del lunes salia con fecha de domingo
+  return cachedSeries(macroTvSeriesCache, symbolFull, () => sbSeriesRows('macro_tv_history', 'datetime', 'value', 'symbol', symbolFull)
+    .then(rows => rows.map(p => ({ t: Math.floor((p.t + 4 * 3600000) / 86400000) * 86400000, c: p.c }))));
 }
 // igual que fetchFredSeries/fetchMacroTvSeries pero para la tabla google_trends_history (interes
 // de busqueda en Google Trends por termino) - ver backfill_google_trends.py para el detalle de
 // por que no hay una API oficial para esto y como se trae
 let googleTrendsSeriesCache = {};
-async function fetchGoogleTrendsSeries(term){
-  if(googleTrendsSeriesCache[term]) return googleTrendsSeriesCache[term];
-  const rows = [];
-  const pageSize = 1000;
-  for(let from = 0; ; from += pageSize){
-    const { data, error } = await withRetry(() => sbClient
-      .from('google_trends_history')
-      .select('date,value')
-      .eq('term', term)
-      .order('date', { ascending: true })
-      .range(from, from + pageSize - 1), 3, 500);
-    if(error) throw error;
-    if(!data || data.length === 0) break;
-    rows.push(...data);
-    if(data.length < pageSize) break;
-  }
-  const series = rows
-    .map(r => ({ t: Date.parse(r.date), c: Number(r.value) }))
-    .filter(r => isFinite(r.t) && isFinite(r.c));
-  googleTrendsSeriesCache[term] = series;
-  return series;
+function fetchGoogleTrendsSeries(term){
+  return cachedSeries(googleTrendsSeriesCache, term, () => sbSeriesRows('google_trends_history', 'date', 'value', 'term', term));
 }
 // une N series [{t,c}] (de frecuencias distintas - ej. una mensual y otra semanal) sobre la
 // UNION de todas sus fechas, "manteniendo" (forward-fill) el ultimo valor conocido de cada una -
