@@ -4879,28 +4879,12 @@ body:has(.sidebar.mobile-open) #pwaInstallBtn{display:none !important}
   .sb-brand-shark,.sb-top .sb-toggle,.sb-identity-row,.sb-dock-btn,.sb-item-section,.sb-cat-label{transition:none !important}
 }
 
-/* ===================== MENU LATERAL - ACABADO PREMIUM "CONSOLA DE CRISTAL" (Juan, dic-2026, fase 2) =====================
+/* ===================== MENU LATERAL - ACABADO PREMIUM (Juan, dic-2026, fase 3: "parece algo aparte de la pagina") =====================
    SOLO materiales: fondos, bordes, sombras, luz y transiciones. Ninguna regla de aqui cambia medidas, posiciones,
-   textos ni iconos (comprobado elemento por elemento antes/despues). Cada nivel tiene su PROPIO material (en la fase 1
-   todos compartian receta y por eso casi no se notaba):
-     1 marco   = bisel de metal de 6px con tramos de luz (.sidebar::before) + espesor del cristal (.sidebar::after)
-     2 interior= cristal hondo y limpio            3 perfil = losa elevada, con los datos en un hueco
-     4 campos  = ranuras talladas                  5 opciones = laminas con el icono en un medallon
-     6 botones = lentes: anillo de metal + cupula de cristal (::before), sobre una bandeja hundida
+   textos ni iconos. Regla de oro: el menu usa los MISMOS materiales que los paneles del dashboard (Panorama,
+   Sesiones): borde fino de 1px con el acento, interior indigo oscuro, tarjetas con el degradado de --grad-caja.
+   Nada de marcos gruesos, metal ni un azul propio: eso lo hacia ver pegado encima de la pagina.
    Los degradados no se pueden animar: los hover animan sombras y opacidad. */
-/* OCEANIC LUXURY: paleta PROPIA del menu lateral (computador y celular). Vive en .sidebar (no en :root) a
-   proposito: no debe llegar al dashboard, que conserva sus azules originales (Juan, 22-dic-2026). */
-.sidebar{
-  --oceanic-abismo:#07152B;      /* fondo */
-  --oceanic-cristal:#0D2341;     /* paneles */
-  --oceanic-acero:#163354;       /* superficies elevadas */
-  --oceanic-electrico:#36A9E8;   /* acentos: iconos, indicadores, enlaces, activo. NO textos normales */
-  --oceanic-hielo:#8CCCF4;       /* reflejos */
-  --oceanic-borde:#31577C;
-  --oceanic-texto:#FFFFFF;       /* titulos, nombres de herramientas, texto principal */
-  --oceanic-texto2:#D6E2F0;
-  --oceanic-texto3:#A9BBD0;
-}
 /* papeles de material del menu, derivados del tema activo (temas claros aqui; oscuros justo debajo) */
 .sidebar{
   --sb-luz:color-mix(in srgb, var(--sb-glow) 55%, var(--accent));      /* luz */
@@ -4914,8 +4898,6 @@ body:has(.sidebar.mobile-open) #pwaInstallBtn{display:none !important}
   --sb-vivo:color-mix(in srgb, var(--sb-luz) 17%, #ffffff);            /* cristal encendido */
   --sb-medio:color-mix(in srgb, var(--sb-luz) 9%, #ffffff);
   --sb-pozo:color-mix(in srgb, var(--sb-base) 84%, var(--sb-luz));     /* huecos */
-  --sb-metal:color-mix(in srgb, var(--sb-luz) 48%, #ffffff);           /* metal */
-  --sb-metal-lo:color-mix(in srgb, var(--sb-luz) 30%, #dfe4ea);
   --sb-barra:var(--cat-cyan);                                          /* barra de progreso */
 }
 :root:not([data-tono="claro"]) .sidebar{
@@ -4929,262 +4911,165 @@ body:has(.sidebar.mobile-open) #pwaInstallBtn{display:none !important}
   --sb-vivo:color-mix(in srgb, var(--sb-luz) 34%, var(--sb-base));
   --sb-medio:color-mix(in srgb, var(--sb-luz) 13%, var(--sb-base));
   --sb-pozo:color-mix(in srgb, var(--sb-base) 36%, #000);
-  --sb-metal:color-mix(in srgb, var(--sb-luz) 50%, var(--sb-base));
-  --sb-metal-lo:color-mix(in srgb, var(--sb-base) 48%, #000);
 }
-/* tema Original = Oceanic Luxury. applySkcTheme no marca que tema esta puesto: sin --accent en linea es el
-   de fabrica; si se vuelve a elegir desde el selector queda en linea con su acento (#5b8def). Si ese acento
-   cambia en SKC_THEMES, cambiarlo tambien aqui. Los demas temas conservan sus colores.
-   --sb-vivo/medio/pozo son la paleta llevada a azul limpio e intenso: los tonos planos se veian apagados. */
+/* tema Original: los azules del dashboard (los de --grad-caja: #211f78 -> #0c1034). applySkcTheme no marca que tema
+   esta puesto: sin --accent en linea es el de fabrica; si se vuelve a elegir queda en linea con su acento
+   (#5b8def). Si ese acento cambia en SKC_THEMES, cambiarlo tambien aqui. */
 :root:is(:not([style*="--accent"]),[style*="--accent: #5b8def"]) .sidebar{
-  --sb-base:var(--oceanic-cristal);--sb-bar:#0a1f42;--sb-pie:#050f24;
-  --sb-vivo:#1553a0;--sb-medio:#0f3268;--sb-pozo:#030b1c;--sb-metal:#3f7fbd;--sb-metal-lo:#081a36;
-  --sb-glow:var(--oceanic-electrico);--sb-luz:var(--oceanic-electrico);--sb-title:var(--oceanic-electrico);--accent:var(--oceanic-electrico);
-  --sb-ice:var(--oceanic-hielo);--sb-barra:var(--oceanic-electrico);
-  --sb-titulo:var(--oceanic-texto);--white:var(--oceanic-texto);--muted2:var(--oceanic-texto2);--muted:var(--oceanic-texto3);
+  --sb-bar:#0b102b;--sb-pie:#090d21;--sb-vivo:#1d2276;--sb-medio:#121748;--sb-barra:var(--sb-glow);--sb-pozo:#070918;--sb-titulo:var(--white);
 }
 
-/* ================= NIVEL 1-2: marco e interior ================= */
+/* ================= NIVEL 1-2: panel, igual a los paneles del dashboard ================= */
 .sidebar{
   background:
-    linear-gradient(180deg, var(--sb-bar) 0, var(--sb-bar) 34%, var(--sb-pie) 100%) padding-box,
-    linear-gradient(160deg, var(--sb-ice) 0%, var(--sb-metal) 8%, var(--sb-metal-lo) 34%, var(--sb-metal-lo) 60%, var(--sb-metal) 84%, color-mix(in srgb, var(--sb-ice) 60%, var(--sb-metal)) 100%) border-box !important;
-  backdrop-filter:none;-webkit-backdrop-filter:none;   /* cristal simulado: sin costo de desenfoque */
-  box-shadow:
-    0 0 0 1px var(--sb-sh),
-    0 3px 6px var(--sb-sh2),
-    0 24px 40px -14px var(--sb-sh),
-    0 54px 90px -26px var(--sb-sh),
-    -12px -10px 34px -22px color-mix(in srgb, var(--sb-luz) 46%, transparent),
-    14px 26px 40px -28px color-mix(in srgb, var(--sb-luz) 48%, transparent) !important;
-}
-/* Las dos capas del marco son "sticky" de alto completo con margen negativo igual (ocupan 0 px): quedan quietas
-   sobre las barras fijas mientras la lista corre por debajo. No reciben clicks. */
-.sidebar::before,.sidebar::after{content:'';position:sticky;z-index:9;flex-shrink:0;pointer-events:none;box-sizing:border-box;--sb-alto:calc(100vh - 30px);height:var(--sb-alto)}
-/* bisel de metal: un aro de 6px (mascara) con la luz concentrada en 3 tramos, no en todo el perimetro */
-.sidebar::before{
-  top:0;margin-bottom:calc(-1 * var(--sb-alto));border-radius:25px;padding:6px;
-  background:
-    radial-gradient(130px 95px at 13% 0, color-mix(in srgb, var(--sb-ice) 78%, transparent), color-mix(in srgb, var(--sb-luz) 36%, transparent) 44%, transparent 100%),
-    radial-gradient(40px 110px at 100% 34%, color-mix(in srgb, var(--sb-luz) 58%, transparent), transparent 100%),
-    radial-gradient(110px 80px at 84% 100%, color-mix(in srgb, var(--sb-luz) 52%, transparent), transparent 100%),
-    radial-gradient(40px 90px at 0 74%, color-mix(in srgb, var(--sb-luz) 30%, transparent), transparent 100%),
-    linear-gradient(90deg, color-mix(in srgb, var(--sb-metal) 55%, var(--sb-metal-lo)) 0, var(--sb-metal-lo) 5px, var(--sb-metal-lo) calc(100% - 5px), color-mix(in srgb, var(--sb-metal) 55%, var(--sb-metal-lo)) 100%);
-  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;
-  mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);
-}
-/* espesor del cristal: luz que entra por los lados (sin reflejos cruzados: pasarian por encima de la foto) */
-.sidebar::after{
-  bottom:0;margin-top:calc(-1 * var(--sb-alto));border-radius:25px;border:6px solid transparent;
-  background:
-    linear-gradient(90deg, color-mix(in srgb, var(--sb-vivo) 30%, transparent), transparent 8px, transparent calc(100% - 8px), color-mix(in srgb, var(--sb-vivo) 24%, transparent)) padding-box;
-}
-@media (min-width:861px){ .sidebar.collapsed::before,.sidebar.collapsed::after{display:none} }
-@media (max-width:860px){
-  .sidebar::before,.sidebar::after{--sb-alto:calc(100dvh - 22px);border-radius:23px}
+    linear-gradient(180deg, var(--sb-bar), var(--sb-pie)) !important;
+  border-color:color-mix(in srgb, var(--accent) 26%, transparent) !important;
+  backdrop-filter:none;-webkit-backdrop-filter:none;
+  box-shadow:inset 0 1px 0 var(--sb-brillo2),0 30px 70px -26px var(--sb-sh) !important;
 }
 
 /* barras fijas: mismo color del panel y bordes difuminados, para que no se vea un corte */
-.sb-top{background:radial-gradient(95% 50px at 30% 0, color-mix(in srgb, var(--sb-vivo) 62%, transparent), transparent 100%), var(--sb-bar)}
+.sb-top{background:var(--sb-bar)}
 .sb-top::after{content:'';position:absolute;left:0;right:0;top:100%;height:16px;z-index:-1;pointer-events:none;
   background:linear-gradient(180deg, var(--sb-bar) 0, var(--sb-bar) 11px, transparent 100%)}
 .sb-search-wrap{background:linear-gradient(180deg, transparent 0, var(--sb-bar) 10px)}
 .sb-search-wrap::after{content:'';position:absolute;left:0;right:0;top:100%;height:12px;z-index:-1;pointer-events:none;
   background:linear-gradient(180deg, var(--sb-bar), transparent)}
 
-/* ================= NIVEL 6: controles circulares = lentes ================= */
+/* ================= controles circulares (como la campanita del dashboard) ================= */
 .sb-top .sb-home-btn,.sb-top .sb-toggle,.sb-search-wrap .sb-cat-toggle-all,.sb-dock-btn{
-  --aro:4px;isolation:isolate;
-  border:1px solid transparent !important;
-  background:
-    linear-gradient(155deg, color-mix(in srgb, var(--sb-metal) 82%, var(--sb-ice)) 0%, var(--sb-metal) 18%, var(--sb-metal-lo) 52%, var(--sb-metal-lo) 66%, var(--sb-metal) 100%) padding-box,
-    linear-gradient(165deg, var(--sb-ice) 0%, var(--sb-metal) 30%, var(--sb-metal-lo) 62%, var(--sb-metal) 100%) border-box !important;
+  --aro:1px;isolation:isolate;
+  border:1px solid color-mix(in srgb, var(--accent) 34%, transparent) !important;
+  background:var(--sb-pozo) !important;
   color:var(--white);
   box-shadow:
-    0 0 0 1.5px var(--sb-sh2),
-    0 1px 0 1.5px var(--sb-brillo2),
-    0 7px 12px -3px var(--sb-sh),
+    0 5px 12px -4px var(--sb-sh),
     0 0 0 0 color-mix(in srgb, var(--sb-luz) 0%, transparent) !important;
   transition:box-shadow .3s ease,color .3s ease;
 }
 .sb-top .sb-home-btn,.sb-top .sb-toggle{position:relative !important}
 .sb-search-wrap .sb-cat-toggle-all,.sb-dock-btn{position:relative}
-.sb-dock-btn{--aro:5px}
-/* la cupula: brillo en media luna arriba, luz que se junta abajo, canto hundido */
+/* luz suave de adentro */
 :is(.sb-top .sb-home-btn,.sb-top .sb-toggle,.sb-search-wrap .sb-cat-toggle-all,.sb-dock-btn)::before{
   content:'';position:absolute;inset:calc(var(--aro) - 1px);z-index:-1;border-radius:50%;pointer-events:none;
-  background:
-    radial-gradient(62% 36% at 50% 13%, color-mix(in srgb, var(--sb-ice) 62%, transparent) 0%, color-mix(in srgb, var(--sb-ice) 14%, transparent) 72%, transparent 100%),
-    radial-gradient(74% 48% at 50% 104%, color-mix(in srgb, var(--sb-luz) 78%, transparent), transparent 100%),
-    radial-gradient(circle at 50% 38%, var(--sb-vivo) 0%, var(--sb-medio) 48%, var(--sb-pozo) 100%);
-  box-shadow:0 0 0 1.5px var(--sb-pozo),inset 0 -1px 1px color-mix(in srgb, var(--sb-ice) 30%, transparent),inset 0 0 0 0 color-mix(in srgb, var(--sb-luz) 0%, transparent);
+  background:radial-gradient(100% 70% at 70% 0, color-mix(in srgb, var(--sb-vivo) 60%, transparent), transparent 100%);
+  box-shadow:inset 0 1px 0 var(--sb-brillo2),inset 0 0 0 0 color-mix(in srgb, var(--sb-luz) 0%, transparent);
   transition:box-shadow .3s ease,transform .18s ease}
 :is(.sb-top .sb-home-btn,.sb-top .sb-toggle,.sb-search-wrap .sb-cat-toggle-all,.sb-dock-btn) svg{filter:drop-shadow(0 1px 1px var(--sb-sh2))}
 :is(.sb-top .sb-home-btn,.sb-top .sb-toggle,.sb-search-wrap .sb-cat-toggle-all,.sb-dock-btn):is(:hover,:focus-visible){
   color:var(--white);
   box-shadow:
-    0 0 0 1.5px var(--sb-sh2),
-    0 1px 0 1.5px var(--sb-brillo2),
-    0 8px 15px -3px var(--sb-sh),
+    0 6px 14px -4px var(--sb-sh),
     0 0 16px 0 color-mix(in srgb, var(--sb-luz) 46%, transparent) !important}
 :is(.sb-top .sb-home-btn,.sb-top .sb-toggle,.sb-search-wrap .sb-cat-toggle-all,.sb-dock-btn):is(:hover,:focus-visible)::before{
-  box-shadow:0 0 0 1.5px var(--sb-pozo),inset 0 -1px 1px color-mix(in srgb, var(--sb-ice) 60%, transparent),inset 0 0 11px 2px color-mix(in srgb, var(--sb-luz) 72%, transparent)}
+  box-shadow:inset 0 1px 0 var(--sb-brillo2),inset 0 0 12px 1px color-mix(in srgb, var(--sb-luz) 38%, transparent)}
 :is(.sb-top .sb-home-btn,.sb-top .sb-toggle,.sb-search-wrap .sb-cat-toggle-all,.sb-dock-btn):focus-visible{outline:2px solid color-mix(in srgb, var(--sb-glow) 80%, transparent);outline-offset:3px}
 :is(.sb-top .sb-home-btn,.sb-top .sb-toggle,.sb-search-wrap .sb-cat-toggle-all,.sb-dock-btn):active{
-  box-shadow:0 0 0 1.5px var(--sb-sh2),0 1px 0 1.5px var(--sb-brillo2),0 2px 4px -2px var(--sb-sh),0 0 9px 0 color-mix(in srgb, var(--sb-luz) 34%, transparent) !important}
+  box-shadow:0 2px 4px -2px var(--sb-sh),0 0 9px 0 color-mix(in srgb, var(--sb-luz) 34%, transparent) !important}
 :is(.sb-top .sb-home-btn,.sb-top .sb-toggle,.sb-search-wrap .sb-cat-toggle-all,.sb-dock-btn):active::before{transform:scale(.93);
-  box-shadow:0 0 0 2.5px var(--sb-pozo),inset 0 3px 7px 1px var(--sb-sh),inset 0 0 9px 1px color-mix(in srgb, var(--sb-luz) 50%, transparent)}
+  box-shadow:inset 0 3px 7px 1px var(--sb-sh),inset 0 0 9px 1px color-mix(in srgb, var(--sb-luz) 50%, transparent)}
 
-/* ================= NIVEL 3: tarjeta de perfil = losa elevada ================= */
-.sb-identity{overflow:visible}   /* solo para que se vea la sombra de la losa; el bloque mide lo mismo */
+/* ================= tarjeta de perfil: el degradado de las cajas ================= */
+.sb-identity{overflow:visible}   /* solo para que se vea la sombra; el bloque mide lo mismo */
 .sb-identity-row,.sb-identity-card{
-  border:1px solid transparent !important;
-  background:
-    linear-gradient(114deg, transparent 0 25%, color-mix(in srgb, var(--sb-ice) 15%, transparent) 25.3%, color-mix(in srgb, var(--sb-ice) 5%, transparent) 41%, transparent 41.3% 45%, color-mix(in srgb, var(--sb-ice) 7%, transparent) 45.3%, transparent 53%) padding-box,
-    radial-gradient(120% 85% at 8% 0, var(--sb-vivo) 0%, transparent 78%) padding-box,
-    radial-gradient(80% 60% at 100% 100%, color-mix(in srgb, var(--sb-luz) 20%, transparent), transparent 100%) padding-box,
-    linear-gradient(180deg, var(--sb-medio) 0%, var(--sb-bar) 62%, var(--sb-medio) 100%) padding-box,
-    linear-gradient(150deg, var(--sb-ice) 0%, var(--sb-metal) 16%, var(--sb-metal-lo) 48%, var(--sb-metal) 78%, color-mix(in srgb, var(--sb-ice) 70%, var(--sb-metal)) 100%) border-box !important;
+  border:1px solid color-mix(in srgb, var(--accent) 32%, transparent) !important;
+  background:radial-gradient(100% 70% at 100% 0, var(--sb-vivo) 0%, var(--sb-medio) 45%, var(--sb-bar) 100%) !important;
   box-shadow:
-    inset 0 1px 0 var(--sb-brillo),
-    inset 0 0 0 2px var(--sb-sh2),
-    inset 0 0 0 3px var(--sb-brillo2),
+    inset 0 1px 0 var(--sb-brillo2),
     inset 0 0 0 0 color-mix(in srgb, var(--sb-luz) 0%, transparent),
-    0 0 0 1.5px var(--sb-sh2),
-    0 14px 20px -10px var(--sb-sh) !important;
+    0 12px 26px -10px var(--sb-sh) !important;
   transition:box-shadow .3s ease !important;
 }
 .sb-identity-row:hover,.sb-identity-row:focus-visible,#sbIdentityUser:hover,#sbIdentityUser:focus-visible{
-  border-color:transparent !important;
   box-shadow:
-    inset 0 1px 0 var(--sb-brillo),
-    inset 0 0 0 2px var(--sb-sh2),
-    inset 0 0 0 3px var(--sb-brillo2),
-    inset 0 0 30px 0 color-mix(in srgb, var(--sb-luz) 26%, transparent),
-    0 0 0 1.5px var(--sb-sh2),
-    0 16px 24px -10px var(--sb-sh) !important;
+    inset 0 1px 0 var(--sb-brillo2),
+    inset 0 0 26px 0 color-mix(in srgb, var(--sb-luz) 16%, transparent),
+    0 14px 28px -10px var(--sb-sh) !important;
 }
 .sb-identity-name{text-shadow:0 1px 2px var(--sb-sh2)}
-/* los datos van en un hueco tallado en la losa; una linea finisima separa cada dato */
-.sb-identity-meta{position:relative;isolation:isolate;border-top-color:transparent !important}
-.sb-identity-meta::before{content:'';position:absolute;z-index:-1;inset:2px -7px -7px;border-radius:10px;pointer-events:none;
-  background:linear-gradient(180deg, color-mix(in srgb, var(--sb-pozo) 88%, transparent), color-mix(in srgb, var(--sb-pozo) 62%, transparent));
-  box-shadow:inset 0 2px 5px var(--sb-sh),inset 0 0 0 1px var(--sb-sh2),0 1px 0 var(--sb-brillo2)}
-.sb-identity-meta-row{background:linear-gradient(90deg, color-mix(in srgb, var(--sb-luz) 38%, transparent), color-mix(in srgb, var(--sb-luz) 12%, transparent) 70%, transparent) bottom/100% 1px no-repeat}
 .sb-identity-meta-value{color:var(--white)}
-.sb-identity-avatar--guest{border-color:var(--sb-metal);color:var(--white);
+.sb-identity-avatar--guest{border-color:color-mix(in srgb, var(--accent) 45%, transparent);color:var(--white);
   background:radial-gradient(62% 36% at 50% 12%, color-mix(in srgb, var(--sb-ice) 46%, transparent), transparent 100%),radial-gradient(circle at 50% 40%, var(--sb-vivo), var(--sb-pozo) 100%);
-  box-shadow:0 0 0 2px var(--sb-pozo),0 0 0 3px var(--sb-metal),0 6px 10px var(--sb-sh2)}
-/* aro de la foto: el color lo sigue poniendo el rango ([data-skc-rank]); aqui solo se vuelve metal torneado.
-   El brillo va en un aro aparte, por fuera de la foto (mascara desde 22px): la imagen no se toca. */
-#sbIdentityAvatar[data-skc-rank]{box-shadow:
-  0 0 0 4px color-mix(in srgb, var(--rk) 80%, #000),
-  0 0 0 5px var(--sb-pozo),
-  0 0 0 6px color-mix(in srgb, var(--rk) 55%, var(--sb-metal-lo)),
-  0 7px 13px 3px var(--sb-sh),
-  0 0 20px 3px color-mix(in srgb, var(--rk) 24%, transparent) !important}
+  box-shadow:0 6px 10px var(--sb-sh2)}
+/* aro de la foto: el color lo pone el rango ([data-skc-rank]); fino, y siempre por fuera de la imagen */
 #sbIdentityAvatar[data-skc-rank="6"]{--rk:#e0a63a}
-.sb-identity-card-top{position:relative}
-.sb-identity-card-top:has(> #sbIdentityAvatar[data-skc-rank])::after{
-  content:'';position:absolute;left:-4px;top:50%;width:56px;height:56px;margin-top:-28px;border-radius:50%;pointer-events:none;
-  background:
-    radial-gradient(circle, transparent 22px, rgba(0,0,0,.5) 22.6px, transparent 23.6px, transparent 26.8px, rgba(0,0,0,.3) 28px),
-    conic-gradient(from 312deg, rgba(255,248,222,.98), rgba(255,248,222,.2) 26deg, rgba(40,18,0,.42) 62deg, rgba(255,248,222,.34) 104deg, rgba(40,18,0,.55) 150deg, rgba(255,248,222,.78) 186deg, rgba(40,18,0,.36) 226deg, rgba(40,18,0,.5) 268deg, rgba(255,248,222,.42) 316deg, rgba(255,248,222,.98));
-  -webkit-mask:radial-gradient(circle, transparent 22px, #000 22.6px);mask:radial-gradient(circle, transparent 22px, #000 22.6px)}
-/* progreso: tubo de luz dentro de un canal (mismas medidas) */
+#sbIdentityAvatar[data-skc-rank]{box-shadow:0 0 0 2px var(--rk),0 0 14px 2px color-mix(in srgb, var(--rk) 26%, transparent) !important}
+/* progreso (mismas medidas) */
 .sb-identity-progress-track{background:var(--sb-pozo);
-  box-shadow:0 0 0 1px color-mix(in srgb, var(--sb-metal) 62%, var(--sb-pozo)),0 2px 0 0 var(--sb-brillo2)}
+  box-shadow:0 0 0 1px color-mix(in srgb, var(--accent) 22%, transparent)}
 .sb-identity-progress-fill{background-color:var(--sb-barra);
-  background-image:
-    linear-gradient(90deg, transparent calc(100% - 14px), rgba(255,255,255,.9)),
-    linear-gradient(180deg, rgba(255,255,255,.55) 0, rgba(255,255,255,.08) 46%, rgba(0,8,30,.3) 100%),
-    linear-gradient(90deg, rgba(0,10,50,.5), transparent 70%)}
+  background-image:linear-gradient(90deg, rgba(0,10,50,.35), transparent 70%)}
 .sb-identity-more{transition:color .25s ease}
 #sbIdentityUser:hover .sb-identity-more{color:color-mix(in srgb, var(--sb-glow) 55%, var(--white))}
 
-/* ================= NIVEL 4: buscador = ranura tallada ================= */
+/* ================= buscador ================= */
 .sb-search-wrap input{
-  border:1px solid transparent !important;
-  background:
-    radial-gradient(70% 60% at 50% 120%, color-mix(in srgb, var(--sb-luz) 26%, transparent), transparent 100%) padding-box,
-    radial-gradient(26px 30px at 18px 50%, color-mix(in srgb, var(--sb-vivo) 90%, transparent), transparent 100%) padding-box,
-    linear-gradient(180deg, var(--sb-pozo), color-mix(in srgb, var(--sb-pozo) 60%, var(--sb-bar))) padding-box,
-    linear-gradient(180deg, var(--sb-metal-lo) 0%, var(--sb-metal) 62%, color-mix(in srgb, var(--sb-metal) 55%, var(--sb-ice)) 100%) border-box !important;
-  box-shadow:inset 0 3px 7px var(--sb-sh),inset 0 0 0 0 color-mix(in srgb, var(--sb-luz) 0%, transparent),0 0 0 1.5px var(--sb-sh2),0 2px 0 1px var(--sb-brillo2),0 0 0 0 color-mix(in srgb, var(--sb-luz) 0%, transparent);
+  border:1px solid color-mix(in srgb, var(--accent) 30%, transparent) !important;
+  background:var(--sb-pozo) !important;
+  box-shadow:inset 0 2px 5px var(--sb-sh2),0 0 0 0 color-mix(in srgb, var(--sb-luz) 0%, transparent);
   caret-color:var(--sb-glow);transition:box-shadow .3s ease;
 }
 .sb-search-wrap input::placeholder{color:var(--muted);opacity:1}
-.sb-search-wrap input:hover{box-shadow:inset 0 3px 7px var(--sb-sh),inset 0 0 16px 0 color-mix(in srgb, var(--sb-luz) 26%, transparent),0 0 0 1.5px var(--sb-sh2),0 2px 0 1px var(--sb-brillo2),0 0 0 0 color-mix(in srgb, var(--sb-luz) 0%, transparent)}
-.sb-search-wrap input:focus{border-color:transparent !important;
-  box-shadow:inset 0 3px 7px var(--sb-sh),inset 0 0 20px 0 color-mix(in srgb, var(--sb-luz) 34%, transparent),0 0 0 1.5px var(--sb-luz),0 2px 0 1px var(--sb-brillo2),0 0 16px 1px color-mix(in srgb, var(--sb-luz) 34%, transparent)}
-.sb-search-icon{z-index:1;color:var(--sb-glow);filter:drop-shadow(0 0 4px color-mix(in srgb, var(--sb-luz) 45%, transparent))}
+.sb-search-wrap input:hover{border-color:color-mix(in srgb, var(--accent) 48%, transparent) !important}
+.sb-search-wrap input:focus{border-color:var(--sb-luz) !important;box-shadow:inset 0 2px 5px var(--sb-sh2),0 0 14px 0 color-mix(in srgb, var(--sb-luz) 28%, transparent)}
+.sb-search-icon{z-index:1;color:var(--sb-glow)}
 
-/* ================= encabezados: franja de luz + piloto engastado en metal ================= */
+/* ================= encabezados ================= */
 .sb-cat-label:is([data-category="__herramientas"],[data-category="__comunidad"],[data-category="eventos"],[data-category="__ayuda"]){
-  color:var(--sb-titulo, var(--sb-title)) !important;text-shadow:0 1px 2px var(--sb-sh2);
-  background:radial-gradient(62% 13px at 12% calc(100% - 13px), color-mix(in srgb, var(--sb-vivo) 78%, transparent), color-mix(in srgb, var(--sb-vivo) 28%, transparent) 55%, transparent 100%)}
+  color:var(--sb-titulo, var(--sb-title)) !important;text-shadow:0 1px 2px var(--sb-sh2);}
 .sb-cat-label:is([data-category="__herramientas"],[data-category="__comunidad"],[data-category="eventos"],[data-category="__ayuda"])::before{
   background:radial-gradient(circle at 40% 34%, #fff 0%, color-mix(in srgb, var(--sb-title) 55%, #fff) 26%, var(--sb-title) 64%, color-mix(in srgb, var(--sb-title) 70%, #000) 100%);
-  box-shadow:0 0 0 1.5px var(--sb-pozo),0 0 0 2.5px var(--sb-metal),0 0 10px 3px color-mix(in srgb, var(--sb-title) 48%, transparent)}
+  box-shadow:0 0 7px 1px color-mix(in srgb, var(--sb-title) 40%, transparent)}
 
-/* ================= NIVEL 5: opciones = laminas de cristal con el icono en un medallon ================= */
+/* ================= opciones ================= */
 .sb-cat-label:not([data-category^="__"]):not([data-category="eventos"]),.sb-item-section{
   position:relative;isolation:isolate;
-  background:linear-gradient(180deg, color-mix(in srgb, var(--sb-vivo) 40%, transparent), color-mix(in srgb, var(--sb-vivo) 13%, transparent));
-  box-shadow:inset 0 1px 0 var(--sb-brillo2),inset 0 0 0 1px color-mix(in srgb, var(--sb-luz) 7%, transparent),0 2px 4px -1px var(--sb-sh2)}
+  background:linear-gradient(90deg, color-mix(in srgb, var(--accent) 5%, transparent), color-mix(in srgb, var(--accent) 10%, transparent));
+  box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--accent) 13%, transparent)}
 .sb-cat-label:not([data-category^="__"]):not([data-category="eventos"])::before,.sb-item-section::before{
   content:'';position:absolute;inset:-1px;z-index:-1;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .3s ease;
   background:
-    linear-gradient(114deg, transparent 56%, color-mix(in srgb, var(--sb-ice) 11%, transparent) 56.4%, transparent 74%),
-    radial-gradient(85% 170% at 0 50%, color-mix(in srgb, var(--sb-luz) 38%, transparent), transparent 100%),
-    linear-gradient(180deg, color-mix(in srgb, var(--sb-luz) 15%, transparent), color-mix(in srgb, var(--sb-luz) 5%, transparent));
-  box-shadow:inset 0 1px 0 var(--sb-brillo),inset 0 0 0 1px color-mix(in srgb, var(--sb-luz) 34%, transparent),0 5px 10px -4px var(--sb-sh)}
+    linear-gradient(90deg, color-mix(in srgb, var(--accent) 10%, transparent), color-mix(in srgb, var(--accent) 20%, transparent));
+  box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--accent) 34%, transparent)}
 .sb-cat-label:not([data-category^="__"]):not([data-category="eventos"]):hover,.sb-item-section:hover{
-  background:linear-gradient(180deg, color-mix(in srgb, var(--sb-vivo) 40%, transparent), color-mix(in srgb, var(--sb-vivo) 13%, transparent)) !important;border-color:transparent}
+  background:linear-gradient(90deg, color-mix(in srgb, var(--accent) 5%, transparent), color-mix(in srgb, var(--accent) 10%, transparent)) !important;border-color:transparent}
 :is(.sb-cat-label:not([data-category^="__"]):not([data-category="eventos"]),.sb-item-section):is(:hover,:focus-visible)::before{opacity:1}
 .sb-item-section.locked:hover::before{opacity:.35}
-/* medallon: cabe en el espacio que ya habia alrededor del icono (no lo mueve ni lo agranda) */
+/* cuadrito del icono (como el de las tarjetas de Tus Herramientas): cabe en el espacio que ya habia alrededor del icono (no lo mueve ni lo agranda) */
 .sb-line-icon{position:relative;isolation:isolate;color:color-mix(in srgb, var(--sb-luz) 42%, var(--sb-ice));transition:color .3s ease}
 :root[data-tono="claro"] .sb-line-icon{color:color-mix(in srgb, var(--sb-luz) 62%, var(--white))}
 .sb-line-icon svg{filter:drop-shadow(0 1px 1px var(--sb-sh2))}
-.sb-line-icon::before{content:'';position:absolute;z-index:-1;inset:-4px;border-radius:9px;pointer-events:none;border:1px solid transparent;
-  background:
-    radial-gradient(90% 55% at 50% 0, color-mix(in srgb, var(--sb-ice) 30%, transparent), transparent 100%) padding-box,
-    linear-gradient(180deg, var(--sb-vivo), var(--sb-medio) 46%, var(--sb-pozo) 130%) padding-box,
-    linear-gradient(155deg, color-mix(in srgb, var(--sb-ice) 75%, var(--sb-metal)) 0%, var(--sb-metal) 30%, var(--sb-metal-lo) 72%, var(--sb-metal) 100%) border-box;
-  box-shadow:0 0 0 1px var(--sb-sh2),0 3px 5px -1px var(--sb-sh),0 0 0 0 color-mix(in srgb, var(--sb-luz) 0%, transparent);transition:box-shadow .3s ease}
+.sb-line-icon::before{content:'';position:absolute;z-index:-1;inset:-4px;border-radius:9px;pointer-events:none;border:1px solid color-mix(in srgb, var(--accent) 30%, transparent);
+  background:color-mix(in srgb, var(--accent) 11%, transparent);
+  box-shadow:0 0 0 0 color-mix(in srgb, var(--sb-luz) 0%, transparent);transition:box-shadow .3s ease}
 :is(.sb-cat-label,.sb-item-section):is(:hover,:focus-visible) .sb-line-icon::before,:is(.sb-cat-label.tool-open,.sb-item-section.active) .sb-line-icon::before{
-  box-shadow:0 0 0 1px var(--sb-sh2),0 3px 5px -1px var(--sb-sh),0 0 11px 1px color-mix(in srgb, var(--sb-luz) 55%, transparent)}
+  box-shadow:0 0 9px 0 color-mix(in srgb, var(--sb-luz) 36%, transparent)}
 .sb-cat-label:not([data-category^="__"]):not([data-category="eventos"])::after,.sb-item-section:not(:has(.fav-star))::after{border-color:color-mix(in srgb, var(--sb-luz) 62%, var(--muted2)) !important}
 :is(.sb-cat-label,.sb-item-section):hover::after{border-color:var(--white) !important}
-/* seleccionado: lamina encendida + filo de luz a la izquierda */
+/* seleccionado: tono del acento + filo de luz a la izquierda */
 .sb-item.active,.sb-cat-label.tool-open:not([data-category^="__"]):not([data-category="eventos"]){
   background:
-    linear-gradient(180deg, transparent, var(--sb-glow) 18%, var(--sb-ice) 50%, var(--sb-glow) 82%, transparent) 0 50%/3px 80% no-repeat,
-    radial-gradient(90% 190% at 0 50%, color-mix(in srgb, var(--sb-vivo) 92%, transparent), transparent 100%),
-    linear-gradient(180deg, color-mix(in srgb, var(--sb-luz) 22%, transparent), color-mix(in srgb, var(--sb-luz) 9%, transparent)) !important;
-  border-color:color-mix(in srgb, var(--sb-luz) 48%, transparent) !important;
-  box-shadow:inset 0 1px 0 var(--sb-brillo),inset 0 -9px 14px -10px var(--sb-sh2),inset 16px 0 20px -14px color-mix(in srgb, var(--sb-glow) 70%, transparent),0 6px 12px -5px var(--sb-sh)}
+    linear-gradient(180deg, transparent, var(--sb-glow) 18%, var(--sb-glow) 82%, transparent) 0 50%/3px 80% no-repeat,
+    linear-gradient(90deg, color-mix(in srgb, var(--accent) 30%, transparent), color-mix(in srgb, var(--accent) 12%, transparent)) !important;
+  border-color:color-mix(in srgb, var(--accent) 50%, transparent) !important;box-shadow:none}
 .sb-item:not(.sb-item-section):not(.active):not(.locked):hover{background:linear-gradient(90deg, color-mix(in srgb, var(--sb-luz) 24%, transparent), color-mix(in srgb, var(--sb-luz) 6%, transparent));border-color:color-mix(in srgb, var(--sb-luz) 24%, transparent)}
 .sb-bottom{border-image:linear-gradient(90deg, transparent, color-mix(in srgb, var(--sb-luz) 50%, transparent) 50%, transparent) 1}
 
-/* ================= NIVEL 6: base inferior = bandeja hundida con los 4 lentes =================
+/* ================= base inferior =================
    La "falda" que tapa el texto que pasa por debajo la pinta border-image (no ocupa espacio) y el ::before es la
-   bandeja: antes la falda quedaba ENCIMA de la placa y la escondia. */
+   placa. */
 .sb-dock{
   background:none;border-color:transparent;box-shadow:none;
   border-image:linear-gradient(180deg, transparent 0, var(--sb-pie) 20px) 0 fill / 0 / 18px 13px 12px;
 }
 .sb-dock::before{
-  left:-1px;right:-1px;top:-1px;bottom:-1px;border-radius:20px;border:1px solid transparent;
-  background:
-    radial-gradient(60% 70% at 50% 118%, color-mix(in srgb, var(--sb-luz) 40%, transparent), transparent 100%) padding-box,
-    linear-gradient(180deg, var(--sb-pozo) 0%, color-mix(in srgb, var(--sb-pozo) 50%, var(--sb-medio)) 100%) padding-box,
-    linear-gradient(180deg, var(--sb-metal-lo) 0%, var(--sb-metal) 55%, color-mix(in srgb, var(--sb-metal) 45%, var(--sb-ice)) 100%) border-box;
-  box-shadow:inset 0 4px 9px var(--sb-sh),inset 0 0 0 1px var(--sb-sh2),0 0 0 2px var(--sb-metal-lo),0 0 0 3px color-mix(in srgb, var(--sb-metal) 55%, transparent),0 -10px 18px -8px var(--sb-sh2)}
+  left:-1px;right:-1px;top:-1px;bottom:-1px;border-radius:20px;
+  border:1px solid color-mix(in srgb, var(--accent) 24%, transparent);
+  background:radial-gradient(100% 90% at 100% 0, color-mix(in srgb, var(--sb-vivo) 45%, transparent), transparent 100%),var(--sb-pozo);
+  box-shadow:inset 0 1px 0 var(--sb-brillo2)}
 .sb-dock::after{
-  background:linear-gradient(90deg, transparent, var(--sb-glow) 22%, var(--sb-ice) 50%, var(--sb-glow) 78%, transparent);
-  box-shadow:0 0 12px 1px color-mix(in srgb, var(--sb-luz) 60%, transparent)}
+  background:linear-gradient(90deg, transparent, var(--sb-glow) 30%, var(--sb-glow) 70%, transparent);
+  box-shadow:none}
 :root[data-tono="claro"] .sb-dock::after{background:linear-gradient(90deg, transparent, var(--sb-glow) 30%, var(--sb-glow) 70%, transparent);box-shadow:none}
 :root[data-tono="claro"] .sb-identity-progress-fill{background-image:linear-gradient(180deg, rgba(255,255,255,.4) 0, rgba(255,255,255,0) 50%, rgba(0,20,50,.2) 100%)}
 @media (prefers-reduced-motion: reduce){

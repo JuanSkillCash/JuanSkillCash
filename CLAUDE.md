@@ -140,15 +140,14 @@ Ejemplo ya aplicado (ícono de llave, Herencia Digital en Blindaje):
 La identidad del sitio son los azules ORIGINALES de `:root` en `app.css` y `SKC_THEMES.original` (fondo `#090b16`, cajas `#211f78` → `#0c1034`,
 acento `#5b8def`, luz `#3fb8ff`). Se probó unificar toda la plataforma con la paleta "Oceanic Luxury" (`#07152B`, `#0D2341`, `#163354`, `#31577C`…)
 y Juan la RECHAZÓ: quedaba azul grisácea. No volver a aplicarla al dashboard, La Guarida ni Gráfico Pro.
-Esa paleta (`--oceanic-*`) vive SOLO dentro de `.sidebar` en el bloque "MENU LATERAL - ACABADO PREMIUM": es el menú lateral, en
-computador Y celular (Juan lo confirmó el 22-dic-2026 al publicar la fase 2; antes estuvo unas horas solo en el celular), y solo
-en el tema Original; los otros 10 temas usan sus colores. El tema Original se reconoce por `[style*="--accent: #5b8def"]`: si ese
-acento cambia en `SKC_THEMES`, cambiarlo también en ese selector. Cada nivel tiene su PROPIO material (bisel de metal, losa del
-perfil con los datos hundidos, buscador tallado, opciones como láminas con el ícono en un medallón, botones = lentes sobre una
-bandeja): la primera versión, con una sola receta para todo, le pareció demasiado sutil. Azul profundo, limpio e intenso: nada
-grisáceo, mate, turquesa ni neón uniforme. El acabado es solo material (cristal simulado, sin `backdrop-filter`): NO cambia
-medidas, posiciones, textos, íconos ni el tiburón (nada se pinta encima de la foto). Las barras fijas usan `--sb-bar`, igual al
-color del panel, para que no se vea un corte.
+**Menú lateral (fase 3, 22-dic-2026)**: primero se hizo con esa paleta y luego como "consola" con marco metálico grueso y azul más vivo;
+publicado, a Juan le pareció "algo aparte de la página". Ahora usa los MISMOS materiales que los paneles del dashboard: borde fino de
+1px con `--accent`, interior índigo oscuro, tarjeta de perfil con el degradado de las cajas, íconos en un cuadrito como el de "Tus
+Herramientas", botones como la campanita. No volver a ponerle marco grueso, metal ni un azul propio. Bloque "MENU LATERAL - ACABADO
+PREMIUM" de `app.css`, igual en computador y celular; las variables `--sb-*` viven dentro de `.sidebar`. El tema Original se reconoce por
+`[style*="--accent: #5b8def"]`: si ese acento cambia en `SKC_THEMES`, cambiarlo también en ese selector. Es solo material: NO cambia
+medidas, posiciones, textos, íconos ni el tiburón (nada se pinta encima de la foto). Las barras fijas usan `--sb-bar`, igual al color
+de arriba del panel, para que no se vea un corte.
 
 ## Degradado de las "cajas" (`--grad-caja`)
 
