@@ -5674,6 +5674,10 @@ body:has(.sidebar.mobile-open) #pwaInstallBtn{display:none !important}
 .guarida-unlocked .guarida-tool:not(.guarida-soon) .g-off{display:none}
 .guarida-unlocked .guarida-tool:not(.guarida-soon) .tool-card-btn{background:var(--accent);color:#000;border-color:var(--accent)}
 .guarida-unlocked .guarida-tool:not(.guarida-soon) .g-tag{border-color:#27ae60;background:#2ecc71;color:#06220f}
+/* pantallas internas (Laboratorio Submarino y sus 2 cajas): se ve una sola a la vez */
+.guarida-vista{display:none}
+.guarida-vista.on{display:block}
+.tool-section[data-category="rangos"][data-vista] > :not(.guarida-vista){display:none !important}
 .guarida-soon{cursor:default}
 .guarida-soon:hover{transform:none !important}
 

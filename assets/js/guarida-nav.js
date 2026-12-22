@@ -11,25 +11,27 @@ if(!UNLOCKED.includes(uid)) return;
 // dentro de un recuadro del Panel de La Guarida: sin barra ni botón de volver (el recuadro ya trae su nombre y "abrir en grande")
 if(window.top !== window){ document.documentElement.classList.add('gn-embed'); return; }
 
+// g = caja donde vive (mismo orden que La Guarida). Las flechas pasan solo entre las de la misma caja.
+const CAJAS = { guarida: ['La Guarida', ''], ind: ['Indicadores', '#laboratorio-indicadores'], map: ['Mapas de liquidación', '#laboratorio-mapas'] };
 const TOOLS = [
-  { n: '★', name: 'Panel de La Guarida', href: '/herramientas/panel-guarida' },
-  { n: 1, name: 'Gráfico Pro', href: '/herramientas/grafico-pro' },
-  { n: 2, name: 'Olfato del Cazador', href: '/herramientas/olfato' },
-  { n: 4, name: 'Brújula del Océano', href: '/herramientas/brujula-del-oceano' },
-  { n: 5, name: 'Barreras de Coral', href: '/herramientas/barreras-de-coral' },
-  { n: 6, name: 'Laboratorio Submarino', href: '/herramientas/laboratorio-submarino' },
-  { n: 7, name: 'Ojo del Depredador', href: '/herramientas/ojo-del-depredador' },
-  { n: 8, name: 'Mordida Final', href: null },
-  { n: 9, name: 'VMC', href: '/herramientas/vmc' },
-  { n: 10, name: 'Matrix', href: '/herramientas/matrix' },
-  { n: 11, name: 'Zonas de Carnada', href: '/herramientas/zonas-de-carnada' },
-  { n: 12, name: 'Marea de Liquidaciones', href: '/herramientas/marea-de-liquidaciones' },
-  { n: 13, name: 'Corrientes Cruzadas', href: '/herramientas/corrientes-cruzadas' },
-  { n: 14, name: 'Ecosonda de Liquidez', href: '/herramientas/ecosonda-de-liquidez' },
+  { g: 'guarida', n: '★', name: 'Panel de La Guarida', href: '/herramientas/panel-guarida' },
+  { g: 'guarida', n: 1, name: 'Gráfico Pro', href: '/herramientas/grafico-pro' },
+  { g: 'guarida', n: 2, name: 'Olfato del Cazador', href: '/herramientas/olfato' },
+  { g: 'guarida', n: 5, name: 'Mordida Final', href: null },
+  { g: 'ind', n: 1, name: 'Brújula del Océano', href: '/herramientas/brujula-del-oceano' },
+  { g: 'ind', n: 2, name: 'Barreras de Coral', href: '/herramientas/barreras-de-coral' },
+  { g: 'ind', n: 3, name: 'Ojo del Depredador', href: '/herramientas/ojo-del-depredador' },
+  { g: 'ind', n: 4, name: 'VMC', href: '/herramientas/vmc' },
+  { g: 'ind', n: 5, name: 'Matrix', href: '/herramientas/matrix' },
+  { g: 'map', n: 1, name: 'Zonas de Carnada', href: '/herramientas/zonas-de-carnada' },
+  { g: 'map', n: 2, name: 'Marea de Liquidaciones', href: '/herramientas/marea-de-liquidaciones' },
+  { g: 'map', n: 3, name: 'Corrientes Cruzadas', href: '/herramientas/corrientes-cruzadas' },
+  { g: 'map', n: 4, name: 'Ecosonda de Liquidez', href: '/herramientas/ecosonda-de-liquidez' },
+  { g: 'map', n: '★', name: 'Comparación de mapas', href: '/herramientas/laboratorio-submarino' },
 ];
 const here = location.pathname.replace(/\.html$/, '').replace(/\/$/, '');
 const idx = TOOLS.findIndex(t => t.href === here);
-const nav = TOOLS.filter(t => t.href);                       // las que se pueden abrir, en orden
+const grupo = idx >= 0 ? TOOLS[idx].g : 'guarida', nav = TOOLS.filter(t => t.href && t.g === grupo); // las de su caja, en orden
 const pos = nav.findIndex(t => t.href === here);
 const prev = pos > 0 ? nav[pos - 1] : nav[nav.length - 1], next = pos >= 0 && pos < nav.length - 1 ? nav[pos + 1] : nav[0];
 
@@ -48,9 +50,9 @@ box.innerHTML =
   `<button type="button" class="gn-btn" aria-haspopup="true" aria-expanded="false" title="Cambiar de herramienta">${ICO.grid}<span>Herramientas</span><i class="gn-caret" aria-hidden="true">▾</i></button>` +
   `<a class="gn-flecha" href="${next.href}" title="Siguiente: ${esc(next.name)}" aria-label="Herramienta siguiente: ${esc(next.name)}">${ICO.der}</a>` +
   `<div class="gn-pop" role="menu" hidden><div class="gn-pop-head">La Guarida<a href="/herramientas/rangos">Ver todas las tarjetas</a></div><div class="gn-lista">` +
-  TOOLS.map((t, i) => t.href
+  TOOLS.map((t, i) => (i && t.g !== TOOLS[i - 1].g ? `<div class="gn-caja">Laboratorio · ${esc(CAJAS[t.g][0])}<a href="/herramientas/rangos${CAJAS[t.g][1]}">Ver</a></div>` : '') + (t.href
     ? `<a role="menuitem" class="gn-item${i === idx ? ' gn-aqui' : ''}" href="${t.href}"${i === idx ? ' aria-current="page"' : ''}><b>${t.n}</b><span>${esc(t.name)}</span>${i === idx ? '<em>Aquí</em>' : ''}</a>`
-    : `<span class="gn-item gn-off" aria-disabled="true"><b>${t.n}</b><span>${esc(t.name)}</span><em>Pronto</em></span>`).join('') +
+    : `<span class="gn-item gn-off" aria-disabled="true"><b>${t.n}</b><span>${esc(t.name)}</span><em>Pronto</em></span>`)).join('') +
   `</div></div>`;
 host.insertAdjacentElement('afterend', box);
 const btn = box.querySelector('.gn-btn'), pop = box.querySelector('.gn-pop');

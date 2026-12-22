@@ -71,7 +71,7 @@ BUNDLES = {
     # 'extra_sections': secciones que se conservan (ocultas) sin ser categorias de la pagina - el
     # panel Calendario economico usa la tarjeta de Noticias > Calendario Economico
     'indicadores': {'categories': ['indicadores'], 'extra_sections': ['eventos-calendario'], 'indicadores': True, 'tools': [], 'modals': [], 'modules': ['indicadores']},
-    'rangos': {'categories': ['rangos'], 'tools': ['journal', 'livechart', 'ecosonda'], 'modals': [], 'modules': []},
+    'rangos': {'categories': ['rangos'], 'tools': ['panel-guarida', 'livechart', 'olfato', 'journal', 'brujula', 'barreras', 'ojo', 'vmc', 'matrix', 'carnada', 'marea', 'corrientes', 'ecosonda', 'laboratorio'], 'modals': [], 'modules': []},
     'portafolio': {'full': True},
     'partners': {'categories': ['partners'], 'tools': [], 'modals': [], 'modules': []},
     # Tu Rango: su codigo pesado (assets/js/progreso.js) carga bajo demanda, no es un modulo

@@ -396,6 +396,15 @@ mover el mouse sobre una tarjeta (no `"none"`).
 
 ## Herramientas de La Guarida (Olfato del Cazador, Barreras de Coral y las que vengan)
 
+**Orden de La Guarida (22-dic-2026, pedido de Juan; manda sobre los números de "tarjeta N" de abajo, que son los viejos)**: pantalla principal
+= ★ Panel, 1 Gráfico Pro, 2 Olfato, 3 Bitácora, 4 Laboratorio Submarino, 5 Mordida Final. TODO lo que está en pruebas vive DENTRO del
+Laboratorio, en 2 cajas: **Indicadores** (1 Brújula, 2 Barreras, 3 Ojo, 4 VMC, 5 Matrix) y **Mapas de liquidación** (1 Zonas de Carnada,
+2 Marea, 3 Corrientes, 4 Ecosonda, ★ Comparación de mapas = la página `laboratorio-submarino`). Son pantallas `.guarida-vista` de la misma
+sección, con dirección `/herramientas/rangos#laboratorio`, `#laboratorio-indicadores`, `#laboratorio-mapas` (`guaridaVista`/`guaridaSube` en
+`01-core-01-base.js`). Herramienta nueva: su tarjeta en la caja que toca, y en `TOOLS` de guarida-nav.js, `CAT` del panel y `tools` del paquete
+`rangos`. Cuando Juan apruebe una, pasa a la pantalla principal con `.guarida-lista` y su "volver" apunta a `/herramientas/rangos`. Las cajas
+llevan `.guarida-caja` (no se cuentan como herramienta).
+
 Cómo funcionan por dentro NO se documenta en este repositorio (es público). Está en el repositorio PRIVADO
 `JuanSkillCash/skillcash-privado` (adjuntarlo con add_repo y leer su CLAUDE.md antes de tocarlas). Aquí NO escribir
 fórmulas, fuentes de datos, ajustes ni planes de esas herramientas: ni en docs, ni en comentarios, ni en commits.
@@ -430,9 +439,8 @@ SOLO con La Guarida (Juan lo pidió "igualito al arrecife"). Página hecha a man
 los 3 mapas, precio, Laboratorio; los da el servidor). Se guarda en el navegador (`skc-panel-guarida-v2`); en celular (1 columna) solo se
 guardan altas/bajas, nunca el acomodo. Herramienta nueva = sumarla a `CAT` de app.js. Barra rápida entre herramientas: `assets/js/guarida-nav.js` + `assets/css/guarida-nav.css`, cargada en cada página hecha a mano
 de La Guarida (no en Gráfico Pro; no sale dentro de un iframe); herramienta nueva = sumarla a `TOOLS` de guarida-nav.js y del panel.
-Ya hechas (22-dic-2026, Juan): el Panel y las herramientas 1 a 4 llevan la clase `.guarida-lista`, SIN la etiqueta "EN CONSTRUCCIÓN"
+Ya hechas (22-dic-2026, Juan): Panel, Gráfico Pro, Olfato y Bitácora llevan la clase `.guarida-lista`, SIN la etiqueta "EN CONSTRUCCIÓN"
 (siguen cerradas al público igual que el resto). Cuando Juan dé otra por hecha: misma clase y quitarle su `.g-tag`.
-Orden pedido por Juan (21-dic-2026): los mapas van seguidos y al final: 9 VMC, 10 Matrix, 11 Zonas de Carnada, 12 Marea, 13 Corrientes, 14 Ecosonda.
 Ecosonda de Liquidez (tarjeta 14, `data-open-ecosonda`, 21-dic-2026, EN PRUEBAS): página hecha a mano `herramientas/ecosonda-de-liquidez.html` +
 `assets/js/ecosonda/app.js` + `assets/css/ecosonda.css` (también carga `barreras-coral.css`, `carnada.css` y `marea.css`; actualizar sus `?v=`). La
 página solo dibuja. En el Laboratorio sale en su propio cuadro, "Los 4 mapas" (`pintaCuatro`), sin cambiar el resultado de los otros 3. `ecosonda` está

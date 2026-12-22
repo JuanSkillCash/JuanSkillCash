@@ -232,14 +232,45 @@ async function guaridaToolAllowed(){
   if(isWipLockedForCurrentUser('guarida-herramientas')){ showWipToast('🔒 Esta herramienta todavía está cerrada — muy pronto se desbloquea con tu tiburón.'); return false; }
   return true;
 }
+/* La Guarida por dentro (22-dic-2026, Juan: "darle orden"): lo que esta en pruebas vive en Laboratorio Submarino, que tiene 2 cajas.
+   Cada .guarida-vista es una pantalla dentro de la misma categoria, con su direccion (/herramientas/rangos#laboratorio-mapas) para
+   poder volver desde cada herramienta. '' = pantalla principal. */
+const GUARIDA_VISTAS = { 'laboratorio': ['Laboratorio Submarino', ''], 'laboratorio-indicadores': ['Indicadores', 'laboratorio'], 'laboratorio-mapas': ['Mapas de liquidación', 'laboratorio'] };
+const guaridaDeHash = () => { const v = location.hash.slice(1); return GUARIDA_VISTAS[v] ? v : ''; };
+let guaridaHashInicial = guaridaDeHash(); // el arranque limpia la direccion: se guarda antes
+const guaridaRuta = v => '/herramientas/rangos' + (v ? '#' + v : '');
+function guaridaActual(){ const s = document.querySelector('.tool-section[data-category="rangos"]'); return (s && s.dataset.vista) || ''; }
+function guaridaVista(v){
+  const s = document.querySelector('.tool-section[data-category="rangos"]'); if(!s) return;
+  if(v) s.dataset.vista = v; else delete s.dataset.vista;
+  s.querySelectorAll('.guarida-vista').forEach(x => x.classList.toggle('on', x.dataset.vista === v));
+  const back = document.getElementById('catBackBtn'), padre = v && GUARIDA_VISTAS[v][1];
+  if(back){ back.dataset.txt = back.dataset.txt || back.textContent; back.textContent = !v ? back.dataset.txt : '← Volver a ' + (padre ? GUARIDA_VISTAS[padre][0] : 'La Guarida'); }
+  if(v) setPageTitle(GUARIDA_VISTAS[v][0]);
+}
+function guaridaSube(){ // un paso atras dentro de La Guarida; false = ya estaba en la pantalla principal
+  const v = guaridaActual(); if(!v || categoryDetailView.dataset.activeCategory !== 'rangos') return false;
+  if(history.state && history.state.skillcashDepth === 'guarida'){ history.back(); return true; }
+  const padre = GUARIDA_VISTAS[v][1];
+  replaceRoute(history.state, guaridaRuta(padre)); guaridaVista(padre);
+  if(!padre) setPageTitle(CATEGORY_LABELS.rangos);
+  window.scrollTo({ top: 0 });
+  return true;
+}
+document.querySelectorAll('[data-guarida-vista]').forEach(btn => btn.addEventListener('click', async () => {
+  if(!(await guaridaToolAllowed())) return;
+  const v = btn.dataset.guaridaVista;
+  pushRoute({ skillcashDepth: 'guarida' }, guaridaRuta(v)); guaridaVista(v);
+  window.scrollTo({ top: 0 });
+}));
 function updateWipLockVisuals(){
   const gSec = document.querySelector('.tool-section[data-category="rangos"]');
   if(gSec){
     const open = !isWipLockedForCurrentUser('guarida-herramientas');
     gSec.classList.toggle('guarida-unlocked', open);
     const cnt = document.getElementById('guaridaCounter');
-    const tot = gSec.querySelectorAll('.guarida-tool').length;
-    if(cnt) cnt.textContent = open ? gSec.querySelectorAll('.guarida-lista').length + ' listas · ' + gSec.querySelectorAll('.guarida-tool:not(.guarida-soon):not(.guarida-lista)').length + ' en pruebas' : '0 / ' + tot + ' · en construcción';
+    const tot = gSec.querySelectorAll('.guarida-tool:not(.guarida-caja)').length;
+    if(cnt) cnt.textContent = open ? gSec.querySelectorAll('.guarida-lista').length + ' listas · ' + gSec.querySelectorAll('.guarida-tool:not(.guarida-soon):not(.guarida-lista):not(.guarida-caja):not([data-open-lab])').length + ' en el laboratorio' : '0 / ' + tot + ' · en construcción';
   }
   WIP_OWNER_ONLY_CATEGORIES.forEach(cat => {
     const locked = isWipLockedForCurrentUser(cat);
@@ -265,7 +296,7 @@ function showCategoryDetail(cat){
     // de verdad esta bloqueada, mandar al inicio (esta pagina no lo trae completo)
     if(window.SKC_PAGE && (window.SKC_PAGE.categories || []).indexOf(cat) !== -1){
       if(!window.skcAuthDone && window.skcAuthReady){
-        window.skcAuthReady.then(() => { showCategoryDetail(cat); if(!isWipLockedForCurrentUser(cat)) replaceRoute(null, routePathForCategory(cat)); });
+        window.skcAuthReady.then(() => { showCategoryDetail(cat); if(!isWipLockedForCurrentUser(cat)) replaceRoute(null, cat === 'rangos' ? guaridaRuta(guaridaActual()) : routePathForCategory(cat)); });
         return;
       }
       skcGoTo('/');
@@ -333,6 +364,13 @@ function showCategoryDetail(cat){
   }
   // si es 'indicadores' el título lo termina de poner jumpToIndicator('guia') más abajo
   if(categoryChanged && cat !== 'indicadores') setPageTitle(CATEGORY_LABELS[cat]);
+  guaridaVista(''); // deja el boton de volver como siempre en las demas categorias
+  if(cat === 'rangos'){
+    const v = closingFromPopstate ? guaridaDeHash() : guaridaHashInicial;
+    guaridaHashInicial = '';
+    if(!closingFromPopstate) replaceRoute(history.state, guaridaRuta(v));
+    setPageTitle(CATEGORY_LABELS.rangos); guaridaVista(v);
+  }
   if(categoryChanged) renderCatPillTabs(cat);
   if(enteringFromOverview && cat === 'indicadores') jumpToIndicator('guia');
   if(categoryChanged && cat !== 'indicadores'){
@@ -1171,6 +1209,8 @@ function goBackOneStep(){
   const openToolOverlay = openToolWrap ? openToolWrap.querySelector('.modal-overlay') : null;
   if(openToolOverlay){
     closeModalGeneric(openToolOverlay);
+  } else if(guaridaSube()){
+    return;
   } else {
     showCategoryOverview();
   }
@@ -1388,6 +1428,7 @@ function applyRoute(path){
       // estábamos en esta categoría (con una herramienta abierta que closeAnyOpenToolInline
       // recién cerró arriba), nadie más lo refresca
       setPageTitle(CATEGORY_LABELS[cat]);
+      if(cat === 'rangos') guaridaVista(guaridaActual());
     }
   } else if(segs[0] === 'administrador'){
     if(typeof window.openAdminPage === 'function') window.openAdminPage();

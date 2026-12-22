@@ -12,10 +12,10 @@ function sessionUserId(){ try { const j = JSON.parse(localStorage.getItem(SB_LS)
 if(!UNLOCKED.includes(sessionUserId())){ $('#lbLock').hidden = false; $('#lbApp').classList.add('bc-locked'); return; }
 
 const SRV = 'https://skillcash-marea.juanchodigital86.workers.dev', STORE = 'skc-laboratorio-v1';
-const MAPAS = { carnada: { n: 11, nombre: 'Zonas de Carnada' }, marea: { n: 12, nombre: 'Marea de Liquidaciones' }, corrientes: { n: 13, nombre: 'Corrientes Cruzadas' } };
+const MAPAS = { carnada: { n: 1, nombre: 'Zonas de Carnada' }, marea: { n: 2, nombre: 'Marea de Liquidaciones' }, corrientes: { n: 3, nombre: 'Corrientes Cruzadas' } };
 const ORDEN = ['carnada', 'marea', 'corrientes'];
 // 4.º mapa: entró con la prueba ya empezada; se compara aparte y no cambia el resultado de los 3
-const ORDEN4 = [...ORDEN, 'ecosonda']; MAPAS.ecosonda = { n: 14, nombre: 'Ecosonda de Liquidez' };
+const ORDEN4 = [...ORDEN, 'ecosonda']; MAPAS.ecosonda = { n: 4, nombre: 'Ecosonda de Liquidez' };
 let tf = '15m'; try { tf = JSON.parse(localStorage.getItem(STORE) || '{}').tf || '15m'; } catch(e){}
 let data = null;
 
@@ -77,7 +77,7 @@ function pinta(){
     const tag = !ok ? '<span class="lb-tag lb-gris">Sin datos aún</span>' : m === lider ? `<span class="lb-tag">${d.terminado ? '🏆 Ganador' : 'Va ganando'}</span>` : '';
     const pT = ok && v.tasa != null ? Math.min(100, v.tasa * 100) : 0, pA = ok && v.tasaAzar != null ? Math.min(100, v.tasaAzar * 100) : 0;
     return `<div class="lb-card${m === lider ? ' lb-lider' : ''}">${tag}
-      <div class="lb-num">Herramienta ${M.n}</div><h3>${M.nombre}</h3>
+      <div class="lb-num">Mapa ${M.n}</div><h3>${M.nombre}</h3>
       <div class="lb-big">${fX(ok ? v.ventaja : null)}<small>vs. el azar</small></div>
       <div class="lb-barra" title="Verde: dinero liquidado que cayó en sus zonas fuertes. Rojo: lo que daría el azar."><i style="width:${pT}%"></i><b style="left:${pA}%"></b></div>
       <div class="lb-lin">Atrapó el <b>${fPct(ok ? v.tasa : null)}</b> del dinero liquidado (el azar: ${fPct(ok ? v.tasaAzar : null)}).</div>
@@ -111,7 +111,7 @@ function pintaCuatro(){
   const lista = [...con, ...vs.filter(x => !con.includes(x))], tfs = tf === 'todo' ? ['15m', '1h'] : [tf], porDia = {};
   for(const t of tfs) for(const x of (data.mapas.ecosonda && data.mapas.ecosonda[t] && data.mapas.ecosonda[t].dias) || []) if(x.ventaja != null && (!C.desde || x.dia >= C.desde)) (porDia[x.dia] ||= []).push(x.ventaja);
   $('#lbCuatroNota').textContent = C.desde ? `Desde el ${fDia(C.desde)} · ${C.nDias} ${C.nDias === 1 ? 'día calificado' : 'días calificados'}` : 'Todavía sin fecha de inicio';
-  $('#lbCuatroTxt').innerHTML = !C.nDias ? `La <b>Ecosonda de Liquidez</b> (herramienta 14) entró con la prueba ya empezada. Para que sea justo, los cuatro se comparan solo con los días completos que tienen los cuatro. <b>El primer resultado sale cuando termine su primer día completo</b> y lleguen los datos de ese día.`
+  $('#lbCuatroTxt').innerHTML = !C.nDias ? `La <b>Ecosonda de Liquidez</b> (mapa 4) entró con la prueba ya empezada. Para que sea justo, los cuatro se comparan solo con los días completos que tienen los cuatro. <b>El primer resultado sale cuando termine su primer día completo</b> y lleguen los datos de ese día.`
     : `Con los mismos días para los cuatro, ${data.terminado ? 'ganó' : 'va adelante'} <b>${MAPAS[lider] ? MAPAS[lider].nombre : '–'}</b>${lider ? ` (${fX(con[0][1].ventaja)} mejor que el azar)` : ''}. Esto no cambia el resultado de los 3 mapas de arriba.`;
   $('#lbCuatroTabla').innerHTML = `<thead><tr><th>Mapa</th><th>Contra el azar</th><th>Atrapó</th><th>El azar</th><th>Mejor de los cuatro</th></tr></thead><tbody>` + lista.map(([m, v]) => { const okv = v && v.ventaja != null, dt = v && (v.diasTot || v.dias) || 0;
     return `<tr><td>${MAPAS[m].n} · ${MAPAS[m].nombre}</td><td class="${m === lider ? 'lb-mejor' : ''}">${fX(okv ? v.ventaja : null)}</td><td>${fPct(okv ? v.tasa : null)}</td><td>${fPct(okv ? v.tasaAzar : null)}</td><td>${okv ? `${v.diasGanados} de ${dt}` : '–'}</td></tr>`; }).join('') + '</tbody>';

@@ -26,19 +26,19 @@ const hhmm = t => { const d = new Date(t), h = d.getHours(); return (h % 12 || 1
 const CAT = [
   { id: 'liquidez', grupo: 'Resúmenes', n: '★', name: 'Liquidez cerca del precio', d: 'Las zonas de los 4 mapas de un vistazo.', tam: [12, 4, 6, 3] },
   { id: 'precio', grupo: 'Resúmenes', n: '$', name: 'Precio de Bitcoin', d: 'Precio en vivo y cambio de 24 h.', tam: [3, 2, 2, 2] },
-  { id: 'lab', grupo: 'Resúmenes', n: '6', name: 'Laboratorio: quién va ganando', d: 'Qué mapa atrapa más liquidaciones reales.', tam: [5, 2, 3, 2] },
+  { id: 'lab', grupo: 'Resúmenes', n: '★', name: 'Laboratorio: quién va ganando', d: 'Qué mapa atrapa más liquidaciones reales.', tam: [5, 2, 3, 2] },
   { id: 'grafico-pro', grupo: 'Herramientas', n: 1, name: 'Gráfico Pro', href: '/herramientas/grafico-pro', d: 'Tu gráfico de trading con indicadores y dibujos.', tam: [8, 8, 4, 5] },
   { id: 'olfato', grupo: 'Herramientas', n: 2, name: 'Olfato del Cazador', href: '/herramientas/olfato', d: 'RSI de todo el mercado en vivo.', tam: [6, 8, 4, 5] },
-  { id: 'brujula', grupo: 'Herramientas', n: 4, name: 'Brújula del Océano', href: '/herramientas/brujula-del-oceano', d: 'La tendencia en todas las temporalidades.', tam: [6, 7, 4, 4] },
-  { id: 'barreras', grupo: 'Herramientas', n: 5, name: 'Barreras de Coral', href: '/herramientas/barreras-de-coral', d: 'Pisos y techos del precio.', tam: [6, 8, 4, 5] },
-  { id: 'laboratorio', grupo: 'Herramientas', n: 6, name: 'Laboratorio Submarino', href: '/herramientas/laboratorio-submarino', d: 'Prueba de los mapas de liquidez.', tam: [6, 7, 4, 4] },
-  { id: 'ojo', grupo: 'Herramientas', n: 7, name: 'Ojo del Depredador', href: '/herramientas/ojo-del-depredador', d: 'Indicador de La Guarida.', tam: [6, 8, 4, 5] },
-  { id: 'vmc', grupo: 'Herramientas', n: 9, name: 'VMC', href: '/herramientas/vmc', d: 'Probador de estrategias.', tam: [6, 8, 4, 5] },
-  { id: 'matrix', grupo: 'Herramientas', n: 10, name: 'Matrix', href: '/herramientas/matrix', d: 'Planes de operación y dónde funcionan.', tam: [6, 8, 4, 5] },
-  { id: 'carnada', grupo: 'Herramientas', n: 11, name: 'Zonas de Carnada', href: '/herramientas/zonas-de-carnada', d: 'Mapa de calor de liquidaciones.', tam: [6, 8, 4, 5] },
-  { id: 'marea', grupo: 'Herramientas', n: 12, name: 'Marea de Liquidaciones', href: '/herramientas/marea-de-liquidaciones', d: 'Mapa de liquidez y perfil lateral.', tam: [6, 8, 4, 5] },
-  { id: 'corrientes', grupo: 'Herramientas', n: 13, name: 'Corrientes Cruzadas', href: '/herramientas/corrientes-cruzadas', d: 'Mapa combinado con confluencias.', tam: [6, 8, 4, 5] },
-  { id: 'ecosonda', grupo: 'Herramientas', n: 14, name: 'Ecosonda de Liquidez', href: '/herramientas/ecosonda-de-liquidez', d: 'Mapa de liquidez medido, con muros.', tam: [6, 8, 4, 5] },
+  { id: 'brujula', grupo: 'Indicadores en prueba', n: 1, name: 'Brújula del Océano', href: '/herramientas/brujula-del-oceano', d: 'La tendencia en todas las temporalidades.', tam: [6, 7, 4, 4] },
+  { id: 'barreras', grupo: 'Indicadores en prueba', n: 2, name: 'Barreras de Coral', href: '/herramientas/barreras-de-coral', d: 'Pisos y techos del precio.', tam: [6, 8, 4, 5] },
+  { id: 'ojo', grupo: 'Indicadores en prueba', n: 3, name: 'Ojo del Depredador', href: '/herramientas/ojo-del-depredador', d: 'Indicador de La Guarida.', tam: [6, 8, 4, 5] },
+  { id: 'vmc', grupo: 'Indicadores en prueba', n: 4, name: 'VMC', href: '/herramientas/vmc', d: 'Probador de estrategias.', tam: [6, 8, 4, 5] },
+  { id: 'matrix', grupo: 'Indicadores en prueba', n: 5, name: 'Matrix', href: '/herramientas/matrix', d: 'Planes de operación y dónde funcionan.', tam: [6, 8, 4, 5] },
+  { id: 'carnada', grupo: 'Mapas de liquidación en prueba', n: 1, name: 'Zonas de Carnada', href: '/herramientas/zonas-de-carnada', d: 'Mapa de calor de liquidaciones.', tam: [6, 8, 4, 5] },
+  { id: 'marea', grupo: 'Mapas de liquidación en prueba', n: 2, name: 'Marea de Liquidaciones', href: '/herramientas/marea-de-liquidaciones', d: 'Mapa de liquidez y perfil lateral.', tam: [6, 8, 4, 5] },
+  { id: 'corrientes', grupo: 'Mapas de liquidación en prueba', n: 3, name: 'Corrientes Cruzadas', href: '/herramientas/corrientes-cruzadas', d: 'Mapa combinado con confluencias.', tam: [6, 8, 4, 5] },
+  { id: 'laboratorio', grupo: 'Mapas de liquidación en prueba', n: '★', name: 'Comparación de mapas', href: '/herramientas/laboratorio-submarino', d: 'Cuál de los 4 mapas acierta más.', tam: [6, 7, 4, 4] },
+  { id: 'ecosonda', grupo: 'Mapas de liquidación en prueba', n: 4, name: 'Ecosonda de Liquidez', href: '/herramientas/ecosonda-de-liquidez', d: 'Mapa de liquidez medido, con muros.', tam: [6, 8, 4, 5] },
 ];
 const DEF = id => CAT.find(c => c.id === id);
 // panel con el que arranca quien entra por primera vez (luego lo cambia a su gusto)
@@ -206,8 +206,8 @@ async function cargaDatos(){
 }
 
 const MAPAS = [
-  { k: 'carnada', n: 11, nombre: 'Zonas de Carnada' }, { k: 'marea', n: 12, nombre: 'Marea de Liquidaciones' }, { k: 'corrientes', n: 13, nombre: 'Corrientes Cruzadas' },
-  { k: 'ecosonda', n: 14, nombre: 'Ecosonda de Liquidez' },
+  { k: 'carnada', n: 1, nombre: 'Zonas de Carnada' }, { k: 'marea', n: 2, nombre: 'Marea de Liquidaciones' }, { k: 'corrientes', n: 3, nombre: 'Corrientes Cruzadas' },
+  { k: 'ecosonda', n: 4, nombre: 'Ecosonda de Liquidez' },
 ];
 const NOM = { carnada: 'Zonas de Carnada', marea: 'Marea de Liquidaciones', corrientes: 'Corrientes Cruzadas', ecosonda: 'Ecosonda de Liquidez' };
 const ERR = { 'sin-sesion': 'Tu sesión venció. Vuelve a entrar a SkillCash.', 'sin-acceso': 'Tu cuenta todavía no tiene acceso.', 'preparando': 'El mapa se está preparando. Intenta en unos minutos.', 'sin-datos': 'Todavía no hay foto del mapa.' };
