@@ -2,7 +2,7 @@
 
 Este Worker dispara a la hora exacta los robots de GitHub Actions del sitio (calendario
 económico, boletín cripto, radares de deslistados/listados, Gate, Bitunix, Miedo y Codicia,
-históricos diarios, Bitácora, datos macro de EEUU y premios del minijuego), SIN depender del
+históricos diarios, Bitácora y datos macro de EEUU), SIN depender del
 "schedule" nativo de GitHub (que en este repo llega atrasado varias horas) y SIN que una
 conversación de Claude tenga que despertarse cada vez (eso gastaba tokens, 30-nov-2026).
 

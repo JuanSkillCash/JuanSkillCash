@@ -10,18 +10,20 @@
 -- Entran todas las personas que han entrado al menos una vez (fila 'daily_visit').
 --
 -- OJO, si cambian las reglas en la pagina hay que cambiarlas AQUI TAMBIEN:
---   - niveles de cada cicatriz = SKC_SCARS en assets/js/app/29d-core-06c-progreso.js (59 en total desde el nivel Diamante, dic-2026)
+--   - niveles de cada cicatriz = SKC_SCARS en assets/js/app/29d-core-06c-progreso.js (55 en total)
 --   - el dueño y los probadores son Megalodon fijo = OWNER_USER_ID / TESTER_BITUNIX_UIDS
 --     en assets/js/app/29c-core-06b-extras.js
 --
--- Nombre a mostrar: username elegido -> nombre de Google -> "Tiburón anónimo" (a diferencia del
--- ranking del minijuego, NO se usa el pedazo del correo antes de la @, para no exponerlo).
+-- Nombre a mostrar: username elegido -> nombre de Google -> "Tiburón anónimo" (NO se
+-- usa el pedazo del correo antes de la @, para no exponerlo).
 --
 -- Ejecutar en el SQL editor de Supabase. Seguro de correr mas de una vez (volver a correrlo
 -- cada vez que cambie este archivo).
 --
+-- dic-2026 (5): se elimino la cicatriz "Cazador Arcade" (Juan quito el minijuego y la ruleta del sitio). Al final se
+-- borran la tabla de puntajes y las dos funciones de ese ranking, que ya nadie usa.
 -- dic-2026 (4): fuera de la clasificacion el dueño (Juan) y el probador (Jeison): solo usuarios reales.
--- dic-2026 (3): + 4o nivel DIAMANTE en las 14 cicatrices de varios niveles (ver SKC_SCARS).
+-- dic-2026 (3): + 4o nivel DIAMANTE en las cicatrices de varios niveles (ver SKC_SCARS).
 -- dic-2026 (2): + 6 cicatrices de LARGO plazo: Leyenda del Arrecife (visitas 150/250/365), Racha de
 -- Hierro (mejor racha 60/120/365), Mes Perfecto (meses completos 1/3/6), Raices Profundas (meses desde
 -- que creo la cuenta 3/6/12), Dominio del Oceano (meses Gran Blanco+ 1/3/6), Oraculo de la Manada
@@ -76,7 +78,6 @@ begin
     select e.user_id,
       count(*) filter (where e.event_type = 'daily_visit') as visits,
       count(*) filter (where e.event_type = 'trivia_correct') as trivia,
-      count(*) filter (where e.event_type = 'minigame_played') as minigame,
       count(*) filter (where e.event_type like 'purchase\_%' and e.event_type <> 'purchase_raffle_ticket') as purchases,
       count(*) filter (where e.event_type = 'profile_completed') as profile,
       count(*) filter (where e.event_type = 'telegram_connected') as telegram,
@@ -114,7 +115,7 @@ begin
                        where v.user_id = p.user_id and v.month = v_month), 'sin_rango')
       end as rk,
       coalesce(s.best, 0) as best, coalesce(s.cur, 0) as cur,
-      coalesce(ev.visits, 0) as visits, coalesce(ev.trivia, 0) as trivia, coalesce(ev.minigame, 0) as minigame,
+      coalesce(ev.visits, 0) as visits, coalesce(ev.trivia, 0) as trivia,
       coalesce(ev.purchases, 0) as purchases, coalesce(ev.profile, 0) as profile, coalesce(ev.telegram, 0) as telegram,
       greatest(coalesce(ev.bitunix, 0), (select count(*) from user_exchange_connections c
                where c.user_id = p.user_id and c.exchange = 'bitunix' and c.status = 'connected')) as bitunix,
@@ -134,7 +135,6 @@ begin
       ( (b.visits >= 7)::int + (b.visits >= 30)::int + (b.visits >= 100)::int
       + (b.best >= 3)::int + (b.best >= 7)::int + (b.best >= 30)::int
       + (b.trivia >= 1)::int + (b.trivia >= 10)::int + (b.trivia >= 50)::int
-      + (b.minigame >= 1)::int + (b.minigame >= 10)::int + (b.minigame >= 30)::int
       + (b.purchases >= 1)::int + (b.purchases >= 5)::int + (b.purchases >= 15)::int
       + (b.journal >= 1)::int + (b.journal >= 25)::int + (b.journal >= 100)::int
       + (b.wins >= 1)::int + (b.wins >= 10)::int + (b.wins >= 50)::int
@@ -145,7 +145,7 @@ begin
       + (b.age >= 3)::int + (b.age >= 6)::int + (b.age >= 12)::int
       + (b.big_months >= 1)::int + (b.big_months >= 3)::int + (b.big_months >= 6)::int
       + (b.trivia >= 100)::int + (b.trivia >= 180)::int + (b.trivia >= 365)::int
-      + (b.visits >= 200)::int + (b.best >= 60)::int + (b.trivia >= 100)::int + (b.minigame >= 100)::int
+      + (b.visits >= 200)::int + (b.best >= 60)::int + (b.trivia >= 100)::int
       + (b.purchases >= 40)::int + (b.journal >= 500)::int + (b.wins >= 250)::int + (b.months >= 24)::int
       + (b.visits >= 730)::int + (b.best >= 500)::int + (b.perfect_months >= 12)::int + (b.age >= 24)::int
       + (b.big_months >= 12)::int + (b.trivia >= 730)::int
@@ -167,3 +167,9 @@ $$;
 
 revoke all on function public.get_rank_leaderboard() from public;
 grant execute on function public.get_rank_leaderboard() to authenticated;
+
+-- Limpieza del minijuego eliminado (dic-2026): puntajes guardados y funciones de su ranking.
+-- Los Sharkoins que cada quien ya gano NO se tocan (estan en user_colmillos_events).
+drop function if exists public.get_colm_leaderboard(text);
+drop function if exists public.get_colm_leaderboard_for_award(timestamptz, timestamptz);
+drop table if exists public.colm_game_scores;

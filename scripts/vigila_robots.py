@@ -82,8 +82,6 @@ ROBOTS = {
     "post-crypto-bulletin-telegram-daily.yml": ("Boletín diario de Telegram", 50),
     "streak-reminder-telegram.yml": ("Recordatorio de racha", 50),  # sin horario propio: lo lanza update-gate-frequent.yml
     "ipc-bls-rapido.yml": ("Inflación y empleo en el calendario", 75),
-    "award-colm-leaderboard-weekly.yml": ("Premios semanales de Sharkoins", 180),
-    "award-colm-leaderboard-monthly.yml": ("Premios mensuales de Sharkoins", 770),
 }
 # estos NO se vigilan a si mismos ni necesitan aviso
 SIN_VIGILAR = {"vigila-robots.yml"}

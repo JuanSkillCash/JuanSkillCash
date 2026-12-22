@@ -1,5 +1,5 @@
 -- Re-precio de la tienda de Colmillos + sistema de rareza/evolucion (ver create_colmillos_
--- minigame.sql y add_colm_eyes_and_crypto_backgrounds.sql).
+-- tienda_trivia.sql y add_colm_eyes_and_crypto_backgrounds.sql).
 --
 -- SKINS y ACCESORIOS ahora tienen rareza: el precio del catalogo (de aqui abajo) es solo el
 -- de la version "Comun" (tier 1, el precio de ENTRADA a esa familia - ej. comprar el Tiburon

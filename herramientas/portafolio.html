@@ -87,7 +87,7 @@
 <link rel="preconnect" href="https://skillcash-youtube-live.juanchodigital86.workers.dev">
 <link rel="preconnect" href="https://nbvgyouzjscwtfukzxok.supabase.co">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:ital,wght@0,600;0,700;0,800;0,900;1,900&family=Space+Grotesk:wght@300;400;500;600;700&family=Caveat:wght@600;700&family=Space+Mono:wght@400;700&family=Bungee&family=Press+Start+2P&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/css/app.css?v=9c61368a">
+<link rel="stylesheet" href="/assets/css/app.css?v=ff520791">
 <!-- (dic-2026, velocidad) los <script src> de abajo viven al FINAL del body, y medido en un
      celular gama media el navegador recien los descubria ~2 s despues de recibir el HTML (el
      preload scanner no alcanzaba a llegar hasta alla mientras se armaba la pagina). Estas
@@ -96,7 +96,7 @@
      la ventaja (y el navegador baja el archivo dos veces). supabase-js ya tiene su propio
      preload mas arriba. -->
 <!-- app-modules:preload:start -->
-<link rel="preload" as="script" href="/assets/js/app/01-core-01-base.js?v=7f090ba0">
+<link rel="preload" as="script" href="/assets/js/app/01-core-01-base.js?v=f45a117d">
 <link rel="preload" as="script" href="/assets/js/app/01b-core-utils.js?v=2d09730b">
 <link rel="preload" as="script" href="/assets/js/app/02-calculadora.js?v=43eac1ae">
 <link rel="preload" as="script" href="/assets/js/app/03-rentabilidad-ventana.js?v=3a1b72a5">
@@ -116,7 +116,7 @@
 <link rel="preload" as="script" href="/assets/js/app/19-fifreedom.js?v=d13309e8">
 <link rel="preload" as="script" href="/assets/js/app/23-calculadora-coinm.js?v=b88baedc">
 <link rel="preload" as="script" href="/assets/js/app/25-correlacion.js?v=6277cce6">
-<link rel="preload" as="script" href="/assets/js/app/26-glosario-errores-manual.js?v=0e1b4282">
+<link rel="preload" as="script" href="/assets/js/app/26-glosario-errores-manual.js?v=8a21ff57">
 <link rel="preload" as="script" href="/assets/js/app/26b-core-fng.js?v=45e0f075">
 <link rel="preload" as="script" href="/assets/js/app/27-indicadores.js?v=11780c5b">
 <link rel="preload" as="script" href="/assets/js/app/28-core-05-panorama.js?v=bf3bf6a5">
@@ -124,12 +124,11 @@
 <link rel="preload" as="script" href="/assets/js/app/29a-radares.js?v=4e2b6437">
 <link rel="preload" as="script" href="/assets/js/app/29b-milista.js?v=87561f2f">
 <link rel="preload" as="script" href="/assets/js/app/29c-core-06b-extras.js?v=e62fff8b">
-<link rel="preload" as="script" href="/assets/js/app/29d-core-06c-progreso.js?v=93e009d3">
+<link rel="preload" as="script" href="/assets/js/app/29d-core-06c-progreso.js?v=fcc1d1d3">
 <link rel="preload" as="script" href="/assets/js/app/29e-guarida3d.js?v=8114af11">
 <link rel="preload" as="script" href="/assets/js/app/30-core-07-arranque.js?v=15cddd6f">
 <!-- app-modules:preload:end -->
 <link rel="preload" as="script" href="/assets/js/arrecife.js?v=8e91ffe0">
-<link rel="preload" as="script" href="/assets/js/hero-progress.js?v=1">
 <link rel="preload" as="script" href="/assets/js/icons.js?v=5">
 <link rel="preload" as="script" href="/assets/js/community.js?v=2">
 <link rel="preload" as="script" href="/assets/js/admin.js?v=1">
@@ -8103,9 +8102,7 @@
           <button type="button" class="colm-tab" data-tab="ayuda">❓ Ayuda</button>
           <button type="button" class="colm-tab" data-tab="tienda">🛒 Tienda</button>
           <button type="button" class="colm-tab" data-tab="megadientes">💰 Saldo</button>
-          <button type="button" class="colm-tab" data-tab="juego">🕹️ Minijuegos</button>
           <button type="button" class="colm-tab" data-tab="trivia">🎯 Trivia</button>
-          <button type="button" class="colm-tab" data-tab="ruleta">🎰 Casino</button>
         </div>
 
         <div class="colm-loading" id="colmillosLoading" style="display:none">
@@ -8199,15 +8196,10 @@
                 <div class="colmillos-quest-body"><h4>Acertar la trivia diaria</h4><p>+30 cada día que aciertas</p></div>
                 <div class="colmillos-quest-status"></div>
               </div>
-              <div class="colmillos-quest" data-event="minigame_played">
-                <div class="colmillos-quest-icon">🕹️</div>
-                <div class="colmillos-quest-body"><h4>Jugar el minijuego</h4><p>+50 cada día que llegas a 1500 puntos</p></div>
-                <div class="colmillos-quest-status"></div>
-              </div>
             </div>
 
             <div class="colm-section-label">🏆 PARA QUÉ SIRVEN</div>
-            <p class="auth-note">Son para <b>presumir</b>, para <b>personalizar tu tiburón</b> en la tienda (skins, accesorios, fondos del minijuego), para probar suerte en la <b>ruleta</b> (solo diversión, sin relación con dinero real), y para cambiarlos por <b>boletos de sorteos</b> con premios reales. Nunca se ganan por volumen de trading, y son totalmente aparte de tu rango en "La Guarida" — eso evita que te empujen a operar más solo por subir un número.</p>
+            <p class="auth-note">Son para <b>presumir</b>, para <b>personalizar tu tiburón</b> en la tienda (skins, accesorios, fondos) y para cambiarlos por <b>boletos de sorteos</b> con premios reales. Nunca se ganan por volumen de trading, y son totalmente aparte de tu rango en "La Guarida" — eso evita que te empujen a operar más solo por subir un número.</p>
           </div>
 
           <div class="colm-tabpanel" data-tabpanel="trivia" style="display:none">
@@ -8218,21 +8210,10 @@
             </div>
           </div>
 
-          <div class="colm-tabpanel" data-tabpanel="juego" style="display:none">
-            <div class="colm-games-grid">
-              <button type="button" class="colm-game-tile" id="colmOpenSharkGameBtn">
-                <div class="colm-game-tile-icon">🦈</div>
-                <div class="colm-game-tile-name">Salto del Tiburón</div>
-                <div class="colm-game-tile-sub">Esquivá y sumá puntos</div>
-              </button>
-            </div>
-          </div>
-
           <div class="colm-tabpanel" data-tabpanel="ayuda" style="display:none">
             <div class="colm-shop-subtabs" id="colmillosHelpSubtabs">
               <button type="button" class="colm-help-subtab active" data-helptopic="general">📖 General</button>
               <button type="button" class="colm-help-subtab" data-helptopic="sharkoins">💰 Sharkoins</button>
-              <button type="button" class="colm-help-subtab" data-helptopic="recompensas">🎁 Recompensas</button>
               <button type="button" class="colm-help-subtab" data-helptopic="rareza">🔮 Rareza</button>
               <button type="button" class="colm-help-subtab" data-helptopic="poderes">🦈 Poderes</button>
               <button type="button" class="colm-help-subtab" data-helptopic="fondos">🌊 Fondos</button>
@@ -8246,14 +8227,13 @@
                 </div>
                 <div class="colm-story-card-body">
                   <p class="colm-story-card-eyebrow">¿Qué es Sharkoins?</p>
-                  <p class="colm-story-card-text">Es la parte de SkillCash Tools pensada para divertirte y coleccionar — <b>nunca</b> para premiar cuánto operás. Ganás Sharkoins por usar la plataforma (entrar, jugar trivia, el minijuego), nunca por volumen de trading, y los gastás en personalizar tu tiburón: colores, accesorios, fondos — todo 100% para presumir, sin ninguna ventaja real en nada.</p>
+                  <p class="colm-story-card-text">Es la parte de SkillCash Tools pensada para divertirte y coleccionar — <b>nunca</b> para premiar cuánto operás. Ganás Sharkoins por usar la plataforma (entrar, acertar la trivia), nunca por volumen de trading, y los gastás en personalizar tu tiburón: colores, accesorios, fondos — todo 100% para presumir, sin ninguna ventaja real en nada.</p>
                 </div>
               </div>
               <div class="colm-help-map">
                 <div class="colm-help-map-item" data-goto-tab="inicio"><b>🏠 Inicio</b><span>Tu punto de partida: tu tiburón, accesos rápidos y tus misiones.</span></div>
                 <div class="colm-help-map-item" data-goto-tab="tienda"><b>🛒 Tienda</b><span>Comprá y evolucioná skins, accesorios y fondos.</span></div>
                 <div class="colm-help-map-item" data-goto-tab="megadientes"><b>💰 Saldo</b><span>Tu billetera, la Manada y de dónde salió todo esto.</span></div>
-                <div class="colm-help-map-item" data-goto-tab="juego"><b>🕹️ Minijuegos</b><span>El Salto del Tiburón y el Casino (ruleta).</span></div>
                 <div class="colm-help-map-item" data-goto-tab="trivia"><b>🎯 Trivia</b><span>Una pregunta nueva de cripto/trading cada día.</span></div>
                 <div class="colm-help-map-item"><b>❓ Ayuda</b><span>Estás aquí — todo lo que necesitas saber, explicado al detalle.</span></div>
               </div>
@@ -8264,39 +8244,16 @@
               <div class="colm-help-table">
                 <div class="colm-help-row"><span>Entrar cada día</span><b>+20</b></div>
                 <div class="colm-help-row"><span>Acertar la trivia diaria</span><b>+30</b></div>
-                <div class="colm-help-row"><span>Sacar 1500+ puntos en el minijuego</span><b>+50</b></div>
                 <div class="colm-help-row"><span>Completar tu perfil (una vez)</span><b>+30</b></div>
                 <div class="colm-help-row"><span>Conectar Telegram (una vez)</span><b>+70</b></div>
                 <div class="colm-help-row"><span>Conectar Bitunix (una vez)</span><b>+70</b></div>
-                <div class="colm-help-row"><span>Top 10 del ranking semanal/mensual</span><b>ver 🎁</b></div>
               </div>
               <p class="colm-section-label" style="text-align:center">🛒 En qué se gastan</p>
               <div class="colm-help-table">
                 <div class="colm-help-row"><span>Tienda: comprar y evolucionar skins/accesorios/fondos</span></div>
-                <div class="colm-help-row"><span>Casino (ruleta): apostar, es pura suerte, no un ingreso confiable</span></div>
                 <div class="colm-help-row"><span>Boletos de sorteo: premios reales que Juan anuncia en Telegram</span></div>
               </div>
-              <p class="auth-note" style="margin:14px auto 0">🦈 Los Sharkoins no tienen ningún valor monetario real — son solo para coleccionar y jugar dentro de la plataforma.</p>
-            </div>
-
-            <div class="colm-help-panel" data-helppanel="recompensas">
-              <p class="colm-section-label" style="text-align:center">🎁 Recompensas diarias y únicas</p>
-              <p class="auth-note" style="margin:0 auto 14px">Son las de la pestaña 💰 Sharkoins — entrar, trivia, minijuego (diarias) y perfil/Telegram/Bitunix (una sola vez en la vida).</p>
-              <p class="colm-section-label" style="text-align:center">🏆 Ranking semanal del minijuego (Top 10)</p>
-              <div class="colm-help-table">
-                <div class="colm-help-row"><span>🥇 1er puesto</span><b>+50</b></div>
-                <div class="colm-help-row"><span>🥈 2do puesto</span><b>+35</b></div>
-                <div class="colm-help-row"><span>🥉 3er puesto</span><b>+25</b></div>
-                <div class="colm-help-row"><span>4to al 10mo puesto</span><b>+12 c/u</b></div>
-              </div>
-              <p class="colm-section-label" style="text-align:center">🏆 Ranking mensual del minijuego (Top 10)</p>
-              <div class="colm-help-table">
-                <div class="colm-help-row"><span>🥇 1er puesto</span><b>+200</b></div>
-                <div class="colm-help-row"><span>🥈 2do puesto</span><b>+140</b></div>
-                <div class="colm-help-row"><span>🥉 3er puesto</span><b>+100</b></div>
-                <div class="colm-help-row"><span>4to al 10mo puesto</span><b>+50 c/u</b></div>
-              </div>
-              <p class="auth-note" style="margin:0 auto">🦈 También existe un ranking <b>Histórico</b> que nunca se borra — ese no da premio, es puro salón de la fama.</p>
+              <p class="auth-note" style="margin:14px auto 0">🦈 Los Sharkoins no tienen ningún valor monetario real — son solo para coleccionar dentro de la plataforma.</p>
             </div>
 
             <div class="colm-help-panel" data-helppanel="rareza">
@@ -8342,7 +8299,7 @@
                 </div>
                 <div class="colm-story-card-body">
                   <p class="colm-story-card-eyebrow">✨ 100% para presumir</p>
-                  <p class="colm-story-card-text">Nada de esto da ninguna ventaja real en el minijuego, la ruleta ni la trivia. Es pura colección — un trofeo que se nota, no un atajo.</p>
+                  <p class="colm-story-card-text">Nada de esto da ninguna ventaja real. Es pura colección — un trofeo que se nota, no un atajo.</p>
                 </div>
               </div>
             </div>
@@ -8496,7 +8453,7 @@
               <div class="colm-shop-grid" id="colmillosShopAccessories"></div>
             </div>
             <div class="colm-shop-section" data-cat="background" style="display:none">
-              <div class="colm-section-label">🌊 FONDOS DEL MINIJUEGO</div>
+              <div class="colm-section-label">🌊 FONDOS</div>
               <div class="colm-shop-grid" id="colmillosShopBackgrounds"></div>
             </div>
             <div class="colm-shop-section" data-cat="raffle" style="display:none">
@@ -8504,16 +8461,6 @@
               <div class="colm-shop-grid" id="colmillosShopRaffle"></div>
               <p class="auth-note" id="colmillosRaffleCount">Tenés 0 boletos.</p>
               <p class="auth-note">Máximo 1 boleto por cuenta por mes. 🔜 Próximamente vas a necesitar tener Bitunix conectado (registrado con el código de Juan, sin volumen mínimo) para poder participar.</p>
-            </div>
-          </div>
-
-          <div class="colm-tabpanel" data-tabpanel="ruleta" style="display:none">
-            <div class="colm-games-grid">
-              <button type="button" class="colm-game-tile" id="colmOpenRouletteBtn">
-                <div class="colm-game-tile-icon">🎰</div>
-                <div class="colm-game-tile-name">Ruleta</div>
-                <div class="colm-game-tile-sub">Apostá y multiplicá tus Sharkoins</div>
-              </button>
             </div>
           </div>
 
@@ -10292,78 +10239,6 @@
   </div>
 </div>
 
-<!-- ===== MODAL: MINIJUEGOS - Salto del Tiburón - juego independiente, ventana emergente
-     propia (no vive pegado a ninguna pestaña) ===== -->
-<div class="modal-overlay" id="colmGameModal">
-  <button class="modal-close" id="closeColmGame" aria-label="Cerrar">✕</button>
-  <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="colmGameTitleEl" style="max-width:680px">
-    <div class="calc">
-      <div class="calc-head">
-        <div class="calc-eyebrow">
-          <img src="/logo-skillcash-600.webp" alt="SkillCash" width="256" height="256" loading="lazy" decoding="async">
-          <div class="calc-eyebrow-word">SKILL<span>CASH</span><span class="sb-logo-tools" style="font-size:1.15em">Tools</span></div>
-        </div>
-        <h2 class="calc-title" id="colmGameTitleEl" style="font-size:22px">🦈 Salto del Tiburón</h2>
-        <p class="calc-sub">Esquiva los obstáculos y sumá puntos</p>
-      </div>
-
-      <div class="colm-game-wrap">
-        <canvas id="colmillosGameCanvas" width="600" height="220"></canvas>
-        <div class="colm-game-hud">
-          <span>Puntaje: <b id="colmillosGameScore">0</b></span>
-          <span>Mejor hoy: <b id="colmillosGameBest">0</b></span>
-          <button type="button" class="colm-game-mute-btn" id="colmGameMuteBtn" title="Silenciar sonido del juego">🔊</button>
-        </div>
-        <p class="colm-game-hint" id="colmillosGameHint">Tocá el juego o presioná ESPACIO para empezar y saltar</p>
-      </div>
-
-      <div class="colm-lb">
-        <div class="colm-lb-head">
-          <div class="colm-lb-tabs" role="tablist">
-            <button type="button" class="colm-lb-tab active" data-lbperiod="weekly" role="tab" aria-selected="true">🏆 Semanal</button>
-            <button type="button" class="colm-lb-tab" data-lbperiod="monthly" role="tab" aria-selected="false">🏆 Mensual</button>
-            <button type="button" class="colm-lb-tab" data-lbperiod="alltime" role="tab" aria-selected="false">🦈 Histórico</button>
-          </div>
-          <p class="colm-lb-note">El Top 10 de cada semana y de cada mes se gana Sharkoins extra, de regalo, cuando el período termina. El Top 10 histórico nunca se borra — es puro salón de la fama.</p>
-        </div>
-        <div class="colm-lb-list" id="colmLeaderboardList">
-          <p class="colm-lb-empty">Cargando…</p>
-        </div>
-      </div>
-    </div>
-  </div>
-</div>
-
-<!-- ===== MODAL: CASINO - Ruleta - juego independiente, ventana emergente propia ===== -->
-<div class="modal-overlay" id="colmRouletteModal">
-  <button class="modal-close" id="closeColmRoulette" aria-label="Cerrar">✕</button>
-  <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="colmRouletteTitleEl" style="max-width:460px">
-    <div class="calc">
-      <div class="calc-head">
-        <div class="calc-eyebrow">
-          <img src="/logo-skillcash-600.webp" alt="SkillCash" width="256" height="256" loading="lazy" decoding="async">
-          <div class="calc-eyebrow-word">SKILL<span>CASH</span><span class="sb-logo-tools" style="font-size:1.15em">Tools</span></div>
-        </div>
-        <h2 class="calc-title" id="colmRouletteTitleEl" style="font-size:22px">🎰 Ruleta</h2>
-        <p class="calc-sub">Apostá Sharkoins y multiplicalos</p>
-      </div>
-
-      <div class="colm-roulette-wrap">
-        <div class="colm-roulette-pointer">▼</div>
-        <svg class="colm-roulette-wheel" id="colmRouletteWheel" viewBox="0 0 220 220"></svg>
-        <div class="colm-roulette-hub">🦈</div>
-      </div>
-      <div class="colm-roulette-legend" id="colmRouletteLegend"></div>
-      <div class="colm-roulette-controls">
-        <label for="colmRouletteBet">Apuesta</label>
-        <input type="number" id="colmRouletteBet" min="5" max="50" step="5" value="10">
-        <button type="button" class="colm-play-btn colm-roulette-spin-btn" id="colmRouletteSpinBtn">GIRAR 🎰</button>
-      </div>
-      <p class="colm-game-hint" id="colmRouletteResult">Apostá Sharkoins y girá la ruleta — es solo un juego dentro de la plataforma, sin relación con dinero real. Entre 5 y 50 Sharkoins por tirada.</p>
-    </div>
-  </div>
-</div>
-
 <!-- ===== MODAL: LEGAL (Términos, Privacidad, Cookies) ===== -->
 <div class="modal-overlay" id="legalModal">
   <button class="modal-close" id="closeLegal" aria-label="Cerrar">✕</button>
@@ -10579,7 +10454,7 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2"></script>
 <!-- app-modules:script:start -->
-<script src="/assets/js/app/01-core-01-base.js?v=7f090ba0"></script>
+<script src="/assets/js/app/01-core-01-base.js?v=f45a117d"></script>
 <script src="/assets/js/app/01b-core-utils.js?v=2d09730b"></script>
 <script src="/assets/js/app/02-calculadora.js?v=43eac1ae"></script>
 <script src="/assets/js/app/03-rentabilidad-ventana.js?v=3a1b72a5"></script>
@@ -10599,7 +10474,7 @@
 <script src="/assets/js/app/19-fifreedom.js?v=d13309e8"></script>
 <script src="/assets/js/app/23-calculadora-coinm.js?v=b88baedc"></script>
 <script src="/assets/js/app/25-correlacion.js?v=6277cce6"></script>
-<script src="/assets/js/app/26-glosario-errores-manual.js?v=0e1b4282"></script>
+<script src="/assets/js/app/26-glosario-errores-manual.js?v=8a21ff57"></script>
 <script src="/assets/js/app/26b-core-fng.js?v=45e0f075"></script>
 <script src="/assets/js/app/27-indicadores.js?v=11780c5b"></script>
 <script src="/assets/js/app/28-core-05-panorama.js?v=bf3bf6a5"></script>
@@ -10607,7 +10482,7 @@
 <script src="/assets/js/app/29a-radares.js?v=4e2b6437"></script>
 <script src="/assets/js/app/29b-milista.js?v=87561f2f"></script>
 <script src="/assets/js/app/29c-core-06b-extras.js?v=e62fff8b"></script>
-<script src="/assets/js/app/29d-core-06c-progreso.js?v=93e009d3"></script>
+<script src="/assets/js/app/29d-core-06c-progreso.js?v=fcc1d1d3"></script>
 <script src="/assets/js/app/29e-guarida3d.js?v=8114af11"></script>
 <script src="/assets/js/app/30-core-07-arranque.js?v=15cddd6f"></script>
 <!-- app-modules:script:end -->
@@ -11203,11 +11078,10 @@
   document.addEventListener('visibilitychange', function(){ if(!document.hidden) refreshIndices(); });
 })();
 </script>
-<!-- ?v= es cache-busting manual - SUBIR este numero cada vez que se edite colmillos.js, si no
+<!-- ?v= es cache-busting manual - SUBIR este numero cada vez que se edite uno de estos, si no
      algunos navegadores/CDN siguen sirviendo la version vieja del archivo (mismo nombre de
      archivo = mismo URL = cacheable indefinidamente) y los cambios no se ven hasta que el
      usuario fuerce un refresh duro -->
-<script src="/assets/js/hero-progress.js?v=1" defer></script>
 <script src="/assets/js/icons.js?v=5" defer></script>
 <script src="/assets/js/community.js?v=2" defer></script>
 <script src="/assets/js/admin.js?v=1" defer></script>

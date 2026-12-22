@@ -80,6 +80,10 @@ comparador de wallets, verificar aprobaciones, herencia digital) y, de Zona de C
 de zona horaria. El Analizador de Token pasó a El Banco (herramienta 7, `/herramientas/inversion/tokenscanner`). Las
 direcciones viejas redirigen (`REDIRECTS`). No volver a crearlas; el código está en el historial de git.
 
+**Salto del Tiburón y Ruleta eliminados (22-dic-2026, pedido de Juan)**: se quitaron de todo el sitio los dos juegos de Sharkoins con sus
+ventanas, rankings, premios semanales/mensuales (robots), misión, ayuda y la cicatriz "Cazador Arcade" (el total bajó de 59 a 55). No volver a
+crearlos. Sharkoins sigue con Inicio, Ayuda, Tienda, Saldo y Trivia; las direcciones viejas (`/sharkoins/minijuegos`, `/sharkoins/casino`) caen en Inicio.
+
 **Break-even y Comisiones dentro de la Calculadora de Futuros (22-dic-2026, pedido de Juan)**: ya no son herramientas aparte. Los
 campos (`#futFeesIn`) y resultados (`#futFeesOut`, `#futFeesMonth`) existen UNA sola vez y `setFuturesMode()` los muda entre USDT-M y
 Coin-M (`data-fut-slot`); cuentas en `renderFutFees()` (`02-calculadora.js`; el break-even de Coin-M tiene otra fórmula). La comisión se

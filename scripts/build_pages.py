@@ -11,7 +11,8 @@ def ver(path):
 
 # archivos que se cargan BAJO DEMANDA desde un modulo (loadScriptOnce('/ruta?v=...')): su ?v= se
 # recalcula aqui, ANTES de calcular el ?v= de los modulos (cambia el contenido del modulo)
-LAZY = {'assets/js/progreso.js': 'assets/js/app/29d-core-06c-progreso.js', 'assets/js/nado.js': 'assets/js/app/29d-core-06c-progreso.js', 'assets/js/guarida3d.js': 'assets/js/app/29e-guarida3d.js'}
+LAZY = {'assets/js/progreso.js': 'assets/js/app/29d-core-06c-progreso.js', 'assets/js/nado.js': 'assets/js/app/29d-core-06c-progreso.js', 'assets/js/guarida3d.js': 'assets/js/app/29e-guarida3d.js',
+        'assets/js/hero-progress.js': 'assets/js/app/01-core-01-base.js', 'assets/js/colmillos.js': 'assets/js/app/01-core-01-base.js'}
 for _lazy, _mod in LAZY.items():
     _txt = open(_mod).read()
     _new = re.sub(r'/' + re.escape(_lazy) + r'\?v=[0-9a-z]+', f'/{_lazy}?v={ver(_lazy)}', _txt)
@@ -43,7 +44,7 @@ def bump_static(html):
 # 'categories' = .tool-section que se conservan; 'modals' = .modal-overlay (por id) que se conservan
 # ademas de CORE_MODALS. Todo lo que se quita y se navega hacia alla pasa a ser una carga de
 # pagina real (ver skcPageHas en 01-core-01-base.js).
-CORE_MODALS = ['profileModal', 'telegramModal', 'legalModal', 'bitunixModal', 'colmGameModal', 'colmRouletteModal']
+CORE_MODALS = ['profileModal', 'telegramModal', 'legalModal', 'bitunixModal']
 # Un "paquete" por categoria: todas las paginas de esa categoria (la categoria y cada herramienta)
 # traen lo mismo, asi moverse entre herramientas de la misma categoria sigue siendo instantaneo; solo
 # cambiar de categoria carga otra pagina. Las rutas (titulo y descripcion de cada una) estan en
