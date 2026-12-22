@@ -8634,7 +8634,7 @@ async function renderGovTreasuries(){
   document.getElementById('govTotalBtc').textContent = Math.round(total).toLocaleString('es-ES') + ' BTC';
   document.getElementById('govDominance').textContent = (total / BTC_MAX_SUPPLY * 100).toFixed(2) + '%';
   document.getElementById('govCount').textContent = filas.length;
-  document.getElementById('govFecha').textContent = viva ? 'Datos al día de hoy, según CoinGecko.'
+  document.getElementById('govFecha').textContent = viva ? 'Cifras leídas hoy de CoinGecko.'
     : 'La fuente no contestó ahora: esta es la lista ' + (fecha ? 'del ' + new Date(fecha).toLocaleDateString('es-CO', { day: 'numeric', month: 'long', year: 'numeric' }) : 'guardada, de ' + GOV_LISTA_FECHA) + '.';
 
   renderTopBars(document.getElementById('govTopBars'), filas.slice(0, 10));

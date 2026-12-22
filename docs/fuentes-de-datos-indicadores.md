@@ -112,7 +112,7 @@ alrededor de cada publicación oficial EEUU) + un respaldo diario a las 00:30 UT
 - **Proxy de APIs con clave** (`workers/api-proxy`): solo acepta pedidos desde el sitio y solo las rutas de su lista `RUTAS`; una ruta
   nueva de CoinGecko, Twelve Data o CryptoCompare se suma ahí.
 - **`sw.js`** guarda en el navegador los .js y .css que llevan `?v=` (comprobando que el contenido sea el de esa versión). Nunca guarda datos ni páginas.
-- **Radares**: BloFin no deja leer su página a los robots; sus futuros nuevos salen de su API oficial y sus deslistados quedan sin fuente.
+- **Radares**: BloFin no deja leer su página a los robots; sus futuros (nuevos y retirados) salen de su API oficial y los de spot quedan sin fuente. Kraken: RSS de su blog (`rss/asset-listings.xml`).
 
 ## Eventos y Noticias (Workers de Cloudflare, no pasan por Supabase)
 
