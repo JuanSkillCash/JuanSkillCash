@@ -5,7 +5,7 @@ on:
   workflow_dispatch: {}
   push:
     branches: ["claude/**"]
-    paths: [".github/workflows/debug-fuentes-calendario.yml", "scripts/debug_fuentes_calendario.py"]
+    paths: [".github/workflows/debug-fuentes-calendario.yml", "scripts/test_calendario_worker.mjs"]
 
 permissions:
   contents: read
@@ -16,10 +16,6 @@ jobs:
     timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.11"
-      - run: pip install --no-cache-dir requests
-      - run: python scripts/debug_fuentes_calendario.py
+      - run: node scripts/test_calendario_worker.mjs --vivo
         env:
           FRED_API_KEY: ${{ secrets.FRED_API_KEY }}

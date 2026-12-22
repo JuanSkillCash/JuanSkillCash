@@ -58,7 +58,7 @@
  * Cron Trigger.
  */
 
-const CACHE_VERSION = '4'; // ver comentario en fetch()
+const CACHE_VERSION = '5'; // ver comentario en fetch()
 const CACHE_SECONDS_DEFAULT = 900;
 const BROWSER_MAX_AGE = 60; // el navegador nunca guarda más de 1 min (la página pide cada minuto)
 const CACHE_SECONDS_NEAR_EVENT = 60;
@@ -280,9 +280,9 @@ const ALIAS_FF_A_NASDAQ = {
 };
 
 // --- respaldo FRED: título FF (minúsculas) -> serie + cómo calcular el "actual" ---
-// latenciaMin = minutos medidos (14-nov-2026) entre la hora oficial de publicación y que FRED
-// muestre el dato nuevo - no se intenta FRED antes de ese tiempo, para no mostrar por error el
-// dato del periodo ANTERIOR como si fuera el recién publicado.
+// recien (22-dic-2026) = solo se acepta si FRED actualizó la serie DESPUÉS de la hora del evento (campo last_updated de
+// la propia serie). Reemplaza la espera a ciegas de antes (15 a 140 min): el dato sale apenas FRED lo tiene (casi
+// siempre 3 a 25 min) y nunca se muestra el del periodo anterior como si fuera el nuevo.
 const FRED_MAP = {
   // mesAnterior (10-dic-2026): solo se acepta la observación si es la del MES ANTERIOR al anuncio
   // (el IPC de diciembre publica noviembre). Con ese candado ya no hace falta esperar 50 min por
@@ -294,23 +294,57 @@ const FRED_MAP = {
   'core cpi y/y': { serie: 'CPILFENS', calc: 'pctYoY', latenciaMin: 3, decimales: 1, mesAnterior: true },
   'ppi m/m': { serie: 'PPIFIS', calc: 'pctMoM', latenciaMin: 3, decimales: 1, mesAnterior: true },
   'core ppi m/m': { serie: 'PPIFES', calc: 'pctMoM', latenciaMin: 3, decimales: 1, mesAnterior: true },
-  'unemployment claims': { serie: 'ICSA', calc: 'ultimoEntreMilK', latenciaMin: 15, decimales: 0 },
-  'non-farm employment change': { serie: 'PAYEMS', calc: 'diferenciaK', latenciaMin: 140, decimales: 0 },
-  'unemployment rate': { serie: 'UNRATE', calc: 'ultimoDirectoPct', latenciaMin: 140, decimales: 1 },
-  'average hourly earnings m/m': { serie: 'CES0500000003', calc: 'pctMoM', latenciaMin: 140, decimales: 1 },
-  'retail sales m/m': { serie: 'RSAFS', calc: 'pctMoM', latenciaMin: 15, decimales: 1 },
-  'core retail sales m/m': { serie: 'RSFSXMV', calc: 'pctMoM', latenciaMin: 15, decimales: 1 },
-  'gdp growth rate q/q': { serie: 'A191RL1Q225SBEA', calc: 'ultimoDirectoPct', latenciaMin: 40, decimales: 1 },
-  'core pce price index m/m': { serie: 'PCEPILFE', calc: 'pctMoM', latenciaMin: 20, decimales: 1 },
-  'building permits': { serie: 'PERMIT', calc: 'ultimoEntreMilM', latenciaMin: 10, decimales: 2 },
-  'housing starts': { serie: 'HOUST', calc: 'ultimoEntreMilM', latenciaMin: 10, decimales: 2 },
-  'existing home sales': { serie: 'EXHOSLUSM495S', calc: 'ultimoEntreMillonM', latenciaMin: 15, decimales: 2 },
-  'jolts job openings': { serie: 'JTSJOL', calc: 'ultimoEntreMilM', latenciaMin: 15, decimales: 2 },
-  'industrial production m/m': { serie: 'INDPRO', calc: 'pctMoM', latenciaMin: 10, decimales: 1 },
+  'unemployment claims': { serie: 'ICSA', calc: 'ultimoEntreMilK', recien: true, decimales: 0 },
+  'non-farm employment change': { serie: 'PAYEMS', calc: 'diferenciaK', recien: true, decimales: 0 },
+  'unemployment rate': { serie: 'UNRATE', calc: 'ultimoDirectoPct', recien: true, decimales: 1 },
+  'average hourly earnings m/m': { serie: 'CES0500000003', calc: 'pctMoM', recien: true, decimales: 1 },
+  'retail sales m/m': { serie: 'RSAFS', calc: 'pctMoM', recien: true, decimales: 1 },
+  'core retail sales m/m': { serie: 'RSFSXMV', calc: 'pctMoM', recien: true, decimales: 1 },
+  'gdp growth rate q/q': { serie: 'A191RL1Q225SBEA', calc: 'ultimoDirectoPct', recien: true, decimales: 1 },
+  'core pce price index m/m': { serie: 'PCEPILFE', calc: 'pctMoM', recien: true, decimales: 1 },
+  'building permits': { serie: 'PERMIT', calc: 'ultimoEntreMilM', recien: true, decimales: 2 },
+  'housing starts': { serie: 'HOUST', calc: 'ultimoEntreMilM', recien: true, decimales: 2 },
+  'existing home sales': { serie: 'EXHOSLUSM495S', calc: 'ultimoEntreMillonM', recien: true, decimales: 2 },
+  'jolts job openings': { serie: 'JTSJOL', calc: 'ultimoEntreMilM', recien: true, decimales: 2 },
+  'industrial production m/m': { serie: 'INDPRO', calc: 'pctMoM', recien: true, decimales: 1 },
   // soloFechaPosterior (9-dic-2026): DFEDTARU es diaria y la tasa nueva rige desde el día SIGUIENTE
   // a la decisión - mientras FRED no tenga una observación posterior al día del anuncio, su último
   // valor es la tasa VIEJA y no se debe mostrar como si fuera el resultado.
   'federal funds rate': { serie: 'DFEDTARU', calc: 'ultimoDirectoPct', latenciaMin: 15, decimales: 2, soloFechaPosterior: true },
+  // 22-dic-2026: lo que Forex Factory lista y Nasdaq ya no entrega. Cada serie se comparó con el "anterior" de Forex Factory.
+  ...Object.fromEntries(['advance', 'prelim', 'final'].flatMap((e) => [
+    [e + ' gdp q/q', { serie: 'A191RL1Q225SBEA', calc: 'ultimoDirectoPct', recien: true, decimales: 1 }],
+    [e + ' gdp price index q/q', { serie: 'GDPCTPI', calc: 'pctAnual', recien: true, decimales: 1 }],
+  ])),
+  'pce price index m/m': { serie: 'PCEPI', calc: 'pctMoM', recien: true, decimales: 1 },
+  'pce price index y/y': { serie: 'PCEPI', calc: 'pctYoY', recien: true, decimales: 1 },
+  'core pce price index y/y': { serie: 'PCEPILFE', calc: 'pctYoY', recien: true, decimales: 1 },
+  'personal income m/m': { serie: 'PI', calc: 'pctMoM', recien: true, decimales: 1 },
+  'personal spending m/m': { serie: 'PCE', calc: 'pctMoM', recien: true, decimales: 1 },
+  'durable goods orders m/m': { serie: 'DGORDER', calc: 'pctMoM', recien: true, decimales: 1 },
+  'core durable goods orders m/m': { serie: 'ADXTNO', calc: 'pctMoM', recien: true, decimales: 1 },
+  'factory orders m/m': { serie: 'AMTMNO', calc: 'pctMoM', recien: true, decimales: 1 },
+  'new home sales': { serie: 'HSN1F', calc: 'ultimoK', recien: true, decimales: 0 },
+  'construction spending m/m': { serie: 'TTLCONS', calc: 'pctMoM', recien: true, decimales: 1 },
+  'business inventories m/m': { serie: 'BUSINV', calc: 'pctMoM', recien: true, decimales: 1 },
+  'final wholesale inventories m/m': { serie: 'WHLSLRIMSA', calc: 'pctMoM', recien: true, decimales: 1 },
+  'trade balance': { serie: 'BOPGSTB', calc: 'ultimoEntreMilB', recien: true, decimales: 1 },
+  'goods trade balance': { serie: 'AITGCBS', calc: 'ultimoEntreMilB', recien: true, decimales: 1 },
+  'current account': { serie: 'IEABC', calc: 'ultimoEntreMilB', recien: true, decimales: 0 },
+  'federal budget balance': { serie: 'MTSDS133FMS', calc: 'ultimoEntreMilB', recien: true, decimales: 1 },
+  'consumer credit m/m': { serie: 'TOTALSL', calc: 'diferenciaB', recien: true, decimales: 1 },
+  'import prices m/m': { serie: 'IR', calc: 'pctMoM', recien: true, decimales: 1 },
+  'capacity utilization rate': { serie: 'TCU', calc: 'ultimoDirectoPct', recien: true, decimales: 1 },
+  'philly fed manufacturing index': { serie: 'GACDFSA066MSFRBPHI', calc: 'ultimoNumero', recien: true, decimales: 1 },
+  'empire state manufacturing index': { serie: 'GACDISA066MSFRBNY', calc: 'ultimoNumero', recien: true, decimales: 1 },
+  'hpi m/m': { serie: 'HPIPONM226S', calc: 'pctMoM', recien: true, decimales: 1 },
+  's&p/cs composite-20 hpi y/y': { serie: 'SPCS20RNSA', calc: 'pctYoY', recien: true, decimales: 1 },
+  'adp non-farm employment change': { serie: 'ADPMNUSNERSA', calc: 'diferenciaPersonasK', recien: true, decimales: 0 },
+  'employment cost index q/q': { serie: 'ECIALLCIV', calc: 'pctMoM', recien: true, decimales: 1 },
+  ...Object.fromEntries(['prelim', 'revised'].flatMap((e) => [
+    [e + ' nonfarm productivity q/q', { serie: 'OPHNFB', calc: 'pctAnual', recien: true, decimales: 1 }],
+    [e + ' unit labor costs q/q', { serie: 'ULCNFB', calc: 'pctAnual', recien: true, decimales: 1 }],
+  ])),
 };
 // Sin equivalente en FRED (confirmado 14-nov-2026): ISM/S&P Global PMIs, CB Consumer Confidence,
 // UoM Consumer Sentiment (FRED UMCSENT va atrasado meses), Crude Oil/Natural Gas Inventories (son
@@ -454,9 +488,16 @@ const NASDAQ_KV_PREFIX = 'nasdaq:';
 function cuentaActuales(filas) {
   return (filas || []).filter((f) => limpiaValorNasdaq(f.actual) != null).length;
 }
+// 22-dic-2026: si Nasdaq falla, no se le vuelve a preguntar en 10 min (cada intento podía demorar la respuesta 16 s)
+const NASDAQ_CAIDO = 'https://skillcash-calendario.juanchodigital86.workers.dev/__nasdaq-caido';
+let nasdaqCaidoHasta = 0;
 async function obtenerDeNasdaq(fechaObjetivoStr, debug, env) {
   const kv = env && env.CALENDARIO_KV;
-  const filas = await obtenerDeNasdaqDirecto(fechaObjetivoStr, debug);
+  const caido = Date.now() < nasdaqCaidoHasta || !!(await caches.default.match(NASDAQ_CAIDO));
+  const filas = caido ? null : await obtenerDeNasdaqDirecto(fechaObjetivoStr, debug);
+  if (debug && caido) debug[fechaObjetivoStr] = { enPausa: true };
+  if (!filas && !caido) nasdaqCaidoHasta = Date.now() + 600000;
+  if (!filas && !caido) await caches.default.put(NASDAQ_CAIDO, new Response('1', { headers: { 'Cache-Control': 'public, max-age=600' } }));
   if (filas) {
     if (kv) {
       try {
@@ -497,9 +538,9 @@ async function obtenerDeNasdaqDirecto(fechaObjetivoStr, debug) {
   try {
     const pedir = () => fetchConTimeout(url, {
       headers: { 'User-Agent': UA, 'Accept': 'application/json, text/plain, */*', 'Accept-Language': 'en-US,en;q=0.9' },
-    }, FETCH_TIMEOUT_MS);
+    }, 5000);
     let resp = await pedir();
-    if (!resp.ok) {
+    if (resp.status === 403) {
       await new Promise((r) => setTimeout(r, 600));
       resp = await pedir();
     }
@@ -588,12 +629,37 @@ async function obtieneObservacionesFred(serie, apiKey) {
   return obs.filter((o) => toNum(o.value) != null).map((o) => ({ fecha: o.date, valor: toNum(o.value) }));
 }
 
+// cuándo actualizó FRED la serie por última vez (ms) - viene como "2026-11-25 07:42:53-06"
+async function obtieneActualizacionFred(serie, apiKey) {
+  const url = `${FRED_URL.replace('/observations', '')}?series_id=${serie}&api_key=${apiKey}&file_type=json`;
+  const resp = await fetchConTimeout(url, { headers: { 'Accept': 'application/json' } }, FETCH_TIMEOUT_MS);
+  if (!resp.ok) throw new Error('FRED respondió ' + resp.status + ' (serie ' + serie + ')');
+  const data = await resp.json();
+  return leeFechaFred(data && data.seriess && data.seriess[0] && data.seriess[0].last_updated);
+}
+function leeFechaFred(txt) {
+  const m = String(txt || '').match(/^(\d{4}-\d{2}-\d{2}) (\d{2}:\d{2}:\d{2})([+-]\d{2})$/);
+  return m ? Date.parse(m[1] + 'T' + m[2] + m[3] + ':00') : null;
+}
+
 function calculaActualFred(calc, obs, decimales) {
   if (!obs.length) return null;
   if (calc === 'ultimoDirectoPct' ) return formatoPct(obs[0].valor, decimales);
   if (calc === 'ultimoEntreMilK') return Math.round(obs[0].valor / 1000) + 'K';
   if (calc === 'ultimoEntreMilM') return formatNumero(obs[0].valor / 1000, decimales) + 'M';
   if (calc === 'ultimoEntreMillonM') return formatNumero(obs[0].valor / 1000000, decimales) + 'M';
+  if (calc === 'ultimoK') return Math.round(obs[0].valor) + 'K';
+  if (calc === 'ultimoEntreMilB') return formatNumero(obs[0].valor / 1000, decimales) + 'B';
+  if (calc === 'ultimoNumero') return formatNumero(obs[0].valor, decimales);
+  if (calc === 'diferenciaPersonasK' || calc === 'diferenciaB') {
+    if (obs.length < 2) return null;
+    const dif = (obs[0].valor - obs[1].valor) / 1000;
+    return calc === 'diferenciaB' ? formatNumero(dif, decimales) + 'B' : Math.round(dif) + 'K';
+  }
+  if (calc === 'pctAnual') { // trimestre contra trimestre, llevado a un año (así se publica el PIB)
+    if (obs.length < 2) return null;
+    return formatoPct((Math.pow(obs[0].valor / obs[1].valor, 4) - 1) * 100, decimales);
+  }
   if (calc === 'diferenciaK') {
     if (obs.length < 2) return null;
     return Math.round(obs[0].valor - obs[1].valor) + 'K';
@@ -612,11 +678,11 @@ function calculaActualFred(calc, obs, decimales) {
 }
 function formatoPct(n, decimales) {
   const f = formatNumero(n, decimales);
-  return f == null ? null : f + '%';
+  return f == null ? null : f.replace(/^-(0(,0+)?)$/, '$1') + '%'; // nunca "-0,0%"
 }
 function numeroDesdeActualFred(texto) {
   if (texto == null) return null;
-  return toNum(String(texto).replace(/[%KM]/gi, ''));
+  return toNum(String(texto).replace(/[%KMB]/gi, '').replace(',', '.'));
 }
 
 async function intentaFred(evFF, env, debug) {
@@ -625,8 +691,15 @@ async function intentaFred(evFF, env, debug) {
   if (!cfg) return null;
   if (!env.FRED_API_KEY) return null;
   const minutosDesdePublicacion = (Date.now() - Date.parse(evFF.fechaUTC)) / 60000;
-  if (minutosDesdePublicacion < cfg.latenciaMin) return null; // aún muy pronto, evita mostrar el dato del periodo anterior
+  if (minutosDesdePublicacion < (cfg.latenciaMin || 0)) return null; // aún muy pronto
   try {
+    if (cfg.recien) {
+      const act = await obtieneActualizacionFred(cfg.serie, env.FRED_API_KEY);
+      if (act == null || act < Date.parse(evFF.fechaUTC)) {
+        if (debug) debug[clave] = { serie: cfg.serie, esperando: 'FRED aun no actualiza la serie', actualizada: act && new Date(act).toISOString() };
+        return null;
+      }
+    }
     const obs = await obtieneObservacionesFred(cfg.serie, env.FRED_API_KEY);
     // seguridad extra: la observación más nueva no debería tener más de ~110 días (cubre hasta
     // series trimestrales como el PIB) - si es más vieja que eso, FRED probablemente no se ha
@@ -811,9 +884,293 @@ async function obtieneTasaFedOficial(fechaNY, env, debug) {
   }
 }
 
+// ===== Fuentes oficiales directas (22-dic-2026) =====
+// Nasdaq dejó de contestar (520 a Cloudflare, sin respuesta a GitHub) y con él se fueron todos los "actual" y la semana
+// siguiente entera. Desde entonces cada dato se le pide PRIMERO a quien lo publica, en su página pública: sale en el
+// mismo minuto y no depende de un intermediario. Cada lector es una función pura (texto de la página, evento) -> número o
+// null, y SOLO acepta el dato si la página dice que es del periodo esperado (si aún muestra el anterior, null).
+// Probadas con páginas reales en scripts/test_calendario_worker.mjs.
+const MESES_EN = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const ENTIDADES = { nbsp: ' ', minus: '-', ndash: '-', mdash: '-', amp: '&', rsquo: "'", lsquo: "'", quot: '"', reg: '', trade: '', lt: '<', gt: '>' };
+function textoPlano(html) {
+  return String(html).replace(/<(script|style)\b[\s\S]*?<\/\1>/gi, ' ').replace(/<[^>]+>/g, ' ')
+    .replace(/&#(\d+);/g, (_, n) => String.fromCharCode(Number(n)))
+    .replace(/&([a-z]+);/gi, (t, n) => (n.toLowerCase() in ENTIDADES ? ENTIDADES[n.toLowerCase()] : t))
+    .replace(/[\u2212\u2013\u2014]/g, '-').replace(/[\u00ae\u2122]/g, '').replace(/\s+/g, ' ');
+}
+// mes del evento (hora de Nueva York) corrido `delta` meses -> { mes: 'November', n: 11, anio: 2026 }
+function mesDelEvento(evFF, delta) {
+  const [y, m] = fechaEnZona(evFF.fechaUTC, 'America/New_York').split('-').map(Number);
+  const d = new Date(Date.UTC(y, m - 1 + delta, 1));
+  return { mes: MESES_EN[d.getUTCMonth()], n: d.getUTCMonth() + 1, anio: d.getUTCFullYear() };
+}
+// "increased 0.3 percent" -> 0.3; "decreased 0.2 percent" -> -0.2; "was unchanged" / "less than 0.1 percent" -> 0
+function cambioEnPalabras(verbo, cifra, menosDe) {
+  if (/unchanged/i.test(verbo)) return 0;
+  const n = parseFloat(cifra);
+  if (Number.isNaN(n)) return null;
+  if (menosDe) return 0;
+  return /decreas|fell|declin|down/i.test(verbo) ? -n : n;
+}
+const CAMBIO = '(increased|decreased|rose|fell|declined|was unchanged|remained unchanged|were unchanged)(?: (less than )?([\\d.]+) percent)?';
+
+function leeConfianzaCB(t, ev) {
+  const m = t.match(/(-?[\d.]+) \(1985=100\) in (\w+)/);
+  return m && m[2] === mesDelEvento(ev, 0).mes ? parseFloat(m[1]) : null;
+}
+function leeRichmond(t, ev) {
+  const m = t.match(/composite manufacturing index [^.]{0,80}?\b(?:to|at) (-?\d+) in (\w+)/i);
+  return m && m[2] === mesDelEvento(ev, 0).mes ? Number(m[1]) : null;
+}
+function leeMichigan(t, ev) {
+  const etapa = /^prelim/i.test(ev.evento) ? 'Preliminary' : 'Final';
+  const { mes, anio } = mesDelEvento(ev, 0);
+  const m = t.match(/(Preliminary|Final) Results for (\w+) (\d{4})[\s\S]{0,160}?Index of Consumer Sentiment (\d[\d.]*)/i);
+  return m && m[1].toLowerCase() === etapa.toLowerCase() && m[2] === mes && Number(m[3]) === anio ? parseFloat(m[4]) : null;
+}
+const TRIMESTRES_EN = ['first', 'second', 'third', 'fourth'];
+function leePIB(t, ev) {
+  const m = t.match(/Real gross domestic product \(GDP\) (increased|decreased|was unchanged)(?: at an annual rate of ([\d.]+) percent)? in the (\w+) quarter of (\d{4})[^.]{0,120}?according to the (advance|second|third|initial|updated) estimate/i);
+  if (!m) return null;
+  const { n, anio } = mesDelEvento(ev, -3); // el PIB que sale en un trimestre es el del trimestre anterior
+  if (m[3].toLowerCase() !== TRIMESTRES_EN[Math.floor((n - 1) / 3)] || Number(m[4]) !== anio) return null;
+  const esperada = { advance: /advance|initial/i, prelim: /second|updated/i, final: /third|updated/i }[ev.evento.split(' ')[0].toLowerCase()];
+  return esperada && esperada.test(m[5]) ? cambioEnPalabras(m[1], m[2]) : null;
+}
+function lectorPCE(cual) { // cual: 0 = total m/m, 1 = subyacente m/m, 2 = total a/a, 3 = subyacente a/a
+  return (t, ev) => {
+    const mes = mesDelEvento(ev, -1).mes;
+    const re = cual < 2
+      ? new RegExp('From the preceding month, the PCE price index for (\\w+) (?:also )?' + CAMBIO + ' ?\\. Excluding food and energy, the PCE price index (?:also )?' + CAMBIO, 'i')
+      : new RegExp('From the same month one year ago, the PCE price index for (\\w+) (?:also )?' + CAMBIO + ' ?\\. Excluding food and energy, the PCE price index (?:also )?' + CAMBIO, 'i');
+    const m = t.match(re);
+    if (!m || m[1] !== mes) return null;
+    return cual % 2 === 0 ? cambioEnPalabras(m[2], m[4], m[3]) : cambioEnPalabras(m[5], m[7], m[6]);
+  };
+}
+function leeIngresos(t, ev) {
+  const m = t.match(/Personal income (increased|decreased) \$[\d.,]+ (?:b|tr)illion \((?:less than )?([\d.]+) percent at a monthly rate\) in (\w+)/i);
+  return m && m[3] === mesDelEvento(ev, -1).mes ? cambioEnPalabras(m[1], m[2]) : null;
+}
+function leeGasto(t, ev) {
+  if (leeIngresos(t, ev) == null) return null; // misma página: el mes se comprueba con la frase de ingresos
+  const m = t.match(/personal consumption expenditures \(PCE\) (increased|decreased) \$[\d.,]+ (?:b|tr)illion \((?:less than )?([\d.]+) percent/i);
+  return m ? cambioEnPalabras(m[1], m[2]) : null;
+}
+function lectorISM(cual) { // el título del comunicado ya trae la cifra: "Services PMI at 55.8%; November 2026 ISM ..."
+  return (t, ev) => {
+    const { mes, anio } = mesDelEvento(ev, -1);
+    const m = t.match(new RegExp(cual + ' PMI\\S* at ([\\d.]+)%; ' + mes + ' ' + anio + ' ISM'));
+    return m ? parseFloat(m[1]) : null;
+  };
+}
+function leeGas(t, ev) {
+  const m = t.match(/Working gas in storage was [\d,]+ Bcf as of \w+, (\w+) (\d+), (\d{4})[\s\S]{0,120}?net (increase|decrease) of (\d+) Bcf/i);
+  if (!m) return null;
+  const dias = (Date.parse(ev.fechaUTC) - Date.UTC(Number(m[3]), MESES_EN.indexOf(m[1]), Number(m[2]))) / 86400000;
+  return dias > 3 && dias < 9 ? (m[4].toLowerCase() === 'decrease' ? -Number(m[5]) : Number(m[5])) : null;
+}
+function leeViviendaPendiente(t, ev) {
+  const m = t.match(/Pending home sales (increased|decreased|rose|fell|declined|were unchanged)(?: by)?(?: ([\d.]+)%)?(?: month[- ]over[- ]month)? in (\w+)/i);
+  return m && m[3] === mesDelEvento(ev, -1).mes ? cambioEnPalabras(m[1], m[2]) : null;
+}
+
+const URL_BEA_INGRESOS = 'https://www.bea.gov/data/income-saving/personal-income';
+const URL_PRN_ISM = 'https://www.prnewswire.com/news/institute-for-supply-management/';
+const urlComunicadoPCE = (ev) => {
+  const { mes, anio } = mesDelEvento(ev, -1);
+  return `https://www.bea.gov/news/${fechaEnZona(ev.fechaUTC, 'America/New_York').slice(0, 4)}/personal-income-and-outlays-${mes.toLowerCase()}-${anio}`;
+};
+const pct1 = (n) => formatoPct(n, 1), num1 = (n) => formatNumero(n, 1), entero = (n) => String(Math.round(n));
+const OFICIALES = {
+  'cb consumer confidence': { url: 'https://www.conference-board.org/topics/consumer-confidence', lee: leeConfianzaCB, txt: num1, fuente: 'Conference Board' },
+  'richmond manufacturing index': { url: 'https://www.richmondfed.org/region_communities/regional_data_analysis/surveys/manufacturing', lee: leeRichmond, txt: entero, fuente: 'Fed de Richmond' },
+  'prelim uom consumer sentiment': { url: 'https://www.sca.isr.umich.edu/', lee: leeMichigan, txt: num1, fuente: 'U. de Michigan' },
+  'revised uom consumer sentiment': { url: 'https://www.sca.isr.umich.edu/', lee: leeMichigan, txt: num1, fuente: 'U. de Michigan' },
+  ...Object.fromEntries(['advance', 'prelim', 'final'].map((e) => [e + ' gdp q/q', { url: 'https://www.bea.gov/data/gdp/gross-domestic-product', lee: leePIB, txt: pct1, fuente: 'BEA' }])),
+  'pce price index m/m': { url: urlComunicadoPCE, lee: lectorPCE(0), txt: pct1, fuente: 'BEA' },
+  'core pce price index m/m': { url: urlComunicadoPCE, lee: lectorPCE(1), txt: pct1, fuente: 'BEA' },
+  'pce price index y/y': { url: urlComunicadoPCE, lee: lectorPCE(2), txt: pct1, fuente: 'BEA' },
+  'core pce price index y/y': { url: urlComunicadoPCE, lee: lectorPCE(3), txt: pct1, fuente: 'BEA' },
+  'personal income m/m': { url: URL_BEA_INGRESOS, lee: leeIngresos, txt: pct1, fuente: 'BEA' },
+  'personal spending m/m': { url: URL_BEA_INGRESOS, lee: leeGasto, txt: pct1, fuente: 'BEA' },
+  'ism manufacturing pmi': { url: URL_PRN_ISM, lee: lectorISM('Manufacturing'), txt: num1, fuente: 'ISM' },
+  'ism services pmi': { url: URL_PRN_ISM, lee: lectorISM('Services'), txt: num1, fuente: 'ISM' },
+  'natural gas storage': { url: 'https://ir.eia.gov/ngs/ngs.html', lee: leeGas, txt: (n) => entero(n) + 'B', fuente: 'EIA' },
+  'pending home sales m/m': { url: 'https://www.nar.realtor/research-and-statistics/housing-statistics/pending-home-sales', lee: leeViviendaPendiente, txt: pct1, fuente: 'NAR' },
+};
+
+// una sola descarga por página y por visita (varios eventos salen de la misma). `ctx` vive lo que dura el pedido.
+function pideTexto(url, ctx) {
+  if (!ctx.paginas.has(url)) {
+    ctx.paginas.set(url, fetchConTimeout(url, { headers: { 'User-Agent': UA, 'Accept': 'text/html', 'Accept-Language': 'en-US,en;q=0.9' } }, FETCH_TIMEOUT_MS)
+      .then(async (r) => ({ status: r.status, texto: r.ok ? textoPlano(await r.text()) : '' }))
+      .catch((err) => ({ status: 0, texto: '', error: String(err) })));
+  }
+  return ctx.paginas.get(url);
+}
+async function intentaOficial(evFF, ctx, debug) {
+  const clave = String(evFF.evento || '').trim().toLowerCase();
+  const cfg = OFICIALES[clave];
+  const msDesde = Date.now() - Date.parse(evFF.fechaUTC);
+  if (!cfg || msDesde < 0 || msDesde > 6 * 86400000) return null; // las páginas solo muestran lo último
+  const url = typeof cfg.url === 'function' ? cfg.url(evFF) : cfg.url;
+  const { status, texto, error } = await pideTexto(url, ctx);
+  let num = null;
+  try { num = texto ? cfg.lee(texto, evFF) : null; } catch (_) { /* página con otra forma: siguen las demás fuentes */ }
+  if (debug) debug['oficial ' + clave] = { url, status, error, num };
+  return num == null || !Number.isFinite(num) ? null : { txt: cfg.txt(num), num, fuente: cfg.fuente + ' (oficial)' };
+}
+
+// Datos ya encontrados en una fuente oficial o en FRED: se guardan para no volver a pedirlos y para que no desaparezcan
+// si la fuente se cae después. Una sola clave de KV; se escribe solo cuando aparece un dato nuevo.
+const ACTUALES_KV = 'actuales:v1';
+async function leeActuales(env) {
+  try { return (env.CALENDARIO_KV && await env.CALENDARIO_KV.get(ACTUALES_KV, 'json')) || {}; } catch (_) { return {}; }
+}
+async function guardaActuales(env, ctx) {
+  if (!env.CALENDARIO_KV || !ctx.nuevos) return;
+  const limite = Date.now() - 21 * 86400000;
+  const todos = Object.fromEntries(Object.entries({ ...await leeActuales(env), ...ctx.actuales }).filter(([, v]) => v && v.t > limite));
+  try { await env.CALENDARIO_KV.put(ACTUALES_KV, JSON.stringify(todos)); } catch (_) { /* solo respaldo */ }
+}
+
+// ===== Agenda oficial (22-dic-2026): los días que Forex Factory todavía no trae =====
+// Forex Factory solo publica la semana en curso y Nasdaq, que cubría la siguiente, dejó de responder. La agenda sale de
+// los calendarios oficiales: FRED (fechas de publicación de cada informe), la Reserva Federal (reuniones y actas) y la regla
+// pública del ISM (primer y tercer día hábil del mes). Trae fecha, hora y dato anterior; la previsión aparece cuando
+// Forex Factory publica la semana (el domingo).
+// id de FRED -> [hora de Nueva York, [[título como en Forex Factory, importancia], ...], condición opcional sobre el día]
+const AGENDA_FRED = {
+  50: ['08:30', [['Non-Farm Employment Change', 3], ['Unemployment Rate', 3], ['Average Hourly Earnings m/m', 3]]],
+  10: ['08:30', [['CPI m/m', 3], ['Core CPI m/m', 3], ['CPI y/y', 3]]],
+  46: ['08:30', [['PPI m/m', 3], ['Core PPI m/m', 3]]],
+  9: ['08:30', [['Retail Sales m/m', 3], ['Core Retail Sales m/m', 3]]],
+  53: ['08:30', [['GDP q/q', 3]]],
+  54: ['08:30', [['Core PCE Price Index m/m', 3], ['Personal Income m/m', 1], ['Personal Spending m/m', 1]]],
+  180: ['08:30', [['Unemployment Claims', 3]]],
+  194: ['08:15', [['ADP Non-Farm Employment Change', 2]]],
+  192: ['10:00', [['JOLTS Job Openings', 2]]],
+  97: ['10:00', [['New Home Sales', 2]]],
+  291: ['10:00', [['Existing Home Sales', 2]]],
+  27: ['08:30', [['Building Permits', 2], ['Housing Starts', 2]], (dia, d) => d < 22 && !dia.has(97)],
+  13: ['09:15', [['Industrial Production m/m', 2], ['Capacity Utilization Rate', 1]]],
+  51: ['08:30', [['Trade Balance', 2]]],
+  321: ['08:30', [['Empire State Manufacturing Index', 2]]],
+  351: ['08:30', [['Philly Fed Manufacturing Index', 2]]],
+  11: ['08:30', [['Employment Cost Index q/q', 2]]],
+  435: ['08:30', [['Goods Trade Balance', 1]]],
+  229: ['10:00', [['Construction Spending m/m', 1]]],
+  25: ['10:00', [['Business Inventories m/m', 1]]],
+  188: ['08:30', [['Import Prices m/m', 1]]],
+  171: ['09:00', [['HPI m/m', 1]]],
+  199: ['09:00', [['S&P/CS Composite-20 HPI y/y', 1]]],
+  14: ['15:00', [['Consumer Credit m/m', 1]]],
+  363: ['14:00', [['Federal Budget Balance', 1]]],
+};
+// el informe 95 (fábricas) sale dos veces al mes: a fin de mes los bienes duraderos y a principio los pedidos completos
+const AGENDA_DURADEROS = ['08:30', [['Durable Goods Orders m/m', 2], ['Core Durable Goods Orders m/m', 2]]];
+const AGENDA_FABRICAS = ['10:00', [['Factory Orders m/m', 1]]];
+
+function feriadosFed(anio) { // días en que la Reserva Federal cierra (si cae domingo pasa al lunes; si cae sábado no se mueve)
+  const f = (m, d) => new Date(Date.UTC(anio, m - 1, d));
+  const enesimo = (m, dow, n) => { const p = f(m, 1); return f(m, 1 + ((dow - p.getUTCDay() + 7) % 7) + (n - 1) * 7); };
+  const ultimoLunes = (m) => { const u = new Date(Date.UTC(anio, m, 0)); return f(m, u.getUTCDate() - ((u.getUTCDay() + 6) % 7)); };
+  const fijos = [[1, 1], [6, 19], [7, 4], [11, 11], [12, 25]].map(([m, d]) => { const x = f(m, d); if (x.getUTCDay() === 0) x.setUTCDate(d + 1); return x; });
+  return [...fijos, enesimo(1, 1, 3), enesimo(2, 1, 3), ultimoLunes(5), enesimo(9, 1, 1), enesimo(10, 1, 2), enesimo(11, 4, 4)].map((x) => x.toISOString().slice(0, 10));
+}
+function diaHabil(anio, mes, n) { // n-ésimo día hábil del mes -> AAAA-MM-DD
+  const cerrados = feriadosFed(anio);
+  for (let d = 1, k = 0; d < 32; d++) {
+    const x = new Date(Date.UTC(anio, mes - 1, d)), txt = x.toISOString().slice(0, 10);
+    if (x.getUTCDay() % 6 && !cerrados.includes(txt) && ++k === n) return txt;
+  }
+  return null;
+}
+// fechas: Map(AAAA-MM-DD -> Set de ids de FRED). Devuelve [{ dia, hora, evento, importancia }]
+function armaAgenda(dias, fechas, fed) {
+  const out = [];
+  const suma = (dia, [hora, evs]) => { for (const [evento, importancia] of evs) out.push({ dia, hora, evento, importancia }); };
+  for (const dia of dias) {
+    const [y, m, d] = dia.split('-').map(Number);
+    const ids = fechas.get(dia) || new Set();
+    for (const id of ids) {
+      const a = AGENDA_FRED[id];
+      if (id === 95) suma(dia, d >= 20 ? AGENDA_DURADEROS : AGENDA_FABRICAS);
+      else if (id === 53) suma(dia, [a[0], [[['Advance', 'Prelim', 'Final'][(m - 1) % 3] + ' GDP q/q', 3]]]);
+      else if (a && (!a[2] || a[2](ids, d))) suma(dia, a);
+    }
+    if (diaHabil(y, m, 1) === dia) suma(dia, ['10:00', [['ISM Manufacturing PMI', 3]]]);
+    if (diaHabil(y, m, 3) === dia) suma(dia, ['10:00', [['ISM Services PMI', 3]]]);
+    if (feriadosFed(y).includes(dia)) out.push({ dia, hora: '08:00', evento: 'Bank Holiday', importancia: 1, esFeriado: true });
+    for (const e of fed) if (e.dia === dia) out.push(e);
+  }
+  return out;
+}
+// calendario de la Fed (federalreserve.gov/json/calendar.json): actas y último día de cada reunión del FOMC
+function agendaFed(eventos) {
+  const out = [];
+  for (const e of eventos || []) {
+    const titulo = String(e.title || ''), dias = String(e.days || '').match(/\d+/g);
+    if (!/FOMC/.test(titulo) || !dias || !/^\d{4}-\d{2}$/.test(e.month)) continue;
+    const dia = e.month + '-' + dias[dias.length - 1].padStart(2, '0');
+    if (/minutes/i.test(titulo)) out.push({ dia, hora: '14:00', evento: 'FOMC Meeting Minutes', importancia: 3 });
+    else if (/press conference/i.test(titulo)) out.push({ dia, hora: '14:30', evento: 'FOMC Press Conference', importancia: 3 });
+    else if (/meeting/i.test(titulo) && !/minutes/i.test(String(e.description))) {
+      out.push({ dia, hora: '14:00', evento: 'Federal Funds Rate', importancia: 3 }, { dia, hora: '14:00', evento: 'FOMC Statement', importancia: 3 });
+    }
+  }
+  return out;
+}
+const AGENDA_KV_PREFIX = 'agenda:v1:';
+async function agendaOficial(dias, env, debug) {
+  const kv = env.CALENDARIO_KV;
+  const clave = AGENDA_KV_PREFIX + dias[0] + ':' + dias[dias.length - 1];
+  const cercana = dias.length <= 8 && Math.abs(Date.parse(dias[0]) - Date.now()) < 21 * 86400000; // lo único que se guarda
+  if (kv && cercana) {
+    try { const g = await kv.get(clave, 'json'); if (g) { if (debug) debug.agenda = { kv: true, eventos: g.length }; return g; } } catch (_) { /* sigue */ }
+  }
+  const info = {};
+  const pedirFred = async () => {
+    const url = `https://api.stlouisfed.org/fred/releases/dates?api_key=${env.FRED_API_KEY}&file_type=json&realtime_start=${dias[0]}&realtime_end=${dias[dias.length - 1]}&include_release_dates_with_no_data=true&limit=1000&sort_order=asc`;
+    const r = await fetchConTimeout(url, { headers: { 'Accept': 'application/json' } }, FETCH_TIMEOUT_MS);
+    info.fred = r.status;
+    return r.ok ? ((await r.json()).release_dates || []) : [];
+  };
+  const pedirFed = async () => {
+    const r = await fetchConTimeout('https://www.federalreserve.gov/json/calendar.json', { headers: { 'User-Agent': UA, 'Accept': 'application/json' } }, FETCH_TIMEOUT_MS);
+    info.fed = r.status;
+    return r.ok ? agendaFed(JSON.parse((await r.text()).replace(/^\uFEFF/, '')).events) : [];
+  };
+  const [filas, fed] = await Promise.all([env.FRED_API_KEY ? pedirFred().catch((e) => { info.fredError = String(e); return []; }) : [], pedirFed().catch((e) => { info.fedError = String(e); return []; })]);
+  const fechas = new Map();
+  for (const f of filas) { if (!fechas.has(f.date)) fechas.set(f.date, new Set()); fechas.get(f.date).add(Number(f.release_id)); }
+  const agenda = armaAgenda(dias, fechas, fed);
+  const series = {};
+  const eventos = await Promise.all(agenda.map(async (a) => {
+    const cfg = FRED_MAP[a.evento.toLowerCase()];
+    let anterior = null;
+    if (cfg && env.FRED_API_KEY) {
+      try { anterior = calculaActualFred(cfg.calc, await (series[cfg.serie] ||= obtieneObservacionesFred(cfg.serie, env.FRED_API_KEY)), cfg.decimales); } catch (_) { /* sin anterior */ }
+    }
+    const fechaUTC = horaNYaUtc(a.dia, a.hora);
+    return {
+      id: 'ag-' + hashCorto(a.evento + '|' + fechaUTC), pais: 'USD', divisa: 'USD', evento: a.evento, eventoES: traduceEvento(a.evento),
+      fuente: 'Agenda oficial', fechaUTC, importancia: importanciaFinal(a), esFeriado: !!a.esFeriado,
+      prevision: null, previsionNum: null, anterior, anteriorNum: numeroDesdeActualFred(anterior), consenso: null,
+      actual: null, actualNum: null, fuenteActual: null, escala: '', unidad: '', tendencia: 'neutral', direccion: null,
+    };
+  }));
+  if (debug) debug.agenda = { ...info, eventos: eventos.length };
+  if (kv && cercana && filas.length && info.fed === 200) {
+    try { await kv.put(clave, JSON.stringify(eventos), { expirationTtl: 3 * 3600 }); } catch (_) { /* solo respaldo */ }
+  }
+  return eventos;
+}
+
 // enriquece un evento de Forex Factory con el dato "actual" de Nasdaq (primero) o FRED (si
 // Nasdaq no lo trajo) y recalcula tendencia/dirección ya con el actual real
-async function enriqueceConActual(evFF, filasNasdaqPorDia, env, debugNasdaq, debugFred) {
+async function enriqueceConActual(evFF, filasNasdaqPorDia, env, debugNasdaq, debugFred, ctx) {
   const diaNY = fechaEnZona(evFF.fechaUTC, 'America/New_York');
   const filasDelDia = filasNasdaqPorDia[diaNY] || [];
   const filaNasdaq = buscaFilaNasdaq(evFF, filasDelDia);
@@ -852,6 +1209,15 @@ async function enriqueceConActual(evFF, filasNasdaqPorDia, env, debugNasdaq, deb
       }
     }
   }
+  // lo demás: lo ya guardado y, si no, la página de quien lo publica (ver OFICIALES)
+  if (actualTxt == null) {
+    const guardado = ctx.actuales[evFF.id];
+    const oficial = guardado || await intentaOficial(evFF, ctx, debugFred);
+    if (oficial) {
+      actualTxt = oficial.txt; actualNum = oficial.num; fuenteActual = oficial.fuente;
+      if (!guardado) { ctx.actuales[evFF.id] = { ...oficial, t: Date.now() }; ctx.nuevos = true; }
+    }
+  }
   if (filaNasdaq) {
     const valorActual = actualTxt == null ? limpiaValorNasdaq(filaNasdaq.actual) : null;
     if (valorActual != null) {
@@ -869,6 +1235,8 @@ async function enriqueceConActual(evFF, filasNasdaqPorDia, env, debugNasdaq, deb
       actualTxt = actualFred;
       actualNum = numeroDesdeActualFred(actualFred);
       fuenteActual = 'FRED (oficial)';
+      ctx.actuales[evFF.id] = { txt: actualTxt, num: actualNum, fuente: fuenteActual, t: Date.now() };
+      ctx.nuevos = true;
     }
   }
 
@@ -1028,13 +1396,17 @@ function eventosDesdeNasdaq(dia, filas) {
 }
 
 function calculaTtlSegundos(eventos, ahoraMs) {
-  const faltaActualYaPublicable = eventos.some((e) => {
-    if (e.importancia !== 3 || e.actual != null) return false;
+  let ttl = CACHE_SECONDS_DEFAULT;
+  for (const e of eventos) {
     const t = Date.parse(e.fechaUTC);
-    if (Number.isNaN(t)) return false;
-    return ahoraMs >= t && ahoraMs <= t + (e.prevision != null ? NEAR_EVENT_WINDOW_DATOS_MS : NEAR_EVENT_WINDOW_MS);
-  });
-  return faltaActualYaPublicable ? CACHE_SECONDS_NEAR_EVENT : CACHE_SECONDS_DEFAULT;
+    if (Number.isNaN(t) || e.actual != null) continue;
+    if (t > ahoraMs) { // que la copia no pase de largo la hora del próximo evento
+      ttl = Math.min(ttl, Math.max(20, Math.ceil((t - ahoraMs) / 1000) + 5));
+    } else if (ahoraMs <= t + (e.prevision != null ? NEAR_EVENT_WINDOW_DATOS_MS : NEAR_EVENT_WINDOW_MS)) {
+      ttl = Math.min(ttl, e.importancia === 3 ? CACHE_SECONDS_NEAR_EVENT : 4 * CACHE_SECONDS_NEAR_EVENT);
+    }
+  }
+  return ttl;
 }
 
 // ===== Robot del BLS (10-dic-2026; antes solo IPC, ahora todo lo de BLS_MAP) =====
@@ -1288,15 +1660,20 @@ export default {
     // 3) trae de Nasdaq SOLO los días (en hora de Nueva York) que de verdad hacen falta
     const diasNecesarios = [...new Set(filtrados.map((e) => fechaEnZona(e.fechaUTC, 'America/New_York')))];
     const filasNasdaqPorDia = {};
+    const ctx = { paginas: new Map(), actuales: await leeActuales(env), nuevos: false };
     await Promise.all(diasNecesarios.map(async (dia) => {
       filasNasdaqPorDia[dia] = await obtenerDeNasdaq(dia, debugInfo && debugInfo.nasdaq, env);
     }));
 
     // 4) enriquece cada evento con el "actual" (Nasdaq primero, FRED de respaldo si aplica)
-    const eventos = await Promise.all(filtrados.map((e) => enriqueceConActual(e, filasNasdaqPorDia, env, debugInfo && debugInfo.nasdaq, debugInfo && debugInfo.fred)));
+    const eventos = await Promise.all(filtrados.map((e) => enriqueceConActual(e, filasNasdaqPorDia, env, debugInfo && debugInfo.nasdaq, debugInfo && debugInfo.fred, ctx)));
+
+    await guardaActuales(env, ctx);
 
     // 5) días pedidos que Forex Factory todavía no cubre (la semana que viene, antes de que su
-    // feed ruede el domingo) - se arman desde Nasdaq (ver eventosDesdeNasdaq)
+    // feed ruede el domingo) - se arman desde Nasdaq (ver eventosDesdeNasdaq) y, si Nasdaq no contesta, desde la agenda
+    // oficial (ver agendaOficial)
+    let preliminar = false;
     if (desdeUtc && hastaUtc) {
       const ultimoDiaFF = ffCache.eventos.reduce((max, e) => {
         const d = Date.parse(e.fechaUTC) ? fechaEnZona(e.fechaUTC, 'America/New_York') : null;
@@ -1312,7 +1689,12 @@ export default {
         if (debugInfo && filas[0]) debugInfo.semanaSiguiente.ejemploFila = filas[0];
         return eventosDesdeNasdaq(dia, filas);
       }));
-      for (const ev of porDia.flat()) {
+      let nuevos = porDia.flat();
+      if (!nuevos.length && diasFaltantes.length) {
+        nuevos = await agendaOficial(diasFaltantes, env, debugInfo);
+        preliminar = nuevos.length > 0;
+      }
+      for (const ev of nuevos) {
         const t = Date.parse(ev.fechaUTC);
         if (t < desdeUtc.getTime() || t > hastaUtc.getTime()) continue;
         if (!divisasPermitidas.has(ev.divisa)) continue;
@@ -1326,6 +1708,7 @@ export default {
       fuente: ffDesactualizado ? 'Forex Factory (copia desactualizada)' : 'Forex Factory',
       actualizado: ahora.toISOString(),
       desactualizado: ffDesactualizado,
+      preliminar, // true = fechas de la agenda oficial, todavía sin previsión
       eventos,
       ...(debugWanted ? { debug: debugInfo } : {}),
     });
@@ -1338,4 +1721,3 @@ export default {
     return new Response(body, { headers: { ...headersBase, 'Cache-Control': `public, max-age=${Math.min(ttlSegundos, BROWSER_MAX_AGE)}` } });
   },
 };
-
