@@ -13,6 +13,14 @@
 const ALLOWED_ORIGIN = 'https://juanskillcash.com';
 const STALE_SECONDS = 3 * 24 * 3600;
 
+// Solo las consultas que hace el sitio (22-dic-2026): asi nadie gasta el cupo de las claves pidiendo otras cosas.
+// Si una herramienta nueva usa otra ruta de estas APIs, sumarla aqui y volver a publicar el Worker.
+const RUTAS = {
+  coingecko: /^\/api\/v3\/(?:global|search|simple\/price|coins\/markets|coins\/[\w.%-]+(?:\/market_chart(?:\/range)?|\/contract\/[\w.%:-]+)?|(?:companies|governments)\/public_treasury\/bitcoin)$/,
+  twelvedata: /^\/(?:quote|symbol_search|time_series)$/,
+  cryptocompare: /^\/data\/price$/,
+};
+
 // segundos que se considera "fresca" cada respuesta
 function ttlFor(service, path, params) {
   if (service === 'twelvedata') {
@@ -59,9 +67,11 @@ export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
     const origin = request.headers.get('Origin');
-    if (origin && origin !== ALLOWED_ORIGIN) {
+    // El navegador SIEMPRE manda Origin al pedir desde el sitio; sin el, no es el sitio (22-dic-2026)
+    if (origin !== ALLOWED_ORIGIN) {
       return new Response('Forbidden', { status: 403 });
     }
+    if (request.method !== 'GET') return new Response('Method not allowed', { status: 405 });
 
     let service, base, keyParam, keyValue;
     if (url.pathname.startsWith('/coingecko/')) {
@@ -74,6 +84,7 @@ export default {
       return new Response('Not found', { status: 404 });
     }
     const path = url.pathname.slice(service.length + 1);
+    if (!RUTAS[service].test(path)) return new Response('Not found', { status: 404 });
     const targetUrl = base + path + url.search + (url.search ? '&' : '?') + keyParam + '=' + keyValue;
 
     const cache = caches.default;

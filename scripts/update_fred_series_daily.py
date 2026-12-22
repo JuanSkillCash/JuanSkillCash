@@ -94,6 +94,23 @@ def derive_fomc_decisions(dff_rows: list[dict]) -> list[dict]:
     return decisions
 
 
+def limpia_fomc() -> int:
+    """Borra de fomc_decisions los movimientos de menos de 0.2 que dejaban las corridas viejas (no son decisiones de la Fed)."""
+    headers = {"apikey": SUPABASE_KEY, "Authorization": f"Bearer {SUPABASE_KEY}", "Prefer": "return=minimal"}
+    url, basura, desde = f"{SUPABASE_URL}/rest/v1/{FOMC_TABLE}", [], 0
+    while True:
+        r = requests.get(url, params={"select": "date,old_rate,new_rate", "order": "date.asc", "limit": 1000, "offset": desde}, headers=headers, timeout=30)
+        r.raise_for_status()
+        filas = r.json()
+        basura += [f["date"] for f in filas if abs(f["new_rate"] - f["old_rate"]) < 0.2]
+        if len(filas) < 1000:
+            break
+        desde += 1000
+    for i in range(0, len(basura), 200):
+        requests.delete(url, params={"date": f"in.({','.join(basura[i:i + 200])})"}, headers=headers, timeout=30).raise_for_status()
+    return len(basura)
+
+
 def main():
     if not SUPABASE_URL or not SUPABASE_KEY:
         log.error("Faltan SUPABASE_URL o SUPABASE_SERVICE_ROLE_KEY en el entorno.")
@@ -125,6 +142,12 @@ def main():
         if decisions:
             upsert_rows(FOMC_TABLE, "date", decisions)
             log.info(f"FOMC: {len(decisions)} decision(es) en el margen revisado")
+        try:
+            n = limpia_fomc()
+            if n:
+                log.info(f"FOMC: {n} filas que no eran decisiones, borradas")
+        except Exception as e:
+            log.warning(f"FOMC: no se pudo limpiar la tabla -> {e}")
 
     print("\n=== Resumen ===")
     for s, n in ok:
