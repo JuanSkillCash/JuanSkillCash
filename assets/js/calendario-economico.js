@@ -3,7 +3,7 @@
    tiene, no hace nada. */
     // Calendario Económico propio (reemplaza el iframe de Investing.com) - ver
     // workers/economic-calendar/worker.js para el backend. Rediseño de fuentes 14-nov-2026:
-    // Forex Factory para horario/previsión/anterior + Nasdaq (y FRED de respaldo) para el dato
+    // Forex Factory para horario/previsión/anterior + los sitios oficiales (y FRED) para el dato
     // "actual" - TradingView se descartó (su endpoint exige la cabecera Origin de su propia
     // página, no se le va a fingir esa cabecera), ya traducido/formateado/coloreado en el JSON.
     (function(){
@@ -33,42 +33,37 @@
       var refreshTimer = null;
       var countdownTimer = null;
 
-      function fechaBogotaHoyStr(){
-        var b = new Date(Date.now() - 5 * 3600 * 1000);
-        var y = b.getUTCFullYear(), m = String(b.getUTCMonth() + 1).padStart(2, '0'), d = String(b.getUTCDate()).padStart(2, '0');
-        return y + '-' + m + '-' + d;
+      // Todo se muestra en la hora REAL del aparato de quien mira (antes era siempre la de Bogotá, aunque el texto
+      // decía "tu zona horaria"). El Worker, en cambio, recibe días de Bogotá (UTC-5).
+      function dosCifras(n){ return String(n).padStart(2, '0'); }
+      function claveDia(fecha){ var d = new Date(fecha); return d.getFullYear() + '-' + dosCifras(d.getMonth() + 1) + '-' + dosCifras(d.getDate()); }
+      function claveBogota(ms){ return new Date(ms - 5 * 3600 * 1000).toISOString().slice(0, 10); }
+      // "Hoy" y "Siguiente semana" (lunes a domingo) según el día local: { dia1, diaN } = primer y último día local;
+      // { desde, hasta } = los días de Bogotá que hay que pedir para cubrirlos completos. "Esta semana" = null:
+      // la que publica la fuente.
+      function rangoElegido(){
+        var h = new Date(), a, n;
+        if(filtros.rango === 'hoy'){ a = new Date(h.getFullYear(), h.getMonth(), h.getDate()); n = 1; }
+        else if(filtros.rango === 'siguiente'){ a = new Date(h.getFullYear(), h.getMonth(), h.getDate() + (((8 - h.getDay()) % 7) || 7)); n = 7; }
+        else return null;
+        var fin = new Date(a.getFullYear(), a.getMonth(), a.getDate() + n).getTime() - 1;
+        return { dia1: claveDia(a), diaN: claveDia(fin), desde: claveBogota(a.getTime()), hasta: claveBogota(fin) };
       }
-      // Juan: "el jueves, el viernes, yo no podía ver cuáles eran los eventos de la siguiente
-      // semana" - el filtro "Esta semana" depende de lo que trae Forex Factory, que NO siempre
-      // tiene ya la semana que viene (según el día, puede no haber rodado todavía) - este botón
-      // pide explícitamente lunes-domingo de la semana que viene (Bogotá), para no depender de
-      // adivinar qué semana decidió mostrar Forex Factory por su cuenta. Si para esos días
-      // Forex Factory en verdad todavía no publicó nada (antes de que su propio feed ruede),
-      // el calendario simplemente queda vacío para ese rango - no hay manera de inventar datos
-      // que la fuente real todavía no tiene.
-      function rangoSiguienteSemanaBogota(){
-        var b = new Date(Date.now() - 5 * 3600 * 1000);
-        var diaSemana = b.getUTCDay(); // 0=domingo...6=sábado
-        var diasHastaProximoLunes = ((8 - diaSemana) % 7) || 7;
-        var lunes = new Date(Date.UTC(b.getUTCFullYear(), b.getUTCMonth(), b.getUTCDate() + diasHastaProximoLunes));
-        var domingo = new Date(Date.UTC(lunes.getUTCFullYear(), lunes.getUTCMonth(), lunes.getUTCDate() + 6));
-        function fmt(d){ return d.getUTCFullYear() + '-' + String(d.getUTCMonth() + 1).padStart(2, '0') + '-' + String(d.getUTCDate()).padStart(2, '0'); }
-        return { desde: fmt(lunes), hasta: fmt(domingo) };
+      function horaLocal(fechaUTC){
+        var d = new Date(fechaUTC);
+        return isNaN(d) ? '--:--' : dosCifras(d.getHours()) + ':' + dosCifras(d.getMinutes());
       }
-      function horaBogota(fechaUTC){
-        try { return new Intl.DateTimeFormat('es-CO', { timeZone: 'America/Bogota', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date(fechaUTC)); }
-        catch(e){ return '--:--'; }
-      }
-      function diaBogotaLargo(fechaUTC){
+      function diaLocalLargo(fechaUTC){
         try {
-          var t = new Intl.DateTimeFormat('es-CO', { timeZone: 'America/Bogota', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(fechaUTC));
+          var t = new Intl.DateTimeFormat('es-CO', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(fechaUTC));
           return t.charAt(0).toUpperCase() + t.slice(1);
         } catch(e){ return ''; }
       }
-      function claveDiaBogota(fechaUTC){
-        try { return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Bogota', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(fechaUTC)); }
-        catch(e){ return fechaUTC.slice(0, 10); }
-      }
+      (function(){
+        var z = document.getElementById('calZona'); if(!z) return;
+        var m = -new Date().getTimezoneOffset(), a = Math.abs(m);
+        z.textContent = 'en la hora de tu dispositivo (GMT' + (m < 0 ? '-' : '+') + Math.floor(a / 60) + (a % 60 ? ':' + dosCifras(a % 60) : '') + ')';
+      })();
       function impHtml(nivel){
         var out = '';
         for(var i = 1; i <= 3; i++) out += '<i class="' + (i <= nivel ? 'on' : '') + '"></i>';
@@ -93,8 +88,9 @@
         if(ev.actual == null && esEventoSinDato(ev)) return '—';
         var pasoLaHora = Date.parse(ev.fechaUTC) <= ahoraMs;
         if(ev.actual == null){
-          if(pasoLaHora) return '<span class="cal-pendiente">Pendiente…</span>';
-          return '—';
+          // 12 horas después ya no es que "se esté demorando": no hay de dónde leerlo
+          if(pasoLaHora && ahoraMs - Date.parse(ev.fechaUTC) < 12 * 3600 * 1000) return '<span class="cal-pendiente">Pendiente…</span>';
+          return pasoLaHora ? '<span title="No encontramos el dato publicado">—</span>' : '—';
         }
         var clase = ev.tendencia === 'bueno' ? ' cal-bueno' : ev.tendencia === 'malo' ? ' cal-malo' : '';
         return '<span class="cal-cell-actual' + clase + '">' + escapeHtml(ev.actual) + flechaDireccion(ev.direccion) + '</span>';
@@ -120,6 +116,7 @@
         if(min < 1) return 'en menos de 1 min';
         if(min < 60) return 'en ' + min + ' min';
         var h = Math.floor(min / 60), restoMin = min % 60;
+        if(h >= 48) return 'en ' + Math.floor(h / 24) + ' días';
         return 'en ' + h + 'h' + (restoMin ? ' ' + restoMin + 'min' : '');
       }
 
@@ -134,7 +131,8 @@
           // Factory todavía no publicó la semana que viene), así que se sentía como que algo
           // estaba roto. Ahora el mensaje y el botón cambian según cuál de los dos casos es.
           if(eventosCache.length > 0){
-            emptyTextEl.textContent = 'Hay ' + eventosCache.length + ' evento' + (eventosCache.length === 1 ? '' : 's') + ' en este rango, pero ninguno es de impacto Alta (tu filtro actual).';
+            var nivel = ['', 'baja', 'media', 'alta'], activos = Array.from(filtros.importancias).sort().reverse().map(function(i){ return nivel[i]; });
+            emptyTextEl.textContent = 'Hay ' + eventosCache.length + ' evento' + (eventosCache.length === 1 ? '' : 's') + ' en este rango, pero ninguno de importancia ' + activos.join(' o ') + ' (tu filtro actual).';
             emptyAddBtn.style.display = '';
           } else {
             emptyTextEl.textContent = 'Todavía no hay eventos publicados para este rango de fechas — vuelve a intentar más tarde.';
@@ -154,10 +152,10 @@
 
         var filasHtml = '', cardsHtml = '', diaActual = null;
         filtrados.forEach(function(ev){
-          var clave = claveDiaBogota(ev.fechaUTC);
+          var clave = claveDia(ev.fechaUTC);
           if(clave !== diaActual){
             diaActual = clave;
-            var tituloDia = escapeHtml(diaBogotaLargo(ev.fechaUTC));
+            var tituloDia = escapeHtml(diaLocalLargo(ev.fechaUTC));
             filasHtml += '<tr class="cal-day-row"><td colspan="7">' + tituloDia + '</td></tr>';
             cardsHtml += '<div class="cal-card-day">' + tituloDia + '</div>';
           }
@@ -167,7 +165,7 @@
           var previsionTxt = ev.prevision != null ? escapeHtml(ev.prevision) : '—';
           var anteriorTxt = ev.anterior != null ? escapeHtml(ev.anterior) : '—';
           filasHtml += '<tr class="cal-row' + (esProximo ? ' cal-row-next' : '') + '" data-cal-id="' + ev.id + '">' +
-            '<td class="cal-cell-hora">' + horaBogota(ev.fechaUTC) + countdown + '</td>' +
+            '<td class="cal-cell-hora">' + horaLocal(ev.fechaUTC) + countdown + '</td>' +
             '<td class="cal-cell-divisa">' + escapeHtml(ev.divisa) + '</td>' +
             '<td>' + impHtml(ev.importancia) + '</td>' +
             '<td class="cal-cell-evento">' + escapeHtml(ev.eventoES || ev.evento) + '</td>' +
@@ -176,7 +174,7 @@
             '<td class="cal-cell-anterior">' + anteriorTxt + '</td>' +
           '</tr>';
           cardsHtml += '<div class="cal-card' + (esProximo ? ' cal-row-next' : '') + '" data-cal-id="' + ev.id + '">' +
-            '<div class="cal-card-top">' + impHtml(ev.importancia) + '<span class="cal-cell-hora">' + horaBogota(ev.fechaUTC) + '</span>' +
+            '<div class="cal-card-top">' + impHtml(ev.importancia) + '<span class="cal-cell-hora">' + horaLocal(ev.fechaUTC) + '</span>' +
               '<span class="cal-cell-divisa">' + escapeHtml(ev.divisa) + '</span>' + countdown +
             '</div>' +
             '<div class="cal-card-title">' + escapeHtml(ev.eventoES || ev.evento) + '</div>' +
@@ -206,21 +204,24 @@
 
       function construyeUrl(){
         var params = new URLSearchParams();
-        if(filtros.rango === 'hoy'){
-          var hoy = fechaBogotaHoyStr();
-          params.set('desde', hoy);
-          params.set('hasta', hoy);
-        } else if(filtros.rango === 'siguiente'){
-          var siguiente = rangoSiguienteSemanaBogota();
-          params.set('desde', siguiente.desde);
-          params.set('hasta', siguiente.hasta);
-        }
+        var rango = rangoElegido();
+        if(rango){ params.set('desde', rango.desde); params.set('hasta', rango.hasta); }
         params.set('paises', 'US'); // solo Estados Unidos (22-dic-2026, pedido de Juan)
         var qs = params.toString();
         return EVENTS_CAL_URL + (qs ? '?' + qs : '');
       }
 
+      // si no contesta en 20 s se da por fallido (antes se quedaba cargando para siempre)
+      function pide(url){
+        var ctl = typeof AbortController === 'function' ? new AbortController() : null;
+        var reloj = setTimeout(function(){ if(ctl) ctl.abort(); }, 20000);
+        return fetch(url, ctl ? { signal: ctl.signal } : undefined)
+          .then(function(r){ if(!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+          .finally(function(){ clearTimeout(reloj); });
+      }
+      var pedido = 0;
       function cargar(){
+        var este = ++pedido, rango = rangoElegido(); // una respuesta vieja (otro filtro) no pisa a la nueva
         if(!cargado){
           skelEl.style.display = '';
           errorEl.style.display = 'none';
@@ -229,18 +230,26 @@
           cardsEl.style.display = 'none';
         }
         bannerEl.style.display = 'none';
-        fetch(construyeUrl())
-          .then(function(r){ if(!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+        pide(construyeUrl())
           .then(function(data){
-            eventosCache = (Array.isArray(data.eventos) ? data.eventos : []).filter(function(ev){ return ev.divisa === 'USD'; });
+            if(este !== pedido) return;
+            eventosCache = (Array.isArray(data.eventos) ? data.eventos : []).filter(function(ev){
+              if(ev.divisa !== 'USD') return false;
+              var dia = claveDia(ev.fechaUTC);
+              return !rango || (dia >= rango.dia1 && dia <= rango.diaN);
+            });
             cargado = true;
             if(data.desactualizado){
               bannerEl.textContent = '⚠️ Mostrando la última copia guardada - no se pudo conectar a la fuente en vivo justo ahora.';
+              bannerEl.style.display = '';
+            } else if(data.preliminar && eventosCache.length){
+              bannerEl.textContent = '📅 Agenda oficial de los datos más importantes. La lista completa y la previsión aparecen el domingo.';
               bannerEl.style.display = '';
             }
             render();
           })
           .catch(function(){
+            if(este !== pedido) return;
             if(!cargado){
               skelEl.style.display = 'none';
               errorEl.style.display = 'flex';
@@ -289,6 +298,15 @@
       // la manera de forzar la carga sin depender de ese observer - cargado ya evita pedir dos
       // veces si el observer normal también llega a disparar.
       window.ensureEventsCalendarLoaded = cargar;
+      // cada minuto, pero solo si el calendario se está viendo; al volver a la pestaña, de una vez
+      var ultimoPedido = 0;
+      function refresca(){
+        if(document.hidden || !calVisible()) return;
+        ultimoPedido = Date.now();
+        cargar();
+      }
+      function calVisible(){ return filtersEl.offsetParent !== null; }
+      document.addEventListener('visibilitychange', function(){ if(!document.hidden && cargado && Date.now() - ultimoPedido > 60000) refresca(); });
 
       // igual que antes con el iframe: no se pide nada hasta que la sección esté por entrar en
       // pantalla de verdad (rootMargin 200px), para no gastar la llamada al Worker en una visita
@@ -298,7 +316,7 @@
           entries.forEach(function(entry){
             if(entry.isIntersecting){
               cargar();
-              refreshTimer = setInterval(cargar, 60000);
+              refreshTimer = setInterval(refresca, 60000);
               countdownTimer = setInterval(tickCountdown, 1000);
               obs.disconnect();
             }
@@ -307,7 +325,7 @@
         obs.observe(section);
       } else {
         cargar();
-        refreshTimer = setInterval(cargar, 60000);
+        refreshTimer = setInterval(refresca, 60000);
         countdownTimer = setInterval(tickCountdown, 1000);
       }
     })();
