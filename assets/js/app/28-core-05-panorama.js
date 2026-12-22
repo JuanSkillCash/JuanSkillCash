@@ -3,6 +3,7 @@
 // index.html): todos comparten el mismo ambito global, igual que cuando eran un solo archivo.
 /* ---- dominancia BTC / USDT ---- */
 let lastDominanceUpdate = null; // guarda cuándo llegó el último dato exitoso, para el relojito
+let dominanceFallo = false;      // la última consulta no contestó: se dice, y se vuelve a intentar en 1 minuto
 
 async function loadMarketDominance(){
   const btcValueEl = document.getElementById('btcDomValue');
@@ -35,7 +36,12 @@ async function loadMarketDominance(){
       usdtSubEl.textContent = 'No disponible';
     }
     lastDominanceUpdate = Date.now();
+    dominanceFallo = false;
   } catch(err){
+    dominanceFallo = true;
+    setTimeout(loadMarketDominance, 60000);
+    // si ya había un dato bueno, se queda (el relojito dice de cuándo es)
+    if(lastDominanceUpdate){ updateDominanceTimestampLabel(); return; }
     btcValueEl.classList.remove('skeleton');
     btcValueEl.textContent = '😶';
     btcSubEl.textContent = 'No disponible ahora';
@@ -172,7 +178,7 @@ function updateDominanceTimestampLabel(){
   const el = document.getElementById('dominanceUpdatedText');
   if(!el) return;
   if(!lastDominanceUpdate){
-    el.textContent = 'Dominancia — cargando…';
+    el.textContent = dominanceFallo ? 'Dominancia sin respuesta · reintentando' : 'Dominancia — cargando…';
     return;
   }
   const elapsedSec = Math.floor((Date.now() - lastDominanceUpdate) / 1000);

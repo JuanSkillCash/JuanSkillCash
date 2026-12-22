@@ -499,7 +499,7 @@ botón "Ver Tu Rango"; el resto son siete franjas inclinadas bajo el agua (`#ran
   encima y la nariz se queda a 10 px o más en todo el vaivén. Si se cambia el tamaño o la posición, volver a medirlo con el nado encendido.
 - Las listas de herramientas NO se escriben a mano: `29d-core-06c-progreso.js` las copia de las tarjetas de cada `.gz[data-rango]`. Herramienta nueva = aparece sola.
 - Tres formas según el ancho de la PLACA (`@container placa`, así cuenta el menú abierto): ≥1560 texto al lado; 980–1559 texto arriba; <980 y celular, franjas acostadas.
-- El agua (`guarida3d/lejos.webp`) toma el color del tema con `--tinte`; en Original queda igual. El rango actual va en dorado, del mismo tamaño que los demás.
+- El agua (`guarida3d/lejos.webp`) SIGUE AZUL en todos los temas, con una película suave del tema (`--tinte` al 22 % + `--pelicula`); en Original queda igual. El rango actual va en dorado, del mismo tamaño que los demás.
 - Se quitaron "Cada tiburón conserva todo…" y el contador "N listas · N en pruebas": no volver a ponerlos.
 
 ## Velocidad de La Guarida y Gráfico Pro (22-dic-2026, pedido de Juan)
@@ -533,9 +533,11 @@ y en las dos queda un interruptor Simple | 3D. La Guarida sigue cerrada al públ
   fondo (`manta.js`) es un cuerpo hecho con código, OSCURO y lejano, como estaba en la foto: no quitarla.
 - Rendimiento: calidad que baja sola si el equipo no da, 30 cuadros por segundo en celular, se pausa con la pestaña oculta, respeta "menos movimiento"; sin WebGL queda la Simple.
 - El dueño y los probadores tienen "Ver como otro tiburón" (Ver progreso): muestra lo cerrado y cómo se abre, sin cambiar nada de la cuenta.
-- **Sigue el "Color del sitio" (22-dic-2026, pedido de Juan)**: `scripts/guarida3d/tema.js` traduce cada azul al tema activo (hoja de estilos, dibujos de las pantallas y, en la
-  tarjeta gráfica, ciudad y salas), en vivo. En Original no cambia nada. Los colores nuevos se escriben en azul, como siempre: se traducen solos. Un material nuevo se crea con
-  `material()`, no con `new T.ShaderMaterial`. Los animales toman el color con suavidad para verse naturales. Ámbar SOLO en las etiquetas "En construcción" / "En pruebas",
+- **Sigue el "Color del sitio" (22-dic-2026, pedido de Juan)**, en vivo, con `scripts/guarida3d/tema.js`. En Original no cambia nada. Son dos cosas distintas:
+  - El PAISAJE (ciudad, salas, agua, animales) NO cambia de color: sigue azul con una **película** suave del tema encima, igual que el fondo de la portada (`.skc-ocean`). Antes se
+    recoloreaba entero y a Juan le pareció brusco y feo: no volver a hacerlo. Se ajusta en `PEL` (oscuros: 24 % hacia el tema + 30 % de velo; claros: agua iluminada azul con un toque del tema).
+  - La interfaz (botones, paneles, dibujos de las pantallas, la ruta) sí toma el color del tema completo. Los colores nuevos se escriben en azul, como siempre: se traducen solos. Un material nuevo se crea con
+  `material()`, no con `new T.ShaderMaterial`. Los animales reciben menos película para verse naturales. Ámbar SOLO en las etiquetas "En construcción" / "En pruebas",
   nunca en marcos ni luces de los botones y pantallas (parecía el tema Medianoche). La luz cálida del salón (abajo) es otra cosa: blanco cálido, no ámbar.
 - **Un solo salón para todos los tiburones (22-dic-2026, pedido de Juan)**: `galeria.js` arma el MISMO escenario en las 9 salas (antes cada una tenía su arquitectura; no volver
   a eso): ventanal con la ciudad, pilastras de piedra con lámpara de alabastro, luz escondida en cornisa y zócalo, techo con focos y piso de mármol oscuro pulido con filetes y

@@ -5605,9 +5605,10 @@ body:has(.sidebar.mobile-open) #pwaInstallBtn{display:none !important}
 .tool-section[data-category="rangos"] .guarida-placa.cat-hero-plate{container:placa/inline-size;padding:0;margin-bottom:12px;min-height:0}
 .tool-section[data-category="rangos"] .guarida-placa::before{display:none}
 .guarida-placa .hp-rv{z-index:4}
-.gf{--s:78px;--izq:343px;--alto:490px;--luz:color-mix(in srgb,var(--sb-glow) 62%,#0b1540);--fondo:#070c28;--tinte:transparent;height:var(--alto)}
-/* en los demas temas el agua toma el color del tema */
-:root[style*="--accent"]:not([style*="--accent: #5b8def"]) .gf{--tinte:color-mix(in srgb,var(--accent) 74%,transparent);--fondo:color-mix(in srgb,var(--accent) 13%,#05070f);--luz:color-mix(in srgb,var(--accent) 78%,#05070f)}
+.gf{--s:78px;--izq:343px;--alto:490px;--luz:color-mix(in srgb,var(--sb-glow) 62%,#0b1540);--fondo:#070c28;--tinte:transparent;--pelicula:transparent;height:var(--alto)}
+/* en los demas temas el agua SIGUE AZUL con una pelicula suave del tema encima, como el fondo de la portada y la 3D (pedido de Juan): --tinte = cuanto se acerca al tema, --pelicula = el velo */
+:root[style*="--accent"]:not([style*="--accent: #5b8def"]) .gf{--tinte:color-mix(in srgb,var(--accent) 22%,transparent);--pelicula:color-mix(in srgb,var(--bg) 30%,transparent);--fondo:color-mix(in srgb,var(--bg) 50%,#070c28);--luz:color-mix(in srgb,var(--accent) 78%,#05070f)}
+:root[data-tono="claro"][style*="--accent"] .gf{--pelicula:transparent;--fondo:color-mix(in srgb,var(--accent) 9%,#070c28)}
 .gf-txt{position:relative;z-index:2;display:flex;flex-direction:column;align-items:flex-start;width:300px;height:100%;padding:44px 0 40px 44px;box-sizing:content-box;height:calc(var(--alto) - 84px)}
 .gf-txt .tool-section-banner-text{display:flex;align-items:center;flex-wrap:wrap;gap:14px 22px}
 .gf-txt .gv-modo{margin:0}
@@ -5615,7 +5616,7 @@ body:has(.sidebar.mobile-open) #pwaInstallBtn{display:none !important}
 .gf-txt .rank-ruler-cta{margin-top:auto}
 .rank-ruler{position:absolute;inset:0 0 0 var(--izq)}
 .rank-ruler::before{content:'';position:absolute;inset:0;clip-path:polygon(var(--s) 0,100% 0,100% 100%,0 100%);
-  background:linear-gradient(180deg,transparent 38%,color-mix(in srgb,var(--fondo) 90%,transparent) 59%,var(--fondo) 72%),linear-gradient(rgba(8,18,60,.2),rgba(8,16,54,.4)),linear-gradient(var(--tinte),var(--tinte)),url(/assets/img/guarida3d/lejos.webp) 50% 4%/cover no-repeat;background-blend-mode:normal,normal,color,normal}
+  background:linear-gradient(180deg,transparent 38%,color-mix(in srgb,var(--fondo) 90%,transparent) 59%,var(--fondo) 72%),linear-gradient(rgba(8,18,60,.2),rgba(8,16,54,.4)),linear-gradient(var(--pelicula),var(--pelicula)),linear-gradient(var(--tinte),var(--tinte)),url(/assets/img/guarida3d/lejos.webp) 50% 4%/cover no-repeat;background-blend-mode:normal,normal,normal,color,normal}
 .rank-step{--P:calc((100cqw - var(--izq) - var(--s) / 2) / 7);--w:calc(var(--P) * 1.4);--g:2.5px;position:absolute;top:0;bottom:0;left:calc(var(--i) * var(--P));width:calc(var(--P) + var(--s));box-sizing:border-box;
   padding:calc(var(--alto) * .604) calc(var(--s) * .16) 0 0;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;color:#fff;clip-path:polygon(var(--s) 0,100% 0,calc(100% - var(--s)) 100%,0 100%)}
 .rank-step:last-child{width:calc(100% - var(--i) * var(--P));padding-right:0;padding-left:calc(var(--s) * .42);clip-path:polygon(var(--s) 0,100% 0,100% 100%,0 100%)}
@@ -5658,7 +5659,7 @@ body:has(.sidebar.mobile-open) #pwaInstallBtn{display:none !important}
   .gf-txt{padding:22px 20px 20px;grid-template-columns:minmax(0,1fr);gap:12px}
   .gf-txt .rank-ruler-cta{width:100%}
   .rank-ruler{height:auto}
-  .rank-ruler::before{background:linear-gradient(90deg,var(--fondo) 26%,color-mix(in srgb,var(--fondo) 72%,transparent) 50%,transparent 76%),linear-gradient(rgba(8,18,60,.2),rgba(8,16,54,.4)),linear-gradient(var(--tinte),var(--tinte)),url(/assets/img/guarida3d/lejos.webp) 60% 0/cover no-repeat;background-blend-mode:normal,normal,color,normal}
+  .rank-ruler::before{background:linear-gradient(90deg,var(--fondo) 26%,color-mix(in srgb,var(--fondo) 72%,transparent) 50%,transparent 76%),linear-gradient(rgba(8,18,60,.2),rgba(8,16,54,.4)),linear-gradient(var(--pelicula),var(--pelicula)),linear-gradient(var(--tinte),var(--tinte)),url(/assets/img/guarida3d/lejos.webp) 60% 0/cover no-repeat;background-blend-mode:normal,normal,normal,color,normal}
   .rank-step,.rank-step:first-child,.rank-step:last-child{--w:min(46cqw,270px);position:relative;left:auto;width:100%;min-height:calc(var(--w) * .54 + 38px);margin-top:calc(var(--s) * -1);padding:26px calc(var(--w) + 14px) 26px 20px;align-items:flex-start;justify-content:center;gap:2px;text-align:left;clip-path:polygon(0 var(--s),100% 0,100% calc(100% - var(--s)),0 100%)}
   .rank-step:first-child{margin-top:0;clip-path:polygon(0 0,100% 0,100% calc(100% - var(--s)),0 100%)}
   .rank-step:last-child{clip-path:polygon(0 var(--s),100% 0,100% 100%,0 100%)}
