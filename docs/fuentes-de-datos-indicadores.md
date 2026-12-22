@@ -29,6 +29,9 @@ paquetes de PyPI. Reglas que quedan:
   NINGUNA página los muestra desde el 10-oct-2026 (el gráfico se retiró a propósito; quedó solo el título y las notas).
 - Costo base de los ETFs: el precio de BTC sale de blockchain.info; si no responde tras 3 intentos, de la apertura diaria
   de Binance (la apertura, no el cierre: es lo que equivale al valor que blockchain.info da para cada fecha).
+- **Aviso automático (22-dic-2026)**: `vigila-robots.yml` + `scripts/vigila_robots.py`, una vez al día, le escribe a Juan por
+  Telegram (solo a su chat) si un dato se quedó viejo o un robot dejó de terminar bien; recuerda cada 3 días y avisa al
+  arreglarse. Dato o robot nuevo: sumarlo a `DATOS` / `ROBOTS`. Ver el estado sin mandar nada: `--mirar`.
 - Pruebas sin internet: `python scripts/test_velas_tv.py`. Ver datos reales sin guardar: `python scripts/velas_tv.py CRYPTOCAP:BTC.D`.
 
 ## Macro (FRED / TradingView) — tabla `fred_series_history` y `macro_tv_history`

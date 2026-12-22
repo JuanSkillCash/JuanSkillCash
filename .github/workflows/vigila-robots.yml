@@ -1,0 +1,55 @@
+name: Vigilar los robots (aviso a Juan por Telegram)
+
+# Una vez al dia revisa que los datos del sitio y los robots esten al dia; si algo se paro, le escribe a Juan por
+# Telegram. Si todo esta bien no manda nada. Ver scripts/vigila_robots.py.
+# 12:41 UTC = 7:41 a.m. Colombia; el horario de GitHub suele llegar unas horas tarde, siempre de dia para Juan.
+on:
+  schedule:
+    - cron: "41 12 * * *"
+  workflow_dispatch:
+    inputs:
+      prueba:
+        description: 'Mandar el resultado aunque todo esté bien'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: vigila-robots
+  cancel-in-progress: false
+
+jobs:
+  vigilar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      TZ: UTC
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Instalar dependencias
+        run: pip install --no-cache-dir requests
+
+      # recuerda que problemas ya se avisaron, para no repetir el mismo mensaje todos los dias
+      - uses: actions/cache@v4
+        with:
+          path: estado-robots.json
+          key: vigila-robots-${{ github.run_id }}
+          restore-keys: vigila-robots-
+
+      - name: Revisar y avisar
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          GITHUB_TOKEN: ${{ github.token }}
+          ESTADO: estado-robots.json
+          MODO: ${{ inputs.prueba && '--prueba' || '' }}
+        run: python scripts/vigila_robots.py $MODO

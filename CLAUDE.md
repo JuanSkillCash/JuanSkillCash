@@ -11,7 +11,8 @@ actualiza cada cosa del sitio.
 
 Los robots NO instalan librerías desde el GitHub de otras personas (`pip install git+...`): una desapareció y los datos
 estuvieron parados 18 días (dic-2026). Las velas de TradingView las trae `scripts/velas_tv.py`. Al revisar robots, mirar la
-última FECHA de cada tabla, no solo si la corrida salió en verde.
+última FECHA de cada tabla, no solo si la corrida salió en verde. `scripts/vigila_robots.py` lo revisa cada día y avisa a Juan por
+Telegram: un robot o dato nuevo se suma ahí (`ROBOTS` / `DATOS`).
 
 Antes de generar un prompt nuevo para las fotos de banner de las categorías
 ("Tus Herramientas") o de tocar esos banners, lee
