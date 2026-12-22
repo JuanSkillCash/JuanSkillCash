@@ -6,7 +6,11 @@ cuentan por fecha UTC
 (period_key de 'daily_visit' en user_colmillos_events), asi que el dia "se cierra" a las
 00:00 UTC = 7 p.m. en Colombia.
 
-A quien le escribe (solo a quien tiene Telegram vinculado en user_telegram_links):
+SOLO CON PERMISO (Juan, 22-dic-2026: "si no lo autoriza, pues no, seria muy invasivo"): se le escribe unicamente a quien dijo
+que si en la pregunta de la pagina (user_metadata.aviso_racha === true, ver skcAvisoRacha* en
+assets/js/app/29d-core-06c-progreso.js). Conectar Telegram NO basta. Si no se puede comprobar el permiso, no se escribe.
+
+A quien le escribe (ademas, con Telegram vinculado en user_telegram_links):
   1. Racha en peligro: entro AYER, todavia NO entro HOY y su racha (hasta ayer) es de
      MIN_STREAK dias o mas -> "tu racha de N dias se corta hoy".
   2. Racha recien cortada: NO entro ayer pero si anteayer, con racha de MIN_STREAK+ hasta
@@ -39,6 +43,7 @@ LOOKBACK_DAYS = 120     # cuantos dias atras se leen visitas para medir la racha
 HORAS_UTC = range(20, 24)  # 3:00 a 6:59 p.m. Colombia
 SHIELD_COST = 150       # igual que SKC_SHIELD_COST en la pagina
 SITE = "juanskillcash.com"
+APAGAR = f"\n\n🔕 Para apagar este aviso: {SITE} → Tu Rango → Racha."
 
 
 def streak_ending(days: set[str], end: date) -> int:
@@ -86,6 +91,20 @@ def _get_all(table: str, params: dict) -> list[dict]:
         start += len(chunk)
 
 
+def dio_permiso(user_id: str) -> bool | None:
+    """True solo si la persona dijo que SI en la pagina. None = no se pudo comprobar (tampoco se le escribe)."""
+    try:
+        resp = requests.get(f"{SUPABASE_URL}/auth/v1/admin/users/{user_id}", headers=_headers(), timeout=20)
+        if resp.status_code != 200:
+            log.warning(f"no se pudo comprobar un permiso ({resp.status_code})")
+            return None
+        datos = resp.json()
+        return ((datos.get("user") or datos).get("user_metadata") or {}).get("aviso_racha") is True
+    except (requests.RequestException, ValueError) as e:
+        log.warning(f"no se pudo comprobar un permiso: {type(e).__name__}")
+        return None
+
+
 def _send(chat_id: int, text: str) -> bool:
     try:
         resp = requests.post(f"https://api.telegram.org/bot{TELEGRAM_BOT_TOKEN}/sendMessage",
@@ -125,13 +144,21 @@ def main() -> int:
         })
         for r in rows:
             days_by_user.setdefault(r["user_id"], set()).add(r["period_key"])
-    sent = 0
+    sent = sin_permiso = sin_saber = 0
     for l in links:
         msg = reminder_for(days_by_user.get(l["user_id"], set()), today)
-        if msg and _send(l["chat_id"], msg):
+        if not msg:
+            continue
+        permiso = dio_permiso(l["user_id"])
+        if permiso is None:
+            sin_saber += 1
+        elif not permiso:
+            sin_permiso += 1
+        elif _send(l["chat_id"], msg + APAGAR):
             sent += 1
-    log.info(f"{len(links)} con telegram, {sent} recordatorio(s) de racha enviado(s)")
-    return 0
+    log.info(f"{len(links)} con telegram, {sent} recordatorio(s) de racha enviado(s), {sin_permiso} sin permiso, "
+             f"{sin_saber} sin poder comprobarlo")
+    return 1 if sin_saber and not sent else 0  # 1 = que se vuelva a intentar (nadie recibio nada todavia)
 
 
 if __name__ == "__main__":
