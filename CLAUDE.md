@@ -140,7 +140,11 @@ iconos, indicadores, enlaces y estados activos. Por ahora la usa el menú latera
 y SOLO en el tema Original; los otros 10 temas conservan sus colores. El tema Original se reconoce por
 `[style*="--accent: #5b8def"]`: si ese acento cambia en `SKC_THEMES`, cambiarlo también en ese selector.
 El acabado es solo material (cristal simulado, sin `backdrop-filter`): Juan pidió NO cambiar medidas, posiciones, textos,
-íconos ni el tiburón. Las barras fijas del menú usan `--sb-bar`, igual al color del panel, para que no se vea un corte.
+íconos ni el tiburón (nada puede pintarse encima de la foto). **Fase 2 (22-dic-2026)**: la primera versión le pareció
+demasiado sutil y apagada; ahora cada nivel tiene su PROPIO material (bisel de metal, losa del perfil con los datos hundidos,
+buscador tallado, opciones como láminas con el ícono en un medallón, botones = lentes sobre una bandeja). Quiere azul profundo,
+limpio e intenso: nada grisáceo, mate, turquesa ni neón uniforme. Las variables `--sb-*` de materiales viven DENTRO de
+`.sidebar` (no afectan al dashboard). Las barras fijas usan `--sb-bar`, igual al color del panel, para que no se vea un corte.
 
 ## Degradado de las "cajas" (`--grad-caja`)
 
