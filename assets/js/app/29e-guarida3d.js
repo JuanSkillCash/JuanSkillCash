@@ -41,10 +41,13 @@
       host = document.createElement('div'); host.id = 'g3dHost'; host.innerHTML = '<div class="g3d-carga"><b>Bajando a La Guarida</b><i></i></div>'; sec.appendChild(host);
       // si la seccion se esconde (otra categoria, la Bitacora encima...) el 3D se apaga solo
       new ResizeObserver(() => { if(activo && !host.offsetWidth) apagar(); }).observe(host);
+      // al esconder o sacar el menu lateral, la 3D usa el espacio que queda (sigue la animacion del menu, cuadro a cuadro)
+      const sb = document.getElementById('sidebar'); let cs = 0;
+      if(sb) new ResizeObserver(() => { if(cs) return; cs = requestAnimationFrame(() => { cs = 0; if(activo && app) app.refresca(); }); }).observe(sb);
     }
     activo = true; sec.classList.remove('gv-pregunta'); raiz.classList.add('g3d-on'); window.scrollTo(0, 0); setTimeout(() => { if(activo) window.scrollTo(0, 0); }, 700);
     try{
-      if(!app){ montando = montando || loadScriptOnce('/assets/js/guarida3d.js?v=8804d7e7').then(() => window.SkcGuarida3D.montar(host, ops)); app = await montando; }
+      if(!app){ montando = montando || loadScriptOnce('/assets/js/guarida3d.js?v=60716e98').then(() => window.SkcGuarida3D.montar(host, ops)); app = await montando; }
       if(!activo) return;
       if(donde) ops.entro(); else if(en3d()) history.replaceState({ skillcashDepth: 'guarida', de: '' }, '', RUTA);
       await app.mostrar(donde);

@@ -5733,6 +5733,8 @@ body:has(.sidebar.mobile-open) #pwaInstallBtn{display:none !important}
 .gv-modo button{min-height:40px;padding:0 18px;border:0;border-radius:10px;background:none;color:var(--muted);font:600 14px/1 inherit;font-family:inherit;cursor:pointer}
 .gv-modo button:hover{color:var(--text)}
 .gv-modo button[aria-pressed="true"]{background:var(--accent);color:#fff}
+/* letra sobre el color principal: blanca en Original y Magenta; en los demas temas ese color es claro y la blanca no se lee */
+:root[style*="--accent"]:not([style*="--accent: #5b8def"]):not([style*="--accent: #c2185b"]) :is(.gv-modo button[aria-pressed="true"],.gv-op:not(:last-child) i){color:#000}
 .gv-elige{display:none;text-align:center;padding:10px 0 30px}
 .gv-elige h2{font-size:clamp(24px,3vw,36px);line-height:1.15;margin:0 0 10px;color:var(--text)}
 .gv-elige > p{color:var(--muted);margin:0 auto 24px;max-width:56ch;font-size:15px;line-height:1.55}
@@ -5749,16 +5751,18 @@ body:has(.sidebar.mobile-open) #pwaInstallBtn{display:none !important}
 #g3dHost{display:none}
 html.g3d-on{overflow:hidden}
 #g3dHost,#g3dHost:focus-visible{outline:none !important}
-html.g3d-on #g3dHost{display:block;position:fixed;inset:0;z-index:0;background:linear-gradient(180deg,#0f3357,#07152b 70%)}
+/* la pagina de atras no puede tener altura propia: si la tuviera, un clic o un tabulador la desplaza por debajo de la 3D y el menu y la fila de arriba quedan corridos */
+html.g3d-on .app{position:fixed;inset:0;min-height:0;overflow:hidden;overflow:clip}
+html.g3d-on #g3dHost{display:block;position:fixed;inset:0;z-index:0;background:linear-gradient(180deg,color-mix(in srgb,var(--sb-glow) 26%,var(--bg)),color-mix(in srgb,var(--sb-glow) 8%,var(--bg)) 70%)}
 html.g3d-on .tool-section[data-category="rangos"] > :not(#g3dHost){display:none !important}
 html.g3d-on .mobile-topbar{position:relative;z-index:5}
 html.g3d-on .skc-ocean{visibility:hidden}
 /* temas claros: sobre la ciudad oscura, los botones de arriba necesitan su propio fondo solido */
-html.g3d-on[data-tono="claro"] :is(#topbarBackBtn,.price-ticker-track,.exchange-pill,.notif-mini-btn,.account-mini-btn){background:#eef4fb !important;opacity:1}
+html.g3d-on[data-tono="claro"] :is(#topbarBackBtn,.price-ticker-track,.exchange-pill,.notif-mini-btn,.account-mini-btn){background:color-mix(in srgb,var(--bg) 60%,#fff) !important;opacity:1}
 @media(min-width:861px){html.g3d-on #sidebar{z-index:5}}
 @media(max-width:860px){html.g3d-on #catBackBtn{visibility:hidden}}
-.g3d-carga{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;color:#d6e2f0;font-size:16px}
-.g3d-carga i{width:160px;height:3px;border-radius:3px;background:linear-gradient(90deg,transparent,#8cccf4,transparent) 0 0/60% 100% no-repeat #163354;animation:g3dCarga 1.3s ease-in-out infinite alternate}
+.g3d-carga{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;color:var(--muted2);font-size:16px}
+.g3d-carga i{width:160px;height:3px;border-radius:3px;background:linear-gradient(90deg,transparent,var(--sb-glow),transparent) 0 0/60% 100% no-repeat color-mix(in srgb,var(--sb-glow) 22%,var(--bg));animation:g3dCarga 1.3s ease-in-out infinite alternate}
 @keyframes g3dCarga{from{background-position:-60% 0}to{background-position:160% 0}}
 .guarida-soon{cursor:default}
 .guarida-soon:hover{transform:none !important}

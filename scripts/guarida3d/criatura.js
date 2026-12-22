@@ -1,6 +1,7 @@
 // Animales con volumen y nado real. Cada uno sale de una imagen + su mapa de volumen (vol-*.png: R,G = relieve de 16 bits, B = que
 // tan lejos del cuerpo esta cada punto de una aleta). El cuerpo se dobla por su columna con la onda que recorre a un pez de cabeza a
 // cola (amplitud minima detras de la cabeza y maxima en la cola); las aletas son flexibles y llegan un poco tarde, como en el agua. La ballena nada distinto: su cola golpea de arriba a abajo y las aletas del pecho reman aparte.
+import { material } from './tema.js';
 import * as T from 'three';
 const N = 32; // nudos de la columna
 export const RUIDO = `float h1(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
@@ -66,12 +67,12 @@ export function crearCriatura(id, tex, vol, F, calidad = 1, ocl = '', extra = nu
   if (vert) { const p1 = new T.Vector3(); let l0 = 0, n0 = 0; for (const i of new Set(ix)) { const b = .5 - p1.fromBufferAttribute(P, i).dot(A) / Lg; if (b > .88 && b < .96) { l0 += p1.dot(arriba); n0++; } } u.cola.value.set(3.2, l0 / (n0 || 1)); }
   const dOcl = { value: 0 }; if (ocl) u.dOcl = dOcl;
   const conQ = V => ocl ? V.replace('void main(){', 'varying vec2 vQ; void main(){').replace(/\}$/, ' vQ = W.xy; }') : V, VS = conQ(VERT), FS = ocl ? FRAG.replace('uniform sampler2D tex; uniform float t,', ocl.replace('varying vec2 vq;', '') + ' varying vec2 vQ; uniform float dOcl; uniform sampler2D tex; uniform float').replace('* ver; gl_FragColor', '* ver * smoothstep(.10, .03, D(en(vQ, dOcl)) - dOcl); gl_FragColor') : FRAG;
-  const m = new T.ShaderMaterial({ vertexShader: VS, fragmentShader: FS, uniforms: u, transparent: true, premultipliedAlpha: true, side: T.DoubleSide });
+  const m = material({ bruma: ocl ? .78 : .16, vertexShader: VS, fragmentShader: FS, uniforms: u, transparent: true, premultipliedAlpha: true, side: T.DoubleSide });
   const malla = new T.Mesh(g, m); malla.frustumCulled = false; const remos = [];
   if (extra) { extra.tex.colorSpace = T.NoColorSpace; extra.tex.anisotropy = 4; const tw = extra.tex.image.width, th = extra.tex.image.height, cu = (x, y, z) => new T.Vector3(x / F.w - .5, (.5 - y / F.h) * asp - F.y[1], z);
     for (const a of extra.lista) { const [x0, y0, w, h] = a.caja, G = new T.PlaneGeometry(1, 1, 36, 12), Q = G.attributes.position, U = G.attributes.uv, D = new Float32Array(Q.count), z0 = rel(a.raiz[0] / F.w, a.raiz[1] / F.h) - F.p[1], ex = a.punta[0] - a.raiz[0], ey = a.punta[1] - a.raiz[1], ee = ex * ex + ey * ey;
       for (let i = 0; i < Q.count; i++) { const x = x0 + (Q.getX(i) + .5) * w, y = y0 + (.5 - Q.getY(i)) * h, d = Math.min(1, Math.max(0, ((x - a.raiz[0]) * ex + (y - a.raiz[1]) * ey) / ee)), v = cu(x, y, z0 + a.fuera * (.1 + d)); D[i] = d; Q.setXYZ(i, v.x, v.y, v.z); U.setXY(i, (a.en[0] + x - x0) / tw, 1 - (a.en[1] + y - y0) / th); G.attributes.normal.setXYZ(i, 0, .45, .89); }
-      G.setAttribute('aleta', new T.BufferAttribute(D, 1)); const re = new T.Vector4(0, 0, 0, .5), k = new T.Mesh(G, new T.ShaderMaterial({ vertexShader: conQ(REMO), fragmentShader: FS, uniforms: Object.assign(Object.create(u), { tex: { value: extra.tex }, raiz: { value: cu(a.raiz[0], a.raiz[1], z0) }, remo: { value: re } }), transparent: true, premultipliedAlpha: true, side: T.DoubleSide, depthTest: false, depthWrite: false })); k.frustumCulled = false; k.renderOrder = a.orden; malla.add(k); remos.push({ re, a }); } }
+      G.setAttribute('aleta', new T.BufferAttribute(D, 1)); const re = new T.Vector4(0, 0, 0, .5), k = new T.Mesh(G, material({ bruma: .78, vertexShader: conQ(REMO), fragmentShader: FS, uniforms: Object.assign(Object.create(u), { tex: { value: extra.tex }, raiz: { value: cu(a.raiz[0], a.raiz[1], z0) }, remo: { value: re } }), transparent: true, premultipliedAlpha: true, side: T.DoubleSide, depthTest: false, depthWrite: false })); k.frustumCulled = false; k.renderOrder = a.orden; malla.add(k); remos.push({ re, a }); } }
   const q = NADO[id]; let fase = Math.random() * 6, sua = 1, giro = 0;
   // un paso del nado. fuerza: 1 = crucero, 0 = planea; vira: curva del cuerpo al girar
   function nadar(t, dt, fuerza = 1, vira = 0) {

@@ -1,5 +1,6 @@
 // Lo que se ve en la pantalla de cada herramienta. Son dibujos ANIMADOS DE MUESTRA (no son datos ni explican como funciona cada una por dentro).
 // Una herramienta nueva que no tenga dibujo propio sale con el generico: no hay que tocar nada para que aparezca.
+import { pincel } from './tema.js';
 const AZ = '#36A9E8', HI = '#8CCCF4', BL = '#ffffff', VE = '#2fd6a0', RO = '#ff6f82', AM = '#F0B23D', GR = 'rgba(140,204,244,.16)', S3 = 'rgba(190,214,236,.72)';
 const fr = x => x - Math.floor(x), h = n => fr(Math.sin(n * 127.1 + 11.7) * 43758.5453), sm = x => x * x * (3 - 2 * x), PI2 = Math.PI * 2;
 const ns = x => { const i = Math.floor(x), f = sm(fr(x)); return h(i) * (1 - f) + h(i + 1) * f; }, cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), mz = (a, b, k) => a + (b - a) * k;
@@ -60,10 +61,10 @@ export const llave = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '
 // plano = todavia no existe: la misma idea, dibujada como un plano que se va trazando
 let aux = null;
 export function pintar(cv, nombre, t, plano) {
-  const g = cv.getContext('2d'), w = cv.width, H = cv.height, f = D[llave(nombre)] || generico; g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.clearRect(0, 0, w, H);
+  const g = pincel(cv), w = cv.width, H = cv.height, f = D[llave(nombre)] || generico; g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.clearRect(0, 0, w, H);
   if (!plano) { f(lienzo(g, w, H, t)); return; }
-  aux = aux || document.createElement('canvas'); if (aux.width !== w || aux.height !== H) { aux.width = w; aux.height = H; } const a = aux.getContext('2d'); a.globalCompositeOperation = 'source-over'; a.globalAlpha = 1; a.clearRect(0, 0, w, H); f(lienzo(a, w, H, 3 + t * .25)); a.globalCompositeOperation = 'source-in'; a.fillStyle = '#7fb9e6'; a.fillRect(0, 0, w, H);
+  aux = aux || document.createElement('canvas'); if (aux.width !== w || aux.height !== H) { aux.width = w; aux.height = H; } const a = pincel(aux); a.globalCompositeOperation = 'source-over'; a.globalAlpha = 1; a.clearRect(0, 0, w, H); f(lienzo(a, w, H, 3 + t * .25)); a.globalCompositeOperation = 'source-in'; a.fillStyle = '#7fb9e6'; a.fillRect(0, 0, w, H);
   const L = w / 320, k = Math.min(1.15, (t * .11) % 1.55), x = k * w; g.strokeStyle = 'rgba(140,204,244,.13)'; g.lineWidth = L; g.beginPath(); for (let i = 1; i < 16; i++) { g.moveTo(i / 16 * w, 0); g.lineTo(i / 16 * w, H); } for (let i = 1; i < 10; i++) { g.moveTo(0, i / 10 * H); g.lineTo(w, i / 10 * H); } g.stroke();
-  g.globalAlpha = .13; g.drawImage(aux, 0, 0); g.save(); g.beginPath(); g.rect(0, 0, x, H); g.clip(); g.globalAlpha = .55; g.drawImage(aux, 0, 0); g.restore(); if (k < 1.02) { g.globalAlpha = 1; g.strokeStyle = AM; g.lineWidth = 1.5 * L; g.beginPath(); g.moveTo(x, 0); g.lineTo(x, H); g.stroke(); g.fillStyle = AM; g.beginPath(); g.arc(x, (.5 + .35 * Math.sin(t * 1.9)) * H, 3 * L, 0, PI2); g.fill(); } g.globalAlpha = 1;
+  g.globalAlpha = .13; g.drawImage(aux, 0, 0); g.save(); g.beginPath(); g.rect(0, 0, x, H); g.clip(); g.globalAlpha = .55; g.drawImage(aux, 0, 0); g.restore(); if (k < 1.02) { g.globalAlpha = 1; g.strokeStyle = HI; g.lineWidth = 1.5 * L; g.beginPath(); g.moveTo(x, 0); g.lineTo(x, H); g.stroke(); g.fillStyle = HI; g.beginPath(); g.arc(x, (.5 + .35 * Math.sin(t * 1.9)) * H, 3 * L, 0, PI2); g.fill(); } g.globalAlpha = 1;
 }
 export const NOMBRES = Object.keys(D);

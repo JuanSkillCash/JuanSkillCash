@@ -5,6 +5,7 @@ import { SECTORES, MINIMOS, LUGARES, leerHerramientas } from './datos.js';
 import { crearCiudad } from './ciudad.js';
 import { crearGaleria } from './galeria.js';
 import { pintar as pintarPantalla } from './pantallas.js';
+import { lee as leeTema, hoja, fondo, claro } from './tema.js';
 const RUTA = '/assets/img/guarida3d/', V = '?v=2', quieto = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const I = { mapa: '<path d="M3 17c4 0 4-10 9-10s5 6 9 6"/><circle cx="3" cy="17" r="1.5"/><circle cx="21" cy="13" r="1.5"/>', sala: '<path d="M2 13c4-5 9-6 14-3l5-4-1 6 1 5-5-3c-5 3-10 2-14-1z"/><path d="M10 8l2-4 2 5"/>', herr: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4M7 12l3-3 2 2 4-4"/>', registro: '<path d="M6 3h12v18H6zM9 8h6M9 12h6M9 16h3"/>', atras: '<path d="M15 5l-7 7 7 7"/>', sig: '<path d="M9 5l7 7-7 7"/>', x: '<path d="M6 6l12 12M18 6L6 18"/>', candado: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>', ok: '<path d="M5 12.5l4.5 4.5L19 7.5"/>', abierto: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="2.5"/>', obra: '<path d="M4 9h16v5H4zM7 14v6M17 14v6M8 9l3 5M13 9l3 5"/>', prueba: '<path d="M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3M8 3h8M7.5 15h9"/>', subir: '<path d="M4 17l6-6 4 4 6-8M15 7h5v5"/>', ojo: '<path d="M2 12s4-6.500 10-6.500S22 12 22 12s-4 6.500-10 6.500S2 12 2 12z"/><circle cx="12" cy="12" r="2.500"/>' };
 const ic = k => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${I[k]}</svg>`, hx = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -14,8 +15,8 @@ const RANGOS = SECTORES.filter(s => s.i != null), idx = id => SECTORES.findIndex
 
 // host: elemento vacio y fijo; ops: { progreso(), simple(), medidas() }
 export async function montar(host, ops) {
-  const raiz = host.attachShadow({ mode: 'open' }); raiz.innerHTML = `<style>${CSS}</style><main id="escena" data-vista="mapa" class="carga"><canvas id="lz" aria-hidden="true"></canvas><div id="agua" class="ab"></div><div id="velo"></div><div id="ui"></div><div id="cargando" role="status"><b>Bajando a La Guarida</b><i></i></div></main>`;
-  const $ = s => raiz.querySelector(s), $$ = s => [...raiz.querySelectorAll(s)], esc = $('#escena'), ui = $('#ui');
+  const raiz = host.attachShadow({ mode: 'open' }); leeTema(); raiz.innerHTML = `<style>${hoja(CSS)}</style><main id="escena" data-vista="mapa" class="carga"><canvas id="lz" aria-hidden="true"></canvas><div id="agua" class="ab"></div><div id="velo"></div><div id="ui"></div><div id="cargando" role="status"><b>Bajando a La Guarida</b><i></i></div></main>`;
+  const $ = s => raiz.querySelector(s), $$ = s => [...raiz.querySelectorAll(s)], esc = $('#escena'), ui = $('#ui'); esc.classList.toggle('claro', claro());
   let HER = leerHerramientas(), P = { rankIdx: -1, volumen: 0, cima: false, cargado: false }, previa = null, vis = guarda.lee('skc-guarida3d-visitas'), vista = 'mapa', sel = 'cria', ocupado = false, movil = false, vivo = false, L = { x: 0, y: 0, w: 1, h: 1 }, W = 0, H = 0;
   const deS = id => HER.filter(h => h.s === id), D = () => previa || P;
   const abierto = s => s.id === 'gratis' || s.id === 'lab' || (s.i != null && D().rankIdx >= s.i), actual = () => [...RANGOS].reverse().find(abierto) || null, proximo = () => RANGOS.find(s => !abierto(s)) || null;
@@ -107,7 +108,7 @@ export async function montar(host, ops) {
     if (v === 'mapa') { const dk = $('#dock').offsetHeight + (movil ? 78 : 24);
       if (movil) { const z = Math.max(.8, Math.min(1.05, (L.h - dk - $('#cab').offsetHeight - 44) / .655 * A / L.w)); return { x: 0, y: 0, z, tt: .1, h: 0, oy: (dk / L.h - .5) * al + .43 / A * z }; } // la ciudad queda completa por encima del muelle
       // computador: del Megalodon (.24) al Laboratorio (.835) tienen que caber entre la cabecera y el muelle, con sus etiquetas
-      const ab = dk + 72, ar = L.h - 104, z = Math.max(.84, Math.min(1.03, (ar - ab) / (.595 / A * L.w))); return { x: 0, y: 0, z, tt: .1, h: 0, oy: (ab + ar) / 2 / L.w - .5 * al + .0375 / A * z }; }
+      const ab = dk + 40, ar = L.h - 104, z = Math.max(.77, Math.min(1.03, (ar - ab) / (.595 / A * L.w))); return { x: 0, y: 0, z, tt: .1, h: 0, oy: (ab + ar) / 2 / L.w - .5 * al + .0375 / A * z }; }
     const l = LUGARES[movil ? 'alto' : 'ancho'][sel], z = l.z, mx = Math.max(0, .5 - .5 / (z * .86) - .015); return { x: Math.max(-mx, Math.min(mx, l.cx - .5)), y: (.5 - l.cy) / A, z, tt: .62, h: .4, oy: 0 };
   }
   const volar = (v, ms) => new Promise(r => { if (viaje) viaje.r(); viaje = { a: { ...cam }, b: destino(v), t: 0, d: quieto ? .01 : ms / 1000, r }; });
@@ -155,7 +156,9 @@ export async function montar(host, ops) {
   const ligero = innerWidth <= 900 || (navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 4;
   const cargar = k => new Promise((r, x) => { const i = new Image(); i.decoding = 'async'; i.onload = () => { const t = new T.Texture(i); t.needsUpdate = true; r(t); }; i.onerror = () => x(new Error('imagen ' + k)); i.src = RUTA + k + V; });
   let pr = Math.min(devicePixelRatio || 1, ligero ? 1.6 : 1.5), modoC = '', idC = 0, nT = 0;
-  r3 = new T.WebGLRenderer({ canvas: $('#lz'), antialias: !ligero || (devicePixelRatio || 1) < 2, powerPreference: 'high-performance' }); r3.outputColorSpace = T.LinearSRGBColorSpace; r3.autoClear = false; r3.setClearColor(0x07152b, 1);
+  r3 = new T.WebGLRenderer({ canvas: $('#lz'), antialias: !ligero || (devicePixelRatio || 1) < 2, powerPreference: 'high-performance' }); r3.outputColorSpace = T.LinearSRGBColorSpace; r3.autoClear = false; r3.setClearColor(fondo, 1);
+  // el color del sitio cambia sin recargar: applySkcTheme (index.html) lo escribe en <html>
+  new MutationObserver(() => { if (!leeTema()) return; $('style').textContent = hoja(CSS); esc.classList.toggle('claro', claro()); r3.setClearColor(fondo, 1); $$('canvas').forEach(c => { c._p = 0; }); if ($('#reg').classList.contains('ab')) $$('#reg canvas').forEach(c => pinta1(c, 23.4)); }).observe(document.documentElement, { attributes: true, attributeFilter: ['style', 'data-tono'] });
   ciudad = crearCiudad(cargar, ligero); sala = crearGaleria(cargar, ligero);
   let remedir = false; const medida = () => { remedir = true; }; // cambiar el tamaño borra el lienzo: se hace justo antes de pintar, nunca despues, o parpadea
   const aplicaMedida = () => { remedir = false; r3.setPixelRatio(pr); r3.setSize(W, H, false); sala.tam(W, H, pr); };

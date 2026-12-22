@@ -482,7 +482,11 @@ y en las dos queda un interruptor Simple | 3D. La Guarida sigue cerrada al públ
   fondo (`manta.js`) es un cuerpo hecho con código, OSCURO y lejano, como estaba en la foto: no quitarla.
 - Rendimiento: calidad que baja sola si el equipo no da, 30 cuadros por segundo en celular, se pausa con la pestaña oculta, respeta "menos movimiento"; sin WebGL queda la Simple.
 - El dueño y los probadores tienen "Ver como otro tiburón" (Ver progreso): muestra lo cerrado y cómo se abre, sin cambiar nada de la cuenta.
-- Trampas: `html.g3d-on` esconde la sección simple y bloquea el scroll; se quita sola si la sección deja de verse (ResizeObserver). `window.__g3d()` da el estado para pruebas.
+- **Sigue el "Color del sitio" (22-dic-2026, pedido de Juan)**: `scripts/guarida3d/tema.js` traduce cada azul al tema activo (hoja de estilos, dibujos de las pantallas y, en la
+  tarjeta gráfica, ciudad y salas), en vivo. En Original no cambia nada. Los colores nuevos se escriben en azul, como siempre: se traducen solos. Un material nuevo se crea con
+  `material()`, no con `new T.ShaderMaterial`. Los animales toman el color con suavidad para verse naturales. Ámbar SOLO en las etiquetas "En construcción" / "En pruebas",
+  nunca en marcos ni luces (parecía el tema Medianoche).
+- Trampas: con la 3D abierta `.app` queda fija, para que la página de atrás no se desplace; la 3D se reacomoda sola al esconder o sacar el menú lateral. `html.g3d-on` esconde la sección simple y bloquea el scroll; se quita sola si la sección deja de verse (ResizeObserver). `window.__g3d()` da el estado para pruebas.
 
 ## Los tiburones de los rangos NADAN en todo el sitio (22-dic-2026, pedido de Juan)
 

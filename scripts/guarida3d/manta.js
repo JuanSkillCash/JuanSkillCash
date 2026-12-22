@@ -1,5 +1,6 @@
 // La mantarraya del fondo: una silueta oscura y lejana. Es un cuerpo de verdad (no una foto): las alas se doblan en arco desde el cuerpo hasta
 // la punta con una onda que viaja hacia afuera y hacia atras, planea a ratos, y al dar la vuelta se inclina hacia adentro de la curva.
+import { material } from './tema.js';
 import * as T from 'three';
 const VERT = PROY => `attribute vec4 q; attribute float tipo; uniform vec3 sitio; uniform mat3 giro; uniform float esc, fase, fuerza, cola; varying vec3 vN; varying vec2 vP; varying float vb; ${PROY}
 vec3 disco(float s, float c, float lado){ float a = abs(s), f = a * a, x0 = .43 - .10 * a - .47 * pow(a, 2.3) - .05 * smoothstep(.20, .0, a), x1 = -.50 + .36 * pow(a, .75) - .06 * a * (1. - a) * 4. * .5; float x = mix(x0, x1, c); // borde de adelante y de atras
@@ -20,7 +21,7 @@ export function crearManta(g, PROY, CAPA) {
   tubo(1, 1, 6); tubo(1, -1, 6); tubo(2, 0, 16);
   const G = new T.BufferGeometry(); G.setAttribute('position', new T.Float32BufferAttribute(new Float32Array(tp.length * 3), 3)); G.setAttribute('q', new T.Float32BufferAttribute(q, 4)); G.setAttribute('tipo', new T.Float32BufferAttribute(tp, 1)); G.setIndex(ix);
   const u = { ...g, sitio: { value: new T.Vector3() }, giro: { value: new T.Matrix3() }, esc: { value: .05 }, fase: { value: 0 }, fuerza: { value: .6 }, cola: { value: 0 }, ver: { value: 1 }, bruma: { value: .4 } };
-  const m = new T.Mesh(G, new T.ShaderMaterial({ ...CAPA, depthTest: true, depthWrite: true, vertexShader: VERT(PROY), fragmentShader: FRAG(PROY), uniforms: u, side: T.DoubleSide })); m.frustumCulled = false; m.renderOrder = -5;
+  const m = new T.Mesh(G, material({ bruma: .70, ...CAPA, depthTest: true, depthWrite: true, vertexShader: VERT(PROY), fragmentShader: FRAG(PROY), uniforms: u, side: T.DoubleSide })); m.frustumCulled = false; m.renderOrder = -5;
   const X = new T.Vector3(), Y = new T.Vector3(), Z = new T.Vector3(), M = new T.Matrix4(), R = new T.Matrix4(); let a = 4.1, fz = .7;
   // da vueltas amplias y lentas alla al fondo; r = [centro x, centro y, radio x], tam = ancho de punta a punta (en anchos de foto)
   function nadar(t, dt, r, tam, ver) {

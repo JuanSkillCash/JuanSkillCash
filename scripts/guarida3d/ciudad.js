@@ -4,6 +4,7 @@ import * as T from 'three';
 import { crearCriatura, RUIDO } from './criatura.js';
 import { FICHAS } from './fichas.js';
 import { crearManta } from './manta.js';
+import { material } from './tema.js';
 export const N = 9;
 const SUMA = { transparent: true, depthTest: false, depthWrite: false, blending: T.CustomBlending, blendEquation: T.AddEquation, blendSrc: T.OneFactor, blendDst: T.OneFactor, blendSrcAlpha: T.ZeroFactor, blendDstAlpha: T.OneFactor };
 const CAPA = { transparent: true, premultipliedAlpha: true, depthTest: false, depthWrite: false };
@@ -75,16 +76,16 @@ export function crearCiudad(cargar, ligero) {
   const u = { ...g, foto: { value: null }, brillo: { value: 1 }, hondo: { value: 0 }, bruma: { value: .2 }, velo: { value: 0 }, pasos: { value: ligero ? 12 : 20 }, tinte: { value: new T.Vector3(.02, .11, .21) },
     zona: { value: Array.from({ length: N }, () => new T.Vector4()) }, luz: { value: Array.from({ length: N }, () => new T.Vector3(0, 0, .3)) }, ancho: { value: .012 }, abierto: { value: 0 }, sel: { value: 0 }, ver: { value: 1 } };
   const vivo = { value: 1 }, cam = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1), escena = new T.Scene(), ruta = new T.Scene(), vida = new T.Scene(), libre = o => { o.frustumCulled = false; return o; };
-  escena.add(libre(new T.Mesh(new T.PlaneGeometry(2, 2), new T.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, uniforms: u, depthTest: false, depthWrite: false }))));
-  const cinta = libre(new T.Mesh(new T.BufferGeometry(), new T.ShaderMaterial({ ...SUMA, vertexShader: RV, fragmentShader: RF, uniforms: u, side: T.DoubleSide }))); ruta.add(cinta);
+  escena.add(libre(new T.Mesh(new T.PlaneGeometry(2, 2), material({ vertexShader: VERT, fragmentShader: FRAG, uniforms: u, depthTest: false, depthWrite: false }))));
+  const cinta = libre(new T.Mesh(new T.BufferGeometry(), material({ ...SUMA, linea: true, vertexShader: RV, fragmentShader: RF, uniforms: u, side: T.DoubleSide }))); ruta.add(cinta);
   // peces
   const nG = ligero ? 5 : 8, nP = ligero ? 40 : 70, gp = new T.InstancedBufferGeometry(), az = (() => { let s = 7; return () => (s = (s * 16807) % 2147483647) / 2147483647; })(); gp.setAttribute('position', new T.Float32BufferAttribute([-1, -1, 0, 0, -1, 0, 1, -1, 0, -1, 1, 0, 0, 1, 0, 1, 1, 0], 3)); gp.setIndex([0, 1, 3, 1, 4, 3, 1, 2, 4, 2, 5, 4]);
   { const a = [], b = [], Y = [.13, .055, .16, -.01, .20, .085, .03, .175]; for (let i = 0; i < nG; i++) for (let j = 0; j < nP; j++) { const an = az() * 6.283, ra = Math.sqrt(az()); a.push(i / 7 * 1.37 % 2, Y[i], [.16, .3, .14, .26, .2, .34, .17, .24][i], i % 2 ? -1 : 1); b.push(Math.cos(an) * ra * (1 + az() * .5), Math.sin(an) * ra, az() * 1.4, az()); } gp.setAttribute('grupo', new T.InstancedBufferAttribute(new Float32Array(a), 4)); gp.setAttribute('pez', new T.InstancedBufferAttribute(new Float32Array(b), 4)); }
-  vida.add(libre(new T.Mesh(gp, new T.ShaderMaterial({ ...CAPA, vertexShader: PV, fragmentShader: PF, uniforms: { ...g, vivo }, side: T.DoubleSide }))));
+  vida.add(libre(new T.Mesh(gp, material({ ...CAPA, vertexShader: PV, fragmentShader: PF, uniforms: { ...g, vivo }, side: T.DoubleSide }))));
   // trafico de luces
-  const gl = new T.BufferGeometry(), luces = libre(new T.Points(gl, new T.ShaderMaterial({ ...SUMA, vertexShader: LV, fragmentShader: LF, uniforms: { ...g, px: { value: 1 }, vivo } }))); vida.add(luces);
+  const gl = new T.BufferGeometry(), luces = libre(new T.Points(gl, material({ ...SUMA, vertexShader: LV, fragmentShader: LF, uniforms: { ...g, px: { value: 1 }, vivo } }))); vida.add(luces);
   // naves
-  const naves = [{ k: 'nave1', w: .105, y: .075, d: .30, v: .0125, dir: 1, t0: 6, motor: .06, espera: 34 }, { k: 'nave2', w: .110, y: -.012, d: .33, v: .0105, dir: -1, t0: 20, motor: .92, espera: 41 }].map(n => { const uu = { ...g, tex: { value: null }, sitio: { value: new T.Vector4(9, 0, n.d, 0) }, tam: { value: new T.Vector2(n.w, n.w * .3) }, ver: { value: 0 }, motor: { value: n.motor } }; const m = libre(new T.Mesh(new T.PlaneGeometry(1, 1), new T.ShaderMaterial({ ...CAPA, vertexShader: NV, fragmentShader: NF, uniforms: uu }))); m.visible = false; vida.add(m); return { ...n, m, uu }; });
+  const naves = [{ k: 'nave1', w: .105, y: .075, d: .30, v: .0125, dir: 1, t0: 6, motor: .06, espera: 34 }, { k: 'nave2', w: .110, y: -.012, d: .33, v: .0105, dir: -1, t0: 20, motor: .92, espera: 41 }].map(n => { const uu = { ...g, tex: { value: null }, sitio: { value: new T.Vector4(9, 0, n.d, 0) }, tam: { value: new T.Vector2(n.w, n.w * .3) }, ver: { value: 0 }, motor: { value: n.motor } }; const m = libre(new T.Mesh(new T.PlaneGeometry(1, 1), material({ ...CAPA, vertexShader: NV, fragmentShader: NF, uniforms: uu }))); m.visible = false; vida.add(m); return { ...n, m, uu }; });
   const manta = crearManta(g, PROY, CAPA); let bal = null; const escB = new T.Scene().add(manta.m), camB = new T.OrthographicCamera(-.5, .5, .5, -.5, -5, 5);
   (async () => { const [a, b, i, v, al] = await Promise.all([cargar('nave1.webp'), cargar('nave2.webp'), cargar('ballena.webp'), cargar('vol-orca.png'), cargar('ballena-aletas.webp')]); [a, b].forEach((x, i) => { x.colorSpace = T.NoColorSpace; naves[i].uu.tex.value = x; naves[i].uu.tam.value.y = naves[i].w * x.image.height / x.image.width; naves[i].m.visible = true; });
     bal = crearCriatura('orca', i, v.image, FICHAS.orca, ligero ? .5 : .8, `${PROY} varying vec2 vq;`, { tex: al, lista: ALETAS }); Object.assign(bal.u, g, { cauE: { value: .16 }, brillo: { value: .98 } }); bal.u.tono.value.setRGB(.88, .98, 1.04); bal.u.sat.value = .82; escB.add(bal.malla); })().catch(() => {});
