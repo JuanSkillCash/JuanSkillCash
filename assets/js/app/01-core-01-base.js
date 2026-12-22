@@ -277,9 +277,6 @@ function updateWipLockVisuals(){
   if(gSec){
     const open = !isWipLockedForCurrentUser('guarida-herramientas');
     gSec.classList.toggle('guarida-unlocked', open);
-    const cnt = document.getElementById('guaridaCounter');
-    const n = q => gSec.querySelectorAll('.gz .guarida-tool' + q).length;
-    if(cnt) cnt.textContent = n('.guarida-lista') + ' listas · ' + n('.guarida-prueba') + ' en pruebas · ' + n('.guarida-soon') + ' en construcción';
   }
   WIP_OWNER_ONLY_CATEGORIES.forEach(cat => {
     const locked = isWipLockedForCurrentUser(cat);

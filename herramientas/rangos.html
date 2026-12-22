@@ -87,7 +87,7 @@
 <link rel="preconnect" href="https://skillcash-youtube-live.juanchodigital86.workers.dev">
 <link rel="preconnect" href="https://nbvgyouzjscwtfukzxok.supabase.co">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:ital,wght@0,600;0,700;0,800;0,900;1,900&family=Space+Grotesk:wght@300;400;500;600;700&family=Caveat:wght@600;700&family=Space+Mono:wght@400;700&family=Bungee&family=Press+Start+2P&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/css/app.css?v=3dfc25af">
+<link rel="stylesheet" href="/assets/css/app.css?v=765ae712">
 <!-- (dic-2026, velocidad) los <script src> de abajo viven al FINAL del body, y medido en un
      celular gama media el navegador recien los descubria ~2 s despues de recibir el HTML (el
      preload scanner no alcanzaba a llegar hasta alla mientras se armaba la pagina). Estas
@@ -96,7 +96,7 @@
      la ventaja (y el navegador baja el archivo dos veces). supabase-js ya tiene su propio
      preload mas arriba. -->
 <!-- app-modules:preload:start -->
-<link rel="preload" as="script" href="/assets/js/app/01-core-01-base.js?v=85d110ec">
+<link rel="preload" as="script" href="/assets/js/app/01-core-01-base.js?v=991bbfd3">
 <link rel="preload" as="script" href="/assets/js/app/01b-core-utils.js?v=2d09730b">
 <link rel="preload" as="script" href="/assets/js/app/03b-core-frases.js?v=9c0e7738">
 <link rel="preload" as="script" href="/assets/js/app/04-core-02-buscador.js?v=64d8c8bf">
@@ -2372,30 +2372,12 @@
 
 
     <div class="tool-section" data-category="rangos">
-      <div class="cat-hero-plate"><span class="hp-rv hp-rv-t1" aria-hidden="true"></span><span class="hp-rv hp-rv-t2" aria-hidden="true"></span><span class="hp-rv hp-rv-t3" aria-hidden="true"></span><span class="hp-rv hp-rv-t4" aria-hidden="true"></span><span class="hp-rv hp-rv-b1" aria-hidden="true"></span><span class="hp-rv hp-rv-b2" aria-hidden="true"></span><span class="hp-rv hp-rv-b3" aria-hidden="true"></span><span class="hp-rv hp-rv-b4" aria-hidden="true"></span><span class="hp-rv hp-rv-l2" aria-hidden="true"></span><span class="hp-rv hp-rv-r2" aria-hidden="true"></span>
+      <div class="cat-hero-plate guarida-placa"><span class="hp-rv hp-rv-t1" aria-hidden="true"></span><span class="hp-rv hp-rv-t4" aria-hidden="true"></span><span class="hp-rv hp-rv-b1" aria-hidden="true"></span><span class="hp-rv hp-rv-b4" aria-hidden="true"></span>
       <div class="tool-section-banner">
-        <div class="tool-section-banner-text"><div class="tool-section-banner-title">La Guarida</div></div>
+        <div class="tool-section-banner-text"><div class="tool-section-banner-title">La Guarida</div><div class="gv-modo" id="guaridaModo" role="group" aria-label="Versión de La Guarida" hidden><button type="button" aria-pressed="true">Simple</button><button type="button" aria-pressed="false" data-guarida-version="3d">3D</button></div></div>
       </div>
       <p class="section-intro-text">Opera con mi link de afiliado y sube de rango: cada tiburón desbloquea nuevas herramientas. Tu volumen de este mes define tu rango del mes siguiente, y cada mes empieza de cero.</p>
-      </div>
-
-      <!-- dos versiones de La Guarida: Simple (este HTML) y 3D (29e-guarida3d.js). La pregunta sale solo la primera vez -->
-      <div class="gv-modo" id="guaridaModo" role="group" aria-label="Versión de La Guarida" hidden><button type="button" aria-pressed="true">Simple</button><button type="button" aria-pressed="false" data-guarida-version="3d">3D</button></div>
-      <div class="gv-elige" id="guaridaElige">
-        <h2>¿Cómo quieres ver La Guarida?</h2>
-        <p>Las dos tienen las mismas herramientas. Puedes cambiar cuando quieras con el botón de arriba.</p>
-        <div class="gv-ops">
-          <button type="button" class="gv-op skc-plate" data-guarida-version="3d"><img src="/assets/img/guarida3d/vista-3d.webp" alt="" width="960" height="600" loading="lazy" decoding="async"><b>Vista 3D</b><span>Recorre la ciudad submarina y entra a la sala de cada tiburón.</span><i>Entrar en 3D</i></button>
-          <button type="button" class="gv-op skc-plate" data-guarida-version="simple"><img src="/assets/img/guarida3d/vista-simple.webp" alt="" width="960" height="600" loading="lazy" decoding="async"><b>Vista simple</b><span>Todo en una lista, ordenado por tiburón. Carga más rápido.</span><i>Entrar en simple</i></button>
-        </div>
-      </div>
-
-      <div class="rank-status-box" id="rankStatusBox" style="display:none">
-        <p class="auth-note" style="max-width:none;border:none;padding:0;margin:0" id="rankStatusText">Inicia sesión y conecta tu cuenta de Bitunix para empezar a sumar rango.</p>
-        <button type="button" class="a-btn" id="rankConnectBitunixBtn">🦈 Conectar Bitunix</button>
-      </div>
-
-      <div class="rank-ruler skc-plate" id="rankRuler">
+      <div class="rank-ruler" id="rankRuler">
         <div class="rank-step" id="rankStepCria" data-rank="cria">
           <div class="rank-step-dot">🦈</div>
           <div class="rank-step-name">Tigre</div>
@@ -2432,6 +2414,23 @@
           <div class="rank-step-vol">$500,000</div>
         </div>
       </div>
+      </div>
+
+      <!-- dos versiones de La Guarida: Simple (este HTML) y 3D (29e-guarida3d.js). La pregunta sale solo la primera vez -->
+      <div class="gv-elige" id="guaridaElige">
+        <h2>¿Cómo quieres ver La Guarida?</h2>
+        <p>Las dos tienen las mismas herramientas. Puedes cambiar cuando quieras con el botón de arriba.</p>
+        <div class="gv-ops">
+          <button type="button" class="gv-op skc-plate" data-guarida-version="3d"><img src="/assets/img/guarida3d/vista-3d.webp" alt="" width="960" height="600" loading="lazy" decoding="async"><b>Vista 3D</b><span>Recorre la ciudad submarina y entra a la sala de cada tiburón.</span><i>Entrar en 3D</i></button>
+          <button type="button" class="gv-op skc-plate" data-guarida-version="simple"><img src="/assets/img/guarida3d/vista-simple.webp" alt="" width="960" height="600" loading="lazy" decoding="async"><b>Vista simple</b><span>Todo en una lista, ordenado por tiburón. Carga más rápido.</span><i>Entrar en simple</i></button>
+        </div>
+      </div>
+
+      <div class="rank-status-box" id="rankStatusBox" style="display:none">
+        <p class="auth-note" style="max-width:none;border:none;padding:0;margin:0" id="rankStatusText">Inicia sesión y conecta tu cuenta de Bitunix para empezar a sumar rango.</p>
+        <button type="button" class="a-btn" id="rankConnectBitunixBtn">🦈 Conectar Bitunix</button>
+      </div>
+
       <div class="rank-ruler-foot">
         <p class="auth-note" style="border:none;padding:0;margin:0;font-size:11.5px;max-width:none">🔄 Mes vencido: lo que operas en un mes es tu rango de todo el mes siguiente. En tu primer mes, el rango sube en vivo.</p>
         <button type="button" class="a-btn rank-ruler-cta" onclick="skcOpenProgress()">Ver Tu Rango →</button>
@@ -2440,11 +2439,6 @@
       <!-- La Guarida por tiburon (22-dic-2026, pedido de Juan): una seccion por nivel (.gz), con su volumen y sus tarjetas numeradas de corrido.
            .guarida-lista = terminada; .guarida-prueba = existe y esta en pruebas (su tarjeta de verdad vive en el Laboratorio, mas abajo);
            .guarida-soon = solo la caja, falta construirla por dentro. Todo sigue cerrado: solo entran WIP_UNLOCKED_USER_IDS. -->
-      <div class="locked-tools-head">
-        <h3 style="margin:0;font-size:15px;color:var(--white)">Lo que desbloquea cada tiburón</h3>
-        <div class="locked-tools-counter" id="guaridaCounter">En construcción</div>
-      </div>
-      <p class="gz-nota-top">Cada tiburón conserva todo lo de los anteriores.</p>
       <nav class="gz-chips" aria-label="Ir a un nivel"><button type="button" class="gz-chip" data-gz="gratis">Gratis</button><button type="button" class="gz-chip" data-gz="tigre">Tigre</button><button type="button" class="gz-chip" data-gz="martillo">Martillo</button><button type="button" class="gz-chip" data-gz="mako">Mako</button><button type="button" class="gz-chip" data-gz="toro">Toro</button><button type="button" class="gz-chip" data-gz="gran-blanco">Gran Blanco</button><button type="button" class="gz-chip" data-gz="ballena">Ballena</button><button type="button" class="gz-chip" data-gz="megalodon">Megalodón</button><button type="button" class="gz-chip gz-chip-lab" data-guarida-vista="laboratorio">Laboratorio</button></nav>
       <section class="gz skc-plate" id="gz-gratis" style="--rk:var(--rk-0)">
         <header class="gz-head">
@@ -4830,7 +4824,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2"></script>
 <script>window.SKC_PAGE = {"tools": ["panel-guarida", "livechart", "olfato", "journal", "brujula", "barreras", "ojo", "vmc", "matrix", "carnada", "marea", "corrientes", "ecosonda", "laboratorio"], "categories": ["rangos"], "indicadores": false, "home": false};</script>
 <!-- app-modules:script:start -->
-<script src="/assets/js/app/01-core-01-base.js?v=85d110ec"></script>
+<script src="/assets/js/app/01-core-01-base.js?v=991bbfd3"></script>
 <script src="/assets/js/app/01b-core-utils.js?v=2d09730b"></script>
 <script src="/assets/js/app/03b-core-frases.js?v=9c0e7738"></script>
 <script src="/assets/js/app/04-core-02-buscador.js?v=64d8c8bf"></script>

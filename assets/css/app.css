@@ -5687,7 +5687,39 @@ body:has(.sidebar.mobile-open) #pwaInstallBtn{display:none !important}
 .guarida-unlocked .guarida-tool:not(.guarida-soon) .g-tag{border-color:#27ae60;background:#2ecc71;color:#06220f}
 /* pantallas internas (Laboratorio Submarino y sus 2 cajas): se ve una sola a la vez */
 /* una seccion por tiburon (22-dic-2026, Juan: "todo separadito"): encabezado con el tiburon, su volumen y una linea de su color */
-.gz-nota-top{margin:-6px 0 12px;font-size:13px;color:var(--muted2)}
+/* cabecera en UN solo vidrio (22-dic-2026, Juan): titulo + boton Simple/3D al lado, la copa entera y los siete tiburones. En computador la copa
+   ocupa sitio de verdad (float) y la escala empieza SIEMPRE debajo de ella (clear), con aire: Juan no quiere la copa pegada a los tiburones */
+.guarida-placa{padding-bottom:8px;margin-bottom:12px}
+.guarida-placa .tool-section-banner-text{display:flex;align-items:center;flex-wrap:wrap;gap:10px 22px}
+.guarida-placa .gv-modo{margin:0}
+.tool-section[data-category="rangos"] .guarida-placa::before{position:relative;float:right;inset:auto;width:var(--cw);height:var(--ch);margin:-26px var(--cr) var(--cb) 18px;
+  --cw:384px;--ch:226px;--cr:0px;--cb:24px;background-size:var(--cw) auto;background-position:0 -8px;
+  -webkit-mask:linear-gradient(90deg,transparent 6%,rgba(0,0,0,.35) 24%,#000 44%,#000 82%,transparent),linear-gradient(180deg,transparent 0,#000 13%,#000 76%,transparent);-webkit-mask-composite:source-in;
+  mask:linear-gradient(90deg,transparent 6%,rgba(0,0,0,.35) 24%,#000 44%,#000 82%,transparent) intersect,linear-gradient(180deg,transparent 0,#000 13%,#000 76%,transparent)}
+.guarida-placa #rankRuler.rank-ruler{clear:both;margin:0 -12px;padding:14px 0 12px;border:0;background:none;box-shadow:none;border-radius:0}
+.guarida-placa #rankRuler.rank-ruler::before{bottom:56px;left:10px;right:10px}
+/* temas claros: una foto oscura difuminada sobre blanco se ve gris; ahi va recortada, con su borde limpio */
+:root[data-tono="claro"] .tool-section[data-category="rangos"] .guarida-placa::before{-webkit-mask:none;mask:none;border-radius:14px;margin-top:-4px;
+  --cw:272px;--ch:168px;--cb:26px;background-size:314px auto;background-position:78% 28%}
+@media(min-width:721px) and (max-width:1180px){
+  .tool-section[data-category="rangos"] .guarida-placa::before{--cw:330px;--ch:196px;--cr:-34px;--cb:18px}
+  :root[data-tono="claro"] .tool-section[data-category="rangos"] .guarida-placa::before{--cw:230px;--ch:156px;--cr:-10px;background-size:290px auto}
+  .guarida-placa #rankRuler .rank-step-dot{width:calc(66% + var(--i, 0) * 7%)}
+  .guarida-placa #rankRuler .rank-step-name{font-size:11.5px;white-space:nowrap}
+}
+@media(min-width:721px) and (max-width:960px){
+  .tool-section[data-category="rangos"] .guarida-placa::before{--cw:250px;--ch:150px;--cr:-44px}
+  :root[data-tono="claro"] .tool-section[data-category="rangos"] .guarida-placa::before{--cw:150px;--ch:138px;--cr:-14px;background-size:236px auto}
+  .guarida-placa .tool-section-banner-text{gap:8px 14px} .guarida-placa .gv-modo button{min-height:36px;padding:0 12px;font-size:13px}
+}
+@media(max-width:720px){
+  .tool-section[data-category="rangos"] .guarida-placa::before{position:absolute;float:none;inset:0 auto auto 50%;margin:0;transform:translateX(-62%);--cw:340px;--ch:200px}
+  :root[data-tono="claro"] .tool-section[data-category="rangos"] .guarida-placa::before{inset:14px 14px auto;margin:0;transform:none;width:auto;--ch:150px;background-size:340px auto;background-position:50% 30%}
+  .tool-section[data-category="rangos"] .guarida-placa.cat-hero-plate{padding-top:194px}
+  :root[data-tono="claro"] .tool-section[data-category="rangos"] .guarida-placa.cat-hero-plate{padding-top:180px}
+  .guarida-placa .gv-modo button{min-height:38px;padding:0 13px}
+  .guarida-placa #rankRuler.rank-ruler{margin:10px -8px 0;padding:8px 0 10px}
+}
 .gz-chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}
 .gz-chip{padding:9px 14px;border-radius:999px;border:1px solid color-mix(in srgb,var(--accent) 34%,transparent);background:var(--caja,var(--bg));color:var(--white);font:inherit;font-size:12.5px;font-weight:600;line-height:18px;cursor:pointer}
 .gz-chip:hover{border-color:var(--accent)}

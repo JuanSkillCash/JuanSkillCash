@@ -468,6 +468,12 @@ Capa «Medido» (22-dic-2026, pedida por Juan): `assets/js/capa-medido.js` + `as
 (al cambiarlos, actualizar su `?v=` en las TRES páginas). SOLO es visual: no debe cambiar zonas, tarjetas, tablas ni alertas de esos mapas. Solo BTC; si el
 servidor no la ofrece, el botón no aparece. Cómo funciona: repo privado.
 
+## Cabecera de La Guarida simple (22-dic-2026, pedido de Juan)
+
+UN solo vidrio (`.cat-hero-plate.guarida-placa`): título con el interruptor Simple | 3D al lado, descripción, la copa ENTERA (pequeña y difuminada por
+los 4 lados; en temas claros va recortada con borde, porque difuminada se ve gris) y los siete tiburones (`#rankRuler`, ya sin placa propia). Se quitaron
+"Lo que desbloquea cada tiburón", "Cada tiburón conserva todo…" y el contador "N listas · N en pruebas": no volver a ponerlos.
+
 ## La Guarida: dos versiones, Simple y 3D (22-dic-2026, pedido de Juan)
 
 La **Simple** es el HTML de siempre (`.tool-section[data-category="rangos"]`). La **3D** es la "expedición a las profundidades": ciudad submarina viva,
