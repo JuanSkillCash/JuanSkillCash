@@ -1,0 +1,10 @@
+/* Capa «Medido» (dic-2026): boton y nota. La usan Marea, Corrientes Cruzadas y Zonas de Carnada; el dibujo lo hace capa-medido.js */
+.cm-btn{--cm:#2fe6c8;display:inline-flex;align-items:center;gap:7px}
+.cm-btn[hidden]{display:none}
+.cm-btn i,.cm-nota>i{width:10px;height:10px;border-radius:3px;background:#2fe6c8;flex:none;display:inline-block}
+.cm-btn[aria-pressed="false"] i{opacity:.3}
+.cm-btn[aria-pressed="true"]{color:#fff;border-color:color-mix(in srgb,var(--cm) 60%,transparent);background:color-mix(in srgb,var(--cm) 14%,var(--bc-panel))}
+.cm-nota{display:flex;gap:8px;margin:4px 4px 2px;font-size:12px;line-height:1.5;color:var(--bc-dim)}
+.cm-nota[hidden]{display:none}
+.cm-nota>i{margin-top:4px}
+.cm-nota b{color:var(--bc-text-2,#c9d1e4);font-weight:600}

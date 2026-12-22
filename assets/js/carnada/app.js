@@ -636,6 +636,11 @@ $('#zcAlForm').addEventListener('submit', e => { e.preventDefault();
 $('#zcAlLista').addEventListener('click', e => { const b = e.target.closest('button[data-p]'); if(!b) return;
   const i = AL().precios.findIndex(a => a.sym === state.sym && String(a.p) === b.dataset.p); if(i >= 0){ AL().precios.splice(i, 1); save(); pintaAlertas(); } });
 
+/* ------------------------------------------------ capa «Medido» ------------------------------------------------ */
+/* posiciones reales (solo hay de BTC): se dibujan encima, no entran en las zonas, tarjetas ni tablas */
+const medido = window.SKCMedido ? window.SKCMedido.monta({ chart, series, token: sbToken, precio: precioVivo, activo: () => !!data, disponible: () => state.sym === 'BTCUSDT', fecha: t => hhmm(new Date(t)) }) : null;
+selSym.addEventListener('change', () => medido && medido.cambio());
+
 /* ------------------------------------------------ pantalla completa y compartir imagen ------------------------------------------------ */
 const wrap = $('#zcMapaWrap');
 function ponFull(on){ wrap.classList.toggle('zc-full', on); document.body.classList.toggle('zc-full-on', on); $('#zcFull').textContent = on ? '✕' : '⛶'; $('#zcFull').title = on ? 'Salir de pantalla completa' : 'Pantalla completa'; }
