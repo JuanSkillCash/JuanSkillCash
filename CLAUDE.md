@@ -67,6 +67,14 @@ herramientas 6 y 7 de El Banco (`data-tool="delistradar"` / `"newlistradar"`, ve
 porque la campanita la usa en todas las páginas). Las direcciones viejas (`/indicadores/radar-de-...`) redirigen:
 `REDIRECTS` en `build_pages.py` y `MOVED_INDIC_SLUGS` en `01-core-01-base.js`.
 
+**La Coraza/Blindaje eliminada (22-dic-2026, pedido de Juan)**: se quitaron la categoría `seguridad` completa (checklist,
+comparador de wallets, verificar aprobaciones, herencia digital) y, de Zona de Caza, conversor de unidades, porcentajes y reloj
+de zona horaria. El Analizador de Token pasó a El Banco (herramienta 8, `/herramientas/inversion/tokenscanner`). Las
+direcciones viejas redirigen (`REDIRECTS`). No volver a crearlas; el código está en el historial de git.
+
+**Título de cada herramienta/indicador (`.calc-head`)**: SIEMPRE centrado (3 columnas, las de los lados iguales; ≤1100px va
+debajo del logo) y su ícono (`.calc-title-emoji`) con `var(--accent)`, nunca `color:initial` (salía negro).
+
 **Secciones "dormidas"**: el contenido de Guías (`.tool-section[data-category="guias"]`) y de la
 página de Sharkoins (`#colmillosPageView`) va dentro de un `<template data-lazy-section>`: no existe
 como elementos reales hasta que `hydrateLazySection()` lo despierta — al abrir la categoría, antes
@@ -138,11 +146,11 @@ veces que un ajuste lo dejó así sin querer:
 
 ## Tarjetas de "Tus Herramientas" (home) — diseño con foto (dic-2026)
 
-Las 6 tarjetas de categoría de la home (`.cat-overview-card.arr-hero`) tienen un diseño que
+Las 5 tarjetas de categoría de la home (`.cat-overview-card.arr-hero`) tienen un diseño que
 Juan aprobó tras varias vueltas; NO rediseñarlas sin que lo pida. Cómo están armadas:
 
 - **Orden**: Mi Arrecife grande a todo el ancho (`.cat-flip-outer.arr-wide`), Sonar + La
-  Guarida de a dos (`.cat-overview-featured`), y abajo las 3 pequeñas (`.cat-overview-grid`).
+  Guarida de a dos (`.cat-overview-featured`), y abajo El Banco + Zona de Caza, también de a dos (`.cat-overview-grid`).
 - **Frente**, de arriba a abajo: ícono en cuadrito + título (`.arr-title`, conserva también la
   clase `.cat-overview-title` porque `CATEGORY_LABELS` la lee), etiqueta GRATIS/PRÓXIMAMENTE
   debajo del título (`.arr-tag`), descripción corta (`.arr-desc`, máx. 2 líneas — Juan pidió
@@ -163,7 +171,7 @@ Juan aprobó tras varias vueltas; NO rediseñarlas sin que lo pida. Cómo están
 - **Reverso** (`.cat-flip-back`, al tocar el botoncito redondo de girar — Juan pidió conservar
   SIEMPRE esa interacción, arriba a la derecha): mismo estilo del frente, con la misma foto muy
   tenue (`--back-foto`), lista con checks (2 columnas en las medianas/grande, 1 columna compacta
-  en las pequeñas para que quepan las 8 de Zona de Caza). Los textos del reverso (y el
+  en las pequeñas para que quepan las 8 de El Banco). Los textos del reverso (y el
   "LAS N HERRAMIENTAS", que se cuenta solo) no se tocan.
 - Al cambiar algo aquí, medir con Playwright en 1400, 1180, 900 y celular que ningún botón quede
   pegado o tapado (frente y reverso) y que el tilt siga dando `matrix3d`.
@@ -391,20 +399,19 @@ en `tools` del paquete `rangos` de `build_pages.py` para que la tarjeta abra dir
 
 ## Tarjetas internas "premium" (dic-2026)
 
-Las `.tool-card` de Zona de Caza (8), El Banco (7), La Coraza (5) y La Guarida (8) llevan la clase `.tc-premium` y, en vez del banner
+Las `.tool-card` de Zona de Caza (5), El Banco (8) y La Guarida (8) llevan la clase `.tc-premium` y, en vez del banner
 `.icon-bleed` (ícono grande + "iconos fantasma"), una franja `.tc-holo` con una ilustración 3D
 en SVG hecha a mano (calculadora, balanza, recibo, barras, escalera DCA, monedas, %, globo+reloj).
 Juan aprobó el estilo tras retoques: ilustración fundida con máscaras por los 4 lados (sin
 recuadro), cian de `--sb-glow`, filo de luz arriba, marco de cristal, y la descripción + botón
 SIEMPRE sobre fondo limpio debajo. Los SVG se generaron con un script de Python (IDs con prefijo
-por tarjeta: Zona de Caza `tch tbe tfe tpr tdc tuc tpc ttz`; El Banco `brq bpf bco bmc bff brd brn`; La Coraza
-`sck swc sap sih stk`; La Guarida `ggp gol gbi gbr gba gla gojo gmf gzc gvm gmx gmr gcc gec`); si se extiende a otras
+por tarjeta: Zona de Caza `tch tbe tfe tpr tdc`; El Banco `brq bpf bco bmc bff brd brn stk`; La Guarida `ggp gol gbi gbr gba gla gojo gmf gzc gvm gmx gmr gcc gec`); si se extiende a otras
 categorías, usar prefijos nuevos para no repetir IDs. En La Guarida reemplazaron el ícono
 provisional `.guarida-ph` (sin fotos de tiburones, como pidió Juan); el bloqueo sigue igual. El hover mueve `.tch-device`/`.tch-panel`
 con CSS `transform`: un escalado fijo va en un `<g transform>` ENVOLVENTE, no en ese mismo `<g>`.
 
 **Revisión final (dic-2026)**: en las tarjetas `.tc-premium` la etiqueta (GRATIS / EN
-CONSTRUCCIÓN) va DEBAJO del título en las 4 categorías (antes solo en La Guarida); el título usa
+CONSTRUCCIÓN) va DEBAJO del título en todas las categorías (antes solo en La Guarida); el título usa
 `cqi` (14,5–16px según el ancho de cada tarjeta); botón anclado abajo; entre 901 y 1150px la
 cuadrícula pasa a 2 columnas (en 3 las tarjetas bajaban a ~180px). Clases `tl-h1/tl-h2/tl-l1/tl-l2`
 en `.tc-holo` = más brillo a ilustraciones que se medían apagadas. Escala tipográfica: título de

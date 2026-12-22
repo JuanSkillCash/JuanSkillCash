@@ -21,19 +21,13 @@
   "route": "herramientas/trading",
   "bundle": "trading",
   "title": "Zona de Caza – SkillCash Tools",
-  "description": "Todas las calculadoras para cazar oportunidades: liquidación, break-even, comisiones y ganancia real en futuros, DCA de compra/venta, y las utilidades rápidas (conversor, porcentajes, zona horaria) que antes andaban sueltas."
+  "description": "Todas las calculadoras para cazar oportunidades: liquidación, break-even, comisiones, ganancia real en futuros y DCA de compra/venta."
  },
  {
   "route": "herramientas/inversion",
   "bundle": "inversion",
   "title": "El Banco – SkillCash Tools",
   "description": "Perfila tu riesgo, diseña cómo repartir tu dinero o registra lo que ya tienes comprado, con valor actualizado en vivo y tu ganancia o pérdida real — compara capitalizaciones de mercado y descubre cuándo podrías vivir de tus inversiones."
- },
- {
-  "route": "herramientas/seguridad",
-  "bundle": "seguridad",
-  "title": "La Coraza – SkillCash Tools",
-  "description": "Revisa qué tan protegida está tu wallet, compara opciones de custodia, verifica qué apps tienen acceso a tus fondos, y deja todo listo para que tu familia herede sin problemas."
  },
  {
   "route": "herramientas/partners",
@@ -96,24 +90,6 @@
   "description": "Simula cuánto acumularías comprando por partes con precios reales, o cómo ir retirando ganancias vendiendo por tramos — con un botón para cambiar entre Compra y Venta."
  },
  {
-  "route": "herramientas/trading/unitconverter",
-  "bundle": "trading",
-  "title": "Conversor de Unidades – SkillCash Tools",
-  "description": "Sats↔BTC, gwei↔ETH, wei↔ETH — las conversiones que se buscan en Google todo el tiempo, en un solo lugar."
- },
- {
-  "route": "herramientas/trading/pctcalc",
-  "bundle": "trading",
-  "title": "Calculadora de Porcentajes – SkillCash Tools",
-  "description": "Qué % es un número de otro, cuánto es el X%, o cuál es el precio nuevo tras subir o bajar un %."
- },
- {
-  "route": "herramientas/trading/tzclock",
-  "bundle": "trading",
-  "title": "Reloj de Zona Horaria – SkillCash Tools",
-  "description": "Compara la hora de dos países que elijas — útil para coordinar un live o llamada con tu comunidad."
- },
- {
   "route": "herramientas/inversion/quiz",
   "bundle": "inversion",
   "title": "Perfil de Riesgo – SkillCash Tools",
@@ -156,32 +132,8 @@
   "description": "Las monedas, acciones e índices que acaban de llegar a los exchanges grandes, con avisos para las que tú sigues."
  },
  {
-  "route": "herramientas/seguridad/checklist",
-  "bundle": "seguridad",
-  "title": "Checklist de seguridad – SkillCash Tools",
-  "description": "Verifica que tu wallet y tus cuentas de exchange estén correctamente protegidas."
- },
- {
-  "route": "herramientas/seguridad/walletcompare",
-  "bundle": "seguridad",
-  "title": "Comparador de Wallets – SkillCash Tools",
-  "description": "Hot vs Cold — cuál te conviene más según cuánto tienes y qué tan seguido operas."
- },
- {
-  "route": "herramientas/seguridad/approvals",
-  "bundle": "seguridad",
-  "title": "Verificar Aprobaciones – SkillCash Tools",
-  "description": "Guía paso a paso para revisar y revocar los permisos peligrosos que le diste a contratos inteligentes."
- },
- {
-  "route": "herramientas/seguridad/inheritance",
-  "bundle": "seguridad",
-  "title": "Herencia Digital – SkillCash Tools",
-  "description": "Qué le dejarías a tu familia si te pasa algo — cómo dejarles acceso sin comprometer tu seguridad hoy."
- },
- {
-  "route": "herramientas/seguridad/tokenscanner",
-  "bundle": "seguridad",
+  "route": "herramientas/inversion/tokenscanner",
+  "bundle": "inversion",
   "title": "Analizador de Token – SkillCash Tools",
   "description": "Busca cualquier token y revisa seguridad del contrato, liquidez, impuestos de compra/venta y desbloqueos pendientes."
  },

@@ -2161,7 +2161,7 @@ button{font-family:inherit;color:inherit}
 .indic-ring-legend-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
 
 /* ---- panel de categorías (portada de herramientas) ---- */
-.cat-overview-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin-bottom:20px}
+.cat-overview-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px}
 /* Juan encontró (22-nov-2026, achicando la ventana en la pc) que en la franja intermedia de
    2 columnas los títulos largos ("Zona de Caza", "El Banco"...) chocaban con la píldora
    GRATIS/PRÓXIMAMENTE y se partían en 2-3 líneas feas - probado con Playwright en TODO el
@@ -2634,14 +2634,17 @@ button{font-family:inherit;color:inherit}
    como TERCER hijo de .calc-head - con flex y 3 items en fila el título quedaba exprimido en el
    medio peleando espacio con el subtítulo, cortándose en varias líneas. Con grid, .calc-eyebrow
    ocupa la columna izquierda (dos filas), y título+subtítulo comparten la columna derecha, uno
-   debajo del otro, como siempre - .calc-sub ni se nota cuando no existe (fila vacía, alto 0) */
-.calc-head{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;column-gap:20px;row-gap:2px;text-align:left;margin:-32px -32px 14px -32px;padding:20px 32px 14px;position:relative;border-bottom:1px solid color-mix(in srgb, var(--accent) 30%, transparent);border-radius:20px 20px 0 0}
+   debajo del otro, como siempre - .calc-sub ni se nota cuando no existe (fila vacía, alto 0).
+   Juan (22-dic-2026): el título va SIEMPRE en la mitad, en todas las herramientas e indicadores.
+   Por eso hay 3 columnas con las dos de los lados IGUALES (la izquierda es el logo, la derecha
+   queda libre para la X); si fueran distintas el título se correría. */
+.calc-head{display:grid;grid-template-columns:212px minmax(0,1fr) 212px;align-items:center;column-gap:20px;row-gap:2px;text-align:left;margin:-32px -32px 14px -32px;padding:20px 32px 14px;position:relative;border-bottom:1px solid color-mix(in srgb, var(--accent) 30%, transparent);border-radius:20px 20px 0 0}
 .calc-eyebrow{grid-column:1;grid-row:1/3;display:flex;align-items:center;justify-content:flex-start;gap:10px;font-family:'Poppins',sans-serif;font-weight:900;font-size:18px;letter-spacing:-.01em;position:relative}
 .calc-eyebrow img{width:40px;height:40px;object-fit:contain;flex-shrink:0;filter:drop-shadow(0 0 0 transparent)}
 .calc-eyebrow-word{white-space:nowrap;color:var(--white)}
 .calc-eyebrow-word span{color:var(--accent)}
-.calc-title{grid-column:2;grid-row:1;font-family:'Poppins',sans-serif;font-weight:900;font-size:clamp(22px,4.5vw,32px);text-transform:uppercase;margin:0;letter-spacing:-.01em;background:linear-gradient(90deg,var(--white) 30%,var(--muted2));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;position:relative;text-align:right;min-width:0}
-.calc-sub{grid-column:2;grid-row:2;font-family:'Space Mono',monospace;font-size:12px;color:var(--white);letter-spacing:.05em;text-transform:uppercase;line-height:1.6;position:relative;text-align:right;margin:0}
+.calc-title{grid-column:2;grid-row:1;font-family:'Poppins',sans-serif;font-weight:900;font-size:clamp(22px,4.5vw,32px);text-transform:uppercase;margin:0;letter-spacing:-.01em;background:linear-gradient(90deg,var(--white) 30%,var(--muted2));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;position:relative;text-align:center;min-width:0}
+.calc-sub{grid-column:2;grid-row:2;font-family:'Space Mono',monospace;font-size:12px;color:var(--white);letter-spacing:.05em;text-transform:uppercase;line-height:1.6;position:relative;text-align:center;margin:0}
 
 /* dentro de .calc-head (grid de 2 columnas: logo | titulo+subtitulo) este banner no tenia
    grid-column propio - el auto-placement lo mandaba a la columna 1 (la del logo, pensada "auto"
@@ -3025,8 +3028,6 @@ img[src=""]{display:none}
 .be-savings-sub{font-size:12.5px;color:var(--muted2);line-height:1.6;position:relative}
 .be-note{font-size:11.5px;color:var(--muted);line-height:1.7;background:transparent;border:1px solid color-mix(in srgb, var(--accent) 30%, transparent);border-radius:8px;padding:12px 14px;margin-bottom:16px}
 
-/* Comparador de wallets */
-.wc-compare-table{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1px;background:color-mix(in srgb, var(--accent) 30%, transparent);border-radius:12px;overflow:hidden;font-size:12px}
 
 /* DCA de salida — tramos */
 .dcaexit-tranche{display:flex;align-items:center;gap:10px;background:var(--bg);border:1px solid color-mix(in srgb, var(--accent) 30%, transparent);border-radius:12px;padding:12px 14px;margin-bottom:8px}
@@ -3042,10 +3043,6 @@ img[src=""]{display:none}
 .dcaexit-result-row.dr-head .dr-cell{background:color-mix(in srgb, var(--white) 4%, transparent);color:var(--white);font-weight:700;font-size:10px;text-transform:uppercase;font-family:'Space Mono',monospace}
 .dcaexit-result-row .dr-cell.dr-strong{color:var(--white);font-weight:700}
 
-.wc-compare-table .wc-cell{background:var(--bg);padding:10px 12px;color:var(--muted2)}
-.wc-compare-table .wc-cell.wc-head{background:color-mix(in srgb, var(--white) 4%, transparent);color:var(--white);font-weight:700;font-size:11px;text-transform:uppercase;letter-spacing:.03em;font-family:'Space Mono',monospace}
-.wc-compare-table .wc-cell.wc-label{color:var(--white);font-weight:700;font-size:11.5px}
-.wc-compare-table .wc-cell.wc-highlight{background:color-mix(in srgb, var(--accent) 10%, transparent);color:var(--white)}
 
 /* ===== QUIZ DE PERFIL DE RIESGO ===== */
 .quiz-disclaimer-alert{display:flex;gap:12px;align-items:flex-start;background:rgba(255,47,79,.08);border:2px solid var(--red);border-radius:12px;padding:16px 18px;margin-top:18px;font-size:12.5px;color:var(--muted2);line-height:1.6;animation:quizAlertPulse 2s ease-in-out infinite}
@@ -3164,34 +3161,8 @@ img[src=""]{display:none}
 .gloss-item-related a{color:var(--red);text-decoration:none;font-weight:700;cursor:pointer}
 .gloss-item-related a:hover{text-decoration:underline}
 
-/* ===== CHECKLIST DE SEGURIDAD ===== */
-.checklist-progress-wrap{background:var(--bg);border:1px solid color-mix(in srgb, var(--accent) 30%, transparent);border-radius:12px;padding:18px 20px;margin-bottom:24px}
-.checklist-progress-head{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:10px}
-.checklist-progress-head span{font-family:'Space Mono',monospace;font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted2)}
-.checklist-progress-pct{font-family:'Poppins',sans-serif;font-weight:900;font-size:22px;color:var(--white)}
-.checklist-progress-pct.done{color:var(--green)}
-.checklist-progress-track{height:8px;border-radius:8px;background:color-mix(in srgb, var(--white) 7%, transparent);overflow:hidden}
-.checklist-progress-fill{height:100%;border-radius:8px;background:linear-gradient(90deg,var(--red),var(--gold));transition:width .4s ease}
-.checklist-progress-fill.done{background:var(--green)}
-.checklist-done-msg{display:none;align-items:center;gap:8px;margin-top:12px;font-size:12.5px;color:var(--green);font-weight:700}
-.checklist-done-msg.show{display:flex}
 
-.checklist-cat{margin-bottom:22px}
-.checklist-cat:last-child{margin-bottom:0}
-.checklist-cat-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
-.checklist-cat-title{font-size:14.5px;font-weight:700;color:var(--white);display:flex;align-items:center;gap:9px}
-.checklist-cat-count{font-family:'Space Mono',monospace;font-size:10.5px;color:var(--muted);border:1px solid color-mix(in srgb, var(--accent) 30%, transparent);padding:3px 9px;border-radius:20px;flex-shrink:0}
 
-.checklist-item{display:flex;align-items:flex-start;gap:12px;background:var(--bg);border:1px solid color-mix(in srgb, var(--accent) 30%, transparent);border-radius:8px;padding:13px 15px;margin-bottom:8px;cursor:pointer;transition:border-color .2s,background .2s}
-.checklist-item:hover{border-color:color-mix(in srgb, var(--accent) 30%, transparent)}
-.checklist-item.checked{border-color:rgba(46,204,113,.35);background:rgba(46,204,113,.06)}
-.checklist-checkbox{width:20px;height:20px;border-radius:8px;border:2px solid color-mix(in srgb, var(--accent) 30%, transparent);flex-shrink:0;margin-top:1px;display:flex;align-items:center;justify-content:center;transition:background .2s,border-color .2s}
-.checklist-item.checked .checklist-checkbox{background:var(--green);border-color:var(--green)}
-.checklist-checkbox svg{opacity:0;transition:opacity .15s}
-.checklist-item.checked .checklist-checkbox svg{opacity:1}
-.checklist-item-text{flex:1;font-size:13.5px;color:var(--muted2);line-height:1.55}
-.checklist-item.checked .checklist-item-text{color:var(--white)}
-.checklist-item-text strong{color:inherit}
 
 /* ===== ANALIZADOR DE TOKEN ===== */
 .ts-search-row{display:flex;gap:10px;margin-bottom:10px}
@@ -3201,7 +3172,6 @@ img[src=""]{display:none}
 .ts-search-row input{min-width:0}
 .ts-search-row #tsSearchBtn{flex:0 0 auto;min-width:0;width:auto}
 /* Reloj de zonas horarias: en celular las 2 ciudades una debajo de la otra (lado a lado se salian de la pantalla) */
-@media (max-width:520px){#tzClockRow{grid-template-columns:1fr !important}}
 .ts-search-results{margin-bottom:16px}
 .ts-result-row{display:flex;align-items:center;gap:12px;background:var(--bg);border:1px solid color-mix(in srgb, var(--accent) 30%, transparent);border-radius:8px;padding:11px 14px;margin-bottom:7px;cursor:pointer;transition:border-color .2s}
 .ts-result-row:hover{border-color:var(--red)}
@@ -3541,9 +3511,10 @@ img[src=""]{display:none}
 #fngCaptureAll .calc-title{background:none;-webkit-text-fill-color:var(--white);color:var(--white)}
 /* el degradado de .calc-title (background-clip:text + text-fill-color:transparent) tambien
    "despinta" los emojis del titulo, dejandolos en blanco y negro en vez de a color - este span
-   envuelve SOLO el emoji inicial (lo pone wrapTitleEmojis() en runtime) para sacarlo del clip
+   (el color NO puede ser "initial" = negro: icons.js cambia muchos emojis por un dibujo de lineas
+   que toma este color) envuelve SOLO el emoji inicial (lo pone wrapTitleEmojis() en runtime) para sacarlo del clip
    del degradado y que el navegador dibuje su glifo de emoji normal, a color */
-.calc-title-emoji{background:none;-webkit-background-clip:unset;background-clip:unset;-webkit-text-fill-color:initial;color:initial}
+.calc-title-emoji{background:none;-webkit-background-clip:unset;background-clip:unset;-webkit-text-fill-color:currentcolor;color:var(--accent)}
 .chart-breakout{margin:0 -52px;padding:0 8px}
 @media(max-width:900px){ .chart-breakout{margin:0 -38px;padding:0 4px} }
 .tf-pill-row{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 8px}
@@ -4937,7 +4908,7 @@ body:has(.sidebar.mobile-open) #pwaInstallBtn{display:none !important}
 /* el vidrio de encima: cajitas de adentro. :where() deja la especificidad en la de una sola clase,
    asi los estados (.active, :hover, :focus, colores de resultado) siguen ganando como antes */
 :where(:root:not([data-tono="claro"]) :is(.tool-detail-card,.indic-chart-card)) :is(
-  .calc-disclaimer,.be-note,.sum-row,.input-stepper,.lev-field,.dir-toggle,.checklist-item,.checklist-progress-wrap,
+  .calc-disclaimer,.be-note,.sum-row,.input-stepper,.lev-field,.dir-toggle,
   .gloss-item,.gloss-wotd,.indic-chart-soon,.a-btn,.cat-tab,.macro-guia-card,.macro-guia-result,.watchlist-box,
   .quiz-option,.dca-path,.ls-vol-card,.dca-selected-asset,.asset-placeholder,.session-card:not(.has-photo),
   .search-highlight,.ts-search-row input,.asset-filter-select){
@@ -4961,13 +4932,12 @@ body:has(.sidebar.mobile-open) #pwaInstallBtn{display:none !important}
 /* Mi Arrecife reusa estas mismas tarjetas como widgets (sin placa propia): ahi no van remaches */
 .arrecife-widget-body :is(.indic-chart-card,.tool-detail-card)::after{display:none}
 /* Juan (dic-2026): la X de cerrar quedaba montada sobre el titulo de cada herramienta y sobre el
-   remache de la esquina. Se corre hacia adentro (el remache vive a 10-18px del borde) y el
-   encabezado deja libre su espacio a la derecha para que el titulo nunca pase por debajo. */
+   remache de la esquina. Se corre hacia adentro (el remache vive a 10-18px del borde); la columna
+   derecha de .calc-head (libre) es la que le deja su espacio. */
 .modal-overlay.inline-mode .modal-close{top:26px;right:28px}
-.modal-overlay.inline-mode .calc-head{padding-right:84px}
 @media(max-width:540px){
   .modal-overlay.inline-mode .modal-close{top:12px;right:12px}
-  .modal-overlay.inline-mode .calc-head{padding-right:18px;padding-top:52px}
+  .modal-overlay.inline-mode .calc-head{padding-left:18px;padding-right:18px;padding-top:52px}
 }
 
 /* ============================================================
@@ -5136,7 +5106,6 @@ body:has(.sidebar.mobile-open) #pwaInstallBtn{display:none !important}
 .cat-overview-plate .cat-flip-back[data-category="rangos"]{--back-foto:url(/assets/img/categorias/rangos.webp)}
 .cat-overview-plate .cat-flip-back[data-category="inversion"]{--back-foto:url(/assets/img/categorias/inversion.webp)}
 .cat-overview-plate .cat-flip-back[data-category="trading"]{--back-foto:url(/assets/img/categorias/trading.webp)}
-.cat-overview-plate .cat-flip-back[data-category="seguridad"]{--back-foto:url(/assets/img/categorias/seguridad.webp)}
 .cat-overview-plate .cat-flip-back{--arr-luz:var(--sb-glow, var(--accent));--cara:var(--glass-2, var(--bg));
   padding:30px;border-radius:16px;
   background:
@@ -5199,7 +5168,6 @@ body:has(.sidebar.mobile-open) #pwaInstallBtn{display:none !important}
 .tool-section[data-category="rangos"] .cat-hero-plate{--hp-foto:url(/assets/img/categorias/rangos.webp)}
 .tool-section[data-category="inversion"] .cat-hero-plate{--hp-foto:url(/assets/img/categorias/inversion.webp)}
 .tool-section[data-category="trading"] .cat-hero-plate{--hp-foto:url(/assets/img/categorias/trading.webp)}
-.tool-section[data-category="seguridad"] .cat-hero-plate{--hp-foto:url(/assets/img/categorias/seguridad.webp)}
 .cat-hero-plate{overflow:hidden}
 .cat-hero-plate::before{content:'';position:absolute;top:0;right:0;bottom:0;width:58%;z-index:0;pointer-events:none;
   background:var(--hp-foto, none) center 42%/cover no-repeat;
@@ -5207,17 +5175,17 @@ body:has(.sidebar.mobile-open) #pwaInstallBtn{display:none !important}
   -webkit-mask-image:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.45) 22%,#000 50%);mask-image:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.45) 22%,#000 50%)}
 .cat-hero-plate > :not(.hp-rv){position:relative;z-index:1}
 /* solo las placas que tienen foto: el texto ocupa la parte izquierda, con sombra suave */
-:is(.tool-section[data-category="portafolio"],.tool-section[data-category="indicadores"],.tool-section[data-category="rangos"],.tool-section[data-category="inversion"],.tool-section[data-category="trading"],.tool-section[data-category="seguridad"]) .cat-hero-plate{min-height:150px}
-:is(.tool-section[data-category="portafolio"],.tool-section[data-category="indicadores"],.tool-section[data-category="rangos"],.tool-section[data-category="inversion"],.tool-section[data-category="trading"],.tool-section[data-category="seguridad"]) .cat-hero-plate :is(.section-intro-text,.indic-index-caption){max-width:52%;text-shadow:0 1px 8px color-mix(in srgb, var(--bg) 90%, transparent)}
-:is(.tool-section[data-category="portafolio"],.tool-section[data-category="indicadores"],.tool-section[data-category="rangos"],.tool-section[data-category="inversion"],.tool-section[data-category="trading"],.tool-section[data-category="seguridad"]) .cat-hero-plate :is(.tool-section-banner-title,.indic-index-banner-title){text-shadow:0 2px 14px color-mix(in srgb, var(--bg) 85%, transparent),0 1px 3px rgba(0,0,0,.6)}
+:is(.tool-section[data-category="portafolio"],.tool-section[data-category="indicadores"],.tool-section[data-category="rangos"],.tool-section[data-category="inversion"],.tool-section[data-category="trading"]) .cat-hero-plate{min-height:150px}
+:is(.tool-section[data-category="portafolio"],.tool-section[data-category="indicadores"],.tool-section[data-category="rangos"],.tool-section[data-category="inversion"],.tool-section[data-category="trading"]) .cat-hero-plate :is(.section-intro-text,.indic-index-caption){max-width:52%;text-shadow:0 1px 8px color-mix(in srgb, var(--bg) 90%, transparent)}
+:is(.tool-section[data-category="portafolio"],.tool-section[data-category="indicadores"],.tool-section[data-category="rangos"],.tool-section[data-category="inversion"],.tool-section[data-category="trading"]) .cat-hero-plate :is(.tool-section-banner-title,.indic-index-banner-title){text-shadow:0 2px 14px color-mix(in srgb, var(--bg) 85%, transparent),0 1px 3px rgba(0,0,0,.6)}
 :root[data-tono="claro"] .cat-hero-plate::before{-webkit-mask-image:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.18) 18%,rgba(0,0,0,.55) 40%,#000 70%);mask-image:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.18) 18%,rgba(0,0,0,.55) 40%,#000 70%)}
 @media(max-width:720px){
   /* celular: la foto va como franja arriba de la placa y el título/texto debajo, sobre lo liso */
   .cat-hero-plate::before{left:0;width:auto;bottom:auto;height:120px;background-position:center 45%;
     -webkit-mask-image:linear-gradient(0deg,transparent 0%,#000 60%);mask-image:linear-gradient(0deg,transparent 0%,#000 60%)}
   :root[data-tono="claro"] .cat-hero-plate::before{-webkit-mask-image:linear-gradient(0deg,transparent 0%,rgba(0,0,0,.5) 35%,#000 75%);mask-image:linear-gradient(0deg,transparent 0%,rgba(0,0,0,.5) 35%,#000 75%)}
-  :is(.tool-section[data-category="portafolio"],.tool-section[data-category="indicadores"],.tool-section[data-category="rangos"],.tool-section[data-category="inversion"],.tool-section[data-category="trading"],.tool-section[data-category="seguridad"]) .cat-hero-plate{padding-top:96px;min-height:0}
-  :is(.tool-section[data-category="portafolio"],.tool-section[data-category="indicadores"],.tool-section[data-category="rangos"],.tool-section[data-category="inversion"],.tool-section[data-category="trading"],.tool-section[data-category="seguridad"]) .cat-hero-plate :is(.section-intro-text,.indic-index-caption){max-width:none}
+  :is(.tool-section[data-category="portafolio"],.tool-section[data-category="indicadores"],.tool-section[data-category="rangos"],.tool-section[data-category="inversion"],.tool-section[data-category="trading"]) .cat-hero-plate{padding-top:96px;min-height:0}
+  :is(.tool-section[data-category="portafolio"],.tool-section[data-category="indicadores"],.tool-section[data-category="rangos"],.tool-section[data-category="inversion"],.tool-section[data-category="trading"]) .cat-hero-plate :is(.section-intro-text,.indic-index-caption){max-width:none}
 }
 
 /* ===== Rango / Racha / Cicatrices de Batalla - "Mi Progreso" (29d-core-06c-progreso.js, dic-2026) ===== */
@@ -5911,6 +5879,12 @@ body:has(.sidebar.mobile-open) #pwaInstallBtn{display:none !important}
    degradado) - antes clamp(22px,4.5vw,32px) peso 900, competia con el titulo de la categoria;
    ahora un escalon por debajo. Y el nombre de cada grupo de Sonar ("BTC", "Macro"...) un poco menor. */
 .calc-title{font-size:clamp(19px,2.6vw,26px);font-weight:800;letter-spacing:0}
+/* ventanas medianas: con el logo al lado el titulo quedaba apretado; va debajo, tambien centrado */
+@media(max-width:1100px){
+  .calc-head{display:block;text-align:center}
+  .calc-eyebrow{justify-content:center}
+  .calc-title{margin:4px 0}
+}
 .indic-index-header-label{font-size:19px}
 
 /* ===== Bitacora de trading con "Vidrio Doble" (Juan, dic-2026: "se ve todo transparente y no se lee")

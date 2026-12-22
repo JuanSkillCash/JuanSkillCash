@@ -152,7 +152,7 @@ documento:
   ruinas, pero con el descriptor de estilo "Epic underwater fantasy...
   photorealistic", NO con "Semi-realistic painterly illustration").
   Pendiente de migrar si Juan lo pide.
-- ⏳ **La Coraza** (`seguridad`, `assets/menu-principal/seguridad.webp`)
+- ❌ (categoría eliminada el 22-dic-2026) **La Coraza** (`seguridad`, `assets/menu-principal/seguridad.webp`)
   — todavía con el estilo "Atlantis" anterior (escudo/domo, sin
   tiburón). Pendiente de migrar si Juan lo pide.
 

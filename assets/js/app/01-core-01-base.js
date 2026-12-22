@@ -26,15 +26,9 @@ const TOOL_ICONS = {
   quiz: '<circle cx="10" cy="10" r="7"/><circle cx="10" cy="10" r="4"/><circle cx="10" cy="10" r="1" fill="currentColor" stroke="none"/>',
   portafolio: '<circle cx="10" cy="10" r="7"/><path d="M10 3v7h7"/>',
   correlacion: '<circle cx="5" cy="6" r="2.2"/><circle cx="15" cy="6" r="2.2"/><circle cx="10" cy="15" r="2.2"/><line x1="6.6" y1="7.5" x2="8.7" y2="13.2"/><line x1="13.4" y1="7.5" x2="11.3" y2="13.2"/><line x1="7.2" y1="6" x2="12.8" y2="6"/>',
-  checklist: '<rect x="4" y="3" width="12" height="15" rx="1.5"/><path d="M7.5 3V2a1 1 0 011-1h3a1 1 0 011 1v1"/><polyline points="6.5,10 9,12.5 13.5,7.5"/>',
-  walletcompare: '<rect x="3" y="6" width="14" height="10" rx="1.5"/><path d="M3 8.5h13"/><circle cx="14" cy="11.5" r="1" fill="currentColor" stroke="none"/>',
-  approvals: '<path d="M10 2l7 3v5c0 4.5-3 7.5-7 8.5-4-1-7-4-7-8.5V5z"/><polyline points="7,10 9.3,12.3 13.5,7.5"/>',
-  inheritance: '<circle cx="7" cy="6.5" r="2.5"/><path d="M2.5 17c0-3 2-5 4.5-5s4.5 2 4.5 5"/><circle cx="15" cy="7.5" r="2"/><path d="M12 17c.3-2.3 1.7-4 3.5-4s3.3 1.7 3.5 4"/>',
   glosario: '<path d="M4 4.5A1.5 1.5 0 015.5 3H10v14H5.5A1.5 1.5 0 004 15.5z"/><path d="M16 4.5A1.5 1.5 0 0014.5 3H10v14h4.5a1.5 1.5 0 001.5-1.5z"/>',
   mistakes: '<path d="M10 3l8 14H2z"/><line x1="10" y1="8" x2="10" y2="12"/><circle cx="10" cy="14.5" r=".9" fill="currentColor" stroke="none"/>',
-  unitconverter: '<path d="M4 7h10M14 7l-3-3M14 7l-3 3"/><path d="M16 13H6M6 13l3-3M6 13l3 3"/>',
-  pctcalc: '<circle cx="6" cy="6" r="2.2"/><circle cx="14" cy="14" r="2.2"/><line x1="15" y1="5" x2="5" y2="15"/>',
-  tzclock: '<circle cx="10" cy="10" r="7.5"/><path d="M10 6v4l3 2"/>'
+  tokenscanner: '<circle cx="8.5" cy="8.5" r="5.5"/><line x1="12.6" y1="12.6" x2="17" y2="17"/>'
 };
 
 const CATEGORY_ICONS = {
@@ -106,12 +100,12 @@ function expandContainingGroups(item){
   }
 }
 /* ---- el menú lateral muestra solo las herramientas de la categoría activa (o todas, colapsadas, en el resumen) ---- */
-// Las 6 categorías agrupadas bajo el encabezado "Herramientas" en el menú lateral - Juan pidió
+// Las 5 categorías agrupadas bajo el encabezado "Herramientas" en el menú lateral - Juan pidió
 // (20-nov-2026) que, igual que Comunidad/Noticias, se sigan viendo en el menú aunque se esté
 // navegando otra cosa (ej. Aliados, Noticias): antes el bloque entero de "Herramientas"
 // desaparecía del todo al entrar a cualquier categoría que no fuera una de estas 6, dejando el
 // menú con solo Comunidad/Noticias visibles ("no veo la sección de herramientas").
-const HERRAMIENTAS_CATEGORIES = ['portafolio', 'indicadores', 'rangos', 'inversion', 'trading', 'seguridad'];
+const HERRAMIENTAS_CATEGORIES = ['portafolio', 'indicadores', 'rangos', 'inversion', 'trading'];
 function filterSidebarNav(cat){
   document.querySelectorAll('.sb-cat-label').forEach(label => {
     const items = [];
@@ -128,7 +122,7 @@ function filterSidebarNav(cat){
       return;
     }
     if(label.dataset.category === '__herramientas'){
-      // el encabezado "Herramientas" en sí (sin items propios - sus items son las 6 categorías
+      // el encabezado "Herramientas" en sí (sin items propios - sus items son las 5 categorías
       // de abajo, cada una con su propio .sb-cat-label) - siempre visible, igual que arriba
       label.style.display = '';
       return;

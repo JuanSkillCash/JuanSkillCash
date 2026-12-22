@@ -52,21 +52,15 @@ CORE_MODALS = ['profileModal', 'telegramModal', 'legalModal', 'bitunixModal', 'c
 BUNDLES = {
     'trading': {
         'categories': ['trading'],
-        'tools': ['calculadora', 'breakeven', 'fees', 'rentabilidad', 'dca', 'unitconverter', 'pctcalc', 'tzclock'],
-        'modals': ['calcModal', 'breakevenModal', 'feesModal', 'profitModal', 'dcaModal', 'unitConverterModal', 'pctCalcModal', 'tzClockModal'],
-        'modules': ['calculadora', 'calculadora-coinm', 'breakeven', 'fees', 'rentabilidad-ventana', 'rentabilidad', 'dca', 'dca-sim', 'unitconverter', 'pctcalc', 'tzclock'],
+        'tools': ['calculadora', 'breakeven', 'fees', 'rentabilidad', 'dca'],
+        'modals': ['calcModal', 'breakevenModal', 'feesModal', 'profitModal', 'dcaModal'],
+        'modules': ['calculadora', 'calculadora-coinm', 'breakeven', 'fees', 'rentabilidad-ventana', 'rentabilidad', 'dca', 'dca-sim'],
     },
     'inversion': {
         'categories': ['inversion'],
-        'tools': ['quiz', 'portafolio', 'correlacion', 'mcapcompare', 'fifreedom', 'delistradar', 'newlistradar'],
-        'modals': ['quizModal', 'portfolioModal', 'assetDetailModal', 'correlationModal', 'mcapCompareModal', 'fiFreedomModal', 'delistRadarModal', 'newListRadarModal'],
-        'modules': ['quiz', 'portafolio-sim', 'portafolio', 'correlacion', 'mcapcompare', 'fifreedom', 'radares', 'milista'],
-    },
-    'seguridad': {
-        'categories': ['seguridad'],
-        'tools': ['checklist', 'walletcompare', 'approvals', 'inheritance', 'tokenscanner'],
-        'modals': ['checklistModal', 'walletCompareModal', 'approvalsModal', 'inheritanceModal', 'tokenScannerModal'],
-        'modules': ['checklist', 'herencia', 'tokenscanner', 'walletcompare', 'approvals'],
+        'tools': ['quiz', 'portafolio', 'correlacion', 'mcapcompare', 'fifreedom', 'delistradar', 'newlistradar', 'tokenscanner'],
+        'modals': ['quizModal', 'portfolioModal', 'assetDetailModal', 'correlationModal', 'mcapCompareModal', 'fiFreedomModal', 'delistRadarModal', 'newListRadarModal', 'tokenScannerModal'],
+        'modules': ['quiz', 'portafolio-sim', 'portafolio', 'correlacion', 'mcapcompare', 'fifreedom', 'radares', 'milista', 'tokenscanner'],
     },
     'guias': {
         'categories': ['guias'],
@@ -91,6 +85,17 @@ PAGES_FILE = 'scripts/pages.json'
 REDIRECTS = {
     'indicadores/radar-de-deslistados': 'herramientas/inversion/delistradar',
     'indicadores/radar-de-nuevos-listados': 'herramientas/inversion/newlistradar',
+    'herramientas/seguridad/tokenscanner': 'herramientas/inversion/tokenscanner',
+    # herramientas eliminadas (dic-2026, La Coraza completa + 3 de Zona de Caza): un link viejo lleva
+    # al inicio ('') o a la categoria donde estaban
+    'herramientas/seguridad': '',
+    'herramientas/seguridad/checklist': '',
+    'herramientas/seguridad/walletcompare': '',
+    'herramientas/seguridad/approvals': '',
+    'herramientas/seguridad/inheritance': '',
+    'herramientas/trading/unitconverter': 'herramientas/trading',
+    'herramientas/trading/pctcalc': 'herramientas/trading',
+    'herramientas/trading/tzclock': 'herramientas/trading',
 }
 
 def div_end(text, start):
@@ -164,11 +169,12 @@ def build_page(base_html, page_cfg, all_routes):
 
 def write_redirect(old, new):
     url = 'https://juanskillcash.com/' + new
+    os.makedirs(os.path.dirname(old), exist_ok=True)
     open(old + '.html', 'w', encoding='utf-8').write(
         '<!DOCTYPE html>\n<!-- PAGINA GENERADA por scripts/build_pages.py (REDIRECTS) - NO editar a mano -->\n'
         f'<html lang="es"><head><meta charset="utf-8"><title>SkillCash Tools</title><link rel="canonical" href="{url}">'
         f'<meta http-equiv="refresh" content="0; url=/{new}"><script>location.replace("/{new}" + location.search + location.hash)</script></head>'
-        f'<body><a href="/{new}">Esta herramienta ahora está en El Banco</a></body></html>\n')
+        f'<body><a href="/{new}">Esta página cambió de lugar: continuar</a></body></html>\n')
 
 def write_sitemap(routes):
     """sitemap.xml para Google = la home + cada pagina propia de pages.json (asi nunca queda con

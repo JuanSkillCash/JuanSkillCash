@@ -87,7 +87,7 @@
 <link rel="preconnect" href="https://skillcash-youtube-live.juanchodigital86.workers.dev">
 <link rel="preconnect" href="https://nbvgyouzjscwtfukzxok.supabase.co">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:ital,wght@0,600;0,700;0,800;0,900;1,900&family=Space+Grotesk:wght@300;400;500;600;700&family=Caveat:wght@600;700&family=Space+Mono:wght@400;700&family=Bungee&family=Press+Start+2P&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/css/app.css?v=4c0e0bef">
+<link rel="stylesheet" href="/assets/css/app.css?v=35790583">
 <!-- (dic-2026, velocidad) los <script src> de abajo viven al FINAL del body, y medido en un
      celular gama media el navegador recien los descubria ~2 s despues de recibir el HTML (el
      preload scanner no alcanzaba a llegar hasta alla mientras se armaba la pagina). Estas
@@ -96,7 +96,7 @@
      la ventaja (y el navegador baja el archivo dos veces). supabase-js ya tiene su propio
      preload mas arriba. -->
 <!-- app-modules:preload:start -->
-<link rel="preload" as="script" href="/assets/js/app/01-core-01-base.js?v=4a9dad95">
+<link rel="preload" as="script" href="/assets/js/app/01-core-01-base.js?v=725081ba">
 <link rel="preload" as="script" href="/assets/js/app/01b-core-utils.js?v=2d09730b">
 <link rel="preload" as="script" href="/assets/js/app/03b-core-frases.js?v=9c0e7738">
 <link rel="preload" as="script" href="/assets/js/app/04-core-02-buscador.js?v=7fcebec0">
@@ -105,6 +105,7 @@
 <link rel="preload" as="script" href="/assets/js/app/06b-portafolio-sim.js?v=bac4a9fa">
 <link rel="preload" as="script" href="/assets/js/app/07-core-04-cuenta.js?v=05deea4f">
 <link rel="preload" as="script" href="/assets/js/app/08-portafolio.js?v=19e82f7d">
+<link rel="preload" as="script" href="/assets/js/app/11-tokenscanner.js?v=8d52a069">
 <link rel="preload" as="script" href="/assets/js/app/15-quiz.js?v=6607f312">
 <link rel="preload" as="script" href="/assets/js/app/18-mcapcompare.js?v=fd0d890f">
 <link rel="preload" as="script" href="/assets/js/app/19-fifreedom.js?v=d13309e8">
@@ -522,6 +523,9 @@
       <button class="sb-item" data-tool="newlistradar">
         <span class="sb-item-icon">🆕</span><span class="sb-item-label">Radar de nuevos listados</span>
       </button>
+      <button class="sb-item" data-tool="tokenscanner">
+        <span class="sb-item-icon">🔎</span><span class="sb-item-label">Analizador de token</span>
+      </button>
 
       <div class="sb-cat-label" data-category="trading"><span class="sb-line-icon" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 6.2c0-2.4-1.9-4.2-4.3-4.2s-4.3 1.9-4.3 4.3 1.9 4.3 4.3 4.3c1.2 0 2.2-1 2.2-2.2s-1-2.2-2.2-2.2-2.2 1-2.2 2.2"/></svg></span>Zona de Caza</div>
       <button class="sb-item" data-cat-home="trading">
@@ -541,35 +545,6 @@
       </button>
       <button class="sb-item" data-tool="dca">
         <span class="sb-item-icon">🪙</span><span class="sb-item-label">Simulador de DCA</span>
-      </button>
-      <button class="sb-item" data-tool="unitconverter">
-        <span class="sb-item-icon">🔁</span><span class="sb-item-label">Conversor de unidades</span>
-      </button>
-      <button class="sb-item" data-tool="pctcalc">
-        <span class="sb-item-icon">📐</span><span class="sb-item-label">Calculadora de porcentajes</span>
-      </button>
-      <button class="sb-item" data-tool="tzclock">
-        <span class="sb-item-icon">🕐</span><span class="sb-item-label">Reloj de zona horaria</span>
-      </button>
-
-      <div class="sb-cat-label" data-category="seguridad"><span class="sb-line-icon" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5c2.2-4 11.8-4 14 0"/><path d="M5.3 8l.9 2M8 7.3l.9 2.4M10.5 7.1l.9 2.4M13 7.3l.9 2.1M15.3 8l.8 1.8"/></svg></span>La Coraza</div>
-      <button class="sb-item" data-cat-home="seguridad">
-        <span class="sb-item-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><line x1="12" y1="11" x2="12" y2="16"/><circle cx="12" cy="7.5" r=".6" fill="currentColor" stroke="none"/></svg></span><span class="sb-item-label">Panorama</span>
-      </button>
-      <button class="sb-item" data-tool="checklist">
-        <span class="sb-item-icon">🛡️</span><span class="sb-item-label">Checklist de seguridad</span>
-      </button>
-      <button class="sb-item" data-tool="walletcompare">
-        <span class="sb-item-icon">👛</span><span class="sb-item-label">Comparador de wallets</span>
-      </button>
-      <button class="sb-item" data-tool="approvals">
-        <span class="sb-item-icon">✅</span><span class="sb-item-label">Verificar aprobaciones</span>
-      </button>
-      <button class="sb-item" data-tool="inheritance">
-        <span class="sb-item-icon">🔑</span><span class="sb-item-label">Herencia digital</span>
-      </button>
-      <button class="sb-item" data-tool="tokenscanner">
-        <span class="sb-item-icon">🔎</span><span class="sb-item-label">Analizador de token</span>
       </button>
 
       <!-- Comunidad y Noticias: grupos nuevos pedidos por Juan (ver maqueta "Versión 3" del
@@ -1204,7 +1179,7 @@
         </div>
         <div class="arr-img" aria-hidden="true"><img src="/assets/img/categorias/inversion.webp" alt="" width="1248" height="760" loading="lazy" decoding="async"></div>
       </button>
-      <div class="cat-flip-back" data-category="inversion" style="--c:var(--accent);--bc:color-mix(in srgb, var(--white) 16%, transparent);--tint:color-mix(in srgb, var(--accent) 7%, transparent)"><div class="cat-flip-back-head"><div class="cat-flip-back-title">El Banco</div><div class="cat-flip-back-eyebrow">LAS 7 HERRAMIENTAS</div></div><ul class="cat-flip-back-list"><li><span class="cat-flip-back-check">✓</span>Perfil de Riesgo</li><li><span class="cat-flip-back-check">✓</span>Simulador de Portafolio</li><li><span class="cat-flip-back-check">✓</span>Monitor de Correlación</li><li><span class="cat-flip-back-check">✓</span>Comparador de Market Cap</li><li><span class="cat-flip-back-check">✓</span>Tiempo hasta la Libertad Financiera</li><li><span class="cat-flip-back-check">✓</span>Radar de Deslistados</li><li><span class="cat-flip-back-check">✓</span>Radar de Nuevos Listados</li></ul><div class="cat-flip-back-cta">Abrir →</div><svg class="bite-mark" viewBox="0 0 64 64" aria-hidden="true"><path d="M36,64 A28,28 0 0,1 64,36 L64,64 Z" fill="var(--bg)"/><path d="M36,64 A28,28 0 0,1 64,36" fill="none" stroke="#000" stroke-opacity=".25" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/><path d="M36,64 A28,28 0 0,1 64,36" fill="none" stroke="var(--c)" stroke-opacity=".6" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/></svg></div>
+      <div class="cat-flip-back" data-category="inversion" style="--c:var(--accent);--bc:color-mix(in srgb, var(--white) 16%, transparent);--tint:color-mix(in srgb, var(--accent) 7%, transparent)"><div class="cat-flip-back-head"><div class="cat-flip-back-title">El Banco</div><div class="cat-flip-back-eyebrow">LAS 8 HERRAMIENTAS</div></div><ul class="cat-flip-back-list"><li><span class="cat-flip-back-check">✓</span>Perfil de Riesgo</li><li><span class="cat-flip-back-check">✓</span>Simulador de Portafolio</li><li><span class="cat-flip-back-check">✓</span>Monitor de Correlación</li><li><span class="cat-flip-back-check">✓</span>Comparador de Market Cap</li><li><span class="cat-flip-back-check">✓</span>Tiempo hasta la Libertad Financiera</li><li><span class="cat-flip-back-check">✓</span>Radar de Deslistados</li><li><span class="cat-flip-back-check">✓</span>Radar de Nuevos Listados</li><li><span class="cat-flip-back-check">✓</span>Analizador de Token</li></ul><div class="cat-flip-back-cta">Abrir →</div><svg class="bite-mark" viewBox="0 0 64 64" aria-hidden="true"><path d="M36,64 A28,28 0 0,1 64,36 L64,64 Z" fill="var(--bg)"/><path d="M36,64 A28,28 0 0,1 64,36" fill="none" stroke="#000" stroke-opacity=".25" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/><path d="M36,64 A28,28 0 0,1 64,36" fill="none" stroke="var(--c)" stroke-opacity=".6" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/></svg></div>
       </div>
       </div>
 
@@ -1219,22 +1194,7 @@
         </div>
         <div class="arr-img" aria-hidden="true"><img src="/assets/img/categorias/trading.webp" alt="" width="1248" height="760" loading="lazy" decoding="async"></div>
       </button>
-      <div class="cat-flip-back" data-category="trading" style="--c:var(--accent);--bc:color-mix(in srgb, var(--white) 16%, transparent);--tint:color-mix(in srgb, var(--accent) 7%, transparent)"><div class="cat-flip-back-head"><div class="cat-flip-back-title">Zona de Caza</div><div class="cat-flip-back-eyebrow">LAS 8 HERRAMIENTAS</div></div><ul class="cat-flip-back-list"><li><span class="cat-flip-back-check">✓</span>Calculadora de Futuros</li><li><span class="cat-flip-back-check">✓</span>Calculadora de Break-even</li><li><span class="cat-flip-back-check">✓</span>Calculadora de Comisiones</li><li><span class="cat-flip-back-check">✓</span>Calculadora de Rentabilidad</li><li><span class="cat-flip-back-check">✓</span>Simulador de DCA</li><li><span class="cat-flip-back-check">✓</span>Conversor de Unidades</li><li><span class="cat-flip-back-check">✓</span>Calculadora de Porcentajes</li><li><span class="cat-flip-back-check">✓</span>Reloj de Zona Horaria</li></ul><div class="cat-flip-back-cta">Abrir →</div><svg class="bite-mark" viewBox="0 0 64 64" aria-hidden="true"><path d="M36,64 A28,28 0 0,1 64,36 L64,64 Z" fill="var(--bg)"/><path d="M36,64 A28,28 0 0,1 64,36" fill="none" stroke="#000" stroke-opacity=".25" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/><path d="M36,64 A28,28 0 0,1 64,36" fill="none" stroke="var(--c)" stroke-opacity=".6" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/></svg></div>
-      </div>
-      </div>
-
-      <div class="cat-flip-outer">
-      <button type="button" class="cat-flip-toggle" aria-label="Girar tarjeta"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg></button>
-      <div class="cat-flip-inner">
-      <button type="button" class="cat-overview-card cat-flip-front arr-hero" data-category="seguridad" style="--c:var(--accent);--bc:color-mix(in srgb, var(--white) 16%, transparent);--tint:color-mix(in srgb, var(--accent) 7%, transparent)">
-        <div class="arr-txt">
-          <div class="arr-top"><span class="arr-ico" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5c2.2-4 11.8-4 14 0"/><path d="M5.3 8l.9 2M8 7.3l.9 2.4M10.5 7.1l.9 2.4M13 7.3l.9 2.1M15.3 8l.8 1.8"/></svg></span><span class="cat-overview-title arr-title">La Coraza</span><span class="arr-tag">GRATIS</span></div>
-          <p class="arr-desc">Refuerza la seguridad de tus criptos.</p>
-          <span class="arr-btn">Acceder →</span>
-        </div>
-        <div class="arr-img" aria-hidden="true"><img src="/assets/img/categorias/seguridad.webp" alt="" width="1248" height="760" loading="lazy" decoding="async"></div>
-      </button>
-      <div class="cat-flip-back" data-category="seguridad" style="--c:var(--accent);--bc:color-mix(in srgb, var(--white) 16%, transparent);--tint:color-mix(in srgb, var(--accent) 7%, transparent)"><div class="cat-flip-back-head"><div class="cat-flip-back-title">La Coraza</div><div class="cat-flip-back-eyebrow">LAS 5 HERRAMIENTAS</div></div><ul class="cat-flip-back-list"><li><span class="cat-flip-back-check">✓</span>Checklist de Seguridad</li><li><span class="cat-flip-back-check">✓</span>Comparador de Wallets</li><li><span class="cat-flip-back-check">✓</span>Verificar Aprobaciones</li><li><span class="cat-flip-back-check">✓</span>Herencia Digital</li><li><span class="cat-flip-back-check">✓</span>Analizador de Token</li></ul><div class="cat-flip-back-cta">Abrir →</div><svg class="bite-mark" viewBox="0 0 64 64" aria-hidden="true"><path d="M36,64 A28,28 0 0,1 64,36 L64,64 Z" fill="var(--bg)"/><path d="M36,64 A28,28 0 0,1 64,36" fill="none" stroke="#000" stroke-opacity=".25" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/><path d="M36,64 A28,28 0 0,1 64,36" fill="none" stroke="var(--c)" stroke-opacity=".6" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/></svg></div>
+      <div class="cat-flip-back" data-category="trading" style="--c:var(--accent);--bc:color-mix(in srgb, var(--white) 16%, transparent);--tint:color-mix(in srgb, var(--accent) 7%, transparent)"><div class="cat-flip-back-head"><div class="cat-flip-back-title">Zona de Caza</div><div class="cat-flip-back-eyebrow">LAS 5 HERRAMIENTAS</div></div><ul class="cat-flip-back-list"><li><span class="cat-flip-back-check">✓</span>Calculadora de Futuros</li><li><span class="cat-flip-back-check">✓</span>Calculadora de Break-even</li><li><span class="cat-flip-back-check">✓</span>Calculadora de Comisiones</li><li><span class="cat-flip-back-check">✓</span>Calculadora de Rentabilidad</li><li><span class="cat-flip-back-check">✓</span>Simulador de DCA</li></ul><div class="cat-flip-back-cta">Abrir →</div><svg class="bite-mark" viewBox="0 0 64 64" aria-hidden="true"><path d="M36,64 A28,28 0 0,1 64,36 L64,64 Z" fill="var(--bg)"/><path d="M36,64 A28,28 0 0,1 64,36" fill="none" stroke="#000" stroke-opacity=".25" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/><path d="M36,64 A28,28 0 0,1 64,36" fill="none" stroke="var(--c)" stroke-opacity=".6" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/></svg></div>
       </div>
       </div>
 
@@ -2699,6 +2659,45 @@
           <p>Las monedas, acciones e índices que acaban de llegar a los exchanges, o que están por abrir.</p>
           <div class="tool-card-btn">Explorar →</div>
         </button>
+
+        <button class="tool-card tc-premium" id="openTokenScannerCard" data-tool="tokenscanner">
+          <div class="tool-card-head">
+            <div class="tool-card-num">8</div>
+            <div class="tool-card-headtitle"><span class="tool-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><line x1="15.3" y1="15.3" x2="20.5" y2="20.5"/></svg></span><h3>Analizador de Token</h3></div>
+            <div class="tool-card-tag">GRATIS</div>
+          </div>
+          <div class="tool-card-sub">CONTRATO Y LIQUIDEZ</div>
+          <div class="tool-card-banner tc-holo" aria-hidden="true"><svg class="tch-art" viewBox="0 0 400 140" preserveAspectRatio="xMaxYMid slice" focusable="false"><defs>
+<linearGradient id="stkFace" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:color-mix(in srgb,var(--sb-glow) 30%,#0b1226)"/><stop offset=".45" style="stop-color:#0b1328"/><stop offset="1" style="stop-color:#060a18"/></linearGradient>
+<linearGradient id="stkSide" x1="0" y1="0" x2="1" y2="0"><stop offset="0" style="stop-color:#152446"/><stop offset="1" style="stop-color:#050812"/></linearGradient>
+<linearGradient id="stkRim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:#e8f6ff;stop-opacity:.9"/><stop offset=".35" style="stop-color:var(--sb-glow);stop-opacity:.7"/><stop offset=".7" style="stop-color:#3a4a6e;stop-opacity:.6"/><stop offset="1" style="stop-color:var(--sb-glow);stop-opacity:.5"/></linearGradient>
+<linearGradient id="stkKey" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:#22325a"/><stop offset="1" style="stop-color:#0c1430"/></linearGradient>
+<linearGradient id="stkGlass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--sb-glow);stop-opacity:.22"/><stop offset="1" style="stop-color:var(--sb-glow);stop-opacity:.02"/></linearGradient>
+<linearGradient id="stkTop" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:color-mix(in srgb,var(--sb-glow) 75%,#fff)"/><stop offset="1" style="stop-color:var(--sb-glow);stop-opacity:.55"/></linearGradient>
+<linearGradient id="stkShine" x1="0" y1="0" x2="1" y2="0"><stop offset="0" style="stop-color:#fff;stop-opacity:0"/><stop offset=".5" style="stop-color:#fff;stop-opacity:.16"/><stop offset="1" style="stop-color:#fff;stop-opacity:0"/></linearGradient>
+<linearGradient id="stkArea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--sb-glow);stop-opacity:.28"/><stop offset="1" style="stop-color:var(--sb-glow);stop-opacity:0"/></linearGradient>
+<radialGradient id="stkOrb" cx=".35" cy=".3" r=".75"><stop offset="0" style="stop-color:color-mix(in srgb,var(--sb-glow) 55%,#fff);stop-opacity:.75"/><stop offset=".35" style="stop-color:color-mix(in srgb,var(--sb-glow) 35%,#0b1328)"/><stop offset="1" style="stop-color:#060a18"/></radialGradient>
+<linearGradient id="stkFade" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".45" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff"/></linearGradient>
+<mask id="stkLeft"><rect width="400" height="140" fill="url(#stkFade)"/></mask>
+<radialGradient id="stkPool" cx=".5" cy=".5" r=".5"><stop offset="0" style="stop-color:var(--sb-glow);stop-opacity:.55"/><stop offset="1" style="stop-color:var(--sb-glow);stop-opacity:0"/></radialGradient>
+<filter id="stkBlur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.2"/></filter>
+</defs>
+<g class="tch-floor" mask="url(#stkLeft)" fill="none" style="stroke:var(--sb-glow)" stroke-width=".6">
+<path opacity=".35" d="M0 104H400"/><path opacity=".22" d="M0 116H400"/><path opacity=".14" d="M0 132H400"/>
+<path opacity=".18" d="M310 96 120 140M310 96 210 140M310 96 300 140M310 96 390 140M310 96 480 140M310 96 30 140"/>
+</g>
+<g class="tch-chart" mask="url(#stkLeft)">
+<rect x="6" y="32" width="30" height="2.6" rx="1.3" style="fill:var(--sb-glow)" opacity=".45"/><rect x="96" y="32" width="20" height="2.6" rx="1.3" fill="#e8f6ff" opacity="0.25"/><rect x="23" y="44" width="53" height="2.6" rx="1.3" style="fill:var(--sb-glow)" opacity=".45"/><rect x="113" y="44" width="33" height="2.6" rx="1.3" fill="#e8f6ff" opacity="0.25"/><rect x="10" y="56" width="76" height="2.6" rx="1.3" style="fill:var(--sb-glow)" opacity=".45"/><rect x="100" y="56" width="46" height="2.6" rx="1.3" fill="#e8f6ff" opacity="0.25"/><rect x="27" y="68" width="49" height="2.6" rx="1.3" style="fill:var(--sb-glow)" opacity=".45"/><rect x="117" y="68" width="59" height="2.6" rx="1.3" fill="#ff5a6e" opacity="0.7"/><rect x="14" y="80" width="72" height="2.6" rx="1.3" style="fill:var(--sb-glow)" opacity=".45"/><rect x="104" y="80" width="32" height="2.6" rx="1.3" fill="#e8f6ff" opacity="0.25"/><rect x="31" y="92" width="45" height="2.6" rx="1.3" style="fill:var(--sb-glow)" opacity=".45"/><rect x="121" y="92" width="45" height="2.6" rx="1.3" fill="#e8f6ff" opacity="0.25"/><rect x="0" y="54" width="240" height="14" fill="url(#stkArea)"/><path d="M0 54H240" style="stroke:color-mix(in srgb,var(--sb-glow) 70%,#fff)" stroke-width="1"/>
+</g>
+<ellipse class="tch-pool" cx="318" cy="125" rx="74" ry="11" fill="url(#stkPool)"/>
+<g class="tch-device">
+<circle cx="308.5" cy="77.2" r="32" fill="url(#stkSide)"/><circle cx="304" cy="74" r="32" fill="url(#stkOrb)" stroke="url(#stkRim)" stroke-width="1.1"/><circle cx="304" cy="74" r="23" fill="none" style="stroke:var(--sb-glow)" stroke-opacity=".6" stroke-width=".9"/><path d="M296 62V86M312 62V86M292 68H316M292 80H316" style="stroke:var(--sb-glow)" stroke-width="1.5" opacity=".7"/><rect x="352" y="70" width="12" height="40" rx="5" fill="url(#stkFace)" stroke="url(#stkRim)" stroke-width="1" transform="rotate(-40 358 90)"/><circle cx="336" cy="50" r="27" fill="url(#stkGlass)" stroke="url(#stkRim)" stroke-width="5"/><circle cx="336" cy="50" r="27" fill="none" style="stroke:var(--sb-glow)" stroke-width="8" opacity=".25" filter="url(#stkBlur)"/><path d="M318 40Q324 30 336 28" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="2.4" stroke-linecap="round"/><path d="M326 52 333 58 347 42" fill="none" style="stroke:color-mix(in srgb,var(--sb-glow) 70%,#fff)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g class="tch-sparks" style="fill:var(--sb-glow)"><circle cx="372" cy="22" r="1.3" opacity=".8"/><circle cx="390" cy="60" r=".9" opacity=".5"/><circle cx="252" cy="108" r="1.1" opacity=".6"/><circle cx="196" cy="16" r=".8" opacity=".45"/></g>
+</svg></div>
+          <p>Busca cualquier token y revisa seguridad del contrato, liquidez, impuestos de compra/venta y desbloqueos pendientes.</p>
+          <div class="tool-card-btn">Explorar →</div>
+        </button>
       </div>
     </div>
 
@@ -2706,8 +2705,6 @@
 
     
 
-
-    
 
     
 
@@ -3735,15 +3732,6 @@
 </div>
 </div>
 
-<!-- ===== MODAL: CONVERSOR DE UNIDADES ===== -->
-
-
-<!-- ===== MODAL: CALCULADORA DE PORCENTAJES ===== -->
-
-
-<!-- ===== MODAL: RELOJ DE ZONA HORARIA ===== -->
-
-
 <!-- ===== MODAL: CALCULADORA DE COMISIONES ===== -->
 
 
@@ -3872,20 +3860,59 @@
 <!-- ===== MODAL: MANUAL COMPLETO DE LA PLATAFORMA ===== -->
 
 
-<!-- ===== MODAL: COMPARADOR DE WALLETS ===== -->
-
-
-<!-- ===== MODAL: VERIFICAR APROBACIONES DE WALLET ===== -->
-
-
-<!-- ===== MODAL: HERENCIA DIGITAL ===== -->
-
-
 <!-- ===== MODAL: ANALIZADOR DE TOKEN ===== -->
+<div class="modal-overlay" id="tokenScannerModal" data-tool="tokenscanner">
+  <button class="modal-close" id="closeTokenScanner" aria-label="Cerrar">✕</button>
+  <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="tokenScannerTitleEl">
 
+    <div class="calc">
+      <div class="calc-head">
+        <div class="calc-eyebrow">
+          <img src="/logo-skillcash-600.webp" alt="SkillCash" width="256" height="256" loading="lazy" decoding="async">
+          <div class="calc-eyebrow-word">SKILL<span>CASH</span><span class="sb-logo-tools" style="font-size:1.15em">Tools</span></div>
+        </div>
+        <h2 class="calc-title" id="tokenScannerTitleEl">🔎 Analizador de Token</h2>
+        <p class="calc-sub">Busca cualquier token por nombre, símbolo o dirección de contrato — seguridad, liquidez, impuestos, sector y desbloqueos pendientes, todo con datos reales y su fuente.</p>
+      </div>
 
-<!-- ===== MODAL: CHECKLIST DE SEGURIDAD ===== -->
+      <div class="ts-search-row">
+        <input type="text" id="tsSearchInput" placeholder="Ej: PEPE, Shiba Inu, o pega una dirección de contrato...">
+        <button class="a-btn" id="tsSearchBtn" type="button">🔎 Buscar</button>
+      </div>
+      <div class="ts-search-results" id="tsSearchResults"></div>
 
+      <div id="tsReportLoading" style="display:none;text-align:center;padding:30px 0;color:var(--muted)">Analizando token…</div>
+      <div id="tsReportError" class="calc-disclaimer" style="display:none">⚠️ No se pudo analizar este token. Intenta de nuevo en un momento.</div>
+
+      <div id="tsReport" style="display:none">
+        <div class="ts-header" id="tsHeader"></div>
+        <div class="summary-title">🛡️ Seguridad del contrato</div>
+        <div id="tsSecurityBody"></div>
+        <div class="summary-title" style="margin-top:20px">💧 Liquidez y mercado</div>
+        <div class="summary-grid" id="tsMarketGrid"></div>
+        <div class="summary-title" style="margin-top:20px">🏷️ Sector y ranking</div>
+        <div id="tsSectorBody"></div>
+        <div class="summary-title" style="margin-top:20px">🔓 Desbloqueos de tokens</div>
+        <div id="tsUnlocksBody"></div>
+        <div class="summary-title" style="margin-top:20px">📊 Open interest</div>
+        <div id="tsOiBody"></div>
+      </div>
+
+      <div class="calc-disclaimer" style="margin-top:18px">
+        🔎 Fuentes: seguridad del contrato vía <b>GoPlus Security</b>, liquidez y mercado vía <b>DexScreener</b>, sector/ranking vía <b>CoinGecko</b>, desbloqueos de tokens vía <b>DefiLlama</b> (solo si el token está en su base de datos), open interest vía <b>Hyperliquid</b> (solo si el token cotiza ahí en perpetuos). Cuando un dato no está disponible se muestra así explícitamente — nunca se inventa un número.<br>
+        <strong>Herramienta educativa. No es asesoría financiera ni garantiza que un token sea seguro — siempre haz tu propia investigación (DYOR).</strong>
+      </div>
+    </div>
+
+      <div class="tool-footer-links">
+        <a href="https://t.me/juanskll" target="_blank" rel="noopener">Telegram</a>
+        <span>·</span>
+        <a href="https://www.bitunix.com/es-es/register?vipCode=SKLL20" target="_blank" rel="noopener">Bitunix</a>
+        <span>·</span>
+        <a href="https://beacons.ai/skillcash" target="_blank" rel="noopener">Todas mis redes</a>
+      </div>
+</div>
+</div>
 
 <!-- ===== MODAL: LOGIN (general de la página) ===== -->
 <!-- El modal viejo de correo/contraseña (#authModal) se quitó: el login real
@@ -4389,9 +4416,9 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2"></script>
-<script>window.SKC_PAGE = {"tools": ["quiz", "portafolio", "correlacion", "mcapcompare", "fifreedom", "delistradar", "newlistradar"], "categories": ["inversion"], "indicadores": false, "home": false};</script>
+<script>window.SKC_PAGE = {"tools": ["quiz", "portafolio", "correlacion", "mcapcompare", "fifreedom", "delistradar", "newlistradar", "tokenscanner"], "categories": ["inversion"], "indicadores": false, "home": false};</script>
 <!-- app-modules:script:start -->
-<script src="/assets/js/app/01-core-01-base.js?v=4a9dad95"></script>
+<script src="/assets/js/app/01-core-01-base.js?v=725081ba"></script>
 <script src="/assets/js/app/01b-core-utils.js?v=2d09730b"></script>
 <script src="/assets/js/app/03b-core-frases.js?v=9c0e7738"></script>
 <script src="/assets/js/app/04-core-02-buscador.js?v=7fcebec0"></script>
@@ -4400,6 +4427,7 @@
 <script src="/assets/js/app/06b-portafolio-sim.js?v=bac4a9fa"></script>
 <script src="/assets/js/app/07-core-04-cuenta.js?v=05deea4f"></script>
 <script src="/assets/js/app/08-portafolio.js?v=19e82f7d"></script>
+<script src="/assets/js/app/11-tokenscanner.js?v=8d52a069"></script>
 <script src="/assets/js/app/15-quiz.js?v=6607f312"></script>
 <script src="/assets/js/app/18-mcapcompare.js?v=fd0d890f"></script>
 <script src="/assets/js/app/19-fifreedom.js?v=d13309e8"></script>

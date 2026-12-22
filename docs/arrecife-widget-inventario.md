@@ -139,17 +139,10 @@ Los **21 con `data-tool`** sí son candidatos:
 | w-calc-dca | Simulador de DCA | calc | `dcaModal` / `dca` | Zona de Caza |
 | w-calc-mcap | Comparador de Market Cap | calc | `mcapCompareModal` / `mcapcompare` | Inversión |
 | w-calc-fifreedom | Tiempo hasta la Libertad Financiera | calc | `fiFreedomModal` / `fifreedom` | Inversión |
-| w-calc-unitconv | Conversor de Unidades | calc | `unitConverterModal` / `unitconverter` | Zona de Caza |
-| w-calc-pct | Calculadora de Porcentajes | calc | `pctCalcModal` / `pctcalc` | Zona de Caza |
-| w-calc-tzclock | Reloj de Zona Horaria | calc | `tzClockModal` / `tzclock` | Zona de Caza |
 | w-calc-fees | Calculadora de Comisiones | calc | `feesModal` / `fees` | Zona de Caza |
 | w-calc-quiz | Perfil de Riesgo | calc | `quizModal` / `quiz` | Inversión |
 | w-calc-correlacion | Monitor de Correlación | calc | `correlationModal` / `correlacion` | Inversión |
-| w-calc-walletcompare | Comparador de Wallets | calc | `walletCompareModal` / `walletcompare` | Blindaje |
-| w-calc-approvals | Verificar Aprobaciones | calc | `approvalsModal` / `approvals` | Blindaje |
-| w-calc-inheritance | Herencia Digital | calc | `inheritanceModal` / `inheritance` | Blindaje |
-| w-calc-tokenscanner | Analizador de Token | calc | `tokenScannerModal` / `tokenscanner` | Blindaje |
-| w-calc-checklist | Checklist de Seguridad | calc | `checklistModal` / `checklist` | Blindaje |
+| w-calc-tokenscanner | Analizador de Token | calc | `tokenScannerModal` / `tokenscanner` | El Banco |
 | w-calc-portafolio | Simulador de Portafolio | calc | `portfolioModal` / `portafolio` | Inversión |
 | w-glosario | Glosario Cripto | table | `glossaryModal` / `glosario` | Manual del Depredador |
 | w-mistakes | Biblioteca de Errores Comunes | table | `mistakesModal` / `mistakes` | Manual del Depredador |

@@ -477,35 +477,6 @@
       }),
       unmount: arrecifeUnmountModalWidget('fiFreedomModal'),
     },
-    'w-calc-unitconv': {
-      id:'w-calc-unitconv', label:'Conversor de Unidades', family:'calc',
-      mount: arrecifeMountModalWidget('unitConverterModal', () => { if(typeof refreshUnitConverterPrices === 'function') refreshUnitConverterPrices(); }),
-      unmount: arrecifeUnmountModalWidget('unitConverterModal'),
-    },
-    'w-calc-pct': {
-      id:'w-calc-pct', label:'Calculadora de Porcentajes', family:'calc',
-      mount: arrecifeMountModalWidget('pctCalcModal', () => { if(typeof computeAllPct === 'function') computeAllPct(); }),
-      unmount: arrecifeUnmountModalWidget('pctCalcModal'),
-    },
-    'w-calc-tzclock': {
-      id:'w-calc-tzclock', label:'Reloj de Zona Horaria', family:'calc',
-      // único de este lote con un timer propio: openTzClockModal()/closeTzClockModal() arrancan/
-      // paran un setInterval(updateTzClock,1000) mientras el modal está "abierto" normalmente -
-      // arrecifeMountModalWidget solo mueve el DOM, así que aquí se replica a mano ese arranque/
-      // parada (nunca se llama a esas funciones directo: openModalGeneric navega de categoría/
-      // empuja ruta, sin sentido dentro del dashboard)
-      mount: arrecifeMountModalWidget('tzClockModal', () => {
-        if(typeof updateTzClock === 'function') updateTzClock();
-        if(typeof tzClockInterval !== 'undefined'){
-          if(tzClockInterval) clearInterval(tzClockInterval);
-          tzClockInterval = setInterval(updateTzClock, 1000);
-        }
-      }),
-      unmount: function(){
-        if(typeof tzClockInterval !== 'undefined' && tzClockInterval){ clearInterval(tzClockInterval); tzClockInterval = null; }
-        arrecifeUnmountModalWidget('tzClockModal').call(this);
-      },
-    },
     'w-calc-fees': {
       id:'w-calc-fees', label:'Calculadora de Comisiones', family:'calc',
       mount: arrecifeMountModalWidget('feesModal', () => {
@@ -519,33 +490,10 @@
       mount: arrecifeMountModalWidget('correlationModal'),
       unmount: arrecifeUnmountModalWidget('correlationModal'),
     },
-    'w-calc-walletcompare': {
-      id:'w-calc-walletcompare', label:'Comparador de Wallets', family:'calc',
-      mount: arrecifeMountModalWidget('walletCompareModal', () => {
-        if(typeof computeWalletCompare === 'function') computeWalletCompare();
-        if(typeof renderWcCompareTable === 'function') renderWcCompareTable();
-      }),
-      unmount: arrecifeUnmountModalWidget('walletCompareModal'),
-    },
-    'w-calc-approvals': {
-      id:'w-calc-approvals', label:'Verificar Aprobaciones', family:'calc',
-      mount: arrecifeMountModalWidget('approvalsModal', () => { if(typeof renderApprovals === 'function') renderApprovals(); }),
-      unmount: arrecifeUnmountModalWidget('approvalsModal'),
-    },
-    'w-calc-inheritance': {
-      id:'w-calc-inheritance', label:'Herencia Digital', family:'calc',
-      mount: arrecifeMountModalWidget('inheritanceModal', () => { if(typeof renderInheritance === 'function') renderInheritance(); }),
-      unmount: arrecifeUnmountModalWidget('inheritanceModal'),
-    },
     'w-calc-tokenscanner': {
       id:'w-calc-tokenscanner', label:'Analizador de Token', family:'calc',
       mount: arrecifeMountModalWidget('tokenScannerModal'),
       unmount: arrecifeUnmountModalWidget('tokenScannerModal'),
-    },
-    'w-calc-checklist': {
-      id:'w-calc-checklist', label:'Checklist de Seguridad', family:'calc',
-      mount: arrecifeMountModalWidget('checklistModal', () => { if(typeof renderChecklist === 'function') renderChecklist(); }),
-      unmount: arrecifeUnmountModalWidget('checklistModal'),
     },
     'w-calc-portafolio': {
       id:'w-calc-portafolio', label:'Simulador de Portafolio', family:'calc',
