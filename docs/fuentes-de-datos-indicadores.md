@@ -96,6 +96,24 @@ alrededor de cada publicación oficial EEUU) + un respaldo diario a las 00:30 UT
 | Estado de conexión Bitunix | API de Bitunix | `user_exchange_connections` | `update_bitunix_connections.py` | Cada hora (`:20`) |
 | Bitácora (sincronización de operaciones) | API de Bitunix | `trade_journal_sync`, `trade_journal_trades` | `sync_journal_partner.py` | Diario (4:59 UTC) |
 
+## Cómo se piden los datos en la página (22-dic-2026, revisión de velocidad)
+
+- **La portada no trae `27-indicadores.js`** (es el módulo más pesado): lo baja después de cargar, o al instante si alguien abre
+  un indicador. Desde otro módulo se usa `skcNeedIndic(() => ...)` (`01-core-01-base.js`); nunca llamar directo a una función de
+  indicadores desde un módulo común.
+- **Ningún pedido espera para siempre**: `skcFetch` (corta a los 20 s) para APIs y `skcLeeBase` (`06-core-supabase.js`) para la base.
+  Si un gráfico falla sale el botón "Reintentar", se reintenta solo, y con la página abierta se refresca cada 30 min
+  (`INDIC_LOADERS` / `INDIC_CACHES`; un indicador nuevo se suma ahí).
+- **Noticias**: primero se pintan las guardadas en `news_archive` y luego las reemplaza el Worker.
+- **Cinta de precios**: UNA conexión con Binance (dirección alterna si no contesta y Bitget de respaldo). Los logos de monedas se piden
+  todos juntos con `skcCoinLogos(ids)`.
+- **Reservas de gobiernos**: CoinGecko (`governments/public_treasury/bitcoin`, por el proxy). Si no contesta, se muestra lo último leído
+  o la lista guardada (`GOV_BTC_HOLDINGS`), siempre diciendo de cuándo es.
+- **Proxy de APIs con clave** (`workers/api-proxy`): solo acepta pedidos desde el sitio y solo las rutas de su lista `RUTAS`; una ruta
+  nueva de CoinGecko, Twelve Data o CryptoCompare se suma ahí.
+- **`sw.js`** guarda en el navegador los .js y .css que llevan `?v=` (comprobando que el contenido sea el de esa versión). Nunca guarda datos ni páginas.
+- **Radares**: BloFin no deja leer su página a los robots; sus futuros nuevos salen de su API oficial y sus deslistados quedan sin fuente.
+
 ## Eventos y Noticias (Workers de Cloudflare, no pasan por Supabase)
 
 En vivo desde el navegador, pero el navegador no le pega directo a la fuente externa (casi
@@ -107,7 +125,7 @@ cada uno para cómo redesplegarlo si hay que actualizar el código.
 |---|---|---|---|
 | Noticias Cripto / Macro y Economía | RSS de CoinDesk/Cointelegraph (cripto) y MarketWatch/Investing.com (macro), traducidos y resumidos con Workers AI (Llama 3.1) | `workers/rss-news/` (`skillcash-noticias`) | 30 min |
 | Conferencias en Vivo (¿está este canal en vivo ahora?) | Scraping de la página pública `youtube.com/channel/<ID>/live` (no hay API oficial gratis que alcance para revisar 9 canales seguido) | `workers/youtube-live-check/` (`skillcash-youtube-live`) | 60 s |
-| **Calendario Económico** | **Solo EE.UU. desde el 22-dic-2026.** 3 fuentes combinadas (rediseñado 14-nov-2026, TradingView descartado - exigía fingir la cabecera Origin de su propia página): **Forex Factory** (`ff_calendar_thisweek.json`, horario/previsión/anterior, refrescada por un Cron Trigger cada 30 min y guardada en KV - nunca se le pide directo por visita, eso causaba 429) + **Nasdaq** (`api.nasdaq.com/api/calendar/economicevents`, dato "Actual"/consenso, sin llave) + **FRED** (respaldo oficial solo EE.UU., opcional, necesita el secreto `FRED_API_KEY` en el Worker) + **BLS** (IPC, nóminas NFP, desempleo, salario por hora y PPI de EE.UU., oficial; lo trae un robot de GitHub que el Worker lanza a las 8:20 NY los días de IPC, ver README del Worker) | `workers/economic-calendar/` (`skillcash-calendario`) + `.github/workflows/ipc-bls-rapido.yml` | 15 min (1 min si hay un evento de alta importancia publicado hace menos de 30 min y todavía sin dato "Actual") |
+| **Calendario Económico** | **Solo EE.UU. desde el 22-dic-2026.** 3 fuentes combinadas (rediseñado 14-nov-2026, TradingView descartado - exigía fingir la cabecera Origin de su propia página): **Forex Factory** (`ff_calendar_thisweek.json`, horario/previsión/anterior, refrescada por un Cron Trigger cada 30 min y guardada en KV - nunca se le pide directo por visita, eso causaba 429) + **sitios oficiales** de EE.UU. (cada dato se lee donde se publica: Census, BEA, Conference Board, Fed regionales…; ver `intentaOficial` en el Worker) + **FRED** (necesita el secreto `FRED_API_KEY` en el Worker). Nasdaq respondía 403 al Worker y dejó de ser la fuente del "Actual" (22-dic-2026). La semana siguiente sale de la agenda oficial (`preliminar: true`) hasta que Forex Factory publica la suya el domingo. Sin fuente automática: inventarios de crudo, ADP semanal y PMI de S&P + **BLS** (IPC, nóminas NFP, desempleo, salario por hora y PPI de EE.UU., oficial; lo trae un robot de GitHub que el Worker lanza a las 8:20 NY los días de IPC, ver README del Worker) | `workers/economic-calendar/` (`skillcash-calendario`) + `.github/workflows/ipc-bls-rapido.yml` | 15 min (1 min si hay un evento de alta importancia publicado hace menos de 30 min y todavía sin dato "Actual") |
 
 ## Telegram (no son indicadores del sitio, solo envíos)
 

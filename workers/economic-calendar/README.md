@@ -3,6 +3,11 @@
 > **22-dic-2026 (pedido de Juan): SOLO Estados Unidos.** Se quitó Europa por completo: el robot de Forex
 > Factory, el KV y las copias de Nasdaq guardan únicamente EE.UU., y `paises` solo acepta `US`. No volver a agregarla.
 
+> **22-dic-2026 (tarde): el "Actual" ya no depende de Nasdaq** (seguía respondiendo 403). Orden por evento: lo ya encontrado (KV) →
+> sitio oficial que publica el dato (`intentaOficial`) → FRED. La semana siguiente sale de las agendas oficiales (`agendaOficial`,
+> `preliminar: true`) hasta que Forex Factory publica la suya el domingo. Prueba: `node scripts/test_calendario_worker.mjs`. Sin fuente
+> automática por ahora: inventarios de crudo, ADP semanal y PMI de S&P (pasadas 12 horas la página muestra "—").
+
 > **10-dic-2026**: el IPC de EE.UU. se quedó en "Pendiente..." >15 min: Nasdaq tenía la fila pero sin
 > dato, y el respaldo FRED del IPC esperaba 50 min. Ahora IPC/IPC subyacente (m/m y a/a) y PPI
 > prueban FRED desde los 3 min, pero SOLO aceptan la observación del mes anterior al anuncio

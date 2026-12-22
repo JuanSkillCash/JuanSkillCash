@@ -99,6 +99,15 @@ otros países (robot, Supabase, KV y Worker filtran). No volver a agregarlos.
 **Título de cada herramienta/indicador (`.calc-head`)**: SIEMPRE centrado (3 columnas, las de los lados iguales; ≤1100px va
 debajo del logo, y también en las ventanas angostas con `max-width` propio) y su ícono (`.calc-title-emoji`) con `var(--accent)`, nunca `color:initial` (salía negro).
 
+**Velocidad y datos (22-dic-2026)**: la portada no trae `27-indicadores.js` (se baja después; usar `skcNeedIndic`), todo pedido lleva límite de tiempo
+(`skcFetch`, `skcLeeBase`), un gráfico que falla ofrece "Reintentar" y `sw.js` guarda los .js/.css con `?v=` comprobando su contenido. Un indicador nuevo se
+suma a `INDIC_LOADERS` / `INDIC_CACHES`. Detalle en docs/fuentes-de-datos-indicadores.md, "Cómo se piden los datos en la página". No subir a la raíz las capturas de las pruebas.
+
+**El calendario muestra la hora del aparato de quien mira** (22-dic-2026; antes era siempre la de Bogotá). El Worker sigue recibiendo días de Bogotá:
+la conversión la hace `rangoElegido()` en `calendario-economico.js`.
+
+**Costo Base Institucional**: Juan pidió quitarle el gráfico y las cifras (10-oct-2026); solo texto. No es un error.
+
 **Datos de la cuenta al cargar (22-dic-2026)**: Bitunix, Telegram, rango, racha, Sharkoins y la visita del dia se piden en un solo lugar,
 `skcPideCuenta()` (`07-core-04-cuenta.js`), y SOLO cuando ya cargaron todos los modulos (`skcModulosListos()`, ultima linea de `30-core-07-arranque.js`).
 Antes se preguntaba `typeof fn === 'function'` al llegar la sesion: si llegaba antes que los modulos, no se pedia nada y todo salia "Conectar" hasta
