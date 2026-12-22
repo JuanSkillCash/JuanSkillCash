@@ -156,7 +156,8 @@ export async function montar(host, ops) {
   let pr = Math.min(devicePixelRatio || 1, ligero ? 1.6 : 1.5), modoC = '', idC = 0, nT = 0;
   r3 = new T.WebGLRenderer({ canvas: $('#lz'), antialias: !ligero || (devicePixelRatio || 1) < 2, powerPreference: 'high-performance' }); r3.outputColorSpace = T.LinearSRGBColorSpace; r3.autoClear = false; r3.setClearColor(0x07152b, 1);
   ciudad = crearCiudad(cargar, ligero); sala = crearGaleria(cargar, ligero);
-  const medida = () => { r3.setPixelRatio(pr); r3.setSize(W, H, false); if (sala) sala.tam(W, H, pr); };
+  let remedir = false; const medida = () => { remedir = true; }; // cambiar el tamaño borra el lienzo: se hace justo antes de pintar, nunca despues, o parpadea
+  const aplicaMedida = () => { remedir = false; r3.setPixelRatio(pr); r3.setSize(W, H, false); sala.tam(W, H, pr); };
   async function tam() {
     const yo = ++nT, m0 = ops.medidas(); W = host.clientWidth; H = host.clientHeight; if (!W || !H) return; L = { x: m0.izq, y: m0.arr, w: W - m0.izq - m0.der, h: H - m0.arr }; movil = L.w <= 720; ui.style.cssText = `left:${L.x}px;top:${L.y}px;width:${L.w}px;height:${L.h}px`; esc.classList.toggle('movil', movil);
     const m = L.w / L.h < 1 ? 'alto' : 'ancho'; if (m !== modoC) { await ciudad.usar(m, LUGARES[m], SECTORES.map(s => s.id)); if (yo !== nT) return; modoC = m; } medida(); const vx = (L.x + L.w / 2) / W - .5, vy = .5 - (L.y + L.h / 2) / H; ciudad.u.marco.value.set(W / L.w, H / L.w, vx * W / L.w, vy * H / L.w); ciudad.u.ancho.value = movil ? .013 : .0075; pintar(); if (!viaje) Object.assign(cam, destino(vista === 'mapa' ? 'mapa' : 'sala')); else viaje.b = destino(vista === 'mapa' ? 'mapa' : 'sala');
@@ -165,7 +166,7 @@ export async function montar(host, ops) {
   let ult = 0, lento = 0, avisado = false, cta = 0, reloj = 0, tPan = 0; const suave = k => k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
   function cuadro(ms) {
     if (!vivo) return; idC = requestAnimationFrame(cuadro); cta++; if (ligero && !viaje && cta % 2) return; // celular: 30 cuadros por segundo, suficiente y sin gastar bateria
-    const real = (ms - ult) / 1000, dt = Math.min(.05, Math.max(.001, real)); ult = ms; if (!quieto) reloj += dt; const t = 20 + reloj; if (!W || !modoC) return;
+    const real = (ms - ult) / 1000, dt = Math.min(.05, Math.max(.001, real)); ult = ms; if (!quieto) reloj += dt; const t = 20 + reloj; if (!W || !modoC) return; if (remedir) aplicaMedida();
     if (viaje) { const v = viaje; v.t = Math.min(1, v.t + Math.min(.12, real) / v.d); const k = suave(v.t); for (const q in cam) cam[q] = q === 'z' ? Math.exp(Math.log(v.a.z) + (Math.log(v.b.z) - Math.log(v.a.z)) * k) : v.a[q] + (v.b[q] - v.a[q]) * k; if (v.t >= 1) { viaje = null; v.r(); } }
     const f = 1 - Math.exp(-dt * 3); mira.x += (mira.mx - mira.x) * f; mira.y += (mira.my - mira.y) * f; const u = ciudad.u;
     if (!enSala) {
