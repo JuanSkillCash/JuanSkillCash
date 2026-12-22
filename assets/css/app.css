@@ -4888,9 +4888,9 @@ body:has(.sidebar.mobile-open) #pwaInstallBtn{display:none !important}
      4 campos  = ranuras talladas                  5 opciones = laminas con el icono en un medallon
      6 botones = lentes: anillo de metal + cupula de cristal (::before), sobre una bandeja hundida
    Los degradados no se pueden animar: los hover animan sombras y opacidad. */
-/* OCEANIC LUXURY: paleta oficial de la plataforma (Juan, 22-dic-2026). UNICA definicion: cualquier otra
-   parte del sitio que la adopte debe usar estas variables, no repetir los hex. */
-:root{
+/* OCEANIC LUXURY: paleta PROPIA del menu lateral (computador y celular). Vive en .sidebar (no en :root) a
+   proposito: no debe llegar al dashboard, que conserva sus azules originales (Juan, 22-dic-2026). */
+.sidebar{
   --oceanic-abismo:#07152B;      /* fondo */
   --oceanic-cristal:#0D2341;     /* paneles */
   --oceanic-acero:#163354;       /* superficies elevadas */

@@ -27,7 +27,7 @@
       var section = document.getElementById('eventsCalendarBlock');
       if(!filtersEl || !tbodyEl || !cardsEl) return;
 
-      var filtros = { importancias: new Set([3]), divisas: new Set(['USD', 'EUR']), rango: 'semana' };
+      var filtros = { importancias: new Set([3]), rango: 'semana' };
       var eventosCache = [];
       var cargado = false;
       var refreshTimer = null;
@@ -102,7 +102,7 @@
 
       function filtraEventos(){
         return eventosCache.filter(function(ev){
-          return filtros.importancias.has(ev.importancia) && filtros.divisas.has(ev.divisa);
+          return filtros.importancias.has(ev.importancia);
         });
       }
 
@@ -215,7 +215,7 @@
           params.set('desde', siguiente.desde);
           params.set('hasta', siguiente.hasta);
         }
-        params.set('paises', 'US,EU');
+        params.set('paises', 'US'); // solo Estados Unidos (22-dic-2026, pedido de Juan)
         var qs = params.toString();
         return EVENTS_CAL_URL + (qs ? '?' + qs : '');
       }
@@ -232,7 +232,7 @@
         fetch(construyeUrl())
           .then(function(r){ if(!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
           .then(function(data){
-            eventosCache = Array.isArray(data.eventos) ? data.eventos : [];
+            eventosCache = (Array.isArray(data.eventos) ? data.eventos : []).filter(function(ev){ return ev.divisa === 'USD'; });
             cargado = true;
             if(data.desactualizado){
               bannerEl.textContent = '⚠️ Mostrando la última copia guardada - no se pudo conectar a la fuente en vivo justo ahora.';
@@ -266,12 +266,10 @@
           cargar();
           return;
         }
-        var grupo = btn.dataset.calFilter;
-        var valor = btn.dataset.calValue;
-        var set = grupo === 'importancia' ? filtros.importancias : filtros.divisas;
-        var valorTyped = grupo === 'importancia' ? Number(valor) : valor;
+        var set = filtros.importancias;
+        var valorTyped = Number(btn.dataset.calValue);
         var estaActivo = btn.classList.contains('active');
-        if(estaActivo && set.size <= 1) return; // siempre debe quedar al menos 1 activo en el grupo
+        if(estaActivo && set.size <= 1) return; // siempre debe quedar al menos 1 activo
         if(estaActivo){ set.delete(valorTyped); btn.classList.remove('active'); }
         else { set.add(valorTyped); btn.classList.add('active'); }
         render();

@@ -59,7 +59,6 @@ TRADUCCIONES = [
     ("housing starts", "Inicios de viviendas"),
     ("building permits", "Permisos de construcción"),
     ("gdp growth rate", "PIB"),
-    ("ecb interest rate decision", "Decisión de tipos del BCE"),
     ("crude oil inventories", "Inventarios de petróleo crudo"),
 ]
 
@@ -112,6 +111,9 @@ def fetch_forex_factory():
 
     eventos = []
     for it in items:
+        # 22-dic-2026 (Juan): solo Estados Unidos; los demás países ni se guardan
+        if it.get("country") != "USD":
+            continue
         es_feriado = it.get("impact") == "Holiday"
         prevision_num = to_num(_quita_sufijos(it.get("forecast")))
         anterior_num = to_num(_quita_sufijos(it.get("previous")))

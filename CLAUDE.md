@@ -84,6 +84,9 @@ recuerda en `skc-fut-comisiones`. Direcciones, favoritos y widgets viejos de Mi 
 **Sin "Bienvenido a..." en las categorías (22-dic-2026)**: el banner ya dice el nombre; debajo va directo la descripción. No volver a
 ponerlo (`.section-intro-title` sigue en uso para los títulos de las Guías).
 
+**Calendario Económico: SOLO Estados Unidos (22-dic-2026, pedido de Juan)**: sin filtro de divisa y sin guardar nada de Europa ni de
+otros países (robot, Supabase, KV y Worker filtran). No volver a agregarlos.
+
 **Título de cada herramienta/indicador (`.calc-head`)**: SIEMPRE centrado (3 columnas, las de los lados iguales; ≤1100px va
 debajo del logo) y su ícono (`.calc-title-emoji`) con `var(--accent)`, nunca `color:initial` (salía negro).
 
@@ -132,19 +135,20 @@ Ejemplo ya aplicado (ícono de llave, Herencia Digital en Blindaje):
 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="7" cy="7" r="4"/><line x1="10" y1="10" x2="20" y2="20"/><line x1="14" y1="14" x2="16.3" y2="11.7"/><line x1="17" y1="17" x2="19.3" y2="14.7"/></svg>
 ```
 
-## Identidad "Oceanic Luxury" y acabado del menú lateral (22-dic-2026)
+## Colores del dashboard vs. menú lateral (22-dic-2026)
 
-Paleta oficial de la plataforma, definida UNA sola vez en `app.css` como `--oceanic-*` (abismo, cristal, acero, eléctrico,
-hielo, borde, texto/2/3): usar esas variables, nunca repetir los hex. Textos y títulos en blanco; el azul eléctrico solo para
-iconos, indicadores, enlaces y estados activos. Por ahora la usa el menú lateral (bloque "MENU LATERAL - ACABADO PREMIUM")
-y SOLO en el tema Original; los otros 10 temas conservan sus colores. El tema Original se reconoce por
-`[style*="--accent: #5b8def"]`: si ese acento cambia en `SKC_THEMES`, cambiarlo también en ese selector.
-El acabado es solo material (cristal simulado, sin `backdrop-filter`): Juan pidió NO cambiar medidas, posiciones, textos,
-íconos ni el tiburón (nada puede pintarse encima de la foto). **Fase 2 (22-dic-2026)**: la primera versión le pareció
-demasiado sutil y apagada; ahora cada nivel tiene su PROPIO material (bisel de metal, losa del perfil con los datos hundidos,
-buscador tallado, opciones como láminas con el ícono en un medallón, botones = lentes sobre una bandeja). Quiere azul profundo,
-limpio e intenso: nada grisáceo, mate, turquesa ni neón uniforme. Las variables `--sb-*` de materiales viven DENTRO de
-`.sidebar` (no afectan al dashboard). Las barras fijas usan `--sb-bar`, igual al color del panel, para que no se vea un corte.
+La identidad del sitio son los azules ORIGINALES de `:root` en `app.css` y `SKC_THEMES.original` (fondo `#090b16`, cajas `#211f78` → `#0c1034`,
+acento `#5b8def`, luz `#3fb8ff`). Se probó unificar toda la plataforma con la paleta "Oceanic Luxury" (`#07152B`, `#0D2341`, `#163354`, `#31577C`…)
+y Juan la RECHAZÓ: quedaba azul grisácea. No volver a aplicarla al dashboard, La Guarida ni Gráfico Pro.
+Esa paleta (`--oceanic-*`) vive SOLO dentro de `.sidebar` en el bloque "MENU LATERAL - ACABADO PREMIUM": es el menú lateral, en
+computador Y celular (Juan lo confirmó el 22-dic-2026 al publicar la fase 2; antes estuvo unas horas solo en el celular), y solo
+en el tema Original; los otros 10 temas usan sus colores. El tema Original se reconoce por `[style*="--accent: #5b8def"]`: si ese
+acento cambia en `SKC_THEMES`, cambiarlo también en ese selector. Cada nivel tiene su PROPIO material (bisel de metal, losa del
+perfil con los datos hundidos, buscador tallado, opciones como láminas con el ícono en un medallón, botones = lentes sobre una
+bandeja): la primera versión, con una sola receta para todo, le pareció demasiado sutil. Azul profundo, limpio e intenso: nada
+grisáceo, mate, turquesa ni neón uniforme. El acabado es solo material (cristal simulado, sin `backdrop-filter`): NO cambia
+medidas, posiciones, textos, íconos ni el tiburón (nada se pinta encima de la foto). Las barras fijas usan `--sb-bar`, igual al
+color del panel, para que no se vea un corte.
 
 ## Degradado de las "cajas" (`--grad-caja`)
 
