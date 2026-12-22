@@ -9,8 +9,8 @@ import re
 import time
 
 from bs4 import BeautifulSoup
-from playwright.sync_api import sync_playwright
 
+from delistings.mexc import lee_paginas
 from .common import (
     Row, DEFAULT_HEADERS, classify_asset_class, detect_market, extract_tickers, is_noise,
     split_run, _strip_quote_suffix,
@@ -26,9 +26,11 @@ _ARTICLE_HREF_SEL = 'a[href*="/announcements/article/"]'
 
 # "First in Market: MEXC to List PH, WM, KMI and MDLZ Stock Futures Trading on Oct 20"
 _COMMA_STOCK_FUTURES_RE = re.compile(
-    r"to [Ll]ist\s+([A-Z0-9]+(?:\s*,\s*[A-Z0-9]+)*(?:,?\s*and\s+[A-Z0-9]+)?)\s+Stock Futures Trading",
+    r"to [Ll]ist\s+([A-Z0-9]+(?:\s*,\s*[A-Z0-9]+)*(?:,?\s*and\s+[A-Z0-9]+)?)\s+Stock Futures\b",
 )
 # "MEXC to List MPLXUSDT Futures in Innovation Zone..." / "MEXC to List GTCUSDT Futures on..."
+# "First in Market: QUADRA Now Live on MEXC Meme+"
+_NOW_LIVE_RE = re.compile(r"([A-Z0-9]{2,15}) Now Live on MEXC")
 _TICKER_FUTURES_RE = re.compile(r"to [Ll]ist\s+([A-Z0-9]{2,15})\s+Futures\b")
 
 
@@ -42,25 +44,14 @@ def _mexc_tickers(title: str) -> list[str]:
     m = _TICKER_FUTURES_RE.search(title)
     if m:
         return [_strip_quote_suffix(m.group(1))]
+    m = _NOW_LIVE_RE.search(title)
+    if m:
+        return [m.group(1)]
     return []
 
 
 def fetch(max_pages: int = 3) -> list[Row]:
-    htmls: list[str] = []
-    with sync_playwright() as pw:
-        browser = pw.chromium.launch()
-        page_obj = browser.new_page(user_agent=DEFAULT_HEADERS["User-Agent"])
-        for page in range(1, max_pages + 1):
-            try:
-                page_obj.goto(LIST_URL_TMPL.format(page=page), wait_until="domcontentloaded", timeout=45000)
-                page_obj.wait_for_selector(_ARTICLE_HREF_SEL, timeout=20000)
-            except Exception as e:
-                log.warning(f"[mexc] pagina {page} fallo esperando los links de articulo: {e}")
-                htmls.append(page_obj.content())
-                break
-            htmls.append(page_obj.content())
-            time.sleep(0.5)
-        browser.close()
+    htmls = lee_paginas(LIST_URL_TMPL, max_pages)
 
     rows: list[Row] = []
     for page_num, html in enumerate(htmls, start=1):
@@ -78,7 +69,7 @@ def fetch(max_pages: int = 3) -> list[Row]:
             if not href:
                 continue
             url = href if href.startswith("http") else BASE + href
-            if url in seen_urls or not title or is_noise(title):
+            if url in seen_urls or not title or title == "Report Misconduct" or is_noise(title):
                 continue
             seen_urls.add(url)
 

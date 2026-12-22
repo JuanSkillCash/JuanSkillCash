@@ -106,6 +106,27 @@ def fetch_html_with_fallback(url: str, validate=None, wait_selector: str | None 
     return html_out, "playwright"
 
 
+def urls_guardadas(exchange: str) -> dict[str, tuple[str, str]]:
+    """{source_url: (pair_base, market)} de lo ya guardado de este exchange. Si no se puede leer, {}."""
+    base, key = os.environ.get("SUPABASE_URL", "").rstrip("/"), os.environ.get("SUPABASE_SERVICE_ROLE_KEY", "")
+    if not base or not key:
+        return {}
+    out, desde = {}, 0
+    try:
+        while True:
+            r = requests.get(f"{base}/rest/v1/{TABLE}", timeout=20, headers={"apikey": key, "Authorization": f"Bearer {key}"},
+                             params={"exchange": f"eq.{exchange}", "select": "source_url,pair_base,market", "order": "id", "limit": 1000, "offset": desde})
+            r.raise_for_status()
+            filas = r.json()
+            out.update({f["source_url"]: (f["pair_base"], f["market"]) for f in filas})
+            if len(filas) < 1000:
+                return out
+            desde += 1000
+    except requests.RequestException as e:
+        log.warning(f"no se pudo leer lo guardado de {exchange}: {e}")
+        return out
+
+
 def classify_asset_class_or_ticker(title: str, ticker: str) -> str:
     """Como classify_asset_class, pero con un fallback: si el titulo no trae ningun
     marcador explicito (ni "stock"/"index"/"commodity"/etc.), revisa si el ticker esta en

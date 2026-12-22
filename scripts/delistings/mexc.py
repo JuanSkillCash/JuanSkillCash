@@ -19,7 +19,7 @@ import requests
 
 from .common import (
     Row, DEFAULT_HEADERS, extract_tickers, extract_tickers_from_body, detect_market,
-    is_noise, parse_delist_datetime, classify_asset_class, html_to_text,
+    is_noise, parse_delist_datetime, classify_asset_class, html_to_text, ExchangeBlocked,
 )
 
 log = logging.getLogger("delistings.mexc")
@@ -47,22 +47,43 @@ def _fetch_article_text(url: str) -> str:
         return ""
 
 
-def fetch(max_pages: int = 3) -> list[Row]:
+def lee_paginas(tmpl: str, max_pages: int) -> list[str]:
+    """HTML de las paginas 1..max_pages de una lista de avisos (tambien la usa newlistings/mexc.py). A ratos MEXC responde
+    con una cadena de redirecciones: se vuelve a intentar con una ventana nueva (hasta 3 veces por pagina), y si una pagina
+    no carga se conserva lo que ya se leyo (antes ese fallo tumbaba el exchange completo esa corrida)."""
     htmls: list[str] = []
     with sync_playwright() as pw:
         browser = pw.chromium.launch()
-        page_obj = browser.new_page(user_agent=DEFAULT_HEADERS["User-Agent"])
+        ctx = browser.new_context(user_agent=DEFAULT_HEADERS["User-Agent"])
         for page in range(1, max_pages + 1):
-            try:
-                page_obj.goto(LIST_URL_TMPL.format(page=page), wait_until="domcontentloaded", timeout=45000)
-                page_obj.wait_for_selector(_ARTICLE_HREF_SEL, timeout=20000)
-            except Exception as e:
-                log.warning(f"[mexc] pagina {page} fallo esperando los links de articulo: {e}")
-                htmls.append(page_obj.content())  # se guarda igual, para el volcado de diagnostico
+            for intento in range(1, 4):
+                hoja = ctx.new_page()
+                try:
+                    hoja.goto(tmpl.format(page=page), wait_until="domcontentloaded", timeout=45000)
+                    hoja.wait_for_selector(_ARTICLE_HREF_SEL, timeout=20000)
+                    htmls.append(hoja.content())
+                    break
+                except Exception as e:
+                    log.warning(f"[mexc] pagina {page}, intento {intento}: {str(e).splitlines()[0]}")
+                    ctx.close()
+                    time.sleep(4 * intento)
+                    ctx = browser.new_context(user_agent=DEFAULT_HEADERS["User-Agent"])
+                finally:
+                    try:
+                        hoja.close()
+                    except Exception:
+                        pass
+            if len(htmls) < page:
                 break
-            htmls.append(page_obj.content())
             time.sleep(0.5)
         browser.close()
+    if not htmls:
+        raise ExchangeBlocked("[mexc] la lista de avisos no cargo en 3 intentos")
+    return htmls
+
+
+def fetch(max_pages: int = 3) -> list[Row]:
+    htmls = lee_paginas(LIST_URL_TMPL, max_pages)
 
     rows: list[Row] = []
     body_fetches_left = MAX_BODY_FETCHES
@@ -85,7 +106,7 @@ def fetch(max_pages: int = 3) -> list[Row]:
             if not href:
                 continue
             url = href if href.startswith("http") else BASE + href
-            if url in seen_urls or not title or is_noise(title):
+            if url in seen_urls or not title or title == "Report Misconduct" or is_noise(title):
                 continue
             seen_urls.add(url)
 
