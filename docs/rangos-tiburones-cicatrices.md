@@ -108,7 +108,7 @@ animación y la tarjeta para compartir en 1400px y 390px.
   Solo a quien tiene Telegram vinculado **Y dijo que sí** (22-dic-2026, Juan: "si no lo autoriza, pues no, sería muy invasivo").
   Conectar Telegram no es permiso. Se pregunta una vez con una ventanita al entrar a Tu Rango o a La Guarida (`skcPreguntaAviso` en
   `29d-core-06c-progreso.js`, `skcAvisoVentana` en `progreso.js`); cerrarla sin contestar = se vuelve a preguntar en 30 días. Se cambia con el
-  interruptor de la sección Racha o el de la ventana de Telegram (cualquier elemento con `data-aviso-racha`). La respuesta se guarda en la cuenta
+  interruptor de la sección Racha o el de la ventana de Telegram (cualquier elemento con `data-aviso="racha"`; lista en `SKC_AVISOS`). La respuesta se guarda en la cuenta
   (`user_metadata.aviso_racha`, sin tablas nuevas). Si no se puede comprobar el permiso, no se escribe. Prueba sin mandar nada:
   lanzar el workflow con `mirar`. Pruebas: `scripts/test_streak_reminder.py`.
 
@@ -141,6 +141,9 @@ animación y la tarjeta para compartir en 1400px y 390px.
   alrededor del tiburón y SIN foco circular que siga el mouse (Juan no los quiso).
 - **"Mi tiburón" + escalera en una sola placa**: tocar un tiburón de la fila cambia el tiburón grande
   (`skcHeroShow`); ya no hay una vista previa aparte abajo.
+- **Avisos de subida y bajada del tiburón: también solo con permiso** (22-dic-2026, Juan): `user_metadata.aviso_tiburon`, misma ventanita que la
+  racha (una sola pregunta con las dos opciones; si ya contestó una, solo pregunta la otra) y su interruptor en "Mi tiburón"
+  (`data-aviso="tiburon"`). El robot lo comprueba con `permiso_de_aviso()` (`scripts/telegram_notify.py`). Pruebas: `scripts/test_avisos_tiburon.py`.
 - **Aviso de BAJADA por Telegram**: el día 1, si el tiburón bajó, el robot dice cuánto operar
   ese mes para recuperarlo (`demotion_text` en `update_bitunix_volume.py`).
 - **La Guarida**:

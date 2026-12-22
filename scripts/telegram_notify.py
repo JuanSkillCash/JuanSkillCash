@@ -32,3 +32,20 @@ def send_telegram_message(bot_token: str, chat_id, text: str) -> bool:
     except requests.RequestException as e:
         log.warning(f"fallo enviando a chat {chat_id}: {e}")
         return False
+
+
+def permiso_de_aviso(supabase_url: str, service_key: str, user_id: str, aviso: str) -> bool | None:
+    """¿La persona dijo que SI a este aviso en la pagina? (user_metadata[aviso] === true; las claves estan en SKC_AVISOS,
+    assets/js/app/29d-core-06c-progreso.js). Conectar Telegram no es permiso (Juan, 22-dic-2026).
+    None = no se pudo comprobar: tampoco se le escribe."""
+    try:
+        resp = requests.get(f"{supabase_url}/auth/v1/admin/users/{user_id}",
+                            headers={"apikey": service_key, "Authorization": f"Bearer {service_key}"}, timeout=20)
+        if resp.status_code != 200:
+            log.warning(f"no se pudo comprobar un permiso ({resp.status_code})")
+            return None
+        datos = resp.json()
+        return ((datos.get("user") or datos).get("user_metadata") or {}).get(aviso) is True
+    except (requests.RequestException, ValueError) as e:
+        log.warning(f"no se pudo comprobar un permiso: {type(e).__name__}")
+        return None

@@ -6325,6 +6325,7 @@ html.g3d-on[data-tono="claro"] :is(#topbarBackBtn,.price-ticker-track,.exchange-
 .skc-aviso-fila{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 14px;border-radius:12px;background:var(--caja, var(--bg2));border:1px solid color-mix(in srgb, var(--accent) 45%, transparent)}
 .skc-aviso-fila[hidden]{display:none}
 #telegramConnected .skc-aviso-fila{margin:12px 0}
+.skc-me > .skc-aviso-fila{margin-top:14px;order:5}
 .skc-aviso-fila b{display:block;font-size:13px;color:var(--white)}
 .skc-aviso-fila span{display:block;margin-top:3px;font-size:12px;color:var(--muted2)}
 .skc-aviso-link{padding:0;border:0;background:none;color:var(--accent);font:inherit;font-weight:700;text-decoration:underline;cursor:pointer}
@@ -6339,11 +6340,23 @@ html.g3d-on[data-tono="claro"] :is(#topbarBackBtn,.price-ticker-track,.exchange-
 .skc-permiso-ic{display:grid;place-items:center;width:54px;height:54px;margin:0 auto 14px;border-radius:14px;font-size:27px;background:color-mix(in srgb, var(--accent) 16%, var(--bg));border:1px solid color-mix(in srgb, var(--accent) 50%, transparent)}
 .skc-permiso-caja h3{margin:0 0 10px;font-size:20px;line-height:1.25;text-wrap:balance;color:var(--white)}
 .skc-permiso-caja p{margin:0;text-wrap:pretty;font-size:14px;line-height:1.55;color:var(--muted2)}
+.skc-permiso-ops{display:grid;gap:10px;margin-top:16px;text-align:left}
+.skc-permiso-op{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:12px;border:1px solid color-mix(in srgb, var(--accent) 45%, transparent);cursor:pointer}
+.skc-permiso-op:has(:checked){border-color:var(--accent);background:color-mix(in srgb, var(--accent) 12%, var(--bg))}
+.skc-permiso-op input{flex:none;width:20px;height:20px;margin:1px 0 0;accent-color:var(--accent);cursor:pointer}
+.skc-permiso-op b{display:block;font-size:14px;line-height:1.35;color:var(--white)}
+.skc-permiso-op i{display:block;margin-top:3px;font-style:normal;font-size:12px;line-height:1.45;color:var(--muted2)}
 .skc-permiso-b{display:flex;gap:10px;margin:20px 0 14px}
 .skc-permiso-b .skc-prog-btn{flex:1;justify-content:center;margin:0;min-height:44px;font-size:14px}
 .skc-permiso-caja small{display:block;text-wrap:balance;font-size:12px;line-height:1.45;color:var(--muted2)}
 .skc-permiso-caja small.is-mal{color:var(--red)}
 .skc-permiso-x{position:absolute;top:6px;right:6px;width:44px;height:44px;border:0;background:none;color:var(--muted2);font-size:16px;cursor:pointer}
-:is(.skc-sw,.skc-aviso-link,.skc-permiso button):focus-visible{outline:2px solid var(--sb-glow, var(--accent));outline-offset:2px}
+:is(.skc-sw,.skc-aviso-link,.skc-permiso button,.skc-permiso input):focus-visible{outline:2px solid var(--sb-glow, var(--accent));outline-offset:2px}
 @keyframes skcPermiso{from{opacity:0}}
 @media(prefers-reduced-motion:reduce){.skc-permiso{animation:none}.skc-sw,.skc-sw::after{transition:none}}
+
+/* ventanas angostas (Mi perfil, Telegram, Bitunix, ruleta, minijuego): en computador las 3 columnas de .calc-head no caben y el titulo quedaba
+   de 0px, invisible (22-dic-2026). Logo arriba y titulo debajo, igual que en celular */
+.modal-overlay:not(.inline-mode) .modal-panel[style*="max-width"] .calc-head{display:block;text-align:center}
+.modal-overlay:not(.inline-mode) .modal-panel[style*="max-width"] .calc-eyebrow{justify-content:center}
+.modal-overlay:not(.inline-mode) .modal-panel[style*="max-width"] .calc-title{margin:4px 0;text-align:center}

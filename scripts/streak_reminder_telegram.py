@@ -7,7 +7,7 @@ cuentan por fecha UTC
 00:00 UTC = 7 p.m. en Colombia.
 
 SOLO CON PERMISO (Juan, 22-dic-2026: "si no lo autoriza, pues no, seria muy invasivo"): se le escribe unicamente a quien dijo
-que si en la pregunta de la pagina (user_metadata.aviso_racha === true, ver skcAvisoRacha* en
+que si en la pregunta de la pagina (user_metadata.aviso_racha === true, ver SKC_AVISOS en
 assets/js/app/29d-core-06c-progreso.js). Conectar Telegram NO basta. Si no se puede comprobar el permiso, no se escribe.
 
 A quien le escribe (ademas, con Telegram vinculado en user_telegram_links):
@@ -33,6 +33,8 @@ import sys
 from datetime import date, datetime, timedelta, timezone
 
 import requests
+
+from telegram_notify import permiso_de_aviso
 
 logging.basicConfig(level=logging.INFO, format="%(levelname)s: %(message)s")
 log = logging.getLogger("streak_reminder_telegram")
@@ -95,17 +97,7 @@ def _get_all(table: str, params: dict) -> list[dict]:
 
 
 def dio_permiso(user_id: str) -> bool | None:
-    """True solo si la persona dijo que SI en la pagina. None = no se pudo comprobar (tampoco se le escribe)."""
-    try:
-        resp = requests.get(f"{SUPABASE_URL}/auth/v1/admin/users/{user_id}", headers=_headers(), timeout=20)
-        if resp.status_code != 200:
-            log.warning(f"no se pudo comprobar un permiso ({resp.status_code})")
-            return None
-        datos = resp.json()
-        return ((datos.get("user") or datos).get("user_metadata") or {}).get("aviso_racha") is True
-    except (requests.RequestException, ValueError) as e:
-        log.warning(f"no se pudo comprobar un permiso: {type(e).__name__}")
-        return None
+    return permiso_de_aviso(SUPABASE_URL, SUPABASE_KEY, user_id, "aviso_racha")
 
 
 def _send(chat_id: int, text: str) -> bool:
