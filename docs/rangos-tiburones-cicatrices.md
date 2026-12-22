@@ -105,7 +105,12 @@ animación y la tarjeta para compartir en 1400px y 390px.
   No tiene horario propio (el de GitHub llegaba horas tarde, con el día ya cerrado): lo lanza el primer paso de
   `update-gate-frequent.yml`, que sí es puntual, y fuera de 20:00–23:59 UTC el script se niega a mandar.
   Racha ≥3 que se corta hoy → aviso; racha ≥3 cortada ayer → "hoy puedes usar el salvavidas".
-  Solo a quien tiene Telegram vinculado.
+  Solo a quien tiene Telegram vinculado **Y dijo que sí** (22-dic-2026, Juan: "si no lo autoriza, pues no, sería muy invasivo").
+  Conectar Telegram no es permiso. Se pregunta una vez con una ventanita al entrar a Tu Rango o a La Guarida (`skcPreguntaAviso` en
+  `29d-core-06c-progreso.js`, `skcAvisoVentana` en `progreso.js`); cerrarla sin contestar = se vuelve a preguntar en 30 días. Se cambia con el
+  interruptor de la sección Racha o el de la ventana de Telegram (cualquier elemento con `data-aviso-racha`). La respuesta se guarda en la cuenta
+  (`user_metadata.aviso_racha`, sin tablas nuevas). Si no se puede comprobar el permiso, no se escribe. Prueba sin mandar nada:
+  lanzar el workflow con `mirar`. Pruebas: `scripts/test_streak_reminder.py`.
 
 ## Ideas para después
 - Marco visible en el ranking de otros usuarios. La clasificación ya muestra la foto de cada tiburón.

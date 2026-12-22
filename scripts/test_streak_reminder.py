@@ -28,7 +28,7 @@ class Resp:
         return self._c
 
 
-def corre(hora, permisos, falla=False):
+def corre(hora, permisos, falla=False, mirar=False):
     """permisos: {usuario: valor de aviso_racha}. Devuelve (salida, [a quien se le escribio], [textos])."""
     textos, chats = [], []
 
@@ -48,7 +48,7 @@ def corre(hora, permisos, falla=False):
     R._get_all = lambda t, p: ([{"user_id": u, "chat_id": u} for u in VISITAS] if "links" in t else
                                [{"user_id": u, "period_key": k} for u, s in VISITAS.items() for k in s])
     R._send = lambda c, t: (chats.append(c), textos.append(t)) and True
-    return R.main(), chats, textos
+    return R.main(mirar), chats, textos
 
 
 ok("nadie dijo que si: no se escribe a nadie", corre(21, {}) == (0, [], []))
@@ -59,5 +59,7 @@ ok("un valor raro no es permiso", corre(21, {"peligro": "true", "cortada": 1})[1
 ok("si no se puede comprobar, no se escribe y sale en error", corre(21, dict.fromkeys(VISITAS, True), falla=True) == (1, [], []))
 ok("fuera de hora no se escribe", all(corre(h, dict.fromkeys(VISITAS, True)) == (1, [], []) for h in (0, 2, 13, 19)))
 ok("el mensaje dice como apagarlo", all("apagar" in t for t in corre(21, dict.fromkeys(VISITAS, True))[2]))
+ok("--mirar no manda nada", corre(13, dict.fromkeys(VISITAS, True), mirar=True) == (0, [], []))
+ok("--mirar se niega a la hora del aviso", corre(21, dict.fromkeys(VISITAS, True), mirar=True) == (1, [], []))
 print(f"{bien} bien, {mal} mal")
 sys.exit(1 if mal else 0)

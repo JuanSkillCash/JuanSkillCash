@@ -296,7 +296,7 @@ function skcToast(text){
 }
 
 /* ===================== pagina "Tu Rango" (/herramientas/progreso) ===================== */
-function skcEnsureProgresoJs(){ return loadScriptOnce('/assets/js/progreso.js?v=5cfd1bb7'); } // ?v= lo pone build_pages.py
+function skcEnsureProgresoJs(){ return loadScriptOnce('/assets/js/progreso.js?v=0749748d'); } // ?v= lo pone build_pages.py
 function skcProgressPageVisible(){ const el = document.getElementById('skcProgressPage'); return !!(el && el.offsetParent); }
 // "Tu Rango" del menu, la tarjeta de identidad, el aviso de cicatriz y "Ver mi progreso" de la
 // animacion llegan aqui: abrir la categoria 'progreso' (en una pagina que no la trae, eso es una
@@ -311,6 +311,7 @@ function skcShowProgressPage(){
   const box = document.getElementById('skcProgressPage');
   if(!box) return;
   if(!box.dataset.painted) box.innerHTML = '<p class="skc-prog-loading">Cargando tu progreso…</p>';
+  skcPreguntaAviso();
   skcEnsureProgresoJs().then(() => {
     if(!currentUser){
       // entrada directa por la URL: la sesion llega un instante despues - no mostrar "bloqueado"
@@ -325,6 +326,69 @@ function skcShowProgressPage(){
 }
 // al cerrar sesion con la pagina abierta: volver a la vista bloqueada (lo llama renderAuthState)
 function skcRefreshProgressPage(){ if(skcProgressPageVisible()) skcShowProgressPage(); }
+
+/* ===================== permiso para el aviso de racha por Telegram (22-dic-2026) =====================
+   Juan: conectar Telegram NO es permiso para escribirle a la gente de su racha. Se pregunta una vez, con una ventanita, al entrar a
+   Tu Rango o a La Guarida (skcAvisoVentana, en progreso.js), y se cambia cuando se quiera con el interruptor de la seccion Racha y el de la
+   ventana de Telegram. La respuesta vive en la cuenta (user_metadata.aviso_racha: true / false; sin ella = no ha contestado = no se le
+   escribe) y la lee scripts/streak_reminder_telegram.py. Cerrar sin contestar = se vuelve a preguntar en 30 dias. */
+const SKC_AVISO_LUEGO = 'skc-aviso-racha-luego';
+function skcAvisoEstado(){ const v = currentUser && (currentUser.user_metadata || {}).aviso_racha; return v === true || v === false ? v : null; }
+async function skcAvisoGuarda(si){
+  const { data, error } = await sbClient.auth.updateUser({ data: { aviso_racha: !!si, aviso_racha_fecha: new Date().toISOString() } });
+  if(error || !data || !data.user) throw error || new Error('sin respuesta');
+  if(currentUser && currentUser.id === data.user.id) currentUser = data.user;
+  skcAvisoPinta();
+}
+const skcAvisoConTelegram = () => !!document.getElementById('openTelegramPillBtn')?.classList.contains('connected');
+function skcAvisoPinta(){ // los interruptores: todo elemento con data-aviso-racha
+  const on = skcAvisoEstado() === true;
+  const nota = !on ? 'Apagado: no te escribo.' : skcAvisoConTelegram() ? 'Te escribo por Telegram, máximo una vez al día.'
+    : 'Falta un paso: <button type="button" class="skc-aviso-link" data-aviso-conectar>conecta tu Telegram</button>';
+  const html = `<div><b>Avísame si mi racha se va a cortar</b><span>${nota}</span></div>` +
+    `<button type="button" class="skc-sw" role="switch" aria-checked="${on}" aria-label="Aviso de racha por Telegram"></button>`;
+  document.querySelectorAll('[data-aviso-racha]').forEach(el => {
+    el.hidden = !currentUser;
+    if(el.dataset.v !== html){ el.dataset.v = html; el.innerHTML = html; }
+  });
+}
+document.addEventListener('click', async e => {
+  if(!e.target.closest) return;
+  if(e.target.closest('[data-aviso-conectar]')){ openTelegramModal(); return; }
+  const sw = e.target.closest('.skc-sw');
+  if(!sw || !currentUser || sw.disabled) return;
+  const si = sw.getAttribute('aria-checked') !== 'true';
+  sw.disabled = true;
+  try{ await skcAvisoGuarda(si); if(si && !skcAvisoConTelegram()) openTelegramModal(); }
+  catch(err){ showWipToast('No se pudo guardar. Revisa tu conexión e intenta otra vez.'); }
+  sw.disabled = false;
+});
+let skcAvisoReloj = 0;
+function skcPreguntaAviso(){ // la llaman Tu Rango y La Guarida cada vez que se muestran; solo pregunta si hace falta y nada mas esta abierto
+  clearTimeout(skcAvisoReloj);
+  let n = 0;
+  const aqui = () => categoryDetailView.style.display === 'block' && ['progreso', 'rangos'].includes(categoryDetailView.dataset.activeCategory);
+  const falta = () => {
+    let t = 0; try{ t = Number(localStorage.getItem(SKC_AVISO_LUEGO)) || 0; }catch(e){}
+    return skcAvisoEstado() === null && Date.now() - t > 30 * SKC_DAY;
+  };
+  const ocupado = () => !currentUser || document.hidden || (document.documentElement.classList.contains('g3d-on') && !(window.__g3d && window.__g3d())) ||
+    !!document.querySelector('.modal-overlay.open:not(.inline-mode), .skc-evo, .share-card-overlay, .gv-pregunta, #toolDetailSlot .tool-detail-card, .sidebar.mobile-open');
+  const mira = async () => {
+    if(!aqui() || (window.skcAuthDone && !currentUser) || (currentUser && !falta())) return;
+    if(ocupado()){ if(++n < 25) skcAvisoReloj = setTimeout(mira, 1000); return; }
+    try{
+      // pudo contestar en otro aparato: se mira lo guardado en la cuenta antes de preguntar. Sin conexion no se pregunta
+      const uid = currentUser.id, { data, error } = await sbClient.auth.getUser();
+      if(error || !data || !data.user || !currentUser || currentUser.id !== uid || data.user.id !== uid) return;
+      currentUser = data.user; skcAvisoPinta();
+      if(!falta()) return;
+      await skcEnsureProgresoJs();
+      if(aqui() && currentUser && !ocupado()) skcAvisoVentana();
+    }catch(e){ /* otro dia sera */ }
+  };
+  skcAvisoReloj = setTimeout(mira, 1400);
+}
 
 (function skcWireProgress(){
   const card = document.getElementById('sbIdentityUser');

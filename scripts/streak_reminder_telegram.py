@@ -20,6 +20,9 @@ Los dias tapados con salvavidas ('streak_shield') cuentan como visitados, igual 
 Un solo mensaje por persona por corrida; un fallo de Telegram nunca tumba la corrida. Fuera de HORAS_UTC se niega a
 mandar: el texto dice "antes de las 7 p.m." y a otra hora seria mentira.
 
+--mirar: no manda nada; solo cuenta cuantos dieron permiso y a cuantos les tocaria (a cualquier hora menos en HORAS_UTC,
+porque una corrida de prueba ahi haria creer a update-gate-frequent.yml que el aviso de hoy ya salio).
+
 Variables de entorno: SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, TELEGRAM_BOT_TOKEN
 """
 from __future__ import annotations
@@ -118,12 +121,15 @@ def _send(chat_id: int, text: str) -> bool:
         return False
 
 
-def main() -> int:
+def main(mirar: bool = False) -> int:
     if not (SUPABASE_URL and SUPABASE_KEY and TELEGRAM_BOT_TOKEN):
         log.error("faltan SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY / TELEGRAM_BOT_TOKEN")
         return 1
     ahora = datetime.now(timezone.utc)
-    if ahora.hour not in HORAS_UTC:
+    if mirar and ahora.hour in HORAS_UTC:
+        log.error("--mirar no se usa a la hora del aviso")
+        return 1
+    if not mirar and ahora.hour not in HORAS_UTC:
         log.error(f"son las {ahora:%H:%M} UTC: fuera de hora, no se manda nada")
         return 1
     today = ahora.date()
@@ -144,6 +150,12 @@ def main() -> int:
         })
         for r in rows:
             days_by_user.setdefault(r["user_id"], set()).add(r["period_key"])
+    if mirar:
+        permisos = [dio_permiso(l["user_id"]) for l in links]
+        toca = sum(1 for l in links if reminder_for(days_by_user.get(l["user_id"], set()), today))
+        log.info(f"solo mirar: {len(links)} con telegram, {permisos.count(True)} con permiso, {permisos.count(False)} sin permiso, "
+                 f"{permisos.count(None)} sin poder comprobarlo; a esta hora les tocaria a {toca}")
+        return 1 if None in permisos else 0
     sent = sin_permiso = sin_saber = 0
     for l in links:
         msg = reminder_for(days_by_user.get(l["user_id"], set()), today)
@@ -162,4 +174,4 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(main("--mirar" in sys.argv))

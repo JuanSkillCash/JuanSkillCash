@@ -248,6 +248,7 @@ function guaridaVista(v){
   if(back){ back.dataset.txt = back.dataset.txt || back.textContent; back.textContent = !v ? back.dataset.txt : '← Volver a ' + (padre ? GUARIDA_VISTAS[padre][0] : 'La Guarida'); }
   if(v) setPageTitle(GUARIDA_VISTAS[v][0]);
   if(typeof window.guarida3dVista === 'function') window.guarida3dVista(v); // version Simple o 3D (29e-guarida3d.js)
+  if(typeof skcPreguntaAviso === 'function') skcPreguntaAviso(); // ¿aviso de racha por Telegram? (29d-core-06c-progreso.js)
 }
 function guaridaSube(){ // un paso atras dentro de La Guarida; false = ya estaba en la pantalla principal
   if(typeof window.guarida3dSube === 'function' && window.guarida3dSube()) return true; // en la 3D: de una sala al mapa
