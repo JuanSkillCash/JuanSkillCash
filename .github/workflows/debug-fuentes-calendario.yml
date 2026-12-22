@@ -16,6 +16,9 @@ jobs:
     timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
-      - run: node scripts/test_calendario_worker.mjs --vivo
+      - run: |
+          for q in '?debug=1' '?desde=2026-12-28&hasta=2027-01-03&debug=1'; do
+            echo "== $q"; curl -s -m 40 -w '\n%{http_code} %{time_total}s\n' "$U/$q" | cut -c1-6000
+          done
         env:
-          FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
+          U: https://017d14bb-skillcash-calendario.juanchodigital86.workers.dev
