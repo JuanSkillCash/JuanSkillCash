@@ -4854,6 +4854,280 @@ body:has(.sidebar.mobile-open) #pwaInstallBtn{display:none !important}
   .sb-brand-shark,.sb-top .sb-toggle,.sb-identity-row,.sb-dock-btn,.sb-item-section,.sb-cat-label{transition:none !important}
 }
 
+/* ===================== MENU LATERAL - ACABADO PREMIUM "CRISTAL OPTICO" (Juan, dic-2026) =====================
+   SOLO materiales: fondos, bordes, sombras, luz y transiciones. Ninguna regla de aqui cambia medidas,
+   posiciones, textos ni iconos (comprobado elemento por elemento antes/despues). Todo sale del tema activo. Los degradados no se pueden animar: los hover animan sombras/opacidad. */
+/* OCEANIC LUXURY: paleta oficial de la plataforma (Juan, 22-dic-2026). UNICA definicion: cualquier otra
+   parte del sitio que la adopte debe usar estas variables, no repetir los hex. */
+:root{
+  --oceanic-abismo:#07152B;      /* fondo */
+  --oceanic-cristal:#0D2341;     /* paneles */
+  --oceanic-acero:#163354;       /* superficies elevadas */
+  --oceanic-electrico:#36A9E8;   /* acentos: iconos, indicadores, enlaces, activo. NO textos normales */
+  --oceanic-hielo:#8CCCF4;       /* reflejos */
+  --oceanic-borde:#31577C;
+  --oceanic-texto:#FFFFFF;       /* titulos, nombres de herramientas, texto principal */
+  --oceanic-texto2:#D6E2F0;
+  --oceanic-texto3:#A9BBD0;
+}
+/* papeles de material del menu, derivados del tema activo */
+.sidebar{
+  --sb-steel:color-mix(in srgb, var(--sb-glow) 55%, var(--accent));  /* luz */
+  --sb-ice:#ffffff;                                                  /* reflejos */
+  --sb-hi2:rgba(255,255,255,.7);
+  --sb-sh:rgba(34,48,78,.2);
+  --sb-sh2:rgba(34,48,78,.11);
+  --sb-bar:color-mix(in srgb, var(--sb-base) 97%, var(--sb-steel));  /* cristal, parte alta */
+  --sb-pie:var(--sb-base);                                           /* cristal, parte honda */
+  --sb-lo:color-mix(in srgb, var(--sb-base) 88%, var(--sb-steel));   /* lado en sombra de las piezas */
+  --sb-top-lit:#ffffff;                                              /* lado iluminado de las piezas */
+  --sb-borde:color-mix(in srgb, var(--sb-steel) 46%, var(--sb-base));/* metal */
+  --sb-barra:var(--cat-cyan);                                        /* barra de progreso */
+}
+:root:not([data-tono="claro"]) .sidebar{
+  --sb-ice:color-mix(in srgb, var(--sb-glow) 38%, #ffffff);
+  --sb-hi2:color-mix(in srgb, var(--sb-ice) 13%, transparent);
+  --sb-sh:rgba(0,2,10,.62);
+  --sb-sh2:rgba(0,2,10,.4);
+  --sb-bar:color-mix(in srgb, var(--sb-base) 95%, var(--sb-steel));
+  --sb-pie:color-mix(in srgb, var(--sb-base) 84%, #000);
+  --sb-lo:color-mix(in srgb, var(--sb-base) 55%, #000);
+  --sb-top-lit:color-mix(in srgb, var(--sb-base) 86%, var(--sb-steel));
+}
+/* tema Original = Oceanic Luxury. applySkcTheme no marca que tema esta puesto: sin --accent en linea es el
+   de fabrica; si se vuelve a elegir desde el selector queda en linea con su acento (#5b8def). Si ese acento
+   cambia en SKC_THEMES, cambiarlo tambien aqui. Los demas temas conservan sus colores. */
+:root:is(:not([style*="--accent"]),[style*="--accent: #5b8def"]) .sidebar{
+  --sb-base:var(--oceanic-cristal);--sb-bar:var(--oceanic-cristal);--sb-pie:var(--oceanic-abismo);--sb-lo:var(--oceanic-abismo);
+  --sb-top-lit:var(--oceanic-acero);--sb-borde:var(--oceanic-borde);
+  --sb-glow:var(--oceanic-electrico);--sb-steel:var(--oceanic-electrico);--sb-title:var(--oceanic-electrico);--accent:var(--oceanic-electrico);
+  --sb-ice:var(--oceanic-hielo);--sb-barra:var(--oceanic-electrico);
+  --sb-titulo:var(--oceanic-texto);--white:var(--oceanic-texto);--muted2:var(--oceanic-texto2);--muted:var(--oceanic-texto3);
+}
+
+/* ---- cuerpo: cristal multicapa (luz de arriba, luz lateral, fondo hondo) + canto metalico ---- */
+.sidebar{
+  background:
+    radial-gradient(120% 120px at 22% 0, color-mix(in srgb, var(--sb-steel) 14%, transparent) 0%, transparent 100%) padding-box,
+    linear-gradient(90deg, color-mix(in srgb, var(--sb-steel) 7%, transparent) 0, transparent 30px, transparent calc(100% - 22px), color-mix(in srgb, var(--sb-steel) 4%, transparent) 100%) padding-box,
+    linear-gradient(180deg, color-mix(in srgb, var(--sb-bar) 95%, transparent) 0, color-mix(in srgb, var(--sb-bar) 95%, transparent) 36%, color-mix(in srgb, var(--sb-pie) 96%, transparent) 100%) padding-box,
+    linear-gradient(158deg,
+      color-mix(in srgb, var(--sb-ice) 88%, transparent) 0%,
+      color-mix(in srgb, var(--sb-steel) 45%, var(--sb-borde)) 10%,
+      var(--sb-borde) 28%,
+      color-mix(in srgb, var(--sb-borde) 72%, var(--sb-pie)) 54%,
+      var(--sb-borde) 78%,
+      color-mix(in srgb, var(--sb-borde) 80%, var(--sb-pie)) 90%,
+      color-mix(in srgb, var(--sb-ice) 62%, transparent) 100%) border-box !important;
+  backdrop-filter:none;-webkit-backdrop-filter:none;   /* cristal simulado: casi solido, sin costo de desenfoque */
+  box-shadow:
+    0 0 0 1px var(--sb-sh2),
+    0 2px 5px var(--sb-sh2),
+    0 18px 36px -14px var(--sb-sh),
+    0 44px 80px -28px var(--sb-sh),
+    0 0 34px -12px color-mix(in srgb, var(--sb-steel) 42%, transparent) !important;
+}
+/* segunda lamina del cristal: borde interior fino + brillo del canto superior. Es "sticky" de alto
+   completo con margen negativo igual (ocupa 0 px), asi queda quieta sobre las barras fijas al bajar. */
+.sidebar::before{
+  content:'';position:sticky;top:0;z-index:9;flex-shrink:0;pointer-events:none;
+  --sb-alto:calc(100vh - 30px);height:var(--sb-alto);margin-bottom:calc(-1 * var(--sb-alto));
+  border-radius:25px;box-sizing:border-box;
+  background:
+    radial-gradient(46% 1px at 34% 0, var(--sb-ice), transparent) top/100% 1px no-repeat,
+    radial-gradient(60% 1px at 62% 100%, color-mix(in srgb, var(--sb-ice) 55%, transparent), transparent) bottom/100% 1px no-repeat;
+  box-shadow:
+    inset 0 0 0 3px color-mix(in srgb, var(--sb-steel) 5%, transparent),
+    inset 0 0 0 4px color-mix(in srgb, var(--sb-ice) 9%, transparent),
+    inset 0 1px 0 var(--sb-hi2),
+    inset 14px 0 22px -18px color-mix(in srgb, var(--sb-steel) 36%, transparent),
+    inset 0 -26px 34px -26px var(--sb-sh2);
+}
+@media (min-width:861px){ .sidebar.collapsed::before{display:none} }
+@media (max-width:860px){
+  .sidebar::before{--sb-alto:calc(100dvh - 22px);border-radius:23px}
+}
+
+/* barras fijas (botones y buscador): mismo cristal del panel y bordes difuminados, sin el corte recto */
+.sb-top{background:linear-gradient(180deg, color-mix(in srgb, var(--sb-steel) 13%, transparent) 0%, color-mix(in srgb, var(--sb-steel) 5%, transparent) 100%), var(--sb-bar)}
+.sb-top::after{content:'';position:absolute;left:0;right:0;top:100%;height:16px;pointer-events:none;
+  background:linear-gradient(180deg, color-mix(in srgb, var(--sb-bar) 95%, var(--sb-steel)) 0, color-mix(in srgb, var(--sb-bar) 97%, var(--sb-steel)) 11px, transparent 100%)}
+.sb-search-wrap{background:linear-gradient(180deg, transparent 0, var(--sb-bar) 10px)}
+.sb-search-wrap::after{content:'';position:absolute;left:0;right:0;top:100%;height:12px;pointer-events:none;
+  background:linear-gradient(180deg, var(--sb-bar), transparent)}
+
+/* ---- controles circulares (inicio, contraer, expandir y los 4 de abajo): cristal + bisel de metal ---- */
+.sb-top .sb-home-btn,.sb-top .sb-toggle,.sb-search-wrap .sb-cat-toggle-all,.sb-dock-btn{
+  border:1px solid transparent !important;
+  background:
+    radial-gradient(75% 48% at 50% 6%, color-mix(in srgb, var(--sb-ice) 20%, transparent) 0%, transparent 100%) padding-box,
+    linear-gradient(180deg, var(--sb-top-lit) 0%, var(--sb-lo) 78%, color-mix(in srgb, var(--sb-lo) 86%, var(--sb-steel)) 100%) padding-box,
+    linear-gradient(155deg,
+      color-mix(in srgb, var(--sb-ice) 82%, var(--sb-borde)) 0%,
+      var(--sb-borde) 26%,
+      color-mix(in srgb, var(--sb-borde) 70%, var(--sb-lo)) 58%,
+      color-mix(in srgb, var(--sb-borde) 62%, var(--sb-steel)) 100%) border-box !important;
+  color:var(--muted2);
+  box-shadow:
+    inset 0 0 0 1.5px var(--sb-sh2),
+    inset 0 0 12px 0 color-mix(in srgb, var(--sb-steel) 0%, transparent),
+    0 1px 0 var(--sb-hi2),
+    0 5px 11px -3px var(--sb-sh),
+    0 0 0 0 color-mix(in srgb, var(--sb-steel) 0%, transparent) !important;
+  transition:color .28s ease,box-shadow .28s ease;
+}
+:is(.sb-top .sb-home-btn,.sb-top .sb-toggle,.sb-search-wrap .sb-cat-toggle-all,.sb-dock-btn):is(:hover,:focus-visible){
+  color:var(--white);
+  box-shadow:
+    inset 0 0 0 1.5px var(--sb-sh2),
+    inset 0 0 13px 1px color-mix(in srgb, var(--sb-steel) 46%, transparent),
+    0 1px 0 var(--sb-hi2),
+    0 6px 14px -3px var(--sb-sh),
+    0 0 13px -2px color-mix(in srgb, var(--sb-steel) 42%, transparent) !important;
+}
+:is(.sb-top .sb-home-btn,.sb-top .sb-toggle,.sb-search-wrap .sb-cat-toggle-all,.sb-dock-btn):focus-visible{outline:2px solid color-mix(in srgb, var(--sb-glow) 70%, transparent);outline-offset:2px}
+:is(.sb-top .sb-home-btn,.sb-top .sb-toggle,.sb-search-wrap .sb-cat-toggle-all,.sb-dock-btn):active{
+  box-shadow:
+    inset 0 2px 6px 1px var(--sb-sh),
+    inset 0 0 12px 0 color-mix(in srgb, var(--sb-steel) 34%, transparent),
+    0 1px 0 var(--sb-hi2),
+    0 1px 3px -1px var(--sb-sh),
+    0 0 8px -2px color-mix(in srgb, var(--sb-steel) 30%, transparent) !important;
+}
+
+/* ---- tarjeta de identidad: cristal oscuro biselado ---- */
+.sb-identity-row,.sb-identity-card{
+  border:1px solid transparent !important;
+  background:
+    linear-gradient(116deg, transparent 20%, color-mix(in srgb, var(--sb-ice) 7%, transparent) 31%, color-mix(in srgb, var(--sb-ice) 2%, transparent) 43%, transparent 43.4%) padding-box,
+    radial-gradient(95% 78% at 14% 0, color-mix(in srgb, var(--sb-steel) 22%, transparent) 0%, transparent 100%) padding-box,
+    linear-gradient(180deg, color-mix(in srgb, var(--sb-top-lit) 45%, var(--sb-lo)) 0%, var(--sb-lo) 100%) padding-box,
+    linear-gradient(150deg,
+      color-mix(in srgb, var(--sb-ice) 82%, var(--sb-borde)) 0%,
+      var(--sb-borde) 16%,
+      color-mix(in srgb, var(--sb-borde) 74%, var(--sb-lo)) 48%,
+      var(--sb-borde) 80%,
+      color-mix(in srgb, var(--sb-borde) 58%, var(--sb-steel)) 100%) border-box !important;
+  box-shadow:
+    inset 0 1px 0 var(--sb-hi2),
+    inset 0 0 0 2px var(--sb-sh2),
+    inset 0 -20px 30px -20px color-mix(in srgb, var(--sb-steel) 24%, transparent),
+    inset 0 0 0 0 color-mix(in srgb, var(--sb-steel) 0%, transparent) !important;
+  transition:box-shadow .3s ease !important;
+}
+.sb-identity-row:hover,.sb-identity-row:focus-visible,#sbIdentityUser:hover,#sbIdentityUser:focus-visible{
+  border-color:transparent !important;
+  box-shadow:
+    inset 0 1px 0 var(--sb-hi2),
+    inset 0 0 0 2px var(--sb-sh2),
+    inset 0 -20px 34px -16px color-mix(in srgb, var(--sb-steel) 38%, transparent),
+    inset 0 0 26px 0 color-mix(in srgb, var(--sb-steel) 16%, transparent) !important;
+}
+.sb-identity-name{text-shadow:0 1px 2px var(--sb-sh2)}
+.sb-identity-meta{border-image:linear-gradient(90deg, color-mix(in srgb, var(--sb-steel) 62%, transparent), color-mix(in srgb, var(--sb-steel) 30%, transparent) 60%, transparent) 1}
+.sb-identity-meta-value{color:color-mix(in srgb, var(--white) 88%, var(--muted2))}
+.sb-identity-avatar--guest{border-color:color-mix(in srgb, var(--sb-steel) 50%, transparent);
+  background:radial-gradient(80% 60% at 50% 10%, color-mix(in srgb, var(--sb-steel) 26%, transparent), transparent), var(--sb-lo)}
+/* aro de la foto: el color lo sigue poniendo el rango ([data-skc-rank]); aqui solo se vuelve metal.
+   El brillo va en un aro aparte, por fuera de la foto (mascara desde 22px): la imagen no se toca. */
+#sbIdentityAvatar[data-skc-rank]{box-shadow:
+  0 0 0 3px color-mix(in srgb, var(--rk) 34%, var(--sb-lo)),
+  0 0 0 4px color-mix(in srgb, var(--rk) 62%, var(--sb-lo)),
+  0 5px 12px 2px var(--sb-sh),
+  0 0 16px 1px color-mix(in srgb, var(--rk) 20%, transparent) !important}
+#sbIdentityAvatar[data-skc-rank="6"]{--rk:#dba544}
+.sb-identity-card-top{position:relative}
+.sb-identity-card-top:has(> #sbIdentityAvatar[data-skc-rank])::after{
+  content:'';position:absolute;left:-4px;top:50%;width:56px;height:56px;margin-top:-28px;border-radius:50%;pointer-events:none;
+  background:conic-gradient(from 300deg, rgba(255,250,232,.85), rgba(255,250,232,.12) 42deg, rgba(0,0,0,.3) 110deg, rgba(0,0,0,.42) 160deg, rgba(255,250,232,.5) 205deg, rgba(0,0,0,.24) 250deg, rgba(0,0,0,.1) 305deg, rgba(255,250,232,.85));
+  -webkit-mask:radial-gradient(circle, transparent 22px, #000 22.6px);mask:radial-gradient(circle, transparent 22px, #000 22.6px)}
+/* progreso: canal hundido + barra con volumen (mismo color y mismas medidas) */
+.sb-identity-progress-track{background:color-mix(in srgb, var(--sb-lo) 70%, var(--muted));
+  box-shadow:inset 0 1px 2px var(--sb-sh),0 1px 0 var(--sb-hi2)}
+:root:not([data-tono="claro"]) .sb-identity-progress-track{background:color-mix(in srgb, var(--sb-lo) 88%, var(--sb-steel))}
+.sb-identity-progress-fill{background-color:color-mix(in srgb, var(--sb-barra) 78%, var(--sb-lo));
+  background-image:linear-gradient(90deg, rgba(0,0,0,.26), transparent 55%, rgba(255,255,255,.3) 100%),linear-gradient(180deg, rgba(255,255,255,.42) 0, rgba(255,255,255,.05) 45%, rgba(0,0,0,.24) 100%)}
+.sb-identity-more{transition:color .25s ease}
+#sbIdentityUser:hover .sb-identity-more{color:color-mix(in srgb, var(--sb-glow) 65%, var(--white))}
+
+/* ---- buscador: ranura tallada en el cristal ---- */
+.sb-search-wrap input{
+  border:1px solid transparent !important;
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--sb-lo) 92%, #000) 0%, var(--sb-lo) 45%, color-mix(in srgb, var(--sb-lo) 86%, var(--sb-steel)) 100%) padding-box,
+    linear-gradient(180deg,
+      color-mix(in srgb, var(--sb-borde) 60%, var(--sb-lo)) 0%,
+      var(--sb-borde) 60%,
+      color-mix(in srgb, var(--sb-borde) 58%, var(--sb-ice)) 100%) border-box !important;
+  box-shadow:inset 0 2px 5px var(--sb-sh),inset 0 0 0 0 color-mix(in srgb, var(--sb-steel) 0%, transparent),0 1px 0 var(--sb-hi2),0 0 0 0 color-mix(in srgb, var(--sb-steel) 0%, transparent);
+  caret-color:var(--sb-glow);transition:box-shadow .28s ease;
+}
+.sb-search-wrap input::placeholder{color:var(--muted);opacity:1}
+.sb-search-wrap input:hover{box-shadow:inset 0 2px 5px var(--sb-sh),inset 0 0 14px 0 color-mix(in srgb, var(--sb-steel) 18%, transparent),0 1px 0 var(--sb-hi2),0 0 0 0 color-mix(in srgb, var(--sb-steel) 0%, transparent)}
+.sb-search-wrap input:focus{border-color:transparent !important;
+  box-shadow:inset 0 2px 5px var(--sb-sh),inset 0 0 16px 0 color-mix(in srgb, var(--sb-steel) 26%, transparent),0 0 0 1px color-mix(in srgb, var(--sb-steel) 78%, transparent),0 0 14px 0 color-mix(in srgb, var(--sb-steel) 26%, transparent)}
+.sb-search-icon{z-index:1;color:color-mix(in srgb, var(--sb-steel) 45%, var(--muted));transition:color .28s ease}
+.sb-search-wrap:focus-within .sb-search-icon{color:var(--sb-glow)}
+
+/* ---- titulos de seccion: punto como piedra de luz engastada ---- */
+.sb-cat-label:is([data-category="__herramientas"],[data-category="__comunidad"],[data-category="eventos"],[data-category="__ayuda"]){color:var(--sb-titulo, var(--sb-title)) !important;text-shadow:0 1px 2px var(--sb-sh2)}
+.sb-cat-label:is([data-category="__herramientas"],[data-category="__comunidad"],[data-category="eventos"],[data-category="__ayuda"])::before{
+  background:radial-gradient(circle at 36% 30%, color-mix(in srgb, var(--sb-title) 25%, #fff) 0%, var(--sb-title) 46%, color-mix(in srgb, var(--sb-title) 62%, #000) 100%);
+  box-shadow:0 0 0 2px color-mix(in srgb, var(--sb-title) 15%, transparent),0 0 9px color-mix(in srgb, var(--sb-title) 44%, transparent)}
+
+/* ---- opciones: al pasar el cursor "se enciende" una lamina de cristal detras (::before, por opacidad) ---- */
+.sb-cat-label:not([data-category^="__"]):not([data-category="eventos"]),.sb-item-section{position:relative;isolation:isolate}
+.sb-cat-label:not([data-category^="__"]):not([data-category="eventos"])::before,.sb-item-section::before{
+  content:'';position:absolute;inset:-1px;z-index:-1;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .28s ease;
+  background:
+    radial-gradient(70% 130% at 0 50%, color-mix(in srgb, var(--sb-steel) 20%, transparent), transparent 100%),
+    linear-gradient(180deg, color-mix(in srgb, var(--sb-ice) 7%, transparent), color-mix(in srgb, var(--sb-steel) 5%, transparent));
+  box-shadow:inset 0 1px 0 var(--sb-hi2),inset 0 0 0 1px color-mix(in srgb, var(--sb-steel) 17%, transparent),inset 0 -1px 0 var(--sb-sh2)}
+.sb-cat-label:not([data-category^="__"]):not([data-category="eventos"]):hover,.sb-item-section:hover{background:none !important;border-color:transparent}
+:is(.sb-cat-label:not([data-category^="__"]):not([data-category="eventos"]),.sb-item-section):is(:hover,:focus-visible)::before{opacity:1}
+.sb-item-section.locked:hover::before{opacity:.35}
+.sb-line-icon{color:color-mix(in srgb, var(--sb-steel) 62%, var(--sb-ice));
+  filter:drop-shadow(0 1px 1px var(--sb-sh2)) drop-shadow(0 0 4px color-mix(in srgb, var(--sb-steel) 26%, transparent));transition:color .28s ease}
+:root[data-tono="claro"] .sb-line-icon{color:color-mix(in srgb, var(--sb-steel) 72%, var(--white));filter:none}
+:is(.sb-cat-label,.sb-item-section):hover::after{border-color:color-mix(in srgb, var(--sb-glow) 70%, var(--white)) !important}
+/* seleccionado: lamina encendida + filo de luz a la izquierda */
+.sb-item.active,.sb-cat-label.tool-open:not([data-category^="__"]):not([data-category="eventos"]){
+  background:
+    linear-gradient(180deg, transparent, var(--sb-glow) 28%, color-mix(in srgb, var(--sb-glow) 60%, var(--sb-ice)) 50%, var(--sb-glow) 72%, transparent) 0 50%/2px 70% no-repeat,
+    radial-gradient(80% 150% at 0 50%, color-mix(in srgb, var(--sb-steel) 30%, transparent), transparent 100%),
+    linear-gradient(180deg, color-mix(in srgb, var(--sb-steel) 12%, transparent), color-mix(in srgb, var(--sb-steel) 6%, transparent)) !important;
+  border-color:color-mix(in srgb, var(--sb-steel) 32%, transparent) !important;
+  box-shadow:inset 0 1px 0 var(--sb-hi2),inset 0 -8px 14px -10px var(--sb-sh2),inset 12px 0 16px -12px color-mix(in srgb, var(--sb-glow) 48%, transparent)}
+.sb-item:not(.sb-item-section):not(.active):not(.locked):hover{background:linear-gradient(90deg, color-mix(in srgb, var(--sb-steel) 14%, transparent), color-mix(in srgb, var(--sb-steel) 4%, transparent));border-color:color-mix(in srgb, var(--sb-steel) 15%, transparent)}
+.sb-bottom{border-image:linear-gradient(90deg, transparent, color-mix(in srgb, var(--sb-steel) 42%, transparent) 50%, transparent) 1}
+
+/* ---- base inferior: placa de cristal sobre la que van los 4 controles ----
+   La "falda" que tapa el texto que pasa por debajo ahora la pinta border-image (no ocupa espacio) y el
+   ::before es la placa: antes la falda quedaba ENCIMA de la placa y la escondia. */
+.sb-dock{
+  background:none;border-color:transparent;box-shadow:none;
+  border-image:linear-gradient(180deg, transparent 0, var(--sb-pie) 20px) 0 fill / 0 / 18px 13px 12px;
+}
+.sb-dock::before{
+  left:-1px;right:-1px;top:-1px;bottom:-1px;border-radius:20px;border:1px solid transparent;
+  background:
+    radial-gradient(70% 60% at 50% 0, color-mix(in srgb, var(--sb-steel) 18%, transparent), transparent 100%) padding-box,
+    linear-gradient(180deg, color-mix(in srgb, var(--sb-top-lit) 60%, var(--sb-lo)), var(--sb-lo)) padding-box,
+    linear-gradient(165deg,
+      color-mix(in srgb, var(--sb-ice) 60%, var(--sb-borde)) 0%,
+      var(--sb-borde) 24%,
+      color-mix(in srgb, var(--sb-borde) 66%, var(--sb-lo)) 62%,
+      var(--sb-borde) 100%) border-box;
+  box-shadow:inset 0 1px 0 var(--sb-hi2),0 -6px 18px -8px var(--sb-sh2),0 8px 16px -10px var(--sb-sh)}
+.sb-dock::after{
+  background:linear-gradient(90deg, color-mix(in srgb, var(--sb-steel) 30%, transparent), var(--sb-glow) 35%, color-mix(in srgb, var(--sb-glow) 60%, var(--sb-ice)) 50%, var(--sb-glow) 65%, color-mix(in srgb, var(--sb-steel) 30%, transparent));
+  box-shadow:0 0 9px color-mix(in srgb, var(--sb-steel) 48%, transparent)}
+@media (prefers-reduced-motion: reduce){
+  .sb-top .sb-home-btn,.sb-top .sb-toggle,.sb-search-wrap .sb-cat-toggle-all,.sb-dock-btn,.sb-identity-row,.sb-identity-card,.sb-identity-more,
+  .sb-search-wrap input,.sb-search-icon,.sb-line-icon,.sb-cat-label::before,.sb-item-section::before{transition:none !important}
+}
+/* ===================== fin del acabado premium del menu lateral ===================== */
+
 /* Sonar de Mercado > Calendario economico: la tarjeta prestada de Noticias (ver mountEconCalendar) ya
    tiene arriba el titulo grande del panel - sin esto el titulo "Calendario Economico" salia repetido */
 #econCalHost .events-card-topbar,#econCalHost .events-card-head{display:none}

@@ -120,6 +120,16 @@ Ejemplo ya aplicado (ícono de llave, Herencia Digital en Blindaje):
 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="7" cy="7" r="4"/><line x1="10" y1="10" x2="20" y2="20"/><line x1="14" y1="14" x2="16.3" y2="11.7"/><line x1="17" y1="17" x2="19.3" y2="14.7"/></svg>
 ```
 
+## Identidad "Oceanic Luxury" y acabado del menú lateral (22-dic-2026)
+
+Paleta oficial de la plataforma, definida UNA sola vez en `app.css` como `--oceanic-*` (abismo, cristal, acero, eléctrico,
+hielo, borde, texto/2/3): usar esas variables, nunca repetir los hex. Textos y títulos en blanco; el azul eléctrico solo para
+iconos, indicadores, enlaces y estados activos. Por ahora la usa el menú lateral (bloque "MENU LATERAL - ACABADO PREMIUM")
+y SOLO en el tema Original; los otros 10 temas conservan sus colores. El tema Original se reconoce por
+`[style*="--accent: #5b8def"]`: si ese acento cambia en `SKC_THEMES`, cambiarlo también en ese selector.
+El acabado es solo material (cristal simulado, sin `backdrop-filter`): Juan pidió NO cambiar medidas, posiciones, textos,
+íconos ni el tiburón. Las barras fijas del menú usan `--sb-bar`, igual al color del panel, para que no se vea un corte.
+
 ## Degradado de las "cajas" (`--grad-caja`)
 
 Variable en `:root` reusada en 6 secciones de la home (categorías, panorama
