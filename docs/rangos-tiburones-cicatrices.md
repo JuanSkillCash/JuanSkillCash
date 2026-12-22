@@ -32,9 +32,8 @@ cambió el estilo de la piel en el Megalodón y Juan lo rechazó.
 - **Salvavidas**: si AYER falta y ANTEAYER está, ofrece tapar ayer por 150 Sharkoins
   (fila `streak_shield`, `period_key` = la fecha tapada, amount -150; el trigger de saldo
   de la base bloquea si no alcanza).
-- Cicatrices (18 niveles en total): Fiel a la Manada (7/30/100 visitas), Racha Imparable
-  (3/7/30), Cerebro de Tiburón (trivias 1/10/50), Cazador Arcade (minijuego 1/10/30),
-  Coleccionista (compras 1/5/15, sin boletos de rifa) + 3 de un solo nivel: Identidad Propia
+- Cicatrices: Fiel a la Manada (7/30/100 visitas), Racha Imparable
+  (3/7/30), Cerebro de Tiburón (trivias 1/10/50), Coleccionista (compras 1/5/15, sin boletos de rifa) + 3 de un solo nivel: Identidad Propia
   (perfil), Radio de la Manada (Telegram), Aguas Profundas (Bitunix).
 
 ## Qué hay (Fase 1, hecha)
@@ -108,7 +107,7 @@ animación y la tarjeta para compartir en 1400px y 390px.
   Solo a quien tiene Telegram vinculado **Y dijo que sí** (22-dic-2026, Juan: "si no lo autoriza, pues no, sería muy invasivo").
   Conectar Telegram no es permiso. Se pregunta una vez con una ventanita al entrar a Tu Rango o a La Guarida (`skcPreguntaAviso` en
   `29d-core-06c-progreso.js`, `skcAvisoVentana` en `progreso.js`); cerrarla sin contestar = se vuelve a preguntar en 30 días. Se cambia con el
-  interruptor de la sección Racha o el de la ventana de Telegram (cualquier elemento con `data-aviso-racha`). La respuesta se guarda en la cuenta
+  interruptor de la sección Racha o el de la ventana de Telegram (cualquier elemento con `data-aviso="racha"`; lista en `SKC_AVISOS`). La respuesta se guarda en la cuenta
   (`user_metadata.aviso_racha`, sin tablas nuevas). Si no se puede comprobar el permiso, no se escribe. Prueba sin mandar nada:
   lanzar el workflow con `mirar`. Pruebas: `scripts/test_streak_reminder.py`.
 
@@ -128,7 +127,8 @@ animación y la tarjeta para compartir en 1400px y 390px.
   `scripts/sql/create_rank_leaderboard.sql` (hay que correrlo de nuevo en Supabase).
 - **Nivel DIAMANTE** (Juan: "para las más difíciles, tipo rubí o diamante"): 4º nivel en las 14
   cicatrices de varios niveles, más o menos el doble de Oro (ej. 200 días de visita, 60 días de racha,
-  2 años de Leyenda). Medalla de cristal celeste con destello (`.tier-4`). Total 59.
+  2 años de Leyenda). Medalla de cristal celeste con destello (`.tier-4`). Total 55 (59 hasta el 22-dic-2026,
+  cuando se eliminó Cazador Arcade junto con el minijuego).
 - **Cicatrices como medallas** de metal hechas con CSS (`.skc-medal`: aro bronce/plata/oro, dientes,
   arañazos = niveles ganados) + barra de progreso. **Filtros**: Todas (por defecto) / Conseguidas /
   Me faltan / Bronce / Plata / Oro; en un metal, cada cicatriz se ve en ESE metal: brillante si ya
@@ -141,6 +141,9 @@ animación y la tarjeta para compartir en 1400px y 390px.
   alrededor del tiburón y SIN foco circular que siga el mouse (Juan no los quiso).
 - **"Mi tiburón" + escalera en una sola placa**: tocar un tiburón de la fila cambia el tiburón grande
   (`skcHeroShow`); ya no hay una vista previa aparte abajo.
+- **Avisos de subida y bajada del tiburón: también solo con permiso** (22-dic-2026, Juan): `user_metadata.aviso_tiburon`, misma ventanita que la
+  racha (una sola pregunta con las dos opciones; si ya contestó una, solo pregunta la otra) y su interruptor en "Mi tiburón"
+  (`data-aviso="tiburon"`). El robot lo comprueba con `permiso_de_aviso()` (`scripts/telegram_notify.py`). Pruebas: `scripts/test_avisos_tiburon.py`.
 - **Aviso de BAJADA por Telegram**: el día 1, si el tiburón bajó, el robot dice cuánto operar
   ese mes para recuperarlo (`demotion_text` en `update_bitunix_volume.py`).
 - **La Guarida**:

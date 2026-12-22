@@ -1,10 +1,10 @@
--- Agrega al catalogo de la tienda de Colmillos (ver create_colmillos_minigame.sql): 6
+-- Agrega al catalogo de la tienda de Colmillos (ver create_colmillos_tienda_trivia.sql): 6
 -- accesorios de ojos (van en la "cara", igual que acc_shades/acc_antifaz) y 6 fondos con
 -- tema cripto para el tiburon. Los assets (PNG) ya estan en el repo:
 --   assets/mascot/accessories/acc_ojos_*.png (96x96, transparente)
 --   assets/mascot/backgrounds/fondo_cripto_*.png (320x200)
 --
--- Ejecutar una sola vez en el SQL editor de Supabase (despues de create_colmillos_minigame.sql).
+-- Ejecutar una sola vez en el SQL editor de Supabase (despues de create_colmillos_tienda_trivia.sql).
 -- Seguro de correr mas de una vez (on conflict do nothing).
 
 insert into colmillos_shop_items (id, category, name, price) values

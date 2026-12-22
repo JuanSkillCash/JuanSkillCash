@@ -26,7 +26,8 @@ aunque haya muchos usuarios conectados.
 Aviso por Telegram de subida de rango: se compara el current_rank que ya estaba guardado (de
 ANTES de esta corrida) contra el recien calculado - si subio de verdad (y es el mismo mes, para
 no confundir el reinicio mensual con una "bajada" de rango) se le manda un mensaje al chat_id
-vinculado (user_telegram_links). Si no tiene Telegram conectado, simplemente no se le avisa por
+vinculado (user_telegram_links), SOLO si dijo que si a ese aviso en la pagina (user_metadata.aviso_tiburon,
+Juan 22-dic-2026; igual para el aviso de bajada). Si no, simplemente no se le avisa por
 ahi (sigue viendo el rango nuevo en la cajita del sitio igual). Un fallo mandando los avisos
 nunca debe tumbar la corrida - el volumen/rango ya quedo guardado en Supabase antes de llegar
 a esa parte.
@@ -49,6 +50,7 @@ from datetime import datetime, timedelta, timezone
 import requests
 
 import bitunix_api
+from telegram_notify import permiso_de_aviso
 
 logging.basicConfig(level=logging.INFO, format="%(levelname)s: %(message)s")
 log = logging.getLogger("update_bitunix_volume")
@@ -193,6 +195,7 @@ def _fetch_previous_ranks(user_ids: list[str]) -> dict[str, dict]:
 
 
 def _fetch_chat_ids(user_ids: list[str]) -> dict[str, int]:
+    """chat_id de quienes tienen Telegram vinculado Y autorizaron el aviso de su tiburon."""
     if not user_ids:
         return {}
     resp = requests.get(
@@ -203,7 +206,11 @@ def _fetch_chat_ids(user_ids: list[str]) -> dict[str, int]:
     if resp.status_code != 200:
         log.warning(f"no se pudo leer los chat_id de telegram ({resp.status_code}): {resp.text[:300]}")
         return {}
-    return {row["user_id"]: row["chat_id"] for row in resp.json()}
+    return {row["user_id"]: row["chat_id"] for row in resp.json()
+            if permiso_de_aviso(SUPABASE_URL, SUPABASE_KEY, row["user_id"], "aviso_tiburon") is True}
+
+
+APAGAR = "\n\n🔕 Para apagar este aviso: juanskillcash.com → Tu Rango → Mi tiburón."
 
 
 def _send_telegram(chat_id: int, text: str) -> None:
@@ -249,7 +256,7 @@ def _notify_promotions(promotions: list[dict]) -> None:
                 "Es tu mes de bienvenida: tu tiburón sube en vivo. Mira cómo vas en "
                 "juanskillcash.com → menú → Tu Rango."
             )
-        _send_telegram(chat_id, text)
+        _send_telegram(chat_id, text + APAGAR)
         sent += 1
     log.info(f"{len(promotions)} subida(s) de rango detectada(s), {sent} aviso(s) de telegram mandado(s)")
 
@@ -282,7 +289,7 @@ def _notify_demotions(demotions: list[dict]) -> None:
     for d in demotions:
         chat_id = chat_ids.get(d["user_id"])
         if chat_id:
-            _send_telegram(chat_id, demotion_text(d["new_rank"], d["old_rank"], d["next_month"]))
+            _send_telegram(chat_id, demotion_text(d["new_rank"], d["old_rank"], d["next_month"]) + APAGAR)
             sent += 1
     log.info(f"{len(demotions)} bajada(s) de rango, {sent} aviso(s) de telegram mandado(s)")
 

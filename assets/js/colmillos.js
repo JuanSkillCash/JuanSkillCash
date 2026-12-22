@@ -7,8 +7,8 @@ const colmillosBackBtn = document.getElementById('colmillosBackBtn');
 const colmillosBigCoin = document.getElementById('colmillosBigCoin');
 
 /* ---- personaje: sprite real en pixel art (generado con PixelLab, ver assets/mascot/) -
-   el mismo PNG se usa como <img> en las vistas previas (Inicio/Tienda) y se dibuja con
-   drawImage dentro del canvas del minijuego. Los accesorios (gorra/gafas/cadena) son PNGs
+   el mismo PNG se usa como <img> en las vistas previas (Inicio/Tienda) y en la tarjeta para
+   compartir. Los accesorios (gorra/gafas/cadena) son PNGs
    pixel art dibujados a mano (/assets/mascot/accessories/, mismo canvas 96x96 que el
    tiburon) superpuestos encima del sprite ---- */
 const SHARK_IMG_PATHS = {
@@ -58,26 +58,6 @@ const BG_IMG_PATHS = {
   bg_cripto_pepe: '/assets/mascot/backgrounds/fondo_cripto_pepe.png',
   bg_cripto_dogecoin: '/assets/mascot/backgrounds/fondo_cripto_dogecoin.png',
 };
-const sharkImgCache = {};
-function getSharkImg(skinId){
-  const key = (skinId && SHARK_IMG_PATHS[skinId]) ? skinId : 'default';
-  if(!sharkImgCache[key]){
-    const img = new Image();
-    img.src = SHARK_IMG_PATHS[key];
-    sharkImgCache[key] = img;
-  }
-  return sharkImgCache[key];
-}
-const bgImgCache = {};
-function getBgImg(backgroundId){
-  if(!backgroundId || !BG_IMG_PATHS[backgroundId]) return null;
-  if(!bgImgCache[backgroundId]){
-    const img = new Image();
-    img.src = BG_IMG_PATHS[backgroundId];
-    bgImgCache[backgroundId] = img;
-  }
-  return bgImgCache[backgroundId];
-}
 const ACC_IMG_PATHS = {
   acc_cap: '/assets/mascot/accessories/acc_cap.png',
   acc_shades: '/assets/mascot/accessories/acc_shades.png',
@@ -234,8 +214,8 @@ let colmillosRaffleBoughtThisMonth = false;
    mejorando (como las piezas de Axie Infinity). El costo de evolucionar es igual para
    cualquier familia, y la rareza alcanzada queda guardada como una fila mas del ledger de
    siempre (event_type='evolve_<item_id>', period_key='tier2'/'tier3'/...) - ver
-   scripts/sql/colm_shop_repricing.sql. Es puramente decorativo/coleccionable: no cambia nada
-   del minijuego, la ruleta ni la trivia. */
+   scripts/sql/colm_shop_repricing.sql. Es puramente decorativo/coleccionable: no da
+   ninguna ventaja. */
 const COLM_RARITY_TIERS = [
   null, // no existe tier 0
   { tier: 1, name: 'Común', color: '#9d9d9d' },
@@ -407,7 +387,7 @@ function renderSharkPreviews(){
 /* tarjeta de Heroe en Inicio (.colm-hero-card) - muñeco parado sobre un pedestal + nombre,
    nivel, estrellas y las 6 habilidades en barras de progreso (llenas segun la rareza de lo
    que tenes equipado en cada parte) - pedido explicito de Juan, calcada de una carta de
-   personaje de RPG, NO es el HUD chiquito del escenario arcade (eso sigue aparte) */
+   personaje de RPG, NO es el HUD chiquito del escenario (eso sigue aparte) */
 /* colores fijos por stat (ya NO por rareza - cada barra siempre es del mismo color, lo que
    cambia es cuanto esta llena) - pedido explicito para que la ficha se lea de un vistazo */
 const COLM_HERO_STAT_COLOR = {
@@ -543,7 +523,7 @@ function renderColmillosShopPreview(){
 }
 /* "ficha del personaje": 6 poderes decorativos (el color + las 5 partes del cuerpo), cada uno
    al nivel de rareza de lo que de verdad tenes EQUIPADO ahi (no lo que estas previsualizando) -
-   son solo para presumir, no cambian nada del minijuego/ruleta/trivia */
+   son solo para presumir, no cambian nada mas */
 function renderColmPowerSheet(){
   const targets = document.querySelectorAll('.colm-power-sheet');
   if(!targets.length) return;
@@ -623,7 +603,7 @@ function renderColmHeroBackground(){
   stage.classList.toggle('has-bg', !!src);
 }
 
-const COLM_DAILY_EVENT_TYPES = ['daily_visit', 'trivia_correct', 'minigame_played'];
+const COLM_DAILY_EVENT_TYPES = ['daily_visit', 'trivia_correct'];
 async function refreshColmillosPageContent(){
   const balEl = document.getElementById('colmillosBigBalance');
   const nameEl = document.getElementById('colmillosPlayerName');
@@ -673,7 +653,7 @@ async function refreshColmillosPageContent(){
 
 /* ---- contador global de toques - una curiosidad compartida entre toda la comunidad, no
    otorga Colmillos. Usa una funcion de Postgres con incremento atomico (increment_global_taps,
-   ver scripts/sql/create_colmillos_minigame.sql) para que no se pierdan toques si dos personas
+   ver scripts/sql/create_colmillos_tienda_trivia.sql) para que no se pierdan toques si dos personas
    le dan clic a la moneda al mismo tiempo ---- */
 async function loadGlobalTaps(){
   const { data, error } = await sbClient.from('colmillos_global_taps').select('total').eq('id', true).maybeSingle();
@@ -782,7 +762,7 @@ async function answerDailyTrivia(chosenIndex, correctIndex, optsEl){
 /* ---- tienda / marketplace: comprar = una fila negativa en el mismo ledger de
    user_colmillos_events (period_key='once' para cosmeticos, un uuid por boleto para que los
    boletos de sorteo si se puedan comprar varias veces); equipar = fila en
-   user_colmillos_equipped. Ver scripts/sql/create_colmillos_minigame.sql ---- */
+   user_colmillos_equipped. Ver scripts/sql/create_colmillos_tienda_trivia.sql ---- */
 // icono de la moneda real (el lado "tiburon" de las dos caras del Sharkoin, ver linea ~27571)
 // para los precios de la tienda - antes se usaba el emoji generico 🦷, que se confundia con
 // un diente de verdad en vez de la moneda que inventamos
@@ -1139,363 +1119,11 @@ async function equipColmillosItem(field, itemId){
   await loadColmillosShop();
 }
 
-/* ---- minijuego: version propia del "dinosaurio" de Chrome, con el tiburon saltando rocas -
-   el fondo/obstaculos siguen en vectores, pero el personaje ahora es el sprite real de
-   assets/mascot/ dibujado con drawImage. +3 Colmillos una vez al dia si se llega a 150. ---- */
-/* sonidos del minijuego sintetizados con el propio navegador (osciladores de Web Audio),
-   sin archivos de audio que descargar - igual que el "beep" del salto y el golpe del dino
-   de Chrome. El AudioContext solo se crea/retoma dentro de un gesto real del usuario (el
-   primer salto), que es justo cuando los navegadores lo permiten */
-let colmAudioCtx = null;
-// preferencia de silencio del minijuego - se guarda en localStorage para que quede recordada
-// la proxima vez que alguien entre, igual que el mejor puntaje del dia
-let colmGameMuted = false;
-try { colmGameMuted = localStorage.getItem('colm_game_muted') === '1'; } catch(e){}
-function colmPlayTone(freq, duration, type, gainStart){
-  if(colmGameMuted) return;
-  try {
-    if(!colmAudioCtx) colmAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    if(colmAudioCtx.state === 'suspended') colmAudioCtx.resume();
-    const osc = colmAudioCtx.createOscillator();
-    const gain = colmAudioCtx.createGain();
-    osc.type = type || 'square';
-    osc.frequency.value = freq;
-    gain.gain.setValueAtTime(gainStart || 0.12, colmAudioCtx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.0001, colmAudioCtx.currentTime + duration);
-    osc.connect(gain);
-    gain.connect(colmAudioCtx.destination);
-    osc.start();
-    osc.stop(colmAudioCtx.currentTime + duration);
-  } catch(e){ /* navegador sin Web Audio o bloqueado - el juego sigue andando sin sonido */ }
-}
-function colmPlayJumpSound(){ colmPlayTone(620, 0.09, 'square', 0.1); }
-function colmPlayMilestoneSound(){ colmPlayTone(880, 0.07, 'sine', 0.08); }
-function colmPlayGameOverSound(){ colmPlayTone(160, 0.35, 'sawtooth', 0.12); }
-
-function updateColmGameMuteBtn(){
-  const btn = document.getElementById('colmGameMuteBtn');
-  if(!btn) return;
-  btn.textContent = colmGameMuted ? '🔇' : '🔊';
-  btn.classList.toggle('muted', colmGameMuted);
-  btn.title = colmGameMuted ? 'Activar sonido del juego' : 'Silenciar sonido del juego';
-}
-document.getElementById('colmGameMuteBtn').addEventListener('click', () => {
-  colmGameMuted = !colmGameMuted;
-  try { localStorage.setItem('colm_game_muted', colmGameMuted ? '1' : '0'); } catch(e){}
-  updateColmGameMuteBtn();
-});
-updateColmGameMuteBtn();
-
-/* antes la caja de colision del tiburon (60x28, fija) era MAS ANCHA que el sprite que
-   realmente se veia (46x46 forzado a cuadrado sin respetar su proporcion real) - por eso a
-   veces "chocaba" sin que se viera el golpe, y de paso el sprite se veia estirado/"espichado".
-   Ahora el tamaño de dibujo y la caja de colision salen de la MISMA cuenta
-   (getColmSharkDrawBox, basada en el ancho/alto real de la imagen), asi nunca se desincronizan */
-const COLM_JUMP_VY = -12.6;
-const COLM_GRAVITY = 0.81;
-const COLM_INITIAL_SPEED = 6.3;
-const COLM_SPEED_INC = 0.00375;
-const colmGame = { canvas: null, ctx: null, raf: null, state: 'idle', sharkY: 206, sharkVY: 0, groundY: 206, jumping: false, obstacles: [], clouds: [], groundOffset: 0, speed: COLM_INITIAL_SPEED, score: 0, lastSpawn: 0, frame: 0, lastMilestone: 0 };
-function initColmGameOnce(){
-  if(colmGame.canvas) return;
-  colmGame.canvas = document.getElementById('colmillosGameCanvas');
-  colmGame.ctx = colmGame.canvas.getContext('2d');
-  colmGame.ctx.imageSmoothingEnabled = false;
-  colmGame.groundY = colmGame.canvas.height - 14;
-  colmGame.sharkY = colmGame.groundY;
-  // nubes decorativas tipo dino de Chrome, repartidas al ancho real del canvas
-  colmGame.clouds = [0, 1, 2].map((i) => ({
-    x: (colmGame.canvas.width / 3) * i + Math.random() * 60,
-    y: 22 + Math.random() * 40,
-    s: 0.8 + Math.random() * 0.5,
-  }));
-  const jump = () => {
-    if(colmGame.state === 'idle' || colmGame.state === 'over'){ startColmGame(); return; }
-    if(colmGame.state === 'playing' && !colmGame.jumping){ colmGame.jumping = true; colmGame.sharkVY = COLM_JUMP_VY; colmPlayJumpSound(); }
-  };
-  colmGame.canvas.addEventListener('click', jump);
-  window.addEventListener('keydown', (e) => {
-    if(e.code === 'Space' && colmGame.canvas.offsetParent !== null){ e.preventDefault(); jump(); }
-  });
-}
-function startColmGame(){
-  colmGame.state = 'playing';
-  colmGame.sharkY = colmGame.groundY;
-  colmGame.sharkVY = 0;
-  colmGame.jumping = false;
-  colmGame.obstacles = [];
-  colmGame.groundOffset = 0;
-  colmGame.speed = COLM_INITIAL_SPEED;
-  colmGame.score = 0;
-  colmGame.frame = 0;
-  colmGame.lastSpawn = 0;
-  colmGame.lastMilestone = 0;
-  document.getElementById('colmillosGameHint').textContent = 'Saltá tocando el juego o con ESPACIO';
-  cancelAnimationFrame(colmGame.raf);
-  colmGameLoop();
-}
-function colmGameLoop(){
-  colmGame.frame++;
-  colmGame.sharkVY += COLM_GRAVITY;
-  colmGame.sharkY += colmGame.sharkVY;
-  if(colmGame.sharkY >= colmGame.groundY){ colmGame.sharkY = colmGame.groundY; colmGame.sharkVY = 0; colmGame.jumping = false; }
-  if(colmGame.frame - colmGame.lastSpawn > Math.max(45, 90 - colmGame.score / 8)){
-    colmGame.lastSpawn = colmGame.frame;
-    colmGame.obstacles.push({ x: colmGame.canvas.width, w: 20 + Math.random() * 16, h: 30 + Math.random() * 26 });
-  }
-  colmGame.obstacles.forEach(o => { o.x -= colmGame.speed; });
-  colmGame.obstacles = colmGame.obstacles.filter(o => o.x + o.w > 0);
-  colmGame.groundOffset += colmGame.speed;
-  colmGame.clouds.forEach(c => {
-    c.x -= colmGame.speed * 0.18;
-    if(c.x < -60){ c.x = colmGame.canvas.width + Math.random() * 40; c.y = 20 + Math.random() * 44; c.s = 0.8 + Math.random() * 0.5; }
-  });
-  colmGame.speed += COLM_SPEED_INC;
-  colmGame.score++;
-  document.getElementById('colmillosGameScore').textContent = colmGame.score;
-  const milestone = Math.floor(colmGame.score / 100);
-  if(milestone > colmGame.lastMilestone){ colmGame.lastMilestone = milestone; colmPlayMilestoneSound(); }
-  const sb = getColmSharkDrawBox(getSharkImg(colmillosEquippedState.skin_id));
-  // caja de colision un poco mas chica que el dibujo real (igual que el dino de Chrome, que
-  // tambien perdona el contorno exacto del sprite) para que el choque se sienta justo
-  const sharkBox = { x: sb.dx + sb.dw * 0.18, y: sb.dy + sb.dh * 0.12, w: sb.dw * 0.64, h: sb.dh * 0.8 };
-  const hit = colmGame.obstacles.some(o => {
-    const baseY = colmGame.canvas.height - 14 - o.h;
-    const oBox = { x: o.x + o.w * 0.12, y: baseY + o.h * 0.08, w: o.w * 0.76, h: o.h * 0.92 };
-    return sharkBox.x < oBox.x + oBox.w && sharkBox.x + sharkBox.w > oBox.x && sharkBox.y < oBox.y + oBox.h && sharkBox.y + sharkBox.h > oBox.y;
-  });
-  if(hit){ endColmGame(); return; }
-  drawColmGame();
-  colmGame.raf = requestAnimationFrame(colmGameLoop);
-}
-/* estilo "dino de Chrome": mismo fondo plano del sitio (nada de imagen/degradado propio) y
-   obstaculos como siluetas blancas solidas, no cuadros de color - lo unico que cambia frente
-   al dino original es el muñeco, que sigue siendo el tiburon equipado de cada quien */
-function drawColmObstacle(ctx, o, canvas){
-  const baseY = canvas.height - 14;
-  const topY = baseY - o.h;
-  ctx.fillStyle = '#f4f4f4';
-  // "cactus" simple: un cuerpo central mas dos brazos cortos, todo en silueta solida
-  const bodyW = o.w * 0.44;
-  const bodyX = o.x + (o.w - bodyW) / 2;
-  ctx.fillRect(bodyX, topY, bodyW, o.h);
-  const armW = o.w * 0.3, armH = o.h * 0.4;
-  ctx.fillRect(o.x, topY + o.h * 0.18, armW, armH);
-  ctx.fillRect(o.x + o.w - armW, topY + o.h * 0.38, armW, armH);
-}
-function drawColmCloud(ctx, c){
-  ctx.beginPath();
-  ctx.ellipse(c.x, c.y, 22 * c.s, 11 * c.s, 0, 0, Math.PI * 2);
-  ctx.ellipse(c.x + 16 * c.s, c.y - 6 * c.s, 15 * c.s, 10 * c.s, 0, 0, Math.PI * 2);
-  ctx.ellipse(c.x - 16 * c.s, c.y - 4 * c.s, 13 * c.s, 9 * c.s, 0, 0, Math.PI * 2);
-  ctx.fill();
-}
-// el tamaño/posicion de dibujo del tiburon y su caja de colision salen de la MISMA cuenta
-// (ancho/alto reales de la imagen) para que nunca se desincronicen entre si
-function getColmSharkDrawBox(sharkImg){
-  const maxSize = 64;
-  const ratio = (sharkImg && sharkImg.naturalWidth) ? sharkImg.naturalWidth / sharkImg.naturalHeight : 1;
-  const dw = ratio >= 1 ? maxSize : maxSize * ratio;
-  const dh = ratio >= 1 ? maxSize / ratio : maxSize;
-  return { dx: 18, dy: colmGame.sharkY + 8 - dh, dw, dh };
-}
-function drawColmGame(){
-  const { ctx, canvas } = colmGame;
-  ctx.fillStyle = '#090b16';
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-  ctx.fillStyle = 'rgba(255,255,255,.14)';
-  colmGame.clouds.forEach(c => drawColmCloud(ctx, c));
-
-  const groundLineY = canvas.height - 14;
-  ctx.strokeStyle = 'rgba(255,255,255,.5)';
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.moveTo(0, groundLineY);
-  ctx.lineTo(canvas.width, groundLineY);
-  ctx.stroke();
-  // guiones del "camino" que se desplazan con groundOffset - el dino original tambien trae
-  // esta textura, antes aca solo habia una linea sola
-  ctx.fillStyle = 'rgba(255,255,255,.35)';
-  const dashW = 18, dashGap = 14, dashSpan = dashW + dashGap;
-  const offset = colmGame.groundOffset % dashSpan;
-  for(let x = -offset; x < canvas.width; x += dashSpan){
-    ctx.fillRect(x, groundLineY + 5, dashW, 3);
-  }
-
-  colmGame.obstacles.forEach(o => drawColmObstacle(ctx, o, canvas));
-
-  const sharkImg = getSharkImg(colmillosEquippedState.skin_id);
-  if(sharkImg.complete && sharkImg.naturalWidth){
-    const sb = getColmSharkDrawBox(sharkImg);
-    ctx.drawImage(sharkImg, sb.dx, sb.dy, sb.dw, sb.dh);
-  }
-
-  if(colmGame.state === 'idle'){
-    ctx.fillStyle = 'rgba(255,255,255,.85)';
-    ctx.font = 'bold 16px monospace';
-    ctx.textAlign = 'center';
-    ctx.fillText('TOCÁ PARA EMPEZAR', canvas.width / 2, canvas.height / 2);
-  }
-}
-function endColmGame(){
-  colmGame.state = 'over';
-  cancelAnimationFrame(colmGame.raf);
-  colmPlayGameOverSound();
-  const bestKey = 'colm_best_' + todayKeyUTC();
-  let best = 0;
-  try { best = parseInt(localStorage.getItem(bestKey) || '0', 10) || 0; } catch(e){}
-  if(colmGame.score > best){
-    best = colmGame.score;
-    try { localStorage.setItem(bestKey, String(best)); } catch(e){}
-  }
-  document.getElementById('colmillosGameBest').textContent = best;
-  document.getElementById('colmillosGameHint').textContent = 'Te chocaste — puntaje ' + colmGame.score + '. Tocá para volver a intentar.';
-  drawColmGame();
-  const { ctx, canvas } = colmGame;
-  ctx.fillStyle = 'rgba(0,0,0,.45)';
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
-  ctx.fillStyle = '#fff';
-  ctx.font = 'bold 22px monospace';
-  ctx.textAlign = 'center';
-  ctx.fillText('GAME OVER', canvas.width / 2, canvas.height / 2 - 10);
-  ctx.font = '14px monospace';
-  ctx.fillText('toca para reintentar', canvas.width / 2, canvas.height / 2 + 20);
-  if(colmGame.score >= 1500 && typeof awardColmillos === 'function'){
-    awardColmillos('minigame_played', todayKeyUTC(), 50).then(() => refreshColmillosPageContent());
-  }
-  // cada partida jugada (con puntaje > 0) queda en el historial para el ranking semanal/mensual
-  // (ver scripts/sql/create_colm_leaderboard.sql) - el "mejor de la semana/mes" se calcula alla
-  // mismo con MAX(score), asi que mandar cada partida (no solo el record) es lo correcto
-  if(currentUser && colmGame.score > 0){
-    sbClient.from('colm_game_scores').insert({ user_id: currentUser.id, score: colmGame.score }).then(({ error }) => {
-      if(error) console.warn('no se pudo guardar el puntaje para el ranking', error);
-      else if(typeof loadColmLeaderboard === 'function') loadColmLeaderboard(colmLbPeriod);
-    });
-  }
-}
-
-/* ---- pestañas internas de la pagina (Inicio/Trivia/Minijuego/Tienda) ---- */
-/* ---- ruleta: solo diversion, apuesta y gana/pierde Colmillos al azar. Valor esperado
-   neutro (ni favorece a la casa ni al jugador) - 4 de 8 segmentos pierden la apuesta, los
-   otros 4 pagan 1.5x/2x/3x, promediando exactamente 1x. Usa el mismo ledger de siempre
-   (event_type='casino_spin', period_key aleatorio porque se puede jugar muchas veces) ---- */
-const ROULETTE_SEGMENTS = [
-  { mult: 0, color: '#2c2140', label: '0x' },
-  { mult: 1.5, color: '#d9a441', label: '1.5x' },
-  { mult: 0, color: '#2c2140', label: '0x' },
-  { mult: 2, color: '#c23b4a', label: '2x' },
-  { mult: 0, color: '#2c2140', label: '0x' },
-  { mult: 1.5, color: '#d9a441', label: '1.5x' },
-  { mult: 3, color: '#4ade80', label: '3x' },
-  { mult: 0, color: '#2c2140', label: '0x' },
-];
-let colmRouletteSpinning = false;
-let colmRouletteTotalRotation = 0;
-/* antes la rueda era solo un div con un conic-gradient de colores - no decia en ningun lado
-   que era cada pedazo. Ahora se dibuja como SVG con el multiplicador escrito en cada gajo
-   (texto blanco con borde oscuro, se lee igual de bien sobre cualquier color de fondo) y
-   abajo una leyenda aparte con que gana/pierde cada uno - mismos ROULETTE_SEGMENTS/logica de
-   siempre, esto solo cambia como se dibuja */
-function initColmRouletteWheel(){
-  const wheelEl = document.getElementById('colmRouletteWheel');
-  if(!wheelEl || wheelEl.dataset.ready) return;
-  const cx = 110, cy = 110, r = 107;
-  const segDeg = 360 / ROULETTE_SEGMENTS.length;
-  const wedges = ROULETTE_SEGMENTS.map((seg, i) => {
-    const start = i * segDeg, end = start + segDeg;
-    const startRad = (start - 90) * Math.PI / 180, endRad = (end - 90) * Math.PI / 180;
-    const x1 = cx + r * Math.cos(startRad), y1 = cy + r * Math.sin(startRad);
-    const x2 = cx + r * Math.cos(endRad), y2 = cy + r * Math.sin(endRad);
-    const path = 'M' + cx + ',' + cy + ' L' + x1.toFixed(2) + ',' + y1.toFixed(2) +
-      ' A' + r + ',' + r + ' 0 0 1 ' + x2.toFixed(2) + ',' + y2.toFixed(2) + ' Z';
-    const midRad = (start + segDeg / 2 - 90) * Math.PI / 180;
-    const tx = (cx + r * 0.64 * Math.cos(midRad)).toFixed(2);
-    const ty = (cy + r * 0.64 * Math.sin(midRad)).toFixed(2);
-    return '<path d="' + path + '" fill="' + seg.color + '" stroke="#0c0d14" stroke-width="2"/>' +
-      '<text x="' + tx + '" y="' + ty + '" text-anchor="middle" dominant-baseline="central" ' +
-      'font-family="Space Mono,monospace" font-weight="800" font-size="15" fill="#fff" ' +
-      'stroke="#0c0d14" stroke-width="3" paint-order="stroke">' + seg.label + '</text>';
-  }).join('');
-  wheelEl.innerHTML = wedges;
-  wheelEl.dataset.ready = '1';
-
-  const legendEl = document.getElementById('colmRouletteLegend');
-  if(legendEl){
-    const seen = new Set();
-    legendEl.innerHTML = ROULETTE_SEGMENTS.filter(seg => {
-      if(seen.has(seg.label)) return false;
-      seen.add(seg.label);
-      return true;
-    }).map(seg => {
-      const text = seg.mult === 0 ? 'pierdes la apuesta' : ('ganas ' + seg.label + ' tu apuesta');
-      return '<div class="colm-roulette-legend-item"><span class="colm-roulette-legend-dot" style="background:' + seg.color + '"></span>' + seg.label + ' — ' + text + '</div>';
-    }).join('');
-  }
-}
-async function spinColmRoulette(){
-  if(colmRouletteSpinning || !currentUser) return;
-  const betInput = document.getElementById('colmRouletteBet');
-  const resultEl = document.getElementById('colmRouletteResult');
-  // antes esto corregia en silencio cualquier numero invalido (ej. escribir 2 se convertia
-  // en 5 sin avisar) - ahora un numero fuera de rango o que no sea multiplo de 5 se rechaza
-  // con un error, no se le cambia el numero a la persona por su cuenta
-  const rawBet = parseInt(betInput.value, 10);
-  if(!Number.isFinite(rawBet) || rawBet < 5 || rawBet > 50 || rawBet % 5 !== 0){
-    resultEl.textContent = '⚠️ La apuesta debe ser un número entre 5 y 50, de 5 en 5 (5, 10, 15… 50).';
-    return;
-  }
-  const bet = rawBet;
-  const { data: rows } = await fetchAllColmLedger('amount');
-  const balance = (rows || []).reduce((sum, r) => sum + r.amount, 0);
-  if(balance < bet){ resultEl.textContent = 'No tenés suficientes Sharkoins para esa apuesta.'; return; }
-  colmRouletteSpinning = true;
-  const spinBtn = document.getElementById('colmRouletteSpinBtn');
-  spinBtn.disabled = true;
-  betInput.disabled = true;
-  const segDeg = 360 / ROULETTE_SEGMENTS.length;
-  const segIndex = Math.floor(Math.random() * ROULETTE_SEGMENTS.length);
-  const segment = ROULETTE_SEGMENTS[segIndex];
-  const wheelEl = document.getElementById('colmRouletteWheel');
-  const extraSpins = 4 + Math.floor(Math.random() * 3);
-  // BUG real que encontro Juan: esto calculaba el angulo final como si la rueda siempre
-  // arrancara en 0 grados, pero colmRouletteTotalRotation se va ACUMULANDO giro tras giro -
-  // a partir del segundo giro la posicion visual (donde de verdad queda la rueda) y el
-  // segmento ya sorteado (el texto del resultado) dejaban de coincidir. Ahora se calcula
-  // cuanto le falta a la rueda, desde su posicion ACTUAL (modulo 360), para llegar al
-  // segmento sorteado - "delta" siempre es la vuelta que falta, nunca negativa
-  const targetMod = (360 - (segIndex * segDeg + segDeg / 2) + 360) % 360;
-  const currentMod = ((colmRouletteTotalRotation % 360) + 360) % 360;
-  const delta = (targetMod - currentMod + 360) % 360;
-  colmRouletteTotalRotation += 360 * extraSpins + delta;
-  wheelEl.style.transform = 'rotate(' + colmRouletteTotalRotation + 'deg)';
-  resultEl.textContent = 'Girando...';
-  setTimeout(async () => {
-    const net = Math.round(bet * segment.mult) - bet;
-    if(net !== 0){
-      await sbClient.from('user_colmillos_events').insert({
-        user_id: currentUser.id, event_type: 'casino_spin',
-        period_key: (crypto.randomUUID ? crypto.randomUUID() : (Date.now() + '-' + Math.random())),
-        amount: net,
-      });
-    }
-    resultEl.textContent = segment.mult === 0
-      ? ('😬 Salió 0x — perdiste ' + bet + ' Sharkoins. ¡Otra vez!')
-      : ('🎉 ¡Salió ' + segment.label + '! Ganaste ' + net + ' Sharkoins.');
-    loadColmillosBalance(true);
-    refreshColmillosPageContent();
-    colmRouletteSpinning = false;
-    spinBtn.disabled = false;
-    betInput.disabled = false;
-  }, 3700);
-}
-document.getElementById('colmRouletteSpinBtn').addEventListener('click', spinColmRoulette);
-
 /* mapea cada pestaña de Sharkoins a su pedacito de URL (y al reves) para que la ruta quede
    marcando donde esta la persona de verdad - asi un refresh (o un link compartido) la deja en
    la MISMA pestaña en vez de siempre mandarla al menu principal de Sharkoins. 'inicio' no
    agrega nada a la URL (queda en /sharkoins a secas), es el default natural */
-const COLM_TAB_SLUGS = { inicio: '', ayuda: 'ayuda', tienda: 'tienda', megadientes: 'saldo', juego: 'minijuegos', trivia: 'trivia', ruleta: 'casino' };
+const COLM_TAB_SLUGS = { inicio: '', ayuda: 'ayuda', tienda: 'tienda', megadientes: 'saldo', trivia: 'trivia' };
 const COLM_SLUG_TO_TAB = Object.fromEntries(Object.entries(COLM_TAB_SLUGS).filter(([, slug]) => slug).map(([t, slug]) => [slug, t]));
 function colmRoutePathForTab(tab){
   const slug = COLM_TAB_SLUGS[tab] || '';
@@ -1517,12 +1145,12 @@ function switchColmillosTab(tab){
   const heroOverlay = document.getElementById('colmillosHeroOverlay');
   const tiendaPanel = document.querySelector('.colm-tabpanel[data-tabpanel="tienda"]');
   const tiendaSlot = document.getElementById('colmillosTiendaSlot');
-  // Sharkoins, Minijuego, Trivia y Ruleta son pantallas propias, cada una sola - ni el
+  // Saldo, Trivia y Ayuda son pantallas propias, cada una sola - ni el
   // escenario del tiburon ni el HUD tienen nada que hacer ahi (quedaban "pegados" arriba,
   // empujando el contenido real de cada pestaña a una franja chiquita abajo en celular), por
   // eso se oculta el recuadro grande completo y esas pestañas usan todo el ancho/alto
   const heroCol = document.querySelector('.colm-left');
-  const HERO_HIDDEN_TABS = ['megadientes', 'juego', 'trivia', 'ruleta', 'ayuda'];
+  const HERO_HIDDEN_TABS = ['megadientes', 'trivia', 'ayuda'];
   if(heroCol) heroCol.style.display = HERO_HIDDEN_TABS.includes(tab) ? 'none' : '';
   if(tab === 'tienda'){
     if(heroOverlay && tiendaPanel && tiendaPanel.parentElement !== heroOverlay) heroOverlay.appendChild(tiendaPanel);
@@ -1535,9 +1163,6 @@ function switchColmillosTab(tab){
   }
   if(tab === 'trivia') loadDailyTrivia();
   if(tab === 'tienda') loadColmillosShop();
-  // el juego y la ruleta ya no arrancan solos al entrar a la pestaña - ahora cada uno vive
-  // en su propia ventana emergente, que se abre al tocar su cajita (ver openColmGameModal /
-  // openColmRouletteModal)
 }
 document.getElementById('colmillosTabs').addEventListener('click', (e) => {
   const btn = e.target.closest('.colm-tab');
@@ -1547,81 +1172,6 @@ document.querySelectorAll('[data-goto-tab]').forEach(el => {
   el.addEventListener('click', () => switchColmillosTab(el.dataset.gotoTab));
 });
 
-/* ---- Minijuegos y Casino: cada juego vive en su propia ventana emergente (mismo sistema
-   de modal que ya usan Telegram/Bitunix), no pegado a la pestaña - se abre al tocar su
-   cajita en el grid y se cierra con la X, clic afuera o ESC (igual que cualquier otro modal) ---- */
-const colmGameModal = document.getElementById('colmGameModal');
-const colmGamePanel = colmGameModal.querySelector('.modal-panel');
-const closeColmGame = document.getElementById('closeColmGame');
-function openColmGameModal(){
-  initColmGameOnce();
-  let best = 0;
-  try { best = parseInt(localStorage.getItem('colm_best_' + todayKeyUTC()) || '0', 10) || 0; } catch(e){}
-  document.getElementById('colmillosGameBest').textContent = best;
-  if(colmGame.state !== 'playing') drawColmGame();
-  loadColmLeaderboard(colmLbPeriod);
-  openModalGeneric(colmGameModal, colmGamePanel, closeColmGame);
-}
-function closeColmGameModal(){
-  if(colmGame.state === 'playing'){ cancelAnimationFrame(colmGame.raf); colmGame.state = 'idle'; }
-  closeModalGeneric(colmGameModal);
-}
-closeColmGame.addEventListener('click', closeColmGameModal);
-colmGameModal.addEventListener('click', (e) => { if(e.target === colmGameModal) closeColmGameModal(); });
-document.getElementById('colmOpenSharkGameBtn').addEventListener('click', openColmGameModal);
-
-/* ---- ranking semanal/mensual del minijuego (ver scripts/sql/create_colm_leaderboard.sql) -
-   top 10 del periodo EN CURSO, leido con el RPC get_colm_leaderboard (nunca directo de la
-   tabla, asi nadie ve las partidas de otra persona una por una, solo el resumen ya armado) ---- */
-let colmLbPeriod = 'weekly';
-async function loadColmLeaderboard(period){
-  const listEl = document.getElementById('colmLeaderboardList');
-  if(!listEl) return;
-  listEl.innerHTML = '<p class="colm-lb-empty">Cargando…</p>';
-  const { data, error } = await sbClient.rpc('get_colm_leaderboard', { p_period: period });
-  if(error){
-    listEl.innerHTML = '<p class="colm-lb-empty">No se pudo cargar el ranking.</p>';
-    console.warn('no se pudo leer el ranking del minijuego', error);
-    return;
-  }
-  if(!data || !data.length){
-    const emptyWhen = period === 'weekly' ? 'esta semana' : period === 'monthly' ? 'este mes' : 'todavía';
-    listEl.innerHTML = '<p class="colm-lb-empty">Nadie ha jugado ' + emptyWhen + '. ¡Sé el primero!</p>';
-    return;
-  }
-  const myName = currentUser ? getDisplayName(currentUser) : null;
-  listEl.innerHTML = data.map(row => {
-    const classes = ['colm-lb-row'];
-    if(row.rank <= 3) classes.push('top3');
-    if(myName && row.username === myName) classes.push('me');
-    return '<div class="' + classes.join(' ') + '"><span class="colm-lb-rank">#' + row.rank + '</span>' +
-      '<span class="colm-lb-name">' + escapeHtml(row.username) + '</span>' +
-      '<span class="colm-lb-score">' + row.score + '</span></div>';
-  }).join('');
-}
-document.querySelectorAll('.colm-lb-tab').forEach(btn => {
-  btn.addEventListener('click', () => {
-    if(btn.classList.contains('active')) return;
-    colmLbPeriod = btn.dataset.lbperiod;
-    document.querySelectorAll('.colm-lb-tab').forEach(b => {
-      b.classList.toggle('active', b === btn);
-      b.setAttribute('aria-selected', b === btn ? 'true' : 'false');
-    });
-    loadColmLeaderboard(colmLbPeriod);
-  });
-});
-
-const colmRouletteModal = document.getElementById('colmRouletteModal');
-const colmRoulettePanel = colmRouletteModal.querySelector('.modal-panel');
-const closeColmRoulette = document.getElementById('closeColmRoulette');
-function openColmRouletteModal(){
-  initColmRouletteWheel();
-  openModalGeneric(colmRouletteModal, colmRoulettePanel, closeColmRoulette);
-}
-function closeColmRouletteModal(){ closeModalGeneric(colmRouletteModal); }
-closeColmRoulette.addEventListener('click', closeColmRouletteModal);
-colmRouletteModal.addEventListener('click', (e) => { if(e.target === colmRouletteModal) closeColmRouletteModal(); });
-document.getElementById('colmOpenRouletteBtn').addEventListener('click', openColmRouletteModal);
 /* la guia de rareza/poderes YA NO es un modal emergente (pedido explicito de Juan: "no que sea
    emergente como esta ahorita") - ahora vive como una pestaña de verdad (Ayuda), con sus
    propias sub-pestañas internas. Este boton de la tienda solo navega hasta alla. */
@@ -1672,8 +1222,8 @@ document.getElementById('colmillosShopSubtabs').addEventListener('click', (e) =>
    "colmillos" es solo el nombre interno en variables/funciones, nunca debe verse en pantalla
    ni en la URL), igual que un indicador - mismo patron de mostrar/ocultar que
    showCategoryOverview()/showCategoryDetail() pero aislado del sistema de categorias para no
-   interferir con su propio manejo de historial. Siempre arranca en la pantalla de "JUGAR" -
-   como un cabinet de arcade de verdad, no se salta directo al contenido ---- */
+   interferir con su propio manejo de historial. Entrar pasa
+   directo por la animacion de carga ---- */
 function showColmillosPage(initialSlug){
   // Sharkoins en actualizacion (tienda y otras partes en rediseño) - mismo candado de
   // "en construccion" que ya usa Rango de Manada (WIP_OWNER_ONLY_CATEGORIES, index.html). Se
@@ -1750,7 +1300,6 @@ function startColmillosLoadSequence(){
 }
 function hideColmillosPage(){
   const wasInColmillos = colmillosPageView.style.display === 'block';
-  if(colmGame.state === 'playing'){ cancelAnimationFrame(colmGame.raf); colmGame.state = 'idle'; }
   clearInterval(window._colmSessionTimerInterval);
   colmillosPageView.style.display = 'none';
   categoryOverviewGrid.style.display = 'grid';

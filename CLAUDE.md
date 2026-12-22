@@ -80,6 +80,10 @@ comparador de wallets, verificar aprobaciones, herencia digital) y, de Zona de C
 de zona horaria. El Analizador de Token pasó a El Banco (herramienta 7, `/herramientas/inversion/tokenscanner`). Las
 direcciones viejas redirigen (`REDIRECTS`). No volver a crearlas; el código está en el historial de git.
 
+**Salto del Tiburón y Ruleta eliminados (22-dic-2026, pedido de Juan)**: se quitaron de todo el sitio los dos juegos de Sharkoins con sus
+ventanas, rankings, premios semanales/mensuales (robots), misión, ayuda y la cicatriz "Cazador Arcade" (el total bajó de 59 a 55). No volver a
+crearlos. Sharkoins sigue con Inicio, Ayuda, Tienda, Saldo y Trivia; las direcciones viejas (`/sharkoins/minijuegos`, `/sharkoins/casino`) caen en Inicio.
+
 **Break-even y Comisiones dentro de la Calculadora de Futuros (22-dic-2026, pedido de Juan)**: ya no son herramientas aparte. Los
 campos (`#futFeesIn`) y resultados (`#futFeesOut`, `#futFeesMonth`) existen UNA sola vez y `setFuturesMode()` los muda entre USDT-M y
 Coin-M (`data-fut-slot`); cuentas en `renderFutFees()` (`02-calculadora.js`; el break-even de Coin-M tiene otra fórmula). La comisión se
@@ -93,7 +97,7 @@ ponerlo (`.section-intro-title` sigue en uso para los títulos de las Guías).
 otros países (robot, Supabase, KV y Worker filtran). No volver a agregarlos.
 
 **Título de cada herramienta/indicador (`.calc-head`)**: SIEMPRE centrado (3 columnas, las de los lados iguales; ≤1100px va
-debajo del logo) y su ícono (`.calc-title-emoji`) con `var(--accent)`, nunca `color:initial` (salía negro).
+debajo del logo, y también en las ventanas angostas con `max-width` propio) y su ícono (`.calc-title-emoji`) con `var(--accent)`, nunca `color:initial` (salía negro).
 
 **Datos de la cuenta al cargar (22-dic-2026)**: Bitunix, Telegram, rango, racha, Sharkoins y la visita del dia se piden en un solo lugar,
 `skcPideCuenta()` (`07-core-04-cuenta.js`), y SOLO cuando ya cargaron todos los modulos (`skcModulosListos()`, ultima linea de `30-core-07-arranque.js`).
@@ -103,7 +107,8 @@ pildoras de una vez al recargar (script junto a ellas en index.html); el aviso "
 
 **Avisos personales por Telegram SOLO con permiso (22-dic-2026, pedido de Juan)**: conectar Telegram no autoriza a escribirle a la gente. Un aviso
 nuevo necesita su propia pregunta de sí o no y su interruptor para apagarlo; sin respuesta = no se manda. Modelo: el aviso de racha
-(`user_metadata.aviso_racha`, ver docs/rangos-tiburones-cicatrices.md).
+(`user_metadata.aviso_racha`) y el de subida/bajada del tiburón (`aviso_tiburon`): lista en `SKC_AVISOS` (`29d-core-06c-progreso.js`), textos en
+`SKC_PREGUNTAS` (`progreso.js`), el robot pregunta con `permiso_de_aviso()` (`scripts/telegram_notify.py`). Ver docs/rangos-tiburones-cicatrices.md.
 
 **Secciones "dormidas"**: el contenido de Guías (`.tool-section[data-category="guias"]`) y de la
 página de Sharkoins (`#colmillosPageView`) va dentro de un `<template data-lazy-section>`: no existe

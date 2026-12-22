@@ -4,7 +4,7 @@ Juan dijo que los íconos de línea se veían "feos, no reales". La idea es tene
 ilustrada por cicatriz, con el mismo estilo de los tiburones ("Semi-realistic painterly
 illustration", ver docs/estilo-banners-atlantis-tiburones.md).
 
-- **UNA imagen por cicatriz** (17 en total desde dic-2026, no 51). El nivel bronce/plata/oro lo pinta la página
+- **UNA imagen por cicatriz** (16 en total). El nivel bronce/plata/oro lo pinta la página
   con un aro de color y brillo alrededor. Bloqueada = en gris.
 - **Metal neutro** (bronce oscuro) para que el tinte de la página se lea bien.
 - **Formato**: cuadrada 1:1, sin texto. Juan le quita el fondo en Canva y la sube como PNG.
@@ -24,7 +24,6 @@ Semi-realistic painterly illustration of a single round battle medallion badge, 
 | fiel | Fiel a la Manada | `a stone calendar tablet with a shark fin rising behind it` |
 | racha | Racha Imparable | `a burning flame shaped like a shark dorsal fin` |
 | cerebro | Cerebro de Tiburón | `a shark head in profile with a glowing brain inside it` |
-| arcade | Cazador Arcade | `a retro game controller gripped between shark jaws` |
 | coleccion | Coleccionista | `an open treasure chest overflowing with coins` |
 | disparo | Primer Disparo | `a harpoon tip in front of a crosshair target` |
 | ganadora | Mano Ganadora | `a trophy cup with two shark fins as handles` |

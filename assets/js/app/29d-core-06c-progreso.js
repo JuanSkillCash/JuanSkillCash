@@ -54,7 +54,6 @@ const SKC_SCARS = [
   { id: 'fiel',      name: 'Fiel a la Manada',   icon: 'calendar', metric: 'visits',     tiers: [7, 30, 100, 200], unit: 'días de visita',   how: 'Entra a la plataforma (cada día distinto cuenta).' },
   { id: 'racha',     name: 'Racha Imparable',    icon: 'flame',    metric: 'bestStreak', tiers: [3, 7, 30, 60],   unit: 'días seguidos',    how: 'Entra varios días seguidos sin fallar.' },
   { id: 'cerebro',   name: 'Cerebro de Tiburón', icon: 'bulb',     metric: 'trivia',     tiers: [1, 10, 50, 100],  unit: 'trivias acertadas', how: 'Acierta la trivia diaria de Sharkoins.' },
-  { id: 'arcade',    name: 'Cazador Arcade',     icon: 'pad',      metric: 'minigame',   tiers: [1, 10, 30, 100],  unit: 'días +1.500 pts',  how: 'Pasa 1.500 puntos en el minijuego (una vez por día).' },
   { id: 'coleccion', name: 'Coleccionista',      icon: 'bag',      metric: 'purchases',  tiers: [1, 5, 15, 40],   unit: 'compras',          how: 'Compra en la tienda de Sharkoins.' },
   // Fase 3: Bitacora de trading (trade_journal_trades; la Bitacora vive en La Guarida)
   { id: 'disparo',   name: 'Primer Disparo',     icon: 'target',   metric: 'journal',    tiers: [1, 25, 100, 500], unit: 'operaciones',      how: 'Registra operaciones cerradas en tu Bitácora de trading.' },
@@ -103,7 +102,7 @@ async function skcFetchProgress(){
   const base = () => sbClient.from('user_colmillos_events').select('id', { count: 'exact', head: true }).eq('user_id', uid);
   const keys = type => sbClient.from('user_colmillos_events').select('period_key').eq('user_id', uid).eq('event_type', type)
     .order('period_key', { ascending: false }).limit(1000);
-  const [visits, shields, volRes, conn, months, visitsTotal, profile, telegram, bitunix, trivia, minigame, purchases, journal, wins] = await Promise.all([
+  const [visits, shields, volRes, conn, months, visitsTotal, profile, telegram, bitunix, trivia, purchases, journal, wins] = await Promise.all([
     keys('daily_visit'), keys('streak_shield'),
     sbClient.from('user_exchange_volume').select('month,month_volume_usd,trade_count,current_rank,live_rank,rank_source').eq('user_id', uid).maybeSingle()
       .then(r => r.error ? sbClient.from('user_exchange_volume').select('month,month_volume_usd,trade_count,current_rank').eq('user_id', uid).maybeSingle() : r),
@@ -114,7 +113,6 @@ async function skcFetchProgress(){
     countOf(base().eq('event_type', 'telegram_connected')),
     countOf(base().eq('event_type', 'bitunix_connected')),
     countOf(base().eq('event_type', 'trivia_correct')),
-    countOf(base().eq('event_type', 'minigame_played')),
     countOf(base().like('event_type', 'purchase_%').neq('event_type', 'purchase_raffle_ticket')),
     countOf(sbClient.from('trade_journal_trades').select('id', { count: 'exact', head: true }).eq('user_id', uid).eq('status', 'closed')),
     countOf(sbClient.from('trade_journal_trades').select('id', { count: 'exact', head: true }).eq('user_id', uid).eq('status', 'closed').gt('pnl', 0)),
@@ -170,7 +168,7 @@ async function skcFetchProgress(){
   const created = Date.parse(currentUser.created_at || '') || Date.now();
   const age = Math.max(0, Math.floor((Date.now() - created) / (30.44 * SKC_DAY)));
   const metrics = {
-    visits: Math.max(visitsTotal, visitDays.size), bestStreak: streak.best, trivia, minigame, purchases, journal, wins,
+    visits: Math.max(visitsTotal, visitDays.size), bestStreak: streak.best, trivia, purchases, journal, wins,
     months: hist.filter(h => h.current_rank && h.current_rank !== 'sin_rango').length,
     bigMonths: hist.filter(h => BIG.includes(h.current_rank)).length, perfectMonths, age,
     profile, telegram, bitunix: bitunix || (c && c.status === 'connected' ? 1 : 0),
@@ -296,7 +294,7 @@ function skcToast(text){
 }
 
 /* ===================== pagina "Tu Rango" (/herramientas/progreso) ===================== */
-function skcEnsureProgresoJs(){ return loadScriptOnce('/assets/js/progreso.js?v=0749748d'); } // ?v= lo pone build_pages.py
+function skcEnsureProgresoJs(){ return loadScriptOnce('/assets/js/progreso.js?v=148142db'); } // ?v= lo pone build_pages.py
 function skcProgressPageVisible(){ const el = document.getElementById('skcProgressPage'); return !!(el && el.offsetParent); }
 // "Tu Rango" del menu, la tarjeta de identidad, el aviso de cicatriz y "Ver mi progreso" de la
 // animacion llegan aqui: abrir la categoria 'progreso' (en una pagina que no la trae, eso es una
@@ -327,27 +325,35 @@ function skcShowProgressPage(){
 // al cerrar sesion con la pagina abierta: volver a la vista bloqueada (lo llama renderAuthState)
 function skcRefreshProgressPage(){ if(skcProgressPageVisible()) skcShowProgressPage(); }
 
-/* ===================== permiso para el aviso de racha por Telegram (22-dic-2026) =====================
-   Juan: conectar Telegram NO es permiso para escribirle a la gente de su racha. Se pregunta una vez, con una ventanita, al entrar a
-   Tu Rango o a La Guarida (skcAvisoVentana, en progreso.js), y se cambia cuando se quiera con el interruptor de la seccion Racha y el de la
-   ventana de Telegram. La respuesta vive en la cuenta (user_metadata.aviso_racha: true / false; sin ella = no ha contestado = no se le
-   escribe) y la lee scripts/streak_reminder_telegram.py. Cerrar sin contestar = se vuelve a preguntar en 30 dias. */
+/* ===================== permiso para los avisos por Telegram (22-dic-2026) =====================
+   Juan: conectar Telegram NO es permiso para escribirle a la gente. Se pregunta una vez, con una ventanita, al entrar a Tu Rango o a
+   La Guarida (skcAvisoVentana, en progreso.js; solo por los avisos que falte contestar), y se cambia cuando se quiera con los
+   interruptores (data-aviso="racha" / "tiburon": en Tu Rango y en la ventana de Telegram). La respuesta vive en la cuenta
+   (user_metadata.aviso_*: true / false; sin ella = no ha contestado = no se le escribe) y la leen los robots con permiso_de_aviso()
+   (scripts/telegram_notify.py). Cerrar sin contestar = se vuelve a preguntar en 30 dias. */
+const SKC_AVISOS = {
+  racha:   { t: 'Avísame si mi racha se va a cortar', si: 'Te escribo por Telegram, máximo una vez al día.' },
+  tiburon: { t: 'Avísame cuando suba o baje mi tiburón', si: 'Te escribo por Telegram solo cuando cambia.' },
+};
 const SKC_AVISO_LUEGO = 'skc-aviso-racha-luego';
-function skcAvisoEstado(){ const v = currentUser && (currentUser.user_metadata || {}).aviso_racha; return v === true || v === false ? v : null; }
-async function skcAvisoGuarda(si){
-  const { data, error } = await sbClient.auth.updateUser({ data: { aviso_racha: !!si, aviso_racha_fecha: new Date().toISOString() } });
+function skcAvisoEstado(k){ const v = currentUser && (currentUser.user_metadata || {})['aviso_' + k]; return v === true || v === false ? v : null; }
+const skcAvisosFaltan = () => Object.keys(SKC_AVISOS).filter(k => skcAvisoEstado(k) === null);
+async function skcAvisoGuarda(resp){ // { racha: true, tiburon: false }: solo lo que se contesto
+  const d = {}, f = new Date().toISOString();
+  Object.keys(resp).forEach(k => { d['aviso_' + k] = !!resp[k]; d['aviso_' + k + '_fecha'] = f; });
+  const { data, error } = await sbClient.auth.updateUser({ data: d });
   if(error || !data || !data.user) throw error || new Error('sin respuesta');
   if(currentUser && currentUser.id === data.user.id) currentUser = data.user;
   skcAvisoPinta();
 }
 const skcAvisoConTelegram = () => !!document.getElementById('openTelegramPillBtn')?.classList.contains('connected');
-function skcAvisoPinta(){ // los interruptores: todo elemento con data-aviso-racha
-  const on = skcAvisoEstado() === true;
-  const nota = !on ? 'Apagado: no te escribo.' : skcAvisoConTelegram() ? 'Te escribo por Telegram, máximo una vez al día.'
-    : 'Falta un paso: <button type="button" class="skc-aviso-link" data-aviso-conectar>conecta tu Telegram</button>';
-  const html = `<div><b>Avísame si mi racha se va a cortar</b><span>${nota}</span></div>` +
-    `<button type="button" class="skc-sw" role="switch" aria-checked="${on}" aria-label="Aviso de racha por Telegram"></button>`;
-  document.querySelectorAll('[data-aviso-racha]').forEach(el => {
+function skcAvisoPinta(){ // los interruptores: todo elemento con data-aviso
+  document.querySelectorAll('[data-aviso]').forEach(el => {
+    const a = SKC_AVISOS[el.dataset.aviso]; if(!a) return;
+    const on = skcAvisoEstado(el.dataset.aviso) === true;
+    const nota = !on ? 'Apagado: no te escribo.' : skcAvisoConTelegram() ? a.si
+      : 'Falta un paso: <button type="button" class="skc-aviso-link" data-aviso-conectar>conecta tu Telegram</button>';
+    const html = `<div><b>${a.t}</b><span>${nota}</span></div><button type="button" class="skc-sw" role="switch" aria-checked="${on}" aria-label="${a.t}"></button>`;
     el.hidden = !currentUser;
     if(el.dataset.v !== html){ el.dataset.v = html; el.innerHTML = html; }
   });
@@ -355,11 +361,11 @@ function skcAvisoPinta(){ // los interruptores: todo elemento con data-aviso-rac
 document.addEventListener('click', async e => {
   if(!e.target.closest) return;
   if(e.target.closest('[data-aviso-conectar]')){ openTelegramModal(); return; }
-  const sw = e.target.closest('.skc-sw');
-  if(!sw || !currentUser || sw.disabled) return;
+  const sw = e.target.closest('.skc-sw'), k = sw && sw.closest('[data-aviso]')?.dataset.aviso;
+  if(!k || !currentUser || sw.disabled) return;
   const si = sw.getAttribute('aria-checked') !== 'true';
   sw.disabled = true;
-  try{ await skcAvisoGuarda(si); if(si && !skcAvisoConTelegram()) openTelegramModal(); }
+  try{ await skcAvisoGuarda({ [k]: si }); if(si && !skcAvisoConTelegram()) openTelegramModal(); }
   catch(err){ showWipToast('No se pudo guardar. Revisa tu conexión e intenta otra vez.'); }
   sw.disabled = false;
 });
@@ -370,7 +376,7 @@ function skcPreguntaAviso(){ // la llaman Tu Rango y La Guarida cada vez que se 
   const aqui = () => categoryDetailView.style.display === 'block' && ['progreso', 'rangos'].includes(categoryDetailView.dataset.activeCategory);
   const falta = () => {
     let t = 0; try{ t = Number(localStorage.getItem(SKC_AVISO_LUEGO)) || 0; }catch(e){}
-    return skcAvisoEstado() === null && Date.now() - t > 30 * SKC_DAY;
+    return skcAvisosFaltan().length > 0 && Date.now() - t > 30 * SKC_DAY;
   };
   const ocupado = () => !currentUser || document.hidden || (document.documentElement.classList.contains('g3d-on') && !(window.__g3d && window.__g3d())) ||
     !!document.querySelector('.modal-overlay.open:not(.inline-mode), .skc-evo, .share-card-overlay, .gv-pregunta, #toolDetailSlot .tool-detail-card, .sidebar.mobile-open');
