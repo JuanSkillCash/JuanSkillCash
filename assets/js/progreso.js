@@ -180,7 +180,7 @@ function skcRenderProgress(p){
     '<p class="skc-prog-note">Orden: tiburón del mes, después Cicatrices de Batalla y después mejor racha. Aquí nunca se muestra el volumen de nadie.</p></section>';
 
   body.innerHTML = html;
-  const heroHome = { shark: document.getElementById('skcHeroShark')?.innerHTML, info: document.getElementById('skcHeroInfo')?.innerHTML,
+  const heroHome = { shark: skcSharkSVG(Math.max(0, p.rankIdx)), info: document.getElementById('skcHeroInfo')?.innerHTML,
     empty: document.getElementById('skcHeroShark')?.classList.contains('is-empty') };
   skcHeroShow(p, Math.max(0, p.rankIdx), heroHome, true);
   skcLoadLeaderboard(p);
@@ -301,7 +301,7 @@ function skcHeroShow(p, i, home, initial){
   const homeIdx = Math.max(0, p.rankIdx);
   document.querySelectorAll('.skc-ladder-step').forEach(x => x.classList.toggle('is-selected', Number(x.dataset.rank) === i));
   if(i === homeIdx){
-    shark.innerHTML = home.shark; info.innerHTML = home.info;
+    shark.innerHTML = home.shark; info.innerHTML = home.info; skcPideNado();
     shark.classList.toggle('is-empty', !!home.empty); shark.classList.remove('is-locked');
   } else {
     const r = SKC_RANKS[i];
@@ -403,12 +403,12 @@ function skcHolo(ctx, x0, y0, x1, y1, a){
   return g;
 }
 async function skcBuildShareCanvas(rankIdx, season){
-  // POR CAPAS (Juan): back = marco holo + ciudad + capa que oscurece; front = tiburon, textos y QR
+  // POR CAPAS (Juan): back = marco holo + ciudad + capa que oscurece; front = textos y QR (el tiburon va en su propia capa)
   // sobre transparente. En la ventana de compartir, entre las dos va la luz que se mueve
   // (.skc-holo-shine); la imagen que se descarga es las dos juntas (c).
   const W = 1080, H = 1512; // proporcion de carta (63x88)
   const mk = () => { const k = document.createElement('canvas'); k.width = W; k.height = H; return k; };
-  const back = mk(), front = mk(), c = mk();
+  const back = mk(), front = mk(), pez = mk(), c = mk(); // pez = solo el tiburon: en pantalla va aparte porque nada
   let ctx = back.getContext('2d');
   const r = SKC_RANKS[rankIdx], p = skcProgressCache;
   const name = typeof getDisplayName === 'function' ? getDisplayName(currentUser) : '';
@@ -457,8 +457,10 @@ async function skcBuildShareCanvas(rankIdx, season){
   ctx.strokeStyle = 'rgba(160,220,255,.22)'; ctx.lineWidth = 3;
   [[150, 260, 16], [ax + aw - 90, 230, 24], [ax + aw - 140, 640, 11], [190, 700, 20], [560, 210, 9]].forEach(([bx, by, rad]) => { ctx.beginPath(); ctx.arc(bx, by, rad, 0, 7); ctx.stroke(); });
   if(shark){ const w = aw * 1.0, h = w * shark.height / shark.width;
-    ctx.shadowColor = 'rgba(0,0,0,.65)'; ctx.shadowBlur = 50; ctx.shadowOffsetY = 28;
-    ctx.drawImage(shark, ax + (aw - w) / 2, ay + (ah - h) / 2 + 10, w, h); ctx.shadowColor = 'transparent'; ctx.shadowBlur = 0; ctx.shadowOffsetY = 0; }
+    const sx = ax + (aw - w) / 2, sy = ay + (ah - h) / 2 + 10; // la posicion en pantalla es .skc-hc-tib (app.css)
+    pez.getContext('2d').drawImage(shark, sx, sy, w, h);
+    ctx.shadowColor = 'rgba(0,0,0,.65)'; ctx.shadowBlur = 50; ctx.shadowOffsetY = 28; ctx.shadowOffsetX = W * 2; // aqui queda solo la sombra (se dibuja por fuera)
+    ctx.drawImage(shark, sx - W * 2, sy, w, h); ctx.shadowOffsetX = 0; ctx.shadowColor = 'transparent'; ctx.shadowBlur = 0; ctx.shadowOffsetY = 0; }
 
   // 4b) sello de la temporada (Juan: "que aparezca la fecha, como diciembre 2026"): la carta vale
   // solo para el mes en que se tiene ese tiburon
@@ -509,7 +511,7 @@ async function skcBuildShareCanvas(rankIdx, season){
     ctx.fillStyle = '#050913';
     for(let y = 0; y < n; y++) for(let xx = 0; xx < n; xx++) if(qr.isDark(y, xx)) ctx.fillRect(qx + (xx + 1) * cell, qy + (y + 1) * cell, Math.ceil(cell), Math.ceil(cell));
   }
-  const cx2 = c.getContext('2d'); cx2.drawImage(back, 0, 0); cx2.drawImage(front, 0, 0);
+  const cx2 = c.getContext('2d'); cx2.drawImage(back, 0, 0); cx2.drawImage(front, 0, 0); cx2.drawImage(pez, 0, 0);
   c.skcLayers = { back, front };
   return c;
 }
@@ -595,7 +597,7 @@ async function skcOpenShareCard(rankIdx){
     season = sz; owned = sz.rank;
     ov.querySelector('.skc-deck-count').textContent = `${skcSeasonName(sz.month)} · ${owned + 1} de ${N} cartas`;
     stage.innerHTML = SKC_RANKS.map((r, i) => i <= owned
-      ? `<div class="skc-deck-card skc-holo-card" data-i="${i}"><img class="skc-hc-back" alt="Carta ${r.name}"><span class="skc-holo-shine" aria-hidden="true"></span><img class="skc-hc-front" alt=""></div>`
+      ? `<div class="skc-deck-card skc-holo-card" data-i="${i}"><img class="skc-hc-back" alt="Carta ${r.name}"><span class="skc-holo-shine" aria-hidden="true"></span><img class="skc-hc-front" alt=""><span class="skc-hc-tib">${skcSharkSVG(i)}</span></div>`
       : `<div class="skc-deck-card skc-card-locked" data-i="${i}"><div class="skc-cl-shark">${skcSharkSVG(i)}</div><div class="skc-cl-lock">🔒</div><b>${r.name}</b><span>${sz.month === curMonth ? 'Se desbloquea con ' + r.need : 'No la tuviste en ' + skcSeasonName(sz.month)}</span></div>`).join('');
     cards = [...stage.querySelectorAll('.skc-deck-card')];
     dots.innerHTML = SKC_RANKS.map((r, i) => `<button type="button" class="${i <= owned ? 'is-owned' : ''}" data-dot="${i}" aria-label="${r.name}"></button>`).join('');

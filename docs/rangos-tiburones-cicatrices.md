@@ -1,5 +1,7 @@
 # Rangos (tiburones), Racha y Cicatrices de Batalla — "Mi Progreso"
 
+**Desde el 22-dic-2026 los tiburones nadan en todas partes** (`assets/js/nado.js`; ver CLAUDE.md, "Los tiburones de los rangos NADAN").
+
 Pedido de Juan (dic-2026). Código: `assets/js/app/29d-core-06c-progreso.js` (core: está en
 TODAS las páginas) + estilos al final de `assets/css/app.css` (prefijo `skc-`).
 

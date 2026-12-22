@@ -33,7 +33,21 @@ const SKC_REF_LINK = 'https://www.bitunix.com/es-es/register?vipCode=SKLL20';
 // derecha, 900x487). Los dibujos de lineas de la Fase 1 se quitaron: ya hay imagen para todos.
 const SKC_RANK_IMG = Object.fromEntries(['cria', 'explorador', 'cazador', 'depredador', 'gran_blanco', 'ballena', 'alfa']
   .map((id, i) => [i, `/assets/img/rangos/${id}.webp`])); // las 7 (originales de Juan en assets/img/rangos/originales/)
+// los tiburones nadan (assets/js/nado.js): se llama cada vez que aparece una imagen de rango. Se carga cuando la pagina ya esta lista
+// y, si el equipo no puede, se queda la imagen quieta. raiz = donde buscar (La Guarida 3D vive en su propio shadow DOM)
+let skcNadoCola = null;
+function skcPideNado(raiz){
+  if(skcNadoCola){ skcNadoCola.add(raiz || document); return; }
+  const cola = skcNadoCola = new Set([raiz || document]);
+  const va = () => { skcNadoCola = null;
+    const busca = () => cola.forEach(r => window.skcNado.busca(r));
+    if(window.skcNado) busca();
+    else if([...cola].some(r => r.querySelector('img[src*="/assets/img/rangos/"]'))) loadScriptOnce('/assets/js/nado.js?v=f853bfc3').then(busca).catch(() => {}); };
+  if(window.skcNado || document.readyState === 'complete') setTimeout(va, 50);
+  else window.addEventListener('load', () => setTimeout(va, 700), { once: true });
+}
 function skcSharkSVG(idx){
+  skcPideNado();
   return `<img class="skc-shark-img" src="${SKC_RANK_IMG[idx] || SKC_RANK_IMG[0]}" alt="" width="900" height="487" loading="lazy" decoding="async" draggable="false">`;
 }
 const SKC_SCARS = [
@@ -282,7 +296,7 @@ function skcToast(text){
 }
 
 /* ===================== pagina "Tu Rango" (/herramientas/progreso) ===================== */
-function skcEnsureProgresoJs(){ return loadScriptOnce('/assets/js/progreso.js?v=8774e2bf'); } // ?v= lo pone build_pages.py
+function skcEnsureProgresoJs(){ return loadScriptOnce('/assets/js/progreso.js?v=5cfd1bb7'); } // ?v= lo pone build_pages.py
 function skcProgressPageVisible(){ const el = document.getElementById('skcProgressPage'); return !!(el && el.offsetParent); }
 // "Tu Rango" del menu, la tarjeta de identidad, el aviso de cicatriz y "Ver mi progreso" de la
 // animacion llegan aqui: abrir la categoria 'progreso' (en una pagina que no la trae, eso es una
@@ -326,4 +340,5 @@ function skcRefreshProgressPage(){ if(skcProgressPageVisible()) skcShowProgressP
     const dot = step.querySelector('.rank-step-dot');
     if(i >= 0 && dot) dot.innerHTML = skcSharkSVG(i);
   });
+  if(document.querySelector('.gz-tib')) skcPideNado(); // los de La Guarida simple vienen en el HTML
 })();

@@ -3,6 +3,7 @@
 import * as T from 'three';
 import { crearCriatura, RUIDO } from './criatura.js';
 import { FICHAS } from './fichas.js';
+import { crearManta } from './manta.js';
 export const N = 9;
 const SUMA = { transparent: true, depthTest: false, depthWrite: false, blending: T.CustomBlending, blendEquation: T.AddEquation, blendSrc: T.OneFactor, blendDst: T.OneFactor, blendSrcAlpha: T.ZeroFactor, blendDstAlpha: T.OneFactor };
 const CAPA = { transparent: true, premultipliedAlpha: true, depthTest: false, depthWrite: false };
@@ -66,6 +67,9 @@ const NF = `precision highp float; varying vec2 u; varying vec2 P; uniform sampl
 // lineas de los puentes en la foto de 1920x1080: puntos, profundidad, cuantas luces, tamaño, vuelta por segundo
 const VIAS = [[[[212, 900], [262, 868], [330, 846], [430, 833], [560, 832], [700, 840], [860, 858], [1010, 874], [1150, 890], [1215, 900]], 17, 2.9, .017], [[[1405, 764], [1500, 772], [1620, 784], [1720, 795]], 9, 2.2, .040], [[[1150, 938], [1290, 965], [1420, 990], [1560, 1016], [1700, 1040], [1880, 1072]], 8, 3.6, .034], [[[180, 802], [300, 806], [400, 808], [520, 806]], 7, 1.9, .030]];
 
+// aletas de la ballena: donde va cada una en su foto, donde nace y donde termina (la de lejos va detras del cuerpo)
+const ALETAS = [{ caja: [674, 350, 370, 120], en: [0, 0], raiz: [1014, 374], punta: [690, 446], fuera: .07, orden: 1, amp: .30, sesgo: .13 }, { caja: [934, 452, 150, 100], en: [370, 0], raiz: [1024, 472], punta: [955, 536], fuera: -.05, orden: -1, amp: .26, sesgo: .02, desfase: .35 }];
+
 export function crearCiudad(cargar, ligero) {
   const g = { t: { value: 0 }, mapa: { value: null }, A: { value: 1.78 }, Z: { value: 1 }, tt: { value: 0 }, ds: { value: .3 }, C: { value: new T.Vector2() }, off: { value: new T.Vector2() }, par: { value: new T.Vector2() }, marco: { value: new T.Vector4(1, 1, 0, 0) } };
   const u = { ...g, foto: { value: null }, brillo: { value: 1 }, hondo: { value: 0 }, bruma: { value: .2 }, velo: { value: 0 }, pasos: { value: ligero ? 12 : 20 }, tinte: { value: new T.Vector3(.02, .11, .21) },
@@ -81,9 +85,9 @@ export function crearCiudad(cargar, ligero) {
   const gl = new T.BufferGeometry(), luces = libre(new T.Points(gl, new T.ShaderMaterial({ ...SUMA, vertexShader: LV, fragmentShader: LF, uniforms: { ...g, px: { value: 1 }, vivo } }))); vida.add(luces);
   // naves
   const naves = [{ k: 'nave1', w: .105, y: .075, d: .30, v: .0125, dir: 1, t0: 6, motor: .06, espera: 34 }, { k: 'nave2', w: .110, y: -.012, d: .33, v: .0105, dir: -1, t0: 20, motor: .92, espera: 41 }].map(n => { const uu = { ...g, tex: { value: null }, sitio: { value: new T.Vector4(9, 0, n.d, 0) }, tam: { value: new T.Vector2(n.w, n.w * .3) }, ver: { value: 0 }, motor: { value: n.motor } }; const m = libre(new T.Mesh(new T.PlaneGeometry(1, 1), new T.ShaderMaterial({ ...CAPA, vertexShader: NV, fragmentShader: NF, uniforms: uu }))); m.visible = false; vida.add(m); return { ...n, m, uu }; });
-  let bal = null; const escB = new T.Scene(), camB = new T.OrthographicCamera(-.5, .5, .5, -.5, -5, 5);
-  (async () => { const [a, b, i, v] = await Promise.all([cargar('nave1.webp'), cargar('nave2.webp'), cargar('ballena.webp'), cargar('vol-orca.png')]); [a, b].forEach((x, i) => { x.colorSpace = T.NoColorSpace; naves[i].uu.tex.value = x; naves[i].uu.tam.value.y = naves[i].w * x.image.height / x.image.width; naves[i].m.visible = true; });
-    bal = crearCriatura('orca', i, v.image, FICHAS.orca, ligero ? .5 : .8, `${PROY} varying vec2 vq;`); Object.assign(bal.u, g, { cauE: { value: .16 }, brillo: { value: .98 } }); bal.u.tono.value.setRGB(.88, .98, 1.04); bal.u.sat.value = .82; escB.add(bal.malla); })().catch(() => {});
+  const manta = crearManta(g, PROY, CAPA); let bal = null; const escB = new T.Scene().add(manta.m), camB = new T.OrthographicCamera(-.5, .5, .5, -.5, -5, 5);
+  (async () => { const [a, b, i, v, al] = await Promise.all([cargar('nave1.webp'), cargar('nave2.webp'), cargar('ballena.webp'), cargar('vol-orca.png'), cargar('ballena-aletas.webp')]); [a, b].forEach((x, i) => { x.colorSpace = T.NoColorSpace; naves[i].uu.tex.value = x; naves[i].uu.tam.value.y = naves[i].w * x.image.height / x.image.width; naves[i].m.visible = true; });
+    bal = crearCriatura('orca', i, v.image, FICHAS.orca, ligero ? .5 : .8, `${PROY} varying vec2 vq;`, { tex: al, lista: ALETAS }); Object.assign(bal.u, g, { cauE: { value: .16 }, brillo: { value: .98 } }); bal.u.tono.value.setRGB(.88, .98, 1.04); bal.u.sat.value = .82; escB.add(bal.malla); })().catch(() => {});
   let sem = 11; const azar = () => (sem = (sem * 16807) % 2147483647) / 2147483647; const conj = {}; let act = null, pos = [], tB = 12;
   async function usar(modo, lugares, ids) {
     if (!conj[modo]) conj[modo] = Promise.all([cargar(modo === 'alto' ? 'ciudad-movil.webp' : 'ciudad.webp'), cargar(modo === 'alto' ? 'mapa-movil.png' : 'mapa.png')]);
@@ -105,11 +109,12 @@ export function crearCiudad(cargar, ligero) {
   function anima(t, dt, px) {
     g.t.value = t; const M = g.A.value < 1; vivo.value = Math.max(0, 1 - u.hondo.value * 1.3) * (1 - u.velo.value); luces.material.uniforms.px.value = px;
     for (const n of naves) { const ciclo = 1.5 / n.v / 10 + n.espera, k = ((t + n.t0) % ciclo) * n.v * 10 * (M ? 1.3 : 1), x = -.62 + k * 1.0; n.uu.sitio.value.set(n.dir * (x * (M ? 1.4 : 1)), n.y / (M ? .62 : 1) * (M ? 1 : 1) + Math.sin(t * .5 + n.t0) * .0016 + Math.sin(k * 3) * .006 * n.dir, n.d, Math.sin(t * .35 + n.t0) * .012 + Math.cos(k * 3) * .02); n.uu.tam.value.x = n.w * (M ? 1.7 : 1); n.uu.tam.value.y = n.uu.tam.value.x * (n.uu.tex.value ? n.uu.tex.value.image.height / n.uu.tex.value.image.width : .3); n.uu.ver.value = vivo.value * (Math.abs(n.uu.sitio.value.x) < .6 ? 1 : 0) || 0; }
+    manta.nadar(t, dt, M ? [.15, .345, .23] : [.27, .150, .150], M ? .27 : .125, vivo.value);
     if (bal) { // la ballena cruza, sale y vuelve a pasar al rato
-      const L = M ? .62 : .345, vel = .0135 * (M ? 1.5 : 1), ciclo = 152; tB += dt; const s = tB % ciclo, x = -.5 - L * .62 + s * vel, y = (M ? .315 : .165) + Math.sin(s * .055 + .6) * .016 - s * .00022; const d = .36, [sx, sy, k] = esc({ x, y }, d);
-      bal.nadar(t, dt, .72 + .28 * Math.sin(t * .11), .10 * Math.sin(t * .07)); bal.malla.position.set(sx, sy, 0); bal.malla.scale.setScalar(L * k); bal.malla.rotation.z = .06 + Math.cos(s * .055 + .6) * .035; bal.malla.rotation.y = -.08 + .06 * Math.sin(t * .09); bal.dOcl.value = d; bal.u.ver.value = vivo.value; bal.u.velo.value = .20; bal.u.agua.value.setRGB(.035, .20, .36); bal.malla.visible = x < .5 + L * .7 && vivo.value > .01;
+      const L = M ? .62 : .345, vel = .0135 * (M ? 1.5 : 1), ciclo = 152; tB += dt; const s = tB % ciclo, x = -.5 - L * .62 + s * vel, y = (M ? .305 : .152) + Math.sin(s * .055 + .6) * .016 - s * .00022; const d = .36, [sx, sy, k] = esc({ x, y }, d);
+      bal.nadar(t, dt, .95 + .15 * Math.sin(t * .11), .10 * Math.sin(t * .07)); bal.malla.position.set(sx, sy, 0); bal.malla.scale.setScalar(L * k); bal.malla.rotation.z = .06 + Math.cos(s * .055 + .6) * .035; bal.malla.rotation.y = -.08 + .06 * Math.sin(t * .09); bal.dOcl.value = d; bal.u.ver.value = vivo.value; bal.u.velo.value = .20; bal.u.agua.value.setRGB(.035, .20, .36); bal.malla.visible = x < .5 + L * .7 && vivo.value > .01;
       const m = g.marco.value; camB.left = -m.x / 2 - m.z; camB.right = m.x / 2 - m.z; camB.top = m.y / 2 - m.w; camB.bottom = -m.y / 2 - m.w; camB.updateProjectionMatrix(); }
   }
   return { u, usar, proyecta, anima, lugar: id => act[id], salta: s => { tB = s; }, listo: () => !!bal,
-    pinta(r, conRuta) { r.render(escena, cam); if (vivo.value > .01) { r.render(vida, cam); if (bal && bal.malla.visible) { r.clearDepth(); r.render(escB, camB); } } if (conRuta) r.render(ruta, cam); } };
+    pinta(r, conRuta) { r.render(escena, cam); if (vivo.value > .01) { r.render(vida, cam); r.clearDepth(); r.render(escB, camB); } if (conRuta) r.render(ruta, cam); } };
 }

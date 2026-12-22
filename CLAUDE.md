@@ -478,9 +478,20 @@ y en las dos queda un interruptor Simple | 3D. La Guarida sigue cerrada al públ
   tiburones; sin cápsulas metálicas (son pantallas); los dibujos de las pantallas son de muestra y no explican cómo funciona ninguna herramienta.
 - Animales: `tib-*.webp` / `ballena.webp` = foto; `vol-*.png` = su volumen (R,G = relieve de 16 bits, B = distancia al cuerpo de cada aleta). La malla se dobla por la columna
   y las aletas siguen con retraso. `ciudad*.webp` es la foto SIN animales ni naves (van aparte, por eso se mueven); `mapa*.png` = profundidad, agua y lago. Si cambia una imagen, subir `V` en `principal.js`.
+  La ballena golpea la cola de arriba a abajo con fuerza y rema con las aletas del pecho (van aparte en `ballena-aletas.webp`; Juan lo pidió así: no volver a suavizarla). La mantarraya del
+  fondo (`manta.js`) es un cuerpo hecho con código, OSCURO y lejano, como estaba en la foto: no quitarla.
 - Rendimiento: calidad que baja sola si el equipo no da, 30 cuadros por segundo en celular, se pausa con la pestaña oculta, respeta "menos movimiento"; sin WebGL queda la Simple.
 - El dueño y los probadores tienen "Ver como otro tiburón" (Ver progreso): muestra lo cerrado y cómo se abre, sin cambiar nada de la cuenta.
 - Trampas: `html.g3d-on` esconde la sección simple y bloquea el scroll; se quita sola si la sección deja de verse (ResizeObserver). `window.__g3d()` da el estado para pruebas.
+
+## Los tiburones de los rangos NADAN en todo el sitio (22-dic-2026, pedido de Juan)
+
+`assets/js/nado.js` (~7 KB, sin three.js, se carga solo si hay tiburones) toma cualquier `<img>` de `/assets/img/rangos/` y pone en su lugar un `<canvas>` con las
+mismas clases y el mismo tamaño, con el nado de La Guarida 3D: Tu Rango (grande, fila de los 7, clasificación), cartas, "¡Tu tiburón creció!", La Guarida simple, menú
+lateral y paneles de la 3D. Un solo contexto WebGL para todos; pausa lo que no se ve; baja la calidad y, si el equipo no puede, vuelve la imagen quieta. Con "menos movimiento" no se mueve.
+- Quien ponga una imagen de rango con `innerHTML` debe usar `skcSharkSVG()` (ya avisa) o llamar `skcPideNado(raiz)` después. CSS para esos tiburones: por clase o `:is(img,canvas)`, nunca solo `img`.
+- La carta va en 3 capas (`back`, `front`, `pez`): en pantalla el tiburón va aparte (`.skc-hc-tib`) para que nade; la imagen que se descarga las lleva juntas.
+- Si cambia una ilustración de rango: volver a correr `scripts/nado_volumen.py`, pegar las medidas en `MEDIDAS` y subir el `?v=` de `volumen.webp` en nado.js.
 
 ## Tarjetas internas "premium" (dic-2026)
 
