@@ -12,7 +12,7 @@ const UNLOCKED = [
   'e4309251-6078-4233-aab3-6ab8d6c624e1', // Juan (dueño)
   '7fc2bf39-44e5-4055-aacb-e9f88bff6adc', // Jeison Velandia - probador
 ];
-const SB_URL = 'https://nbvgyouzjscwtfukzxok.supabase.co', SB_ANON = 'sb_publishable_uxAz2gqnTnMQup_lonppvw_0_EdXlRz', SB_LS = 'sb-nbvgyouzjscwtfukzxok-auth-token';
+const SB_LS = 'sb-nbvgyouzjscwtfukzxok-auth-token';
 function sessionUserId(){
   try { const j = JSON.parse(localStorage.getItem(SB_LS) || 'null'); return j && j.user && j.user.id || null; }
   catch(e){ return null; }
@@ -71,21 +71,7 @@ const priceFmt = v => v == null || !isFinite(v) ? '–' : nf(v, v >= 1000 ? 0 : 
 
 /* ------------------------------------------------ servidor ------------------------------------------------ */
 const SRV_BASE = 'https://skillcash-vmc.juanchodigital86.workers.dev';
-async function sbToken(){
-  let j = null; try { j = JSON.parse(localStorage.getItem(SB_LS) || 'null'); } catch(e){}
-  if(!j || !j.access_token) return null;
-  if(!j.expires_at || j.expires_at * 1000 - Date.now() > 60e3) return j.access_token;
-  if(!j.refresh_token) return null;
-  try { // la sesion vencio: se renueva igual que lo hace el resto del sitio
-    const r = await fetch(SB_URL + '/auth/v1/token?grant_type=refresh_token', { method: 'POST', headers: { apikey: SB_ANON, 'Content-Type': 'application/json' }, body: JSON.stringify({ refresh_token: j.refresh_token }) });
-    if(!r.ok) return null;
-    const n = await r.json(); if(!n || !n.access_token) return null;
-    let cur = null; try { cur = JSON.parse(localStorage.getItem(SB_LS) || 'null'); } catch(e){}
-    if(cur && cur.refresh_token !== j.refresh_token && cur.access_token) return cur.access_token;
-    try { localStorage.setItem(SB_LS, JSON.stringify(Object.assign({}, j, n))); } catch(e){}
-    return n.access_token;
-  } catch(e){ return null; }
-}
+const sbToken = () => window.SKCRapido.sesion(); // el token (si venció, lo renueva una sola ventana): assets/js/rapido.js
 async function api(path, body){
   const tok = await sbToken();
   if(!tok){ const e = new Error('sesion'); e.code = 'sesion'; throw e; }
@@ -102,32 +88,27 @@ async function api(path, body){
 
 /* ------------------------------------------------ velas de 2H (Binance) ------------------------------------------------ */
 const bars = {}; // asset -> { t,o,h,l,c, at, ref }
+/* 22-dic-2026: el historial queda guardado en este navegador; en cada visita solo se piden las velas nuevas (assets/js/rapido.js) */
+const RAP = window.SKCRapido, CAMPOS = ['t', 'o', 'h', 'l', 'c'], claveV = a => 'vmc|' + ASSETS[a].sym + '|2h';
 async function loadBars(asset, onProg){
   const c = bars[asset];
   if(c && Date.now() - c.at < 30 * 60e3) return c;
-  const sym = ASSETS[asset].sym, now = Date.now(), starts = [];
-  for(let s = START; s < now; s += 1000 * TF_MS) starts.push(s);
-  const chunks = new Array(starts.length); let done = 0, next = 0;
-  const one = async k => {
-    for(let tries = 0; ; tries++){
-      try {
-        const r = await fetch('https://data-api.binance.vision/api/v3/klines?symbol=' + sym + '&interval=2h&limit=1000&startTime=' + starts[k]);
-        if(!r.ok) throw new Error('HTTP ' + r.status);
-        chunks[k] = await r.json(); break;
-      } catch(e){ if(tries >= 2) throw e; await new Promise(res => setTimeout(res, 800 * (tries + 1))); }
-    }
-    onProg && onProg(++done / starts.length);
-  };
-  await Promise.all(Array.from({ length: 6 }, async () => { while(next < starts.length) await one(next++); }));
-  const d = { t: [], o: [], h: [], l: [], c: [] }; let last = -1;
-  for(const ch of chunks) for(const k of ch || []){
-    const t = Math.floor(k[0] / 1000);
-    if(t <= last || k[0] + TF_MS > now) continue;
-    last = t; d.t.push(t); d.o.push(+k[1]); d.h.push(+k[2]); d.l.push(+k[3]); d.c.push(+k[4]);
-  }
+  const d = await RAP.bajaColumnas({ clave: claveV(asset), campos: CAMPOS, desde: START, ms: TF_MS, por: 1000, onProg, previo: c && c.t.length ? c : null,
+    url: s => 'https://data-api.binance.vision/api/v3/klines?symbol=' + ASSETS[asset].sym + '&interval=2h&limit=1000&startTime=' + s });
   if(d.t.length < 400) throw new Error('sin velas');
-  d.at = Date.now(); bars[asset] = d;
+  bars[asset] = d;
   return d;
+}
+/* lo último que se vio con estos mismos ajustes: se muestra de una, con su hora, mientras se pone al día */
+const claveR = () => [state.asset, state.regla, state.dirs, state.periodo, state.sl].join('|');
+let deAntes = false;
+async function muestraUltimo(my){
+  const k = claveR(), [u, d] = await Promise.all([RAP.ultimo('vmc', k, 3 * 864e5), bars[state.asset] || RAP.columnas(claveV(state.asset))]);
+  if(!u || !d || my !== runId || result) return;
+  if(!bars[state.asset]) bars[state.asset] = d;
+  nombres = u.v.nombres || nombres; result = u.v; deAntes = true;
+  status('Resultado guardado del ' + new Date(u.at).toLocaleDateString('es-CO', { day: 'numeric', month: 'short' }) + ', ' + new Date(u.at).toLocaleTimeString('es-CO', { hour: 'numeric', minute: '2-digit' }) + '. Actualizando…');
+  renderAll(); RAP.listo();
 }
 
 /* ------------------------------------------------ estado en pantalla ------------------------------------------------ */
@@ -138,13 +119,15 @@ let runId = 0;
 async function run(){
   const my = ++runId, asset = state.asset;
   try {
+    if(result) deAntes = false; else await muestraUltimo(my);
+    if(my !== runId) return;
     let d = bars[asset];
     if(!d || Date.now() - d.at > 30 * 60e3){
-      status('Bajando todas las velas de 2 horas de ' + esc(ASSETS[asset].name) + '… <span class="bc-progress-bar"><span id="vmProg" style="width:0%"></span></span>');
+      if(!deAntes) status('Bajando todas las velas de 2 horas de ' + esc(ASSETS[asset].name) + '… <span class="bc-progress-bar"><span id="vmProg" style="width:0%"></span></span>');
       d = await loadBars(asset, p => { const b = document.getElementById('vmProg'); if(b) b.style.width = Math.round(p * 100) + '%'; });
       if(my !== runId) return;
     }
-    status('Probando la estrategia en ' + nf(d.t.length) + ' velas…');
+    if(!deAntes) status('Probando la estrategia en ' + nf(d.t.length) + ' velas…');
     const opts = { regla: state.regla, dirs: state.dirs, periodo: state.periodo, sl: +state.sl };
     let r;
     const send = () => api('/bt', { asset, opts, bars: { t: d.t, o: d.o, h: d.h, l: d.l, c: d.c } });
@@ -154,13 +137,16 @@ async function run(){
     } else r = await send();
     if(my !== runId) return;
     if(!r || !r.ok) throw new Error(r && r.error || 'servidor');
-    d.ref = r.ref;
-    result = r; nombres = r.nombres || nombres;
+    d.ref = r.ref; RAP.guardaRef(claveV(asset), r.ref);
+    result = r; deAntes = false; nombres = r.nombres || nombres;
     if(r.regla !== state.regla || r.dirs !== state.dirs){ state.regla = r.regla; state.dirs = r.dirs; save(); }
+    RAP.recuerda('vmc', claveR(), r);
     status('');
-    renderControls(); renderAll();
+    renderControls(); renderAll(); RAP.listo();
   } catch(e){
     if(my !== runId) return;
+    RAP.listo();
+    if(e.code === 'sesion'){ RAP.olvida('vmc'); if(deAntes){ deAntes = false; result = null; document.querySelectorAll('.vm-view').forEach(v => { v.hidden = true; }); } }
     if(e.code === 'sesion') status('Tu sesión venció. <a href="/login" style="color:inherit">Vuelve a iniciar sesión</a> para usar el VMC.', true);
     else status('No se pudo hacer la prueba (' + esc(e.message || 'error') + '). Revisa tu conexión y <button type="button" class="bc-btn" id="vmRetry">reintenta</button>.', true);
     const b = document.getElementById('vmRetry'); if(b) b.onclick = run;
@@ -311,7 +297,7 @@ function renderOps(){
 }
 
 /* ------------------------------------------------ grafico de precio ------------------------------------------------ */
-let pChart = null, pSeries = null, pMarkers = null, pAsset = null;
+let pChart = null, pSeries = null, pMarkers = null, pAsset = null, pDatos = null;
 function renderPrice(){
   if(!LW) return;
   if(!pChart){
@@ -327,10 +313,10 @@ function renderPrice(){
     pMarkers = LW.createSeriesMarkers ? LW.createSeriesMarkers(pSeries, []) : null;
   }
   const d = bars[state.asset]; if(!d) return;
-  if(pAsset !== state.asset){
+  if(pAsset !== state.asset || pDatos !== d){ // otra moneda, o llegaron velas nuevas de la misma (ahí no se mueve la vista)
+    const otra = pAsset !== state.asset; pAsset = state.asset; pDatos = d;
     pSeries.setData(d.t.map((t, i) => ({ time: t, open: d.o[i], high: d.h[i], low: d.l[i], close: d.c[i] })));
-    pAsset = state.asset;
-    pChart.timeScale().setVisibleLogicalRange({ from: d.t.length - 360, to: d.t.length + 8 });
+    if(otra) pChart.timeScale().setVisibleLogicalRange({ from: d.t.length - 360, to: d.t.length + 8 });
   }
   const mk = [];
   for(const o of result.ops){

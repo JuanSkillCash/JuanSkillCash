@@ -7,7 +7,7 @@ const UNLOCKED = [
   'e4309251-6078-4233-aab3-6ab8d6c624e1', // Juan (dueño)
   '7fc2bf39-44e5-4055-aacb-e9f88bff6adc', // Jeison Velandia - probador
 ];
-const SB_URL = 'https://nbvgyouzjscwtfukzxok.supabase.co', SB_ANON = 'sb_publishable_uxAz2gqnTnMQup_lonppvw_0_EdXlRz', SB_LS = 'sb-nbvgyouzjscwtfukzxok-auth-token';
+const SB_LS = 'sb-nbvgyouzjscwtfukzxok-auth-token';
 function sessionUserId(){ try { const j = JSON.parse(localStorage.getItem(SB_LS) || 'null'); return j && j.user && j.user.id || null; } catch(e){ return null; } }
 if(!UNLOCKED.includes(sessionUserId())){ $('#lbLock').hidden = false; $('#lbApp').classList.add('bc-locked'); return; }
 
@@ -28,33 +28,24 @@ const hhmm = d => { const h = d.getHours(), h12 = h % 12 || 12; return h12 + ':'
 const fDia = s => new Date(s + 'T12:00:00Z').toLocaleDateString('es-CO', { weekday: 'short', day: 'numeric', month: 'short' });
 const fFecha = t => new Date(t).toLocaleDateString('es-CO', { day: 'numeric', month: 'short' });
 
-async function sbToken(){
-  let j = null; try { j = JSON.parse(localStorage.getItem(SB_LS) || 'null'); } catch(e){}
-  if(!j || !j.access_token) return null;
-  if(!j.expires_at || j.expires_at * 1000 - Date.now() > 60e3) return j.access_token;
-  if(!j.refresh_token) return null;
-  try {
-    const r = await fetch(SB_URL + '/auth/v1/token?grant_type=refresh_token', { method: 'POST', headers: { apikey: SB_ANON, 'Content-Type': 'application/json' }, body: JSON.stringify({ refresh_token: j.refresh_token }) });
-    if(!r.ok) return null;
-    const n = await r.json(); if(!n || !n.access_token) return null;
-    try { localStorage.setItem(SB_LS, JSON.stringify(Object.assign({}, j, n))); } catch(e){}
-    return n.access_token;
-  } catch(e){ return null; }
-}
+const sbToken = () => window.SKCRapido.sesion(); // el token (si venció, lo renueva una sola ventana): assets/js/rapido.js
 function estado(k, html){ const e = $('#lbEstado'); e.dataset.k = k; e.innerHTML = '<span>' + html + '</span>'; }
 
 async function carga(){
   estado('cargando', 'Consultando el laboratorio…');
-  const tok = await sbToken();
+  const pide = sbToken();
+  if(!data){ const u = await window.SKCRapido.ultimo('laboratorio', 'lab', 12 * 36e5); // lo último que se vio, mientras llega lo nuevo
+    if(u && !data){ try { data = u.v; pinta(); estado('cargando', 'Resultado de las ' + hhmm(new Date(u.at)) + '. Actualizando…'); window.SKCRapido.listo(); } catch(e){ data = null; } } }
+  const tok = await pide;
   if(!tok){ estado('error', 'Tu sesión venció. Vuelve a entrar a SkillCash e intenta de nuevo.'); return; }
   const ac = new AbortController(), t = setTimeout(() => ac.abort(), 30000);
   try {
     const r = await fetch(SRV + '/lab', { signal: ac.signal, cache: 'no-store', headers: { Authorization: 'Bearer ' + tok } });
     const j = await r.json().catch(() => ({}));
-    if(!r.ok || !j.ok){ estado('error', j.error === 'sin-acceso' ? 'Tu cuenta todavía no tiene acceso a esta herramienta.' : j.error === 'sin-sesion' ? 'Tu sesión venció. Vuelve a entrar a SkillCash e intenta de nuevo.' : 'No se pudo consultar el laboratorio. Intenta de nuevo en un momento.'); return; }
-    data = j; pinta();
+    if(!r.ok || !j.ok){ if(j.error === 'sin-acceso') window.SKCRapido.olvida('laboratorio'); estado('error', j.error === 'sin-acceso' ? 'Tu cuenta todavía no tiene acceso a esta herramienta.' : j.error === 'sin-sesion' ? 'Tu sesión venció. Vuelve a entrar a SkillCash e intenta de nuevo.' : 'No se pudo consultar el laboratorio. Intenta de nuevo en un momento.'); return; }
+    data = j; pinta(); window.SKCRapido.recuerda('laboratorio', 'lab', j);
   } catch(e){ estado('error', 'No se pudo consultar el laboratorio. Intenta de nuevo en un momento.'); }
-  finally { clearTimeout(t); }
+  finally { clearTimeout(t); window.SKCRapido.listo(); }
 }
 
 // valores de un mapa en la temporalidad elegida (o el promedio de las dos)

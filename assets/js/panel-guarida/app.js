@@ -9,7 +9,7 @@ const UNLOCKED = [
   'e4309251-6078-4233-aab3-6ab8d6c624e1', // Juan (dueño)
   '7fc2bf39-44e5-4055-aacb-e9f88bff6adc', // Jeison Velandia - probador
 ];
-const SB_URL = 'https://nbvgyouzjscwtfukzxok.supabase.co', SB_ANON = 'sb_publishable_uxAz2gqnTnMQup_lonppvw_0_EdXlRz', SB_LS = 'sb-nbvgyouzjscwtfukzxok-auth-token';
+const SB_LS = 'sb-nbvgyouzjscwtfukzxok-auth-token';
 function sessionUserId(){ try { const j = JSON.parse(localStorage.getItem(SB_LS) || 'null'); return j && j.user && j.user.id || null; } catch(e){ return null; } }
 if(!UNLOCKED.includes(sessionUserId())){ $('#pgLock').hidden = false; $('#pgApp').classList.add('bc-locked'); return; }
 
@@ -78,17 +78,43 @@ grid.on('dragstop resizestop', () => document.body.classList.remove('pg-moviendo
 const ICO_X = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg>';
 const ICO_AB = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
 const ICO_R = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg>';
+/* 22-dic-2026: las herramientas NO arrancan todas a la vez (se quitaban el internet y el procesador entre ellas y todas
+   quedaban "pensando"). Van en fila, de a 3: primero las que se ven, de arriba a abajo. Cuando una ya pintó (o lleva 3 s)
+   sigue la próxima. Las que están lejos de la pantalla esperan a que uno se acerque. */
+const DE_A = 3, PACIENCIA = 3000, abriendo = new Set();
+const enFila = () => [...document.querySelectorAll('.pg-w-frame iframe[data-src]')];
+function abre(f){
+  if(!f.dataset.src) return;
+  const caja = f.parentElement, t0 = Date.now(); let fin = false;
+  const suelta = () => { if(fin) return; fin = true; clearInterval(mira); clearTimeout(tope); abriendo.delete(f); caja.classList.add('is-lista'); avanza(); };
+  const mira = setInterval(() => {
+    if(!document.contains(f)) return suelta();
+    let d = null; try { d = f.contentDocument; } catch(e){}
+    if(d && d.documentElement && d.documentElement.dataset.listo) return suelta();
+    if(d && d.readyState === 'complete' && d.body && d.body.childElementCount && !f.contentWindow.SKCRapido) return suelta(); // página que no avisa: basta con que haya cargado
+    if(d && d.readyState === 'complete' && d.body && d.body.childElementCount && Date.now() - t0 > 400) caja.classList.add('is-lista'); // ya se ve algo: se quita el letrero
+  }, 150), tope = setTimeout(suelta, PACIENCIA);
+  abriendo.add(f); caja.classList.add('is-abriendo'); f.src = f.dataset.src; delete f.dataset.src; f.removeAttribute('data-src');
+}
+function avanza(){
+  if(abriendo.size >= DE_A) return;
+  const H = innerHeight, cerca = enFila().map(f => { const r = f.parentElement.getBoundingClientRect(); return { f, y: r.top, x: r.left, lejos: r.bottom < 0 ? -r.bottom : r.top > H ? r.top - H : 0 }; })
+    .filter(o => o.lejos < H * 0.9).sort((a, b) => a.lejos - b.lejos || a.y - b.y || a.x - b.x);
+  for(const o of cerca){ if(abriendo.size >= DE_A) break; abre(o.f); }
+}
+let avanzaT = 0; const avanzaPronto = () => { if(!avanzaT) avanzaT = setTimeout(() => { avanzaT = 0; avanza(); }, 120); };
+addEventListener('scroll', avanzaPronto, { passive: true, capture: true }); addEventListener('resize', avanzaPronto);
 function agrega(it){
   const c = DEF(it.id); if(!c) return;
   const el = document.createElement('div'); el.className = 'grid-stack-item'; el.dataset.w = c.id;
   el.innerHTML = `<div class="grid-stack-item-content"><div class="pg-w-head"><span class="pg-n">${esc(c.n)}</span><b>${esc(c.name)}</b>` +
     (c.href ? `<button type="button" class="pg-w-btn" data-recarga title="Volver a cargar" aria-label="Volver a cargar ${esc(c.name)}">${ICO_R}</button><a class="pg-w-btn" href="${c.href}" title="Abrir en grande" aria-label="Abrir ${esc(c.name)} en grande">${ICO_AB}</a>` : '') +
     `<button type="button" class="pg-w-btn pg-w-x" data-quita title="Quitar del panel" aria-label="Quitar ${esc(c.name)} del panel">${ICO_X}</button></div>` +
-    `<div class="pg-w-body${c.href ? ' pg-w-frame' : ''}">${c.href ? `<iframe src="${c.href}.html" title="${esc(c.name)}" loading="lazy"></iframe>` : `<div class="pg-res" data-res="${c.id}"></div>`}</div></div>`;
+    `<div class="pg-w-body${c.href ? ' pg-w-frame' : ''}">${c.href ? `<div class="pg-espera"><span></span>Cargando ${esc(c.name)}…</div><iframe data-src="${c.href}.html" title="${esc(c.name)}"></iframe>` : `<div class="pg-res" data-res="${c.id}"></div>`}</div></div>`;
   $('#pgGrid').appendChild(el);
   const uno = grid.getColumn() === 1; // celular: uno debajo del otro, en el orden del computador
   grid.makeWidget(el, Object.assign({ w: it.w || c.tam[0], h: it.h || c.tam[1], minW: uno ? 1 : c.tam[2], minH: c.tam[3], id: c.id }, uno || it.x == null ? { autoPosition: true } : { x: it.x, y: it.y }));
-  if(!c.href) pintaRes();
+  if(!c.href) pintaRes(); else avanzaPronto();
 }
 function pintaPanel(){
   pintando = true; grid.removeAll(true);
@@ -101,7 +127,7 @@ function pintaPanel(){
 function vacio(){ $('#pgVacio').hidden = grid.getGridItems().length > 0; }
 document.addEventListener('click', ev => {
   const q = ev.target.closest('[data-quita]'); if(q){ const el = q.closest('.grid-stack-item'); grid.removeWidget(el); return; }
-  const r = ev.target.closest('[data-recarga]'); if(r){ const f = r.closest('.grid-stack-item').querySelector('iframe'); if(f) f.src = f.src; }
+  const r = ev.target.closest('[data-recarga]'); if(r){ const f = r.closest('.grid-stack-item').querySelector('iframe'); if(f){ if(f.dataset.src) abre(f); else f.src = f.src; } }
 });
 
 /* ------------------------------------------------ pestañas ------------------------------------------------ */
@@ -146,19 +172,7 @@ $('#pgCat').addEventListener('click', ev => {
 });
 
 /* =============================== resúmenes propios (datos del servidor) =============================== */
-async function sbToken(){
-  let j = null; try { j = JSON.parse(localStorage.getItem(SB_LS) || 'null'); } catch(e){}
-  if(!j || !j.access_token) return null;
-  if(!j.expires_at || j.expires_at * 1000 - Date.now() > 60e3) return j.access_token;
-  if(!j.refresh_token) return null;
-  try {
-    const r = await fetch(SB_URL + '/auth/v1/token?grant_type=refresh_token', { method: 'POST', headers: { apikey: SB_ANON, 'Content-Type': 'application/json' }, body: JSON.stringify({ refresh_token: j.refresh_token }) });
-    if(!r.ok) return null;
-    const n = await r.json(); if(!n || !n.access_token) return null;
-    try { localStorage.setItem(SB_LS, JSON.stringify(Object.assign({}, j, n))); } catch(e){}
-    return n.access_token;
-  } catch(e){ return null; }
-}
+const sbToken = () => window.SKCRapido.sesion(); // el token (si venció, lo renueva una sola ventana): assets/js/rapido.js
 async function getJSON(url, ms = 12000){
   const ac = new AbortController(), t = setTimeout(() => ac.abort(), ms);
   try { const r = await fetch(url, { signal: ac.signal, cache: 'no-store' }); if(!r.ok) throw new Error('http ' + r.status); return await r.json(); }
@@ -174,16 +188,7 @@ async function servidor(body, tok){
   } catch(e){ return { ok: false, error: 'red' }; }
   finally { clearTimeout(t); }
 }
-async function traeReciente(){
-  const ahora = Date.now(), out = []; let a = ahora - 3000 * 6e4;
-  for(let i = 0; i < 3 && a < ahora - 6e4; i++){
-    const j = await getJSON(`https://fapi.binance.com/fapi/v1/klines?symbol=${SYM}&interval=1m&limit=1500&startTime=${a}`);
-    if(!Array.isArray(j) || !j.length) break;
-    for(const k of j){ const t = +k[0]; if(t + 6e4 > Date.now()) continue; if(out.length && t <= out[out.length - 1][0]) continue; out.push([t, +k[1], +k[2], +k[3], +k[4], +k[7], +k[10]]); }
-    a = +j[j.length - 1][0] + 6e4; if(j.length < 1500) break;
-  }
-  return out;
-}
+const RAP = window.SKCRapido, traeReciente = () => RAP.recientes(SYM, 3000); // compartidas con las herramientas: se piden una sola vez
 
 let precio = null, cambio = null, res = {}, lab = null, cargando = false, ultima = 0;
 const hay = id => (board().layout || []).some(i => i.id === id);
@@ -195,13 +200,21 @@ async function cargaDatos(){
   const quiere = hay('liquidez') || hay('lab'); if(!quiere || cargando) return;
   cargando = true; ultima = Date.now();
   try {
-    const tok = await sbToken();
+    const pideTok = sbToken();
+    if(!Object.keys(res).length && !lab){ // lo de la última visita (máximo 30 min; cada cuadro dice de qué hora es), mientras llega lo nuevo
+      const u = await RAP.ultimo('panel', 'res', 30 * 6e4);
+      if(u && !Object.keys(res).length && !lab){ res = u.v.res || {}; lab = u.v.lab || null; pintaRes(); }
+    }
+    const tok = await pideTok;
     if(!tok){ res = { carnada: { ok: false, error: 'sin-sesion' }, marea: { ok: false, error: 'sin-sesion' }, corrientes: { ok: false, error: 'sin-sesion' }, ecosonda: { ok: false, error: 'sin-sesion' } }; lab = { ok: false, error: 'sin-sesion' }; return; }
     const tareas = [servidor({ que: 'base' }, tok).then(j => { res.carnada = j.ok ? j.carnada : j; lab = j.ok ? (j.lab || { ok: false }) : j; pintaRes(); })];
     if(hay('liquidez')) tareas.push(servidor({ que: 'ecosonda' }, tok).then(j => { res.ecosonda = j; pintaRes(); }));
     if(hay('liquidez')){ let vivo = null; try { vivo = await traeReciente(); } catch(e){}
       tareas.push(servidor({ que: 'marea', vivo }, tok).then(j => { res.marea = j; pintaRes(); }), servidor({ que: 'corrientes', vivo }, tok).then(j => { res.corrientes = j; pintaRes(); })); }
     await Promise.all(tareas);
+    const todo = Object.values(res).concat(lab || []);
+    if(todo.some(x => x && x.error === 'sin-acceso')) RAP.olvida('panel');
+    else if(!todo.some(x => x && x.ok === false)) RAP.recuerda('panel', 'res', { res, lab });
   } finally { cargando = false; pintaRes(); }
 }
 

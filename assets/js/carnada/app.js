@@ -10,7 +10,7 @@ const UNLOCKED = [
   'e4309251-6078-4233-aab3-6ab8d6c624e1', // Juan (dueño)
   '7fc2bf39-44e5-4055-aacb-e9f88bff6adc', // Jeison Velandia - probador
 ];
-const SB_URL = 'https://nbvgyouzjscwtfukzxok.supabase.co', SB_ANON = 'sb_publishable_uxAz2gqnTnMQup_lonppvw_0_EdXlRz', SB_LS = 'sb-nbvgyouzjscwtfukzxok-auth-token';
+const SB_LS = 'sb-nbvgyouzjscwtfukzxok-auth-token';
 function sessionUserId(){ try { const j = JSON.parse(localStorage.getItem(SB_LS) || 'null'); return j && j.user && j.user.id || null; } catch(e){ return null; } }
 if(!UNLOCKED.includes(sessionUserId())){ $('#zcLock').hidden = false; $('#zcApp').classList.add('bc-locked'); return; }
 
@@ -90,21 +90,7 @@ async function binanceOI(R){
   for(const j of await Promise.all(ped)) for(const r of j) out.push([+r.timestamp, +r.sumOpenInterest]);
   return out;
 }
-async function sbToken(){
-  let j = null; try { j = JSON.parse(localStorage.getItem(SB_LS) || 'null'); } catch(e){}
-  if(!j || !j.access_token) return null;
-  if(!j.expires_at || j.expires_at * 1000 - Date.now() > 60e3) return j.access_token;
-  if(!j.refresh_token) return null;
-  try {
-    const r = await fetch(SB_URL + '/auth/v1/token?grant_type=refresh_token', { method: 'POST', headers: { apikey: SB_ANON, 'Content-Type': 'application/json' }, body: JSON.stringify({ refresh_token: j.refresh_token }) });
-    if(!r.ok) return null;
-    const n = await r.json(); if(!n || !n.access_token) return null;
-    let cur = null; try { cur = JSON.parse(localStorage.getItem(SB_LS) || 'null'); } catch(e){}
-    if(cur && cur.refresh_token !== j.refresh_token && cur.access_token) return cur.access_token;
-    try { localStorage.setItem(SB_LS, JSON.stringify(Object.assign({}, j, n))); } catch(e){}
-    return n.access_token;
-  } catch(e){ return null; }
-}
+const sbToken = () => window.SKCRapido.sesion(); // el token (si venció, lo renueva una sola ventana): assets/js/rapido.js
 const SRV = 'https://skillcash-liquidaciones.juanchodigital86.workers.dev';
 async function servidor(body){
   const tok = await sbToken();
@@ -120,6 +106,13 @@ async function servidor(body){
 
 /* ------------------------------------------------ carga ------------------------------------------------ */
 let data = null, seq = 0, cargando = false, bnCache = null, ultimoIntento = 0;
+const RAP = window.SKCRapido, claveUlt = (sym, tf) => sym + '|' + tf + '|' + JSON.stringify(state.pesos);
+/* 22-dic-2026: mientras llega el mapa nuevo se muestra el último que se vio en este navegador, con su hora (solo si es de hace menos de 30 min) */
+async function muestraUltimo(my, sym, tf){
+  const u = await RAP.ultimo('carnada', claveUlt(sym, tf), 30 * 6e4); if(!u || my !== seq || data || Date.now() - (u.v.hechoEn || 0) > 30 * 6e4) return;
+  try { data = decodifica(u.v); data.deAntes = true; estado('viejo', `Mapa de las ${hhmm(new Date(u.v.hechoEn))} · <b>actualizando…</b>`); ponDatos(null);
+    series.applyOptions({ priceFormat: { type: 'custom', formatter: p => fP(p), minMove: Math.pow(10, -decZona()) } }); RAP.listo(); } catch(e){ data = null; ponDatos(null); }
+}
 async function cargar(opt){
   opt = opt || {};
   const my = ++seq, tf = state.tf, sym = state.sym, R = TFS[tf];
@@ -128,7 +121,9 @@ async function cargar(opt){
   try {
     let bn = bnCache && bnCache.tf === tf && bnCache.sym === sym && Date.now() - bnCache.at < 55e3 ? bnCache : null;
     if(!bn){
-      const [v, o] = await Promise.allSettled([binanceVelas(R), binanceOI(R)]);
+      const pide = Promise.allSettled([binanceVelas(R), binanceOI(R)]);
+      if(!data) await muestraUltimo(my, sym, tf);
+      const [v, o] = await pide;
       bn = { tf, sym, at: Date.now(), velas: v.status === 'fulfilled' ? v.value : null, oi: o.status === 'fulfilled' ? o.value : null };
       if(my === seq) bnCache = bn;
     }
@@ -136,7 +131,7 @@ async function cargar(opt){
     const j = await servidor({ sym, tf, pesos: state.pesos, bn: { velas: bn.velas, oi: bn.oi } });
     if(my !== seq) return;
     const prev = data && data.tf === tf && data.sym === sym ? data : null;
-    data = decodifica(j);
+    data = decodifica(j); RAP.recuerda('carnada', claveUlt(sym, tf), j);
     const f = j.fuentes || {}, fallas = f.fallas || [], parcial = (f.oi || []).length < 2;
     estado(parcial ? 'parcial' : 'ok', `<b>Datos reales</b> · Velas ${esc(f.velas || '–')} · Interés abierto ${esc((f.oi || []).join(' + '))} · ${hhmm(new Date(j.hechoEn || Date.now()))}` +
       (parcial ? ` · <span>Falla parcial: no llegó ${esc(fallas.filter(x => x.startsWith('OI')).map(x => 'el interés abierto de ' + x.slice(3)).join(' ni ') || 'una fuente')}; se usa solo ${esc((f.oi || []).join(''))}.</span>` : ''));
@@ -145,10 +140,10 @@ async function cargar(opt){
   } catch(e){
     if(my !== seq) return;
     if(e.code === 'sesion' || e.code === 'sin-sesion') estado('error', 'Tu sesión venció. Vuelve a entrar a SkillCash e intenta de nuevo.', true);
-    else if(e.code === 'sin-acceso') estado('error', 'Tu cuenta todavía no tiene acceso a esta herramienta.');
+    else if(e.code === 'sin-acceso'){ data = null; ponDatos(null); RAP.olvida('carnada'); estado('error', 'Tu cuenta todavía no tiene acceso a esta herramienta.'); }
     else if(data && data.tf === tf && data.sym === sym) estado('viejo', `No se pudo actualizar el mapa. Se muestra el de las ${hhmm(new Date(data.hechoEn))}: <b>no es nuevo</b> (el precio sí sigue en vivo).`, true);
     else { data = null; ponDatos(null); estado('error', e.code === 'oi' ? 'No llegó el interés abierto de ningún exchange (Binance ni Bybit). Intenta de nuevo en un momento.' : 'No se pudieron traer los datos. Revisa tu conexión e intenta de nuevo.', true); }
-  } finally { if(my === seq) cargando = false; }
+  } finally { if(my === seq){ cargando = false; RAP.listo(); } }
 }
 function b64u8(s){ const bin = atob(s), u8 = new Uint8Array(bin.length); for(let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i); return u8; }
 function decodifica(j){
@@ -599,7 +594,7 @@ function avisa(txt){
   if(AL().notif && 'Notification' in window && Notification.permission === 'granted'){ try { new Notification('Zonas de Carnada', { body: txt, icon: '/favicon.png', tag: txt }); } catch(e){} }
 }
 function revisaAlertas(zs){
-  const P = precioVivo(); if(P == null || !data) return;
+  const P = precioVivo(); if(P == null || !data || data.deAntes) return; // con el mapa de la visita anterior no se avisa: se espera el nuevo
   const lista = AL().precios, quedan = [];
   for(const a of lista){
     if(a.sym === state.sym && ultP != null && (ultP - a.p) * (P - a.p) <= 0 && ultP !== P){ avisa(`${a.sym.replace(/USDT$/, '')} llegó a ${fP1(a.p)}`); continue; }

@@ -10,7 +10,7 @@ const UNLOCKED = [
   'e4309251-6078-4233-aab3-6ab8d6c624e1', // Juan (dueño)
   '7fc2bf39-44e5-4055-aacb-e9f88bff6adc', // Jeison Velandia - probador
 ];
-const SB_URL = 'https://nbvgyouzjscwtfukzxok.supabase.co', SB_ANON = 'sb_publishable_uxAz2gqnTnMQup_lonppvw_0_EdXlRz', SB_LS = 'sb-nbvgyouzjscwtfukzxok-auth-token';
+const SB_LS = 'sb-nbvgyouzjscwtfukzxok-auth-token';
 function sessionUserId(){ try { const j = JSON.parse(localStorage.getItem(SB_LS) || 'null'); return j && j.user && j.user.id || null; } catch(e){ return null; } }
 if(!UNLOCKED.includes(sessionUserId())){ $('#mrLock').hidden = false; $('#mrApp').classList.add('bc-locked'); return; }
 
@@ -61,21 +61,7 @@ async function getJSON(url, opt){
     if(!r.ok){ const e = new Error('http ' + r.status); e.status = r.status; try { e.body = await r.json(); } catch(x){} throw e; }
     return await r.json(); } finally { clearTimeout(t); }
 }
-async function sbToken(){
-  let j = null; try { j = JSON.parse(localStorage.getItem(SB_LS) || 'null'); } catch(e){}
-  if(!j || !j.access_token) return null;
-  if(!j.expires_at || j.expires_at * 1000 - Date.now() > 60e3) return j.access_token;
-  if(!j.refresh_token) return null;
-  try {
-    const r = await fetch(SB_URL + '/auth/v1/token?grant_type=refresh_token', { method: 'POST', headers: { apikey: SB_ANON, 'Content-Type': 'application/json' }, body: JSON.stringify({ refresh_token: j.refresh_token }) });
-    if(!r.ok) return null;
-    const n = await r.json(); if(!n || !n.access_token) return null;
-    let cur = null; try { cur = JSON.parse(localStorage.getItem(SB_LS) || 'null'); } catch(e){}
-    if(cur && cur.refresh_token !== j.refresh_token && cur.access_token) return cur.access_token;
-    try { localStorage.setItem(SB_LS, JSON.stringify(Object.assign({}, j, n))); } catch(e){}
-    return n.access_token;
-  } catch(e){ return null; }
-}
+const sbToken = () => window.SKCRapido.sesion(); // el token (si venció, lo renueva una sola ventana): assets/js/rapido.js
 async function servidor(body){
   const tok = await sbToken();
   if(!tok){ const e = new Error('sesion'); e.code = 'sesion'; throw e; }
@@ -88,18 +74,16 @@ async function servidor(body){
   } finally { clearTimeout(t); }
 }
 /* lo mas reciente (el servidor no puede pedirlo): velas de 1 minuto, guardadas aqui y pedidas solo las nuevas */
-let reciente = [], guardadoHasta = null;
-async function traeReciente(){
-  const ahora = Date.now(), desde = Math.max(ahora - 3000 * 6e4, reciente.length ? reciente[reciente.length - 1][0] + 6e4 : 0);
-  let a = desde;
-  for(let i = 0; i < 3 && a < ahora - 6e4; i++){
-    const j = await getJSON(`https://fapi.binance.com/fapi/v1/klines?symbol=${SYM}&interval=1m&limit=1500&startTime=${a}`);
-    if(!Array.isArray(j) || !j.length) break;
-    for(const k of j){ const t = +k[0]; if(t + 6e4 > Date.now()) continue; if(reciente.length && t <= reciente[reciente.length - 1][0]) continue;
-      reciente.push([t, +k[1], +k[2], +k[3], +k[4], +k[7], +k[10]]); }
-    a = +j[j.length - 1][0] + 6e4; if(j.length < 1500) break;
-  }
-  const corte = Date.now() - 3000 * 6e4; while(reciente.length && reciente[0][0] < corte) reciente.shift();
+let guardadoHasta = null;
+const RAP = window.SKCRapido, HERR = MAPA === 'mix' ? 'corrientes' : 'marea';
+/* 22-dic-2026: mientras llega el mapa nuevo se muestra el último que se vio en este navegador, con su hora y el aviso
+   "actualizando" (solo si es de hace poco: 30 min, o media vela en las temporalidades grandes) */
+const vigente = ms => Math.max(30 * 6e4, ms / 2);
+async function muestraUltimo(my, tf){
+  const u = await RAP.ultimo(HERR, tf, 2 * 864e5); if(!u || my !== seq || data) return;
+  if(u.v.guardadoHasta) guardadoHasta = Math.max(guardadoHasta || 0, u.v.guardadoHasta);
+  if(Date.now() - u.v.hechoEn > vigente(TFS[tf].ms)) return;
+  try { data = decodifica(u.v); ponDatos(null); estado('viejo', `Mapa de las ${hhmm(new Date(u.v.hechoEn))} · <b>actualizando…</b>`); RAP.listo(); } catch(e){ data = null; ponDatos(null); }
 }
 
 /* ------------------------------------------------ carga ------------------------------------------------ */
@@ -110,27 +94,29 @@ async function cargar(opt){
   cargando = true; ultimoIntento = Date.now();
   if(!data || opt.nuevo) estado('cargando', 'Calculando el mapa…');
   try {
-    try { await traeReciente(); sinReciente = false; } catch(e){ sinReciente = true; }
+    const pide = RAP.recientes(SYM, 3000).then(v => { sinReciente = false; return v; }, () => { sinReciente = true; return []; }); // se pide ya, mientras se lee lo guardado
+    if(!data) await muestraUltimo(my, tf);
+    const reciente = await pide;
     if(my !== seq) return;
     const vivo = guardadoHasta ? reciente.filter(v => v[0] >= guardadoHasta) : reciente;
     const j = await servidor({ modo, tf, vivo, mapa: MAPA });
     if(my !== seq) return;
     if(j.guardadoHasta) guardadoHasta = j.guardadoHasta;
     const prev = data && data.tf === tf ? data : null;
-    data = decodifica(j);
+    data = decodifica(j); RAP.recuerda(HERR, tf, j);
     const atraso = j.atraso || 0, viejo = atraso > 15 * 6e4;
     estado(viejo || j.hueco ? 'parcial' : 'ok', `<b>${MAPA === 'mix' ? 'Mapa combinado · ' : 'Mapa '}${modo === 'swing' ? 'Swing' : 'Scalping'}</b> · actualizado ${hhmm(new Date(j.hechoEn))}` +
       (viejo ? ` · <span>Los datos llegan hasta ${esc(fFecha(j.hasta))}${sinReciente ? ' (no se pudo traer lo más reciente de Binance)' : ''}.</span>` : '') +
       (j.hueco ? ` · <span>Faltan datos de ${esc(fFecha(j.hueco[0]))} a ${esc(fFecha(j.hueco[1]))}: ese tramo no se dibuja.</span>` : ''));
-    ponDatos(prev);
+    ponDatos(prev); RAP.listo();
   } catch(e){
     if(my !== seq) return;
     if(e.code === 'sesion' || e.code === 'sin-sesion') estado('error', 'Tu sesión venció. Vuelve a entrar a SkillCash e intenta de nuevo.', true);
-    else if(e.code === 'sin-acceso') estado('error', 'Tu cuenta todavía no tiene acceso a esta herramienta.');
+    else if(e.code === 'sin-acceso'){ data = null; ponDatos(null); RAP.olvida(HERR); estado('error', 'Tu cuenta todavía no tiene acceso a esta herramienta.'); }
     else if(e.code === 'preparando') estado('error', 'El servidor todavía está armando el historial de este mapa. Prueba en unos minutos.', true);
     else if(data && data.tf === tf) estado('viejo', `No se pudo actualizar. Se muestra el mapa de las ${hhmm(new Date(data.hechoEn))}: <b>no es nuevo</b> (el precio sí sigue en vivo).`, true);
     else { data = null; ponDatos(null); estado('error', 'No se pudo traer el mapa. Revisa tu conexión e intenta de nuevo.', true); }
-  } finally { if(my === seq) cargando = false; }
+  } finally { if(my === seq){ cargando = false; RAP.listo(); } }
 }
 function b64u8(s){ const bin = atob(s), u8 = new Uint8Array(bin.length); for(let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i); return u8; }
 function decodifica(j){

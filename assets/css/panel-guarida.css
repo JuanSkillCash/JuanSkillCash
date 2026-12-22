@@ -28,8 +28,15 @@
 .pg-w-btn:hover{color:#fff;border-color:var(--bc-accent)}
 .pg-w-x:hover{color:var(--bc-sell);border-color:var(--bc-sell)}
 .pg-w-body{flex:1;min-height:0;overflow:auto;padding:12px}
-.pg-w-frame{padding:0;overflow:hidden;background:var(--bc-bg)}
+.pg-w-frame{padding:0;overflow:hidden;background:var(--bc-bg);position:relative}
 .pg-w-frame iframe{display:block;width:100%;height:100%;border:0;background:var(--bc-bg)}
+/* mientras una herramienta espera su turno o carga (van en fila: ver DE_A en panel-guarida/app.js) */
+.pg-espera{position:absolute;inset:0;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:var(--bc-bg);color:var(--bc-dim);font-size:13px;text-align:center;padding:12px;transition:opacity .25s;pointer-events:none}
+.pg-espera span{width:26px;height:26px;border-radius:50%;border:2.5px solid var(--bc-border-2,#2b4482);border-top-color:var(--bc-accent,#5b8def)}
+.is-abriendo>.pg-espera span{animation:pg-gira .9s linear infinite}
+.is-lista>.pg-espera{opacity:0;visibility:hidden;transition:opacity .25s,visibility 0s .25s}
+@keyframes pg-gira{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.is-abriendo>.pg-espera span{animation-duration:2.5s}}
 body.pg-moviendo iframe{pointer-events:none}
 .pg-n{width:22px;height:22px;border-radius:50%;border:1.5px solid var(--bc-accent);color:var(--bc-accent);display:grid;place-items:center;font-family:'Space Mono',monospace;font-size:10.5px;font-weight:700;flex:none}
 .pg-grid .ui-resizable-se,.pg-grid .ui-resizable-sw{width:26px!important;height:26px!important;background-color:color-mix(in srgb,var(--bc-accent) 22%,var(--bc-panel))!important;border-radius:8px!important;background-size:14px 14px!important;background-repeat:no-repeat!important;background-position:center!important;transform:none!important;z-index:5!important}

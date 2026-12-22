@@ -11,7 +11,7 @@ const UNLOCKED = [
   'e4309251-6078-4233-aab3-6ab8d6c624e1', // Juan (dueño)
   '7fc2bf39-44e5-4055-aacb-e9f88bff6adc', // Jeison Velandia - probador
 ];
-const SB_URL = 'https://nbvgyouzjscwtfukzxok.supabase.co', SB_ANON = 'sb_publishable_uxAz2gqnTnMQup_lonppvw_0_EdXlRz', SB_LS = 'sb-nbvgyouzjscwtfukzxok-auth-token';
+const SB_LS = 'sb-nbvgyouzjscwtfukzxok-auth-token';
 function sessionUserId(){ try { const j = JSON.parse(localStorage.getItem(SB_LS) || 'null'); return j && j.user && j.user.id || null; } catch(e){ return null; } }
 if(!UNLOCKED.includes(sessionUserId())){ $('#boLock').hidden = false; return; }
 const statusEl = $('#boStatus');
@@ -57,21 +57,7 @@ const closedCount = (bs, tf) => bs.length && bs[bs.length - 1].time * 1000 + tfM
 
 /* ------------------------------------------------ servidor ------------------------------------------------ */
 const SRV = 'https://skillcash-brujula.juanchodigital86.workers.dev';
-async function sbToken(){
-  let j = null; try { j = JSON.parse(localStorage.getItem(SB_LS) || 'null'); } catch(e){}
-  if(!j || !j.access_token) return null;
-  if(!j.expires_at || j.expires_at * 1000 - Date.now() > 60e3) return j.access_token;
-  if(!j.refresh_token) return null;
-  try {
-    const r = await fetch(SB_URL + '/auth/v1/token?grant_type=refresh_token', { method: 'POST', headers: { apikey: SB_ANON, 'Content-Type': 'application/json' }, body: JSON.stringify({ refresh_token: j.refresh_token }) });
-    if(!r.ok) return null;
-    const n = await r.json(); if(!n || !n.access_token) return null;
-    let cur = null; try { cur = JSON.parse(localStorage.getItem(SB_LS) || 'null'); } catch(e){}
-    if(cur && cur.refresh_token !== j.refresh_token && cur.access_token) return cur.access_token;
-    try { localStorage.setItem(SB_LS, JSON.stringify(Object.assign({}, j, n))); } catch(e){}
-    return n.access_token;
-  } catch(e){ return null; }
-}
+const sbToken = () => window.SKCRapido.sesion(); // el token (si venció, lo renueva una sola ventana): assets/js/rapido.js
 async function api(path, body){
   const tok = await sbToken();
   if(!tok){ const e = new Error('sesion'); e.code = 'sesion'; throw e; }
@@ -88,22 +74,8 @@ async function api(path, body){
 
 /* ------------------------------------------------ velas ------------------------------------------------ */
 const barCache = new Map();
-async function fetchHistory(id, tf){
-  const ps = D.parseSymbolId(id); if(!ps) throw new Error('símbolo');
-  const ad = ps.adapter, per = Math.min(ad.maxLimit || 1000, HIST);
-  let out = [], end = null;
-  for(let g = 0; g < 12 && out.length < HIST; g++){
-    const want = Math.min(per, HIST - out.length);
-    const chunk = await ad.getBars(ps.sym, tf, end, want);
-    if(!chunk || !chunk.length) break;
-    const first = out.length ? out[0].time : Infinity;
-    out = chunk.filter(b => b.time < first).concat(out);
-    end = chunk[0].time * 1000;
-    if(chunk.length < want || ad.historyLimit) break;
-  }
-  if(!out.length) throw new Error('sin velas');
-  return out.slice(-HIST).map(b => ({ time: b.time, open: +b.open, high: +b.high, low: +b.low, close: +b.close, volume: +b.volume || 0 }));
-}
+const RAP = window.SKCRapido;
+const fetchHistory = (id, tf) => window.SKCRapido.historial(D, id, tf, HIST); // con lo guardado en el navegador solo pide las velas que faltan
 async function loadBars(asset, tf, fresh){
   const key = asset + '|' + tf, c = barCache.get(key);
   if(c && !fresh && Date.now() - c.at < 5 * 60e3) return c;
@@ -236,6 +208,9 @@ async function compute(){
   const n = closedCount(bars, state.tf), tok = ++calcN, asset = state.asset, tf = state.tf;
   if(n < 300){ status('Muy pocas velas para calcular.', 'err'); return; }
   const pack = bars.slice(0, n).map(b => [b.time, b.open, b.high, b.low, b.close, Math.round(b.volume * 1000) / 1000]);
+  // 22-dic-2026: si las velas cerradas son las mismas de la última vez, el resultado también: se muestra ya, mientras el servidor confirma
+  const firma = [n, bars[0].time, bars[n - 1].time, bars[n - 1].close].join('|');
+  if(!result) RAP.ultimo('brujula', asset + '|' + tf, 3 * 864e5).then(u => { if(u && u.v.firma === firma && tok === calcN && !result){ status(''); result = u.v.srv; draw(); renderStats(); renderBadge(); renderFoot(); RAP.listo(); } });
   let srv = null, err = null;
   for(let a = 0; a < 2 && !srv; a++){
     try { srv = await api('/calc', { asset, tf, bars: pack }); }
@@ -243,11 +218,13 @@ async function compute(){
   }
   if(tok !== calcN) return;
   if(!srv || !srv.ok){
+    RAP.listo();
+    if(err && err.code === 'sesion'){ result = null; draw(); renderStats(); renderBadge(); renderFoot(); RAP.olvida('brujula'); }
     status(err && err.code === 'sesion' ? 'Tu sesión venció. Vuelve a iniciar sesión en SkillCash.' : 'El servidor no respondió. Intenta de nuevo en un momento.', 'err');
     return;
   }
   status('');
-  result = srv; draw(); renderStats(); renderBadge(); renderFoot();
+  result = srv; draw(); renderStats(); renderBadge(); renderFoot(); RAP.recuerda('brujula', asset + '|' + tf, { firma, srv }); RAP.listo();
 }
 
 async function load(fresh){
@@ -257,7 +234,7 @@ async function load(fresh){
   status('Cargando ' + ASSETS[asset].name + ' ' + TF_LABEL[tf] + '…');
   let r;
   try { r = await loadBars(asset, tf, fresh); }
-  catch(e){ if(tok === loadTok){ status('No se pudieron cargar las velas. Revisa tu conexión.', 'err'); renderFoot(''); } return; }
+  catch(e){ if(tok === loadTok){ status('No se pudieron cargar las velas. Revisa tu conexión: se vuelve a intentar solo en unos segundos.', 'err'); renderFoot(''); RAP.listo(); setTimeout(() => { if(tok === loadTok) load(); }, 10000); } return; }
   if(tok !== loadTok) return;
   bars = r.bars.slice();
   const lp = bars[bars.length - 1].close; dec = lp >= 10 ? 2 : lp >= 1 ? 3 : 5;

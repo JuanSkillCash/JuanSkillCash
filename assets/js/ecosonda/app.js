@@ -9,7 +9,7 @@ const UNLOCKED = [
   'e4309251-6078-4233-aab3-6ab8d6c624e1', // Juan (dueño)
   '7fc2bf39-44e5-4055-aacb-e9f88bff6adc', // Jeison Velandia - probador
 ];
-const SB_URL = 'https://nbvgyouzjscwtfukzxok.supabase.co', SB_ANON = 'sb_publishable_uxAz2gqnTnMQup_lonppvw_0_EdXlRz', SB_LS = 'sb-nbvgyouzjscwtfukzxok-auth-token';
+const SB_LS = 'sb-nbvgyouzjscwtfukzxok-auth-token';
 function sessionUserId(){ try { const j = JSON.parse(localStorage.getItem(SB_LS) || 'null'); return j && j.user && j.user.id || null; } catch(e){ return null; } }
 if(!UNLOCKED.includes(sessionUserId())){ $('#ecLock').hidden = false; $('#ecApp').classList.add('bc-locked'); return; }
 
@@ -56,21 +56,7 @@ async function getJSON(url){
   const ac = new AbortController(), t = setTimeout(() => ac.abort(), TIMEOUT);
   try { const r = await fetch(url, { signal: ac.signal, cache: 'no-store' }); if(!r.ok) throw new Error('http ' + r.status); return await r.json(); } finally { clearTimeout(t); }
 }
-async function sbToken(){
-  let j = null; try { j = JSON.parse(localStorage.getItem(SB_LS) || 'null'); } catch(e){}
-  if(!j || !j.access_token) return null;
-  if(!j.expires_at || j.expires_at * 1000 - Date.now() > 60e3) return j.access_token;
-  if(!j.refresh_token) return null;
-  try {
-    const r = await fetch(SB_URL + '/auth/v1/token?grant_type=refresh_token', { method: 'POST', headers: { apikey: SB_ANON, 'Content-Type': 'application/json' }, body: JSON.stringify({ refresh_token: j.refresh_token }) });
-    if(!r.ok) return null;
-    const n = await r.json(); if(!n || !n.access_token) return null;
-    let cur = null; try { cur = JSON.parse(localStorage.getItem(SB_LS) || 'null'); } catch(e){}
-    if(cur && cur.refresh_token !== j.refresh_token && cur.access_token) return cur.access_token;
-    try { localStorage.setItem(SB_LS, JSON.stringify(Object.assign({}, j, n))); } catch(e){}
-    return n.access_token;
-  } catch(e){ return null; }
-}
+const sbToken = () => window.SKCRapido.sesion(); // el token (si venció, lo renueva una sola ventana): assets/js/rapido.js
 async function servidor(tf){
   const tok = await sbToken();
   if(!tok){ const e = new Error('sesion'); e.code = 'sin-sesion'; throw e; }
@@ -85,27 +71,35 @@ async function servidor(tf){
 
 /* ------------------------------------------------ carga ------------------------------------------------ */
 let data = null, seq = 0, cargando = false, ultimoIntento = 0;
+const RAP = window.SKCRapido;
+/* 22-dic-2026: mientras llega el mapa nuevo se muestra el último que se vio en este navegador, con su hora (solo si es de hace menos de 30 min) */
+async function muestraUltimo(my, tf){
+  const u = await RAP.ultimo('ecosonda', tf, 30 * 6e4); if(!u || my !== seq || data || Date.now() - u.v.hechoEn > 30 * 6e4) return;
+  try { data = decodifica(u.v); toque = { lo: u.v.precio, hi: u.v.precio }; estado('viejo', `Mapa de las ${hhmm(new Date(u.v.hechoEn))} · <b>actualizando…</b>`); ponDatos(null); RAP.listo(); } catch(e){ data = null; ponDatos(null); }
+}
 async function cargar(opt){
   const my = ++seq, tf = state.tf;
   cargando = true; ultimoIntento = Date.now();
   if(!data || (opt && opt.nuevo)) estado('cargando', 'Escuchando el fondo…');
   try {
-    const j = await servidor(tf);
+    const pide = servidor(tf); pide.catch(() => {}); // se pide ya, mientras se lee lo guardado
+    if(!data) await muestraUltimo(my, tf);
+    const j = await pide;
     if(my !== seq) return;
     const prev = data && data.tf === tf ? data : null;
-    data = decodifica(j); toque = { lo: j.precio, hi: j.precio };
+    data = decodifica(j); toque = { lo: j.precio, hi: j.precio }; RAP.recuerda('ecosonda', tf, j);
     const viejo = Date.now() - j.hechoEn > 10 * 6e4;
     estado(viejo ? 'viejo' : 'ok', `<b>Mapa en vivo</b> · actualizado ${hhmm(new Date(j.hechoEn))}${viejo ? ' · <span>el servidor está atrasado</span>' : ''} · midiendo desde el ${esc(fFecha(j.medidoDesde))}`);
     ponDatos(prev);
   } catch(e){
     if(my !== seq) return;
     if(e.code === 'sin-sesion') estado('error', 'Tu sesión venció. Vuelve a entrar a SkillCash e intenta de nuevo.', true);
-    else if(e.code === 'sin-acceso') estado('error', 'Tu cuenta todavía no tiene acceso a esta herramienta.');
+    else if(e.code === 'sin-acceso'){ data = null; ponDatos(null); RAP.olvida('ecosonda'); estado('error', 'Tu cuenta todavía no tiene acceso a esta herramienta.'); }
     else if(e.code === 'apagada') estado('error', 'La Ecosonda todavía no está encendida: falta activar su robot en el servidor.', true);
     else if(e.code === 'preparando') estado('error', 'La Ecosonda se está preparando: necesita unos minutos para tomar sus primeras medidas. Prueba en un momento.', true);
     else if(data && data.tf === tf) estado('viejo', `No se pudo actualizar. Se muestra el mapa de las ${hhmm(new Date(data.hechoEn))}: <b>no es nuevo</b> (el precio sí sigue en vivo).`, true);
     else { data = null; ponDatos(null); estado('error', 'No se pudo traer el mapa. Revisa tu conexión e intenta de nuevo.', true); }
-  } finally { if(my === seq) cargando = false; }
+  } finally { if(my === seq){ cargando = false; RAP.listo(); } }
 }
 function decodifica(j){
   const W = j.velas.length, h = j.h, bin = atob(j.q), vals = new Float32Array(W * h * 3);

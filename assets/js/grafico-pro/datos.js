@@ -52,17 +52,13 @@ function noteServerTime(ms){
 const serverNow = () => Date.now() + clockOff;
 function noteMsgTime(m){ if(m && typeof m === 'object' && !Array.isArray(m)) noteServerTime(m.ts || m.E || m.time_ms || m.requestTime || (m.retCode != null ? m.time : 0)); }
 
+/* 22-dic-2026: TODO pedido lleva limite de tiempo (12 s; opts.limite lo cambia). Antes, si el exchange aceptaba la conexion
+   y nunca contestaba, la espera era infinita y el grafico se quedaba vacio. Para Binance spot, si a los 2,5 s no ha
+   contestado, se le pregunta tambien a su direccion gemela (assets/js/rapido.js, que se carga antes que este archivo).
+   R1: el error trae status y "Retry-After" si el exchange lo manda y el navegador deja leerlo. */
 async function getJSON(url, opts){
-  const res = await fetch(url, opts);
-  if(!res.ok){
-    const err = new Error('HTTP ' + res.status);
-    err.status = res.status;
-    // R1: "Retry-After" (segundos) si el exchange lo manda y el navegador deja leerlo
-    const ra = Number(res.headers.get('retry-after'));
-    if(ra > 0) err.retryAfter = Math.min(120000, ra * 1000);
-    throw err;
-  }
-  const j = await res.json();
+  // las velas son livianas; las listas de pares pesan varios MB y en una red lenta necesitan mas tiempo
+  const j = await window.SKCRapido.pideJSON(url, Object.assign({ limite: /kline|candle/i.test(url) ? 12000 : 25000 }, opts));
   noteMsgTime(j);
   return j;
 }
@@ -78,7 +74,7 @@ async function withRetry(fn, tries){
     try { return await fn(); }
     catch(e){
       last = e;
-      const retriable = e instanceof TypeError || e.status === 429 || e.status >= 500 || /frequen|limit|busy/i.test(e.message || '');
+      const retriable = e instanceof TypeError || e.lento || e.status === 429 || e.status >= 500 || /frequen|limit|busy/i.test(e.message || '');
       if(!retriable) throw e;
     }
   }
@@ -260,8 +256,9 @@ function dropLeveraged(list){
 }
 async function binanceSymbolsFromInfo(cfg){
   // primero filtrado por estado (respuesta mas chica); si ese parametro no lo acepta, la lista completa
-  const info = await withRetry(() => getJSON(cfg.rest + cfg.info), 2).catch(e => {
-    if(cfg.info.includes('?')) return withRetry(() => getJSON(cfg.rest + cfg.info.split('?')[0]), 2);
+  const pesado = { limite: 60000, espera: 20000, priority: 'low' };
+  const info = await withRetry(() => getJSON(cfg.rest + cfg.info, pesado), 2).catch(e => {
+    if(cfg.info.includes('?')) return withRetry(() => getJSON(cfg.rest + cfg.info.split('?')[0], pesado), 2);
     throw e;
   });
   const spot = cfg.market === 'spot';
@@ -310,12 +307,14 @@ function binanceAdapter(cfg){
          navegador. R7: si exchangeInfo respondio, los apalancados se quitan SOLO por la marca oficial
          LEVERAGED (sin adivinar por el nombre). */
       const ck = 'skc-gp-binfo-' + cfg.id;
-      try { const c = JSON.parse(localStorage.getItem(ck) || 'null'); if(c && Date.now() - c.at < 432e5 && Array.isArray(c.list) && c.list.length) return c.list; } catch(e){}
-      try {
-        const list = await binanceSymbolsFromInfo(cfg);
-        try { localStorage.setItem(ck, JSON.stringify({ at: Date.now(), list })); } catch(e){}
-        return list;
-      }
+      const trae = async () => { const list = await binanceSymbolsFromInfo(cfg); try { localStorage.setItem(ck, JSON.stringify({ at: Date.now(), list })); } catch(e){} return list; };
+      try { const c = JSON.parse(localStorage.getItem(ck) || 'null');
+        if(c && Date.now() - c.at < 6048e5 && Array.isArray(c.list) && c.list.length){
+          // 22-dic-2026: con mas de 12 h se usa igual (para no esperar varios MB) y se renueva por detras para la proxima
+          if(Date.now() - c.at > 432e5) setTimeout(() => { trae().catch(() => {}); }, 15000);
+          return c.list;
+        } } catch(e){}
+      try { return await trae(); }
       catch(e){ console.warn('[Grafico Pro] exchangeInfo de ' + cfg.name + ' no disponible, se usa la lista de precios', e); }
       const list = await getJSON(cfg.rest + cfg.priceAll);
       const quotes = ['USDT', 'USDC', 'FDUSD', 'BTC'];

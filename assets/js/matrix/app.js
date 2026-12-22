@@ -13,7 +13,7 @@ const UNLOCKED = [
   'e4309251-6078-4233-aab3-6ab8d6c624e1', // Juan (dueño)
   '7fc2bf39-44e5-4055-aacb-e9f88bff6adc', // Jeison Velandia - probador
 ];
-const SB_URL = 'https://nbvgyouzjscwtfukzxok.supabase.co', SB_ANON = 'sb_publishable_uxAz2gqnTnMQup_lonppvw_0_EdXlRz', SB_LS = 'sb-nbvgyouzjscwtfukzxok-auth-token';
+const SB_LS = 'sb-nbvgyouzjscwtfukzxok-auth-token';
 function sessionUserId(){
   try { const j = JSON.parse(localStorage.getItem(SB_LS) || 'null'); return j && j.user && j.user.id || null; }
   catch(e){ return null; }
@@ -70,21 +70,7 @@ const arrow = d => d > 0 ? '▲' : '▼';
 
 /* ------------------------------------------------ servidor ------------------------------------------------ */
 const SRV_BASE = 'https://skillcash-matrix.juanchodigital86.workers.dev';
-async function sbToken(){
-  let j = null; try { j = JSON.parse(localStorage.getItem(SB_LS) || 'null'); } catch(e){}
-  if(!j || !j.access_token) return null;
-  if(!j.expires_at || j.expires_at * 1000 - Date.now() > 60e3) return j.access_token;
-  if(!j.refresh_token) return null;
-  try { // la sesion vencio: se renueva igual que lo hace el resto del sitio
-    const r = await fetch(SB_URL + '/auth/v1/token?grant_type=refresh_token', { method: 'POST', headers: { apikey: SB_ANON, 'Content-Type': 'application/json' }, body: JSON.stringify({ refresh_token: j.refresh_token }) });
-    if(!r.ok) return null;
-    const n = await r.json(); if(!n || !n.access_token) return null;
-    let cur = null; try { cur = JSON.parse(localStorage.getItem(SB_LS) || 'null'); } catch(e){}
-    if(cur && cur.refresh_token !== j.refresh_token && cur.access_token) return cur.access_token;
-    try { localStorage.setItem(SB_LS, JSON.stringify(Object.assign({}, j, n))); } catch(e){}
-    return n.access_token;
-  } catch(e){ return null; }
-}
+const sbToken = () => window.SKCRapido.sesion(); // el token (si venció, lo renueva una sola ventana): assets/js/rapido.js
 async function api(path, body){
   const tok = await sbToken();
   if(!tok){ const e = new Error('sesion'); e.code = 'sesion'; throw e; }
@@ -101,36 +87,28 @@ async function api(path, body){
 
 /* ------------------------------------------------ velas (Binance) ------------------------------------------------ */
 const bars = {}; // asset_tf -> { t,o,h,l,c,v, at, ref }
+/* 22-dic-2026: el historial queda guardado en este navegador; en cada visita solo se piden las velas nuevas (assets/js/rapido.js) */
+const RAP = window.SKCRapido, CAMPOS = ['t', 'o', 'h', 'l', 'c', 'v'], claveV = (a, tf) => 'matrix|' + (ASSETS[a].fut ? 'f' : 's') + ASSETS[a].sym + '|' + tf;
 async function loadBars(asset, tf, onProg){
   const key = asset + '_' + tf, c = bars[key], TF = TFS[tf][0] * 1000;
   if(c && Date.now() - c.at < Math.max(60e3, Math.min(30 * 60e3, TF))) return c;
-  const A = ASSETS[asset], now = Date.now(), per = A.fut ? 1500 : 1000;
-  const from = Math.max(A.start, Math.floor((now - MAXB * TF) / TF) * TF), starts = [];
-  for(let s = from; s < now; s += per * TF) starts.push(s);
-  const url = s => A.fut ? 'https://fapi.binance.com/fapi/v1/klines?symbol=' + A.sym + '&interval=' + tf + '&limit=' + per + '&startTime=' + s
-    : 'https://data-api.binance.vision/api/v3/klines?symbol=' + A.sym + '&interval=' + tf + '&limit=' + per + '&startTime=' + s;
-  const chunks = new Array(starts.length); let done = 0, next = 0;
-  const one = async k => {
-    for(let tries = 0; ; tries++){
-      try {
-        const r = await fetch(url(starts[k]));
-        if(!r.ok) throw new Error('HTTP ' + r.status);
-        chunks[k] = await r.json(); break;
-      } catch(e){ if(tries >= 2) throw e; await new Promise(res => setTimeout(res, 800 * (tries + 1))); }
-    }
-    onProg && onProg(++done / starts.length);
-  };
-  await Promise.all(Array.from({ length: 6 }, async () => { while(next < starts.length) await one(next++); }));
-  const d = { t: [], o: [], h: [], l: [], c: [], v: [] }; let last = -1;
-  for(const ch of chunks) for(const k of ch || []){
-    const t = Math.floor(k[0] / 1000);
-    if(t <= last || k[0] + TF > now) continue; // solo velas cerradas
-    last = t; d.t.push(t); d.o.push(+k[1]); d.h.push(+k[2]); d.l.push(+k[3]); d.c.push(+k[4]); d.v.push(+k[5]);
-  }
-  if(d.t.length > MAXB){ for(const k of ['t', 'o', 'h', 'l', 'c', 'v']) d[k] = d[k].slice(-MAXB); }
+  const A = ASSETS[asset], por = A.fut ? 1500 : 1000, from = Math.max(A.start, Math.floor((Date.now() - MAXB * TF) / TF) * TF);
+  const url = s => A.fut ? 'https://fapi.binance.com/fapi/v1/klines?symbol=' + A.sym + '&interval=' + tf + '&limit=' + por + '&startTime=' + s
+    : 'https://data-api.binance.vision/api/v3/klines?symbol=' + A.sym + '&interval=' + tf + '&limit=' + por + '&startTime=' + s;
+  const d = await RAP.bajaColumnas({ clave: claveV(asset, tf), campos: CAMPOS, desde: from, ms: TF, por, maximo: MAXB, onProg, url, previo: c && c.t.length ? c : null });
   if(d.t.length < 300) throw new Error('muy pocas velas');
-  d.at = Date.now(); bars[key] = d;
+  bars[key] = d;
   return d;
+}
+/* lo último que se vio con estos mismos ajustes: se muestra de una, con su hora, mientras se pone al día */
+const claveR = () => JSON.stringify([state.asset, state.tf, optsNow()]);
+let deAntes = false;
+async function muestraUltimo(my){
+  const u = await RAP.ultimo('matrix', claveR(), Math.max(2 * 36e5, Math.min(12 * 36e5, TFS[state.tf][0] * 3000)));
+  if(!u || my !== runId || result) return;
+  result = u.v; deAntes = true;
+  status('Resultado guardado de las ' + new Date(u.at).toLocaleTimeString('es-CO', { hour: 'numeric', minute: '2-digit' }) + '. Actualizando…');
+  renderAll(); RAP.listo();
 }
 
 /* ------------------------------------------------ estado en pantalla ------------------------------------------------ */
@@ -142,13 +120,15 @@ let runId = 0;
 async function run(){
   const my = ++runId, asset = state.asset, tf = state.tf;
   try {
+    if(result) deAntes = false; else await muestraUltimo(my);
+    if(my !== runId) return;
     let d = bars[asset + '_' + tf];
     if(!d || Date.now() - d.at > 30 * 60e3){
-      status('Bajando las velas de ' + esc(TFS[tf][1]) + ' de ' + esc(ASSETS[asset].name) + '… <span class="bc-progress-bar"><span id="mxProg" style="width:0%"></span></span>');
+      if(!deAntes) status('Bajando las velas de ' + esc(TFS[tf][1]) + ' de ' + esc(ASSETS[asset].name) + '… <span class="bc-progress-bar"><span id="mxProg" style="width:0%"></span></span>');
       d = await loadBars(asset, tf, p => { const b = document.getElementById('mxProg'); if(b) b.style.width = Math.round(p * 100) + '%'; });
       if(my !== runId) return;
     }
-    status('Calculando Matrix en ' + nf(d.t.length) + ' velas…');
+    if(!deAntes) status('Calculando Matrix en ' + nf(d.t.length) + ' velas…');
     const opts = optsNow();
     let r;
     const send = () => api('/bt', { asset, tf, opts, bars: { t: d.t, o: d.o, h: d.h, l: d.l, c: d.c, v: d.v } });
@@ -158,12 +138,14 @@ async function run(){
     } else r = await send();
     if(my !== runId) return;
     if(!r || !r.ok) throw new Error(r && r.error || 'servidor');
-    d.ref = r.ref; r.asset = asset;
-    result = r;
+    d.ref = r.ref; r.asset = asset; RAP.guardaRef(claveV(asset, tf), r.ref);
+    result = r; deAntes = false; RAP.recuerda('matrix', claveR(), r);
     status('');
-    renderAll();
+    renderAll(); RAP.listo();
   } catch(e){
     if(my !== runId) return;
+    RAP.listo();
+    if(e.code === 'sesion'){ RAP.olvida('matrix'); if(deAntes){ deAntes = false; result = null; document.querySelectorAll('.vm-view').forEach(v => { v.hidden = true; }); } }
     if(e.code === 'sesion') status('Tu sesión venció. <a href="/login" style="color:inherit">Vuelve a iniciar sesión</a> para usar Matrix.', true);
     else status('No se pudo calcular (' + esc(e.message || 'error') + '). Revisa tu conexión y <button type="button" class="bc-btn" id="mxRetry">reintenta</button>.', true);
     const b = document.getElementById('mxRetry'); if(b) b.onclick = run;

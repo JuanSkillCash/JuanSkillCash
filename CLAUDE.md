@@ -471,8 +471,19 @@ servidor no la ofrece, el botón no aparece. Cómo funciona: repo privado.
 ## Cabecera de La Guarida simple (22-dic-2026, pedido de Juan)
 
 UN solo vidrio (`.cat-hero-plate.guarida-placa`): título con el interruptor Simple | 3D al lado, descripción, la copa ENTERA (pequeña y difuminada por
-los 4 lados; en temas claros va recortada con borde, porque difuminada se ve gris) y los siete tiburones (`#rankRuler`, ya sin placa propia). Se quitaron
+los 4 lados, en TODOS los temas: en los claros la foto se tiñe del color del tema antes de deshacerse, porque directo sobre blanco se ve gris; Juan no la quiere recortada ni con borde) y los siete tiburones (`#rankRuler`, ya sin placa propia). Se quitaron
 "Lo que desbloquea cada tiburón", "Cada tiburón conserva todo…" y el contador "N listas · N en pruebas": no volver a ponerlos.
+
+## Velocidad de La Guarida y Gráfico Pro (22-dic-2026, pedido de Juan)
+
+`assets/js/rapido.js` (`window.SKCRapido`) lo cargan ANTES que los demás scripts Gráfico Pro, el Panel y todas las páginas hechas a mano de La Guarida (Olfato incluido):
+- **Ningún pedido espera para siempre** (`pideJSON`: límite de tiempo y segunda dirección si la primera no contesta). Era la causa del gráfico vacío "pensando". No usar `fetch` sin límite de tiempo.
+- **Memoria del navegador** (IndexedDB `skc-rapido`): velas ya cerradas (`historial`, `bajaColumnas`, `recientes`; solo se piden las que faltan y se comprueba que empalmen, si no se botan) y lo último que se
+  vio (`recuerda` / `ultimo`, por usuario): se muestra de una con su hora y "Actualizando…" mientras llega lo nuevo. Nunca mostrar algo guardado sin decir de cuándo es, ni avisar alertas con eso. Sin acceso = `olvida`.
+- **Sesión** (`sesion()`): si venció, la renueva UNA sola ventana aunque haya varias herramientas abiertas.
+- **El Panel abre las herramientas en fila, de a 3** (`DE_A` en `panel-guarida/app.js`), primero las que se ven; las lejanas esperan a que uno baje. Cada herramienta avisa con `SKCRapido.listo()` cuando ya pintó
+  (o mostró un error). Una herramienta nueva: cargar `rapido.js`, pedir con él y llamar `listo()`.
+- Al cambiar `rapido.js`, actualizar su `?v=` en las 13 páginas hechas a mano.
 
 ## La Guarida: dos versiones, Simple y 3D (22-dic-2026, pedido de Juan)
 

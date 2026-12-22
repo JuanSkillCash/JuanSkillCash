@@ -7,11 +7,12 @@
      (es una app a pantalla completa, sin el menu del sitio). Codigo en assets/js/grafico-pro/ y
      assets/css/grafico-pro.css. noindex mientras sea beta. -->
 <meta name="robots" content="noindex">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://s3.tradingview.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https://assets.coincap.io https://coin-images.coingecko.com; connect-src 'self' https://skillcash-calendario.juanchodigital86.workers.dev https://nbvgyouzjscwtfukzxok.supabase.co https://skillcash-mercados.juanchodigital86.workers.dev wss://fapi.bitunix.com https://api.bitget.com wss://ws.bitget.com https://api.bybit.com wss://stream.bybit.com https://data-api.binance.vision wss://data-stream.binance.vision https://fapi.binance.com wss://fstream.binance.com https://www.okx.com wss://ws.okx.com https://api.exchange.coinbase.com wss://ws-feed.exchange.coinbase.com https://api.kraken.com wss://ws.kraken.com https://api.gateio.ws wss://api.gateio.ws wss://fx-ws.gateio.ws https://api.huobi.pro wss://api.huobi.pro https://api.crypto.com wss://stream.crypto.com https://api.coingecko.com https://api.hyperliquid.xyz wss://api.hyperliquid.xyz; frame-src 'self' https://www.tradingview-widget.com https://s.tradingview.com https://www.tradingview.com https://s3.tradingview.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://s3.tradingview.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https://assets.coincap.io https://coin-images.coingecko.com; connect-src 'self' https://skillcash-calendario.juanchodigital86.workers.dev https://nbvgyouzjscwtfukzxok.supabase.co https://skillcash-mercados.juanchodigital86.workers.dev wss://fapi.bitunix.com https://api.bitget.com wss://ws.bitget.com https://api.bybit.com wss://stream.bybit.com https://data-api.binance.vision https://api.binance.com wss://data-stream.binance.vision https://fapi.binance.com wss://fstream.binance.com https://www.okx.com wss://ws.okx.com https://api.exchange.coinbase.com wss://ws-feed.exchange.coinbase.com https://api.kraken.com wss://ws.kraken.com https://api.gateio.ws wss://api.gateio.ws wss://fx-ws.gateio.ws https://api.huobi.pro wss://api.huobi.pro https://api.crypto.com wss://stream.crypto.com https://api.coingecko.com https://api.hyperliquid.xyz wss://api.hyperliquid.xyz; frame-src 'self' https://www.tradingview-widget.com https://s.tradingview.com https://www.tradingview.com https://s3.tradingview.com; object-src 'none'; base-uri 'self'; form-action 'self'">
 <title>Gráfico Pro – SkillCash Tools</title>
 <meta name="description" content="Gráfico profesional gratis: velas en vivo de Binance, Bitget, Bybit, OKX, Coinbase, Kraken, Gate, HTX, Crypto.com y Bitunix, indicadores sin límite, dibujos y lista de seguimiento.">
 <meta name="theme-color" content="#101418">
 <link rel="icon" type="image/png" href="/favicon.png">
+<link rel="preconnect" href="https://data-api.binance.vision" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
@@ -274,8 +275,9 @@
   </div>
 </div>
 
+<script src="/assets/js/rapido.js?v=05b34a33"></script>
 <script src="/assets/vendor/lightweight-charts-5.3.0/lightweight-charts.standalone.production.js"></script>
-<script src="/assets/js/grafico-pro/datos.js?v=6e03d490"></script>
+<script src="/assets/js/grafico-pro/datos.js?v=2a96cf63"></script>
 <script src="/assets/js/grafico-pro/datos-mas.js?v=f2b30425"></script>
 <script src="/assets/js/grafico-pro/mercados.js?v=23042c52"></script>
 <script src="/assets/js/grafico-pro/macro.js?v=2c3889f3"></script>
@@ -283,7 +285,7 @@
 <script src="/assets/js/grafico-pro/dibujos-mas.js?v=f6a114fe"></script>
 <script src="/assets/js/grafico-pro/dibujos.js?v=2a1ae681"></script>
 <script src="/assets/js/grafico-pro/dibujos-ui.js?v=ab1f2a3a"></script>
-<script src="/assets/js/grafico-pro/app.js?v=1bf02781"></script>
+<script src="/assets/js/grafico-pro/app.js?v=d4870740"></script>
 <script src="/assets/js/grafico-pro/analisis.js?v=8b123816"></script>
 <script src="/assets/js/grafico-pro/panel.js?v=f08c20e3"></script>
 <script src="/assets/js/grafico-pro/multi.js?v=b5093283"></script>

@@ -1188,16 +1188,17 @@ chart.subscribeCrosshairMove(param => {
 
 /* ------------------------------ carga de velas ------------------------------ */
 const overlay = $('#gpOverlay');
-function showOverlay(msg, isError){
+function showOverlay(msg, isError, retry){
   if(!msg){ overlay.hidden = true; return; }
   overlay.hidden = false;
   overlay.className = 'gp-overlay' + (isError ? ' is-error' : '');
   overlay.innerHTML = (isError ? '' : '<span class="gp-spin"></span>') + '<span>' + msg + '</span>' +
-    (isError ? '<button class="gp-retry" type="button">Reintentar</button>' : '');
+    (isError || retry ? '<button class="gp-retry" type="button">Reintentar</button>' : '');
   const rb = overlay.querySelector('.gp-retry');
   if(rb) rb.addEventListener('click', () => loadSymbol());
 }
 function friendlyError(err, ex){
+  if(err && err.lento) return EX_LABEL[ex] + ' no contestó a tiempo. Puede ser tu conexión o el exchange: vuelve a intentar o prueba el mismo par en otro exchange (toca el nombre arriba).';
   if(err.status === 451 || err.status === 403 || err instanceof TypeError)
     return EX_LABEL[ex] + ' no responde desde tu país o red. Prueba el mismo par en otro exchange (toca el nombre arriba y elige otra fuente).';
   if(/frequen|limit|busy/i.test(err && err.message || '') || (err && err.status === 429))
@@ -1237,7 +1238,7 @@ const barKey = (id, tf) => id + '|' + tf;
 function rememberBars(){
   if(!loadedKey || !baseBars.length) return;
   barCache.delete(loadedKey); barCache.set(loadedKey, baseBars.slice(-4000));
-  pcSave();
+  saveBars();
   while(barCache.size > 16) barCache.delete(barCache.keys().next().value);
 }
 /* D8 (dic-2026): las velas CERRADAS que llegaron por REST se guardan en este navegador (localStorage) solo
@@ -1276,8 +1277,30 @@ async function pcRestore(parsed, key, token){
   if(e.end) historyEnd = 'market', noMoreHistory = true;
   return old.filter(b => b.time < fresh[0].time).concat(fresh);
 }
-document.addEventListener('visibilitychange', () => { if(document.hidden) pcSave(); });
-window.addEventListener('pagehide', pcSave);
+/* 22-dic-2026, velocidad: las velas CERRADAS de cualquier exchange tambien quedan en la memoria del navegador (IndexedDB,
+   assets/js/rapido.js). Al volver a abrir un par, el grafico sale de una con ellas y enseguida se pone al dia. Mismas
+   reglas que arriba: nada que venga del WebSocket ni la vela en curso; y si lo nuevo no repite exactamente las velas
+   guardadas, se bota lo guardado y se carga todo otra vez. */
+const RAP = window.SKCRapido;
+let memTimer = null;
+function memSave(){
+  if(!symInfo || !loadedKey || replay || baseBars.length < 50 || TF_MS[tfInfo.base] > 6048e5 || /^(FX|CCAP|MACRO)$/.test(symInfo.ex)) return;
+  const lim = Math.min(liveSince == null ? Infinity : liveSince, baseBars[baseBars.length - 1].time);
+  RAP.guardaVelas(symInfo.id, tfInfo.base, baseBars.filter(b => b.time < lim).slice(-4000), historyEnd === 'market' && baseBars.length <= 4000);
+}
+const memSoon = () => { clearTimeout(memTimer); memTimer = setTimeout(memSave, 4000); };
+async function memLoad(parsed){
+  const step = TF_MS[tfInfo.base]; if(step > 6048e5 || /^(FX|CCAP|MACRO)$/.test(parsed.ex)) return null;
+  const g = await RAP.velas(parsed.id, tfInfo.base); if(!g || g.velas.length < 60) return null;
+  const faltan = Math.ceil((window.GPDatos.serverNow() - g.velas[g.velas.length - 1].time * 1000) / step) + 3;
+  return faltan <= Math.min(1000, pageOf(parsed.adapter, null)) ? { bars: g.velas.slice(-Math.max(4000, initialCount())), faltan } : null; // muy viejo: carga normal
+}
+const saveBars = () => { pcSave(); memSave(); };
+document.addEventListener('visibilitychange', () => { if(document.hidden) saveBars(); });
+window.addEventListener('pagehide', saveBars);
+/* lo pesado que no hace falta para ver el grafico (listas de pares: varios MB) espera a las primeras velas o 2,5 s */
+let yaPinto; const pintado = new Promise(ok => { yaPinto = ok; });
+const trasPintar = fn => Promise.race([pintado, window.GPDatos.sleep(2500)]).then(fn);
 /* D8: tamano de pagina del exchange (los pedidos se redondean a paginas completas: misma cantidad de
    consultas, mas velas por consulta) */
 const pageOf = (ad, endMs) => (ad.pageLimit ? ad.pageLimit(endMs) : ad.maxLimit) || 200;
@@ -1320,7 +1343,7 @@ async function loadSymbol(){
   symInfo = { ...parsed, meta: symMeta(parsed.id) };
   if(!symInfo.meta){ // lista de pares aun sin cargar: al llegar, decimales reales y nombre
     const si = symInfo;
-    loadSymbols(parsed.ex).then(() => { if(symInfo === si && !si.meta){ si.meta = symMeta(parsed.id); if(si.meta){ applySymbolPrec(); updateHeader(); if(typeof renderDetail === 'function') renderDetail(); } } });
+    trasPintar(() => loadSymbols(parsed.ex)).then(() => { if(symInfo === si && !si.meta){ si.meta = symMeta(parsed.id); if(si.meta){ applySymbolPrec(); updateHeader(); if(typeof renderDetail === 'function') renderDetail(); } } });
   }
   updateHeader();
   if(typeof refreshDetail === 'function') refreshDetail();
@@ -1330,6 +1353,8 @@ async function loadSymbol(){
   barMeta.clear(); recheckCount.clear(); liveSince = null; lastSparseCheck = 0; lastLiveBar = null; lastLiveMsg = Date.now();
   resetHistoryRetry(); clearTimeout(resyncTimer); clearTimeout(verifyTimer); clearTimeout(closeWatch); closeWatchFor = null; resyncFails = 0;
   const key = barKey(parsed.id, tfInfo.tf);
+  // si a los 6 s no hay nada en pantalla se dice que pasa (antes se quedaba vacio sin explicacion)
+  const lento = setTimeout(() => { if(token === loadToken && loadedKey !== key) showOverlay(EX_LABEL[parsed.ex] + ' está tardando en responder. Seguimos intentando…', false, true); }, 6000);
   const show = nb => {
     // D5: la semana nativa de este exchange no empieza el lunes -> se arma desde velas diarias
     if(tfInfo.base === '1w' && tfInfo.factor === 1 && nb.length && new Date(nb[nb.length - 1].time * 1000).getUTCDay() !== 1){
@@ -1338,6 +1363,7 @@ async function loadSymbol(){
       throw { semana: true };
     }
     baseBars = nb; loadedKey = key;
+    clearTimeout(lento); showOverlay(null); yaPinto(); RAP.listo();
     bars = buildBars();
     precExact = !!(symInfo.meta && isFinite(symInfo.meta.prec));
     prec = precExact ? Math.max(0, symInfo.meta.prec) : precGuess(bars[bars.length - 1].close);
@@ -1351,14 +1377,19 @@ async function loadSymbol(){
     requestAnimationFrame(() => requestAnimationFrame(placeScaleBtns));
   };
   try {
-    const cached = barCache.get(key);
+    let cached = barCache.get(key), pide = 200, mem = null;
+    if(!cached && !prefetches.has(key)){
+      mem = await memLoad(parsed); if(token !== loadToken) return;
+      if(mem){ cached = mem.bars; pide = Math.max(200, mem.faltan); }
+    }
     if(cached){
       show(cached.slice());
       renderLegend();
       // ponerse al dia: solo la ultima pagina
-      const fresh = await parsed.adapter.getBars(parsed.sym, tfInfo.base, null, Math.min(200, parsed.adapter.maxLimit || 200));
+      const fresh = await parsed.adapter.getBars(parsed.sym, tfInfo.base, null, Math.min(pide, parsed.adapter.maxLimit || 200));
       if(token !== loadToken) return;
-      if(fresh.length){
+      if(mem && fresh.length && !RAP.empalma(mem.bars, fresh)) show(fresh); // lo guardado no cuadra: se empieza de nuevo
+      else if(fresh.length){
         const f0 = fresh[0].time, cl = baseBars[baseBars.length - 1].time;
         baseBars = f0 <= cl ? baseBars.filter(b => b.time < f0).concat(fresh) : fresh; // si hay un hueco, se empieza de nuevo
         bars = buildBars();
@@ -1375,11 +1406,13 @@ async function loadSymbol(){
       if(!nb.length) throw new Error('el exchange no devolvió velas');
       show(nb);
     }
+    clearTimeout(lento);
     setLoading(false);
     subscribeLive(parsed, token);
     loadPerpInfo();
-    fillHistory(token);
+    fillHistory(token).then(() => { if(token === loadToken) memSoon(); });
   } catch(err){
+    clearTimeout(lento);
     if(token !== loadToken) return;
     if(err && err.semana){ loadSymbol(); return; }
     setLoading(false);
@@ -1616,6 +1649,7 @@ window.addEventListener('gp:canal-mudo', e => {
   lastMuteCheck = Date.now(); scheduleResync('canal mudo', 3000); // tras la re-suscripcion (que trae la foto actual)
 });
 window.addEventListener('online', () => {
+  if(!loadedKey && symInfo && !multiOn()){ loadSymbol(); return; } // volvio internet y el grafico no habia alcanzado a salir
   scheduleResync('online', 1500);
   // D1: volvio la red: el historial en pausa se reanuda ya (sin esperar los 5 minutos)
   if(historyFails >= 4){ historyRetryAt = 0; clearTimeout(historyTimer); historyTimer = setTimeout(() => { if(symInfo && !noMoreHistory && !loadingOlder && nearLeftEdge()) loadOlder(); }, 2500); }
@@ -3975,7 +4009,7 @@ updateHeader();
 renderWatchlist();
 // listas de simbolos: la del exchange abierto (nombre y decimales del encabezado) y las de la lista
 [...new Set([(parseSymbolId(state.symbol) || {}).ex || 'BINANCE'].concat(state.watchlist.map(id => (parseSymbolId(id) || {}).ex).filter(Boolean)))].forEach(ex => {
-  loadSymbols(ex).then(list => {
+  trasPintar(() => loadSymbols(ex)).then(list => {
     if(symInfo && symInfo.ex === ex && !symInfo.meta){ symInfo.meta = list.find(s => s.id === symInfo.id) || null; applySymbolPrec(); updateHeader(); renderDetail(); }
     renderWatchlist();
   });

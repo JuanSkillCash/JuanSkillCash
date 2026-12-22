@@ -256,23 +256,8 @@ const fmtChg = c => isFinite(c) ? '<span class="of-chg ' + (c >= 0 ? 'up' : 'dn'
    /radar = lista de monedas y activos + el radar ya armado (las monedas principales y acciones, indices...),
    /calc  = cualquier otra moneda o temporalidad, /moneda = grafico + duracion, /bt y /btg = maquina del tiempo. */
 const SRV_BASE = 'https://skillcash-olfato.juanchodigital86.workers.dev';
-const SB_URL = 'https://nbvgyouzjscwtfukzxok.supabase.co', SB_ANON = 'sb_publishable_uxAz2gqnTnMQup_lonppvw_0_EdXlRz', SB_LS = 'sb-nbvgyouzjscwtfukzxok-auth-token';
 const SRV = { ok: false, at: 0, cov: new Set(), asked: new Set(), err: null };
-async function sbToken(){
-  let j = null; try { j = JSON.parse(localStorage.getItem(SB_LS) || 'null'); } catch(e){}
-  if(!j || !j.access_token) return null;
-  if(!j.expires_at || j.expires_at * 1000 - Date.now() > 60e3) return j.access_token;
-  if(!j.refresh_token) return null;
-  try { // la sesion vencio: se renueva igual que lo hace el resto del sitio
-    const r = await fetch(SB_URL + '/auth/v1/token?grant_type=refresh_token', { method: 'POST', headers: { apikey: SB_ANON, 'Content-Type': 'application/json' }, body: JSON.stringify({ refresh_token: j.refresh_token }) });
-    if(!r.ok) return null;
-    const n = await r.json(); if(!n || !n.access_token) return null;
-    let cur = null; try { cur = JSON.parse(localStorage.getItem(SB_LS) || 'null'); } catch(e){}
-    if(cur && cur.refresh_token !== j.refresh_token && cur.access_token) return cur.access_token; // otra pestaña ya la renovo
-    try { localStorage.setItem(SB_LS, JSON.stringify(Object.assign({}, j, n))); } catch(e){}
-    return n.access_token;
-  } catch(e){ return null; }
-}
+const sbToken = () => window.SKCRapido.sesion(); // el token (si venció, lo renueva una sola ventana): assets/js/rapido.js
 /* pedido al servidor; body = POST (JSON) o, sin body, GET. Un corte suelto de internet o del servidor se reintenta
    solo (a los 1,5 s y a los 4 s) antes de darlo por fallido. */
 async function api(path, body, ms){
@@ -460,6 +445,7 @@ async function cycle(force){
     setLive('err', e.code === 'sesion' ? 'Tu sesión venció: vuelve a entrar en juanskillcash.com y abre el Olfato otra vez'
       : have ? 'El servidor no contestó: solo se muestra lo que sigue en vivo (se reintenta solo cada 30 s)' : 'No se pudieron traer datos en vivo ahora. Se reintenta solo cada 30 s (o toca ⟳); si sigue así, se le avisa al equipo.');
   } finally {
+    window.SKCRapido.listo();
     if(gen === state.gen){ state.busy = false; state.prog = null; showLoading(false); $('ofRefresh').disabled = false; $('ofRefresh').classList.remove('spin'); render(); }
   }
 }
