@@ -62,14 +62,17 @@ Código común (core) NO puede asumir que existen elementos de otras herramienta
 carga sin errores (las dependencias cruzadas aparecen ahí como "X is not defined"/"null").
 
 **Radares de Deslistados / Nuevos Listados (dic-2026)**: Juan pidió sacarlos de Sonar de Mercado; ahora son las
-herramientas 6 y 7 de El Banco (`data-tool="delistradar"` / `"newlistradar"`, ventanas `#delistRadarModal` /
+herramientas 2 y 3 de El Banco (`data-tool="delistradar"` / `"newlistradar"`, ventanas `#delistRadarModal` /
 `#newListRadarModal`, módulo `29a-radares.js` + `29b-milista.js`; la lista de exchanges está en `01b-core-utils.js`
 porque la campanita la usa en todas las páginas). Las direcciones viejas (`/indicadores/radar-de-...`) redirigen:
 `REDIRECTS` en `build_pages.py` y `MOVED_INDIC_SLUGS` en `01-core-01-base.js`.
 
+**Orden de El Banco (22-dic-2026, pedido de Juan)**: Simulador de Portafolio, Deslistados, Nuevos Listados, Perfil de Riesgo, Correlación,
+Market Cap, Analizador de Token, Libertad Financiera. Igual en las tarjetas, el menú lateral y el reverso de la tarjeta de la home.
+
 **La Coraza/Blindaje eliminada (22-dic-2026, pedido de Juan)**: se quitaron la categoría `seguridad` completa (checklist,
 comparador de wallets, verificar aprobaciones, herencia digital) y, de Zona de Caza, conversor de unidades, porcentajes y reloj
-de zona horaria. El Analizador de Token pasó a El Banco (herramienta 8, `/herramientas/inversion/tokenscanner`). Las
+de zona horaria. El Analizador de Token pasó a El Banco (herramienta 7, `/herramientas/inversion/tokenscanner`). Las
 direcciones viejas redirigen (`REDIRECTS`). No volver a crearlas; el código está en el historial de git.
 
 **Break-even y Comisiones dentro de la Calculadora de Futuros (22-dic-2026, pedido de Juan)**: ya no son herramientas aparte. Los
