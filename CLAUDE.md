@@ -159,6 +159,11 @@ Mi Arrecife son la placa (remaches solo arriba: abajo van los botones de tamaño
 pérdida, aviso, Bitunix). La Guarida: mismas tintas en `--bc-*` (`barreras-coral.css`) y en `olfato.css`. Gráfico Pro: solo el marco del
 tema Azul; el lienzo y las velas son los que Juan eligió, no tocarlos.
 
+## Menú del botón de cuenta (arriba a la derecha, 22-dic-2026)
+
+"Cerrar sesión" (`#accountBarLogout`) va SIEMPRE de última; encima Ayuda y, antes, Color del sitio (pedido de Juan). Los 11 colores van en 2
+columnas y `fitAccountMenus()` (`07-core-04-cuenta.js`) garantiza que ningún submenú se salga de la pantalla. Una opción nueva va antes de esas tres.
+
 ## Degradado de las "cajas" (`--grad-caja`)
 
 Variable en `:root` reusada en 6 secciones de la home (categorías, panorama

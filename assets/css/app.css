@@ -1257,7 +1257,17 @@ button{font-family:inherit;color:inherit}
 @media(max-width:620px){
   .account-submenu-flyout{position:static;right:auto;top:auto;margin:6px 0 0;min-width:0;display:none;box-shadow:none;border-style:dashed}
   .account-submenu-flyout.open{display:block}
+  .account-mini-dropdown{overflow-y:auto;overscroll-behavior:contain}
+  .account-mini-dropdown:has(#themeMiniDropdown.open){width:min(340px, calc(100vw - 32px))}
 }
+/* los 11 colores en 2 columnas: caben todos sin tener que bajar (Juan, dic-2026). Ver fitAccountMenus() */
+#themeMiniDropdown.open{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#themeMiniDropdown .theme-option-btn{margin-top:0;display:flex}
+.account-submenu-wrap{margin-top:6px}
+/* fondo solido: el desenfoque no funciona en un panel dentro de otro y se leia el texto de la pagina por detras */
+.account-submenu-flyout{background:radial-gradient(70% 70% at 22% -10%, color-mix(in srgb, var(--accent) 13%, transparent) 0%, transparent 60%),var(--bg)}
+@media(min-width:621px){ #themeMiniDropdown{width:410px} }
+@media(max-width:620px){ #themeMiniDropdown{padding:6px} #themeMiniDropdown .theme-option-btn{padding:9px 8px;font-size:12px;line-height:1.25} }
 .account-mini-user{display:flex;align-items:center;gap:8px;padding:6px 4px 10px;font-size:12px;color:var(--muted2);border-bottom:1px solid color-mix(in srgb, var(--accent) 30%, transparent);margin-bottom:6px;word-break:break-all}
 .account-bar-dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 6px var(--green);flex-shrink:0}
 #accountBarSession{flex-direction:column;align-items:stretch;gap:0}
