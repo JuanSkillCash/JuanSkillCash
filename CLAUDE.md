@@ -397,6 +397,10 @@ Ecosonda de Liquidez (tarjeta 14, `data-open-ecosonda`, 21-dic-2026, EN PRUEBAS)
 página solo dibuja. En el Laboratorio sale en su propio cuadro, "Los 4 mapas" (`pintaCuatro`), sin cambiar el resultado de los otros 3. `ecosonda` está
 en `tools` del paquete `rangos` de `build_pages.py` para que la tarjeta abra directo su página. Cómo funciona: repo privado.
 
+Capa «Medido» (22-dic-2026, pedida por Juan): `assets/js/capa-medido.js` + `assets/css/capa-medido.css`, compartidos por Zonas de Carnada, Marea y Corrientes
+(al cambiarlos, actualizar su `?v=` en las TRES páginas). SOLO es visual: no debe cambiar zonas, tarjetas, tablas ni alertas de esos mapas. Solo BTC; si el
+servidor no la ofrece, el botón no aparece. Cómo funciona: repo privado.
+
 ## Tarjetas internas "premium" (dic-2026)
 
 Las `.tool-card` de Zona de Caza (5), El Banco (8) y La Guarida (8) llevan la clase `.tc-premium` y, en vez del banner

@@ -503,6 +503,9 @@ for(const [id, k] of [['#mrProyectar', 'proyectar'], ['#mrTocados', 'tocados'], 
 }
 $('#mrFull').addEventListener('click', () => { const w = document.querySelector('.zc-mapa-wrap'), on = !w.classList.contains('zc-full'); w.classList.toggle('zc-full', on); document.body.classList.toggle('zc-full-on', on); });
 
+/* capa de posiciones reales: solo se dibuja encima, no entra en nada de lo de arriba */
+if(window.SKCMedido) window.SKCMedido.monta({ chart, series, token: sbToken, precio: precioVivo, activo: () => !!data, disponible: () => true, fecha: t => hhmm(new Date(t)) });
+
 /* ------------------------------------------------ arranque ------------------------------------------------ */
 pintaTfs();
 conecta();
