@@ -7,7 +7,8 @@ const FAVORITES_STORAGE_KEY = 'skillcash_favorites_v1';
 function loadFavorites(){
   try{
     const raw = localStorage.getItem(FAVORITES_STORAGE_KEY);
-    return raw ? JSON.parse(raw) : [];
+    const favs = raw ? JSON.parse(raw) : [];
+    return [...new Set(favs.map(t => MOVED_TOOLS[t] || t))]; // herramientas que se fusionaron con otra
   } catch(err){ return []; }
 }
 function saveFavorites(list){

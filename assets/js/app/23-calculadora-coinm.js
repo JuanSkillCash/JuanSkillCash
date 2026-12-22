@@ -20,8 +20,13 @@ function setFuturesMode(mode){
   futModeCoinmBtn.classList.toggle('active', mode === 'coinm');
   usdtmFutSection.style.display = mode === 'usdtm' ? '' : 'none';
   coinmSection.style.display = mode === 'coinm' ? '' : 'none';
+  // los campos de comisiones y su resultado son los mismos para los dos modos: se mudan de seccion
+  ['futFeesIn', 'futFeesOut', 'futFeesMonth'].forEach(id => {
+    const slot = document.querySelector('[data-fut-slot="' + id + '-' + mode + '"]');
+    if(slot) slot.appendChild(document.getElementById(id));
+  });
   if(mode === 'usdtm'){
-    calcSubEl.textContent = 'USDT-M: Entrada · Liquidación · SL · TP · Riesgo y beneficio';
+    calcSubEl.textContent = 'USDT-M: Entrada · Liquidación · SL · TP · Break-even · Comisiones';
     calc();
   } else {
     calcSubEl.textContent = 'Coin-M: tu margen está en la propia moneda, no en USDT';
@@ -220,6 +225,7 @@ function computeCoinm(){
 
   if(!validEntry || !validMargin || !validSL || !validTP || !validCross || !isFinite(entry)){
     ['outCoinmEntry','outCoinmLiq','outCoinmSl','outCoinmTp'].forEach(id => document.getElementById(id).textContent = '—');
+    renderFutFees(null);
     return;
   }
 
@@ -252,6 +258,8 @@ function computeCoinm(){
   document.getElementById('outCoinmLiq').textContent = liqImpossible ? '🛡️ No se liquida' : formatPrice(liq) + ' USD';
   document.getElementById('outCoinmSl').textContent = formatPrice(Math.max(slPrice, 0)) + ' USD';
   document.getElementById('outCoinmTp').textContent = formatPrice(tpPrice) + ' USD';
+
+  renderFutFees({ coinm: true, long: coinmDirection === 'long', entry, notional: margin * lev * entry, margin: margin * entry, sl: slPrice, tp: tpPrice });
 
   function gainsAt(exitPrice){
     // ganancia del trade apalancado (en USD, evaluada al precio de salida) — igual que un lineal al mismo lev

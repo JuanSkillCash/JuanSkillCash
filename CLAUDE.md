@@ -72,6 +72,15 @@ comparador de wallets, verificar aprobaciones, herencia digital) y, de Zona de C
 de zona horaria. El Analizador de Token pasó a El Banco (herramienta 8, `/herramientas/inversion/tokenscanner`). Las
 direcciones viejas redirigen (`REDIRECTS`). No volver a crearlas; el código está en el historial de git.
 
+**Break-even y Comisiones dentro de la Calculadora de Futuros (22-dic-2026, pedido de Juan)**: ya no son herramientas aparte. Los
+campos (`#futFeesIn`) y resultados (`#futFeesOut`, `#futFeesMonth`) existen UNA sola vez y `setFuturesMode()` los muda entre USDT-M y
+Coin-M (`data-fut-slot`); cuentas en `renderFutFees()` (`02-calculadora.js`; el break-even de Coin-M tiene otra fórmula). La comisión se
+recuerda en `skc-fut-comisiones`. Direcciones, favoritos y widgets viejos de Mi Arrecife llevan a Futuros (`REDIRECTS`, `MOVED_TOOLS`,
+`ARRECIFE_MOVED_WIDGETS`).
+
+**Sin "Bienvenido a..." en las categorías (22-dic-2026)**: el banner ya dice el nombre; debajo va directo la descripción. No volver a
+ponerlo (`.section-intro-title` sigue en uso para los títulos de las Guías).
+
 **Título de cada herramienta/indicador (`.calc-head`)**: SIEMPRE centrado (3 columnas, las de los lados iguales; ≤1100px va
 debajo del logo) y su ícono (`.calc-title-emoji`) con `var(--accent)`, nunca `color:initial` (salía negro).
 
@@ -403,13 +412,13 @@ servidor no la ofrece, el botón no aparece. Cómo funciona: repo privado.
 
 ## Tarjetas internas "premium" (dic-2026)
 
-Las `.tool-card` de Zona de Caza (5), El Banco (8) y La Guarida (8) llevan la clase `.tc-premium` y, en vez del banner
+Las `.tool-card` de Zona de Caza (3), El Banco (8) y La Guarida (8) llevan la clase `.tc-premium` y, en vez del banner
 `.icon-bleed` (ícono grande + "iconos fantasma"), una franja `.tc-holo` con una ilustración 3D
 en SVG hecha a mano (calculadora, balanza, recibo, barras, escalera DCA, monedas, %, globo+reloj).
 Juan aprobó el estilo tras retoques: ilustración fundida con máscaras por los 4 lados (sin
 recuadro), cian de `--sb-glow`, filo de luz arriba, marco de cristal, y la descripción + botón
 SIEMPRE sobre fondo limpio debajo. Los SVG se generaron con un script de Python (IDs con prefijo
-por tarjeta: Zona de Caza `tch tbe tfe tpr tdc`; El Banco `brq bpf bco bmc bff brd brn stk`; La Guarida `ggp gol gbi gbr gba gla gojo gmf gzc gvm gmx gmr gcc gec`); si se extiende a otras
+por tarjeta: Zona de Caza `tch tpr tdc`; El Banco `brq bpf bco bmc bff brd brn stk`; La Guarida `ggp gol gbi gbr gba gla gojo gmf gzc gvm gmx gmr gcc gec`); si se extiende a otras
 categorías, usar prefijos nuevos para no repetir IDs. En La Guarida reemplazaron el ícono
 provisional `.guarida-ph` (sin fotos de tiburones, como pidió Juan); el bloqueo sigue igual. El hover mueve `.tch-device`/`.tch-panel`
 con CSS `transform`: un escalado fijo va en un `<g transform>` ENVOLVENTE, no en ese mismo `<g>`.

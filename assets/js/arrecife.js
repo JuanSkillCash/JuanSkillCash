@@ -451,14 +451,6 @@
       mount: arrecifeMountModalWidget('profitModal'),
       unmount: arrecifeUnmountModalWidget('profitModal'),
     },
-    'w-calc-breakeven': {
-      id:'w-calc-breakeven', label:'Calculadora de Break-even', family:'calc',
-      mount: arrecifeMountModalWidget('breakevenModal', () => {
-        if(typeof computeBreakeven === 'function') computeBreakeven();
-        if(typeof setRandomPromoText === 'function') setRandomPromoText('promoTextBreakeven');
-      }),
-      unmount: arrecifeUnmountModalWidget('breakevenModal'),
-    },
     'w-calc-mcap': {
       id:'w-calc-mcap', label:'Comparador de Market Cap', family:'calc',
       mount: arrecifeMountModalWidget('mcapCompareModal', () => {
@@ -476,14 +468,6 @@
         if(typeof setRandomPromoText === 'function') setRandomPromoText('promoTextFi');
       }),
       unmount: arrecifeUnmountModalWidget('fiFreedomModal'),
-    },
-    'w-calc-fees': {
-      id:'w-calc-fees', label:'Calculadora de Comisiones', family:'calc',
-      mount: arrecifeMountModalWidget('feesModal', () => {
-        if(typeof computeFees === 'function') computeFees();
-        if(typeof setRandomPromoText === 'function') setRandomPromoText('promoTextFees');
-      }),
-      unmount: arrecifeUnmountModalWidget('feesModal'),
     },
     'w-calc-correlacion': {
       id:'w-calc-correlacion', label:'Monitor de Correlación', family:'calc',
@@ -1100,8 +1084,14 @@
 
   // descarta ids que ya no existan y ajusta w/h a los limites vigentes - por si el catalogo
   // cambia de un deploy a otro y el layout guardado quedo con datos viejos
+  // break-even y comisiones se fusionaron con la Calculadora de Futuros (dic-2026): quien los tenia
+  // en su panel ve ahi la de Futuros (una sola vez)
+  const ARRECIFE_MOVED_WIDGETS = { 'w-calc-breakeven': 'w-calc-futuros', 'w-calc-fees': 'w-calc-futuros' };
   function arrecifeSanitizeLayout(layout){
     if(!Array.isArray(layout)) return [];
+    const seen = new Set(layout.filter(item => item && !ARRECIFE_MOVED_WIDGETS[item.id]).map(item => item.id));
+    layout = layout.map(item => item && ARRECIFE_MOVED_WIDGETS[item.id] ? { ...item, id: ARRECIFE_MOVED_WIDGETS[item.id], moved: true } : item)
+      .filter(item => { if(!item || !item.moved) return true; if(seen.has(item.id)) return false; seen.add(item.id); return true; });
     return layout.filter(item => item && WIDGET_REGISTRY[item.id]).map(item => {
       const def = WIDGET_REGISTRY[item.id];
       const rules = ARRECIFE_SIZE_RULES[def.family] || ARRECIFE_SIZE_RULES.chart;
@@ -1550,8 +1540,10 @@
   }
 
   if(typeof sbClient !== 'undefined'){
+    // al entrar directo a /herramientas/portafolio la vista ya se abrio antes de que cargara este archivo:
+    // aqui hay que cargar los paneles, no solo quitar el candado (si no, salia "Tu panel está vacío")
     sbClient.auth.onAuthStateChange(() => {
-      if(document.getElementById('categoryDetailView') && document.getElementById('categoryDetailView').dataset.activeCategory === 'portafolio') arrecifeRenderGate();
+      if(document.getElementById('categoryDetailView') && document.getElementById('categoryDetailView').dataset.activeCategory === 'portafolio') arrecifeEnterDashboard();
     });
   }
 

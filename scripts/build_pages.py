@@ -52,9 +52,9 @@ CORE_MODALS = ['profileModal', 'telegramModal', 'legalModal', 'bitunixModal', 'c
 BUNDLES = {
     'trading': {
         'categories': ['trading'],
-        'tools': ['calculadora', 'breakeven', 'fees', 'rentabilidad', 'dca'],
-        'modals': ['calcModal', 'breakevenModal', 'feesModal', 'profitModal', 'dcaModal'],
-        'modules': ['calculadora', 'calculadora-coinm', 'breakeven', 'fees', 'rentabilidad-ventana', 'rentabilidad', 'dca', 'dca-sim'],
+        'tools': ['calculadora', 'rentabilidad', 'dca'],
+        'modals': ['calcModal', 'profitModal', 'dcaModal'],
+        'modules': ['calculadora', 'calculadora-coinm', 'rentabilidad-ventana', 'rentabilidad', 'dca', 'dca-sim'],
     },
     'inversion': {
         'categories': ['inversion'],
@@ -85,6 +85,8 @@ PAGES_FILE = 'scripts/pages.json'
 REDIRECTS = {
     'indicadores/radar-de-deslistados': 'herramientas/inversion/delistradar',
     'indicadores/radar-de-nuevos-listados': 'herramientas/inversion/newlistradar',
+    'herramientas/trading/breakeven': 'herramientas/trading/calculadora',
+    'herramientas/trading/fees': 'herramientas/trading/calculadora',
     'herramientas/seguridad/tokenscanner': 'herramientas/inversion/tokenscanner',
     # herramientas eliminadas (dic-2026, La Coraza completa + 3 de Zona de Caza): un link viejo lleva
     # al inicio ('') o a la categoria donde estaban
