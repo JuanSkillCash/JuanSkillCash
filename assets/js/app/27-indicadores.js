@@ -8584,11 +8584,10 @@ async function loadCorporateTreasuries(){
 let treasuriesLoadedOnce = false;
 function ensureTreasuriesLoaded(){ if(!treasuriesLoadedOnce){ treasuriesLoadedOnce = true; loadCorporateTreasuries(); } }
 
-/* ---- Reservas Gubernamentales de Bitcoin: a diferencia de las empresas (CoinGecko las agrega
-   en vivo), los gobiernos no reportan sus tenencias por una API pública — son cifras públicas
-   (BTC confiscado, reservas estratégicas o compras directas) que hay que actualizar a mano de vez
-   en cuando. % del total calculado sobre el supply máximo de 21M BTC, igual que hacen las fuentes
-   públicas de referencia (coinglass, bitcointreasuries). ---- */
+/* ---- Reservas Gubernamentales de Bitcoin: CoinGecko (la misma fuente de las empresas) tambien lleva las tenencias
+   publicas de los gobiernos. Si no contesta, se muestra lo ultimo que se alcanzo a leer en este navegador y, si nunca se
+   leyo, la lista de abajo; siempre diciendo de cuando es. % calculado sobre el maximo de 21M BTC. ---- */
+const GOV_LISTA_FECHA = 'octubre de 2026';
 const GOV_BTC_HOLDINGS = [
   { name: 'Estados Unidos', flag: '🇺🇸', btc: 198012 },
   { name: 'China', flag: '🇨🇳', btc: 194000 },
@@ -8602,16 +8601,46 @@ const GOV_BTC_HOLDINGS = [
   { name: 'Alemania', flag: '🇩🇪', btc: 0.0068 },
 ];
 const BTC_MAX_SUPPLY = 21000000;
-function renderGovTreasuries(){
-  const total = GOV_BTC_HOLDINGS.reduce((sum, g) => sum + g.btc, 0);
+function govNombre(nombre, iso){
+  const cod = /^[A-Z]{2}$/.test(iso || '') ? iso : '';
+  const bandera = cod ? String.fromCodePoint(...[...cod].map(l => 127397 + l.charCodeAt(0))) : '🏛️';
+  let es = nombre;
+  try{ // solo se traduce si es el pais completo ("United States"), no una ciudad o un estado
+    const en = new Intl.DisplayNames(['en'], { type: 'region' }).of(cod);
+    if(cod && en && en.toLowerCase() === String(nombre).toLowerCase().replace(/^(the )?(government of |kingdom of )?/, '')) es = new Intl.DisplayNames(['es'], { type: 'region' }).of(cod);
+  }catch(e){}
+  return { name: escapeHtml(es), flag: bandera };
+}
+async function fetchGovHoldings(){
+  const CLAVE = 'skc_gov_btc_v1', leeGuardado = () => { try{ return JSON.parse(localStorage.getItem(CLAVE)); }catch(e){ return null; } };
+  try{
+    const res = await skcFetch(cgUrl('https://api.coingecko.com/api/v3/governments/public_treasury/bitcoin'), undefined, 9000);
+    if(!res.ok) throw new Error('HTTP ' + res.status);
+    const d = await res.json();
+    const filas = (d.governments || d.companies || []).filter(g => g && g.name && g.total_holdings > 0)
+      .map(g => ({ ...govNombre(g.name, g.country), btc: g.total_holdings })).sort((a, b) => b.btc - a.btc);
+    if(filas.length < 3) throw new Error('sin gobiernos');
+    const r = { filas, fecha: new Date().toISOString() };
+    try{ localStorage.setItem(CLAVE, JSON.stringify(r)); }catch(e){}
+    return { ...r, viva: true };
+  }catch(e){
+    const g = leeGuardado();
+    return g && g.filas && g.filas.length ? { ...g, viva: false } : { filas: GOV_BTC_HOLDINGS, fecha: null, viva: false };
+  }
+}
+async function renderGovTreasuries(){
+  const { filas, fecha, viva } = await fetchGovHoldings();
+  const total = filas.reduce((sum, g) => sum + g.btc, 0);
   document.getElementById('govTotalBtc').textContent = Math.round(total).toLocaleString('es-ES') + ' BTC';
   document.getElementById('govDominance').textContent = (total / BTC_MAX_SUPPLY * 100).toFixed(2) + '%';
-  document.getElementById('govCount').textContent = GOV_BTC_HOLDINGS.length;
+  document.getElementById('govCount').textContent = filas.length;
+  document.getElementById('govFecha').textContent = viva ? 'Datos al día de hoy, según CoinGecko.'
+    : 'La fuente no contestó ahora: esta es la lista ' + (fecha ? 'del ' + new Date(fecha).toLocaleDateString('es-CO', { day: 'numeric', month: 'long', year: 'numeric' }) : 'guardada, de ' + GOV_LISTA_FECHA) + '.';
 
-  renderTopBars(document.getElementById('govTopBars'), GOV_BTC_HOLDINGS);
+  renderTopBars(document.getElementById('govTopBars'), filas.slice(0, 10));
 
   const listEl = document.getElementById('govList');
-  listEl.innerHTML = GOV_BTC_HOLDINGS.map((g, i) => {
+  listEl.innerHTML = filas.map((g, i) => {
     const pct = g.btc / BTC_MAX_SUPPLY * 100;
     return `
       <div style="display:flex;align-items:center;gap:12px;padding:11px 4px;border-bottom:1px solid color-mix(in srgb, var(--accent) 30%, transparent);font-family:'Space Grotesk',sans-serif">
