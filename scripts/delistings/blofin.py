@@ -6,7 +6,9 @@ IKA and KYO for Spot Trading", "Will Delist EPICUSDT Perpetual Contract") - un t
 mayuscula tras ese verbo basta para sacarlos sin tener que separar "for"/"on" a mano, y de
 paso descarta solo los avisos de deslistado de pares de Copy Trading ("Will Delist 33 Copy
 Trading Pairs", "to Remove 29 Perpetual Contract Pairs from Copy Trading") que no nombran
-ningun activo real deslistado del spot/futuros - ahi ningun token queda en mayuscula."""
+ningun activo real deslistado del spot/futuros - ahi ningun token queda en mayuscula.
+Dic-2026: su pagina responde 403 a los robots. Mientras siga asi, los futuros que se retiran salen de la API publica oficial
+(cada contrato trae `offTime`, la hora en que deja de operar); los de spot quedan sin fuente."""
 
 from __future__ import annotations
 
@@ -29,6 +31,7 @@ log = logging.getLogger("delistings.blofin")
 EXCHANGE = "blofin"
 LIST_URL = "https://blofin.com/en/support/Announcement/Delisting"
 BASE = "https://blofin.com"
+API_URL = "https://openapi.blofin.com/api/v1/market/instruments"
 
 _NEXT_DATA_RE = re.compile(r'<script id="__NEXT_DATA__"[^>]*>(.*?)</script>', re.S)
 _WILL_DELIST_TAIL_RE = re.compile(r"Will Delist\s+(.+)$", re.IGNORECASE)
@@ -90,6 +93,30 @@ def _fetch_article_text(url: str) -> str:
         return ""
 
 
+def filas_de_api(data: dict) -> list[Row]:
+    rows = []
+    for c in data.get("data") or []:
+        base, ms = (c.get("baseCurrency") or "").upper(), str(c.get("offTime") or "")
+        if not base or not ms.isdigit() or int(ms) < 1_600_000_000_000 or (c.get("quoteCurrency") or "").upper() != "USDT":
+            continue
+        title = f"BloFin Will Delist {base}USDT Perpetual Contract"
+        rows.append(Row(
+            exchange=EXCHANGE, symbol=f"{base}USDT", pair_base=base, source_url=f"https://blofin.com/futures/{base}-USDT",
+            title=title, asset_class="crypto" if (c.get("assetClass") or "Crypto") == "Crypto" else "stock",
+            announced_at=None, delist_at=datetime.fromtimestamp(int(ms) / 1000, timezone.utc), market="futures",
+        ))
+    return rows
+
+
+def _fetch_api() -> list[Row]:
+    try:
+        r = requests.get(API_URL, headers={"Accept": "application/json"}, timeout=30)
+        return filas_de_api(r.json()) if r.status_code == 200 else []
+    except (requests.RequestException, ValueError) as e:
+        log.warning(f"[blofin] API oficial: {type(e).__name__}")
+        return []
+
+
 def fetch(max_pages: int = 3) -> list[Row]:
     rows: list[Row] = []
     body_fetches_left = 15
@@ -101,7 +128,11 @@ def fetch(max_pages: int = 3) -> list[Row]:
             articles, total_pages = _fetch_page(page)
         except ExchangeBlocked:
             if page == 1:
-                raise
+                rows = _fetch_api()
+                if not rows:
+                    raise
+                log.info(f"[blofin] {len(rows)} filas, de la API oficial")
+                return rows
             break
         if not articles:
             break

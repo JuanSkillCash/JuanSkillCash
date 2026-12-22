@@ -28,6 +28,7 @@ LIST_URL = "https://blog.kraken.com/wp-json/wp/v2/posts"
 CATEGORY_ID = 1789  # "Asset Listings", confirmado via /wp-json/wp/v2/categories?slug=asset-listings
 
 CATEGORY_URL = "https://blog.kraken.com/category/product/asset-listings"
+RSS_URL = "https://blog.kraken.com/rss/asset-listings.xml"  # comprobado el 22-dic-2026
 _SLUG_RE = re.compile(r"/asset-listings/([a-z0-9]{1,15})-is-available-for-trading", re.IGNORECASE)
 _TITLE_RE = re.compile(r"^([A-Za-z0-9]{1,15})\s+is available for trading!?$", re.IGNORECASE)
 
@@ -103,7 +104,7 @@ def fecha_de_aviso(pagina: str) -> datetime | None:
 def _fetch_sin_wordpress() -> list[Row]:
     """Plan B: RSS de la categoria y, si no hay, su pagina. Falla (y el Radar lo muestra) si ninguna trae avisos."""
     vistos = []
-    for url, leer in ((CATEGORY_URL + "/feed", filas_de_rss), (CATEGORY_URL, filas_de_html)):
+    for url, leer in ((RSS_URL, filas_de_rss), (CATEGORY_URL + "/feed", filas_de_rss), (CATEGORY_URL, filas_de_html)):
         try:
             r = requests.get(url, headers=DEFAULT_HEADERS, timeout=30)
             rows = leer(r.text) if r.status_code == 200 else []
@@ -113,16 +114,17 @@ def _fetch_sin_wordpress() -> list[Row]:
             vistos.append(f"{url} -> {type(e).__name__}")
         if rows:
             log.info(f"[kraken] {vistos[-1]}")
-            guardados = {} if rows[0].announced_at else urls_guardadas(EXCHANGE)
-            for fila in [f for f in rows if not f.announced_at and f.source_url not in guardados][:12]:
+            # lo ya guardado no se vuelve a subir: el RSS solo trae el dia y le quitaria la hora exacta que ya tiene
+            guardados = urls_guardadas(EXCHANGE)
+            rows = [f for f in rows if f.source_url not in guardados]
+            for fila in [f for f in rows if not f.announced_at][:12]:
                 try:
                     r = requests.get(fila.source_url, headers=DEFAULT_HEADERS, timeout=20)
                     fila.announced_at = fecha_de_aviso(r.text) if r.status_code == 200 else None
                 except requests.RequestException:
                     pass
                 time.sleep(0.4)
-            # lo que ya estaba guardado se deja como esta: volver a subirlo sin fecha le borraria la que tiene
-            return [f for f in rows if f.announced_at or f.source_url not in guardados]
+            return rows
     raise ExchangeBlocked("[kraken] sin avisos: " + "; ".join(vistos))
 
 

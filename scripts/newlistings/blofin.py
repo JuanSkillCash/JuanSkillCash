@@ -64,6 +64,9 @@ def _parse_date(s: str) -> datetime | None:
         return None
 
 
+_CLASES = {"stocks": "stock", "commodities": "commodity", "indices": "index", "crypto": "crypto"}
+
+
 def filas_de_api(data: dict, ya: set[str], ahora: datetime, dias: int = 30) -> list[Row]:
     rows = []
     for c in data.get("data") or []:
@@ -76,7 +79,7 @@ def filas_de_api(data: dict, ya: set[str], ahora: datetime, dias: int = 30) -> l
         title = f"BloFin Futures: {base}USDT Perpetual Contract"
         rows.append(Row(
             exchange=EXCHANGE, symbol=f"{base}USDT", pair_base=base, source_url=f"https://blofin.com/futures/{base}-USDT",
-            title=title, asset_class=classify_asset_class_or_ticker(title, base),
+            title=title, asset_class=_CLASES.get((c.get("assetClass") or "").lower()) or classify_asset_class_or_ticker(title, base),
             announced_at=min(cuando, ahora), listed_at=cuando, market="futures",
         ))
     return rows
