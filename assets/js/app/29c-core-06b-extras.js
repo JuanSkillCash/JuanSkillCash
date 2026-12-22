@@ -49,6 +49,7 @@ function updateTelegramPillStatus(connected){
   openTelegramPillBtnEl.classList.remove('revisando');
   openTelegramPillBtnEl.classList.toggle('connected', !!connected);
   openTelegramPillBtnEl.title = connected ? '🔵 Telegram conectado' : '⚪ Telegram desconectado — haz clic para conectar';
+  if(typeof skcAvisoPinta === 'function') skcAvisoPinta(); // interruptor del aviso de racha
 }
 
 // alfabeto exacto que Telegram acepta en el parametro de "start" (A-Za-z0-9_-, 1 a 64

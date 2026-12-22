@@ -155,6 +155,7 @@ function skcRenderProgress(p){
   } else {
     html += `<p class="skc-prog-note">Si un día se te pasa entrar, al día siguiente aparece aquí un <b>salvavidas</b> 🛟 (${SKC_SHIELD_COST} Sharkoins) para no perder tu racha.</p>`;
   }
+  if(!p.guest) html += '<div class="skc-aviso-fila" data-aviso-racha></div>'; // permiso del aviso por Telegram (skcAvisoPinta)
   html += '</div></div></section>';
 
   // ---- 4. cicatrices de batalla
@@ -180,6 +181,7 @@ function skcRenderProgress(p){
     '<p class="skc-prog-note">Orden: tiburón del mes, después Cicatrices de Batalla y después mejor racha. Aquí nunca se muestra el volumen de nadie.</p></section>';
 
   body.innerHTML = html;
+  skcAvisoPinta();
   const heroHome = { shark: skcSharkSVG(Math.max(0, p.rankIdx)), info: document.getElementById('skcHeroInfo')?.innerHTML,
     empty: document.getElementById('skcHeroShark')?.classList.contains('is-empty') };
   skcHeroShow(p, Math.max(0, p.rankIdx), heroHome, true);
@@ -211,6 +213,56 @@ function skcRenderProgress(p){
     else if(act === 'demo') skcShowRankUp(5, 6);
     else if(act === 'shield') skcUseShield(p, e.target.closest('button'));
   };
+}
+
+/* ===================== "¿te aviso?": la pregunta del aviso de racha =====================
+   La abre skcPreguntaAviso() (29d-core-06c-progreso.js). Las dos respuestas se guardan en la cuenta; la X, Esc o tocar afuera = despues. */
+function skcAvisoVentana(){
+  if(document.querySelector('.skc-permiso')) return;
+  const ov = document.createElement('div'), antes = document.activeElement;
+  ov.className = 'skc-permiso';
+  ov.innerHTML = '<div class="skc-permiso-caja" role="dialog" aria-modal="true" aria-labelledby="skcPermisoT" aria-describedby="skcPermisoD" tabindex="-1">' +
+    '<button type="button" class="skc-permiso-x" data-p="luego" aria-label="Cerrar">✕</button>' +
+    '<span class="skc-permiso-ic" aria-hidden="true">🔥</span>' +
+    '<h3 id="skcPermisoT">¿Te aviso antes de que se corte tu racha?</h3>' +
+    '<p id="skcPermisoD">Si llevas 3 días seguidos o más y un día se te olvida entrar, te escribo por Telegram antes de que cierre el día (7 p.m. de Colombia). Si se corta, te digo cómo recuperarla.</p>' +
+    '<div class="skc-permiso-b"><button type="button" class="skc-prog-btn" data-p="si">Sí, avísame</button><button type="button" class="skc-prog-btn ghost" data-p="no">No, gracias</button></div>' +
+    '<small>Máximo un mensaje al día. Lo cambias cuando quieras en Tu Rango → Racha.</small></div>';
+  const caja = ov.firstChild, tit = caja.querySelector('h3'), txt = caja.querySelector('p'), bot = caja.querySelector('.skc-permiso-b'), nota = caja.querySelector('small');
+  let contesto = false;
+  const cierra = () => { ov.remove(); document.removeEventListener('keydown', tecla, true); window.removeEventListener('popstate', cierra); if(antes && antes.focus) antes.focus({ preventScroll: true }); };
+  const luego = () => { if(!contesto) try{ localStorage.setItem(SKC_AVISO_LUEGO, String(Date.now())); }catch(e){} cierra(); };
+  const tecla = e => {
+    if(e.key === 'Escape'){ e.stopPropagation(); luego(); return; }
+    if(e.key !== 'Tab') return;
+    const f = [...caja.querySelectorAll('button:not(:disabled)')], i = f.indexOf(document.activeElement);
+    e.preventDefault(); if(f.length) f[(i + (e.shiftKey ? -1 : 1) + f.length) % f.length].focus();
+  };
+  ov.addEventListener('click', async e => {
+    if(e.target === ov){ luego(); return; }
+    const b = e.target.closest('[data-p]'); if(!b) return;
+    const q = b.dataset.p;
+    if(q === 'luego'){ luego(); return; }
+    if(q === 'conectar'){ cierra(); openTelegramModal(); return; }
+    const botones = bot.querySelectorAll('button'); botones.forEach(x => { x.disabled = true; });
+    try{ await skcAvisoGuarda(q === 'si'); }
+    catch(err){ botones.forEach(x => { x.disabled = false; }); nota.textContent = 'No se pudo guardar. Revisa tu conexión e intenta otra vez.'; nota.classList.add('is-mal'); return; }
+    contesto = true;
+    if(q === 'no'){ cierra(); return; }
+    const { data } = await sbClient.from('user_telegram_links').select('linked_at').eq('user_id', currentUser.id).maybeSingle();
+    if(!ov.isConnected) return;
+    const ya = !!(data && data.linked_at);
+    tit.textContent = ya ? 'Listo, te aviso por Telegram' : 'Falta un paso: conecta tu Telegram';
+    txt.textContent = ya ? 'Solo te escribo si tu racha está por cortarse o se acaba de cortar.' : 'Por ahí te llega el aviso. Se hace una sola vez y toma menos de un minuto.';
+    bot.innerHTML = ya ? '<button type="button" class="skc-prog-btn" data-p="luego">Entendido</button>'
+      : '<button type="button" class="skc-prog-btn" data-p="conectar">Conectar</button><button type="button" class="skc-prog-btn ghost" data-p="luego">Después</button>';
+    nota.textContent = 'Lo cambias cuando quieras en Tu Rango → Racha.';
+    bot.firstChild.focus({ preventScroll: true });
+  });
+  document.addEventListener('keydown', tecla, true);
+  window.addEventListener('popstate', cierra);
+  document.body.appendChild(ov);
+  caja.focus({ preventScroll: true });
 }
 
 /* ===================== clasificacion mundial =====================

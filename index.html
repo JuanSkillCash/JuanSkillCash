@@ -85,7 +85,7 @@
 <link rel="preconnect" href="https://skillcash-youtube-live.juanchodigital86.workers.dev">
 <link rel="preconnect" href="https://nbvgyouzjscwtfukzxok.supabase.co">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:ital,wght@0,600;0,700;0,800;0,900;1,900&family=Space+Grotesk:wght@300;400;500;600;700&family=Caveat:wght@600;700&family=Space+Mono:wght@400;700&family=Bungee&family=Press+Start+2P&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/css/app.css?v=3ddd3700">
+<link rel="stylesheet" href="/assets/css/app.css?v=6d924b67">
 <!-- (dic-2026, velocidad) los <script src> de abajo viven al FINAL del body, y medido en un
      celular gama media el navegador recien los descubria ~2 s despues de recibir el HTML (el
      preload scanner no alcanzaba a llegar hasta alla mientras se armaba la pagina). Estas
@@ -94,7 +94,7 @@
      la ventaja (y el navegador baja el archivo dos veces). supabase-js ya tiene su propio
      preload mas arriba. -->
 <!-- app-modules:preload:start -->
-<link rel="preload" as="script" href="/assets/js/app/01-core-01-base.js?v=991bbfd3">
+<link rel="preload" as="script" href="/assets/js/app/01-core-01-base.js?v=7f090ba0">
 <link rel="preload" as="script" href="/assets/js/app/01b-core-utils.js?v=2d09730b">
 <link rel="preload" as="script" href="/assets/js/app/02-calculadora.js?v=43eac1ae">
 <link rel="preload" as="script" href="/assets/js/app/03-rentabilidad-ventana.js?v=3a1b72a5">
@@ -121,8 +121,8 @@
 <link rel="preload" as="script" href="/assets/js/app/29-core-06-extras.js?v=45120b61">
 <link rel="preload" as="script" href="/assets/js/app/29a-radares.js?v=4e2b6437">
 <link rel="preload" as="script" href="/assets/js/app/29b-milista.js?v=87561f2f">
-<link rel="preload" as="script" href="/assets/js/app/29c-core-06b-extras.js?v=c77680e3">
-<link rel="preload" as="script" href="/assets/js/app/29d-core-06c-progreso.js?v=bfd3b793">
+<link rel="preload" as="script" href="/assets/js/app/29c-core-06b-extras.js?v=e62fff8b">
+<link rel="preload" as="script" href="/assets/js/app/29d-core-06c-progreso.js?v=38efdbff">
 <link rel="preload" as="script" href="/assets/js/app/29e-guarida3d.js?v=8114af11">
 <link rel="preload" as="script" href="/assets/js/app/30-core-07-arranque.js?v=15cddd6f">
 <!-- app-modules:preload:end -->
@@ -10165,7 +10165,7 @@
       </a>
 
       <div id="telegramNotConnected">
-        <p class="auth-note" style="margin-bottom:10px">Conecta tu cuenta para recibir ahí los avisos de "Mi Lista" (Deslistados y Nuevos Listados), además de la campanita del sitio.</p>
+        <p class="auth-note" style="margin-bottom:10px">Conecta tu cuenta para recibir ahí los avisos de "Mi Lista" (Deslistados y Nuevos Listados), además de la campanita del sitio. El aviso de tu racha solo te llega si lo activas.</p>
         <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
           <a class="a-btn" id="telegramConnectBtn" href="#" aria-disabled="true" style="display:inline-flex;width:auto;padding:10px 18px;text-decoration:none">Preparando…</a>
           <button type="button" id="telegramCheckBtn" class="auth-link-btn" style="display:none">Ya le di Start, revisar →</button>
@@ -10182,6 +10182,7 @@
       </div>
       <div id="telegramConnected" style="display:none">
         <p class="auth-note">✅ Telegram conectado — ya vas a recibir los avisos ahí.</p>
+        <div class="skc-aviso-fila" data-aviso-racha hidden></div>
         <button type="button" id="telegramDisconnectBtn" class="auth-link-btn" style="color:var(--red)">Desconectar Telegram</button>
       </div>
     </div>
@@ -10577,7 +10578,7 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2"></script>
 <!-- app-modules:script:start -->
-<script src="/assets/js/app/01-core-01-base.js?v=991bbfd3"></script>
+<script src="/assets/js/app/01-core-01-base.js?v=7f090ba0"></script>
 <script src="/assets/js/app/01b-core-utils.js?v=2d09730b"></script>
 <script src="/assets/js/app/02-calculadora.js?v=43eac1ae"></script>
 <script src="/assets/js/app/03-rentabilidad-ventana.js?v=3a1b72a5"></script>
@@ -10604,8 +10605,8 @@
 <script src="/assets/js/app/29-core-06-extras.js?v=45120b61"></script>
 <script src="/assets/js/app/29a-radares.js?v=4e2b6437"></script>
 <script src="/assets/js/app/29b-milista.js?v=87561f2f"></script>
-<script src="/assets/js/app/29c-core-06b-extras.js?v=c77680e3"></script>
-<script src="/assets/js/app/29d-core-06c-progreso.js?v=bfd3b793"></script>
+<script src="/assets/js/app/29c-core-06b-extras.js?v=e62fff8b"></script>
+<script src="/assets/js/app/29d-core-06c-progreso.js?v=38efdbff"></script>
 <script src="/assets/js/app/29e-guarida3d.js?v=8114af11"></script>
 <script src="/assets/js/app/30-core-07-arranque.js?v=15cddd6f"></script>
 <!-- app-modules:script:end -->

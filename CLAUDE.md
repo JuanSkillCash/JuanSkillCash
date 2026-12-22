@@ -101,6 +101,10 @@ Antes se preguntaba `typeof fn === 'function'` al llegar la sesion: si llegaba a
 darle clic. Algo nuevo que dependa de la sesion va ahi, sin `typeof`. El ultimo estado conocido se guarda en `skc-conexiones` para pintar las
 pildoras de una vez al recargar (script junto a ellas en index.html); el aviso "Conecta Bitunix" (`#rankStatusBox`) viene escondido y solo sale con la respuesta en la mano.
 
+**Avisos personales por Telegram SOLO con permiso (22-dic-2026, pedido de Juan)**: conectar Telegram no autoriza a escribirle a la gente. Un aviso
+nuevo necesita su propia pregunta de sí o no y su interruptor para apagarlo; sin respuesta = no se manda. Modelo: el aviso de racha
+(`user_metadata.aviso_racha`, ver docs/rangos-tiburones-cicatrices.md).
+
 **Secciones "dormidas"**: el contenido de Guías (`.tool-section[data-category="guias"]`) y de la
 página de Sharkoins (`#colmillosPageView`) va dentro de un `<template data-lazy-section>`: no existe
 como elementos reales hasta que `hydrateLazySection()` lo despierta — al abrir la categoría, antes
