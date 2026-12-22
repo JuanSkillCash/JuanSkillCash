@@ -87,7 +87,7 @@
 <link rel="preconnect" href="https://skillcash-youtube-live.juanchodigital86.workers.dev">
 <link rel="preconnect" href="https://nbvgyouzjscwtfukzxok.supabase.co">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:ital,wght@0,600;0,700;0,800;0,900;1,900&family=Space+Grotesk:wght@300;400;500;600;700&family=Caveat:wght@600;700&family=Space+Mono:wght@400;700&family=Bungee&family=Press+Start+2P&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/css/app.css?v=59fa23de">
+<link rel="stylesheet" href="/assets/css/app.css?v=3126ab13">
 <!-- (dic-2026, velocidad) los <script src> de abajo viven al FINAL del body, y medido en un
      celular gama media el navegador recien los descubria ~2 s despues de recibir el HTML (el
      preload scanner no alcanzaba a llegar hasta alla mientras se armaba la pagina). Estas
@@ -96,7 +96,7 @@
      la ventaja (y el navegador baja el archivo dos veces). supabase-js ya tiene su propio
      preload mas arriba. -->
 <!-- app-modules:preload:start -->
-<link rel="preload" as="script" href="/assets/js/app/01-core-01-base.js?v=22ad159f">
+<link rel="preload" as="script" href="/assets/js/app/01-core-01-base.js?v=f4916f7d">
 <link rel="preload" as="script" href="/assets/js/app/01b-core-utils.js?v=2d09730b">
 <link rel="preload" as="script" href="/assets/js/app/03b-core-frases.js?v=9c0e7738">
 <link rel="preload" as="script" href="/assets/js/app/04-core-02-buscador.js?v=64d8c8bf">
@@ -108,6 +108,7 @@
 <link rel="preload" as="script" href="/assets/js/app/29-core-06-extras.js?v=45120b61">
 <link rel="preload" as="script" href="/assets/js/app/29c-core-06b-extras.js?v=06546316">
 <link rel="preload" as="script" href="/assets/js/app/29d-core-06c-progreso.js?v=98a55a05">
+<link rel="preload" as="script" href="/assets/js/app/29e-guarida3d.js?v=57e5f386">
 <link rel="preload" as="script" href="/assets/js/app/30-core-07-arranque.js?v=d29dc549">
 <!-- app-modules:preload:end -->
 <link rel="preload" as="script" href="/assets/js/hero-progress.js?v=1">
@@ -2368,6 +2369,17 @@
         <div class="tool-section-banner-text"><div class="tool-section-banner-title">La Guarida</div></div>
       </div>
       <p class="section-intro-text">Opera con mi link de afiliado y sube de rango: cada tiburón desbloquea nuevas herramientas. Tu volumen de este mes define tu rango del mes siguiente, y cada mes empieza de cero.</p>
+      </div>
+
+      <!-- dos versiones de La Guarida: Simple (este HTML) y 3D (29e-guarida3d.js). La pregunta sale solo la primera vez -->
+      <div class="gv-modo" id="guaridaModo" role="group" aria-label="Versión de La Guarida" hidden><button type="button" aria-pressed="true">Simple</button><button type="button" aria-pressed="false" data-guarida-version="3d">3D</button></div>
+      <div class="gv-elige" id="guaridaElige">
+        <h2>¿Cómo quieres ver La Guarida?</h2>
+        <p>Las dos tienen las mismas herramientas. Puedes cambiar cuando quieras con el botón de arriba.</p>
+        <div class="gv-ops">
+          <button type="button" class="gv-op skc-plate" data-guarida-version="3d"><img src="/assets/img/guarida3d/vista-3d.webp" alt="" width="960" height="600" loading="lazy" decoding="async"><b>Vista 3D</b><span>Recorre la ciudad submarina y entra a la sala de cada tiburón.</span><i>Entrar en 3D</i></button>
+          <button type="button" class="gv-op skc-plate" data-guarida-version="simple"><img src="/assets/img/guarida3d/vista-simple.webp" alt="" width="960" height="600" loading="lazy" decoding="async"><b>Vista simple</b><span>Todo en una lista, ordenado por tiburón. Carga más rápido.</span><i>Entrar en simple</i></button>
+        </div>
       </div>
 
       <div class="rank-status-box" id="rankStatusBox">
@@ -4810,7 +4822,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2"></script>
 <script>window.SKC_PAGE = {"tools": ["panel-guarida", "livechart", "olfato", "journal", "brujula", "barreras", "ojo", "vmc", "matrix", "carnada", "marea", "corrientes", "ecosonda", "laboratorio"], "categories": ["rangos"], "indicadores": false, "home": false};</script>
 <!-- app-modules:script:start -->
-<script src="/assets/js/app/01-core-01-base.js?v=22ad159f"></script>
+<script src="/assets/js/app/01-core-01-base.js?v=f4916f7d"></script>
 <script src="/assets/js/app/01b-core-utils.js?v=2d09730b"></script>
 <script src="/assets/js/app/03b-core-frases.js?v=9c0e7738"></script>
 <script src="/assets/js/app/04-core-02-buscador.js?v=64d8c8bf"></script>
@@ -4822,6 +4834,7 @@
 <script src="/assets/js/app/29-core-06-extras.js?v=45120b61"></script>
 <script src="/assets/js/app/29c-core-06b-extras.js?v=06546316"></script>
 <script src="/assets/js/app/29d-core-06c-progreso.js?v=98a55a05"></script>
+<script src="/assets/js/app/29e-guarida3d.js?v=57e5f386"></script>
 <script src="/assets/js/app/30-core-07-arranque.js?v=d29dc549"></script>
 <!-- app-modules:script:end -->
 <script>

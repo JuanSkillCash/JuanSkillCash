@@ -11,7 +11,7 @@ def ver(path):
 
 # archivos que se cargan BAJO DEMANDA desde un modulo (loadScriptOnce('/ruta?v=...')): su ?v= se
 # recalcula aqui, ANTES de calcular el ?v= de los modulos (cambia el contenido del modulo)
-LAZY = {'assets/js/progreso.js': 'assets/js/app/29d-core-06c-progreso.js'}
+LAZY = {'assets/js/progreso.js': 'assets/js/app/29d-core-06c-progreso.js', 'assets/js/guarida3d.js': 'assets/js/app/29e-guarida3d.js'}
 for _lazy, _mod in LAZY.items():
     _txt = open(_mod).read()
     _new = re.sub(r'/' + re.escape(_lazy) + r'\?v=[0-9a-z]+', f'/{_lazy}?v={ver(_lazy)}', _txt)
@@ -71,7 +71,7 @@ BUNDLES = {
     # 'extra_sections': secciones que se conservan (ocultas) sin ser categorias de la pagina - el
     # panel Calendario economico usa la tarjeta de Noticias > Calendario Economico
     'indicadores': {'categories': ['indicadores'], 'extra_sections': ['eventos-calendario'], 'indicadores': True, 'tools': [], 'modals': [], 'modules': ['indicadores']},
-    'rangos': {'categories': ['rangos'], 'tools': ['panel-guarida', 'livechart', 'olfato', 'journal', 'brujula', 'barreras', 'ojo', 'vmc', 'matrix', 'carnada', 'marea', 'corrientes', 'ecosonda', 'laboratorio'], 'modals': [], 'modules': []},
+    'rangos': {'categories': ['rangos'], 'tools': ['panel-guarida', 'livechart', 'olfato', 'journal', 'brujula', 'barreras', 'ojo', 'vmc', 'matrix', 'carnada', 'marea', 'corrientes', 'ecosonda', 'laboratorio'], 'modals': [], 'modules': ['guarida3d']},
     'portafolio': {'full': True},
     'partners': {'categories': ['partners'], 'tools': [], 'modals': [], 'modules': []},
     # Tu Rango: su codigo pesado (assets/js/progreso.js) carga bajo demanda, no es un modulo

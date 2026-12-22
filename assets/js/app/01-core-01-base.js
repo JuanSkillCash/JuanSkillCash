@@ -247,8 +247,10 @@ function guaridaVista(v){
   const back = document.getElementById('catBackBtn'), padre = v && GUARIDA_VISTAS[v][1];
   if(back){ back.dataset.txt = back.dataset.txt || back.textContent; back.textContent = !v ? back.dataset.txt : '← Volver a ' + (padre ? GUARIDA_VISTAS[padre][0] : 'La Guarida'); }
   if(v) setPageTitle(GUARIDA_VISTAS[v][0]);
+  if(typeof window.guarida3dVista === 'function') window.guarida3dVista(v); // version Simple o 3D (29e-guarida3d.js)
 }
 function guaridaSube(){ // un paso atras dentro de La Guarida; false = ya estaba en la pantalla principal
+  if(typeof window.guarida3dSube === 'function' && window.guarida3dSube()) return true; // en la 3D: de una sala al mapa
   const v = guaridaActual(); if(!v || categoryDetailView.dataset.activeCategory !== 'rangos') return false;
   const padre = GUARIDA_VISTAS[v][1], st = history.state, dentro = !!st && st.skillcashDepth === 'guarida';
   if(dentro && st.de === padre){ history.back(); return true; }
