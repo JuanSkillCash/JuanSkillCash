@@ -246,7 +246,7 @@ document.getElementById('usdtDomCard').addEventListener('click', () => {
 // campana - ahí sí ayuda al lector de pantalla a ubicar la sesión. "city" (Juan, 27-nov-2026:
 // "uno ya sabe" el continente, quítalo) es SOLO para el texto visible de la tarjeta.
 const MARKET_SESSIONS = [
-  { id: 'tokyo', name: 'Asia (Tokio)', city: 'Tokio', flagAlt: 'Bandera de Japón', tz: 'Asia/Tokyo', openSec: 9 * 3600, closeSec: 15 * 3600 },
+  { id: 'tokyo', name: 'Asia (Tokio)', city: 'Tokio', flagAlt: 'Bandera de Japón', tz: 'Asia/Tokyo', openSec: 9 * 3600, closeSec: 15.5 * 3600 },
   { id: 'london', name: 'Europa (Londres)', city: 'Londres', flagAlt: 'Bandera del Reino Unido', tz: 'Europe/London', openSec: 8 * 3600, closeSec: 16.5 * 3600 },
   { id: 'ny', name: 'EE. UU. (N. York)', city: 'Nueva York', flagAlt: 'Bandera de Estados Unidos', tz: 'America/New_York', openSec: 9.5 * 3600, closeSec: 16 * 3600 }
 ];
@@ -263,22 +263,66 @@ const MARKET_FLAG_SVG = {
 
 // Horario de apertura/cierre de cada bolsa, en SU PROPIA hora local (no convertida a la
 // del visitante) - pedido explícito de Juan: "que aparezca a qué horas va a estar abierta".
-function sessionLocalHoursLabel(session){
+function sessionLocalHoursLabel(session, closeSec){
+  closeSec = closeSec || session.closeSec;
   const openHour = Math.floor(session.openSec / 3600);
   const openMin = Math.round((session.openSec % 3600) / 60);
-  const closeHour = Math.floor(session.closeSec / 3600);
-  const closeMin = Math.round((session.closeSec % 3600) / 60);
+  const closeHour = Math.floor(closeSec / 3600);
+  const closeMin = Math.round((closeSec % 3600) / 60);
   return formatTime12h(openHour, openMin) + ' – ' + formatTime12h(closeHour, closeMin);
 }
 
-// Festivos oficiales 2026 de cada bolsa (Tokyo Stock Exchange, London Stock Exchange, NYSE).
-// Nota de mantenimiento: esta lista es específica del año 2026 — hay que actualizarla a mano
-// cada año nuevo, ya que varios festivos cambian de fecha (Semana Santa, días "observados", etc).
-const MARKET_HOLIDAYS_2026 = {
-  tokyo: ['2026-01-01','2026-01-02','2026-01-03','2026-01-12','2026-02-11','2026-02-23','2026-03-20','2026-04-29','2026-05-04','2026-05-05','2026-05-06','2026-07-20','2026-08-11','2026-09-21','2026-09-22','2026-09-23','2026-10-12','2026-11-03','2026-11-23','2026-12-31'],
-  london: ['2026-01-01','2026-04-03','2026-04-06','2026-05-04','2026-05-25','2026-08-31','2026-12-25','2026-12-28'],
-  ny: ['2026-01-01','2026-01-19','2026-02-16','2026-04-03','2026-05-25','2026-06-19','2026-07-03','2026-09-07','2026-11-26','2026-12-25']
-};
+// Festivos y cierres temprano de cada bolsa, CALCULADOS para cualquier año con la regla oficial de cada una (22-dic-2026:
+// antes era una lista escrita a mano que se acababa el 31-dic-2026). Comprobado contra las listas oficiales en
+// scripts/test_festivos_bolsas.js. Lo único que no se puede calcular son los cierres extraordinarios (un duelo nacional).
+// Devuelve { cerrado: Set('AAAA-MM-DD'), temprano: { 'AAAA-MM-DD': segundos de cierre } }.
+const marketHolidaysCache = {};
+function marketHolidays(id, year){
+  const key = id + year;
+  if(marketHolidaysCache[key]) return marketHolidaysCache[key];
+  const D = (m, d) => new Date(Date.UTC(year, m - 1, d));
+  const add = (date, days) => new Date(date.getTime() + days * 86400000);
+  const iso = date => date.toISOString().slice(0, 10);
+  const dow = date => date.getUTCDay(); // 0 = domingo ... 6 = sábado
+  const nth = (m, wd, n) => D(m, 1 + ((wd - dow(D(m, 1)) + 7) % 7) + (n - 1) * 7);
+  const lastMon = m => { const end = new Date(Date.UTC(year, m, 0)); return add(end, -((dow(end) + 6) % 7)); };
+  const isWeekday = date => dow(date) % 6 !== 0;
+  const easter = (() => { // domingo de Pascua (calendario gregoriano)
+    const a = year % 19, b = Math.floor(year / 100), c = year % 100, h = (19 * a + b - Math.floor(b / 4) - Math.floor((b - Math.floor((b + 8) / 25) + 1) / 3) + 15) % 30;
+    const l = (32 + 2 * (b % 4) + 2 * Math.floor(c / 4) - h - (c % 4)) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451);
+    return D(Math.floor((h + l - 7 * m + 114) / 31), ((h + l - 7 * m + 114) % 31) + 1);
+  })();
+  const cerrado = new Set(), temprano = {};
+  const close = date => cerrado.add(iso(date));
+
+  if(id === 'ny'){
+    // si cae domingo pasa al lunes; si cae sábado, al viernes - menos Año Nuevo, que en sábado no se corre
+    const observed = (date, satToFri) => { if(dow(date) === 0) close(add(date, 1)); else if(dow(date) !== 6) close(date); else if(satToFri) close(add(date, -1)); };
+    observed(D(1, 1), false);
+    [D(6, 19), D(7, 4), D(12, 25)].forEach(d => observed(d, true));
+    [nth(1, 1, 3), nth(2, 1, 3), add(easter, -2), lastMon(5), nth(9, 1, 1), nth(11, 4, 4)].forEach(close);
+    // cierre a la 1 p.m.: víspera del 4 de julio, viernes de Acción de Gracias y Nochebuena
+    [D(7, 3), add(nth(11, 4, 4), 1), D(12, 24)].forEach(d => { if(isWeekday(d) && !cerrado.has(iso(d))) temprano[iso(d)] = 13 * 3600; });
+  } else if(id === 'london'){
+    const substitute = date => { let d = date; while(!isWeekday(d) || cerrado.has(iso(d))) d = add(d, 1); close(d); };
+    substitute(D(1, 1));
+    [add(easter, -2), add(easter, 1), nth(5, 1, 1), lastMon(5), lastMon(8)].forEach(close);
+    if(isWeekday(D(12, 26))) close(D(12, 26)); // si San Esteban cae entre semana es suyo; el de Navidad se corre después
+    substitute(D(12, 25));
+    if(!isWeekday(D(12, 26))) substitute(D(12, 26));
+    // cierre 12:30 el último día hábil antes de Navidad y de Año Nuevo
+    [24, 31].forEach(day => { let d = D(12, day); while(!isWeekday(d) || cerrado.has(iso(d))) d = add(d, -1); temprano[iso(d)] = 12.5 * 3600; });
+  } else if(id === 'tokyo'){
+    const leap = Math.floor((year - 1980) / 4), equinox = base => Math.floor(base + 0.242194 * (year - 1980)) - leap;
+    const national = [D(1, 1), nth(1, 1, 2), D(2, 11), D(2, 23), D(3, equinox(20.8431)), D(4, 29), D(5, 3), D(5, 4), D(5, 5), nth(7, 1, 3), D(8, 11), nth(9, 1, 3), D(9, equinox(23.2488)), nth(10, 1, 2), D(11, 3), D(11, 23)];
+    const set = new Set(national.map(iso));
+    national.forEach(d => { if(set.has(iso(add(d, 2))) && !set.has(iso(add(d, 1)))) set.add(iso(add(d, 1))); }); // un día entre dos festivos
+    national.forEach(d => { if(dow(d) !== 0) return; let n = add(d, 1); while(set.has(iso(n))) n = add(n, 1); set.add(iso(n)); }); // si cae domingo
+    set.forEach(d => cerrado.add(d));
+    [D(1, 2), D(1, 3), D(12, 31)].forEach(close); // la bolsa además descansa en Año Nuevo
+  }
+  return marketHolidaysCache[key] = { cerrado, temprano };
+}
 
 function getZoneDateStr(timeZone, date){
   // 'en-CA' da directamente el formato AAAA-MM-DD, cómodo para comparar contra la lista de festivos
@@ -291,8 +335,12 @@ function isMarketDayOpen(session, date){
   const weekday = getZoneWeekday(session.tz, date);
   if(weekday === 'Sat' || weekday === 'Sun') return false;
   const dateStr = getZoneDateStr(session.tz, date);
-  const holidays = MARKET_HOLIDAYS_2026[session.id] || [];
-  return !holidays.includes(dateStr);
+  return !marketHolidays(session.id, Number(dateStr.slice(0, 4))).cerrado.has(dateStr);
+}
+// hora de cierre de HOY en esa bolsa (los días de cierre temprano es otra)
+function marketCloseSec(session, date){
+  const dateStr = getZoneDateStr(session.tz, date);
+  return marketHolidays(session.id, Number(dateStr.slice(0, 4))).temprano[dateStr] || session.closeSec;
 }
 function computeSecondsUntilNextOpen(session, now, totalSecondsToday, todayIsValid){
   if(todayIsValid && totalSecondsToday < session.openSec){
@@ -353,7 +401,7 @@ function renderMarketSessions(){
             '</div>' +
             '<div class="session-stat">' +
               '<div class="session-stat-label">Horario</div>' +
-              '<div class="session-hours">' + sessionLocalHoursLabel(session) + '</div>' +
+              '<div class="session-hours" id="hours-' + session.id + '">' + sessionLocalHoursLabel(session) + '</div>' +
             '</div>' +
           '</div>' +
           '<div class="session-status-row"><span class="session-status" id="status-' + session.id + '">—</span><span class="session-countdown" id="countdown-' + session.id + '">—</span></div>' +
@@ -506,7 +554,8 @@ function updateMarketSessions(){
   MARKET_SESSIONS.forEach(session => {
     const { hour, minute, totalSeconds } = getZoneSecondsSinceMidnight(session.tz, now);
     const todayIsValid = isMarketDayOpen(session, now); // ya revisa fin de semana Y festivos de esa bolsa
-    const isOpen = todayIsValid && totalSeconds >= session.openSec && totalSeconds < session.closeSec;
+    const closeSec = marketCloseSec(session, now);
+    const isOpen = todayIsValid && totalSeconds >= session.openSec && totalSeconds < closeSec;
 
     if(marketSessionPrevState[session.id] !== undefined && marketSessionPrevState[session.id] !== isOpen && isBellEnabled(session.id)){
       playBellChime(7);
@@ -515,12 +564,16 @@ function updateMarketSessions(){
 
     let secondsRemaining;
     if(isOpen){
-      secondsRemaining = session.closeSec - totalSeconds;
+      secondsRemaining = closeSec - totalSeconds;
     } else {
       secondsRemaining = computeSecondsUntilNextOpen(session, now, totalSeconds, todayIsValid);
     }
 
     document.getElementById('time-' + session.id).textContent = formatTime12h(hour, minute);
+    const hoursEl = document.getElementById('hours-' + session.id);
+    const hoursText = sessionLocalHoursLabel(session, closeSec);
+    if(hoursEl.textContent !== hoursText) hoursEl.textContent = hoursText;
+    hoursEl.title = closeSec !== session.closeSec ? 'Hoy cierra más temprano' : '';
     document.getElementById('dot-' + session.id).className = 'session-dot ' + (isOpen ? 'open' : 'closed');
     document.getElementById('status-' + session.id).className = 'session-status ' + (isOpen ? 'open' : 'closed');
     document.getElementById('status-' + session.id).textContent = isOpen ? 'Abierto' : 'Cerrado';
