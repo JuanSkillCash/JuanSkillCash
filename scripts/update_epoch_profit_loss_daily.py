@@ -33,9 +33,10 @@ import requests
 logging.basicConfig(level=logging.INFO, format="%(levelname)s: %(message)s")
 log = logging.getLogger("update_epoch_profit_loss_daily")
 
-# mismo indice "day1" y misma fecha ancla que ya uso/confirmo update_sth_mvrv_daily.py para
-# Bitview (el indice 0 de la serie corresponde al 2009-01-02)
-DAY1_EPOCH = date(2009, 1, 2)
+# indice 0 de la serie "day1" de Bitview = 2009-01-01. Comprobado el 22-dic-2026 contra los cierres diarios de
+# BTC de 2018 a 2026 (precio = costo base x MVRV): calza en todos los tramos. Antes decia 2009-01-02 y cada dato
+# quedaba guardado con un dia de mas
+DAY1_EPOCH = date(2009, 1, 1)
 
 SUPABASE_URL = os.environ.get("SUPABASE_URL", "").rstrip("/")
 SUPABASE_KEY = os.environ.get("SUPABASE_SERVICE_ROLE_KEY", "")

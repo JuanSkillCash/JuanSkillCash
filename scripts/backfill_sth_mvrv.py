@@ -9,10 +9,7 @@ Bitcoin en una sola llamada por serie (sin paginar, sin API key, sin limite de t
 documentado).
 
 Las series se piden con el indice "day1" (un dia por punto), que viene como un arreglo
-posicional (sin fechas explicitas) - el indice 0 corresponde al 2009-01-02. Esta fecha
-ancla se confirmo cruzando el valor de un dia real contra bitcoin-data.com (ver mas abajo),
-no es una suposicion: el indice 6474 dio sth_mvrv=1.160928, que coincide con el 1.16 que
-bitcoin-data.com reporta para el 2026-09-24 (2009-01-02 + 6474 dias = 2026-09-24).
+posicional (sin fechas explicitas) - el indice 0 corresponde al 2009-01-01 (ver DAY1_EPOCH).
 
 Fuente secundaria (solo para verificacion cruzada, columnas *_crosscheck): bitcoin-data.com
 (BGeometrics), que expone el mismo indicador ya calculado (sth-mvrv, sth-realized-price) via
@@ -35,9 +32,10 @@ import requests
 logging.basicConfig(level=logging.INFO, format="%(levelname)s: %(message)s")
 log = logging.getLogger("backfill_sth_mvrv")
 
-# indice 0 de la serie "day1" de Bitview - confirmado empiricamente (ver docstring), no es
-# el genesis real de Bitcoin (2009-01-03), esta un dia antes
-DAY1_EPOCH = date(2009, 1, 2)
+# indice 0 de la serie "day1" de Bitview = 2009-01-01. Comprobado el 22-dic-2026 contra los cierres diarios de
+# BTC de 2018 a 2026 (precio = costo base x MVRV): calza en todos los tramos. Antes decia 2009-01-02 y cada dato
+# quedaba guardado con un dia de mas
+DAY1_EPOCH = date(2009, 1, 1)
 
 SUPABASE_URL = os.environ.get("SUPABASE_URL", "").rstrip("/")
 SUPABASE_KEY = os.environ.get("SUPABASE_SERVICE_ROLE_KEY", "")

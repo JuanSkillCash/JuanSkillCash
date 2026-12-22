@@ -12,6 +12,21 @@ Dos mecanismos posibles:
   guarda el dato en una tabla de Supabase, y el frontend lee esa tabla. Puede atrasarse si el
   robot falla o si la fuente original (ej. FRED) publica tarde.
 
+**Robots parados del 4 al 22-dic-2026 (arreglado).** Los robots diario y macro instalaban la librería `tvDatafeed`
+desde el GitHub de otra persona; ese repositorio dejó de estar disponible y la instalación fallaba antes de empezar.
+Ahora las velas de TradingView (CRYPTOCAP, DXY, PMI, VIX) las trae `scripts/velas_tv.py`, código propio que solo usa
+paquetes de PyPI. Reglas que quedan:
+- No instalar nada con `pip install git+https://...` de repositorios ajenos.
+- `datetime` va en UTC y sin zona: es parte de la clave de las tablas; con otra forma se duplicarían filas.
+- Cada paso del robot diario corre aunque otro falle, y cada corrida pide 45-60 días, así un hueco se rellena solo.
+- Si la última vela llega vieja, el robot sale en rojo en vez de darla por buena.
+- Los pasos con `continue-on-error` fallan SIN poner la corrida en rojo: "época de halving" estuvo así desde el
+  31-oct-2026 porque Bitview renombró sus series a `halving_epoch_N_supply`. Al revisar los robots, mirar la última
+  FECHA de cada tabla, no solo el color de la corrida.
+- Bitview (STH-MVRV y época de halving): el índice 0 de "day1" es el 2009-01-01. Hasta el 22-dic-2026 se usaba el
+  2009-01-02 y todo quedaba guardado con un día de más (comprobado contra los cierres de BTC de 2018 a 2026).
+- Pruebas sin internet: `python scripts/test_velas_tv.py`. Ver datos reales sin guardar: `python scripts/velas_tv.py CRYPTOCAP:BTC.D`.
+
 ## Macro (FRED / TradingView) — tabla `fred_series_history` y `macro_tv_history`
 
 Todas estas se recalculan varias veces al día vía `update-macro-realtime.yml` (ventanas horarias
@@ -29,7 +44,7 @@ alrededor de cada publicación oficial EEUU) + un respaldo diario a las 00:30 UT
 | M2 (oferta monetaria) | FRED (`M2SL`) | Robot | `update_fred_series_daily.py` |
 | PIB (crecimiento real) | FRED (`A191RL1Q225SBEA`) | Robot | `update_fred_series_daily.py` |
 | Liquidez Neta (Fed − TGA − RRP) | FRED (`WALCL`, `WTREGEN`, `RRPONTSYD`) | Robot | `update_fred_series_daily.py` |
-| **VIX** | **TradingView** (`TVC:VIX`, vía `tvDatafeed`) — escribe en `fred_series_history` con `series_id=VIXCLS` para no tocar el frontend | Robot | `update_macro_tv_daily.py` *(cambiado hoy; antes era FRED, con 1-2 días de rezago)* |
+| **VIX** | **TradingView** (`TVC:VIX`, vía `scripts/velas_tv.py`) — escribe en `fred_series_history` con `series_id=VIXCLS` para no tocar el frontend | Robot | `update_macro_tv_daily.py` *(cambiado hoy; antes era FRED, con 1-2 días de rezago)* |
 | DXY | TradingView (`TVC:DXY`) | Robot | `update_macro_tv_daily.py` |
 | PMI manufacturero | TradingView (`ECONOMICS:USBCOI`) | Robot | `update_macro_tv_daily.py` |
 | ~~Rendimientos del Tesoro (DGS2/5/10/20/30, T10Y2Y)~~ | ~~FRED~~ | **Eliminado hoy** — no se mostraba en ninguna página del sitio | — |
