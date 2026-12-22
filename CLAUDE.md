@@ -462,6 +462,26 @@ Capa «Medido» (22-dic-2026, pedida por Juan): `assets/js/capa-medido.js` + `as
 (al cambiarlos, actualizar su `?v=` en las TRES páginas). SOLO es visual: no debe cambiar zonas, tarjetas, tablas ni alertas de esos mapas. Solo BTC; si el
 servidor no la ofrece, el botón no aparece. Cómo funciona: repo privado.
 
+## La Guarida: dos versiones, Simple y 3D (22-dic-2026, pedido de Juan)
+
+La **Simple** es el HTML de siempre (`.tool-section[data-category="rangos"]`). La **3D** es la "expedición a las profundidades": ciudad submarina viva,
+una sala por tiburón y las herramientas como pantallas de vidrio. La primera vez se PREGUNTA cuál ver (`#guaridaElige`), se recuerda en `skc-guarida-version`
+y en las dos queda un interruptor Simple | 3D. La Guarida sigue cerrada al público igual que antes (la 3D no cambia ningún candado).
+- **`assets/js/app/29e-guarida3d.js`** decide cuál se ve, pregunta, enciende/apaga y maneja "atrás" (sala → mapa → inicio). Lo llama `guaridaVista()`.
+- **`assets/js/guarida3d.js` está GENERADO** (three.js incluido, ~190 KB comprimido, se baja SOLO al elegir 3D): no editarlo. Fuente en `scripts/guarida3d/`:
+  `principal.js` (interfaz y viajes), `estilo.css` (vive en Shadow DOM), `ciudad.js` (fondo vivo), `galeria.js` (salas), `criatura.js` + `fichas.js` (animales que
+  nadan), `pantallas.js` (dibujo animado de cada herramienta), `datos.js` (sectores). Compilar: `MODULOS=<carpeta>/node_modules sh scripts/guarida3d/construir.sh`
+  (three@0.188 y esbuild) y luego `python3 scripts/build_pages.py`.
+- **Una herramienta nueva o un cambio de estado NO se toca en la 3D**: lee nombre, número, descripción y estado (`.guarida-lista` / `-prueba` / `-soon`) de las tarjetas de la
+  Simple, y abrir = darle clic a esa tarjeta. Solo si se quiere un dibujo propio: sumarlo en `D` de `pantallas.js` con el nombre en minúsculas y sin tildes (sin él sale uno genérico).
+- **Reglas de Juan para la 3D**: nivel "National Geographic" o no se hace (nada tieso, ningún animal recortado como vector); sin círculos, aros ni jaulas detrás de los
+  tiburones; sin cápsulas metálicas (son pantallas); los dibujos de las pantallas son de muestra y no explican cómo funciona ninguna herramienta.
+- Animales: `tib-*.webp` / `ballena.webp` = foto; `vol-*.png` = su volumen (R,G = relieve de 16 bits, B = distancia al cuerpo de cada aleta). La malla se dobla por la columna
+  y las aletas siguen con retraso. `ciudad*.webp` es la foto SIN animales ni naves (van aparte, por eso se mueven); `mapa*.png` = profundidad, agua y lago. Si cambia una imagen, subir `V` en `principal.js`.
+- Rendimiento: calidad que baja sola si el equipo no da, 30 cuadros por segundo en celular, se pausa con la pestaña oculta, respeta "menos movimiento"; sin WebGL queda la Simple.
+- El dueño y los probadores tienen "Ver como otro tiburón" (Ver progreso): muestra lo cerrado y cómo se abre, sin cambiar nada de la cuenta.
+- Trampas: `html.g3d-on` esconde la sección simple y bloquea el scroll; se quita sola si la sección deja de verse (ResizeObserver). `window.__g3d()` da el estado para pruebas.
+
 ## Tarjetas internas "premium" (dic-2026)
 
 Las `.tool-card` de Zona de Caza (3), El Banco (8) y La Guarida (8) llevan la clase `.tc-premium` y, en vez del banner

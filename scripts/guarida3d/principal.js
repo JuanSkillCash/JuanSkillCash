@@ -40,7 +40,7 @@ export async function montar(host, ops) {
   function pintar() {
     SECTORES.forEach((s, i) => { const [c, t] = estS(s), l = LUGARES[movil ? 'alto' : 'ancho'][s.id].lado; estEl[i].className = `est ${l} ${c}`; estEl[i].setAttribute('aria-pressed', s.id === sel); estEl[i].querySelector('.ro span').textContent = t; });
     marcaNav(); const s = SECTORES[idx(sel)], hs = deS(sel), a = actual(), p = proximo();
-    $('#dSel').innerHTML = `<div class="fil"><h2>${s.nombre}</h2><button type="button" class="bt p" data-entrar>Entrar${ic('sig')}</button></div><p>${abierto(s) ? s.ambiente : falta(s)}</p><p class="op">${hs.length ? hx(sel === 'lab' ? cuenta(hs.length) + ' en pruebas.' : nombres(hs) + '.') : ''}</p>`;
+    $('#dSel').innerHTML = `<div class="fil"><h2>${s.nombre}</h2><button type="button" class="bt bajo" data-con>Progreso</button><button type="button" class="bt p" data-entrar>Entrar${ic('sig')}</button></div><p>${abierto(s) ? s.ambiente : falta(s)}</p><p class="op">${hs.length ? hx(sel === 'lab' ? cuenta(hs.length) + ' en pruebas.' : nombres(hs) + '.') : ''}</p>`;
     const base = p ? (a ? MINIMOS[a.i] : 0) : 0, meta = p ? MINIMOS[p.i] : 0, pc = p ? (meta > base ? (D().volumen - base) / (meta - base) * 100 : 0) : 100;
     const frase = p ? (meta ? `<span class="num" id="nVol">${plata(D().volumen)}</span> de ${plata(meta)} para ${p.corto}` : 'Haz tu primera operación') : D().cima ? 'Tienes toda la ciudad abierta' : `<span class="num">${plata(D().volumen)}</span> operados este mes`;
     $('#dPro').innerHTML = `<div class="fil"><div class="rgo">${a ? `<img src="${LISTA}${a.animal}.webp" alt="">` : ''}<div><small>${previa ? 'Viendo como' : 'Tu rango'}</small><b>${!P.cargado && !previa ? 'Cargando…' : a ? a.nombre : 'Sin tiburón todavía'}</b></div></div>${previa && p ? `<button type="button" class="bt" data-subir>${ic('subir')}<span class="solo-e">Ver cómo se abre ${p.corto}</span><span class="solo-m">Abrir ${p.corto}</span></button>` : `<button type="button" class="bt" data-con>Ver progreso${ic('sig')}</button>`}</div>
@@ -58,7 +58,7 @@ export async function montar(host, ops) {
   }
   /* ---------- Pantallas ---------- */
   let lienzos = [], firma = '';
-  const accion = (h, e) => e === 'pruebas' && !h.abre ? `<button type="button" class="bt" data-lab>Ver en el Laboratorio${ic('sig')}</button>` : h.abre && (e === 'disponible' || e === 'visitada' || e === 'pruebas') ? `<button type="button" class="bt ${e === 'pruebas' ? '' : 'p'}" data-abrir="${h.id}">Abrir${ic('sig')}</button>` : '';
+  const accion = (h, e) => e === 'pruebas' && !h.abre ? `<button type="button" class="bt" data-lab><span class="solo-e">Ver en el Laboratorio</span><span class="solo-m">Probar</span>${ic('sig')}</button>` : h.abre && (e === 'disponible' || e === 'visitada' || e === 'pruebas') ? `<button type="button" class="bt ${e === 'pruebas' ? '' : 'p'}" data-abrir="${h.id}">Abrir${ic('sig')}</button>` : '';
   function pintaArs() {
     const s = SECTORES[idx(sel)], hs = deS(sel), n = hs.length, f = sel + hs.map(h => est(h)).join() + D().volumen + movil; if (f === firma) return; firma = f;
     const cols = n > 5 ? 5 : n, a = $('#ars'); a.className = n > 5 ? 'muchas' : 'n' + n;

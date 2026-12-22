@@ -5753,6 +5753,8 @@ html.g3d-on #g3dHost{display:block;position:fixed;inset:0;z-index:0;background:l
 html.g3d-on .tool-section[data-category="rangos"] > :not(#g3dHost){display:none !important}
 html.g3d-on .mobile-topbar{position:relative;z-index:5}
 html.g3d-on .skc-ocean{visibility:hidden}
+/* temas claros: sobre la ciudad oscura, los botones de arriba necesitan su propio fondo solido */
+html.g3d-on[data-tono="claro"] :is(#topbarBackBtn,.price-ticker-track,.exchange-pill,.notif-mini-btn,.account-mini-btn){background:#eef4fb !important;opacity:1}
 @media(min-width:861px){html.g3d-on #sidebar{z-index:5}}
 @media(max-width:860px){html.g3d-on #catBackBtn{visibility:hidden}}
 .g3d-carga{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;color:#d6e2f0;font-size:16px}
