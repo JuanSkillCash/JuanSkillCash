@@ -345,7 +345,7 @@ async function loadNewListRadar(){
     const [exResults, statusRes] = await Promise.all([
       Promise.all(NEWLIST_EXCHANGES.map(ex =>
         sbClient.from('exchange_new_listings')
-          .select('exchange,symbol,pair_base,market,asset_class,announced_at,listed_at,title,source_url')
+          .select('exchange,symbol,pair_base,market,asset_class,announced_at,listed_at,source_url')
           .eq('exchange', ex.id)
           .order('announced_at', { ascending: false, nullsFirst: false })
           .limit(NEWLIST_PER_EX_LIMIT)
@@ -437,6 +437,20 @@ function renderNewListExchangeCards(){
   });
 }
 
+// listas largas (hay ~2.700 listados): se dibujan de a 60 filas y las demas aparecen solas al bajar
+const TANDA_FILAS = 60;
+function pintaPorTandas(listEl, filas, filaHtml){
+  let puestas = 0;
+  const pon = () => {
+    if(puestas >= filas.length) return;
+    listEl.insertAdjacentHTML('beforeend', filas.slice(puestas, puestas + TANDA_FILAS).map(filaHtml).join(''));
+    puestas += TANDA_FILAS;
+  };
+  listEl.innerHTML = '';
+  listEl.scrollTop = 0;
+  pon();
+  listEl.onscroll = () => { if(listEl.scrollHeight - listEl.scrollTop - listEl.clientHeight < 900) pon(); };
+}
 function renderNewListList(){
   const listEl = document.getElementById('newListRadarList');
   const heroEl = document.getElementById('newListRadarHero');
@@ -489,7 +503,7 @@ function renderNewListList(){
       : '<div class="delist-hero-countdown"><div class="delist-hero-countdown-val" style="color:var(--green)">' + (next.announced_at ? formatElapsedSince(new Date(next.announced_at)) : 'Disponible') + '</div><div class="delist-hero-countdown-label">Ya disponible</div></div>'
     );
 
-  listEl.innerHTML = filtered.map(r => {
+  pintaPorTandas(listEl, filtered, r => {
     const ex = NEWLIST_EX_BY_ID[r.exchange];
     const exLabel = ex ? ex.label : r.exchange;
     const exColor = ex ? ex.color : '#8890ac';
@@ -513,7 +527,7 @@ function renderNewListList(){
         '<div class="delist-row-link"><svg width="13" height="13" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5h7v7"/><path d="M15 5L5 15"/></svg></div>' +
       '</a>'
     );
-  }).join('');
+  });
 }
 
 function ensureNewListRadarLoaded(){

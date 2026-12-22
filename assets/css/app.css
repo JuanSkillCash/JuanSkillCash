@@ -383,6 +383,10 @@ button{font-family:inherit;color:inherit}
 .pt-bolt-left{top:50%;left:12px;transform:translateY(-50%)}
 .pt-bolt-right{top:50%;right:12px;transform:translateY(-50%)}
 @media(max-width:620px){.pt-bolt{display:none}}
+/* idem para la pildora de precios (los precios los pinta el codigo un instante despues) */
+.price-ticker:has(.price-ticker-track:empty){min-height:37px}
+@media(max-width:1060px){.price-ticker:has(.price-ticker-track:empty){min-height:60px}}
+@media(max-width:860px){.price-ticker:has(.price-ticker-track:empty){min-height:34px}}
 .price-ticker-track{
   position:relative;
   display:flex;flex-wrap:wrap;align-items:center;gap:2px 0;
@@ -1010,6 +1014,10 @@ button{font-family:inherit;color:inherit}
 @media(max-width:760px){
   .market-sessions-row{grid-template-columns:1fr}
 }
+/* espacio reservado mientras el codigo arma las 3 tarjetas: sin esto toda la portada de abajo salta */
+.market-sessions-row:empty{min-height:120px}
+@media(max-width:1180px){.market-sessions-row:empty{min-height:139px}}
+@media(max-width:760px){.market-sessions-row:empty{min-height:384px}}
 .session-card{
   background:var(--grad-caja);
   border:1px solid color-mix(in srgb, var(--accent) 30%, transparent);

@@ -36,6 +36,18 @@ function crearSbClientSinConexion(){
   });
   return { auth: authStub, from: queryStub, rpc: queryStub, functions: queryStub, storage: queryStub };
 }
+// lectura de la base: si falla la red se intenta UNA vez mas al segundo. La libreria reintentaba 3 veces por
+// pedido (7 s cada uno, y un grafico encadena varios): sin conexion la pantalla se quedaba en "Cargando" mas de
+// 20 s. Con el nombre 'AbortError' la libreria entrega el error de una; los graficos se reintentan solos.
+function skcLeeBase(url, opts){
+  const falla = err => { throw Object.assign(new Error('sin respuesta de la base: ' + (err && err.message)), { name: 'AbortError' }); };
+  return skcFetch(url, opts).catch(err => {
+    if(err && err.name === 'AbortError') throw err;
+    return new Promise(r => setTimeout(r, 1000)).then(() => skcFetch(url, opts)).catch(falla);
+  });
+}
 const sbClient = (typeof supabase !== 'undefined')
-  ? supabase.createClient(SUPABASE_URL, SUPABASE_KEY)
+  // las lecturas de datos tienen limite de tiempo; subir archivos o guardar no (una red lenta puede tardar de verdad)
+  ? supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { global: { fetch: (url, opts) =>
+      (!opts || !opts.method || opts.method === 'GET') && String(url && url.url || url).includes('/rest/v1/') ? skcLeeBase(url, opts) : fetch(url, opts) } })
   : (console.error('[SkillCash] Supabase no cargó del CDN - el resto del sitio sigue funcionando, pero cuenta/portafolio/comunidad/journal no van a tener datos hasta recargar con conexión.'), crearSbClientSinConexion());

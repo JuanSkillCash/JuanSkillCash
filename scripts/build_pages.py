@@ -23,7 +23,7 @@ MODULES = sorted(glob.glob('assets/js/app/*.js'))
 def module_tags(mods, kind):
     if kind == 'script':
         return '\n'.join(f'<script src="/{m}?v={ver(m)}"></script>' for m in mods)
-    return '\n'.join(f'<link rel="preload" as="script" href="/{m}?v={ver(m)}">' for m in mods)
+    return '\n'.join(f'<link rel="preload" as="script" href="/{m}?v={ver(m)}" fetchpriority="low">' for m in mods)
 
 def fill_markers(html, mods):
     for kind in ('script', 'preload'):
@@ -32,6 +32,16 @@ def fill_markers(html, mods):
         assert len(pat.findall(html)) == 1, kind
         html = pat.sub(lambda m: start + '\n' + module_tags(mods, kind) + '\n' + end, html)
     return html
+
+# la portada no trae de entrada el modulo de indicadores: solo su direccion (ver skcNeedIndic en 01-core-01-base.js).
+# Las paginas que lo usan de una vez (indicadores, Mi Arrecife) si lo traen.
+INDIC = next(m for m in MODULES if m.endswith('-indicadores.js'))
+def home_modules(html):
+    html = fill_markers(html, [m for m in MODULES if m != INDIC])
+    return html.replace('<!-- app-modules:script:start -->\n', f'<!-- app-modules:script:start -->\n<script>window.SKC_INDIC_SRC = "/{INDIC}?v={ver(INDIC)}";</script>\n', 1)
+
+# en las paginas propias la portada nunca se muestra: escondida desde el principio no baja sus fotos ni se alcanza a ver
+HIDE_HOME = '<style>#categoryOverviewGrid,#marketDashboardBlock,#favoritesSection,.hero-mascot,.crypto-ticker{display:none!important}</style>'
 
 def bump_static(html):
     for path in ['assets/css/app.css', 'assets/js/arrecife.js', 'assets/js/calendario-economico.js']:
@@ -156,7 +166,7 @@ def build_page(base_html, page_cfg, all_routes):
     cfg = dict(BUNDLES[page_cfg['bundle']], title=page_cfg['title'], description=page_cfg['description'])
     html = base_html
     if cfg.get('full'):
-        return write_page(route, set_meta(html, route, cfg), all_routes)
+        return write_page(route, set_meta(fill_markers(html, MODULES), route, cfg), all_routes)
     html = remove_divs(html, r'<div class="tool-section" data-category="([^"]+)"', set(cfg['categories']) | set(cfg.get('extra_sections', [])))
     html = remove_divs(html, r'<div class="modal-overlay[^"]*"[^>]*\bid="([^"]+)"', set(cfg['modals']) | set(CORE_MODALS))
     mods = [m for m in MODULES if module_name(m).startswith('core-') or module_name(m) in cfg['modules']]
@@ -166,7 +176,8 @@ def build_page(base_html, page_cfg, all_routes):
                         '<script>window.SKC_PAGE = ' + json.dumps(page) + ';</script>\n<!-- app-modules:script:start -->', 1)
     # Mi Arrecife (arrecife.js) solo en la pagina completa
     html = re.sub(r'<script src="/assets/js/arrecife\.js\?v=[0-9a-f]+"></script>\n?', '', html)
-    html = re.sub(r'<link rel="preload" as="script" href="/assets/js/arrecife\.js\?v=[0-9a-f]+">\n?', '', html)
+    html = re.sub(r'<link rel="preload" as="script" href="/assets/js/arrecife\.js\?v=[0-9a-f]+"[^>]*>\n?', '', html)
+    html = html.replace('</head>', HIDE_HOME + '\n</head>', 1)
     return write_page(route, set_meta(html, route, cfg), all_routes)
 
 def write_redirect(old, new):
@@ -196,7 +207,7 @@ def write_sitemap(routes):
 
 if __name__ == '__main__':
     html = open('index.html', encoding='utf-8').read()
-    html = bump_static(fill_markers(html, MODULES))
+    html = bump_static(home_modules(html))
     open('index.html', 'w', encoding='utf-8').write(html)
     open('404.html', 'w', encoding='utf-8').write(html)
     print('index.html + 404.html:', len(MODULES), 'modulos')

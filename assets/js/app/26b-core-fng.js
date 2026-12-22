@@ -75,7 +75,7 @@ async function loadFearGreedIndex(){
       val = parseInt(cmcLatest.value, 10);
       classEs = fngLabelEs(cmcLatest.value_classification, val);
     } else {
-      const res = await fetch('https://api.alternative.me/fng/?limit=1');
+      const res = await skcFetch('https://api.alternative.me/fng/?limit=1');
       const json = await res.json();
       const entry = json.data && json.data[0];
       if(!entry) throw new Error('sin datos');

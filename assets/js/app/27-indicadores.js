@@ -103,21 +103,8 @@ let fngCachedData = null; // guarda los 370 días ya traídos, para no pedirle d
 let cmcFngHistoryCache = null;
 async function fetchCmcFngHistory(){
   if(cmcFngHistoryCache) return cmcFngHistoryCache;
-  const rows = [];
-  const pageSize = 1000;
-  for(let from = 0; ; from += pageSize){
-    const { data, error } = await sbClient
-      .from('cmc_fng_history')
-      .select('day,value,value_classification')
-      .order('day', { ascending: true })
-      .range(from, from + pageSize - 1);
-    if(error) throw error;
-    if(!data || data.length === 0) break;
-    rows.push(...data);
-    if(data.length < pageSize) break;
-  }
-  cmcFngHistoryCache = rows;
-  return rows;
+  cmcFngHistoryCache = await sbAllRows('cmc_fng_history', 'day,value,value_classification', 'day');
+  return cmcFngHistoryCache;
 }
 
 function fngZoneColor(v){
@@ -328,10 +315,17 @@ async function loadFngDetail(){
   try{
     // limit=0 trae el histórico COMPLETO (gratis, sin límite de 1 año) — el índice arrancó el 1 de
     // febrero de 2018, así que esto trae todos los días desde entonces en una sola petición
-    const res = await fetch('https://api.alternative.me/fng/?limit=0');
-    const json = await res.json();
-    const altData = json.data;
-    if(!altData || !altData.length) throw new Error('sin datos');
+    let altData = null;
+    try{
+      const res = await skcFetch('https://api.alternative.me/fng/?limit=0', null, 10000);
+      altData = (await res.json()).data;
+    } catch(e){ console.error('alternative.me no respondió, se usa la copia propia:', e); }
+    // si no responde, la copia que el robot guarda todos los días (tabla fng_history), en el mismo formato
+    if(!altData || !altData.length){
+      altData = (await sbAllRows('fng_history', 'day,value,value_classification', 'day')).reverse()
+        .map(r => ({ timestamp: String(Date.parse(r.day) / 1000), value: String(r.value), value_classification: r.value_classification }));
+    }
+    if(!altData.length) throw new Error('sin datos');
 
     // se pisa con el valor de CoinMarketCap los días que ya tiene calculados en Supabase — si
     // por lo que sea no se puede cargar (aún no hay respaldo, falla la conexión), se sigue
@@ -439,7 +433,7 @@ let halvingHistoryInFlight = null;
 // (OTHERS/BTC) lo disparó con la red bloqueada en un entorno de pruebas y salió
 // "fetchBtcPriceHistory is not defined" en vez de un error normal de "sin conexión".
 async function fetchBtcPriceHistory(){
-  const res = await fetch(cgUrl('https://api.coingecko.com/api/v3/coins/bitcoin/market_chart?vs_currency=usd&days=364&interval=daily'));
+  const res = await skcFetch(cgUrl('https://api.coingecko.com/api/v3/coins/bitcoin/market_chart?vs_currency=usd&days=364&interval=daily'));
   const json = await res.json();
   return (json.prices || []).filter(p => p[1] > 0);
 }
@@ -476,7 +470,7 @@ async function fetchHalvingHistory(){
     for(let attempt = 0; attempt < 3 && !points.length; attempt++){
       try{
         if(attempt > 0) await new Promise(r => setTimeout(r, 600 * attempt));
-        const res = await fetch('https://api.blockchain.info/charts/market-price?timespan=all&format=json&cors=true');
+        const res = await skcFetch('https://api.blockchain.info/charts/market-price?timespan=all&format=json&cors=true');
         if(!res.ok) throw new Error('blockchain.info http ' + res.status);
         const json = await res.json();
         const rows = json.values || [];
@@ -1710,7 +1704,7 @@ async function loadRainbowDetail(){
 }
 let rainbowLoadedOnce = false;
 function ensureRainbowLoaded(){ if(!rainbowLoadedOnce){ rainbowLoadedOnce = true; loadRainbowDetail(); } }
-window.addEventListener('resize', () => {
+skcOnResize(() => {
   if(document.querySelector('.indic-panel[data-indic="rainbow"]').style.display !== 'none') renderRainbowChart();
 });
 
@@ -1762,11 +1756,12 @@ async function fetchEthLogRegHistory(){
     // respaldo si Coin Metrics no responde: histórico reciente de CoinGecko (mismo límite de
     // ~1 año del plan gratis que ya asume el resto del sitio) — mejor que nada
     try{
-      const res = await fetch(cgUrl('https://api.coingecko.com/api/v3/coins/ethereum/market_chart?vs_currency=usd&days=364&interval=daily'));
+      const res = await skcFetch(cgUrl('https://api.coingecko.com/api/v3/coins/ethereum/market_chart?vs_currency=usd&days=364&interval=daily'));
       const json = await res.json();
       points = (json.prices || []).filter(p => p[1] > 0).map(p => ({ t: p[0], o: p[1], h: p[1], l: p[1], c: p[1], v: 0 }));
     } catch(err){ /* sin respaldo disponible */ }
   }
+  if(!points.length) throw new Error('sin historial de ETH');
   const seen = new Set();
   ethLogRegHistory = points.filter(p => {
     if(seen.has(p.t)) return false;
@@ -1966,7 +1961,7 @@ async function loadEthLogRegDetail(){
 }
 let ethLogRegLoadedOnce = false;
 function ensureEthLogRegLoaded(){ if(!ethLogRegLoadedOnce){ ethLogRegLoadedOnce = true; loadEthLogRegDetail(); } }
-window.addEventListener('resize', () => {
+skcOnResize(() => {
   if(document.querySelector('.indic-panel[data-indic="ethlogreg"]').style.display !== 'none') renderEthLogRegChart();
 });
 
@@ -1993,7 +1988,7 @@ async function fetchEthVwapHistory(){
   // así que con unas pocas llamadas hacia atrás (usando endTime) alcanza de sobra
   for(let i = 0; i < 6; i++){
     const url = 'https://api.binance.com/api/v3/klines?symbol=ETHUSDT&interval=1d&limit=1000&endTime=' + endTime;
-    const res = await fetch(url);
+    const res = await skcFetch(url);
     const rows = await res.json();
     if(!Array.isArray(rows) || rows.length === 0) break;
     const valid = rows.filter(r => +r[4] > 0 && r[0] >= ETH_VWAP_DATA_START_MS);
@@ -2002,6 +1997,7 @@ async function fetchEthVwapHistory(){
     if(rows.length < 1000 || earliestOpen <= ETH_VWAP_DATA_START_MS) break;
     endTime = earliestOpen - 1;
   }
+  if(!points.length) throw new Error('sin historial de ETH');
   const seen = new Set();
   ethVwapHistory = points.filter(p => {
     if(seen.has(p.t)) return false;
@@ -2245,7 +2241,7 @@ async function loadEthVwapDetail(){
 }
 let ethVwapLoadedOnce = false;
 function ensureEthVwapLoaded(){ if(!ethVwapLoadedOnce){ ethVwapLoadedOnce = true; loadEthVwapDetail(); } }
-window.addEventListener('resize', () => {
+skcOnResize(() => {
   if(document.querySelector('.indic-panel[data-indic="ethvwap"]').style.display !== 'none') renderEthVwapChart();
 });
 
@@ -2476,7 +2472,7 @@ async function loadPiCycleDetail(){
 }
 let picycleLoadedOnce = false;
 function ensurePicycleLoaded(){ if(!picycleLoadedOnce){ picycleLoadedOnce = true; loadPiCycleDetail(); } }
-window.addEventListener('resize', () => {
+skcOnResize(() => {
   if(document.querySelector('.indic-panel[data-indic="picycle"]').style.display !== 'none') renderPiCycleChart();
 });
 
@@ -2537,7 +2533,7 @@ async function withRetry(fn, attempts, baseDelayMs){
 }
 async function fetchWeeklyBtcOhlc(){
   try{
-    const res = await fetch('https://api.binance.com/api/v3/klines?symbol=BTCUSDT&interval=1w&limit=1000');
+    const res = await skcFetch('https://api.binance.com/api/v3/klines?symbol=BTCUSDT&interval=1w&limit=1000');
     const rows = await res.json();
     if(!Array.isArray(rows)) throw new Error('binance http ' + res.status + ' (' + (rows && rows.msg || 'sin datos') + ')');
     // r[0] = apertura de la vela (lunes 00:00 UTC) - TradingView etiqueta cada vela semanal por su
@@ -2574,7 +2570,7 @@ function buildWeeklyOhlcFromDailyCloses(daily){
   return [...buckets.values()].sort((a, b) => a.t - b.t);
 }
 async function fetchBlockchainInfoChart(chartName){
-  const res = await fetch('https://api.blockchain.info/charts/' + chartName + '?timespan=all&format=json&cors=true');
+  const res = await skcFetch('https://api.blockchain.info/charts/' + chartName + '?timespan=all&format=json&cors=true');
   const json = await res.json();
   return (json.values || []).map(r => ({ t: r.x * 1000, v: r.y })).sort((a, b) => a.t - b.t);
 }
@@ -2586,7 +2582,7 @@ async function fetchCoinMetricsDaily(metrics, asset){
   let url = 'https://community-api.coinmetrics.io/v4/timeseries/asset-metrics?assets=' + (asset || 'btc') + '&frequency=1d&page_size=10000&metrics=' + metrics.join(',');
   const rows = [];
   for(let page = 0; page < 5 && url; page++){
-    const res = await fetch(url);
+    const res = await skcFetch(url);
     if(!res.ok) throw new Error('coinmetrics http ' + res.status);
     const json = await res.json();
     rows.push(...(json.data || []));
@@ -2624,21 +2620,8 @@ let marketFloorInFlight = null;
 let costProdRawCache = null;
 async function fetchCostOfProductionFromSupabase(){
   if(costProdRawCache) return costProdRawCache;
-  const rows = [];
-  const pageSize = 1000;
-  for(let from = 0; ; from += pageSize){
-    const { data, error } = await withRetry(() => sbClient
-      .from('cost_of_production_history')
-      .select('date,difficulty,fees_btc,blocks_mined')
-      .order('date', { ascending: true })
-      .range(from, from + pageSize - 1), 2, 500);
-    if(error) throw error;
-    if(!data || data.length === 0) break;
-    rows.push(...data);
-    if(data.length < pageSize) break;
-  }
-  costProdRawCache = rows;
-  return rows;
+  costProdRawCache = await sbAllRows('cost_of_production_history', 'date,difficulty,fees_btc,blocks_mined', 'date');
+  return costProdRawCache;
 }
 let marketFloorSource = null; // 'supabase' | 'coinmetrics' | 'blockchain-fallback' — para mostrarlo en pantalla
 async function loadMarketFloorData(){
@@ -2704,9 +2687,8 @@ async function loadMarketFloorData(){
 
     const points = weekly.map((w, i) => ({ t: w.t, price: w.c, keltnerLower: keltnerLower[i], costSmooth: costSmooth[i] }));
     marketFloorData = points;
-    marketFloorInFlight = null;
     return points;
-  })();
+  })().finally(() => { marketFloorInFlight = null; });
   return marketFloorInFlight;
 }
 // La aproximación con fuentes gratuitas (blockchain.info + Coin Metrics) tiene una pequeña
@@ -3137,7 +3119,7 @@ async function loadMarketFloorDetail(){
 }
 let mfloorLoadedOnce = false;
 function ensureMfloorLoaded(){ if(!mfloorLoadedOnce){ mfloorLoadedOnce = true; loadMarketFloorDetail(); } }
-window.addEventListener('resize', () => {
+skcOnResize(() => {
   if(document.querySelector('.indic-panel[data-indic="pisomercado"]').style.display !== 'none') renderMarketFloorChart();
 });
 
@@ -3314,7 +3296,7 @@ async function loadEma200Detail(){
 }
 let ema200LoadedOnce = false;
 function ensureEma200Loaded(){ if(!ema200LoadedOnce){ ema200LoadedOnce = true; loadEma200Detail(); } }
-window.addEventListener('resize', () => {
+skcOnResize(() => {
   if(document.querySelector('.indic-panel[data-indic="ema200"]').style.display !== 'none') renderEma200Chart();
 });
 
@@ -3547,7 +3529,7 @@ async function loadCicloSoporteDetail(){
 }
 let ciclosoporteLoadedOnce = false;
 function ensureCicloSoporteLoaded(){ if(!ciclosoporteLoadedOnce){ ciclosoporteLoadedOnce = true; loadCicloSoporteDetail(); } }
-window.addEventListener('resize', () => {
+skcOnResize(() => {
   if(document.querySelector('.indic-panel[data-indic="ciclosoporte"]').style.display !== 'none') renderCicloSoporteChart();
 });
 
@@ -3807,7 +3789,7 @@ async function loadRsiDetail(){
 }
 let rsiLoadedOnce = false;
 function ensureRsiLoaded(){ if(!rsiLoadedOnce){ rsiLoadedOnce = true; loadRsiDetail(); } }
-window.addEventListener('resize', () => {
+skcOnResize(() => {
   if(document.querySelector('.indic-panel[data-indic="rsimensual"]').style.display !== 'none') renderRsiChart();
 });
 document.querySelectorAll('#rsiRangeFilter .tf-pill').forEach(btn => {
@@ -3829,21 +3811,8 @@ document.querySelectorAll('#rsiRangeFilter .tf-pill').forEach(btn => {
 let sthMvrvRawCache = null;
 async function fetchSthMvrvHistory(){
   if(sthMvrvRawCache) return sthMvrvRawCache;
-  const rows = [];
-  const pageSize = 1000;
-  for(let from = 0; ; from += pageSize){
-    const { data, error } = await withRetry(() => sbClient
-      .from('sth_mvrv_history')
-      .select('date,sth_realized_price,sth_mvrv')
-      .order('date', { ascending: true })
-      .range(from, from + pageSize - 1), 3, 500);
-    if(error) throw error;
-    if(!data || data.length === 0) break;
-    rows.push(...data);
-    if(data.length < pageSize) break;
-  }
-  sthMvrvRawCache = rows;
-  return rows;
+  sthMvrvRawCache = await sbAllRows('sth_mvrv_history', 'date,sth_realized_price,sth_mvrv', 'date');
+  return sthMvrvRawCache;
 }
 let sthMvrvMergedCache = null;
 async function fetchSthMvrvMergedSeries(){
@@ -4096,7 +4065,7 @@ async function loadSthMvrvDetail(){
 }
 let sthMvrvLoadedOnce = false;
 function ensureSthMvrvLoaded(){ if(!sthMvrvLoadedOnce){ sthMvrvLoadedOnce = true; loadSthMvrvDetail(); } }
-window.addEventListener('resize', () => {
+skcOnResize(() => {
   if(document.querySelector('.indic-panel[data-indic="sthmvrv"]').style.display !== 'none') renderSthMvrvChart();
 });
 document.querySelectorAll('#sthmvrvRangeFilter .tf-pill').forEach(btn => {
@@ -4126,21 +4095,8 @@ let epochPlRawCache = null;
 async function fetchEpochPlHistory(){
   if(epochPlRawCache) return epochPlRawCache;
   const cols = ['date', ...EPOCH_DEFS.flatMap(e => [`epoch${e.n}_supply_btc`, `epoch${e.n}_pct_in_loss`])].join(',');
-  const rows = [];
-  const pageSize = 1000;
-  for(let from = 0; ; from += pageSize){
-    const { data, error } = await withRetry(() => sbClient
-      .from('epoch_profit_loss_daily')
-      .select(cols)
-      .order('date', { ascending: true })
-      .range(from, from + pageSize - 1), 3, 500);
-    if(error) throw error;
-    if(!data || data.length === 0) break;
-    rows.push(...data);
-    if(data.length < pageSize) break;
-  }
-  epochPlRawCache = rows;
-  return rows;
+  epochPlRawCache = await sbAllRows('epoch_profit_loss_daily', cols, 'date');
+  return epochPlRawCache;
 }
 let epochPlMergedCache = null;
 async function fetchEpochPlMergedSeries(){
@@ -4375,7 +4331,7 @@ async function loadEpochPlDetail(){
 }
 let epochPlLoadedOnce = false;
 function ensureEpochPlLoaded(){ if(!epochPlLoadedOnce){ epochPlLoadedOnce = true; loadEpochPlDetail(); } }
-window.addEventListener('resize', () => {
+skcOnResize(() => {
   if(document.querySelector('.indic-panel[data-indic="epochpl"]').style.display !== 'none') renderEpochPlChart();
 });
 document.querySelectorAll('#epochplRangeFilter .tf-pill').forEach(btn => {
@@ -4558,7 +4514,7 @@ async function loadMa4yDetail(){
 }
 let ma4yLoadedOnce = false;
 function ensureMa4yLoaded(){ if(!ma4yLoadedOnce){ ma4yLoadedOnce = true; loadMa4yDetail(); } }
-window.addEventListener('resize', () => {
+skcOnResize(() => {
   if(document.querySelector('.indic-panel[data-indic="ma4y"]').style.display !== 'none') renderMa4yChart();
 });
 document.querySelectorAll('#ma4yRangeFilter .tf-pill').forEach(btn => {
@@ -4656,7 +4612,7 @@ const DOM_GLOBAL_PCT_TTL_MS = 2 * 60 * 1000; // 2 min — si el usuario deja la 
 async function fetchGlobalDominancePct(){
   if(domGlobalPctCache !== null && (Date.now() - domGlobalPctFetchedAt) < DOM_GLOBAL_PCT_TTL_MS) return domGlobalPctCache;
   try{
-    const res = await fetch(cgUrl('https://api.coingecko.com/api/v3/global'));
+    const res = await skcFetch(cgUrl('https://api.coingecko.com/api/v3/global'));
     const json = res.ok ? await res.json() : null;
     const pct = json && json.data && json.data.market_cap_percentage;
     domGlobalPctCache = (pct && typeof pct === 'object') ? pct : false;
@@ -4670,7 +4626,7 @@ const DOM_RANGE_YEARS = { todo: null, '10a': 10, '5a': 5, '2a': 2, '1a': 1 };
 // calcular el valor de cada una a partir de la fila de ese día
 const DOM_CHART_DEFS = {
   domratio: {
-    loadFn: () => fetchDomRatioRealHistory(), realSeries: () => domRatioRealSeries, exact: true,
+    loadFn: () => fetchDomRatioRealHistory(), realSeries: () => domRatioRealSeries, exact: true, dec: 2,
     series: [{ key: 'v', color: '#60a5fa', label: 'ETH.D / BTC.D' }],
     // umbrales FIJOS (no calculados de nuestros propios datos) — tomados del historial completo
     // 2018-2026 de TradingView (CRYPTOCAP:ETH.D/BTC.D): cerca de 50-55% ETH ya corrió demasiado
@@ -4678,18 +4634,18 @@ const DOM_CHART_DEFS = {
     zones: { topLabel: 'Vender ETH', topColor: '#ff2f4f', topFrom: 50, topTo: 55, bottomLabel: 'Comprar ETH', bottomColor: '#22c55e', bottomFrom: 10, bottomTo: 16 },
   },
   domall: {
-    loadFn: () => fetchDomAllRealHistory(), realSeries: () => domAllRealSeries, exact: true, statsId: 'domallChartStats',
+    loadFn: () => fetchDomAllRealHistory(), realSeries: () => domAllRealSeries, exact: true, dec: 2, statsId: 'domallChartStats',
     series: [{ key: 'v', color: '#ffffff', label: 'BTC+ETH+USDT+USDC' }],
     zones: { topLabel: 'Comprar Altcoins', topColor: '#22c55e', topFrom: 81, topTo: 83, bottomLabel: 'Vender Altcoins', bottomColor: '#ff2f4f', bottomFrom: 63, bottomTo: 65 },
   },
   dombtc: {
-    loadFn: () => fetchDomBtcRealHistory(), realSeries: () => domBtcRealSeries, exact: true, statsId: 'dombtcChartStats',
+    loadFn: () => fetchDomBtcRealHistory(), realSeries: () => domBtcRealSeries, exact: true, dec: 2, statsId: 'dombtcChartStats',
     series: [{ key: 'v', color: '#f7931a', label: 'Dominancia BTC' }],
     series2: [{ key: 'v2', color: '#ffffff', label: 'Precio de BTC' }],
     fmtVal2: fmtHalvingPrice,
   },
   domusdt: {
-    loadFn: () => fetchDomUsdtRealHistory(), realSeries: () => domUsdtRealSeries, exact: true, statsId: 'domusdtChartStats',
+    loadFn: () => fetchDomUsdtRealHistory(), realSeries: () => domUsdtRealSeries, exact: true, dec: 2, statsId: 'domusdtChartStats',
     series: [{ key: 'v', color: '#26a17b', label: 'Dominancia USDT' }],
     series2: [{ key: 'v2', color: '#ffffff', label: 'Precio de BTC' }],
     fmtVal2: fmtHalvingPrice,
@@ -4729,7 +4685,7 @@ const DOM_CHART_DEFS = {
   },
   // ---- Macroeconómicos ----
   dxy: {
-    loadFn: () => dxyMacro.load(), realSeries: () => dxyMacro.series(), exact: true, fmtVal: fmtPlainIndex,
+    loadFn: () => dxyMacro.load(), realSeries: () => dxyMacro.series(), exact: true, fmtVal: v => v.toFixed(2), fmtAxis: fmtPlainIndex,
     series: [{ key: 'v', color: '#2dd4bf', label: 'DXY' }],
   },
   pmius: {
@@ -4738,15 +4694,16 @@ const DOM_CHART_DEFS = {
     refLine: { value: 50, label: '50 = limite expansion/contraccion' },
   },
   payrolls: {
-    loadFn: () => payrollsMacro.load(), realSeries: () => payrollsMacro.series(), exact: true, fmtVal: fmtThousandsCount,
-    series: [{ key: 'v', color: '#22c55e', label: 'Nómina No Agrícola (miles de empleos)' }],
+    loadFn: () => payrollsMacro.load(), realSeries: () => payrollsMacro.series(), exact: true, fmtVal: v => (v / 1000).toFixed(2) + ' M', fmtAxis: v => Math.round(v / 1000) + ' M',
+    series: [{ key: 'v', color: '#22c55e', label: 'Total de empleos (millones)' }],
+    change: { label: 'Empleos nuevos del mes', fmt: fmtJobsChange },
   },
   unrate: {
-    loadFn: () => unrateMacro.load(), realSeries: () => unrateMacro.series(), exact: true,
+    loadFn: () => unrateMacro.load(), realSeries: () => unrateMacro.series(), exact: true, dec: 1,
     series: [{ key: 'v', color: '#ff8095', label: 'Tasa de Desempleo' }],
   },
   icsa: {
-    loadFn: () => icsaMacro.load(), realSeries: () => icsaMacro.series(), exact: true, fmtVal: fmtThousandsCount,
+    loadFn: () => icsaMacro.load(), realSeries: () => icsaMacro.series(), exact: true, fmtVal: fmtThousandsCount, fmtAxis: v => Math.round(v / 1000).toLocaleString('en-US') + 'K',
     series: [{ key: 'v', color: '#f0b23d', label: 'Solicitudes Semanales de Desempleo' }],
   },
   cpi: {
@@ -4754,7 +4711,7 @@ const DOM_CHART_DEFS = {
     series: [{ key: 'general', color: '#ff2f4f', label: 'CPI General' }, { key: 'nucleo', color: '#60a5fa', label: 'CPI Núcleo' }],
   },
   cpiyoy: {
-    loadFn: () => cpiYoyMacro.load(), realSeries: () => cpiYoyMacro.series(), exact: true, fmtVal: v => v.toFixed(1) + '%',
+    loadFn: () => cpiYoyMacro.load(), realSeries: () => cpiYoyMacro.series(), exact: true, fmtVal: v => v.toFixed(1) + '%', refLine: { value: 0, label: '' },
     series: [{ key: 'general', color: '#ff2f4f', label: 'Inflación General (interanual)' }, { key: 'nucleo', color: '#60a5fa', label: 'Inflación Núcleo (interanual)' }],
   },
   pce: {
@@ -4766,15 +4723,15 @@ const DOM_CHART_DEFS = {
     series: [{ key: 'v', color: '#f97316', label: 'PPI' }],
   },
   fedfundsrate: {
-    loadFn: () => fedFundsMacro.load(), realSeries: () => fedFundsMacro.series(), exact: true,
+    loadFn: () => fedFundsMacro.load(), realSeries: () => fedFundsMacro.series(), exact: true, dec: 2,
     series: [{ key: 'v', color: '#22c55e', label: 'Tasa de Interés de la Fed' }],
   },
   m2supply: {
-    loadFn: () => m2Macro.load(), realSeries: () => m2Macro.series(), exact: true, fmtVal: fmtBillionsUsd,
+    loadFn: () => m2Macro.load(), realSeries: () => m2Macro.series(), exact: true, fmtVal: fmtBillionsUsd, fmtAxis: v => '$' + (v / 1000).toFixed(1) + 'T',
     series: [{ key: 'v', color: '#2dd4bf', label: 'M2' }],
   },
   vixindex: {
-    loadFn: () => vixMacro.load(), realSeries: () => vixMacro.series(), exact: true, fmtVal: fmtPlainIndex,
+    loadFn: () => vixMacro.load(), realSeries: () => vixMacro.series(), exact: true, fmtVal: v => v.toFixed(2), fmtAxis: fmtPlainIndex,
     series: [{ key: 'v', color: '#ff2f4f', label: 'VIX' }],
   },
   netliquidity: {
@@ -4782,7 +4739,7 @@ const DOM_CHART_DEFS = {
     series: [{ key: 'v', color: '#22c55e', label: 'Liquidez Neta' }],
   },
   gdpgrowth: {
-    loadFn: () => gdpGrowthMacro.load(), realSeries: () => gdpGrowthMacro.series(), exact: true,
+    loadFn: () => gdpGrowthMacro.load(), realSeries: () => gdpGrowthMacro.series(), exact: true, dec: 1,
     series: [{ key: 'v', color: '#60a5fa', label: 'Crecimiento del PIB Real' }],
     refLine: { value: 0, label: '0 = contracción' },
   },
@@ -4810,11 +4767,12 @@ const DOM_LIVE_LABELS = { btc: 'BTC', eth: 'ETH', usdt: 'USDT', usdc: 'USDC' };
 // el historial completo desde que TradingView empezó a calcular cada símbolo
 // trae TODAS las filas de una serie. Supabase entrega maximo 1000 por pedido: la primera pagina dice cuantas hay y las
 // demas se piden al mismo tiempo (antes iban una detras de otra: la tasa de la Fed eran ~26 pedidos en fila)
-async function sbSeriesRows(table, dateCol, valueCol, filterCol, filterVal){
+async function sbAllRows(table, cols, dateCol, filterCol, filterVal){
   const pageSize = 1000, rows = [];
   const page = (from, count) => withRetry(async () => {
-    const r = await sbClient.from(table).select(dateCol + ',' + valueCol, count ? { count: 'exact' } : undefined)
-      .eq(filterCol, filterVal).order(dateCol, { ascending: true }).range(from, from + pageSize - 1);
+    let q = sbClient.from(table).select(cols, count ? { count: 'exact' } : undefined);
+    if(filterCol) q = q.eq(filterCol, filterVal);
+    const r = await q.order(dateCol, { ascending: true }).range(from, from + pageSize - 1);
     if(r.error) throw r.error;
     return r;
   }, 3, 500);
@@ -4825,6 +4783,10 @@ async function sbSeriesRows(table, dateCol, valueCol, filterCol, filterVal){
   for(let i = 0; i < starts.length; i += 6){
     (await Promise.all(starts.slice(i, i + 6).map(f => page(f)))).forEach(r => rows.push(...(r.data || [])));
   }
+  return rows;
+}
+async function sbSeriesRows(table, dateCol, valueCol, filterCol, filterVal){
+  const rows = await sbAllRows(table, dateCol + ',' + valueCol, dateCol, filterCol, filterVal);
   return rows.map(r => ({ t: Date.parse(r[dateCol]), c: Number(r[valueCol]) })).filter(r => isFinite(r.t) && isFinite(r.c));
 }
 // una serie se pide una sola vez aunque la usen varios graficos a la vez; si falla, el siguiente intento vuelve a pedirla
@@ -4881,8 +4843,10 @@ function mergeByForwardFill(seriesList, keys){
 // fabrica de fetchers para los indicadores "Macroeconómicos" nuevos: la mayoría son una sola
 // serie de FRED sin más transformación que el escalado opcional (ej. de millones a USD reales) -
 // esto evita escribir 10+ funciones casi identicas a mano
+const macroStates = []; // memoria de cada serie macro (la usa indicOlvida para volver a pedirlas)
+function macroState(){ const st = { cache: null, promise: null }; macroStates.push(st); return st; }
 function makeSingleFredSeries(seriesId, scale){
-  const state = { cache: null, promise: null };
+  const state = macroState();
   return {
     load(){
       if(state.cache) return Promise.resolve(state.cache);
@@ -4890,7 +4854,7 @@ function makeSingleFredSeries(seriesId, scale){
         state.cache = rows.map(p => ({ t: p.t, v: p.c * (scale || 1) }));
         return state.cache;
       });
-      return state.promise;
+      return state.promise.catch(err => { state.promise = null; throw err; });
     },
     series: () => state.cache,
   };
@@ -4898,7 +4862,7 @@ function makeSingleFredSeries(seriesId, scale){
 // igual que la anterior, pero para varias series de FRED combinadas en un solo gráfico (ej. CPI
 // general + núcleo, o los 5 plazos de bonos del Tesoro)
 function makeMergedFredSeries(seriesIds, keys, scales){
-  const state = { cache: null, promise: null };
+  const state = macroState();
   return {
     load(){
       if(state.cache) return Promise.resolve(state.cache);
@@ -4907,7 +4871,7 @@ function makeMergedFredSeries(seriesIds, keys, scales){
         state.cache = mergeByForwardFill(scaled, keys);
         return state.cache;
       });
-      return state.promise;
+      return state.promise.catch(err => { state.promise = null; throw err; });
     },
     series: () => state.cache,
   };
@@ -4953,7 +4917,7 @@ function cpiRowsToYoy(rows){
   return out;
 }
 const cpiYoyMacro = (() => {
-  const state = { cache: null, promise: null };
+  const state = macroState();
   return {
     load(){
       if(state.cache) return Promise.resolve(state.cache);
@@ -4961,19 +4925,19 @@ const cpiYoyMacro = (() => {
         state.cache = cpiRowsToYoy(rows);
         return state.cache;
       });
-      return state.promise;
+      return state.promise.catch(err => { state.promise = null; throw err; });
     },
     series: () => state.cache,
   };
 })();
 
 const dxyMacro = (() => {
-  const state = { cache: null, promise: null };
+  const state = macroState();
   return {
     load(){
       if(state.cache) return Promise.resolve(state.cache);
       if(!state.promise) state.promise = fetchMacroTvSeries('TVC:DXY').then(s => state.cache = s.map(p => ({ t: p.t, v: p.c })));
-      return state.promise;
+      return state.promise.catch(err => { state.promise = null; throw err; });
     },
     series: () => state.cache,
   };
@@ -4982,12 +4946,12 @@ const dxyMacro = (() => {
 // pudo confirmar (probado en vivo contra 8 variantes distintas, todas vacias) - se agrega aparte
 // en cuanto se confirme el correcto, igual que el PMI de China
 const pmiUsMacro = (() => {
-  const state = { cache: null, promise: null };
+  const state = macroState();
   return {
     load(){
       if(state.cache) return Promise.resolve(state.cache);
       if(!state.promise) state.promise = fetchMacroTvSeries('ECONOMICS:USBCOI').then(s => state.cache = s.map(p => ({ t: p.t, v: p.c })));
-      return state.promise;
+      return state.promise.catch(err => { state.promise = null; throw err; });
     },
     series: () => state.cache,
   };
@@ -4997,7 +4961,7 @@ const pmiUsMacro = (() => {
 // vienen de FRED en MILLONES de USD, pero RRPONTSYD viene en MILES DE MILLONES (billones cortos)
 // - sin esta conversion el RRP pesaria 1000 veces menos de lo que deberia en la resta
 const netLiquidityMacro = (() => {
-  const state = { cache: null, promise: null };
+  const state = macroState();
   return {
     load(){
       if(state.cache) return Promise.resolve(state.cache);
@@ -5015,7 +4979,7 @@ const netLiquidityMacro = (() => {
           .map(r => ({ t: r.t, v: r.walcl - r.tga - r.rrp }));
         return state.cache;
       });
-      return state.promise;
+      return state.promise.catch(err => { state.promise = null; throw err; });
     },
     series: () => state.cache,
   };
@@ -5078,7 +5042,7 @@ async function fetchBtcMacroOverlaySeries(){
       return btcMacroSeries;
     });
   }
-  return btcMacroPromise;
+  return btcMacroPromise.catch(err => { btcMacroPromise = null; throw err; });
 }
 
 // BTC + Google Trends: interes de busqueda (0-100, ya normalizado por Google a su propio pico
@@ -5128,7 +5092,7 @@ async function fetchBtcTrendsOverlaySeries(){
       return btcTrendsSeries;
     });
   }
-  return btcTrendsPromise;
+  return btcTrendsPromise.catch(err => { btcTrendsPromise = null; throw err; });
 }
 
 let domAllRealSeries = null;
@@ -5157,7 +5121,7 @@ async function fetchDomAllRealHistory(){
       return domAllRealSeries;
     });
   }
-  return domAllRealFetchPromise;
+  return domAllRealFetchPromise.catch(err => { domAllRealFetchPromise = null; throw err; });
 }
 // fetcher genérico para un gráfico de una sola moneda (Dominancia BTC, Dominancia USDT): el % de
 // ese símbolo tal cual, sin combinar con nada más
@@ -5181,13 +5145,13 @@ let domBtcRealSeries = null, domBtcRealPromise = null;
 async function fetchDomBtcRealHistory(){
   if(domBtcRealSeries) return domBtcRealSeries;
   if(!domBtcRealPromise) domBtcRealPromise = withBtcPriceOverlay(singleSymbolRealSeries('CRYPTOCAP:BTC.D')).then(s => domBtcRealSeries = s);
-  return domBtcRealPromise;
+  return domBtcRealPromise.catch(err => { domBtcRealPromise = null; throw err; });
 }
 let domUsdtRealSeries = null, domUsdtRealPromise = null;
 async function fetchDomUsdtRealHistory(){
   if(domUsdtRealSeries) return domUsdtRealSeries;
   if(!domUsdtRealPromise) domUsdtRealPromise = withBtcPriceOverlay(singleSymbolRealSeries('CRYPTOCAP:USDT.D')).then(s => domUsdtRealSeries = s);
-  return domUsdtRealPromise;
+  return domUsdtRealPromise.catch(err => { domUsdtRealPromise = null; throw err; });
 }
 // formato de eje/tooltip para los ratios OTHERS/BTC, ETH/BTC, y las "valoración X vs Altcoins" —
 // a diferencia de las dominancias (siempre %), estos son ratios sin unidad y de escalas muy
@@ -5211,6 +5175,7 @@ function fmtUsdTrillions(v){
 }
 // formatos simples para los indicadores "Macroeconómicos" que no son ni % ni USD en bruto
 function fmtPlainIndex(v){ return v.toFixed(1); }
+function fmtJobsChange(k){ const n = Math.round(k); return (n > 0 ? '+' : n < 0 ? '−' : '') + Math.abs(n).toLocaleString('en-US') + 'K'; } // miles de empleos
 function fmtThousandsCount(v){ return Math.round(v).toLocaleString('en-US'); }
 function fmtBillionsUsd(v){ return '$' + v.toLocaleString('en-US', { maximumFractionDigits: 0 }) + 'B'; }
 const dayKeyMs = t => Math.floor(t / 86400000);
@@ -5252,7 +5217,7 @@ async function fetchOthersBtcRealHistory(){
       return othersBtcRealSeries;
     });
   }
-  return othersBtcRealPromise;
+  return othersBtcRealPromise.catch(err => { othersBtcRealPromise = null; throw err; });
 }
 // ETH/BTC: precio de Ethereum medido en Bitcoin
 let ethBtcRealSeries = null, ethBtcRealPromise = null;
@@ -5267,7 +5232,7 @@ async function fetchEthBtcRealHistory(){
       return ethBtcRealSeries;
     });
   }
-  return ethBtcRealPromise;
+  return ethBtcRealPromise.catch(err => { ethBtcRealPromise = null; throw err; });
 }
 // Precio de ETH + PMI Manufacturero de EEUU superpuesto (eje derecho) - mismo mecanismo que
 // OTHERS/BTC con el balance de la Fed: el PMI es mensual, así que se "mantiene" (forward-fill)
@@ -5291,7 +5256,7 @@ async function fetchEthPmiOverlay(){
       return ethPmiRealSeries;
     });
   }
-  return ethPmiRealPromise;
+  return ethPmiRealPromise.catch(err => { ethPmiRealPromise = null; throw err; });
 }
 
 /* ===== RETORNOS TRIMESTRALES / MENSUALES (BTC y ETH) =====
@@ -5432,7 +5397,9 @@ function setupReturnsController(prefix, fetchSeriesFn){
       if(series) renderReturnsTable(prefix + 'TableWrap', series, activeGranularity);
     });
   });
-  return function ensureLoaded(){ if(!loadedOnce){ loadedOnce = true; load(); } };
+  const ensureLoaded = () => { if(!loadedOnce){ loadedOnce = true; load(); } };
+  ensureLoaded.reload = load;
+  return ensureLoaded;
 }
 const ensureBtcReturnsLoaded = setupReturnsController('btcreturns', fetchHalvingHistory);
 const ensureEthReturnsLoaded = setupReturnsController('ethreturns', () => ensureEthDailyHistoryLoaded().then(() => ethLogRegHistory));
@@ -5452,7 +5419,7 @@ async function fetchAltFeverRealHistory(){
       return altFeverRealSeries;
     });
   }
-  return altFeverRealPromise;
+  return altFeverRealPromise.catch(err => { altFeverRealPromise = null; throw err; });
 }
 // Valoración Relativa ETH vs Altcoins: (TOTAL3 − USDT) ÷ ETH — USDT no se archiva como cap directo, así
 // que se reconstruye desde USDT.D% × TOTAL (ambos sí archivados) del mismo día
@@ -5476,7 +5443,7 @@ async function fetchEthVsAltRealHistory(){
       return ethVsAltRealSeries;
     });
   }
-  return ethVsAltRealPromise;
+  return ethVsAltRealPromise.catch(err => { ethVsAltRealPromise = null; throw err; });
 }
 // Rotación ETH.D/BTC.D: división exacta entre las dos series reales, día por día (solo en los
 // días donde ambas ya existían)
@@ -5499,7 +5466,7 @@ async function fetchDomRatioRealHistory(){
       return domRatioRealSeries;
     });
   }
-  return domRatioRealPromise;
+  return domRatioRealPromise.catch(err => { domRatioRealPromise = null; throw err; });
 }
 
 // mismo estilo de medidor que el Índice de Miedo y Codicia (arco con degradé + aguja blanca) —
@@ -5535,11 +5502,12 @@ function renderDomLiveStat(key){
   const pct = domGlobalPctCache;
   const vals = pct ? def.keys.map(k => parseFloat(pct[k])) : [];
   if(!pct || !vals.every(v => isFinite(v) && v > 0)){
+    statsEl.style.display = 'none';
+    if(gaugeEl) gaugeEl.style.display = 'none';
+    if(DOM_CHART_DEFS[key]) return; // el grafico historico decide solo si hay error o no (tiene su propio dato)
     bodyEl.style.display = '';
     loadingEl.style.display = 'none';
     errorEl.style.display = 'flex';
-    statsEl.style.display = 'none';
-    if(gaugeEl) gaugeEl.style.display = 'none';
     return;
   }
   // si esta clave NO tiene un gráfico histórico real (DOM_CHART_DEFS), este contenedor solo
@@ -5549,9 +5517,9 @@ function renderDomLiveStat(key){
   statsEl.style.display = '';
   const total = vals.reduce((a, b) => a + b, 0);
   if(def.gauge) renderDomRingGauge(key, def.gauge, total);
-  let html = `<div class="res-card" style="grid-column:1/-1"><div class="r-label">${def.label} — dato real de hoy</div><div class="r-val" style="font-size:32px">${total.toFixed(1)}%</div></div>`;
+  let html = `<div class="res-card" style="grid-column:1/-1"><div class="r-label">${def.label} — dato real de hoy</div><div class="r-val" style="font-size:32px">${total.toFixed(2)}%</div></div>`;
   if(def.breakdown){
-    html += def.keys.map((k, i) => `<div class="res-card"><div class="r-label">${DOM_LIVE_LABELS[k]}</div><div class="r-val">${vals[i].toFixed(1)}%</div></div>`).join('');
+    html += def.keys.map((k, i) => `<div class="res-card"><div class="r-label">${DOM_LIVE_LABELS[k]}</div><div class="r-val">${vals[i].toFixed(2)}%</div></div>`).join('');
   }
   statsEl.innerHTML = html;
 }
@@ -5624,7 +5592,8 @@ function renderDomChart(key){
     if(def.zones.bottomFrom != null) minV = Math.min(minV, def.zones.bottomFrom);
   }
   const pad = (maxV - minV) * 0.12 || 1;
-  const yMin = Math.max(0, minV - pad), yMax = maxV + pad;
+  // nunca por debajo de 0 si la serie es siempre positiva; si tiene negativos (PIB, inflacion interanual) se ven completos
+  const yMin = minV >= 0 ? Math.max(0, minV - pad) : minV - pad, yMax = maxV + pad;
 
   // mide el ancho real del contenedor (el <div class="calc"> que envuelve el gráfico) en vez
   // del ancho de TODA la ventana - así un widget angosto del dashboard de Mi Arrecife usa el
@@ -5662,12 +5631,12 @@ function renderDomChart(key){
     : (isMobileChart ? 380 : 420);
   const yFontSize = isMobileChart ? 10 : 12;
   const xFontSize = isMobileChart ? 11 : 12;
-  const marginLeft = isMobileChart ? 46 : 58;
+  let marginLeft = isMobileChart ? 46 : 58;
   // con un eje secundario (series2) se necesita mas espacio a la derecha para sus etiquetas
   // (ej. "$6.75T") sin que se corten contra el borde del gráfico
   const marginRight = def.series2 ? (isMobileChart ? 44 : 64) : (isMobileChart ? 8 : 14);
   const marginTop = 20, marginBottom = isMobileChart ? 30 : 34;
-  const drawW = totalW - marginLeft - marginRight;
+  let drawW = totalW - marginLeft - marginRight;
   const drawH = totalH - marginTop - marginBottom;
 
   const xFor = t => marginLeft + ((t - startMs) / spanMs) * drawW;
@@ -5688,10 +5657,15 @@ function renderDomChart(key){
   }
   // la mayoría de estos gráficos son dominancias (%), pero algunos son ratios sin unidad —
   // def.fmtVal, cuando el def lo trae, sustituye el formato "%" por el que ese indicador necesite
-  const fmtDomVal = def.fmtVal || (v => v.toFixed(niceStep < 1 ? 1 : 0) + '%');
+  const axisDec = Math.max(0, Math.min(4, -Math.floor(Math.log10(niceStep) + 1e-9)));
+  const fmtDomVal = def.fmtVal || (v => v.toFixed(def.dec != null ? def.dec : 1) + '%');
+  const fmtDomAxis = v => { if(Math.abs(v) < niceStep / 1e6) v = 0; return def.fmtAxis ? def.fmtAxis(v) : def.fmtVal ? def.fmtVal(v) : v.toFixed(axisDec) + '%'; };
+  // el margen izquierdo sale de la etiqueta mas larga (en celular "$22.500B" o "0,0000" se cortaban contra el borde)
+  marginLeft = Math.max(marginLeft, Math.ceil(Math.max(0, ...yTicks.map(v => fmtDomAxis(v).length)) * yFontSize * 0.62) + 12);
+  drawW = totalW - marginLeft - marginRight;
   const yGridHtml = yTicks.map(v => `
     <line class="dv-grid-line" x1="${marginLeft}" y1="${yFor(v).toFixed(1)}" x2="${totalW - marginRight}" y2="${yFor(v).toFixed(1)}"/>
-    <text class="dv-axis-text" x="${marginLeft - 8}" y="${(yFor(v) + 4).toFixed(1)}" text-anchor="end" font-size="${yFontSize}">${fmtDomVal(v)}</text>
+    <text class="dv-axis-text" x="${marginLeft - 8}" y="${(yFor(v) + 4).toFixed(1)}" text-anchor="end" font-size="${yFontSize}">${fmtDomAxis(v)}</text>
   `).join('');
 
   // eje secundario (derecho) para una serie en una escala totalmente distinta (ej. el balance
@@ -5736,7 +5710,7 @@ function renderDomChart(key){
     const topEdgeTo = def.zones.topTo != null ? def.zones.topTo : maxV;
     const bottomEdgeFrom = def.zones.bottomFrom != null ? def.zones.bottomFrom : minV;
     const bottomEdgeTo = def.zones.bottomTo != null ? def.zones.bottomTo : (minV + zoneSpan * 0.15);
-    const fmtZonePct = fmtDomVal;
+    const fmtZonePct = def.fmtVal || (v => v.toFixed(0) + '%');
     const topY1 = yFor(topEdgeTo), topY2 = yFor(topEdgeFrom);
     const bottomY1 = yFor(bottomEdgeTo), bottomY2 = yFor(bottomEdgeFrom);
     zonesHtml = `
@@ -5848,6 +5822,7 @@ function renderDomChart(key){
     points, startMs, spanMs, marginLeft, marginRight, drawW, totalW, totalH, xFor,
     yForIdx: i => yFor(points[i][def.series[0].key]),
     buildRows: i => def.series.map(s => ({ color: s.color, text: s.label + ': ' + fmtDomVal(points[i][s.key]) }))
+      .concat(def.change && i > 0 ? [{ color: def.series[0].color, text: def.change.label + ': ' + def.change.fmt(points[i].v - points[i - 1].v) }] : [])
       .concat((def.series2 || []).map(s => points[i][s.key] != null ? { color: s.color, text: s.label + ': ' + (fmtDomVal2 || fmtDomVal)(points[i][s.key]) } : null).filter(Boolean)),
   });
 
@@ -5865,8 +5840,10 @@ function renderDomChart(key){
     // sin "máximo/mínimo histórico": con menos de un año de datos cargados, esas etiquetas
     // afirmaban un extremo que en realidad no conocemos — solo es el máximo/mínimo de la ventana
     // corta que sí tenemos, no el histórico real (que si se llegó a ver con las bandas fijas)
-    statsEl.innerHTML = `
-      <div class="res-card" style="grid-column:1/-1"><div class="r-label">${label}</div><div class="r-val">${fmtDomVal(lastP[s.key])}</div></div>
+    const prevP = seriesAll[seriesAll.length - 2];
+    const changeHtml = def.change && prevP ? `<div class="res-card"><div class="r-label">${def.change.label} (${new Date(lastP.t).toLocaleDateString('es-ES', { month: 'long', year: 'numeric', timeZone: 'UTC' })})</div><div class="r-val">${def.change.fmt(lastP.v - prevP.v)}</div></div>` : '';
+    statsEl.innerHTML = `${changeHtml}
+      <div class="res-card"${changeHtml ? '' : ' style="grid-column:1/-1"'}><div class="r-label">${label}</div><div class="r-val">${fmtDomVal(lastP[s.key])}</div></div>
     `;
   }
 }
@@ -5895,7 +5872,7 @@ const MACRO_PANEL_META = {
   pmius: { icon: '🏭', title: 'PMI Manufacturero de EEUU', loading: 'Descargando el histórico de PMI Manufacturero.',
     disclaimer: '🏭 Encuesta mensual a gerentes de compras: por encima de 50 la actividad se expande, por debajo se contrae. (El PMI de Servicios se añadirá más adelante — no se pudo confirmar aún su símbolo exacto en TradingView).<br>🔎 Fuente: TradingView (ISM Manufacturing PMI).<br><strong>Herramienta educativa. No constituye asesoría financiera.</strong>' },
   payrolls: { icon: '👷', title: 'Nómina No Agrícola', loading: 'Descargando el histórico de nómina no agrícola.',
-    disclaimer: '👷 Cuántos empleos nuevos creó EEUU el mes pasado (en miles) — el dato de empleo más vigilado del mundo.<br>🔎 Fuente: FRED (PAYEMS).<br><strong>Herramienta educativa. No constituye asesoría financiera.</strong>' },
+    disclaimer: '👷 El dato de empleo más vigilado del mundo. La línea es el total de personas empleadas en EEUU (sin contar el campo); lo que mueve al mercado es cuántos empleos se crearon o se perdieron en el mes: es el primer recuadro, y también sale al pasar por la línea.<br>🔎 Fuente: FRED (PAYEMS).<br><strong>Herramienta educativa. No constituye asesoría financiera.</strong>' },
   unrate: { icon: '📉', title: 'Tasa de Desempleo', loading: 'Descargando el histórico de la tasa de desempleo.',
     disclaimer: '📉 Porcentaje de la fuerza laboral de EEUU sin trabajo.<br>🔎 Fuente: FRED (UNRATE).<br><strong>Herramienta educativa. No constituye asesoría financiera.</strong>' },
   icsa: { icon: '🧾', title: 'Solicitudes Semanales de Desempleo', loading: 'Descargando el histórico de solicitudes de desempleo.',
@@ -5907,7 +5884,7 @@ const MACRO_PANEL_META = {
   pce: { icon: '💳', title: 'PCE', loading: 'Descargando el histórico de PCE.',
     disclaimer: '💳 Otra medida de inflación — la favorita de la Reserva Federal para decidir sus tasas.<br>🔎 Fuente: FRED (PCEPI).<br><strong>Herramienta educativa. No constituye asesoría financiera.</strong>' },
   ppi: { icon: '🏗️', title: 'PPI', loading: 'Descargando el histórico de PPI.',
-    disclaimer: '🏗️ Inflación mayorista — lo que pagan las empresas, antes de que el costo le llegue al consumidor.<br>🔎 Fuente: FRED (PPIACO).<br><strong>Herramienta educativa. No constituye asesoría financiera.</strong>' },
+    disclaimer: '🏗️ Inflación mayorista — lo que pagan las empresas, antes de que el costo le llegue al consumidor. Este es el índice de todos los productos y materias primas; el PPI que sale en las noticias y en el calendario es el de "demanda final", que se mueve menos.<br>🔎 Fuente: FRED (PPIACO).<br><strong>Herramienta educativa. No constituye asesoría financiera.</strong>' },
   fedfundsrate: { icon: '🏦', title: 'Tasa de Interés de la Fed', loading: 'Descargando el histórico de la tasa de la Fed.',
     disclaimer: '🏦 La tasa que fija la Reserva Federal — mueve todos los mercados cuando cambia.<br>🔎 Fuente: FRED (DFF, versión diaria).<br><strong>Herramienta educativa. No constituye asesoría financiera.</strong>' },
   m2supply: { icon: '💰', title: 'M2 (Oferta Monetaria)', loading: 'Descargando el histórico de M2.',
@@ -6698,7 +6675,7 @@ document.querySelectorAll('#btcmacroRangeFilter .tf-pill').forEach(btn => {
     renderBtcMacroChart();
   });
 });
-window.addEventListener('resize', () => {
+skcOnResize(() => {
   if(document.querySelector('.indic-panel[data-indic="btcmacro"]').style.display !== 'none') renderBtcMacroChart();
 });
 
@@ -6912,11 +6889,11 @@ document.querySelectorAll('#btctrendsRangeFilter .tf-pill').forEach(btn => {
     renderBtcTrendsChart();
   });
 });
-window.addEventListener('resize', () => {
+skcOnResize(() => {
   if(document.querySelector('.indic-panel[data-indic="btctrends"]').style.display !== 'none') renderBtcTrendsChart();
 });
 
-window.addEventListener('resize', () => {
+skcOnResize(() => {
   if(document.querySelector('.indic-panel[data-indic="domratio"]').style.display !== 'none') renderDomChart('domratio');
   if(document.querySelector('.indic-panel[data-indic="domall"]').style.display !== 'none') renderDomChart('domall');
   if(document.querySelector('.indic-panel[data-indic="dombtc"]').style.display !== 'none') renderDomChart('dombtc');
@@ -7015,14 +6992,14 @@ const MCAP_EMA_DEFS = {
   total2: { symbol: 'CRYPTOCAP:TOTAL2', label: 'TOTAL2' },
   others: { symbol: 'CRYPTOCAP:OTHERS', label: 'OTHERS' },
 };
-const mcapEmaMaps = {};
-const mcapEmaLoadPromises = {};
+let mcapEmaMaps = {};
+let mcapEmaLoadPromises = {};
 async function fetchMcapEmaHistory(key){
   if(mcapEmaMaps[key]) return mcapEmaMaps[key];
   if(!mcapEmaLoadPromises[key]){
     mcapEmaLoadPromises[key] = fetchCryptocapSeries(MCAP_EMA_DEFS[key].symbol).then(daily => mcapEmaMaps[key] = buildWeeklyEmaMap(daily));
   }
-  return mcapEmaLoadPromises[key];
+  return mcapEmaLoadPromises[key].catch(err => { delete mcapEmaLoadPromises[key]; throw err; });
 }
 const MCAP_EMA_RANGE_YEARS = { todo: null, '10a': 10, '5a': 5, '2a': 2 };
 const mcapEmaActiveRanges = { total2: 'todo', others: 'todo' };
@@ -7175,7 +7152,7 @@ async function loadMcapEmaDetail(key){
 const mcapEmaLoadedOnce = { total2: false, others: false };
 function ensureTotal2Loaded(){ if(!mcapEmaLoadedOnce.total2){ mcapEmaLoadedOnce.total2 = true; loadMcapEmaDetail('total2'); } }
 function ensureOthersLoaded(){ if(!mcapEmaLoadedOnce.others){ mcapEmaLoadedOnce.others = true; loadMcapEmaDetail('others'); } }
-window.addEventListener('resize', () => {
+skcOnResize(() => {
   if(document.querySelector('.indic-panel[data-indic="total2"]').style.display !== 'none') renderMcapEmaChart('total2');
   if(document.querySelector('.indic-panel[data-indic="others"]').style.display !== 'none') renderMcapEmaChart('others');
 });
@@ -7203,7 +7180,7 @@ async function fetchGoldHistory(){
   const timeoutId = setTimeout(() => controller.abort(), 9000);
   let res;
   try{
-    res = await fetch(tdUrl('https://api.twelvedata.com/time_series?symbol=XAU/USD&interval=1day&outputsize=5000'), { signal: controller.signal });
+    res = await skcFetch(tdUrl('https://api.twelvedata.com/time_series?symbol=XAU/USD&interval=1day&outputsize=5000'), { signal: controller.signal });
   } finally{
     clearTimeout(timeoutId);
   }
@@ -7505,7 +7482,7 @@ async function loadBtcXauDetail(){
 }
 let btcxauLoadedOnce = false;
 function ensureBtcXauLoaded(){ if(!btcxauLoadedOnce){ btcxauLoadedOnce = true; loadBtcXauDetail(); } }
-window.addEventListener('resize', () => {
+skcOnResize(() => {
   if(document.querySelector('.indic-panel[data-indic="btcxau"]').style.display !== 'none') renderBtcXauChart();
 });
 document.querySelectorAll('#btcxauRangeFilter .tf-pill').forEach(btn => {
@@ -7528,7 +7505,7 @@ async function fetchAaplHistory(){
   const timeoutId = setTimeout(() => controller.abort(), 9000);
   let res;
   try{
-    res = await fetch(tdUrl('https://api.twelvedata.com/time_series?symbol=AAPL&interval=1day&outputsize=5000'), { signal: controller.signal });
+    res = await skcFetch(tdUrl('https://api.twelvedata.com/time_series?symbol=AAPL&interval=1day&outputsize=5000'), { signal: controller.signal });
   } finally{
     clearTimeout(timeoutId);
   }
@@ -7769,7 +7746,7 @@ async function loadBtcAaplDetail(){
 }
 let btcaaplLoadedOnce = false;
 function ensureBtcAaplLoaded(){ if(!btcaaplLoadedOnce){ btcaaplLoadedOnce = true; loadBtcAaplDetail(); } }
-window.addEventListener('resize', () => {
+skcOnResize(() => {
   if(document.querySelector('.indic-panel[data-indic="btcaapl"]').style.display !== 'none') renderBtcAaplChart();
 });
 document.querySelectorAll('#btcaaplRangeFilter .tf-pill').forEach(btn => {
@@ -7790,13 +7767,6 @@ function fmtUsd2(v){
 }
 // fmtHalvingPrice no cubre miles de millones (piensa en precio de un solo BTC) — este sí, para
 // totales grandes como el valor en USD de todo el Bitcoin en manos corporativas
-function fmtUsdBig(v){
-  if(v >= 1e12) return '$' + (v / 1e12).toFixed(2) + 'T';
-  if(v >= 1e9) return '$' + (v / 1e9).toFixed(2) + 'B';
-  if(v >= 1e6) return '$' + (v / 1e6).toFixed(1) + 'M';
-  if(v >= 1e3) return '$' + Math.round(v / 1e3) + 'K';
-  return '$' + Math.round(v);
-}
 /* ---- Coinbase Premium Index: gráfico de barras histórico (no un solo número), con
    temporalidades seleccionables. El premium en cada vela es la diferencia porcentual entre el
    cierre en Coinbase y el cierre en Binance para ese mismo momento — se necesita histórico real
@@ -7812,13 +7782,13 @@ let cbpActiveTf = '1h';
 let cbpLoadedOnce = false;
 function ensureCbpLoaded(){ if(!cbpLoadedOnce){ cbpLoadedOnce = true; loadCoinbasePremium(); } }
 async function fetchBinanceKlines(interval, limit){
-  const res = await fetch(`https://api.binance.com/api/v3/klines?symbol=BTCUSDT&interval=${interval}&limit=${limit}`);
+  const res = await skcFetch(`https://api.binance.com/api/v3/klines?symbol=BTCUSDT&interval=${interval}&limit=${limit}`);
   if(!res.ok) throw new Error('binance klines failed');
   const rows = await res.json();
   return rows.map(r => ({ t: r[0], c: parseFloat(r[4]) }));
 }
 async function fetchCoinbaseCandles(granularitySec, limit){
-  const res = await fetch(`https://api.exchange.coinbase.com/products/BTC-USD/candles?granularity=${granularitySec}`);
+  const res = await skcFetch(`https://api.exchange.coinbase.com/products/BTC-USD/candles?granularity=${granularitySec}`);
   if(!res.ok) throw new Error('coinbase candles failed');
   const rows = await res.json();
   return rows.map(r => ({ t: r[0] * 1000, c: r[4] })).sort((a, b) => a.t - b.t).slice(-limit);
@@ -8080,7 +8050,7 @@ function optionsOiParseInstrument(name){
   return { strike, expiryKey: parts[1], expiryDate, type: parts[3] === 'C' ? 'call' : 'put' };
 }
 async function fetchOptionsOiData(ccy){
-  const res = await fetch('https://www.deribit.com/api/v2/public/get_book_summary_by_currency?currency=' + ccy + '&kind=option');
+  const res = await skcFetch('https://www.deribit.com/api/v2/public/get_book_summary_by_currency?currency=' + ccy + '&kind=option');
   if(!res.ok) throw new Error('deribit http ' + res.status);
   const json = await res.json();
   const rows = [];
@@ -8376,7 +8346,7 @@ async function loadLsVolume(){
   cardsEl.style.display = 'none';
   try{
     const interval = LS_VOL_TF[lsVolActiveTf];
-    const res = await fetch(`https://fapi.binance.com/fapi/v1/klines?symbol=BTCUSDT&interval=${interval}&limit=1`);
+    const res = await skcFetch(`https://fapi.binance.com/fapi/v1/klines?symbol=BTCUSDT&interval=${interval}&limit=1`);
     if(!res.ok) throw new Error('binance klines failed');
     const rows = await res.json();
     const row = rows[rows.length - 1];
@@ -8420,7 +8390,7 @@ document.querySelectorAll('#lsVolTfRow .tf-pill').forEach(b => {
   });
 });
 async function fetchBinanceLsRatio(endpoint, period){
-  const res = await fetch(`https://fapi.binance.com/futures/data/${endpoint}?symbol=BTCUSDT&period=${period}&limit=1`);
+  const res = await skcFetch(`https://fapi.binance.com/futures/data/${endpoint}?symbol=BTCUSDT&period=${period}&limit=1`);
   if(!res.ok) throw new Error('binance ls failed');
   const rows = await res.json();
   const last = rows[rows.length - 1];
@@ -8428,7 +8398,7 @@ async function fetchBinanceLsRatio(endpoint, period){
   return parseFloat(last.longShortRatio);
 }
 async function fetchBybitLsRatio(period){
-  const res = await fetch(`https://api.bybit.com/v5/market/account-ratio?category=linear&symbol=BTCUSDT&period=${period}&limit=1`);
+  const res = await skcFetch(`https://api.bybit.com/v5/market/account-ratio?category=linear&symbol=BTCUSDT&period=${period}&limit=1`);
   if(!res.ok) throw new Error('bybit ls failed');
   const json = await res.json();
   const rows = json && json.result && json.result.list;
@@ -8543,7 +8513,7 @@ async function loadCorporateTreasuries(){
   const errorEl = document.getElementById('treasError');
   const contentEl = document.getElementById('treasContent');
   try{
-    const res = await fetch(cgUrl('https://api.coingecko.com/api/v3/companies/public_treasury/bitcoin'));
+    const res = await skcFetch(cgUrl('https://api.coingecko.com/api/v3/companies/public_treasury/bitcoin'));
     const data = await res.json();
     const companies = (data.companies || []).slice().sort((a, b) => b.total_holdings - a.total_holdings);
     if(!companies.length) throw new Error('sin empresas');
@@ -8701,4 +8671,112 @@ async function captureAndShare(elementId, filename){
 }
 document.getElementById('fngShareAllBtn').addEventListener('click', () => captureAndShare('fngCaptureAll', 'indice-miedo-codicia-skillcash.png'));
 
+/* ---- Reintento y refresco de los graficos (dic-2026) ----
+   Antes, si un grafico fallaba una vez, seguia dañado hasta recargar la pagina, y casi ninguno se actualizaba solo.
+   Ahora un reloj mira cada 5 s SOLO los paneles que se estan viendo:
+   - con error: pone el boton "Reintentar" y vuelve a intentar solo a los 8, 20, 45, 90 y despues cada 180 s;
+   - bien, pero cargado hace mas de 30 min: pide los datos otra vez. Si el pedido nuevo falla, se queda lo que habia.
+   Un indicador nuevo: sumarlo a INDIC_LOADERS y su memoria a INDIC_CACHES. */
+const INDIC_LOADERS = {
+  fng: loadFngDetail, halving: loadHalvingDetail, rainbow: loadRainbowDetail, ethlogreg: loadEthLogRegDetail, ethvwap: loadEthVwapDetail,
+  picycle: loadPiCycleDetail, pisomercado: loadMarketFloorDetail, ema200: loadEma200Detail, ciclosoporte: loadCicloSoporteDetail,
+  rsimensual: loadRsiDetail, sthmvrv: loadSthMvrvDetail, epochpl: loadEpochPlDetail, ma4y: loadMa4yDetail,
+  btcmacro: loadBtcMacroDetail, btctrends: loadBtcTrendsDetail, btcxau: loadBtcXauDetail, btcaapl: loadBtcAaplDetail,
+  total2: () => loadMcapEmaDetail('total2'), others: () => loadMcapEmaDetail('others'),
+  btcreturns: ensureBtcReturnsLoaded.reload, ethreturns: ensureEthReturnsLoaded.reload,
+  optionsoi: () => loadOptionsOi(optionsOiActiveCcy), treasuries: loadCorporateTreasuries,
+  cbpremium: () => loadCoinbasePremium(), longshort: () => Promise.all([loadLongShort(), loadLsVolume()]),
+};
+Object.keys(DOM_CHART_DEFS).forEach(id => {
+  INDIC_LOADERS[id] = () => Promise.all([DOM_LIVE_DEFS[id] ? loadDomLiveDetail(id) : null, loadDomChartDetail(id)]);
+});
+// estos se refrescan por su cuenta (cbpremium, longshort) o al recargar volverian a mostrar "Cargando" (los demas): solo reintento
+const INDIC_ONLY_RETRY = new Set(['cbpremium', 'longshort', 'fng', 'optionsoi', 'treasuries']);
+// memoria de cada fuente: [leer, escribir]
+const INDIC_CACHES = [
+  [() => halvingBtcHistory, v => { halvingBtcHistory = v; }], [() => ethLogRegHistory, v => { ethLogRegHistory = v; }],
+  [() => ethDailyLoadPromise, v => { ethDailyLoadPromise = v; }], [() => ethVwapHistory, v => { ethVwapHistory = v; }],
+  [() => costProdRawCache, v => { costProdRawCache = v; }], [() => marketFloorData, v => { marketFloorData = v; }],
+  [() => sthMvrvRawCache, v => { sthMvrvRawCache = v; }], [() => sthMvrvMergedCache, v => { sthMvrvMergedCache = v; }],
+  [() => epochPlRawCache, v => { epochPlRawCache = v; }], [() => epochPlMergedCache, v => { epochPlMergedCache = v; }],
+  [() => goldHistory, v => { goldHistory = v; }], [() => btcXauRows, v => { btcXauRows = v; }],
+  [() => aaplHistory, v => { aaplHistory = v; }], [() => btcAaplRows, v => { btcAaplRows = v; }],
+  [() => btcMacroSeries, v => { btcMacroSeries = v; }], [() => btcMacroPromise, v => { btcMacroPromise = v; }],
+  [() => btcTrendsSeries, v => { btcTrendsSeries = v; }], [() => btcTrendsPromise, v => { btcTrendsPromise = v; }],
+  [() => domAllRealSeries, v => { domAllRealSeries = v; }], [() => domAllRealFetchPromise, v => { domAllRealFetchPromise = v; }],
+  [() => domBtcRealSeries, v => { domBtcRealSeries = v; }], [() => domBtcRealPromise, v => { domBtcRealPromise = v; }],
+  [() => domUsdtRealSeries, v => { domUsdtRealSeries = v; }], [() => domUsdtRealPromise, v => { domUsdtRealPromise = v; }],
+  [() => domRatioRealSeries, v => { domRatioRealSeries = v; }], [() => domRatioRealPromise, v => { domRatioRealPromise = v; }],
+  [() => othersBtcRealSeries, v => { othersBtcRealSeries = v; }], [() => othersBtcRealPromise, v => { othersBtcRealPromise = v; }],
+  [() => ethBtcRealSeries, v => { ethBtcRealSeries = v; }], [() => ethBtcRealPromise, v => { ethBtcRealPromise = v; }],
+  [() => ethPmiRealSeries, v => { ethPmiRealSeries = v; }], [() => ethPmiRealPromise, v => { ethPmiRealPromise = v; }],
+  [() => altFeverRealSeries, v => { altFeverRealSeries = v; }], [() => altFeverRealPromise, v => { altFeverRealPromise = v; }],
+  [() => ethVsAltRealSeries, v => { ethVsAltRealSeries = v; }], [() => ethVsAltRealPromise, v => { ethVsAltRealPromise = v; }],
+  [() => cryptocapSeriesCache, v => { cryptocapSeriesCache = v || {}; }], [() => fredSeriesCache, v => { fredSeriesCache = v || {}; }],
+  [() => macroTvSeriesCache, v => { macroTvSeriesCache = v || {}; }], [() => googleTrendsSeriesCache, v => { googleTrendsSeriesCache = v || {}; }],
+  [() => mcapEmaMaps, v => { mcapEmaMaps = v || {}; }], [() => mcapEmaLoadPromises, v => { mcapEmaLoadPromises = v || {}; }],
+];
+macroStates.forEach(st => INDIC_CACHES.push([() => st.cache, v => { st.cache = v; }], [() => st.promise, v => { st.promise = v; }]));
 
+const INDIC_RETRY_S = [8, 20, 45, 90, 180], INDIC_REFRESH_MS = 30 * 60000;
+const indicWatch = {}; // { [id]: { okAt, tries, next } }
+let indicBusy = false;
+function indicPanel(id){ return document.querySelector('.indic-panel[data-indic="' + id + '"]'); }
+function indicFailed(id){
+  const p = indicPanel(id);
+  return !!p && [...p.querySelectorAll('[id$="Error"]')].some(e => e.offsetParent !== null);
+}
+function indicLoading(id){
+  const p = indicPanel(id);
+  return !!p && [...p.querySelectorAll('[id$="Loading"]')].some(e => e.offsetParent !== null);
+}
+async function indicRetry(id){
+  if(indicBusy) return;
+  indicBusy = true;
+  const w = indicWatch[id] || (indicWatch[id] = { okAt: 0, tries: 0, next: 0 });
+  w.next = Date.now() + INDIC_RETRY_S[Math.min(w.tries++, INDIC_RETRY_S.length - 1)] * 1000;
+  try{ await INDIC_LOADERS[id](); } catch(err){ /* el propio panel muestra el error */ }
+  indicBusy = false;
+}
+async function indicRefresh(ids){
+  if(indicBusy) return;
+  indicBusy = true;
+  const before = INDIC_CACHES.map(c => c[0]());
+  INDIC_CACHES.forEach(c => c[1](null));
+  let failed = false;
+  for(const id of ids){
+    try{ await INDIC_LOADERS[id](); } catch(err){ /* se revisa abajo */ }
+    if(indicFailed(id)) failed = true;
+    indicWatch[id].okAt = Date.now();
+  }
+  if(failed){ // sin conexion o fuente caida: vuelve lo que habia
+    INDIC_CACHES.forEach((c, i) => c[1](before[i]));
+    for(const id of ids){ try{ await INDIC_LOADERS[id](); } catch(err){ /* idem */ } }
+  }
+  indicBusy = false;
+}
+setInterval(() => {
+  if(document.hidden || indicBusy) return;
+  const now = Date.now(), old = [];
+  for(const id of Object.keys(INDIC_LOADERS)){
+    const p = indicPanel(id);
+    if(!p || p.offsetParent === null) continue;
+    const w = indicWatch[id] || (indicWatch[id] = { okAt: 0, tries: 0, next: 0 });
+    if(indicFailed(id)){
+      const box = [...p.querySelectorAll('[id$="Error"]')].find(e => e.offsetParent !== null);
+      if(!box.querySelector('.indic-retry')){
+        const btn = document.createElement('button');
+        btn.type = 'button'; btn.className = 'cal-empty-btn indic-retry'; btn.textContent = 'Reintentar';
+        btn.addEventListener('click', () => { btn.textContent = 'Cargando…'; indicRetry(id).then(() => { btn.textContent = 'Reintentar'; }); });
+        box.appendChild(btn);
+      }
+      if(!w.next) w.next = now + INDIC_RETRY_S[0] * 1000;
+      else if(now >= w.next){ indicRetry(id); return; }
+    } else if(!indicLoading(id)){
+      w.tries = 0; w.next = 0;
+      if(!w.okAt) w.okAt = now;
+      else if(now - w.okAt > INDIC_REFRESH_MS && !INDIC_ONLY_RETRY.has(id)) old.push(id);
+    }
+  }
+  if(old.length) indicRefresh(old);
+}, 2000);

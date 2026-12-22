@@ -294,6 +294,19 @@ function returnEconCalendarHome(){
   const grid = document.querySelector('#eventsCalendarBlock .events-grid');
   if(card && grid) grid.appendChild(card);
 }
+// (dic-2026, velocidad) la portada NO baja de entrada el modulo de indicadores (el mas pesado, ~1/4 de todo el codigo):
+// llega solo despues de que la pagina ya esta lista, o en el acto si alguien toca Sonar de Mercado / Mi Arrecife antes.
+// Devuelve true si ya esta; si no, lo pide y ejecuta `run` cuando llegue. index.html define window.SKC_INDIC_SRC (build_pages.py).
+let skcIndicReady = false;
+function skcNeedIndic(run){
+  if(!window.SKC_INDIC_SRC || skcIndicReady) return true;
+  loadScriptOnce(window.SKC_INDIC_SRC).then(() => { skcIndicReady = true; if(run) run(); },
+    () => { if(run) showWipToast('⚠️ No se pudo cargar. Revisa tu conexión e intenta de nuevo.'); });
+  return false;
+}
+window.addEventListener('load', () => { setTimeout(() => {
+  if('requestIdleCallback' in window) requestIdleCallback(() => skcNeedIndic(), { timeout: 2500 }); else skcNeedIndic();
+}, 1200); });
 function showCategoryDetail(cat){
   // pagina propia que no tiene esta categoria: ir a su URL real (ver skcPageHas)
   if(!skcPageHas(cat === 'indicadores' ? 'indicadores' : 'categories', cat)){ skcGoTo(routePathForCategory(cat)); return; }
@@ -312,6 +325,7 @@ function showCategoryDetail(cat){
     showWipToast('🔒 Todavía estamos construyendo esto — vuelve pronto.');
     return;
   }
+  if((cat === 'indicadores' || cat === 'portafolio') && !skcNeedIndic(() => showCategoryDetail(cat))) return;
   if(cat !== 'indicadores') returnEconCalendarHome();
   // si la seccion viene "dormida" (ver hydrateLazySection), se despierta antes de mostrarla
   hydrateLazySection(document.querySelector('.tool-section[data-category="' + cat + '"]'));
@@ -843,6 +857,7 @@ function renderIndicSubtabs(group){
 let currentIndicGroup = null;
 function jumpToIndicator(id){
   if(!skcPageHas('indicadores')){ skcGoTo(routePathForIndicator(id)); return; }
+  if(!skcNeedIndic(() => jumpToIndicator(id))) return;
   // entrar a un indicador siempre debe verse desde arriba — sin esto, un click hecho desde la
   // Guía (que es una página larga) o desde Favoritos hereda el scroll que traía esa página y
   // puede aterrizar a mitad del panel nuevo (más corto), mostrando solo las tarjetas/disclaimer

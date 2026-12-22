@@ -10,7 +10,7 @@ async function loadMarketDominance(){
   const usdtValueEl = document.getElementById('usdtDomValue');
   const usdtSubEl = document.getElementById('usdtDomSub');
   try{
-    const res = await fetch(cgUrl('https://api.coingecko.com/api/v3/global'));
+    const res = await skcFetch(cgUrl('https://api.coingecko.com/api/v3/global'));
     const json = await res.json();
     const pct = json.data && json.data.market_cap_percentage;
     if(!pct) throw new Error('sin datos');
@@ -45,8 +45,10 @@ async function loadMarketDominance(){
   }
   updateDominanceTimestampLabel();
 }
-loadMarketDominance();
-setInterval(loadMarketDominance, 1800000); // se refresca solo cada 30 minutos
+// este tablero solo se ve en la portada: en las paginas propias no se pide nada
+const skcEnPortada = !window.SKC_PAGE || !!window.SKC_PAGE.home;
+if(skcEnPortada) loadMarketDominance();
+if(skcEnPortada) setInterval(loadMarketDominance, 1800000); // se refresca solo cada 30 minutos
 
 /* ---- minigráficos de 30 días + variación % de Dominancia BTC/USDT (duodécima vuelta,
    28-nov-2026: Juan pidió que el % y el gráfico de ambas Dominancias fueran de 30 días en vez
@@ -99,12 +101,18 @@ function monotoneSvgPath(points){
   }
   return path;
 }
+// solo los ultimos `n` dias de una serie (minigraficos de 30 dias de la portada: antes bajaban los ~8 años completos)
+async function fetchCryptocapRecent(symbolFull, n){
+  const r = await sbClient.from('cryptocap_history').select('datetime,close').eq('symbol', symbolFull).order('datetime', { ascending: false }).limit(n);
+  if(r.error) throw r.error;
+  return (r.data || []).reverse().map(p => ({ t: Date.parse(p.datetime), c: Number(p.close) })).filter(p => isFinite(p.t) && isFinite(p.c));
+}
 async function renderDomSparkline(svgId, changeElId, symbolFull){
   const svgEl = document.getElementById(svgId);
   const changeEl = document.getElementById(changeElId);
   if(!svgEl || !changeEl) return;
   try{
-    const series = await fetchCryptocapSeries(symbolFull);
+    const series = await fetchCryptocapRecent(symbolFull, 31);
     if(!series || series.length < 2) return;
     // 31 puntos diarios = 30 días de variación (de hoy a hace 30 días) - antes eran 8 puntos (7d),
     // Juan pidió que tanto el % como el minigráfico reflejen los últimos 30 días (28-nov-2026)
@@ -133,34 +141,31 @@ function loadDominanceSparklines(){
   renderDomSparkline('btcDomSpark', 'btcDomChange', 'CRYPTOCAP:BTC.D');
   renderDomSparkline('usdtDomSpark', 'usdtDomChange', 'CRYPTOCAP:USDT.D');
 }
-loadDominanceSparklines();
+if(skcEnPortada) loadDominanceSparklines();
 
 /* ---- logos reales de BTC/USDT (una sola vez - no cambian, así que no hace falta refrescarlos) ----
    Mismo endpoint de CoinGecko que ya usa el resto del sitio (coins/markets), pidiendo solo estos
    2 ids puntuales - no es una API nueva, es la misma que loadMarketDominance/fetchCryptoPriceUSD. */
 async function loadDominanceLogos(){
   try{
-    const res = await fetch(cgUrl('https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&ids=bitcoin,tether'));
-    const rows = await res.json();
-    const byId = {};
-    (rows || []).forEach(r => { byId[r.id] = r; });
+    const byId = await skcCoinLogos(['bitcoin', 'tether']);
     [['bitcoin', 'btcLogoImg'], ['tether', 'usdtLogoImg']].forEach(([coinId, imgId]) => {
-      const coin = byId[coinId];
+      const logo = byId[coinId];
       const img = document.getElementById(imgId);
-      if(coin && coin.image && img){
+      if(logo && img){
         img.addEventListener('load', () => {
           img.classList.add('loaded');
           const wrap = img.closest('.dom-card-logo-wrap');
           if(wrap) wrap.classList.add('has-img');
         }, { once: true });
-        img.src = coin.image;
+        img.src = logo.replace('/small/', '/large/');
       }
     });
   } catch(err){
     // sin logos reales disponibles ahora - se queda el ícono de contorno ya existente
   }
 }
-loadDominanceLogos();
+if(skcEnPortada) loadDominanceLogos();
 
 /* ---- relojito "actualizado hace X min" — matemática pura, no vuelve a pedir el dato ---- */
 function updateDominanceTimestampLabel(){

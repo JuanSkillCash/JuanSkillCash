@@ -34,7 +34,7 @@
      imagen no puede ejecutar JS ni mandar datos a otro lado (a diferencia de script-src/connect-src,
      que siguen siendo listas exactas), asi que abrir solo img-src no afloja la proteccion real de
      este CSP contra XSS/exfiltracion. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://s3.tradingview.com https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: https:; connect-src 'self' https://skillcash-api-proxy.juanchodigital86.workers.dev https://skillcash-youtube-live.juanchodigital86.workers.dev https://skillcash-noticias.juanchodigital86.workers.dev https://skillcash-calendario.juanchodigital86.workers.dev https://nbvgyouzjscwtfukzxok.supabase.co https://api.alternative.me https://api.binance.com wss://stream.binance.com:9443 https://api.blockchain.info https://api.bybit.com https://api.dexscreener.com https://api.exchange.coinbase.com https://api.hyperliquid.xyz wss://api.hyperliquid.xyz https://api.llama.fi https://fapi.binance.com https://www.deribit.com https://api.gopluslabs.io https://community-api.coinmetrics.io https://api.coingecko.com https://api.bitget.com; frame-src 'self' https://cryptobubbles.net https://www.tradingview.com https://s3.tradingview.com https://www.tradingview-widget.com https://s.tradingview.com https://www.youtube.com https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://s3.tradingview.com https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: https:; connect-src 'self' wss://data-stream.binance.vision https://skillcash-api-proxy.juanchodigital86.workers.dev https://skillcash-youtube-live.juanchodigital86.workers.dev https://skillcash-noticias.juanchodigital86.workers.dev https://skillcash-calendario.juanchodigital86.workers.dev https://nbvgyouzjscwtfukzxok.supabase.co https://api.alternative.me https://api.binance.com wss://stream.binance.com:9443 https://api.blockchain.info https://api.bybit.com https://api.dexscreener.com https://api.exchange.coinbase.com https://api.hyperliquid.xyz wss://api.hyperliquid.xyz https://api.llama.fi https://fapi.binance.com https://www.deribit.com https://api.gopluslabs.io https://community-api.coinmetrics.io https://api.coingecko.com https://api.bitget.com; frame-src 'self' https://cryptobubbles.net https://www.tradingview.com https://s3.tradingview.com https://www.tradingview-widget.com https://s.tradingview.com https://www.youtube.com https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>Costo base institucional – SkillCash Tools</title>
 <link rel="canonical" href="https://juanskillcash.com/indicadores/costo-base-institucional">
@@ -86,36 +86,39 @@
 <link rel="preconnect" href="https://skillcash-api-proxy.juanchodigital86.workers.dev">
 <link rel="preconnect" href="https://skillcash-youtube-live.juanchodigital86.workers.dev">
 <link rel="preconnect" href="https://nbvgyouzjscwtfukzxok.supabase.co">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:ital,wght@0,600;0,700;0,800;0,900;1,900&family=Space+Grotesk:wght@300;400;500;600;700&family=Caveat:wght@600;700&family=Space+Mono:wght@400;700&family=Bungee&family=Press+Start+2P&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/css/app.css?v=6d924b67">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:ital,wght@0,600;0,700;0,800;0,900;1,900&family=Space+Grotesk:wght@300;400;500;600;700&family=Caveat:wght@600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<!-- letras del juego de Sharkoins: no frenan la pagina (se aplican cuando ya cargo) -->
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Press+Start+2P&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="/assets/css/app.css?v=14aa6af8">
 <!-- (dic-2026, velocidad) los <script src> de abajo viven al FINAL del body, y medido en un
      celular gama media el navegador recien los descubria ~2 s despues de recibir el HTML (el
      preload scanner no alcanzaba a llegar hasta alla mientras se armaba la pagina). Estas
-     lineas le dicen que los empiece a bajar YA, en paralelo. OJO: el ?v= de cada una tiene que
+     lineas le dicen que los empiece a bajar ya, con prioridad BAJA: primero el CSS, las letras y
+     la foto del fondo, que es lo que se ve. OJO: el ?v= de cada una tiene que
      ser IGUAL al de su <script src> mas abajo; si no coinciden no se rompe nada, solo se pierde
      la ventaja (y el navegador baja el archivo dos veces). supabase-js ya tiene su propio
      preload mas arriba. -->
 <!-- app-modules:preload:start -->
-<link rel="preload" as="script" href="/assets/js/app/01-core-01-base.js?v=7f090ba0">
-<link rel="preload" as="script" href="/assets/js/app/01b-core-utils.js?v=2d09730b">
-<link rel="preload" as="script" href="/assets/js/app/03b-core-frases.js?v=9c0e7738">
-<link rel="preload" as="script" href="/assets/js/app/04-core-02-buscador.js?v=64d8c8bf">
-<link rel="preload" as="script" href="/assets/js/app/05-core-03-precios.js?v=916d561c">
-<link rel="preload" as="script" href="/assets/js/app/06-core-supabase.js?v=f06fb824">
-<link rel="preload" as="script" href="/assets/js/app/07-core-04-cuenta.js?v=191107ae">
-<link rel="preload" as="script" href="/assets/js/app/26b-core-fng.js?v=45e0f075">
-<link rel="preload" as="script" href="/assets/js/app/27-indicadores.js?v=11780c5b">
-<link rel="preload" as="script" href="/assets/js/app/28-core-05-panorama.js?v=bf3bf6a5">
-<link rel="preload" as="script" href="/assets/js/app/29-core-06-extras.js?v=45120b61">
-<link rel="preload" as="script" href="/assets/js/app/29c-core-06b-extras.js?v=e62fff8b">
-<link rel="preload" as="script" href="/assets/js/app/29d-core-06c-progreso.js?v=38efdbff">
-<link rel="preload" as="script" href="/assets/js/app/30-core-07-arranque.js?v=15cddd6f">
+<link rel="preload" as="script" href="/assets/js/app/01-core-01-base.js?v=cd3ee43f" fetchpriority="low">
+<link rel="preload" as="script" href="/assets/js/app/01b-core-utils.js?v=bf5d4f11" fetchpriority="low">
+<link rel="preload" as="script" href="/assets/js/app/03b-core-frases.js?v=9c0e7738" fetchpriority="low">
+<link rel="preload" as="script" href="/assets/js/app/04-core-02-buscador.js?v=64d8c8bf" fetchpriority="low">
+<link rel="preload" as="script" href="/assets/js/app/05-core-03-precios.js?v=916d561c" fetchpriority="low">
+<link rel="preload" as="script" href="/assets/js/app/06-core-supabase.js?v=8f5dbdb9" fetchpriority="low">
+<link rel="preload" as="script" href="/assets/js/app/07-core-04-cuenta.js?v=191107ae" fetchpriority="low">
+<link rel="preload" as="script" href="/assets/js/app/26b-core-fng.js?v=e9053114" fetchpriority="low">
+<link rel="preload" as="script" href="/assets/js/app/27-indicadores.js?v=18068a81" fetchpriority="low">
+<link rel="preload" as="script" href="/assets/js/app/28-core-05-panorama.js?v=9ccb3f80" fetchpriority="low">
+<link rel="preload" as="script" href="/assets/js/app/29-core-06-extras.js?v=45120b61" fetchpriority="low">
+<link rel="preload" as="script" href="/assets/js/app/29c-core-06b-extras.js?v=e62fff8b" fetchpriority="low">
+<link rel="preload" as="script" href="/assets/js/app/29d-core-06c-progreso.js?v=38efdbff" fetchpriority="low">
+<link rel="preload" as="script" href="/assets/js/app/30-core-07-arranque.js?v=15cddd6f" fetchpriority="low">
 <!-- app-modules:preload:end -->
-<link rel="preload" as="script" href="/assets/js/hero-progress.js?v=1">
-<link rel="preload" as="script" href="/assets/js/icons.js?v=5">
-<link rel="preload" as="script" href="/assets/js/community.js?v=2">
-<link rel="preload" as="script" href="/assets/js/admin.js?v=1">
-<link rel="preload" as="script" href="/assets/js/tarjetas-magicas.js?v=1">
+<link rel="preload" as="script" href="/assets/js/hero-progress.js?v=1" fetchpriority="low">
+<link rel="preload" as="script" href="/assets/js/icons.js?v=5" fetchpriority="low">
+<link rel="preload" as="script" href="/assets/js/community.js?v=2" fetchpriority="low">
+<link rel="preload" as="script" href="/assets/js/admin.js?v=1" fetchpriority="low">
+<link rel="preload" as="script" href="/assets/js/tarjetas-magicas.js?v=1" fetchpriority="low">
 <style>/* se queda inline: url(#...) en un .css externo no encuentra el filtro SVG de la pagina */
 .pred-result-stamp{filter:url(#predStampTexture)}</style>
 <script>
@@ -188,6 +191,7 @@
   } catch(e) {}
 })();
 </script>
+<style>#categoryOverviewGrid,#marketDashboardBlock,#favoritesSection,.hero-mascot,.crypto-ticker{display:none!important}</style>
 </head>
 <body data-skillcash-adn="skillcash-forge" data-origen="Charly19">
 <div class="skc-ocean" aria-hidden="true"></div>
@@ -606,6 +610,19 @@
       </button>
 
     </nav>
+    <script>
+    /* el menu nace plegado (igual que lo deja filterSidebarNav(null) al arrancar): si no, se alcanza a ver
+       desplegado y todo salta cuando llega el codigo */
+    (function(){
+      var el = document.querySelector('#sidebar .sb-nav').firstElementChild, plegar = false;
+      for(; el; el = el.nextElementSibling){
+        if(el.classList.contains('sb-cat-label')){
+          plegar = !el.classList.contains('sb-cat-label-static');
+          if(plegar && el.dataset.category !== '__herramientas') el.classList.add('collapsed');
+        } else if(plegar) el.style.display = 'none';
+      }
+    })();
+    </script>
 
     <nav class="indic-mobile-nav" id="indicMobileNav">
       <button type="button" class="sb-item" id="indicMobileBackBtn">
@@ -2081,18 +2098,48 @@
         }).join('');
       }
 
+      // el codigo comun (escapeHtml, skcFetch, la base de datos) llega al final de la pagina
+      var domListo = document.readyState !== 'loading' ? Promise.resolve()
+        : new Promise(function(r){ document.addEventListener('DOMContentLoaded', r, { once: true }); });
+      function pintaCategoria(category, items){
+        allItems[category] = items.map(function(it){ return Object.assign({ cat: category }, it); });
+        renderNews(lists[category], allItems[category]);
+        renderDetailView();
+      }
+      // las mismas noticias ya quedan guardadas en la base cada 30 min: salen en menos de 1 s mientras el
+      // Worker (que a veces tarda ~5 s porque lee los medios y traduce) manda la lista del momento
+      function noticiasGuardadas(category){
+        var desde = new Date(Date.now() - 2 * 86400000).toISOString();
+        return Promise.resolve(sbClient.from('news_archive')
+          .select('title,link,source,published_at,resumen,resumen_largo,imagen,sentimiento')
+          .eq('category', category).gte('published_at', desde)
+          .order('published_at', { ascending: false }).limit(8)
+        ).then(function(r){
+          return (r.data || []).map(function(n){
+            return { title: n.title, link: n.link, source: n.source, publishedAt: Date.parse(n.published_at) || null,
+              resumen: n.resumen, resumenLargo: n.resumen_largo, imagen: n.imagen, sentimiento: n.sentimiento };
+          });
+        });
+      }
       function loadCategory(category){
         var listEl = lists[category];
         if(!listEl || loaded[category]) return;
         loaded[category] = true;
-        fetch(EVENTS_NEWS_URL + '?category=' + category)
-          .then(function(r){ return r.json(); })
+        var delWorker = false;
+        var worker = domListo.then(function(){ return skcFetch(EVENTS_NEWS_URL + '?category=' + category, undefined, 25000); })
+          .then(function(r){ if(!r.ok) throw new Error('noticias ' + r.status); return r.json(); })
           .then(function(data){
-            allItems[category] = (data.items || []).map(function(it){ return Object.assign({ cat: category }, it); });
-            renderNews(listEl, allItems[category]);
-            renderDetailView();
-          })
-          .catch(function(){ listEl.innerHTML = newsEmptyHtml(); });
+            if(!data.items || !data.items.length) throw new Error('noticias vacias');
+            delWorker = true;
+            pintaCategoria(category, data.items);
+          });
+        var guardadas = domListo.then(function(){ return noticiasGuardadas(category); })
+          .then(function(items){ if(!delWorker && items.length) pintaCategoria(category, items); });
+        Promise.allSettled([worker, guardadas]).then(function(){
+          if(allItems[category].length) return;
+          listEl.innerHTML = newsEmptyHtml();
+          loaded[category] = false; // al volver a entrar se intenta otra vez
+        });
       }
       // mismo motivo que ensureEventsCalendarLoaded (ver más arriba, calendario económico): Mi
       // Arrecife mueve cada .events-card a otra parte del DOM, y el IntersectionObserver de abajo
@@ -2477,11 +2524,12 @@
                       <div class="pred-stub-tear"></div>
                     </div>
                     <div class="pred-body">
-                      <span class="pred-stamp open">Abierta</span>
+                      <span class="pred-stamp fail">Fallida</span>
                       <div class="pred-coin">🟠 BTC — Mínimo 2026</div>
                       <div class="pred-text">El mínimo de BTC en 2026 estará entre $55,000 y $60,000.</div>
                       <div class="pred-price">$55K – $60K</div>
-                      <div class="pred-note open">Hecha el 3 de febrero de 2026 — sigue abierta, el precio todavía podría volver a bajar dentro del año.</div>
+                      <div class="pred-result-stamp-wrap"><div class="pred-result-stamp fail">Fallido</div></div>
+                      <div class="pred-note fail">Resultado: BTC perdió los $55,000 el 3 de diciembre de 2026 y bajó hasta <b>$40,833</b> el día 5 — quedó <b>$14,167</b> por debajo del rango.</div>
                     </div>
                   </div>
 
@@ -2496,11 +2544,12 @@
                       <div class="pred-stub-tear"></div>
                     </div>
                     <div class="pred-body">
-                      <span class="pred-stamp open">Abierta</span>
+                      <span class="pred-stamp fail">Fallida</span>
                       <div class="pred-coin">🟠 BTC — Confirmación de mínimo</div>
                       <div class="pred-text">El mínimo de ~$57,000 del 1 de julio de 2026 fue el piso de este ciclo.</div>
                       <div class="pred-price">~$57K</div>
-                      <div class="pred-note open">Hecha el 12 de agosto de 2026 — sigue abierta por si el precio vuelve a bajar del mínimo confirmado.</div>
+                      <div class="pred-result-stamp-wrap"><div class="pred-result-stamp fail">Fallido</div></div>
+                      <div class="pred-note fail">Resultado: BTC rompió ese mínimo el 20 de noviembre de 2026 y siguió bajando hasta <b>$40,833</b> el 5 de diciembre.</div>
                     </div>
                   </div>
 
@@ -5831,16 +5880,16 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2"></script>
 <script>window.SKC_PAGE = {"tools": [], "categories": ["indicadores"], "indicadores": true, "home": false};</script>
 <!-- app-modules:script:start -->
-<script src="/assets/js/app/01-core-01-base.js?v=7f090ba0"></script>
-<script src="/assets/js/app/01b-core-utils.js?v=2d09730b"></script>
+<script src="/assets/js/app/01-core-01-base.js?v=cd3ee43f"></script>
+<script src="/assets/js/app/01b-core-utils.js?v=bf5d4f11"></script>
 <script src="/assets/js/app/03b-core-frases.js?v=9c0e7738"></script>
 <script src="/assets/js/app/04-core-02-buscador.js?v=64d8c8bf"></script>
 <script src="/assets/js/app/05-core-03-precios.js?v=916d561c"></script>
-<script src="/assets/js/app/06-core-supabase.js?v=f06fb824"></script>
+<script src="/assets/js/app/06-core-supabase.js?v=8f5dbdb9"></script>
 <script src="/assets/js/app/07-core-04-cuenta.js?v=191107ae"></script>
-<script src="/assets/js/app/26b-core-fng.js?v=45e0f075"></script>
-<script src="/assets/js/app/27-indicadores.js?v=11780c5b"></script>
-<script src="/assets/js/app/28-core-05-panorama.js?v=bf3bf6a5"></script>
+<script src="/assets/js/app/26b-core-fng.js?v=e9053114"></script>
+<script src="/assets/js/app/27-indicadores.js?v=18068a81"></script>
+<script src="/assets/js/app/28-core-05-panorama.js?v=9ccb3f80"></script>
 <script src="/assets/js/app/29-core-06-extras.js?v=45120b61"></script>
 <script src="/assets/js/app/29c-core-06b-extras.js?v=e62fff8b"></script>
 <script src="/assets/js/app/29d-core-06c-progreso.js?v=38efdbff"></script>
@@ -5870,35 +5919,15 @@
     track.innerHTML = html + html;
     // los íconos se traen de CoinGecko (mismo catálogo que ya usa el resto del sitio) en
     // vez de coincap.io, que no tiene bien las monedas meme nuevas ni el logo actual de 1inch.
-    // se cachean en localStorage para siempre, así este navegador solo pide la lista UNA vez
-    // en total (no en cada carga de página) — si algún ícono cambia, hay que borrar la llave
-    // 'skc_ticker_icons_v1' de localStorage (o subir la versión del nombre) para forzar un refresh
-    var CACHE_KEY = 'skc_ticker_icons_v3'; // v3: ahora guarda la version "small" (antes "large")
+    // skcCoinLogos (01b-core-utils.js) los guarda en el navegador y junta en UN solo pedido los
+    // de toda la pagina. "small" pesa bastante menos que "large" y a 20x20px se ve igual
     function applyIcons(imgById){
       track.querySelectorAll('img[data-cid]').forEach(function(img){
         var url = imgById[img.dataset.cid];
         if(url) img.src = url;
       });
     }
-    var cached = null;
-    try{ cached = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null'); } catch(e){}
-    if(cached){
-      applyIcons(cached);
-    } else if(typeof cgUrl === 'function'){
-      var ids = coins.map(function(c){ return c[2]; }).join(',');
-      fetch(cgUrl('https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&ids=' + encodeURIComponent(ids)))
-        .then(function(r){ return r.json(); })
-        .then(function(list){
-          var imgById = {};
-          // CoinGecko manda por defecto la version "large" del logo - de sobra para un icono
-          // que se ve a 20x20px (56 monedas x esa diferencia de peso sí se nota). "small" pesa
-          // bastante menos y se ve igual de nitido a este tamaño
-          (list || []).forEach(function(c){ imgById[c.id] = (c.image || '').replace('/large/', '/small/'); });
-          applyIcons(imgById);
-          try{ localStorage.setItem(CACHE_KEY, JSON.stringify(imgById)); } catch(e){}
-        })
-        .catch(function(){});
-    }
+    skcCoinLogos(coins.map(function(c){ return c[2]; })).then(applyIcons).catch(function(){});
   }
 })();
 </script>
@@ -6183,7 +6212,7 @@
    + NASDAQ/S&P 500/Russell 2000, con una captura marcando toda la franja superior de la
    pagina, y pidio explicitamente que sea EN VIVO (no un numero fijo) y usar Binance.
    - Cripto: un solo websocket combinado a Binance (stream publico, sin llave, sin limite de
-     peticiones) - "en vivo" de verdad, cada operacion que pasa en Binance actualiza el precio.
+     peticiones), un precio por segundo por moneda.
    - Los 3 indices NO existen en Binance (no son cripto) - se reusa el mismo mecanismo de proxy
      de ETFs + Twelve Data que ya usa el resto del sitio (QQQ/SPY/IWM × su "scale" para
      aproximar el valor real del indice, ver ASSET_CATEGORIES mas arriba) y se refresca cada
@@ -6255,22 +6284,19 @@
   (function loadTickerCryptoIcons(){
     var ids = PRICE_TICKER_ITEMS.filter(function(i){ return i.cgId; }).map(function(i){ return i.cgId; });
     if(!ids.length) return;
-    fetch(cgUrl('https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&ids=' + ids.join(',')))
-      .then(function(res){ return res.json(); })
-      .then(function(rows){
-        var byId = {};
-        (rows || []).forEach(function(r){ byId[r.id] = r; });
+    skcCoinLogos(ids)
+      .then(function(byId){
         PRICE_TICKER_ITEMS.forEach(function(item){
           if(!item.cgId) return;
-          var coin = byId[item.cgId];
+          var logo = byId[item.cgId];
           var img = document.getElementById('ptIcon-' + item.key);
-          if(coin && coin.image && img){
+          if(logo && img){
             img.addEventListener('load', function(){
               img.classList.add('loaded');
               var wrap = img.closest('.price-ticker-icon-wrap');
               if(wrap) wrap.classList.add('has-img');
             }, { once:true });
-            img.src = coin.image;
+            img.src = logo;
           }
         });
       })
@@ -6290,40 +6316,62 @@
     }
   }
 
-  // ---- cripto: un websocket INDEPENDIENTE por simbolo (no uno combinado para los 4) - si
-  // Binance llegara a renombrar/deslistar un simbolo nuevo como HYPEUSDT, ese socket se queda
-  // reintentando solo el suyo, sin tumbar BTC/ETH/SOL con el. Cada uno con reconexion
-  // automatica (Binance cierra sockets inactivos de vez en cuando, y en movil se pierde la
-  // conexion al cambiar de red o de pantalla) y backoff simple para no martillar el servidor
-  // si esta realmente caido.
+  // ---- cripto: UN solo canal de Binance para las 3 (antes era una conexion por moneda). Si se cae o
+  // se queda callado (en celular pasa al cambiar de red: "conectado" pero sin mandar nada), se abre otro,
+  // alternando entre las dos direcciones oficiales de Binance; y mientras no llega nada, el precio se
+  // pide cada 20 s a Bitget para que la cinta nunca se quede quieta.
   var cryptoItems = PRICE_TICKER_ITEMS.filter(function(i){ return i.kind === 'crypto'; });
-  function connectBinanceSymbol(item){
-    var retryMs = 2000, ws = null, reconnectTimer = null;
-    function scheduleReconnect(){
-      if(reconnectTimer) return;
-      reconnectTimer = setTimeout(function(){
-        reconnectTimer = null;
-        retryMs = Math.min(retryMs * 1.5, 30000);
-        connect();
-      }, retryMs);
-    }
-    function connect(){
-      try{ ws = new WebSocket('wss://stream.binance.com:9443/ws/' + item.binance + '@ticker'); }
-      catch(err){ scheduleReconnect(); return; }
-      ws.onopen = function(){ retryMs = 2000; };
-      ws.onmessage = function(ev){
-        try{
-          var d = JSON.parse(ev.data);
-          var price = parseFloat(d.c), pct = parseFloat(d.P);
-          if(isFinite(price)) setItem(item.key, '$' + formatPrice(price), isFinite(pct) ? pct : undefined);
-        }catch(err){ /* mensaje raro - llega el siguiente en menos de un segundo, se ignora */ }
-      };
-      ws.onerror = function(){ if(ws) ws.close(); };
-      ws.onclose = scheduleReconnect;
-    }
-    connect();
+  var bnHosts = ['wss://stream.binance.com:9443', 'wss://data-stream.binance.vision'];
+  var bnWs = null, bnIntento = 0, bnUltimo = 0, bnAbierto = 0, bnTimer = null, bnRespaldo = 0;
+  var bnPorSimbolo = {};
+  cryptoItems.forEach(function(i){ bnPorSimbolo[i.binance.toUpperCase()] = i; });
+  function bnConecta(){
+    clearTimeout(bnTimer); bnTimer = null;
+    if(bnWs){ bnWs.onclose = bnWs.onmessage = bnWs.onerror = null; try{ bnWs.close(); }catch(e){} bnWs = null; }
+    var ws;
+    bnAbierto = Date.now();
+    try{ ws = new WebSocket(bnHosts[bnIntento % bnHosts.length] + '/stream?streams=' + cryptoItems.map(function(i){ return i.binance + '@miniTicker'; }).join('/')); }
+    catch(err){ bnReintenta(); return; }
+    bnWs = ws;
+    ws.onmessage = function(ev){
+      try{
+        var d = JSON.parse(ev.data).data, item = bnPorSimbolo[d.s];
+        var price = parseFloat(d.c), open = parseFloat(d.o);
+        if(!item || !isFinite(price)) return;
+        bnUltimo = Date.now(); bnIntento = 0;
+        setItem(item.key, '$' + formatPrice(price), open > 0 ? (price - open) / open * 100 : undefined);
+      }catch(err){ /* mensaje raro - llega el siguiente en un segundo, se ignora */ }
+    };
+    ws.onclose = bnReintenta;
+    ws.onerror = function(){ try{ ws.close(); }catch(e){} };
   }
-  cryptoItems.forEach(connectBinanceSymbol);
+  function bnReintenta(){
+    if(bnTimer) return;
+    bnTimer = setTimeout(bnConecta, Math.min(1500 * Math.pow(1.6, bnIntento), 30000));
+    bnIntento++;
+  }
+  function bnPideRespaldo(){
+    bnRespaldo = Date.now();
+    cryptoItems.forEach(function(item){
+      skcFetch('https://api.bitget.com/api/v2/spot/market/tickers?symbol=' + item.binance.toUpperCase(), undefined, 8000)
+        .then(function(r){ return r.json(); })
+        .then(function(j){
+          var t = j && j.data && j.data[0], price = t && parseFloat(t.lastPr);
+          if(!t || !isFinite(price) || Date.now() - bnUltimo < 15000) return; // ya volvio el canal en vivo
+          setItem(item.key, '$' + formatPrice(price), parseFloat(t.change24h) * 100);
+        }).catch(function(){ /* se reintenta en la proxima vuelta */ });
+    });
+  }
+  bnConecta();
+  setInterval(function(){
+    if(document.hidden) return;
+    var callado = Date.now() - Math.max(bnUltimo, bnAbierto);
+    if(callado > 15000 && !bnTimer){ bnIntento++; bnConecta(); }
+    if(Date.now() - bnUltimo > 12000 && Date.now() - bnRespaldo > 20000) bnPideRespaldo();
+  }, 4000);
+  document.addEventListener('visibilitychange', function(){
+    if(!document.hidden && Date.now() - bnUltimo > 15000){ bnIntento = 0; bnConecta(); }
+  });
 
   // ---- indices: ver comentario de arriba - refresca cada 45s, una sola peticion con los 3 ----
   // Juan reporto NASDAQ/S&P en "—" (captura 19-nov-2026): la clave de Twelve Data es UNA sola,
