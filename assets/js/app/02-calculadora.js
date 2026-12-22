@@ -11,6 +11,7 @@ const closeCalc = document.getElementById('closeCalc');
 function openModal(){
   openModalGeneric(calcModal, calcPanel, closeCalc);
   setFuturesMode('usdtm'); // siempre abre en USDT-M, recalcula por si cambiaron los defaults
+  setRandomPromoText('promoTextFut');
 }
 function closeModal(){
   closeModalGeneric(calcModal);
@@ -30,6 +31,106 @@ let addMarginRows = [];
 
 const DEFAULTS = { entry: 0.01362, capital: 100, sl: 12, tp: 25, lev: 3, dir: 'long' };
 
+/* ---- break-even y comisiones (dic-2026: antes eran dos calculadoras aparte) ----
+   Un solo juego de campos (#futFeesIn / #futFeesOut / #futFeesMonth) que setFuturesMode() muda entre
+   USDT-M y Coin-M. En USDT-M la comision se cobra en USDT sobre el valor de la posicion en ese momento;
+   en Coin-M se cobra en la moneda, por eso las dos formulas del break-even no son iguales. */
+const FUT_FEES_KEY = 'skc-fut-comisiones', FUT_FEES_DEFAULTS = { in: 0.06, out: 0.06, ops: 20 };
+const FUT_CASHBACK = 0.20; // 20% cashback de Bitunix sobre la comisión
+const FUT_FEE_LIMIT = 0.02; // tarifa tipica de una orden limite en futuros (%)
+const futFeeIn = $('futFeeIn'), futFeeOut = $('futFeeOut'), futOps = $('futOps');
+const futRecalc = () => (typeof futuresMode !== 'undefined' && futuresMode === 'coinm') ? computeCoinm() : calc();
+function setFutFees(v){ futFeeIn.value = v.in; futFeeOut.value = v.out; if(v.ops !== undefined) futOps.value = v.ops; }
+try{
+  const g = JSON.parse(localStorage.getItem(FUT_FEES_KEY) || 'null');
+  if(g && [g.in, g.out, g.ops].every(x => Number.isFinite(x) && x >= 0)) setFutFees(g);
+} catch(err){ /* almacenamiento no disponible */ }
+// se recuerdan en el navegador: la comision depende del exchange de cada quien, no de cada operacion
+function saveFutFees(){
+  const v = { in: parseFloat(futFeeIn.value), out: parseFloat(futFeeOut.value), ops: parseFloat(futOps.value) };
+  if(!Object.values(v).every(x => Number.isFinite(x) && x >= 0)) return;
+  try{ localStorage.setItem(FUT_FEES_KEY, JSON.stringify(v)); } catch(err){ /* almacenamiento no disponible */ }
+}
+[futFeeIn, futFeeOut, futOps].forEach(inp => inp.addEventListener('input', () => { saveFutFees(); futRecalc(); }));
+document.querySelectorAll('.fut-fee-chips button').forEach(btn => {
+  btn.addEventListener('click', () => { $(btn.dataset.fee).value = btn.dataset.v; saveFutFees(); futRecalc(); });
+});
+
+// precio al que la operacion queda en cero, ya pagadas las dos comisiones (a = abrir, b = cerrar, en fraccion)
+function futBreakeven(coinm, long, entry, a, b){
+  if(coinm) return long ? entry * (1 + b) / (1 - a) : entry * (1 - b) / (1 + a);
+  return long ? entry * (1 + a) / (1 - b) : entry * (1 - a) / (1 + b);
+}
+// lo que cuesta cada punta si se cierra en `exit`, en dolares
+function futFeesAt(coinm, notional, entry, exit, a, b){
+  const r = exit / entry;
+  return coinm ? { in: notional * a * r, out: notional * b } : { in: notional * a, out: notional * b * r };
+}
+// o = { coinm, long, entry, notional, margin (en dolares), sl, tp } o null si los datos de la operacion no sirven
+function renderFutFees(o){
+  const unit = o && o.coinm ? ' USD' : ' USDT';
+  const money = n => numES(n, 2, Math.abs(n) > 0 && Math.abs(n) < 0.1 ? 4 : 2) + unit;
+  const signed = n => (n >= 0 ? '+' : '-') + money(Math.abs(n));
+  const pct = n => (n >= 0 ? '+' : '-') + numES(Math.abs(n), 2, 3) + '%';
+  const feeIn = parseFloat(futFeeIn.value), feeOut = parseFloat(futFeeOut.value), ops = parseFloat(futOps.value);
+  document.querySelectorAll('.fut-fee-chips button').forEach(c => c.classList.toggle('active', parseFloat($(c.dataset.fee).value) === parseFloat(c.dataset.v)));
+  const okIn = validateField(futFeeIn, 'f-fee-in', feeIn >= 0 && feeIn < 50);
+  const okOut = validateField(futFeeOut, 'f-fee-out', feeOut >= 0 && feeOut < 50);
+  const okOps = validateField(futOps, 'f-fut-ops', ops >= 0);
+  const note = $('futFeeNote'), limitNote = $('futLimitNote');
+  if(!o || !okIn || !okOut || !(o.notional > 0)){
+    ['outFutBe','outFutBeMove','outFutFeeIn','outFutFeeOut','sumFutFee','sumFutFeePct','sumFutNetSL','sumFutNetTP','sumFutNetRR','outFutMonth','outFutYear','outFutCbMonth','outFutCbYear','outFutCb','outFutCbSub'].forEach(id => $(id).textContent = '—');
+    note.style.display = limitNote.style.display = 'none';
+    return null;
+  }
+  const at = (a, b) => {
+    const be = futBreakeven(o.coinm, o.long, o.entry, a, b), f = futFeesAt(o.coinm, o.notional, o.entry, be, a, b);
+    return { be, move: (be / o.entry - 1) * 100, in: f.in, out: f.out, total: f.in + f.out };
+  };
+  const a = feeIn / 100, b = feeOut / 100, r = at(a, b), cb = at(a * (1 - FUT_CASHBACK), b * (1 - FUT_CASHBACK));
+  const net = price => {
+    const exit = Math.max(price, 0), f = futFeesAt(o.coinm, o.notional, o.entry, exit, a, b);
+    return o.notional * (exit / o.entry - 1) * (o.long ? 1 : -1) - f.in - f.out;
+  };
+  const netTP = net(o.tp), netSL = net(o.sl), rr = netTP > 0 && netSL < 0 ? netTP / -netSL : 0;
+
+  $('outFutBe').textContent = formatPrice(r.be) + (o.coinm ? ' USD' : '');
+  $('outFutBeMove').textContent = pct(r.move) + ' precio';
+  $('outFutFeeIn').textContent = money(r.in);
+  $('outFutFeeOut').textContent = money(r.out);
+  $('sumFutFee').textContent = money(r.total);
+  $('sumFutFeePct').textContent = numES(r.total / o.margin * 100, 2) + '%';
+  const tpEl = $('sumFutNetTP');
+  tpEl.textContent = signed(netTP);
+  tpEl.classList.toggle('pos', netTP > 0); tpEl.classList.toggle('neg', netTP <= 0);
+  $('sumFutNetSL').textContent = signed(netSL);
+  const rrEl = $('sumFutNetRR');
+  rrEl.textContent = '1 : ' + numES(rr, 2);
+  rrEl.classList.remove('rr-bad', 'rr-ok', 'rr-good');
+  rrEl.classList.add(rr < 1 ? 'rr-bad' : rr < 2 ? 'rr-ok' : 'rr-good');
+  note.style.display = '';
+  note.innerHTML = netTP <= 0
+    ? '⚠️ <b>Tu Take Profit no alcanza a pagar las comisiones.</b> Aunque el precio llegue ahí, cierras perdiendo: tu TP tiene que quedar más allá de ' + formatPrice(r.be) + '.'
+    : 'Si cierras en <b>' + formatPrice(r.be) + '</b> no ganas ni pierdes. ' + (o.long ? 'Por encima' : 'Por debajo') + ' de ese precio ya es ganancia de verdad.' + (o.coinm ? ' Las cuentas de aquí son solo del trade, sin contar lo que suba o baje tu margen.' : '');
+
+  if(okOps){
+    const month = r.total * ops, saved = (r.total - cb.total) * ops, lim = at(FUT_FEE_LIMIT / 100, FUT_FEE_LIMIT / 100).total * ops;
+    $('outFutMonth').textContent = money(month);
+    $('outFutYear').textContent = money(month * 12);
+    $('outFutCbMonth').textContent = '+' + money(saved);
+    $('outFutCbYear').textContent = '+' + money(saved * 12);
+    const showLim = month - lim > 0.01 && (feeIn > FUT_FEE_LIMIT || feeOut > FUT_FEE_LIMIT);
+    limitNote.style.display = showLim ? '' : 'none';
+    if(showLim) limitNote.innerHTML = '💡 Si abrieras y cerraras siempre con órdenes <b>límite</b> (0,02%), pagarías ' + money(lim) + ' al mes: <b>' + money(month - lim) + ' menos</b>.';
+  } else {
+    ['outFutMonth','outFutYear','outFutCbMonth','outFutCbYear'].forEach(id => $(id).textContent = '—');
+    limitNote.style.display = 'none';
+  }
+  $('outFutCb').textContent = 'Te devuelven ' + money(r.total - cb.total);
+  $('outFutCbSub').textContent = 'en esta operación — tu break-even queda más cerca: de ' + formatPrice(r.be) + ' (' + pct(r.move) + ') a ' + formatPrice(cb.be) + ' (' + pct(cb.move) + ').';
+  return r;
+}
+
 function calc(){
   const entry = parseFloat(entryInput.value);
   const capital = parseFloat(capitalInput.value);
@@ -47,6 +148,7 @@ function calc(){
 
   if(!validEntry || !validCapital || !validSL || !validTP || !validCross || !isFinite(entry)){
     ['outEntry','outLiq','outSL','outTP'].forEach(id => $(id).textContent = '—');
+    renderFutFees(null);
     return;
   }
 
@@ -121,7 +223,9 @@ function calc(){
   $('sumGain').textContent = '+' + numES(gain, 2) + ' USDT';
   $('sumPos').textContent = posSize.toLocaleString('es-ES', {minimumFractionDigits:2, maximumFractionDigits:2}) + ' USDT (' + lev + 'x)';
 
-  return { entry: effectiveEntry, liq, sl, tp, loss, gain, rr, posSize, slMovePct, tpMovePct };
+  const fees = renderFutFees({ coinm: false, long: direction === 'long', entry: effectiveEntry, notional: posSize, margin: effectiveCapital, sl, tp });
+
+  return { entry: effectiveEntry, liq, sl, tp, loss, gain, rr, posSize, slMovePct, tpMovePct, fees };
 }
 
 /* ---- direction toggle ---- */
@@ -234,14 +338,14 @@ $('btnSwap').addEventListener('click', () => {
 /* ---- leverage slider + chips ---- */
 levSlider.addEventListener('input', () => {
   levVal.textContent = levSlider.value + 'x';
-  document.querySelectorAll('.lev-chip').forEach(c => c.classList.toggle('active', c.dataset.lev === levSlider.value));
+  document.querySelectorAll('#levQuick .lev-chip').forEach(c => c.classList.toggle('active', c.dataset.lev === levSlider.value));
   calc();
 });
-document.querySelectorAll('.lev-chip').forEach(chip => {
+document.querySelectorAll('#levQuick .lev-chip').forEach(chip => {
   chip.addEventListener('click', () => {
     levSlider.value = chip.dataset.lev;
     levVal.textContent = chip.dataset.lev + 'x';
-    document.querySelectorAll('.lev-chip').forEach(c => c.classList.remove('active'));
+    document.querySelectorAll('#levQuick .lev-chip').forEach(c => c.classList.remove('active'));
     chip.classList.add('active');
     calc();
   });
@@ -271,9 +375,13 @@ function stepFor(id, val){
     return Math.pow(10, exp - 2); // ~1% of the current magnitude
   }
   if(id === 'capital') return val >= 1000 ? 100 : 10;
+  if(id === 'futFeeIn' || id === 'futFeeOut') return 0.01;
+  if(id === 'futOps') return val >= 50 ? 10 : 1;
   return 1; // sl% / tp%
 }
-document.querySelectorAll('.step-btn').forEach(btn => {
+// solo los de esta seccion (dic-2026): antes escuchaba los de TODA la pagina y cada + / - de las otras
+// calculadoras, que tienen su propio manejador, sumaba 1 de mas
+document.querySelectorAll('#usdtmFutSection .step-btn').forEach(btn => {
   btn.addEventListener('click', () => {
     const targetId = btn.dataset.target;
     const dir = parseFloat(btn.dataset.dir);
@@ -284,10 +392,12 @@ document.querySelectorAll('.step-btn').forEach(btn => {
     if(targetId !== 'entry') next = Math.max(0, next);
     else next = Math.max(step, next);
     // round to a sensible number of decimals based on the step size
-    const decimals = Math.min(12, Math.max(0, -Math.floor(Math.log10(step))));
+    const isFee = targetId === 'futFeeIn' || targetId === 'futFeeOut';
+    const decimals = isFee ? 4 : Math.min(12, Math.max(0, -Math.floor(Math.log10(step))));
     next = parseFloat(next.toFixed(decimals));
     input.value = next;
-    calc();
+    if(isFee || targetId === 'futOps') saveFutFees();
+    futRecalc();
   });
 });
 
@@ -300,9 +410,11 @@ $('btnReset').addEventListener('click', () => {
   levSlider.value = DEFAULTS.lev;
   levVal.textContent = DEFAULTS.lev + 'x';
   $('maintMarginPct').value = 0;
+  setFutFees(FUT_FEES_DEFAULTS);
+  saveFutFees();
   direction = DEFAULTS.dir;
   document.querySelectorAll('#calcModal .dir-btn').forEach(b => b.classList.toggle('active', b.dataset.dir === direction));
-  document.querySelectorAll('.lev-chip').forEach(c => c.classList.toggle('active', c.dataset.lev === String(DEFAULTS.lev)));
+  document.querySelectorAll('#levQuick .lev-chip').forEach(c => c.classList.toggle('active', c.dataset.lev === String(DEFAULTS.lev)));
   marginMode = 'aislado';
   $('crossExtraMargin').value = 50;
   $('crossMarginFields').style.display = 'none';
@@ -323,14 +435,16 @@ $('btnCopy').addEventListener('click', () => {
   const r = calc();
   if(!r) return;
   const text =
-`SKILLCASH · Calculadora de Trading
+`SKILLCASH · Calculadora de Futuros
 Dirección: ${direction.toUpperCase()}
 Entrada: ${formatPrice(r.entry)}
 Apalancamiento: ${levSlider.value}x
 Liquidación: ${formatPrice(r.liq)}
 Stop Loss: ${formatPrice(r.sl)} (-${numES(r.slMovePct, 2)}%)
 Take Profit: ${formatPrice(r.tp)} (+${numES(r.tpMovePct, 2)}%)
-R:R → 1 : ${numES(r.rr, 2)}
+R:R → 1 : ${numES(r.rr, 2)}${r.fees ? `
+Break-even: ${formatPrice(r.fees.be)} (${r.fees.move >= 0 ? '+' : '-'}${numES(Math.abs(r.fees.move), 2, 3)}%)
+Comisiones: ${numES(r.fees.total, 2, r.fees.total < 0.1 ? 4 : 2)} USDT` : ''}
 —
 Herramienta educativa. No constituye asesoría financiera.`;
   navigator.clipboard.writeText(text).then(() => {
@@ -351,7 +465,9 @@ $('btnLink').addEventListener('click', () => {
     sl: slInput.value,
     tp: tpInput.value,
     lev: levSlider.value,
-    dir: direction
+    dir: direction,
+    fin: futFeeIn.value,
+    fout: futFeeOut.value
   });
   const url = location.origin + location.pathname + '?' + params.toString();
   navigator.clipboard.writeText(url).then(() => {
@@ -364,8 +480,10 @@ $('btnLink').addEventListener('click', () => {
 });
 
 /* ---- load config from URL, then run the first calc ---- */
+// se lee ya mismo: el ruteo inicial (30-core-07-arranque.js) limpia la direccion antes de usarla
+const CALC_URL_QUERY = location.search;
 function loadFromURL(){
-  const params = new URLSearchParams(location.search);
+  const params = new URLSearchParams(CALC_URL_QUERY);
   if(!params.has('entry') && !params.has('tool')) return;
   if(params.has('entry')) entryInput.value = params.get('entry');
   if(params.has('capital')) capitalInput.value = params.get('capital');
@@ -375,17 +493,20 @@ function loadFromURL(){
     const levValue = params.get('lev');
     levSlider.value = levValue;
     levVal.textContent = levValue + 'x';
-    document.querySelectorAll('.lev-chip').forEach(c => c.classList.toggle('active', c.dataset.lev === levValue));
+    document.querySelectorAll('#levQuick .lev-chip').forEach(c => c.classList.toggle('active', c.dataset.lev === levValue));
   }
   if(params.has('dir')){
     direction = params.get('dir') === 'short' ? 'short' : 'long';
     document.querySelectorAll('#calcModal .dir-btn').forEach(b => b.classList.toggle('active', b.dataset.dir === direction));
   }
-  if(params.get('tool') === 'calculadora'){
-    openModal();
-  }
+  if(params.has('fin')) futFeeIn.value = params.get('fin');
+  if(params.has('fout')) futFeeOut.value = params.get('fout');
+  if(params.get('tool') === 'calculadora' && !calcModal.classList.contains('inline-mode')) openModal();
+  calc();
 }
 
-loadFromURL();
 calc();
+// al final del arranque: openModal() usa funciones de modulos que cargan despues de este (partido en
+// archivos, llamarla aqui mismo fallaba y el enlace compartido no abria la calculadora)
+document.addEventListener('DOMContentLoaded', loadFromURL);
 

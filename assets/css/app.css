@@ -2718,7 +2718,7 @@ button{font-family:inherit;color:inherit}
 .lev-slider::-moz-range-thumb:hover{transform:scale(1.2);animation-play-state:paused}
 .lev-slider:active::-moz-range-thumb{cursor:grabbing;transform:scale(1.15)}
 .lev-slider::-moz-range-track{height:6px;border-radius:8px;background:transparent}
-#levQuick,#beLevQuick,#coinmLevQuick{display:none}
+#levQuick,#coinmLevQuick{display:none}
 .lev-quick{display:flex;gap:7px;flex-wrap:wrap}
 .lev-chip{padding:7px 14px;border-radius:20px;background:transparent;border:1px solid color-mix(in srgb, var(--accent) 30%, transparent);color:var(--muted2);font-size:13px;font-weight:700;cursor:pointer;transition:background .2s,color .2s,border-color .2s}
 .lev-chip:hover{border-color:var(--accent);color:var(--white)}
@@ -2737,6 +2737,31 @@ button{font-family:inherit;color:inherit}
 .res-card.sl::before{background:var(--red)}
 .res-card.tp .r-val{color:var(--green)}
 .res-card.tp::before{background:var(--green)}
+
+/* break-even y comisiones dentro de la Calculadora de Futuros (dic-2026: antes eran dos calculadoras aparte) */
+.fut-slot{display:contents}
+#futFeesIn{grid-column:1/-1}
+.fut-fee-title{display:block;font-family:'Space Mono',monospace;font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--white);margin-bottom:10px}
+.fut-fee-chips{display:flex;gap:5px;margin-top:9px}
+.fut-fee-chips button{flex:1;min-width:0;padding:7px 2px;border-radius:8px;background:none;border:1px solid color-mix(in srgb, var(--accent) 30%, transparent);color:var(--muted2);font-size:11px;font-weight:700;cursor:pointer;transition:color .2s,border-color .2s}
+.fut-fee-chips button:hover{color:var(--white)}
+.fut-fee-chips button.active{border-color:var(--accent);color:var(--white)}
+.res-card.be .r-val{color:var(--accent)}
+.res-card.be::before{background:var(--accent)}
+.fut-be-grid{margin:0 0 18px}
+/* 4 en fila solo si caben: el ancho de los resultados depende del menu lateral, no de la pantalla */
+#futFeesOut,#futFeesMonth{container-type:inline-size}
+@container (max-width:600px){.fut-be-grid{grid-template-columns:1fr 1fr}}
+/* tablet con menu lateral abierto: en dos columnas los resultados quedaban de ~170px (letras apiladas) */
+@media (min-width:861px) and (max-width:1150px){
+  #calcModal .calc-body{grid-template-columns:minmax(0,1fr)}
+  #calcModal .calc-results>.res-grid{grid-template-columns:1fr 1fr}
+}
+#f-fut-ops{margin-bottom:20px}
+#futFeesOut{margin-bottom:26px}
+#futFeesOut .s-val,#futFeesMonth .r-val{white-space:nowrap}
+#futFeesMonth{margin-top:26px}
+#futFeesMonth .promo-note-modal{margin-bottom:22px}
 
 /* RISK BAR */
 

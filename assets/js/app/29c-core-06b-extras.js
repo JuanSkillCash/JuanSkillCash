@@ -349,8 +349,7 @@ bitunixApiDisconnectBtn.addEventListener('click', async () => {
 });
 
 /* ===================================================================================
-   "Traer operación real": botón reusable en Futuros (USDT-M), Rentabilidad (cerradas) y
-   Break-even - lee de trade_journal_trades (la misma tabla de la Bitácora, RLS: cada quien
+   "Traer operación real": botón reusable en Futuros (USDT-M) y Rentabilidad (cerradas) - lee de trade_journal_trades (la misma tabla de la Bitácora, RLS: cada quien
    ve solo lo suyo) y rellena los campos de la calculadora con una operación real. Solo
    funciona si el usuario conectó la lectura de sus operaciones (sección "Opcional" del modal
    de Bitunix) - si no, abre ese modal y lo lleva directo a esa sección. No depende de que la
@@ -429,13 +428,23 @@ function fillFuturesFromTrade(t){
   if(t.entry_price != null){ entryInput.value = t.entry_price; entryInput.dispatchEvent(new Event('input')); }
   if(t.margin != null){ capitalInput.value = t.margin; capitalInput.dispatchEvent(new Event('input')); }
   if(t.leverage){ levSlider.value = t.leverage; levSlider.dispatchEvent(new Event('input')); }
+  // en USDT-M el SL y el TP se escriben como % del capital = % que se mueve el precio x apalancamiento
+  const lev = parseFloat(levSlider.value) || 1;
   if(t.entry_price && t.stop_loss){
-    const slPct = Math.abs((t.side === 'long' ? (t.entry_price - t.stop_loss) : (t.stop_loss - t.entry_price)) / t.entry_price) * 100;
+    const slPct = Math.abs((t.side === 'long' ? (t.entry_price - t.stop_loss) : (t.stop_loss - t.entry_price)) / t.entry_price) * 100 * lev;
     slInput.value = slPct.toFixed(2); slInput.dispatchEvent(new Event('input'));
   }
   if(t.entry_price && t.take_profit){
-    const tpPct = Math.abs((t.side === 'long' ? (t.take_profit - t.entry_price) : (t.entry_price - t.take_profit)) / t.entry_price) * 100;
+    const tpPct = Math.abs((t.side === 'long' ? (t.take_profit - t.entry_price) : (t.entry_price - t.take_profit)) / t.entry_price) * 100 * lev;
     tpInput.value = tpPct.toFixed(2); tpInput.dispatchEvent(new Event('input'));
+  }
+  // la comision que de verdad pago, repartida entre abrir y cerrar (abierta: solo ha pagado la de abrir).
+  // No se guarda como su comision habitual
+  const notional = (t.qty || 0) * (t.entry_price || 0);
+  if(t.fees > 0 && notional > 0){
+    const pct = t.fees / notional * 100;
+    if(t.status === 'open') futFeeIn.value = parseFloat(pct.toFixed(4));
+    else futFeeIn.value = futFeeOut.value = parseFloat((pct / 2).toFixed(4));
   }
   calc();
 }
@@ -448,25 +457,6 @@ function fillProfitFromTrade(t){
   computeProfit();
 }
 wireTradePicker('profitTradePickBtn', 'profitTradePickDropdown', true, fillProfitFromTrade);
-
-function fillBreakevenFromTrade(t){
-  const futBtn = document.querySelector('#breakevenModal .mode-btn[data-bemode="futuros"]');
-  if(futBtn) futBtn.click();
-  if(t.margin != null){ beCapitalInput.value = t.margin; beCapitalInput.dispatchEvent(new Event('input')); }
-  if(t.leverage){ beLevSlider.value = t.leverage; beLevSlider.dispatchEvent(new Event('input')); }
-  if(t.fees != null && t.qty && t.entry_price){
-    const notional = t.qty * t.entry_price;
-    if(notional > 0){
-      const perLeg = Math.max(0.01, (t.fees / notional) * 100 / 2);
-      beFeeEntryInput.value = perLeg.toFixed(2);
-      beFeeExitInput.value = perLeg.toFixed(2);
-      beFeeEntryInput.dispatchEvent(new Event('input'));
-      beFeeExitInput.dispatchEvent(new Event('input'));
-    }
-  }
-  computeBreakeven();
-}
-wireTradePicker('beTradePickBtn', 'beTradePickDropdown', false, fillBreakevenFromTrade);
 
 bitunixSubmitBtn.addEventListener('click', async () => {
   if(!currentUser) return;

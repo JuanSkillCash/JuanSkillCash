@@ -62,15 +62,27 @@ Código común (core) NO puede asumir que existen elementos de otras herramienta
 carga sin errores (las dependencias cruzadas aparecen ahí como "X is not defined"/"null").
 
 **Radares de Deslistados / Nuevos Listados (dic-2026)**: Juan pidió sacarlos de Sonar de Mercado; ahora son las
-herramientas 6 y 7 de El Banco (`data-tool="delistradar"` / `"newlistradar"`, ventanas `#delistRadarModal` /
+herramientas 2 y 3 de El Banco (`data-tool="delistradar"` / `"newlistradar"`, ventanas `#delistRadarModal` /
 `#newListRadarModal`, módulo `29a-radares.js` + `29b-milista.js`; la lista de exchanges está en `01b-core-utils.js`
 porque la campanita la usa en todas las páginas). Las direcciones viejas (`/indicadores/radar-de-...`) redirigen:
 `REDIRECTS` en `build_pages.py` y `MOVED_INDIC_SLUGS` en `01-core-01-base.js`.
 
+**Orden de El Banco (22-dic-2026, pedido de Juan)**: Simulador de Portafolio, Deslistados, Nuevos Listados, Perfil de Riesgo, Correlación,
+Market Cap, Analizador de Token, Libertad Financiera. Igual en las tarjetas, el menú lateral y el reverso de la tarjeta de la home.
+
 **La Coraza/Blindaje eliminada (22-dic-2026, pedido de Juan)**: se quitaron la categoría `seguridad` completa (checklist,
 comparador de wallets, verificar aprobaciones, herencia digital) y, de Zona de Caza, conversor de unidades, porcentajes y reloj
-de zona horaria. El Analizador de Token pasó a El Banco (herramienta 8, `/herramientas/inversion/tokenscanner`). Las
+de zona horaria. El Analizador de Token pasó a El Banco (herramienta 7, `/herramientas/inversion/tokenscanner`). Las
 direcciones viejas redirigen (`REDIRECTS`). No volver a crearlas; el código está en el historial de git.
+
+**Break-even y Comisiones dentro de la Calculadora de Futuros (22-dic-2026, pedido de Juan)**: ya no son herramientas aparte. Los
+campos (`#futFeesIn`) y resultados (`#futFeesOut`, `#futFeesMonth`) existen UNA sola vez y `setFuturesMode()` los muda entre USDT-M y
+Coin-M (`data-fut-slot`); cuentas en `renderFutFees()` (`02-calculadora.js`; el break-even de Coin-M tiene otra fórmula). La comisión se
+recuerda en `skc-fut-comisiones`. Direcciones, favoritos y widgets viejos de Mi Arrecife llevan a Futuros (`REDIRECTS`, `MOVED_TOOLS`,
+`ARRECIFE_MOVED_WIDGETS`).
+
+**Sin "Bienvenido a..." en las categorías (22-dic-2026)**: el banner ya dice el nombre; debajo va directo la descripción. No volver a
+ponerlo (`.section-intro-title` sigue en uso para los títulos de las Guías).
 
 **Título de cada herramienta/indicador (`.calc-head`)**: SIEMPRE centrado (3 columnas, las de los lados iguales; ≤1100px va
 debajo del logo) y su ícono (`.calc-title-emoji`) con `var(--accent)`, nunca `color:initial` (salía negro).
@@ -394,13 +406,15 @@ Corrientes Cruzadas (tarjeta 13, `data-open-corrientes`, 21-dic-2026, EN PRUEBAS
 Laboratorio Submarino (tarjeta 6, `data-open-lab`, 21-dic-2026, EN PRUEBAS): prueba de los 3 mapas de liquidez hasta el 31-dic-2026.
 Página hecha a mano `herramientas/laboratorio-submarino.html` + `assets/js/laboratorio/app.js` + `assets/css/laboratorio.css` (actualizar sus `?v=`;
 también carga `barreras-coral.css` y `carnada.css`). Solo muestra el resultado del servidor. Cómo funciona: repo privado.
-Panel de La Guarida (tarjeta ★ al inicio de La Guarida, `data-open-panel-guarida`, 21-dic-2026, EN PRUEBAS): tablero tipo Mi Arrecife
+Panel de La Guarida (tarjeta ★ al inicio de La Guarida, `data-open-panel-guarida`, 21-dic-2026): tablero tipo Mi Arrecife
 SOLO con La Guarida (Juan lo pidió "igualito al arrecife"). Página hecha a mano `herramientas/panel-guarida.html` + `assets/js/panel-guarida/app.js`
 + `assets/css/panel-guarida.css` + gridstack vendorizado (actualizar sus `?v=`). Cada herramienta = un recuadro con su página real en un iframe
 (`ruta.html`), que se arrastra desde su barra y se agranda desde las esquinas; varios paneles con pestañas; 3 resúmenes propios (liquidez de
 los 3 mapas, precio, Laboratorio; los da el servidor). Se guarda en el navegador (`skc-panel-guarida-v2`); en celular (1 columna) solo se
 guardan altas/bajas, nunca el acomodo. Herramienta nueva = sumarla a `CAT` de app.js. Barra rápida entre herramientas: `assets/js/guarida-nav.js` + `assets/css/guarida-nav.css`, cargada en cada página hecha a mano
 de La Guarida (no en Gráfico Pro; no sale dentro de un iframe); herramienta nueva = sumarla a `TOOLS` de guarida-nav.js y del panel.
+Ya hechas (22-dic-2026, Juan): el Panel y las herramientas 1 a 4 llevan la clase `.guarida-lista`, SIN la etiqueta "EN CONSTRUCCIÓN"
+(siguen cerradas al público igual que el resto). Cuando Juan dé otra por hecha: misma clase y quitarle su `.g-tag`.
 Orden pedido por Juan (21-dic-2026): los mapas van seguidos y al final: 9 VMC, 10 Matrix, 11 Zonas de Carnada, 12 Marea, 13 Corrientes, 14 Ecosonda.
 Ecosonda de Liquidez (tarjeta 14, `data-open-ecosonda`, 21-dic-2026, EN PRUEBAS): página hecha a mano `herramientas/ecosonda-de-liquidez.html` +
 `assets/js/ecosonda/app.js` + `assets/css/ecosonda.css` (también carga `barreras-coral.css`, `carnada.css` y `marea.css`; actualizar sus `?v=`). La
@@ -413,13 +427,13 @@ servidor no la ofrece, el botón no aparece. Cómo funciona: repo privado.
 
 ## Tarjetas internas "premium" (dic-2026)
 
-Las `.tool-card` de Zona de Caza (5), El Banco (8) y La Guarida (8) llevan la clase `.tc-premium` y, en vez del banner
+Las `.tool-card` de Zona de Caza (3), El Banco (8) y La Guarida (8) llevan la clase `.tc-premium` y, en vez del banner
 `.icon-bleed` (ícono grande + "iconos fantasma"), una franja `.tc-holo` con una ilustración 3D
 en SVG hecha a mano (calculadora, balanza, recibo, barras, escalera DCA, monedas, %, globo+reloj).
 Juan aprobó el estilo tras retoques: ilustración fundida con máscaras por los 4 lados (sin
 recuadro), cian de `--sb-glow`, filo de luz arriba, marco de cristal, y la descripción + botón
 SIEMPRE sobre fondo limpio debajo. Los SVG se generaron con un script de Python (IDs con prefijo
-por tarjeta: Zona de Caza `tch tbe tfe tpr tdc`; El Banco `brq bpf bco bmc bff brd brn stk`; La Guarida `ggp gol gbi gbr gba gla gojo gmf gzc gvm gmx gmr gcc gec`); si se extiende a otras
+por tarjeta: Zona de Caza `tch tpr tdc`; El Banco `brq bpf bco bmc bff brd brn stk`; La Guarida `ggp gol gbi gbr gba gla gojo gmf gzc gvm gmx gmr gcc gec`); si se extiende a otras
 categorías, usar prefijos nuevos para no repetir IDs. En La Guarida reemplazaron el ícono
 provisional `.guarida-ph` (sin fotos de tiburones, como pidió Juan); el bloqueo sigue igual. El hover mueve `.tch-device`/`.tch-panel`
 con CSS `transform`: un escalado fijo va en un `<g transform>` ENVOLVENTE, no en ese mismo `<g>`.

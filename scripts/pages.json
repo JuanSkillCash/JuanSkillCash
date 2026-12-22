@@ -63,19 +63,7 @@
   "route": "herramientas/trading/calculadora",
   "bundle": "trading",
   "title": "Calculadora de Futuros – SkillCash Tools",
-  "description": "Calcula liquidación, SL, TP, riesgo/beneficio y tamaño de posición — para futuros lineales (USDT-M) o inversos (Coin-M), con un botón para cambiar entre ambos."
- },
- {
-  "route": "herramientas/trading/breakeven",
-  "bundle": "trading",
-  "title": "Calculadora de Break-even – SkillCash Tools",
-  "description": "Cuánto tiene que moverse el precio solo para cubrir las comisiones — y cuánto bajas ese número con el cashback de Bitunix."
- },
- {
-  "route": "herramientas/trading/fees",
-  "bundle": "trading",
-  "title": "Calculadora de Comisiones – SkillCash Tools",
-  "description": "Cuánto te come el exchange en maker/taker según tu volumen mensual — y cuánto recuperas con cashback."
+  "description": "Calcula liquidación, SL, TP, break-even, comisiones, riesgo/beneficio y tamaño de tu posición en futuros — lineales (USDT-M) o inversos (Coin-M)."
  },
  {
   "route": "herramientas/trading/rentabilidad",

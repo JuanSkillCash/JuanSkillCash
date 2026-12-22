@@ -13,9 +13,7 @@ function svgIcon(inner, size){
 
 const TOOL_ICONS = {
   calculadora: '<rect x="3" y="2" width="14" height="16" rx="2"/><line x1="6" y1="6" x2="14" y2="6"/><circle cx="6.5" cy="10" r=".9" fill="currentColor" stroke="none"/><circle cx="10" cy="10" r=".9" fill="currentColor" stroke="none"/><circle cx="13.5" cy="10" r=".9" fill="currentColor" stroke="none"/><circle cx="6.5" cy="13.5" r=".9" fill="currentColor" stroke="none"/><circle cx="10" cy="13.5" r=".9" fill="currentColor" stroke="none"/><circle cx="13.5" cy="13.5" r=".9" fill="currentColor" stroke="none"/>',
-  breakeven: '<line x1="10" y1="3" x2="10" y2="17"/><line x1="3" y1="6" x2="17" y2="6"/><path d="M3 6l-2.2 5a3 3 0 006.4 0z"/><path d="M17 6l-2.2 5a3 3 0 006.4 0z"/><line x1="7" y1="17" x2="13" y2="17"/>',
   coinm: '<circle cx="10" cy="10" r="7"/><path d="M8.3 6.3v7.4M8.3 6.8h3.2a1.9 1.9 0 010 3.8H8.3m0 0h3.6a1.9 1.9 0 010 3.8H8.3"/>',
-  fees: '<path d="M5 3h10v14l-2-1.3-2 1.3-2-1.3-2 1.3-2-1.3z"/><line x1="7.5" y1="7" x2="12.5" y2="7"/><line x1="7.5" y1="10" x2="12.5" y2="10"/>',
   rentabilidad: '<polyline points="3,14 8,9 11,12 17,5"/><polyline points="12,5 17,5 17,10"/>',
   dca: '<ellipse cx="10" cy="15" rx="6" ry="2"/><ellipse cx="10" cy="11" rx="6" ry="2"/><ellipse cx="10" cy="7" rx="6" ry="2"/><path d="M4 7v8M16 7v8"/>',
   dcaexit: '<rect x="3" y="9" width="8" height="8" rx="1"/><path d="M11 9L17 3M17 3h-5M17 3v5"/>',
@@ -231,7 +229,7 @@ function showWipToast(text){
 // la sesion llega un instante despues) se espera antes de decidir. true = se puede abrir.
 async function guaridaToolAllowed(){
   if(!window.skcAuthDone && window.skcAuthReady){ try{ await window.skcAuthReady; }catch(e){} }
-  if(isWipLockedForCurrentUser('guarida-herramientas')){ showWipToast('🚧 Esta herramienta está en construcción — muy pronto se desbloquea con tu tiburón.'); return false; }
+  if(isWipLockedForCurrentUser('guarida-herramientas')){ showWipToast('🔒 Esta herramienta todavía está cerrada — muy pronto se desbloquea con tu tiburón.'); return false; }
   return true;
 }
 function updateWipLockVisuals(){
@@ -241,7 +239,7 @@ function updateWipLockVisuals(){
     gSec.classList.toggle('guarida-unlocked', open);
     const cnt = document.getElementById('guaridaCounter');
     const tot = gSec.querySelectorAll('.guarida-tool').length;
-    if(cnt) cnt.textContent = open ? gSec.querySelectorAll('.guarida-tool:not(.guarida-soon)').length + ' / ' + tot + ' para pruebas' : '0 / ' + tot + ' · en construcción';
+    if(cnt) cnt.textContent = open ? gSec.querySelectorAll('.guarida-lista').length + ' listas · ' + gSec.querySelectorAll('.guarida-tool:not(.guarida-soon):not(.guarida-lista)').length + ' en pruebas' : '0 / ' + tot + ' · en construcción';
   }
   WIP_OWNER_ONLY_CATEGORIES.forEach(cat => {
     const locked = isWipLockedForCurrentUser(cat);
@@ -1354,6 +1352,8 @@ const MOVED_INDIC_SLUGS = {
   'radar-de-deslistados': '/herramientas/inversion/delistradar',
   'radar-de-nuevos-listados': '/herramientas/inversion/newlistradar',
 };
+// break-even y comisiones se fusionaron con la Calculadora de Futuros (dic-2026)
+const MOVED_TOOLS = { breakeven: 'calculadora', fees: 'calculadora' };
 function applyRoute(path){
   path = path.replace(/\/+$/, '') || '/';
   closeAnyOpenToolInline();
@@ -1373,7 +1373,7 @@ function applyRoute(path){
   } else if(segs[0] === 'herramientas' && segs[1] && document.querySelector('.tool-section[data-category="' + segs[1] + '"]')){
     const cat = segs[1];
     showCategoryDetail(cat);
-    const tool = segs[2];
+    const tool = MOVED_TOOLS[segs[2]] || segs[2];
     if(tool){
       const card = document.querySelector('.tool-section[data-category="' + cat + '"] .tool-card[data-tool="' + tool + '"]');
       if(card) card.click();

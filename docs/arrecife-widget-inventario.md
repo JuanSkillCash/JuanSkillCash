@@ -135,11 +135,9 @@ Los **21 con `data-tool`** sí son candidatos:
 |---|---|---|---|---|
 | w-calc-futuros | Calculadora de Futuros | calc | `calcModal` / `calculadora` | Zona de Caza |
 | w-calc-rentabilidad | Calculadora de Rentabilidad | calc | `profitModal` / `rentabilidad` | Zona de Caza |
-| w-calc-breakeven | Calculadora de Break-even | calc | `breakevenModal` / `breakeven` | Zona de Caza |
 | w-calc-dca | Simulador de DCA | calc | `dcaModal` / `dca` | Zona de Caza |
 | w-calc-mcap | Comparador de Market Cap | calc | `mcapCompareModal` / `mcapcompare` | Inversión |
 | w-calc-fifreedom | Tiempo hasta la Libertad Financiera | calc | `fiFreedomModal` / `fifreedom` | Inversión |
-| w-calc-fees | Calculadora de Comisiones | calc | `feesModal` / `fees` | Zona de Caza |
 | w-calc-quiz | Perfil de Riesgo | calc | `quizModal` / `quiz` | Inversión |
 | w-calc-correlacion | Monitor de Correlación | calc | `correlationModal` / `correlacion` | Inversión |
 | w-calc-tokenscanner | Analizador de Token | calc | `tokenScannerModal` / `tokenscanner` | El Banco |

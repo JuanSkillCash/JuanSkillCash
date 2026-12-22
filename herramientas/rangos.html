@@ -87,7 +87,7 @@
 <link rel="preconnect" href="https://skillcash-youtube-live.juanchodigital86.workers.dev">
 <link rel="preconnect" href="https://nbvgyouzjscwtfukzxok.supabase.co">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:ital,wght@0,600;0,700;0,800;0,900;1,900&family=Space+Grotesk:wght@300;400;500;600;700&family=Caveat:wght@600;700&family=Space+Mono:wght@400;700&family=Bungee&family=Press+Start+2P&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/css/app.css?v=7e5c1366">
+<link rel="stylesheet" href="/assets/css/app.css?v=f5521445">
 <!-- (dic-2026, velocidad) los <script src> de abajo viven al FINAL del body, y medido en un
      celular gama media el navegador recien los descubria ~2 s despues de recibir el HTML (el
      preload scanner no alcanzaba a llegar hasta alla mientras se armaba la pagina). Estas
@@ -96,17 +96,17 @@
      la ventaja (y el navegador baja el archivo dos veces). supabase-js ya tiene su propio
      preload mas arriba. -->
 <!-- app-modules:preload:start -->
-<link rel="preload" as="script" href="/assets/js/app/01-core-01-base.js?v=725081ba">
+<link rel="preload" as="script" href="/assets/js/app/01-core-01-base.js?v=bbaa5a74">
 <link rel="preload" as="script" href="/assets/js/app/01b-core-utils.js?v=2d09730b">
 <link rel="preload" as="script" href="/assets/js/app/03b-core-frases.js?v=9c0e7738">
-<link rel="preload" as="script" href="/assets/js/app/04-core-02-buscador.js?v=7fcebec0">
+<link rel="preload" as="script" href="/assets/js/app/04-core-02-buscador.js?v=6f155fe8">
 <link rel="preload" as="script" href="/assets/js/app/05-core-03-precios.js?v=916d561c">
 <link rel="preload" as="script" href="/assets/js/app/06-core-supabase.js?v=f06fb824">
 <link rel="preload" as="script" href="/assets/js/app/07-core-04-cuenta.js?v=05deea4f">
 <link rel="preload" as="script" href="/assets/js/app/26b-core-fng.js?v=45e0f075">
 <link rel="preload" as="script" href="/assets/js/app/28-core-05-panorama.js?v=bf3bf6a5">
 <link rel="preload" as="script" href="/assets/js/app/29-core-06-extras.js?v=45120b61">
-<link rel="preload" as="script" href="/assets/js/app/29c-core-06b-extras.js?v=f6b37b5d">
+<link rel="preload" as="script" href="/assets/js/app/29c-core-06b-extras.js?v=06546316">
 <link rel="preload" as="script" href="/assets/js/app/29d-core-06c-progreso.js?v=98a55a05">
 <link rel="preload" as="script" href="/assets/js/app/30-core-07-arranque.js?v=d29dc549">
 <!-- app-modules:preload:end -->
@@ -493,20 +493,8 @@
       <button class="sb-item" data-cat-home="inversion">
         <span class="sb-item-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><line x1="12" y1="11" x2="12" y2="16"/><circle cx="12" cy="7.5" r=".6" fill="currentColor" stroke="none"/></svg></span><span class="sb-item-label">Panorama</span>
       </button>
-      <button class="sb-item" data-tool="quiz">
-        <span class="sb-item-icon">🎯</span><span class="sb-item-label">Perfil de riesgo</span>
-      </button>
       <button class="sb-item" data-tool="portafolio">
         <span class="sb-item-icon">📊</span><span class="sb-item-label">Simulador de portafolio</span>
-      </button>
-      <button class="sb-item" data-tool="correlacion">
-        <span class="sb-item-icon">🔗</span><span class="sb-item-label">Correlación</span>
-      </button>
-      <button class="sb-item" data-tool="mcapcompare">
-        <span class="sb-item-icon">⚖️</span><span class="sb-item-label">Comparador market cap</span>
-      </button>
-      <button class="sb-item" data-tool="fifreedom">
-        <span class="sb-item-icon">🏝️</span><span class="sb-item-label">Libertad financiera</span>
       </button>
       <button class="sb-item" data-tool="delistradar">
         <span class="sb-item-icon">🚨</span><span class="sb-item-label">Radar de deslistados</span>
@@ -514,8 +502,20 @@
       <button class="sb-item" data-tool="newlistradar">
         <span class="sb-item-icon">🆕</span><span class="sb-item-label">Radar de nuevos listados</span>
       </button>
+      <button class="sb-item" data-tool="quiz">
+        <span class="sb-item-icon">🎯</span><span class="sb-item-label">Perfil de riesgo</span>
+      </button>
+      <button class="sb-item" data-tool="correlacion">
+        <span class="sb-item-icon">🔗</span><span class="sb-item-label">Correlación</span>
+      </button>
+      <button class="sb-item" data-tool="mcapcompare">
+        <span class="sb-item-icon">⚖️</span><span class="sb-item-label">Comparador market cap</span>
+      </button>
       <button class="sb-item" data-tool="tokenscanner">
         <span class="sb-item-icon">🔎</span><span class="sb-item-label">Analizador de token</span>
+      </button>
+      <button class="sb-item" data-tool="fifreedom">
+        <span class="sb-item-icon">🏝️</span><span class="sb-item-label">Libertad financiera</span>
       </button>
 
       <div class="sb-cat-label" data-category="trading"><span class="sb-line-icon" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 6.2c0-2.4-1.9-4.2-4.3-4.2s-4.3 1.9-4.3 4.3 1.9 4.3 4.3 4.3c1.2 0 2.2-1 2.2-2.2s-1-2.2-2.2-2.2-2.2 1-2.2 2.2"/></svg></span>Zona de Caza</div>
@@ -524,12 +524,6 @@
       </button>
       <button class="sb-item" data-tool="calculadora">
         <span class="sb-item-icon">🧮</span><span class="sb-item-label">Calculadora de Futuros</span>
-      </button>
-      <button class="sb-item" data-tool="breakeven">
-        <span class="sb-item-icon">⚖️</span><span class="sb-item-label">Break-even</span>
-      </button>
-      <button class="sb-item" data-tool="fees">
-        <span class="sb-item-icon">🧾</span><span class="sb-item-label">Calculadora de comisiones</span>
       </button>
       <button class="sb-item" data-tool="rentabilidad">
         <span class="sb-item-icon">📈</span><span class="sb-item-label">Rentabilidad</span>
@@ -1170,7 +1164,7 @@
         </div>
         <div class="arr-img" aria-hidden="true"><img src="/assets/img/categorias/inversion.webp" alt="" width="1248" height="760" loading="lazy" decoding="async"></div>
       </button>
-      <div class="cat-flip-back" data-category="inversion" style="--c:var(--accent);--bc:color-mix(in srgb, var(--white) 16%, transparent);--tint:color-mix(in srgb, var(--accent) 7%, transparent)"><div class="cat-flip-back-head"><div class="cat-flip-back-title">El Banco</div><div class="cat-flip-back-eyebrow">LAS 8 HERRAMIENTAS</div></div><ul class="cat-flip-back-list"><li><span class="cat-flip-back-check">✓</span>Perfil de Riesgo</li><li><span class="cat-flip-back-check">✓</span>Simulador de Portafolio</li><li><span class="cat-flip-back-check">✓</span>Monitor de Correlación</li><li><span class="cat-flip-back-check">✓</span>Comparador de Market Cap</li><li><span class="cat-flip-back-check">✓</span>Tiempo hasta la Libertad Financiera</li><li><span class="cat-flip-back-check">✓</span>Radar de Deslistados</li><li><span class="cat-flip-back-check">✓</span>Radar de Nuevos Listados</li><li><span class="cat-flip-back-check">✓</span>Analizador de Token</li></ul><div class="cat-flip-back-cta">Abrir →</div><svg class="bite-mark" viewBox="0 0 64 64" aria-hidden="true"><path d="M36,64 A28,28 0 0,1 64,36 L64,64 Z" fill="var(--bg)"/><path d="M36,64 A28,28 0 0,1 64,36" fill="none" stroke="#000" stroke-opacity=".25" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/><path d="M36,64 A28,28 0 0,1 64,36" fill="none" stroke="var(--c)" stroke-opacity=".6" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/></svg></div>
+      <div class="cat-flip-back" data-category="inversion" style="--c:var(--accent);--bc:color-mix(in srgb, var(--white) 16%, transparent);--tint:color-mix(in srgb, var(--accent) 7%, transparent)"><div class="cat-flip-back-head"><div class="cat-flip-back-title">El Banco</div><div class="cat-flip-back-eyebrow">LAS 8 HERRAMIENTAS</div></div><ul class="cat-flip-back-list"><li><span class="cat-flip-back-check">✓</span>Simulador de Portafolio</li><li><span class="cat-flip-back-check">✓</span>Radar de Deslistados</li><li><span class="cat-flip-back-check">✓</span>Radar de Nuevos Listados</li><li><span class="cat-flip-back-check">✓</span>Perfil de Riesgo</li><li><span class="cat-flip-back-check">✓</span>Monitor de Correlación</li><li><span class="cat-flip-back-check">✓</span>Comparador de Market Cap</li><li><span class="cat-flip-back-check">✓</span>Analizador de Token</li><li><span class="cat-flip-back-check">✓</span>Tiempo hasta la Libertad Financiera</li></ul><div class="cat-flip-back-cta">Abrir →</div><svg class="bite-mark" viewBox="0 0 64 64" aria-hidden="true"><path d="M36,64 A28,28 0 0,1 64,36 L64,64 Z" fill="var(--bg)"/><path d="M36,64 A28,28 0 0,1 64,36" fill="none" stroke="#000" stroke-opacity=".25" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/><path d="M36,64 A28,28 0 0,1 64,36" fill="none" stroke="var(--c)" stroke-opacity=".6" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/></svg></div>
       </div>
       </div>
 
@@ -1185,7 +1179,7 @@
         </div>
         <div class="arr-img" aria-hidden="true"><img src="/assets/img/categorias/trading.webp" alt="" width="1248" height="760" loading="lazy" decoding="async"></div>
       </button>
-      <div class="cat-flip-back" data-category="trading" style="--c:var(--accent);--bc:color-mix(in srgb, var(--white) 16%, transparent);--tint:color-mix(in srgb, var(--accent) 7%, transparent)"><div class="cat-flip-back-head"><div class="cat-flip-back-title">Zona de Caza</div><div class="cat-flip-back-eyebrow">LAS 5 HERRAMIENTAS</div></div><ul class="cat-flip-back-list"><li><span class="cat-flip-back-check">✓</span>Calculadora de Futuros</li><li><span class="cat-flip-back-check">✓</span>Calculadora de Break-even</li><li><span class="cat-flip-back-check">✓</span>Calculadora de Comisiones</li><li><span class="cat-flip-back-check">✓</span>Calculadora de Rentabilidad</li><li><span class="cat-flip-back-check">✓</span>Simulador de DCA</li></ul><div class="cat-flip-back-cta">Abrir →</div><svg class="bite-mark" viewBox="0 0 64 64" aria-hidden="true"><path d="M36,64 A28,28 0 0,1 64,36 L64,64 Z" fill="var(--bg)"/><path d="M36,64 A28,28 0 0,1 64,36" fill="none" stroke="#000" stroke-opacity=".25" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/><path d="M36,64 A28,28 0 0,1 64,36" fill="none" stroke="var(--c)" stroke-opacity=".6" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/></svg></div>
+      <div class="cat-flip-back" data-category="trading" style="--c:var(--accent);--bc:color-mix(in srgb, var(--white) 16%, transparent);--tint:color-mix(in srgb, var(--accent) 7%, transparent)"><div class="cat-flip-back-head"><div class="cat-flip-back-title">Zona de Caza</div><div class="cat-flip-back-eyebrow">LAS 3 HERRAMIENTAS</div></div><ul class="cat-flip-back-list"><li><span class="cat-flip-back-check">✓</span>Calculadora de Futuros</li><li><span class="cat-flip-back-check">✓</span>Calculadora de Rentabilidad</li><li><span class="cat-flip-back-check">✓</span>Simulador de DCA</li></ul><div class="cat-flip-back-cta">Abrir →</div><svg class="bite-mark" viewBox="0 0 64 64" aria-hidden="true"><path d="M36,64 A28,28 0 0,1 64,36 L64,64 Z" fill="var(--bg)"/><path d="M36,64 A28,28 0 0,1 64,36" fill="none" stroke="#000" stroke-opacity=".25" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/><path d="M36,64 A28,28 0 0,1 64,36" fill="none" stroke="var(--c)" stroke-opacity=".6" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/></svg></div>
       </div>
       </div>
 
@@ -2372,7 +2366,6 @@
       <div class="tool-section-banner">
         <div class="tool-section-banner-text"><div class="tool-section-banner-title">La Guarida</div></div>
       </div>
-      <div class="section-intro-title">Bienvenido a Rango de Manada</div>
       <p class="section-intro-text">Opera con mi link de afiliado y sube de rango: cada tiburón desbloquea nuevas herramientas. Tu volumen de este mes define tu rango del mes siguiente, y cada mes empieza de cero.</p>
       </div>
 
@@ -2424,7 +2417,8 @@
       </div>
 
       <!-- dic-2026 (Juan): La Guarida se puede VER (tiburones + que desbloquea cada uno) pero todas las
-           herramientas estan "en construccion"; solo WIP_UNLOCKED_USER_IDS pueden probar las 2 que ya
+           herramientas siguen cerradas; las .guarida-lista (22-dic-2026) ya estan hechas y no llevan la
+           etiqueta "EN CONSTRUCCIÓN". Solo WIP_UNLOCKED_USER_IDS pueden probar las 2 que ya
            existen (clase .guarida-unlocked en la seccion, la pone updateWipLockVisuals). Nombres
            PROVISIONALES (propios, para no parecernos a MLP). Orden y niveles: ver
            docs/rangos-tiburones-cicatrices.md "Que desbloquea cada tiburon". -->
@@ -2433,13 +2427,12 @@
         <div class="locked-tools-counter" id="guaridaCounter">0 / 10 · en construcción</div>
       </div>
       <div class="tool-grid guarida-grid">
-        <button type="button" class="tool-card tc-premium guarida-tool" data-tool="panel-guarida" data-open-panel-guarida>
+        <button type="button" class="tool-card tc-premium guarida-tool guarida-lista" data-tool="panel-guarida" data-open-panel-guarida>
           <div class="tool-card-head">
             <div class="tool-card-num">★</div>
             <div class="tool-card-headtitle"><span class="tool-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg></span><h3>Panel de La Guarida</h3></div>
-            <div class="tool-card-tag g-tag">EN CONSTRUCCIÓN</div>
           </div>
-          <div class="tool-card-sub">🔒 EN PRUEBAS</div>
+          <div class="tool-card-sub">🔒 TODO EN UN TABLERO</div>
           <div class="tool-card-banner tc-holo" aria-hidden="true"><svg class="tch-art" viewBox="0 0 400 140" preserveAspectRatio="xMaxYMid slice" focusable="false"><defs>
 <linearGradient id="gpnFace" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:color-mix(in srgb,var(--sb-glow) 30%,#0b1226)"/><stop offset=".45" style="stop-color:#0b1328"/><stop offset="1" style="stop-color:#060a18"/></linearGradient>
 <linearGradient id="gpnSide" x1="0" y1="0" x2="1" y2="0"><stop offset="0" style="stop-color:#152446"/><stop offset="1" style="stop-color:#050812"/></linearGradient>
@@ -2478,13 +2471,12 @@
 <g class="tch-sparks" style="fill:var(--sb-glow)"><circle cx="246" cy="22" r="1.3" opacity=".8"/><circle cx="394" cy="64" r=".9" opacity=".5"/><circle cx="250" cy="110" r="1.1" opacity=".6"/><circle cx="196" cy="16" r=".8" opacity=".45"/></g>
 </svg></div>
           <p>Tu propio tablero, como Mi Arrecife: pon Gráfico Pro, los mapas y todas las herramientas de La Guarida en una sola pantalla.</p>
-          <div class="tool-card-btn"><span class="g-on">Abrir →</span><span class="g-off">🚧 En construcción</span></div>
+          <div class="tool-card-btn"><span class="g-on">Abrir →</span><span class="g-off">🔒 Muy pronto</span></div>
         </button>
-        <button type="button" class="tool-card tc-premium guarida-tool" data-tool="livechart" data-open-livechart>
+        <button type="button" class="tool-card tc-premium guarida-tool guarida-lista" data-tool="livechart" data-open-livechart>
           <div class="tool-card-head">
             <div class="tool-card-num">1</div>
             <div class="tool-card-headtitle"><span class="tool-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="7" y1="3" x2="7" y2="21"/><rect x="4.5" y="8" width="5" height="7" rx="1"/><line x1="17" y1="3" x2="17" y2="21"/><rect x="14.5" y="6" width="5" height="5" rx="1"/></svg></span><h3>Gráfico Pro</h3></div>
-            <div class="tool-card-tag g-tag">EN CONSTRUCCIÓN</div>
           </div>
           <div class="tool-card-sub">🔒 TIBURÓN TIGRE · 1ª OPERACIÓN</div>
           <div class="tool-card-banner tc-holo tl-l1" aria-hidden="true"><svg class="tch-art" viewBox="0 0 400 140" preserveAspectRatio="xMaxYMid slice" focusable="false"><defs>
@@ -2516,13 +2508,12 @@
 <g class="tch-sparks" style="fill:var(--sb-glow)"><circle cx="372" cy="22" r="1.3" opacity=".8"/><circle cx="390" cy="60" r=".9" opacity=".5"/><circle cx="252" cy="108" r="1.1" opacity=".6"/><circle cx="196" cy="16" r=".8" opacity=".45"/></g>
 </svg></div>
           <p>Tu propio gráfico de trading: varias monedas y exchanges, indicadores y herramientas de dibujo, sin pagar TradingView.</p>
-          <div class="tool-card-btn"><span class="g-on">Probar →</span><span class="g-off">🚧 En construcción</span></div>
+          <div class="tool-card-btn"><span class="g-on">Abrir →</span><span class="g-off">🔒 Muy pronto</span></div>
         </button>
-        <button type="button" class="tool-card tc-premium guarida-tool" data-tool="olfato" data-open-olfato>
+        <button type="button" class="tool-card tc-premium guarida-tool guarida-lista" data-tool="olfato" data-open-olfato>
           <div class="tool-card-head">
             <div class="tool-card-num">2</div>
             <div class="tool-card-headtitle"><span class="tool-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="2"/><path d="M16.2 7.8a6 6 0 0 1 0 8.4M7.8 16.2a6 6 0 0 1 0-8.4M19 5a10 10 0 0 1 0 14M5 19A10 10 0 0 1 5 5"/></svg></span><h3>Olfato del Cazador</h3></div>
-            <div class="tool-card-tag g-tag">EN CONSTRUCCIÓN</div>
           </div>
           <div class="tool-card-sub">🔒 TIBURÓN TIGRE · 1ª OPERACIÓN</div>
           <div class="tool-card-banner tc-holo tl-h2" aria-hidden="true"><svg class="tch-art" viewBox="0 0 400 140" preserveAspectRatio="xMaxYMid slice" focusable="false"><defs>
@@ -2556,13 +2547,12 @@
 <g class="tch-sparks" style="fill:var(--sb-glow)"><circle cx="372" cy="22" r="1.3" opacity=".8"/><circle cx="390" cy="60" r=".9" opacity=".5"/><circle cx="252" cy="108" r="1.1" opacity=".6"/><circle cx="196" cy="16" r=".8" opacity=".45"/></g>
 </svg></div>
           <p>Mapa del RSI de todo el mercado: qué monedas están sobrecompradas o sobrevendidas, en vivo.</p>
-          <div class="tool-card-btn"><span class="g-on">Probar →</span><span class="g-off">🚧 En construcción</span></div>
+          <div class="tool-card-btn"><span class="g-on">Abrir →</span><span class="g-off">🔒 Muy pronto</span></div>
         </button>
-        <button type="button" class="tool-card tc-premium guarida-tool" data-tool="journal" data-open-journal>
+        <button type="button" class="tool-card tc-premium guarida-tool guarida-lista" data-tool="journal" data-open-journal>
           <div class="tool-card-head">
             <div class="tool-card-num">3</div>
             <div class="tool-card-headtitle"><span class="tool-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h11a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><line x1="8" y1="8" x2="15" y2="8"/><line x1="8" y1="12" x2="15" y2="12"/><line x1="8" y1="16" x2="12" y2="16"/></svg></span><h3>Bitácora del Cazador</h3></div>
-            <div class="tool-card-tag g-tag">EN CONSTRUCCIÓN</div>
           </div>
           <div class="tool-card-sub">🔒 TIBURÓN MARTILLO · $10.000</div>
           <div class="tool-card-banner tc-holo" aria-hidden="true"><svg class="tch-art" viewBox="0 0 400 140" preserveAspectRatio="xMaxYMid slice" focusable="false"><defs>
@@ -2593,13 +2583,12 @@
 <g class="tch-sparks" style="fill:var(--sb-glow)"><circle cx="372" cy="22" r="1.3" opacity=".8"/><circle cx="390" cy="60" r=".9" opacity=".5"/><circle cx="252" cy="108" r="1.1" opacity=".6"/><circle cx="196" cy="16" r=".8" opacity=".45"/></g>
 </svg></div>
           <p>Registra tus operaciones (o conéctalas desde Bitunix) y mira tu P&amp;L, winrate, drawdown y calendario.</p>
-          <div class="tool-card-btn"><span class="g-on">Probar →</span><span class="g-off">🚧 En construcción</span></div>
+          <div class="tool-card-btn"><span class="g-on">Abrir →</span><span class="g-off">🔒 Muy pronto</span></div>
         </button>
-        <button type="button" class="tool-card tc-premium guarida-tool" data-tool="brujula" data-open-brujula>
+        <button type="button" class="tool-card tc-premium guarida-tool guarida-lista" data-tool="brujula" data-open-brujula>
           <div class="tool-card-head">
             <div class="tool-card-num">4</div>
             <div class="tool-card-headtitle"><span class="tool-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7c3-2 6 2 9 0s6-2 9 0M3 12c3-2 6 2 9 0s6-2 9 0M3 17c3-2 6 2 9 0s6-2 9 0"/></svg></span><h3>Brújula del Océano</h3></div>
-            <div class="tool-card-tag g-tag">EN CONSTRUCCIÓN</div>
           </div>
           <div class="tool-card-sub">🔒 TIBURÓN MAKO · $50.000</div>
           <div class="tool-card-banner tc-holo tl-h2" aria-hidden="true"><svg class="tch-art" viewBox="0 0 400 140" preserveAspectRatio="xMaxYMid slice" focusable="false"><defs>
@@ -2630,7 +2619,7 @@
 <g class="tch-sparks" style="fill:var(--sb-glow)"><circle cx="372" cy="22" r="1.3" opacity=".8"/><circle cx="390" cy="60" r=".9" opacity=".5"/><circle cx="252" cy="108" r="1.1" opacity=".6"/><circle cx="196" cy="16" r=".8" opacity=".45"/></g>
 </svg></div>
           <p>La tendencia de todas las temporalidades de un vistazo: sabe si nadas a favor o en contra de la corriente.</p>
-          <div class="tool-card-btn"><span class="g-on">Probar →</span><span class="g-off">🚧 En construcción</span></div>
+          <div class="tool-card-btn"><span class="g-on">Abrir →</span><span class="g-off">🔒 Muy pronto</span></div>
         </button>
         <button type="button" class="tool-card tc-premium guarida-tool" data-tool="barreras" data-open-barreras>
           <div class="tool-card-head">
@@ -3608,9 +3597,6 @@
 <!-- ===== MODAL: CALCULADORA DE RENTABILIDAD ===== -->
 
 
-<!-- ===== MODAL: CALCULADORA DE BREAK-EVEN ===== -->
-
-
 <!-- ===== MODAL: CALCULADORA DCA ===== -->
 
 
@@ -3624,9 +3610,6 @@
 
 
 <!-- ===== MODAL: LIBERTAD FINANCIERA ===== -->
-
-
-<!-- ===== MODAL: CALCULADORA DE COMISIONES ===== -->
 
 
 <!-- ===== MODAL: PERFIL DE RIESGO ===== -->
@@ -4001,17 +3984,17 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2"></script>
 <script>window.SKC_PAGE = {"tools": ["journal", "livechart", "ecosonda"], "categories": ["rangos"], "indicadores": false, "home": false};</script>
 <!-- app-modules:script:start -->
-<script src="/assets/js/app/01-core-01-base.js?v=725081ba"></script>
+<script src="/assets/js/app/01-core-01-base.js?v=bbaa5a74"></script>
 <script src="/assets/js/app/01b-core-utils.js?v=2d09730b"></script>
 <script src="/assets/js/app/03b-core-frases.js?v=9c0e7738"></script>
-<script src="/assets/js/app/04-core-02-buscador.js?v=7fcebec0"></script>
+<script src="/assets/js/app/04-core-02-buscador.js?v=6f155fe8"></script>
 <script src="/assets/js/app/05-core-03-precios.js?v=916d561c"></script>
 <script src="/assets/js/app/06-core-supabase.js?v=f06fb824"></script>
 <script src="/assets/js/app/07-core-04-cuenta.js?v=05deea4f"></script>
 <script src="/assets/js/app/26b-core-fng.js?v=45e0f075"></script>
 <script src="/assets/js/app/28-core-05-panorama.js?v=bf3bf6a5"></script>
 <script src="/assets/js/app/29-core-06-extras.js?v=45120b61"></script>
-<script src="/assets/js/app/29c-core-06b-extras.js?v=f6b37b5d"></script>
+<script src="/assets/js/app/29c-core-06b-extras.js?v=06546316"></script>
 <script src="/assets/js/app/29d-core-06c-progreso.js?v=98a55a05"></script>
 <script src="/assets/js/app/30-core-07-arranque.js?v=d29dc549"></script>
 <!-- app-modules:script:end -->
