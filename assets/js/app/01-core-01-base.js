@@ -229,7 +229,7 @@ function showWipToast(text){
 // la sesion llega un instante despues) se espera antes de decidir. true = se puede abrir.
 async function guaridaToolAllowed(){
   if(!window.skcAuthDone && window.skcAuthReady){ try{ await window.skcAuthReady; }catch(e){} }
-  if(isWipLockedForCurrentUser('guarida-herramientas')){ showWipToast('🚧 Esta herramienta está en construcción — muy pronto se desbloquea con tu tiburón.'); return false; }
+  if(isWipLockedForCurrentUser('guarida-herramientas')){ showWipToast('🔒 Esta herramienta todavía está cerrada — muy pronto se desbloquea con tu tiburón.'); return false; }
   return true;
 }
 function updateWipLockVisuals(){
@@ -239,7 +239,7 @@ function updateWipLockVisuals(){
     gSec.classList.toggle('guarida-unlocked', open);
     const cnt = document.getElementById('guaridaCounter');
     const tot = gSec.querySelectorAll('.guarida-tool').length;
-    if(cnt) cnt.textContent = open ? gSec.querySelectorAll('.guarida-tool:not(.guarida-soon)').length + ' / ' + tot + ' para pruebas' : '0 / ' + tot + ' · en construcción';
+    if(cnt) cnt.textContent = open ? gSec.querySelectorAll('.guarida-lista').length + ' listas · ' + gSec.querySelectorAll('.guarida-tool:not(.guarida-soon):not(.guarida-lista)').length + ' en pruebas' : '0 / ' + tot + ' · en construcción';
   }
   WIP_OWNER_ONLY_CATEGORIES.forEach(cat => {
     const locked = isWipLockedForCurrentUser(cat);
