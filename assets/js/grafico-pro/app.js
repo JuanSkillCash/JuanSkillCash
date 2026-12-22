@@ -1093,8 +1093,24 @@ function lgColor(c){
 }
 /* leyenda plegada: solo se ven simbolo + OHLC; las filas de indicadores se esconden (se recuerda aqui) */
 const LG_FOLD_KEY = 'skc-gp-leyenda-plegada';
-let lgFolded = false;
-try { lgFolded = localStorage.getItem(LG_FOLD_KEY) === '1'; } catch(e){}
+let lgFolded = false, lgFoldPref = null;
+try { lgFoldPref = localStorage.getItem(LG_FOLD_KEY); lgFolded = lgFoldPref === '1'; } catch(e){}
+/* pantallas angostas (celular): la leyenda ocupa buena parte del ancho y tapaba las velas de arriba. En escala
+   automatica el precio empieza DEBAJO de ella (maximo 30% del panel); con mas de 3 indicadores y sin que la
+   persona haya elegido, nace plegada ("N indicadores"). En pantallas anchas no cambia nada. */
+const LG_ANGOSTO = 640;
+let lgTop = 0.08;
+function legendRoom(){
+  if(hoverTime != null) return; // con el dedo encima cambian los numeros: no mover el grafico
+  let t = 0.08;
+  if(container.clientWidth <= LG_ANGOSTO){
+    let h = 0; try { h = chart.panes()[0].getHeight(); } catch(e){}
+    if(h > 120) t = Math.min(0.3, Math.max(0.08, (legendMain.offsetTop + legendMain.offsetHeight + 4) / h));
+  }
+  if(Math.abs(t - lgTop) < 0.012) return;
+  lgTop = t;
+  try { chart.priceScale(state.scaleOpts.left ? 'left' : 'right').applyOptions({ scaleMargins: { top: lgTop, bottom: 0.08 } }); } catch(e){}
+}
 const lgBtn = (act, title, icon, extra) => '<button type="button" data-act="' + act + '" title="' + title + '" aria-label="' + title + '"' + (extra || '') + '>' + icon + '</button>';
 const lgBtns = (ind, edit) => '<span class="gp-lg-btns">' + lgBtn('hide', ind.hidden ? 'Mostrar' : 'Ocultar', ind.hidden ? ICON.eyeOff : ICON.eye, ' class="gp-lg-eye"') +
   (edit ? lgBtn('edit', 'Ajustes', ICON.gear) : '') + lgBtn('del', 'Quitar', ICON.x, ' class="gp-lg-del"') + '</span>';
@@ -1130,6 +1146,7 @@ function renderLegend(){
   }
   const mainRows = indSeries.filter(s => s.pane === 0);
   const nRows = mainRows.length + (volInd ? 1 : 0);
+  if(lgFoldPref === null && nRows > 3 && container.clientWidth <= LG_ANGOSTO) lgFolded = true;
   if(!lgFolded){
     if(volInd) html += '<div class="gp-lg-row' + (volInd.hidden ? ' is-off is-hidden' : '') + lgOpenCls(volInd.id) + '" data-ind="' + volInd.id + '"><span class="gp-lg-name"><b>Volumen</b></span>' +
       (b && volSeries ? '<span class="gp-lg-vals"><span class="gp-lg-v">' + fmtVol(b.volume) + '</span></span>' : '') + lgBtns(volInd, false) + '</div>';
@@ -1146,6 +1163,7 @@ function renderLegend(){
   let rw = 0; if(state.scaleOpts.right !== false){ try { rw = chart.priceScale('right').width(); } catch(e){} }
   const lgMax = rw ? 'calc(100% - ' + (lw + rw + 16) + 'px)' : '';
   legendMain.style.maxWidth = lgMax;
+  legendRoom();
   // leyendas de los paneles de abajo (RSI, MACD...)
   const host = $('#gpPaneLegends');
   const cRect = container.getBoundingClientRect();
@@ -1160,7 +1178,8 @@ function onLegendClick(e){
   const btn = e.target.closest('button[data-act]');
   if(btn && btn.dataset.act === 'fold'){
     lgFolded = !lgFolded; lgOpen = null;
-    try { localStorage.setItem(LG_FOLD_KEY, lgFolded ? '1' : '0'); } catch(e2){}
+    lgFoldPref = lgFolded ? '1' : '0';
+    try { localStorage.setItem(LG_FOLD_KEY, lgFoldPref); } catch(e2){}
     renderLegend(); return;
   }
   if(!btn){ // tactil: tocar la fila muestra u oculta sus botones
@@ -2505,8 +2524,8 @@ document.addEventListener('click', e => {
 function applyScaleSide(){
   const left = state.scaleOpts.left;
   chart.applyOptions({
-    rightPriceScale: { visible: !left, borderColor: themeOf().ui.border, scaleMargins: { top: 0.08, bottom: 0.08 } },
-    leftPriceScale: { visible: left, borderColor: themeOf().ui.border, scaleMargins: { top: 0.08, bottom: 0.08 } },
+    rightPriceScale: { visible: !left, borderColor: themeOf().ui.border, scaleMargins: { top: lgTop, bottom: 0.08 } },
+    leftPriceScale: { visible: left, borderColor: themeOf().ui.border, scaleMargins: { top: lgTop, bottom: 0.08 } },
   });
 }
 function setScaleMode(m){

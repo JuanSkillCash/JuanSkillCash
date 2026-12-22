@@ -1091,7 +1091,8 @@ function renderHalvingAllTimeChart(loadingEl, errorEl, wrap, statsEl){
     const projPx = xFor(projMs);
     const projLabel = '≈ ' + HALVING_PROJECTED_DATE.toLocaleDateString('es-ES', { month: 'short', year: 'numeric' }) + ' (estimado)';
     projLineHtml = `<line class="halving-marker-line" x1="${projPx.toFixed(1)}" y1="${marginTop}" x2="${projPx.toFixed(1)}" y2="${marginTop + drawH}" stroke="rgba(240,178,61,.55)" stroke-width="1.5" stroke-dasharray="1,4"/>`;
-    pillQueue.push({ cx: projPx, cy: marginTop - 12, text: projLabel, dotColor: '#f0b23d' });
+    pillQueue.push({ cx: projPx, cy: marginTop - 12, text: projLabel, dotColor: '#f0b23d',
+      cortos: [projLabel.replace(' (estimado)', ''), '≈ ' + HALVING_PROJECTED_DATE.getUTCFullYear(), String(HALVING_PROJECTED_DATE.getUTCFullYear())] });
   }
 
   // un tick por año (cada 2 en celular), centrados - se omite el que choque con la fecha de "HOY"
@@ -1119,8 +1120,10 @@ function renderHalvingAllTimeChart(loadingEl, errorEl, wrap, statsEl){
   const roomRight = lastPx < totalW - marginRight - 70;
   const labelX = roomRight ? lastPx + 10 : Math.min(lastPx, totalW - marginRight - 2);
   const labelAnchor = roomRight ? 'start' : (lastPx > totalW - marginRight - 20 ? 'end' : 'middle');
-  const line1Y = roomRight ? lastPy - 6 : Math.max(lastPy - 26, marginTop - 2);
-  const line2Y = roomRight ? lastPy + 8 : Math.max(lastPy - 12, marginTop + 12);
+  // sin espacio a la derecha van encima del punto; si ahi estan la linea o las pastillas de los halvings, debajo
+  const hoyAbajo = !roomRight && (lastPy - 26 - xFontSize < marginTop || dvLineaPasaPor(pathD, lastPx - 38, lastPx - 3, lastPy - 26 - xFontSize, lastPy - 9));
+  const line1Y = roomRight ? lastPy - 6 : hoyAbajo ? lastPy + 13 + xFontSize : lastPy - 26;
+  const line2Y = roomRight ? lastPy + 8 : hoyAbajo ? lastPy + 27 + xFontSize : lastPy - 12;
   const todayMarkerHtml = `
     <circle cx="${lastPx.toFixed(1)}" cy="${lastPy.toFixed(1)}" r="7" fill="none" stroke="#090b16" stroke-width="2"/>
     <circle cx="${lastPx.toFixed(1)}" cy="${lastPy.toFixed(1)}" r="5" fill="var(--white)"/>
@@ -1183,7 +1186,17 @@ function renderHalvingAllTimeChart(loadingEl, errorEl, wrap, statsEl){
   // píldoras de cada halving + la proyectada, ya con el SVG insertado en el documento (getBBox
   // real, no adivinado) - recortadas para que nunca se salgan del lienzo
   const pillBounds = { left: marginLeft, right: totalW - marginRight, top: 2, bottom: marginTop - 2 };
-  pillQueue.forEach(p => halvingAddPill(svg, p.cx, p.cy, p.text, p.dotColor, pillBounds));
+  // la proyectada se acorta hasta que no tape a las demas ("≈ abr 2028 (estimado)" → "≈ 2028")
+  const pillPuestas = [];
+  pillQueue.forEach(p => {
+    const textos = [p.text].concat(p.cortos || []);
+    for(let i = 0; i < textos.length; i++){
+      const pill = halvingAddPill(svg, p.cx, p.cy, textos[i], p.dotColor, pillBounds), b = pill.bbox;
+      if(i < textos.length - 1 && pillPuestas.some(o => b.x < o.x + o.width + 3 && b.x + b.width > o.x - 3)){ pill.g.remove(); continue; }
+      pillPuestas.push(b);
+      break;
+    }
+  });
 
   let hoverIdx = points.length - 1;
   function showAtIndex(idx){
@@ -1641,7 +1654,7 @@ function renderRainbowChart(){
   const todayMarkerHtml = `
     <circle cx="${lastPx.toFixed(1)}" cy="${lastPy.toFixed(1)}" r="5" fill="var(--white)"/>
     ${halvingReduceMotion ? '' : `<circle cx="${lastPx.toFixed(1)}" cy="${lastPy.toFixed(1)}" r="6" fill="none" stroke="var(--white)" stroke-width="1.5" opacity=".6"><animate attributeName="r" values="6;12;6" dur="2s" repeatCount="indefinite"/><animate attributeName="opacity" values=".6;0;.6" dur="2s" repeatCount="indefinite"/></circle>`}
-    <text x="${Math.min(lastPx, totalW - marginRight - 2).toFixed(1)}" y="${Math.max(lastPy - 14, marginTop - 16).toFixed(1)}" text-anchor="${lastPx > totalW - marginRight - 20 ? 'end' : 'middle'}" font-size="${xFontSize}" font-weight="500" fill="var(--white)" font-family="'Space Mono',monospace">HOY</text>
+    <text x="${Math.min(lastPx, totalW - marginRight - 2).toFixed(1)}" y="${dvHoyY(pathD, lastPx, lastPy, marginTop - 16, marginTop + drawH, xFontSize)}" text-anchor="${lastPx > totalW - marginRight - 20 ? 'end' : 'middle'}" font-size="${xFontSize}" font-weight="500" fill="var(--white)" font-family="'Space Mono',monospace">HOY</text>
   `;
   const startLabel = new Date(startMs).toLocaleDateString('es-ES', { year: 'numeric' });
   const xLabelsHtml = `
@@ -2386,24 +2399,17 @@ function renderPiCycleChart(){
 
   // cuando dos cruces caen muy cerca en el tiempo (ej. dos tapas del mismo ciclo alcista), se
   // omite el texto del segundo para que no se encimen las etiquetas — la línea sí se dibuja siempre
-  let lastLabelPx = -Infinity;
-  const crossHtml = crossings.filter(c => c.t >= startMs && c.t <= endMs).map(c => {
-    const pxNum = xFor(c.t);
-    const px = pxNum.toFixed(1);
-    const showLabel = pxNum - lastLabelPx > 50;
-    if(showLabel) lastLabelPx = pxNum;
-    const label = new Date(c.t).toLocaleDateString('es-ES', { month: 'short', year: 'numeric' });
-    return `
-      <line x1="${px}" y1="${marginTop}" x2="${px}" y2="${marginTop + drawH}" stroke="rgba(239,68,68,.55)" stroke-width="1.5" stroke-dasharray="4,3"/>
-      ${showLabel ? `<text x="${px}" y="${marginTop - 12}" text-anchor="${pxNum > totalW - marginRight - 45 ? 'end' : pxNum < marginLeft + 45 ? 'start' : 'middle'}" font-size="${xFontSize}" font-weight="700" fill="#ef4444" font-family="'Space Mono',monospace">TOPE ${label}</text>` : ''}
-    `;
-  }).join('');
+  const cruces = crossings.filter(c => c.t >= startMs && c.t <= endMs).map(c => ({
+    x: xFor(c.t), txt: 'TOPE ' + new Date(c.t).toLocaleDateString('es-ES', { month: 'short', year: 'numeric', timeZone: 'UTC' }),
+  }));
+  const crossHtml = cruces.map(c => `<line x1="${c.x.toFixed(1)}" y1="${marginTop}" x2="${c.x.toFixed(1)}" y2="${marginTop + drawH}" stroke="rgba(239,68,68,.55)" stroke-width="1.5" stroke-dasharray="4,3"/>`).join('')
+    + dvEtiquetasCruces(cruces, { fs: xFontSize, lo: marginLeft, hi: totalW - 4, y: marginTop - 8, color: '#ef4444' });
 
   const lastPx = xFor(endMs), lastPy = yFor(points[points.length - 1].c);
   const todayDateLabel = new Date(endMs).toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' });
   const todayMarkerHtml = `
     <circle cx="${lastPx.toFixed(1)}" cy="${lastPy.toFixed(1)}" r="5" fill="var(--white)"/>
-    <text x="${Math.min(lastPx, totalW - marginRight - 2).toFixed(1)}" y="${Math.max(lastPy - 14, marginTop - 16).toFixed(1)}" text-anchor="${lastPx > totalW - marginRight - 20 ? 'end' : 'middle'}" font-size="${xFontSize}" font-weight="500" fill="var(--white)" font-family="'Space Mono',monospace">HOY</text>
+    <text x="${Math.min(lastPx, totalW - marginRight - 2).toFixed(1)}" y="${dvHoyY(priceLine, lastPx, lastPy, marginTop - 16, marginTop + drawH, xFontSize)}" text-anchor="${lastPx > totalW - marginRight - 20 ? 'end' : 'middle'}" font-size="${xFontSize}" font-weight="500" fill="var(--white)" font-family="'Space Mono',monospace">HOY</text>
   `;
   const startLabel = new Date(startMs).toLocaleDateString('es-ES', { year: 'numeric' });
   const xLabelsHtml = `
@@ -2751,6 +2757,42 @@ function dvAreaPathD(pathD, xFirst, xLast, bottomY){
   return `${pathD.trim()} L${xLast.toFixed(1)},${bottomY.toFixed(1)} L${xFirst.toFixed(1)},${bottomY.toFixed(1)} Z`;
 }
 
+// ¿la linea del grafico pasa por ese recuadro? (path "M x,y L x,y ..." ya en pixeles)
+function dvLineaPasaPor(pathD, x0, x1, y0, y1){
+  const pts = pathD.slice(-2600).match(/-?[\d.]+,-?[\d.]+/g) || [];
+  let prev = null;
+  for(let i = pts.length - 1; i >= 0; i--){
+    const c = pts[i].split(','), x = +c[0], y = +c[1];
+    if(x <= x1 && x >= x0){
+      const a = prev === null ? y : Math.min(prev, y), b = prev === null ? y : Math.max(prev, y);
+      if(b >= y0 && a <= y1) return true;
+    }
+    prev = y;
+    if(x < x0) break;
+  }
+  return false;
+}
+// altura del "HOY": encima del ultimo punto; si por ahi pasa la linea (el precio viene cayendo), debajo
+function dvHoyY(pathD, px, py, top, bottom, fs){
+  const arriba = Math.max(py - 14, top), x0 = px - fs * 2.6, x1 = px - 3;
+  if(!dvLineaPasaPor(pathD, x0, x1, arriba - fs, arriba + 2)) return arriba.toFixed(1);
+  const abajo = py + 9 + fs;
+  if(abajo > bottom - 2 || dvLineaPasaPor(pathD, x0, x1, abajo - fs, abajo + 2)) return arriba.toFixed(1);
+  return abajo.toFixed(1);
+}
+// etiquetas de las lineas verticales (PISO / SUELO + fecha): en dos renglones cuando no caben en uno, sin salirse
+// del grafico; si ni asi caben, se queda la mas reciente
+function dvEtiquetasCruces(marcas, { fs, lo, hi, y, color }){
+  const filas = [[], []];
+  return marcas.slice().reverse().map(m => {
+    const w = m.txt.length * fs * 0.62, x = Math.max(lo + w / 2, Math.min(hi - w / 2, m.x));
+    const f = filas.findIndex(ya => ya.every(b => x + w / 2 + 6 < b[0] || x - w / 2 - 6 > b[1]));
+    if(f < 0) return '';
+    filas[f].push([x - w / 2, x + w / 2]);
+    return `<text x="${x.toFixed(1)}" y="${(y - f * (fs + 2)).toFixed(1)}" text-anchor="middle" font-size="${fs}" font-weight="700" fill="${color}" font-family="'Space Mono',monospace">${m.txt}</text>`;
+  }).join('');
+}
+
 // tooltip armado con createElement/textContent (nunca innerHTML) - ver references/interaction.md
 function dvRenderTooltip(tooltip, { dateLabel, rows }){
   tooltip.textContent = '';
@@ -3020,18 +3062,11 @@ function renderMarketFloorChart(){
   // ya usado en Halving/BTC Macro
   const priceAreaD = dvAreaPathD(priceLine, xFor(startMs), xFor(endMs), marginTop + drawH);
 
-  let lastLabelPx = -Infinity;
-  const crossHtml = crossings.filter(c => c.t >= startMs && c.t <= endMs).map(c => {
-    const pxNum = xFor(c.t);
-    const px = pxNum.toFixed(1);
-    const showLabel = pxNum - lastLabelPx > 50;
-    if(showLabel) lastLabelPx = pxNum;
-    const label = new Date(c.t).toLocaleDateString('es-ES', { month: 'short', year: 'numeric', timeZone: 'UTC' });
-    return `
-      <line x1="${px}" y1="${marginTop}" x2="${px}" y2="${marginTop + drawH}" stroke="rgba(34,197,94,.55)" stroke-width="1.5" stroke-dasharray="4,3"/>
-      ${showLabel ? `<text x="${px}" y="${marginTop - 12}" text-anchor="${pxNum > totalW - marginRight - 45 ? 'end' : pxNum < marginLeft + 45 ? 'start' : 'middle'}" font-size="${xFontSize}" font-weight="700" fill="#22c55e" font-family="'Space Mono',monospace">PISO ${label}</text>` : ''}
-    `;
-  }).join('');
+  const cruces = crossings.filter(c => c.t >= startMs && c.t <= endMs).map(c => ({
+    x: xFor(c.t), txt: 'PISO ' + new Date(c.t).toLocaleDateString('es-ES', { month: 'short', year: 'numeric', timeZone: 'UTC' }),
+  }));
+  const crossHtml = cruces.map(c => `<line x1="${c.x.toFixed(1)}" y1="${marginTop}" x2="${c.x.toFixed(1)}" y2="${marginTop + drawH}" stroke="rgba(34,197,94,.55)" stroke-width="1.5" stroke-dasharray="4,3"/>`).join('')
+    + dvEtiquetasCruces(cruces, { fs: xFontSize, lo: marginLeft, hi: totalW - 4, y: marginTop - 8, color: '#22c55e' });
 
   const lastPx = xFor(endMs), lastPy = yFor(points[points.length - 1].price);
   // timeZone:'UTC' - ver el comentario en wireChartHover() sobre por qué hace falta (si no, un
@@ -3039,7 +3074,7 @@ function renderMarketFloorChart(){
   const todayDateLabel = new Date(endMs).toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
   const todayMarkerHtml = `
     <circle cx="${lastPx.toFixed(1)}" cy="${lastPy.toFixed(1)}" r="5" fill="var(--white)"/>
-    <text x="${Math.min(lastPx, totalW - marginRight - 2).toFixed(1)}" y="${Math.max(lastPy - 14, marginTop - 16).toFixed(1)}" text-anchor="${lastPx > totalW - marginRight - 20 ? 'end' : 'middle'}" font-size="${xFontSize}" font-weight="500" fill="var(--white)" font-family="'Space Mono',monospace">HOY</text>
+    <text x="${Math.min(lastPx, totalW - marginRight - 2).toFixed(1)}" y="${dvHoyY(priceLine, lastPx, lastPy, marginTop - 16, marginTop + drawH, xFontSize)}" text-anchor="${lastPx > totalW - marginRight - 20 ? 'end' : 'middle'}" font-size="${xFontSize}" font-weight="500" fill="var(--white)" font-family="'Space Mono',monospace">HOY</text>
   `;
   const startLabel = new Date(startMs).toLocaleDateString('es-ES', { year: 'numeric', timeZone: 'UTC' });
   const xLabelsHtml = `
@@ -3232,7 +3267,7 @@ function renderEma200Chart(){
   const todayDateLabel = new Date(endMs).toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' });
   const todayMarkerHtml = `
     <circle cx="${lastPx.toFixed(1)}" cy="${lastPy.toFixed(1)}" r="5" fill="var(--white)"/>
-    <text x="${Math.min(lastPx, totalW - marginRight - 2).toFixed(1)}" y="${Math.max(lastPy - 14, marginTop - 16).toFixed(1)}" text-anchor="${lastPx > totalW - marginRight - 20 ? 'end' : 'middle'}" font-size="${xFontSize}" font-weight="500" fill="var(--white)" font-family="'Space Mono',monospace">HOY</text>
+    <text x="${Math.min(lastPx, totalW - marginRight - 2).toFixed(1)}" y="${dvHoyY(priceLine, lastPx, lastPy, marginTop - 16, marginTop + drawH, xFontSize)}" text-anchor="${lastPx > totalW - marginRight - 20 ? 'end' : 'middle'}" font-size="${xFontSize}" font-weight="500" fill="var(--white)" font-family="'Space Mono',monospace">HOY</text>
   `;
   const startLabel = new Date(startMs).toLocaleDateString('es-ES', { year: 'numeric' });
   const xLabelsHtml = `
@@ -3471,7 +3506,7 @@ function renderCicloSoporteChart(){
   const todayDateLabel = new Date(endMs).toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' });
   const todayMarkerHtml = `
     <circle cx="${lastPx.toFixed(1)}" cy="${lastPy.toFixed(1)}" r="5" fill="var(--white)"/>
-    <text x="${Math.min(lastPx, totalW - marginRight - 2).toFixed(1)}" y="${Math.max(lastPy - 14, marginTop - 16).toFixed(1)}" text-anchor="${lastPx > totalW - marginRight - 20 ? 'end' : 'middle'}" font-size="${xFontSize}" font-weight="500" fill="var(--white)" font-family="'Space Mono',monospace">HOY</text>
+    <text x="${Math.min(lastPx, totalW - marginRight - 2).toFixed(1)}" y="${dvHoyY(priceLine, lastPx, lastPy, marginTop - 16, marginTop + drawH, xFontSize)}" text-anchor="${lastPx > totalW - marginRight - 20 ? 'end' : 'middle'}" font-size="${xFontSize}" font-weight="500" fill="var(--white)" font-family="'Space Mono',monospace">HOY</text>
   `;
   const startLabel = new Date(startMs).toLocaleDateString('es-ES', { year: 'numeric' });
   const xLabelsHtml = `
@@ -3663,7 +3698,7 @@ function renderRsiChart(){
   if(arrecifeChartBoxRsi.needsRetry) requestAnimationFrame(() => requestAnimationFrame(() => renderRsiChart()));
   const yFontSize = isMobileChart ? 11 : 13, xFontSize = isMobileChart ? 11 : 12;
   const marginLeft = isMobileChart ? 52 : 58, marginRight = isMobileChart ? 8 : 14; // 52 (antes 46): ajuste de overflow en mobile
-  const marginTop = 30, marginBottom = isMobileChart ? 30 : 34;
+  const marginTop = 34, marginBottom = isMobileChart ? 30 : 34;
   const panelGap = 22;
   const drawW = totalW - marginLeft - marginRight;
   const drawHTotal = totalH - marginTop - marginBottom - panelGap;
@@ -3703,25 +3738,18 @@ function renderRsiChart(){
   // relleno de área bajo el precio al ~4% de opacidad, mismo recurso de los otros gráficos ya tratados
   const priceAreaD = dvAreaPathD(priceLine, xFor(startMs), xFor(endMs), priceBottom);
 
-  let lastLabelPx = -Infinity;
-  const crossHtml = crossings.filter(c => c.t >= startMs && c.t <= endMs).map(c => {
-    const pxNum = xFor(c.t);
-    const px = pxNum.toFixed(1);
-    const showLabel = pxNum - lastLabelPx > 55;
-    if(showLabel) lastLabelPx = pxNum;
-    const label = new Date(c.t).toLocaleDateString('es-ES', { month: 'short', year: 'numeric' });
-    return `
-      <line x1="${px}" y1="${priceTop}" x2="${px}" y2="${rsiBottom}" stroke="rgba(34,197,94,.55)" stroke-width="1.5" stroke-dasharray="4,3"/>
-      ${showLabel ? `<text x="${px}" y="${priceTop - 10}" text-anchor="middle" font-size="${xFontSize}" font-weight="700" fill="#22c55e" font-family="'Space Mono',monospace">SUELO ${label}</text>` : ''}
-    `;
-  }).join('');
+  const cruces = crossings.filter(c => c.t >= startMs && c.t <= endMs).map(c => ({
+    x: xFor(c.t), txt: 'SUELO ' + new Date(c.t).toLocaleDateString('es-ES', { month: 'short', year: 'numeric', timeZone: 'UTC' }),
+  }));
+  const crossHtml = cruces.map(c => `<line x1="${c.x.toFixed(1)}" y1="${priceTop}" x2="${c.x.toFixed(1)}" y2="${rsiBottom}" stroke="rgba(34,197,94,.55)" stroke-width="1.5" stroke-dasharray="4,3"/>`).join('')
+    + dvEtiquetasCruces(cruces, { fs: xFontSize, lo: marginLeft, hi: totalW - 4, y: priceTop - 8, color: '#22c55e' });
 
   const lastPx = xFor(endMs), lastPy = yForPrice(points[points.length - 1].c);
   const todayDateLabel = new Date(endMs).toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' });
   const todayMarkerHtml = `
     <line x1="${lastPx.toFixed(1)}" y1="${priceTop}" x2="${lastPx.toFixed(1)}" y2="${rsiBottom}" stroke="color-mix(in srgb, var(--white) 18%, transparent)" stroke-width="1" stroke-dasharray="3,3"/>
     <circle cx="${lastPx.toFixed(1)}" cy="${lastPy.toFixed(1)}" r="5" fill="var(--white)"/>
-    <text x="${Math.min(lastPx, totalW - marginRight - 2).toFixed(1)}" y="${Math.max(lastPy - 14, priceTop - 16).toFixed(1)}" text-anchor="${lastPx > totalW - marginRight - 20 ? 'end' : 'middle'}" font-size="${xFontSize}" font-weight="500" fill="var(--white)" font-family="'Space Mono',monospace">HOY</text>
+    <text x="${Math.min(lastPx, totalW - marginRight - 2).toFixed(1)}" y="${dvHoyY(priceLine, lastPx, lastPy, priceTop - 16, priceBottom, xFontSize)}" text-anchor="${lastPx > totalW - marginRight - 20 ? 'end' : 'middle'}" font-size="${xFontSize}" font-weight="500" fill="var(--white)" font-family="'Space Mono',monospace">HOY</text>
   `;
   const startLabel = new Date(startMs).toLocaleDateString('es-ES', { year: 'numeric' });
   const xLabelsHtml = `
@@ -3993,7 +4021,7 @@ function renderSthMvrvChart(){
   const todayMarkerHtml = `
     <line x1="${lastPx.toFixed(1)}" y1="${priceTop}" x2="${lastPx.toFixed(1)}" y2="${oscBottom}" stroke="color-mix(in srgb, var(--white) 18%, transparent)" stroke-width="1" stroke-dasharray="3,3"/>
     <circle cx="${lastPx.toFixed(1)}" cy="${lastPy.toFixed(1)}" r="5" fill="var(--white)"/>
-    <text x="${Math.min(lastPx, totalW - marginRight - 2).toFixed(1)}" y="${Math.max(lastPy - 14, priceTop - 16).toFixed(1)}" text-anchor="${lastPx > totalW - marginRight - 20 ? 'end' : 'middle'}" font-size="${xFontSize}" font-weight="500" fill="var(--white)" font-family="'Space Mono',monospace">HOY</text>
+    <text x="${Math.min(lastPx, totalW - marginRight - 2).toFixed(1)}" y="${dvHoyY(btcLine, lastPx, lastPy, priceTop - 16, priceBottom, xFontSize)}" text-anchor="${lastPx > totalW - marginRight - 20 ? 'end' : 'middle'}" font-size="${xFontSize}" font-weight="500" fill="var(--white)" font-family="'Space Mono',monospace">HOY</text>
   `;
   const startLabel = new Date(startMs).toLocaleDateString('es-ES', { year: 'numeric' });
   const xLabelsHtml = `
@@ -4253,7 +4281,7 @@ function renderEpochPlChart(){
   const todayMarkerHtml = `
     <line x1="${lastPx.toFixed(1)}" y1="${priceTop}" x2="${lastPx.toFixed(1)}" y2="${pctBottom}" stroke="color-mix(in srgb, var(--white) 18%, transparent)" stroke-width="1" stroke-dasharray="3,3"/>
     <circle cx="${lastPx.toFixed(1)}" cy="${lastPy.toFixed(1)}" r="5" fill="var(--white)"/>
-    <text x="${Math.min(lastPx, totalW - marginRight - 2).toFixed(1)}" y="${Math.max(lastPy - 14, priceTop - 16).toFixed(1)}" text-anchor="${lastPx > totalW - marginRight - 20 ? 'end' : 'middle'}" font-size="${xFontSize}" font-weight="500" fill="var(--white)" font-family="'Space Mono',monospace">HOY</text>
+    <text x="${Math.min(lastPx, totalW - marginRight - 2).toFixed(1)}" y="${dvHoyY(btcLine, lastPx, lastPy, priceTop - 16, priceBottom, xFontSize)}" text-anchor="${lastPx > totalW - marginRight - 20 ? 'end' : 'middle'}" font-size="${xFontSize}" font-weight="500" fill="var(--white)" font-family="'Space Mono',monospace">HOY</text>
   `;
   const startLabel = new Date(startMs).toLocaleDateString('es-ES', { year: 'numeric' });
   const xLabelsHtml = `
@@ -4455,7 +4483,7 @@ function renderMa4yChart(){
   const todayDateLabel = new Date(endMs).toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' });
   const todayMarkerHtml = `
     <circle cx="${lastPx.toFixed(1)}" cy="${lastPy.toFixed(1)}" r="5" fill="var(--white)"/>
-    <text x="${Math.min(lastPx, totalW - marginRight - 2).toFixed(1)}" y="${Math.max(lastPy - 14, marginTop - 16).toFixed(1)}" text-anchor="${lastPx > totalW - marginRight - 20 ? 'end' : 'middle'}" font-size="${xFontSize}" font-weight="500" fill="var(--white)" font-family="'Space Mono',monospace">HOY</text>
+    <text x="${Math.min(lastPx, totalW - marginRight - 2).toFixed(1)}" y="${dvHoyY(priceLine, lastPx, lastPy, marginTop - 16, marginTop + drawH, xFontSize)}" text-anchor="${lastPx > totalW - marginRight - 20 ? 'end' : 'middle'}" font-size="${xFontSize}" font-weight="500" fill="var(--white)" font-family="'Space Mono',monospace">HOY</text>
   `;
   const startLabel = new Date(startMs).toLocaleDateString('es-ES', { year: 'numeric' });
   const xLabelsHtml = `
@@ -4691,7 +4719,7 @@ const DOM_CHART_DEFS = {
   pmius: {
     loadFn: () => pmiUsMacro.load(), realSeries: () => pmiUsMacro.series(), exact: true, fmtVal: fmtPlainIndex,
     series: [{ key: 'v', color: '#60a5fa', label: 'PMI Manufacturero' }],
-    refLine: { value: 50, label: '50 = limite expansion/contraccion' },
+    refLine: { value: 50, label: '50 = límite expansión/contracción' },
   },
   payrolls: {
     loadFn: () => payrollsMacro.load(), realSeries: () => payrollsMacro.series(), exact: true, fmtVal: v => (v / 1000).toFixed(2) + ' M', fmtAxis: v => Math.round(v / 1000) + ' M',
@@ -4741,7 +4769,7 @@ const DOM_CHART_DEFS = {
   gdpgrowth: {
     loadFn: () => gdpGrowthMacro.load(), realSeries: () => gdpGrowthMacro.series(), exact: true, dec: 1,
     series: [{ key: 'v', color: '#60a5fa', label: 'Crecimiento del PIB Real' }],
-    refLine: { value: 0, label: '0 = contracción' },
+    refLine: { value: 0, label: 'bajo 0 = contracción' },
   },
   fedbalance: {
     loadFn: () => fedBalanceMacro.load(), realSeries: () => fedBalanceMacro.series(), exact: true, fmtVal: fmtUsdTrillions,
@@ -5688,13 +5716,14 @@ function renderDomChart(key){
 
   // linea de referencia horizontal simple (ej. el 0 de la curva 10Y-2Y, o el 50 del PMI que
   // separa expansion de contraccion) - solo se dibuja si ese valor cae dentro del rango visible
-  let refLineHtml = '';
+  let refLineHtml = '', refLabelHtml = '';
   if(def.refLine && def.refLine.value >= yMin && def.refLine.value <= yMax){
     const ry = yFor(def.refLine.value);
     refLineHtml = `
       <line x1="${marginLeft}" y1="${ry.toFixed(1)}" x2="${totalW - marginRight}" y2="${ry.toFixed(1)}" stroke="color-mix(in srgb, var(--white) 35%, transparent)" stroke-width="1" stroke-dasharray="3,3"/>
-      <text x="${marginLeft + 6}" y="${(ry - 5).toFixed(1)}" font-size="${xFontSize}" font-weight="700" fill="color-mix(in srgb, var(--white) 55%, transparent)" font-family="'Space Mono',monospace">${def.refLine.label || ''}</text>
     `;
+    // va encima de las lineas y con borde del color del fondo: metida entre ellas no se leia
+    refLabelHtml = !def.refLine.label ? '' : `<text x="${marginLeft + 6}" y="${(ry - 6).toFixed(1)}" font-size="${xFontSize}" font-weight="700" paint-order="stroke" stroke="#0d1033" stroke-width="4" stroke-linejoin="round" fill="var(--white)" font-family="'Space Mono',monospace">${def.refLine.label}</text>`;
   }
 
   // bandas de "zona de compra/venta" cerca de los extremos históricos de la propia serie (no un
@@ -5803,6 +5832,7 @@ function renderDomChart(key){
         ${refLineHtml}
         ${areaHtml}
         ${linesHtml}
+        ${refLabelHtml}
         ${endMarkersHtml}
         ${xLabelsHtml}
         <line id="${key}HoverLine" x1="0" y1="${marginTop}" x2="0" y2="${marginTop + drawH}" stroke="color-mix(in srgb, var(--white) 30%, transparent)" stroke-width="1" style="display:none"/>
@@ -7062,7 +7092,7 @@ function renderMcapEmaChart(key){
   if(arrecifeChartBoxMcapEma.needsRetry) requestAnimationFrame(() => requestAnimationFrame(() => renderMcapEmaChart(key)));
   const yFontSize = isMobileChart ? 12 : 14;
   const xFontSize = isMobileChart ? 11 : 12;
-  const marginLeft = isMobileChart ? 46 : 58;
+  const marginLeft = isMobileChart ? 50 : 58;
   const marginRight = isMobileChart ? 8 : 14;
   const marginTop = 30, marginBottom = isMobileChart ? 30 : 34;
   const drawW = totalW - marginLeft - marginRight;
@@ -7079,7 +7109,7 @@ function renderMcapEmaChart(key){
   });
   const yGridHtml = yTicks.map(t => `
     <line x1="${marginLeft}" y1="${yFor(t).toFixed(1)}" x2="${totalW - marginRight}" y2="${yFor(t).toFixed(1)}" stroke="color-mix(in srgb, var(--white) 8%, transparent)" stroke-width="1"/>
-    <text x="${marginLeft - 8}" y="${(yFor(t) + 4).toFixed(1)}" text-anchor="end" font-size="${yFontSize}" font-weight="700" fill="#c8cde0" font-family="'Space Mono',monospace">${fmtMcapPrice(t)}</text>
+    <text x="${marginLeft - 8}" y="${(yFor(t) + 4).toFixed(1)}" text-anchor="end" font-size="${yFontSize}" font-weight="700" fill="#c8cde0" font-family="'Space Mono',monospace">${fmtMcapPrice(t).replace(/\.0+(?=[BT]$)/, '')}</text>
   `).join('');
 
   function pathFor(propKey){

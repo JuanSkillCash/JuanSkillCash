@@ -168,6 +168,12 @@ for(const [id, k] of [['#mxShowTab', 'tablero'], ['#mxShowVwap', 'vwap'], ['#mxS
   el.addEventListener('change', () => { state[k] = el.checked; save(); if(result) renderChart(true); });
 }
 document.querySelectorAll('.bc-tab').forEach(b => b.addEventListener('click', () => { state.tab = b.dataset.tab; save(); showTab(); }));
+// "Más ajustes": el cuadro se corre lo necesario para no salirse de la pantalla (según dónde quede el botón)
+document.querySelector('.mx-more').addEventListener('toggle', e => {
+  const b = e.target.querySelector('.mx-more-body'); b.style.left = '0'; b.style.right = 'auto';
+  const r = b.getBoundingClientRect(), ancho = document.documentElement.clientWidth;
+  if(r.right > ancho - 8) b.style.left = Math.round(Math.max(8 - r.left, ancho - 8 - r.right)) + 'px';
+});
 function showTab(){
   document.querySelectorAll('.bc-tab').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === state.tab)));
   document.querySelectorAll('.vm-view').forEach(v => { v.hidden = v.dataset.view !== state.tab; });

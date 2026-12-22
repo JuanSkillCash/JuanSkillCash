@@ -2615,13 +2615,10 @@ button{font-family:inherit;color:inherit}
 .cat-pill-tabs-wrap{display:none}
 @media(max-width:860px){
   .cat-pill-tabs-wrap{display:block;position:relative;margin-bottom:16px}
-  .cat-pill-tabs-wrap::after{
-    content:'';position:absolute;top:0;right:0;bottom:4px;width:44px;
-    background:linear-gradient(to right,transparent,var(--bg) 70%);
-    pointer-events:none;
-  }
   .cat-pill-tabs{
     display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;padding-right:28px;
+    /* la fila se desvanece al final ("hay mas"): antes era un parche del color del fondo y sobre la foto se veia una mancha negra */
+    -webkit-mask-image:linear-gradient(to right,#000 calc(100% - 40px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 40px),transparent);
     -webkit-overflow-scrolling:touch;scrollbar-width:none;
   }
   .cat-pill-tabs::-webkit-scrollbar{display:none}
