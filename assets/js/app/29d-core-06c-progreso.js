@@ -411,6 +411,9 @@ function skcPreguntaAviso(){ // la llaman Tu Rango y La Guarida cada vez que se 
     const i = SKC_RANKS.findIndex(r => r.id === step.dataset.rank);
     const dot = step.querySelector('.rank-step-dot');
     if(i >= 0 && dot) dot.innerHTML = skcSharkSVG(i);
+    // las herramientas de cada franja salen de las tarjetas de ese tiburon: un solo lugar para nombrarlas
+    const lista = step.querySelector('.rank-step-tools');
+    if(lista) lista.replaceChildren(...[...document.querySelectorAll('.gz[data-rango="' + step.dataset.rank + '"] .guarida-tool h3')].map(h => Object.assign(document.createElement('li'), { textContent: h.textContent })));
   });
   if(document.querySelector('.gz-tib')) skcPideNado(); // los de La Guarida simple vienen en el HTML
 })();

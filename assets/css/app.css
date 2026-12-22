@@ -1699,21 +1699,6 @@ button{font-family:inherit;color:inherit}
    contador de herramientas bloqueadas; ver .locked-tool-card para el estado "por desbloquear" */
 .rank-status-box{border:1px solid rgba(240,178,61,.25);border-radius:var(--r-md);padding:16px 18px;margin-bottom:22px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;background:linear-gradient(135deg,rgba(240,178,61,.07),rgba(255,47,79,.04))}
 .rank-status-box .a-btn{flex:none;width:auto;padding:10px 18px}
-.rank-ruler{position:relative;display:flex;align-items:flex-end;justify-content:space-between;gap:4px;margin-bottom:26px;padding:24px 16px 14px;overflow-x:auto;border-radius:16px;border:1px solid color-mix(in srgb, var(--accent) 30%, transparent);background:linear-gradient(100deg,rgba(56,189,248,.12),rgba(10,12,22,.55) 55%,rgba(5,6,12,.85))}
-.rank-ruler::before{content:'';position:absolute;left:16px;right:16px;top:38px;height:2px;background:linear-gradient(90deg,rgba(125,211,252,.55),var(--gold) 55%,var(--red));border-radius:2px;opacity:.7}
-.rank-step{display:flex;flex-direction:column;align-items:center;gap:8px;min-width:70px;flex:1;position:relative;z-index:1}
-.rank-step-dot{width:28px;height:28px;border-radius:50%;background:var(--bg);border:2px solid color-mix(in srgb, var(--accent) 30%, transparent);display:flex;align-items:center;justify-content:center;font-size:13px;transition:transform .25s var(--ease-out),box-shadow .25s var(--ease-out),border-color .25s}
-.rank-step:nth-child(2) .rank-step-dot{width:32px;height:32px;font-size:14.5px}
-.rank-step:nth-child(3) .rank-step-dot{width:36px;height:36px;font-size:16px}
-.rank-step:nth-child(4) .rank-step-dot{width:40px;height:40px;font-size:18px}
-.rank-step:nth-child(5) .rank-step-dot{width:44px;height:44px;font-size:20px}
-.rank-step:nth-child(6) .rank-step-dot{width:48px;height:48px;font-size:22px}
-.rank-step:nth-child(7) .rank-step-dot{width:52px;height:52px;font-size:24px}
-.rank-step.active .rank-step-dot{border-color:var(--gold);background:radial-gradient(circle,rgba(240,178,61,.35),rgba(240,178,61,.08));transform:scale(1.1);animation:rankDotPulse 2s ease-in-out infinite}
-@keyframes rankDotPulse{0%,100%{box-shadow:0 0 0 transparent}50%{box-shadow:0 0 0 transparent}}
-.rank-step-name{font-size:10.5px;font-weight:700;color:var(--muted2);text-align:center}
-.rank-step.active .rank-step-name{color:var(--gold)}
-.rank-step-vol{font-family:'Space Mono',monospace;font-size:9.5px;color:var(--muted)}
 .locked-tools-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap;gap:8px}
 .locked-tools-counter{font-family:'Space Mono',monospace;font-size:11.5px;font-weight:700;color:var(--muted2);background:transparent;border:1px solid color-mix(in srgb, var(--accent) 30%, transparent);border-radius:20px;padding:5px 14px}
 .locked-tool-card{border:1px solid color-mix(in srgb, var(--accent) 30%, transparent);border-radius:var(--r-md);padding:20px 16px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;background:transparent;opacity:.6}
@@ -5435,36 +5420,11 @@ body:has(.sidebar.mobile-open) #pwaInstallBtn{display:none !important}
 .skc-rank-mini{display:inline-flex;width:22px;color:var(--sb-glow,var(--accent))}
 .skc-rank-mini svg{width:100%;height:auto}
 .skc-shark-img{display:block;width:100%;height:auto;user-select:none;-webkit-user-drag:none}
-.rank-step-dot .skc-shark-img{width:86%}
-.rank-step-dot svg{width:78%;height:auto;color:var(--accent)}
 .skc-ladder-step.is-locked .skc-shark-img{filter:grayscale(.7) brightness(1.25)}
-.rank-step.active .rank-step-dot svg{color:var(--gold)}
-/* La Guarida (Juan, dic-2026): tiburones grandes y sin la burbujita oscura (se veian chiquitos y
-   palidos), dentro de una placa "Vidrio Doble" (.skc-plate, misma identidad del sitio), y la linea
-   de la escala pasa por debajo de los tiburones. */
-#rankRuler.rank-ruler{align-items:flex-end;gap:6px;padding:30px 26px 18px;margin-bottom:12px;overflow:visible}
-#rankRuler.rank-ruler::before{top:auto;bottom:62px;left:36px;right:36px;opacity:.85;height:3px}
-#rankRuler .rank-step{min-width:0;gap:6px}
-#rankRuler .rank-step-dot{width:calc(80px + var(--i, 0) * 13px);height:auto;aspect-ratio:900/487;border:0;border-radius:0;background:none;
-  filter:drop-shadow(0 8px 14px rgba(0,0,0,.55));transition:transform .25s var(--ease-out),filter .25s}
-#rankRuler .rank-step-dot .skc-shark-img{width:100%}
-#rankRuler .rank-step:nth-child(1){--i:0}#rankRuler .rank-step:nth-child(2){--i:1}#rankRuler .rank-step:nth-child(3){--i:2}
-#rankRuler .rank-step:nth-child(4){--i:3}#rankRuler .rank-step:nth-child(5){--i:4}#rankRuler .rank-step:nth-child(6){--i:5}#rankRuler .rank-step:nth-child(7){--i:6}
-#rankRuler .rank-step:hover .rank-step-dot{transform:translateY(-4px)}
-#rankRuler .rank-step.active .rank-step-dot{background:none;transform:scale(1.08);animation:none;
-  filter:drop-shadow(0 0 14px color-mix(in srgb, var(--gold) 70%, transparent)) drop-shadow(0 8px 14px rgba(0,0,0,.55))}
-#rankRuler .rank-step-name{font-size:12.5px;color:var(--white);margin-top:10px}
-#rankRuler .rank-step-vol{font-size:10.5px}
 .rank-ruler-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 22px}
-.rank-ruler-foot .rank-ruler-cta{flex:none;width:auto;padding:12px 24px;font-size:14.5px;color:#000;background:var(--accent);border-color:var(--accent);box-shadow:0 6px 18px -8px color-mix(in srgb, var(--sb-glow) 70%, transparent)}
-.rank-ruler-foot .rank-ruler-cta:hover{border-color:var(--accent);background:var(--accent);filter:brightness(1.12)}
-@media(max-width:720px){
-  #rankRuler.rank-ruler{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));row-gap:16px;padding:22px 12px 14px}
-  #rankRuler.rank-ruler::before{display:none}
-  #rankRuler .rank-step{min-width:0}
-  #rankRuler .rank-step-dot{width:min(100%, calc(58px + var(--i, 0) * 4px))}
-  #rankRuler .rank-step-name{margin-top:4px;font-size:11.5px}
-}
+.rank-ruler-cta{flex:none;width:auto;padding:12px 24px;font-size:14.5px;color:#000;background:var(--accent);border-color:var(--accent);box-shadow:0 6px 18px -8px color-mix(in srgb, var(--sb-glow) 70%, transparent)}
+:root[style*="--accent: #c2185b"] .rank-ruler-cta{color:#fff}
+.rank-ruler-cta:hover{border-color:var(--accent);background:var(--accent);filter:brightness(1.12)}
 
 .skc-prog-page{position:relative;color:var(--white)}
 /* Juan (dic-2026): "Tu Rango" con la misma identidad del sitio - encabezado en .cat-hero-plate
@@ -5687,42 +5647,88 @@ body:has(.sidebar.mobile-open) #pwaInstallBtn{display:none !important}
 .guarida-unlocked .guarida-tool:not(.guarida-soon) .g-tag{border-color:#27ae60;background:#2ecc71;color:#06220f}
 /* pantallas internas (Laboratorio Submarino y sus 2 cajas): se ve una sola a la vez */
 /* una seccion por tiburon (22-dic-2026, Juan: "todo separadito"): encabezado con el tiburon, su volumen y una linea de su color */
-/* cabecera en UN solo vidrio (22-dic-2026, Juan): titulo + boton Simple/3D al lado, la copa entera y los siete tiburones. En computador la copa
-   ocupa sitio de verdad (float) y la escala empieza SIEMPRE debajo de ella (clear), con aire: Juan no quiere la copa pegada a los tiburones */
-.guarida-placa{padding-bottom:8px;margin-bottom:12px}
-.guarida-placa .tool-section-banner-text{display:flex;align-items:center;flex-wrap:wrap;gap:10px 22px}
-.guarida-placa .gv-modo{margin:0}
-.tool-section[data-category="rangos"] .guarida-placa::before{position:relative;float:right;inset:auto;width:var(--cw);height:var(--ch);margin:-26px var(--cr) var(--cb) 18px;
-  --cw:384px;--ch:226px;--cr:0px;--cb:24px;background-size:var(--cw) auto;background-position:0 -8px;
-  -webkit-mask:linear-gradient(90deg,transparent 6%,rgba(0,0,0,.35) 24%,#000 44%,#000 82%,transparent),linear-gradient(180deg,transparent 0,#000 13%,#000 76%,transparent);-webkit-mask-composite:source-in;
-  mask:linear-gradient(90deg,transparent 6%,rgba(0,0,0,.35) 24%,#000 44%,#000 82%,transparent) intersect,linear-gradient(180deg,transparent 0,#000 13%,#000 76%,transparent)}
-.guarida-placa #rankRuler.rank-ruler{clear:both;margin:0 -12px;padding:14px 0 12px;border:0;background:none;box-shadow:none;border-radius:0}
-.guarida-placa #rankRuler.rank-ruler::before{bottom:56px;left:10px;right:10px}
-/* temas claros: la foto es oscura y, difuminada directo sobre blanco, el borde se ve gris. Por eso antes de deshacerse se va tiñendo del color del
-   tema (--t1..--t3): foto -> color del tema -> blanco. Difuminada por los 4 lados, sin recorte ni borde (Juan, 22-dic-2026) */
-:root[data-tono="claro"] .tool-section[data-category="rangos"] .guarida-placa::before{--cw:384px;--ch:240px;--cb:12px;--fw:440px;--fx:-72px;--fy:-2px;margin-top:-30px;filter:brightness(1.22) saturate(1.12);
-  --t1:color-mix(in oklab,var(--accent) 44%,white);--t2:color-mix(in oklab,color-mix(in oklab,var(--accent) 60%,white) 62%,transparent);--t3:color-mix(in oklab,var(--accent) 12%,transparent);
-  background-image:linear-gradient(90deg,var(--t1),var(--t2) 24%,var(--t3) 40%,transparent 52%,transparent 55.8%,var(--t3) 66%,var(--t2) 79.6%,var(--t1)),linear-gradient(180deg,var(--t1),var(--t2) 15.6%,var(--t3) 26%,transparent 33.8%,transparent 55.8%,var(--t3) 66%,var(--t2) 79.6%,var(--t1)),var(--hp-foto);
-  background-size:100% 100%,100% 100%,var(--fw) auto;background-position:0 0,0 0,var(--fx) var(--fy);
-  -webkit-mask:linear-gradient(90deg,transparent,rgba(0,0,0,.08) 8%,rgba(0,0,0,.28) 16.8%,rgba(0,0,0,.6) 26.4%,rgba(0,0,0,.88) 34.4%,#000 40%,#000 66%,rgba(0,0,0,.88) 70.8%,rgba(0,0,0,.6) 77.6%,rgba(0,0,0,.28) 85.7%,rgba(0,0,0,.08) 93.2%,transparent),linear-gradient(180deg,transparent,rgba(0,0,0,.08) 5.2%,rgba(0,0,0,.28) 10.9%,rgba(0,0,0,.6) 17.2%,rgba(0,0,0,.88) 22.4%,#000 26%,#000 66%,rgba(0,0,0,.88) 70.8%,rgba(0,0,0,.6) 77.6%,rgba(0,0,0,.28) 85.7%,rgba(0,0,0,.08) 93.2%,transparent);-webkit-mask-composite:source-in;
-  mask:linear-gradient(90deg,transparent,rgba(0,0,0,.08) 8%,rgba(0,0,0,.28) 16.8%,rgba(0,0,0,.6) 26.4%,rgba(0,0,0,.88) 34.4%,#000 40%,#000 66%,rgba(0,0,0,.88) 70.8%,rgba(0,0,0,.6) 77.6%,rgba(0,0,0,.28) 85.7%,rgba(0,0,0,.08) 93.2%,transparent) intersect,linear-gradient(180deg,transparent,rgba(0,0,0,.08) 5.2%,rgba(0,0,0,.28) 10.9%,rgba(0,0,0,.6) 17.2%,rgba(0,0,0,.88) 22.4%,#000 26%,#000 66%,rgba(0,0,0,.88) 70.8%,rgba(0,0,0,.6) 77.6%,rgba(0,0,0,.28) 85.7%,rgba(0,0,0,.08) 93.2%,transparent)}
-@media(min-width:721px) and (max-width:1180px){
-  .tool-section[data-category="rangos"] .guarida-placa::before{--cw:330px;--ch:196px;--cr:-34px;--cb:18px}
-  :root[data-tono="claro"] .tool-section[data-category="rangos"] .guarida-placa::before{--cw:322px;--ch:202px;--cr:-16px;--fw:370px;--fx:-60px}
-  .guarida-placa #rankRuler .rank-step-dot{width:calc(66% + var(--i, 0) * 7%)}
-  .guarida-placa #rankRuler .rank-step-name{font-size:11.5px;white-space:nowrap}
+/* cabecera "franjas" (22-dic-2026, Juan escogio la 13C entre 20 propuestas): a la izquierda el texto, y siete franjas inclinadas bajo el agua, una por
+   tiburon, con su volumen y sus herramientas. El tiburon nada RECORTADO por su franja (clip-path) y la linea divisoria (::after) va SIEMPRE encima:
+   nada la cruza. Tres formas segun el ancho de la placa (no de la pantalla): texto al lado, texto arriba, y en celular franjas acostadas.
+   --s = inclinacion, --P = ancho de una franja, --izq = columna del texto */
+.tool-section[data-category="rangos"] .guarida-placa.cat-hero-plate{container:placa/inline-size;padding:0;margin-bottom:12px;min-height:0}
+.tool-section[data-category="rangos"] .guarida-placa::before{display:none}
+.guarida-placa .hp-rv{z-index:4}
+.gf{--s:78px;--izq:343px;--alto:490px;--luz:color-mix(in srgb,var(--sb-glow) 62%,#0b1540);--fondo:#070c28;--tinte:transparent;height:var(--alto)}
+/* en los demas temas el agua toma el color del tema */
+:root[style*="--accent"]:not([style*="--accent: #5b8def"]) .gf{--tinte:color-mix(in srgb,var(--accent) 74%,transparent);--fondo:color-mix(in srgb,var(--accent) 13%,#05070f);--luz:color-mix(in srgb,var(--accent) 78%,#05070f)}
+.gf-txt{position:relative;z-index:2;display:flex;flex-direction:column;align-items:flex-start;width:300px;height:100%;padding:44px 0 40px 44px;box-sizing:content-box;height:calc(var(--alto) - 84px)}
+.gf-txt .tool-section-banner-text{display:flex;align-items:center;flex-wrap:wrap;gap:14px 22px}
+.gf-txt .gv-modo{margin:0}
+.tool-section[data-category="rangos"] .guarida-placa .gf-txt .section-intro-text{max-width:290px;margin:8px 0 0;font-size:15px;line-height:1.6}
+.gf-txt .rank-ruler-cta{margin-top:auto}
+.rank-ruler{position:absolute;inset:0 0 0 var(--izq)}
+.rank-ruler::before{content:'';position:absolute;inset:0;clip-path:polygon(var(--s) 0,100% 0,100% 100%,0 100%);
+  background:linear-gradient(180deg,transparent 38%,color-mix(in srgb,var(--fondo) 90%,transparent) 59%,var(--fondo) 72%),linear-gradient(rgba(8,18,60,.2),rgba(8,16,54,.4)),linear-gradient(var(--tinte),var(--tinte)),url(/assets/img/guarida3d/lejos.webp) 50% 4%/cover no-repeat;background-blend-mode:normal,normal,color,normal}
+.rank-step{--P:calc((100cqw - var(--izq) - var(--s) / 2) / 7);--w:calc(var(--P) * 1.4);--g:2.5px;position:absolute;top:0;bottom:0;left:calc(var(--i) * var(--P));width:calc(var(--P) + var(--s));box-sizing:border-box;
+  padding:calc(var(--alto) * .604) calc(var(--s) * .16) 0 0;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;color:#fff;clip-path:polygon(var(--s) 0,100% 0,calc(100% - var(--s)) 100%,0 100%)}
+.rank-step:last-child{width:calc(100% - var(--i) * var(--P));padding-right:0;padding-left:calc(var(--s) * .42);clip-path:polygon(var(--s) 0,100% 0,100% 100%,0 100%)}
+.rank-step:nth-child(1){--i:0}.rank-step:nth-child(2){--i:1}.rank-step:nth-child(3){--i:2}.rank-step:nth-child(4){--i:3}.rank-step:nth-child(5){--i:4}.rank-step:nth-child(6){--i:5}.rank-step:nth-child(7){--i:6}
+.rank-step::after{content:'';position:absolute;inset:0;z-index:3;pointer-events:none;background:var(--luz);clip-path:polygon(var(--s) 0,calc(var(--s) + var(--g)) 0,var(--g) 100%,0 100%)}
+.rank-step.active::after{--g:4px;background:#f0b23d;clip-path:polygon(evenodd,var(--s) 0,100% 0,calc(100% - var(--s)) 100%,0 100%,var(--s) 0,calc(var(--s) + var(--g)) 0,calc(100% - var(--g)) 0,calc(100% - var(--s) - var(--g)) 100%,var(--g) 100%,calc(var(--s) + var(--g)) 0)}
+.rank-step.active:last-child::after{clip-path:polygon(evenodd,var(--s) 0,100% 0,100% 100%,0 100%,var(--s) 0,calc(var(--s) + var(--g)) 0,calc(100% - var(--g)) 0,calc(100% - var(--g)) 100%,var(--g) 100%,calc(var(--s) + var(--g)) 0)}
+.rank-step.active + .rank-step::after{display:none}
+/* el tiburon: la nariz queda a 16px de la linea, para que ni el vaiven la toque */
+.rank-step-dot{position:absolute;z-index:1;width:var(--w);aspect-ratio:900/487;top:calc(var(--alto) * .352 + var(--dy,0px));left:calc(var(--P) + var(--nariz,calc(var(--s) * .648 - 17px)) - var(--w) * .98);margin-top:calc(var(--w) * -.27);filter:brightness(1.6) contrast(1.04) saturate(1.12) drop-shadow(0 0 1px rgba(150,215,255,.55));animation:gfVaiven 9s ease-in-out calc(var(--i) * -2.3s) infinite alternate}
+.rank-step-dot .skc-shark-img{width:100%}
+.rank-step:last-child{--nariz:calc(var(--s) * .5 - 22px)}
+.rank-step:nth-child(4){--dy:-8px}.rank-step:nth-child(6){--dy:6px}.rank-step:nth-child(7){--dy:-5px}
+@keyframes gfVaiven{0%{transform:translate(-7px,5px)}50%{transform:translate(2px,-5px)}100%{transform:translate(-4px,3px)}}
+@media(prefers-reduced-motion:reduce){.rank-step-dot{animation:none}}
+.rank-step-name,.rank-step-vol,.rank-step-tools{position:relative;z-index:2}
+.rank-step-name{font-size:19px;font-weight:700;line-height:1.2}
+.rank-step-vol{font-size:15px;line-height:1.25;color:rgba(255,255,255,.78)}
+.rank-step.active :is(.rank-step-name,.rank-step-vol){color:#f0b23d}
+.rank-step-tools{list-style:none;margin:8px 0 0;padding:9px 0 0;width:calc(var(--P) - 32px);transform:translateX(calc(var(--s) * -.17));border-top:1px solid var(--luz);font-size:13.5px;line-height:1.48;color:rgba(255,255,255,.88)}
+.rank-step.active .rank-step-tools{border-color:#f0b23d}
+@container placa (max-width:1760px){ .rank-step{--w:calc(var(--P) * 1.5)} .rank-step-name{font-size:17px} .rank-step-vol{font-size:14px} .rank-step-tools{font-size:12.5px;width:calc(var(--P) - 20px)} }
+/* texto arriba y las franjas a todo el ancho debajo */
+@container placa (max-width:1559px){
+  .gf{--izq:0px;--alto:430px;--s:68px;height:auto}
+  .gf-txt{width:auto;height:auto;padding:26px 34px 22px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 28px;align-items:center;box-sizing:border-box}
+  .gf-txt .tool-section-banner{grid-column:1/-1}
+  .tool-section[data-category="rangos"] .guarida-placa .gf-txt .section-intro-text{max-width:72ch;margin:0}
+  .gf-txt .rank-ruler-cta{margin:0}
+  .rank-ruler{position:relative;inset:auto;height:var(--alto)}
+  .rank-ruler::before,.rank-step:first-child{clip-path:none}
+  .rank-step:first-child{padding-right:calc(var(--s) * .58);clip-path:polygon(0 0,100% 0,calc(100% - var(--s)) 100%,0 100%)}
+  .rank-step:first-child .rank-step-tools{transform:translateX(calc(var(--s) * -.1))}
+  .rank-step:first-child:not(.active)::after{display:none}
 }
-@media(min-width:721px) and (max-width:960px){
-  .tool-section[data-category="rangos"] .guarida-placa::before{--cw:250px;--ch:150px;--cr:-44px}
-  :root[data-tono="claro"] .tool-section[data-category="rangos"] .guarida-placa::before{--cw:240px;--ch:152px;--cr:-26px;--fw:276px;--fx:-45px}
-  .guarida-placa .tool-section-banner-text{gap:8px 14px} .guarida-placa .gv-modo button{min-height:36px;padding:0 12px;font-size:13px}
+@container placa (max-width:1240px){ .gf{--alto:472px;--s:60px} .rank-step{--w:calc(var(--P) * 1.62);padding-top:calc(var(--alto) * .56)} .rank-step-name{font-size:16px} .rank-step-tools{width:calc(var(--P) - 14px);text-wrap:balance} }
+/* celular, tabletas y computador angosto con el menu abierto: las franjas se acuestan, una debajo de otra; el texto a la izquierda y el tiburon a la derecha */
+@container placa (max-width:979px){
+  .gf{--s:16px}
+  .gf-txt{padding:22px 20px 20px;grid-template-columns:minmax(0,1fr);gap:12px}
+  .gf-txt .rank-ruler-cta{width:100%}
+  .rank-ruler{height:auto}
+  .rank-ruler::before{background:linear-gradient(90deg,var(--fondo) 26%,color-mix(in srgb,var(--fondo) 72%,transparent) 50%,transparent 76%),linear-gradient(rgba(8,18,60,.2),rgba(8,16,54,.4)),linear-gradient(var(--tinte),var(--tinte)),url(/assets/img/guarida3d/lejos.webp) 60% 0/cover no-repeat;background-blend-mode:normal,normal,color,normal}
+  .rank-step,.rank-step:first-child,.rank-step:last-child{--w:min(46cqw,270px);position:relative;left:auto;width:100%;min-height:calc(var(--w) * .54 + 38px);margin-top:calc(var(--s) * -1);padding:26px calc(var(--w) + 14px) 26px 20px;align-items:flex-start;justify-content:center;gap:2px;text-align:left;clip-path:polygon(0 var(--s),100% 0,100% calc(100% - var(--s)),0 100%)}
+  .rank-step:first-child{margin-top:0;clip-path:polygon(0 0,100% 0,100% calc(100% - var(--s)),0 100%)}
+  .rank-step:last-child{clip-path:polygon(0 var(--s),100% 0,100% 100%,0 100%)}
+  .rank-step::after,.rank-step:first-child:not(.active)::after{display:block;clip-path:polygon(0 var(--s),100% 0,100% var(--g),0 calc(var(--s) + var(--g)))}
+  .rank-step:first-child:not(.active)::after{clip-path:polygon(0 0,100% 0,100% var(--g),0 var(--g))}
+  .rank-step.active::after{--g:3px;clip-path:polygon(evenodd,0 var(--s),100% 0,100% calc(100% - var(--s)),0 100%,0 var(--s),0 calc(var(--s) + var(--g)),100% var(--g),100% calc(100% - var(--s) - var(--g)),0 calc(100% - var(--g)),0 calc(var(--s) + var(--g)))}
+  .rank-step.active:first-child::after{clip-path:polygon(evenodd,0 0,100% 0,100% calc(100% - var(--s)),0 100%,0 0,0 var(--g),100% var(--g),100% calc(100% - var(--s) - var(--g)),0 calc(100% - var(--g)),0 var(--g))}
+  .rank-step.active:last-child::after{clip-path:polygon(evenodd,0 var(--s),100% 0,100% 100%,0 100%,0 var(--s),0 calc(var(--s) + var(--g)),100% var(--g),100% calc(100% - var(--g)),0 calc(100% - var(--g)),0 calc(var(--s) + var(--g)))}
+  .rank-step-dot{top:calc(50% - var(--s) * .25);left:auto;right:16px}
+  .rank-step:nth-child(n){--dy:0px}
+  .rank-step-name{font-size:17px}
+  .rank-step:nth-child(n) .rank-step-tools{width:auto;margin:3px 0 0;padding:0;border:0;transform:none;font-size:12.5px;line-height:1.42}
 }
-@media(max-width:720px){
-  .tool-section[data-category="rangos"] .guarida-placa::before{position:absolute;float:none;inset:0 auto auto 50%;margin:0;transform:translateX(-62%);--cw:340px;--ch:200px}
-  :root[data-tono="claro"] .tool-section[data-category="rangos"] .guarida-placa::before{margin:0;transform:translateX(-52%);--cw:340px;--ch:210px;--fw:390px;--fx:-64px}
-  .tool-section[data-category="rangos"] .guarida-placa.cat-hero-plate{padding-top:194px}
-  .guarida-placa .gv-modo button{min-height:38px;padding:0 13px}
-  .guarida-placa #rankRuler.rank-ruler{margin:10px -8px 0;padding:8px 0 10px}
+@container placa (min-width:620px) and (max-width:979px){
+  .gf-txt{padding:24px 28px 22px;grid-template-columns:minmax(0,1fr) auto}
+  .gf-txt .rank-ruler-cta{width:auto}
+  .rank-step,.rank-step:first-child,.rank-step:last-child{--w:178px;display:grid;grid-template-columns:150px minmax(0,1fr);grid-template-rows:auto auto;align-content:center;gap:2px 18px;padding-left:28px;padding-right:calc(var(--w) + 34px)}
+  .rank-step:nth-child(n) .rank-step-tools{grid-area:1/2/3/3;align-self:center;margin:0;font-size:13.5px;line-height:1.5}
+  .rank-step-dot{right:28px}
+  .rank-step-tools li{display:inline-block;margin-right:.3em}
+  .rank-step-tools li:not(:last-child)::after{content:' ·'}
 }
 .gz-chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}
 .gz-chip{padding:9px 14px;border-radius:999px;border:1px solid color-mix(in srgb,var(--accent) 34%,transparent);background:var(--caja,var(--bg));color:var(--white);font:inherit;font-size:12.5px;font-weight:600;line-height:18px;cursor:pointer}

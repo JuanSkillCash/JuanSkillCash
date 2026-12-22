@@ -478,11 +478,16 @@ Capa «Medido» (22-dic-2026, pedida por Juan): `assets/js/capa-medido.js` + `as
 (al cambiarlos, actualizar su `?v=` en las TRES páginas). SOLO es visual: no debe cambiar zonas, tarjetas, tablas ni alertas de esos mapas. Solo BTC; si el
 servidor no la ofrece, el botón no aparece. Cómo funciona: repo privado.
 
-## Cabecera de La Guarida simple (22-dic-2026, pedido de Juan)
+## Cabecera de La Guarida simple: siete franjas (22-dic-2026, Juan escogió la "13C" entre 20 propuestas)
 
-UN solo vidrio (`.cat-hero-plate.guarida-placa`): título con el interruptor Simple | 3D al lado, descripción, la copa ENTERA (pequeña y difuminada por
-los 4 lados, en TODOS los temas: en los claros la foto se tiñe del color del tema antes de deshacerse, porque directo sobre blanco se ve gris; Juan no la quiere recortada ni con borde) y los siete tiburones (`#rankRuler`, ya sin placa propia). Se quitaron
-"Lo que desbloquea cada tiburón", "Cada tiburón conserva todo…" y el contador "N listas · N en pruebas": no volver a ponerlos.
+UN solo vidrio (`.cat-hero-plate.guarida-placa` > `.gf`), SIN la copa: a la izquierda (`.gf-txt`) el título con el interruptor Simple | 3D, la descripción y el
+botón "Ver Tu Rango"; el resto son siete franjas inclinadas bajo el agua (`#rankRuler .rank-step`), una por tiburón: nombre, volumen y las herramientas que abre.
+- **El tiburón va HORIZONTAL (nunca vertical: "se ve horrible"), nada, y NUNCA pasa la línea que divide**: cada franja lo recorta con `clip-path`, la línea (`::after`) va
+  encima y la nariz se queda a 10 px o más en todo el vaivén. Si se cambia el tamaño o la posición, volver a medirlo con el nado encendido.
+- Las listas de herramientas NO se escriben a mano: `29d-core-06c-progreso.js` las copia de las tarjetas de cada `.gz[data-rango]`. Herramienta nueva = aparece sola.
+- Tres formas según el ancho de la PLACA (`@container placa`, así cuenta el menú abierto): ≥1560 texto al lado; 980–1559 texto arriba; <980 y celular, franjas acostadas.
+- El agua (`guarida3d/lejos.webp`) toma el color del tema con `--tinte`; en Original queda igual. El rango actual va en dorado, del mismo tamaño que los demás.
+- Se quitaron "Cada tiburón conserva todo…" y el contador "N listas · N en pruebas": no volver a ponerlos.
 
 ## Velocidad de La Guarida y Gráfico Pro (22-dic-2026, pedido de Juan)
 
