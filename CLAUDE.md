@@ -536,7 +536,15 @@ y en las dos queda un interruptor Simple | 3D. La Guarida sigue cerrada al públ
 - **Sigue el "Color del sitio" (22-dic-2026, pedido de Juan)**: `scripts/guarida3d/tema.js` traduce cada azul al tema activo (hoja de estilos, dibujos de las pantallas y, en la
   tarjeta gráfica, ciudad y salas), en vivo. En Original no cambia nada. Los colores nuevos se escriben en azul, como siempre: se traducen solos. Un material nuevo se crea con
   `material()`, no con `new T.ShaderMaterial`. Los animales toman el color con suavidad para verse naturales. Ámbar SOLO en las etiquetas "En construcción" / "En pruebas",
-  nunca en marcos ni luces (parecía el tema Medianoche).
+  nunca en marcos ni luces de los botones y pantallas (parecía el tema Medianoche). La luz cálida del salón (abajo) es otra cosa: blanco cálido, no ámbar.
+- **Un solo salón para todos los tiburones (22-dic-2026, pedido de Juan)**: `galeria.js` arma el MISMO escenario en las 9 salas (antes cada una tenía su arquitectura; no volver
+  a eso): ventanal con la ciudad, pilastras de piedra con lámpara de alabastro, luz escondida en cornisa y zócalo, techo con focos y piso de mármol oscuro pulido con filetes y
+  rombos. Ambiente de restaurante fino: costoso pero NO ostentoso, **nada de oro ni dorados**, sin muebles. La luz cálida va SOLO adentro, donde nada el tiburón (también le pasa por el
+  lomo: `salon` en `criatura.js`); el azul sigue mandando y la ciudad (`salon.webp`, sale de `scripts/guarida3d/salon.py`) se queda nocturna con sus lucecitas: así le encanta. Sala
+  cerrada = las luces apagadas. No pegar rayitas de luz al vidrio (`ARQ` viejo): no le gustaron.
+- **Vinilos en el cristal**: publicidad sin enlace, como película esmerilada, un vidrio de cada 5 y alternando (Bitunix con el código SKLL20 / redes @juanskll y @juanskillcash). Textos en
+  `scripts/guarida3d/vinilos.js` (Playwright → `vinilos.webp`; cada canal es un material, no un color); cuántos y cada cuánto en `VIN` de `galeria.js`. Al cambiar una imagen, subir `V`
+  en `principal.js`. Se desvanecen en la vista de pantallas para no chocar con el título. Van arriba, entre los botones y el lomo del tiburón (`viY` se calcula según la pantalla).
 - Trampas: con la 3D abierta `.app` queda fija, para que la página de atrás no se desplace; la 3D se reacomoda sola al esconder o sacar el menú lateral. `html.g3d-on` esconde la sección simple y bloquea el scroll; se quita sola si la sección deja de verse (ResizeObserver). `window.__g3d()` da el estado para pruebas.
 
 ## Los tiburones de los rangos NADAN en todo el sitio (22-dic-2026, pedido de Juan)

@@ -65,9 +65,9 @@ export function pincel(cv) {
 // material de la escena. bruma: cuanta niebla clara recibe en los temas claros (1 = paisaje; menos = animales, que ademas toman el color del agua con suavidad para verse naturales); linea: lo que suma luz se dibuja con el color del tema y no en blanco
 const GL = `uniform vec3 tFon, tAce, tBru, tRay, tCfg; uniform vec2 tUmb;
 vec3 temaC(vec3 c, float an){ float Y = dot(c, vec3(.3, .55, .15)); vec3 o = c - Y, b = vec3(-.495, .044, .776); float k = max(0., dot(o, b) / .849); vec3 d = mix(mix(tFon, tAce, smoothstep(tUmb.x, tUmb.y, Y)), tFon * .55, an); return max(vec3(0.), Y + (o - k * b) * tCfg.z + k * d); }`;
-export function material({ bruma = 1, linea = false, ...p }) {
+export function material({ bruma = 1, animal = bruma < 1, linea = false, ...p }) {
   const suma = p.blending === T.CustomBlending, m = new T.ShaderMaterial(p); Object.assign(m.uniforms, G);
-  const fin = suma ? `if(tCfg.y > .5){ float a = clamp(max(q.r, max(q.g, q.b)), 0., 1.)${linea ? '; q = vec4(tRay * a, a)' : ' * .55; q = vec4(vec3(a), a)'}; } else q.rgb = temaC(q.rgb, 0.);` : `q.rgb = temaC(q.rgb, ${bruma < 1 ? '1.' : '0.'}); if(tCfg.y > .5) q.rgb += tBru * ${bruma.toFixed(2)} * (q.a - q.rgb);`;
+  const fin = suma ? `if(tCfg.y > .5){ float a = clamp(max(q.r, max(q.g, q.b)), 0., 1.)${linea ? '; q = vec4(tRay * a, a)' : ' * .55; q = vec4(vec3(a), a)'}; } else q.rgb = temaC(q.rgb, 0.);` : `q.rgb = temaC(q.rgb, ${animal ? '1.' : '0.'}); if(tCfg.y > .5) q.rgb += tBru * ${bruma.toFixed(2)} * (q.a - q.rgb);`;
   m.fragmentShader = m.fragmentShader.replace(/void main\(\)\s*\{/, `${GL}\nvoid main0(){`) + `\nvoid main(){ main0(); if(tCfg.x > .5){ vec4 q = gl_FragColor; ${fin} gl_FragColor = q; } }`;
   if (suma) { sumas.push(m); if (claro()) m.blendDst = T.OneMinusSrcAlphaFactor; } return m;
 }

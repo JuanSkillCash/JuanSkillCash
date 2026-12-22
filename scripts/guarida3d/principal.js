@@ -6,7 +6,7 @@ import { crearCiudad } from './ciudad.js';
 import { crearGaleria } from './galeria.js';
 import { pintar as pintarPantalla } from './pantallas.js';
 import { lee as leeTema, hoja, fondo, claro } from './tema.js';
-const RUTA = '/assets/img/guarida3d/', V = '?v=2', quieto = matchMedia('(prefers-reduced-motion:reduce)').matches;
+const RUTA = '/assets/img/guarida3d/', V = '?v=3', quieto = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const I = { mapa: '<path d="M3 17c4 0 4-10 9-10s5 6 9 6"/><circle cx="3" cy="17" r="1.5"/><circle cx="21" cy="13" r="1.5"/>', sala: '<path d="M2 13c4-5 9-6 14-3l5-4-1 6 1 5-5-3c-5 3-10 2-14-1z"/><path d="M10 8l2-4 2 5"/>', herr: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4M7 12l3-3 2 2 4-4"/>', registro: '<path d="M6 3h12v18H6zM9 8h6M9 12h6M9 16h3"/>', atras: '<path d="M15 5l-7 7 7 7"/>', sig: '<path d="M9 5l7 7-7 7"/>', x: '<path d="M6 6l12 12M18 6L6 18"/>', candado: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>', ok: '<path d="M5 12.5l4.5 4.5L19 7.5"/>', abierto: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="2.5"/>', obra: '<path d="M4 9h16v5H4zM7 14v6M17 14v6M8 9l3 5M13 9l3 5"/>', prueba: '<path d="M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3M8 3h8M7.5 15h9"/>', subir: '<path d="M4 17l6-6 4 4 6-8M15 7h5v5"/>', ojo: '<path d="M2 12s4-6.500 10-6.500S22 12 22 12s-4 6.500-10 6.500S2 12 2 12z"/><circle cx="12" cy="12" r="2.500"/>' };
 const ic = k => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${I[k]}</svg>`, hx = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const plata = n => '$' + Math.round(n).toString().replace(/\B(?=(\d{3})+$)/g, '.');
@@ -179,7 +179,7 @@ export async function montar(host, ops) {
       SECTORES.forEach((s, i) => { const l = u.luz.value[i], e = s.id === 'lab' ? .8 : abierto(s) ? 1 : proximo() === s ? .42 : .1; l.x += (e - l.x) * f * .6; l.y += (((s.id === sel || s.id === hoverEst) && vista === 'mapa' ? 1 : 0) - l.y) * f * 1.6; });
       ciudad.anima(t, quieto ? 0 : dt, Math.min(4.2, L.w / 1100 * 2.6 + .8) * pr * .52); r3.clear(); ciudad.pinta(r3, u.ver.value > .01);
       SECTORES.forEach((s, i) => { const p = ciudad.proyecta(i), E = estEl[i], w = E.offsetWidth, h = E.offsetHeight, n = movil ? 14 : 16, l = E.classList; let x = p.x * W - L.x, y = p.y * H - L.y; if (l.contains('ab')) { x -= w / 2; y -= n; } else if (l.contains('ar')) { x -= w / 2; y -= h - n; } else if (l.contains('iz')) { x -= w - n; y -= h / 2; } else { x -= n; y -= h / 2; } if (vista === 'mapa' && !viaje) x = Math.max(6, Math.min(L.w - w - 6, x)); E.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`; });
-    } else { sala.cuadro(t, quieto ? .02 : dt, vista === 'sala' ? caja($('.foso')) : null, vista === 'herr' ? 1 : 0, mira); r3.clear(); sala.pinta(r3); }
+    } else { sala.cuadro(t, quieto ? .02 : dt, vista === 'sala' || !sala.listo ? caja($('.foso')) : null, vista === 'herr' ? 1 : 0, mira); r3.clear(); sala.pinta(r3); }
     // pantallas: unas 20 veces por segundo y solo las que se ven
     if (ms - tPan > 48) { tPan = ms; const T1 = t * (quieto ? 1 : 1); if ($('#ficha').classList.contains('ab')) { const c = $('#ficha canvas'); if (c) pinta1(c, T1); } else if (vista === 'herr') for (const c of lienzos) if (c._v !== false && (c.dataset.e !== 'bloqueado' || !c._p || c.width < 2)) { pinta1(c, T1 + (c._d = c._d || Math.random() * 9)); c._p = 1; } }
     // si el aparato no da abasto, baja la calidad de a poco hasta que vaya fluido
@@ -195,7 +195,7 @@ export async function montar(host, ops) {
     async alMapa() { while (ocupado) await dormir(80); if (vivo && vista !== 'mapa') await ir('mapa'); },
     volvio() { agua(false); arranca(); },
     ocultar() { vivo = false; cancelAnimationFrame(idC); cerrar(); agua(false); },
-    refresca: tam, ir, estado: () => ({ vista, sel, ocupado, vivo, previa, pr, enSala, rank: D().rankIdx, n: HER.length }), _: { avanza(seg) { for (let i = 0; i < seg * 25; i++) { reloj += .04; enSala ? sala.cuadro(20 + reloj, .04, vista === 'sala' ? caja($('.foso')) : null, vista === 'herr' ? 1 : 0, mira) : ciudad.anima(20 + reloj, .04, 2); } } }, // solo para las pruebas
+    refresca: tam, ir, estado: () => ({ vista, sel, ocupado, vivo, previa, pr, enSala, rank: D().rankIdx, n: HER.length }), _: { avanza(seg) { for (let i = 0; i < seg * 25; i++) { reloj += .04; enSala ? sala.cuadro(20 + reloj, .04, vista === 'sala' || !sala.listo ? caja($('.foso')) : null, vista === 'herr' ? 1 : 0, mira) : ciudad.anima(20 + reloj, .04, 2); } } }, // solo para las pruebas
   };
 }
 const CSS_API = window.CSS;

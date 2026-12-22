@@ -23,7 +23,7 @@ const REMO = VERT.replace('void main(){ vu = uv; vec2 c; vec3 r = position, p = 
 void main(){ vu = uv; vec2 c; vec3 r = position, n0 = normal, v = r - raiz; vec3 p0 = doblar(raiz, 0., c); float d = aleta, fi = remo.y - 1.15 * d, an = remo.z + remo.x * (.45 + .55 * d) * sin(fi), gi = remo.w * cos(fi) * (.4 + .6 * d);
   v = vec3(v.x * cos(an) - v.y * sin(an), v.x * sin(an) + v.y * cos(an), v.z + d * .05 * abs(an)); n0 = normalize(vec3(n0.x, n0.y * cos(gi) + n0.z * sin(gi), n0.z * cos(gi) - n0.y * sin(gi)));
   float a = dot(v, eA), l = dot(v, eL); vec3 p = p0 + eA * (c.x * a - c.y * l) + eL * (c.y * a + c.x * l) + eU * dot(v, eU);`);
-const FRAG = `precision highp float; uniform sampler2D tex; uniform float t, luzT, ver, velo, brillo, cauE, marcas, gama, sat, esp, escan; uniform vec3 agua, luzC, eA; uniform vec2 niebla; uniform vec3 tono;
+const FRAG = `precision highp float; uniform sampler2D tex; uniform float t, luzT, ver, velo, brillo, cauE, marcas, gama, sat, esp, escan; uniform vec3 agua, luzC, eA; uniform vec2 niebla; uniform vec3 tono, salon;
 varying vec2 vu; varying vec3 vN, vN0, vW, vP; varying float vs;
 ${RUIDO}
 ${CAUSTICA}
@@ -34,6 +34,7 @@ void main(){ vec4 c = texture2D(tex, vu); if(c.a < .03) discard; vec3 k = c.rgb;
   float re = clamp(dif(N) / dif(normalize(vN0)), .35, 1.9); vec3 col = k * tono * re * brillo;
   float up = smoothstep(-.15, .85, N.y); float ca = cau(vec2(vW.x * 3.1 + vW.z * .8, vW.z * 3.1 - vW.y * 1.2), t); col += (k * 2.4 + .02) * luzC * ca * up * cauE; col *= 1. - .10 * (1. - up);
   col += luzC * (.018 + lum * .16) * pow(1. - abs(N.z), 3.) * smoothstep(-.1, .8, N.y);
+  if(salon.x > 0.){ float fo = .5 + .5 * cos(6.2832 * (vW.x + salon.y) / salon.z); vec3 ca2 = (k * 1.5 + .04) * vec3(1., .66, .38) * salon.x * (.32 + .80 * fo * fo) * smoothstep(-.1, .95, N.y); col += ca2 * max(vec3(0.), .92 - col); } // luz calida del salon: focos del techo que le van pasando por el lomo
   float pulso = .62 + .38 * sin(vs * 9. - t * 1.5) ; col = mix(col, vec3(.16, .80, .82) * (.55 + .75 * pulso) * (.35 + c.g), neon * .75); col = mix(col, vec3(1., .74, .30) * (.7 + .3 * pulso), oro * .7);
   float f = 1. - exp(-max(0., cameraPosition.z - vW.z - niebla.x) * niebla.y); col = mix(col, agua, clamp(f + velo, 0., 1.)); col = mix(agua * .13 + col * .10, col, luzT); // cerrado: silueta a contraluz
   if(escan > .5){ float b = mod(t * .16, 1.5) - .25, li = exp(-abs(vs - b) * 60.), ma = smoothstep(.42, .5, abs(fract(vP.x * 34.) - .5)) + smoothstep(.42, .5, abs(fract(vP.y * 34.) - .5)); float bor = pow(1. - abs(N.z), 1.6); float pasa = smoothstep(.02, .0, vs - b) ; vec3 hol = vec3(.20, .62, .95) * (.10 + bor * .9 + ma * .16 + lum * .5) + vec3(.7, .92, 1.) * li; col = mix(hol, col * .55 + hol * .45, pasa * .0 + .22); neon = 1.; }
@@ -52,7 +53,7 @@ export function crearCriatura(id, tex, vol, F, calidad = 1, ocl = '', extra = nu
   const arriba = new T.Vector3(0, 1, 0).addScaledVector(A, -A.y).normalize(), lado = new T.Vector3().crossVectors(A, arriba).normalize(); if (lado.z < 0) lado.negate();
   const E = Array.from({ length: N + 1 }, () => new T.Vector4(0, 0, 1, 0)), V = Array.from({ length: N + 1 }, () => new T.Vector2());
   const u = { tex: { value: tex }, E: { value: E }, V: { value: V }, eA: { value: A }, eU: { value: vert ? lado : arriba }, eL: { value: vert ? arriba : lado }, L: { value: Lg }, flex: { value: vert ? .30 : .16 }, cola: { value: new T.Vector2(0, 0) }, t: { value: 0 },
-    luzT: { value: 1 }, ver: { value: 1 }, velo: { value: 0 }, brillo: { value: 1.34 }, cauE: { value: .72 }, marcas: { value: vert ? 0 : 1 }, esp: { value: 1 }, escan: { value: 0 }, gama: { value: .92 }, sat: { value: .9 }, agua: { value: new T.Color(.03, .13, .25) }, luzC: { value: new T.Color(.45, .82, 1) }, niebla: { value: new T.Vector2(2, .12) }, tono: { value: new T.Color(.92, 1.04, 1.16) } };
+    luzT: { value: 1 }, ver: { value: 1 }, velo: { value: 0 }, brillo: { value: 1.34 }, cauE: { value: .72 }, marcas: { value: vert ? 0 : 1 }, esp: { value: 1 }, escan: { value: 0 }, gama: { value: .92 }, sat: { value: .9 }, agua: { value: new T.Color(.03, .13, .25) }, luzC: { value: new T.Color(.45, .82, 1) }, niebla: { value: new T.Vector2(2, .12) }, tono: { value: new T.Color(.92, 1.04, 1.16) }, salon: { value: new T.Vector3(0, 0, 1) } };
   // malla: solo las celdas que tocan al animal, con el relieve leido de su mapa de volumen
   const nx = Math.round(200 * calidad), ny = Math.round(nx * asp), g = new T.PlaneGeometry(1, 1, nx, ny), cv = document.createElement('canvas'); cv.width = nx + 1; cv.height = ny + 1; const cx = cv.getContext('2d', { willReadFrequently: true }); cx.drawImage(tex.image, 0, 0, nx + 1, ny + 1); const px = cx.getImageData(0, 0, nx + 1, ny + 1).data, ix = [], v = (x, y) => y * (nx + 1) + x, al = (x, y) => px[(Math.min(ny, Math.max(0, y)) * (nx + 1) + Math.min(nx, Math.max(0, x))) * 4 + 3] > 4;
   for (let y = 0; y < ny; y++) for (let x = 0; x < nx; x++) if (al(x, y) || al(x + 1, y) || al(x, y + 1) || al(x + 1, y + 1)) ix.push(v(x, y), v(x, y + 1), v(x + 1, y), v(x, y + 1), v(x + 1, y + 1), v(x + 1, y)); g.setIndex(ix);
