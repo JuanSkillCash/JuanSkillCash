@@ -1,4 +1,4 @@
--- Amplia el banco de preguntas de la trivia diaria de Sharkoins (ver create_colmillos_minigame.sql,
+-- Amplia el banco de preguntas de la trivia diaria de Sharkoins (ver create_colmillos_tienda_trivia.sql,
 -- seccion 2 - colmillos_trivia_questions). Antes solo habia 15 preguntas; estas 116 nuevas estan
 -- basadas en el glosario que ya existe en la pagina (GLOSSARY_DATA en index.html, 117 terminos),
 -- asi que el banco y el glosario quedan alineados - dejan el total en 131 preguntas.
@@ -13,7 +13,7 @@
 -- spot trading, market cap) - esos temas ya estaban cubiertos. Las ultimas 10 preguntas del
 -- archivo son de seguridad/practicas generales, no vienen 1 a 1 de un termino del glosario.
 --
--- Ejecutar una sola vez en el SQL editor de Supabase (DESPUES de create_colmillos_minigame.sql).
+-- Ejecutar una sola vez en el SQL editor de Supabase (DESPUES de create_colmillos_tienda_trivia.sql).
 
 insert into colmillos_trivia_questions (question, options, correct_index) values
     ('¿Qué es un "activo" en el mundo cripto?', '["Una deuda que tienes que pagar", "Un recurso con valor económico que puede generar ingresos o apreciarse", "Una comisión del exchange", "Un tipo de estafa"]', 1),

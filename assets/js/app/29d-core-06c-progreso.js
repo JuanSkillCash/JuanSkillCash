@@ -54,7 +54,6 @@ const SKC_SCARS = [
   { id: 'fiel',      name: 'Fiel a la Manada',   icon: 'calendar', metric: 'visits',     tiers: [7, 30, 100, 200], unit: 'días de visita',   how: 'Entra a la plataforma (cada día distinto cuenta).' },
   { id: 'racha',     name: 'Racha Imparable',    icon: 'flame',    metric: 'bestStreak', tiers: [3, 7, 30, 60],   unit: 'días seguidos',    how: 'Entra varios días seguidos sin fallar.' },
   { id: 'cerebro',   name: 'Cerebro de Tiburón', icon: 'bulb',     metric: 'trivia',     tiers: [1, 10, 50, 100],  unit: 'trivias acertadas', how: 'Acierta la trivia diaria de Sharkoins.' },
-  { id: 'arcade',    name: 'Cazador Arcade',     icon: 'pad',      metric: 'minigame',   tiers: [1, 10, 30, 100],  unit: 'días +1.500 pts',  how: 'Pasa 1.500 puntos en el minijuego (una vez por día).' },
   { id: 'coleccion', name: 'Coleccionista',      icon: 'bag',      metric: 'purchases',  tiers: [1, 5, 15, 40],   unit: 'compras',          how: 'Compra en la tienda de Sharkoins.' },
   // Fase 3: Bitacora de trading (trade_journal_trades; la Bitacora vive en La Guarida)
   { id: 'disparo',   name: 'Primer Disparo',     icon: 'target',   metric: 'journal',    tiers: [1, 25, 100, 500], unit: 'operaciones',      how: 'Registra operaciones cerradas en tu Bitácora de trading.' },
@@ -103,7 +102,7 @@ async function skcFetchProgress(){
   const base = () => sbClient.from('user_colmillos_events').select('id', { count: 'exact', head: true }).eq('user_id', uid);
   const keys = type => sbClient.from('user_colmillos_events').select('period_key').eq('user_id', uid).eq('event_type', type)
     .order('period_key', { ascending: false }).limit(1000);
-  const [visits, shields, volRes, conn, months, visitsTotal, profile, telegram, bitunix, trivia, minigame, purchases, journal, wins] = await Promise.all([
+  const [visits, shields, volRes, conn, months, visitsTotal, profile, telegram, bitunix, trivia, purchases, journal, wins] = await Promise.all([
     keys('daily_visit'), keys('streak_shield'),
     sbClient.from('user_exchange_volume').select('month,month_volume_usd,trade_count,current_rank,live_rank,rank_source').eq('user_id', uid).maybeSingle()
       .then(r => r.error ? sbClient.from('user_exchange_volume').select('month,month_volume_usd,trade_count,current_rank').eq('user_id', uid).maybeSingle() : r),
@@ -114,7 +113,6 @@ async function skcFetchProgress(){
     countOf(base().eq('event_type', 'telegram_connected')),
     countOf(base().eq('event_type', 'bitunix_connected')),
     countOf(base().eq('event_type', 'trivia_correct')),
-    countOf(base().eq('event_type', 'minigame_played')),
     countOf(base().like('event_type', 'purchase_%').neq('event_type', 'purchase_raffle_ticket')),
     countOf(sbClient.from('trade_journal_trades').select('id', { count: 'exact', head: true }).eq('user_id', uid).eq('status', 'closed')),
     countOf(sbClient.from('trade_journal_trades').select('id', { count: 'exact', head: true }).eq('user_id', uid).eq('status', 'closed').gt('pnl', 0)),
@@ -170,7 +168,7 @@ async function skcFetchProgress(){
   const created = Date.parse(currentUser.created_at || '') || Date.now();
   const age = Math.max(0, Math.floor((Date.now() - created) / (30.44 * SKC_DAY)));
   const metrics = {
-    visits: Math.max(visitsTotal, visitDays.size), bestStreak: streak.best, trivia, minigame, purchases, journal, wins,
+    visits: Math.max(visitsTotal, visitDays.size), bestStreak: streak.best, trivia, purchases, journal, wins,
     months: hist.filter(h => h.current_rank && h.current_rank !== 'sin_rango').length,
     bigMonths: hist.filter(h => BIG.includes(h.current_rank)).length, perfectMonths, age,
     profile, telegram, bitunix: bitunix || (c && c.status === 'connected' ? 1 : 0),
@@ -296,7 +294,7 @@ function skcToast(text){
 }
 
 /* ===================== pagina "Tu Rango" (/herramientas/progreso) ===================== */
-function skcEnsureProgresoJs(){ return loadScriptOnce('/assets/js/progreso.js?v=21430f59'); } // ?v= lo pone build_pages.py
+function skcEnsureProgresoJs(){ return loadScriptOnce('/assets/js/progreso.js?v=148142db'); } // ?v= lo pone build_pages.py
 function skcProgressPageVisible(){ const el = document.getElementById('skcProgressPage'); return !!(el && el.offsetParent); }
 // "Tu Rango" del menu, la tarjeta de identidad, el aviso de cicatriz y "Ver mi progreso" de la
 // animacion llegan aqui: abrir la categoria 'progreso' (en una pagina que no la trae, eso es una

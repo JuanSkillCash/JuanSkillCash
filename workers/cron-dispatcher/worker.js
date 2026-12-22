@@ -55,10 +55,6 @@ const SCHEDULE = [
   { cron: '20 14 * * 1-5', tz: 'America/New_York', workflow: 'update-macro-realtime.yml' },
   { cron: '20,50 16 * * 1-5', tz: 'America/New_York', workflow: 'update-macro-realtime.yml' },
   { cron: '0 18 * * 1-5', tz: 'America/New_York', workflow: 'update-macro-realtime.yml' },
-  // lunes 00:10 UTC - premios del ranking semanal del minijuego (anti-duplicado por periodo)
-  { cron: '10 0 * * 1', workflow: 'award-colm-leaderboard-weekly.yml', alias: 'premio-semanal' },
-  // dia 1 de cada mes 00:15 UTC - premios del ranking mensual (anti-duplicado por periodo)
-  { cron: '15 0 1 * *', workflow: 'award-colm-leaderboard-monthly.yml', alias: 'premio-mensual' },
 ];
 
 // --- coincidencia de horarios -------------------------------------------------------------

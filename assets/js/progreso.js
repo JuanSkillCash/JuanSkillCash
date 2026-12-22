@@ -9,7 +9,6 @@ const SKC_SCAR_ICONS = {
   calendar: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
   flame: '<path d="M12 3c1 4 5 6 5 11a5 5 0 0 1-10 0c0-3 2-4 2-7 1.5 1 2 2 2 3 1-2 1-5 1-7z"/>',
   bulb: '<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/>',
-  pad: '<rect x="2" y="7" width="20" height="11" rx="5"/><path d="M7 10.5v4M5 12.5h4"/><circle cx="16" cy="11.5" r="1"/><circle cx="18" cy="14" r="1"/>',
   bag: '<path d="M5 8h14l-1 13H6L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>',
   user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 5-6 8-6s6.5 2 8 6"/>',
   send: '<path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4 20-7z"/>',
@@ -30,7 +29,7 @@ const SKC_HERO_RIVETS = '<span class="hp-rv hp-rv-t1" aria-hidden="true"></span>
 function skcGuestProgress(){
   return { guest: true, uid: null, rankIdx: -1, volume: 0, trades: 0, isAlfaFixed: false, conn: null,
     visitDays: new Set(), shieldDays: new Set(), streak: { current: 0, best: 0 }, shieldOffer: null, scarsEarned: 0,
-    metrics: { months: 0, visits: 0, bestStreak: 0, trivia: 0, minigame: 0, purchases: 0, journal: 0, wins: 0, profile: 0, telegram: 0, bitunix: 0 } };
+    metrics: { months: 0, visits: 0, bestStreak: 0, trivia: 0, purchases: 0, journal: 0, wins: 0, profile: 0, telegram: 0, bitunix: 0 } };
 }
 function skcRenderProgress(p){
   const body = document.getElementById('skcProgressPage');

@@ -1293,7 +1293,10 @@ function ensureJournalLoaded(){ return loadScriptOnce('/assets/js/journal.js?v=1
 function ensureColmillosLoaded(){
   // colmillos.js busca sus botones/pestanas apenas carga - tienen que existir antes
   hydrateLazySection(document.getElementById('colmillosPageView'));
-  return loadScriptOnce('/assets/js/colmillos.js?v=20');
+  // hero-progress.js va SIEMPRE antes: colmillos.js lo usa para el nivel del tiburon. Antes era un <script defer>
+  // aparte y, entrando directo a /sharkoins, a veces llegaba tarde y la pagina no abria. Los ?v= los pone build_pages.py
+  return loadScriptOnce('/assets/js/hero-progress.js?v=428c5f3f')
+    .then(() => loadScriptOnce('/assets/js/colmillos.js?v=17629c87'));
 }
 function ensureLiveChartLoaded(){
   return loadScriptOnce('https://cdn.jsdelivr.net/npm/lightweight-charts@4.1.3/dist/lightweight-charts.standalone.production.js')
@@ -1460,7 +1463,7 @@ function applyRoute(path){
     // WIP_OWNER_ONLY_CATEGORIES para 'sharkoins' (antes solo se usaba para los botones visibles,
     // un link directo a esta ruta igual la abria)
     if(isWipLockedForCurrentUser('sharkoins')){ showWipToast('🔒 Todavía estamos construyendo esto — vuelve pronto.'); showCategoryOverview(); return; }
-    // segs[1] (ej. "ayuda", "minijuegos") deja a la persona en la MISMA pestaña de Sharkoins
+    // segs[1] (ej. "ayuda", "tienda") deja a la persona en la MISMA pestaña de Sharkoins
     // en la que estaba si recarga la pagina, en vez de siempre caer al menu principal -
     // showColmillosPage (en colmillos.js) es quien traduce ese pedazo de URL a la pestaña
     // real, no se duplica ese mapeo aca
@@ -1483,7 +1486,6 @@ window.addEventListener('popstate', () => {
     const isRoutableTool = overlay && TOOL_CATEGORY[overlay.dataset.tool];
     if(overlay && !isRoutableTool){
       if(overlay.id === 'assetDetailModal') closeAssetDetailModal();
-      else if(overlay.id === 'colmGameModal') closeColmGameModal();
       else closeModalGeneric(overlay);
       closingFromPopstate = false;
       return;
@@ -1499,7 +1501,6 @@ document.addEventListener('keydown', (e) => {
   if(e.key === 'Escape'){
     const overlay = activeModalPanel.closest('.modal-overlay');
     if(overlay && overlay.id === 'assetDetailModal') closeAssetDetailModal();
-    else if(overlay && overlay.id === 'colmGameModal') closeColmGameModal();
     else closeModalGeneric(overlay);
     return;
   }

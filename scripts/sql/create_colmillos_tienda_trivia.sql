@@ -1,5 +1,5 @@
--- Extiende el sistema de Colmillos (ver scripts/sql/create_colmillos.sql) con: trivia diaria,
--- minijuego, y la tienda de personalizacion del tiburon. Todo sigue 100% aparte del volumen de
+-- Extiende el sistema de Colmillos (ver scripts/sql/create_colmillos.sql) con: trivia diaria
+-- y la tienda de personalizacion del tiburon. Todo sigue 100% aparte del volumen de
 -- trading / Rango de Manada - esto es solo coleccion/engagement.
 --
 -- Ejecutar una sola vez en el SQL editor de Supabase (DESPUES de create_colmillos.sql).
@@ -164,12 +164,8 @@ as $$
 $$;
 grant execute on function increment_global_taps() to anon, authenticated;
 
--- 7) Ruleta: solo diversion, sin relacion con dinero real (se apuestan y ganan/pierden los
--- mismos Colmillos, nunca dinero). Las apuestas van de 5 a 50 Colmillos pagando hasta 3x, asi
--- que una ganancia puede superar el tope de +20 que tenian los eventos de "usar la plataforma"
--- (ese tope era anti-trampa solo para esos eventos especificos) - se amplia el rango otra vez.
--- Si ya corriste este archivo antes, correrlo de nuevo no rompe nada (los pasos de arriba son
--- idempotentes) - esto solo actualiza la restriccion del monto.
+-- 7) Rango de montos permitido en el ledger: las compras y evoluciones de la tienda son negativas
+-- (hasta -500) y los premios positivos. Seguro de correr mas de una vez.
 alter table user_colmillos_events drop constraint if exists user_colmillos_events_amount_check;
 alter table user_colmillos_events add constraint user_colmillos_events_amount_check
     check (amount <> 0 and amount between -500 and 500);

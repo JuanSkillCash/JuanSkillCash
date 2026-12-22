@@ -1,5 +1,5 @@
 -- Bloquea en la BASE DE DATOS cualquier gasto de Sharkoins que deje el saldo en negativo
--- (compras, evoluciones, apuestas perdidas del casino - todo lo que entra al ledger con
+-- (compras, evoluciones, cualquier otro gasto - todo lo que entra al ledger con
 -- amount < 0).
 --
 -- Hasta ahora el "¿te alcanza?" solo lo revisaba la pagina, y eso se puede saltar: varios

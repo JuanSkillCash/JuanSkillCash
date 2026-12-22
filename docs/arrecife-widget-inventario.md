@@ -9,7 +9,7 @@ se dice explícitamente, en vez de inventar detalle que no se comprobó.
 Excluye, como pidió Juan: `data-category="rangos"` (Rango de Manada) y todo lo bloqueado
 por `isWipLockedForCurrentUser()`. Ese candado real cubre `WIP_OWNER_ONLY_CATEGORIES =
 ['rangos', 'sharkoins']` (línea 11576) — además de "rangos", también bloquea "sharkoins",
-pero Sharkoins no es una categoría de herramientas (es la tienda/minijuego), así que no
+pero Sharkoins no es una categoría de herramientas (es la tienda), así que no
 había ningún candidato de widget ahí de todas formas.
 
 ---
@@ -124,9 +124,9 @@ de `window.innerWidth` igual que el motor genérico.
 
 ## 4. Calculadoras y referencias (`.modal-overlay`) — 29 modales totales
 
-29 `.modal-overlay` en todo el sitio. **8 no tienen `data-tool`** y no son candidatos de
+27 `.modal-overlay` en todo el sitio. **6 no tienen `data-tool`** y no son candidatos de
 widget (son del sistema de cuenta, no de herramientas): `authModal`, `profileModal`,
-`telegramModal`, `bitunixModal`, `colmGameModal`, `colmRouletteModal`, `legalModal`,
+`telegramModal`, `bitunixModal`, `legalModal`,
 `assetDetailModal`.
 
 Los **21 con `data-tool`** sí son candidatos:
@@ -292,9 +292,7 @@ compartido real encontrado se documenta abajo con nombre y línea exactos.
 2. **No existe NINGÚN WebSocket en todo `index.html`** (0 resultados en el archivo
    completo) — se puede descartar esa preocupación por completo, no hay ningún
    indicador "en vivo" que dependa de una conexión persistente propia.
-3. **Solo existe UN `<canvas>` en todo el sitio**: `#colmillosGameCanvas` (línea 11131),
-   el minijuego "Salto del Tiburón" de Sharkoins. Ningún gráfico de indicadores usa
-   canvas — los 24 genéricos y los ~26 bespoke son todos SVG dibujado a mano. Sharkoins
+3. Ningún gráfico de indicadores usa canvas — los 24 genéricos y los ~26 bespoke son todos SVG dibujado a mano. Sharkoins
    ya está excluido por otra razón (ver sección C).
 
 ## B. "Necesita refactor real antes de poder ser widget" — el único bloqueo técnico real encontrado
@@ -342,7 +340,7 @@ Fase 1. No es un bloqueo nuevo, es el mismo de siempre, solo confirmado en más 
 bajo `isWipLockedForCurrentUser()`:
 
 - **Rango de Manada** (`rangos`) — ya excluido por instrucción directa de Juan.
-- **Sharkoins** (tienda, minijuego "Salto del Tiburón", ranking, ficha del personaje) —
+- **Sharkoins** (tienda, trivia, ficha del personaje) —
   mismo candado. Además de estar bloqueado, Sharkoins vive en su propia página de pantalla
   completa (`colmillosPageView`, cargada aparte vía `/assets/js/colmillos.js`) con un
   `<canvas>` de juego real — no es contenido de grilla ni aunque se destrabara.

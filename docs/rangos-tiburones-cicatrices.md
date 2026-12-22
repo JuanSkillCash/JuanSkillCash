@@ -32,9 +32,8 @@ cambió el estilo de la piel en el Megalodón y Juan lo rechazó.
 - **Salvavidas**: si AYER falta y ANTEAYER está, ofrece tapar ayer por 150 Sharkoins
   (fila `streak_shield`, `period_key` = la fecha tapada, amount -150; el trigger de saldo
   de la base bloquea si no alcanza).
-- Cicatrices (18 niveles en total): Fiel a la Manada (7/30/100 visitas), Racha Imparable
-  (3/7/30), Cerebro de Tiburón (trivias 1/10/50), Cazador Arcade (minijuego 1/10/30),
-  Coleccionista (compras 1/5/15, sin boletos de rifa) + 3 de un solo nivel: Identidad Propia
+- Cicatrices: Fiel a la Manada (7/30/100 visitas), Racha Imparable
+  (3/7/30), Cerebro de Tiburón (trivias 1/10/50), Coleccionista (compras 1/5/15, sin boletos de rifa) + 3 de un solo nivel: Identidad Propia
   (perfil), Radio de la Manada (Telegram), Aguas Profundas (Bitunix).
 
 ## Qué hay (Fase 1, hecha)
@@ -128,7 +127,8 @@ animación y la tarjeta para compartir en 1400px y 390px.
   `scripts/sql/create_rank_leaderboard.sql` (hay que correrlo de nuevo en Supabase).
 - **Nivel DIAMANTE** (Juan: "para las más difíciles, tipo rubí o diamante"): 4º nivel en las 14
   cicatrices de varios niveles, más o menos el doble de Oro (ej. 200 días de visita, 60 días de racha,
-  2 años de Leyenda). Medalla de cristal celeste con destello (`.tier-4`). Total 59.
+  2 años de Leyenda). Medalla de cristal celeste con destello (`.tier-4`). Total 55 (59 hasta el 22-dic-2026,
+  cuando se eliminó Cazador Arcade junto con el minijuego).
 - **Cicatrices como medallas** de metal hechas con CSS (`.skc-medal`: aro bronce/plata/oro, dientes,
   arañazos = niveles ganados) + barra de progreso. **Filtros**: Todas (por defecto) / Conseguidas /
   Me faltan / Bronce / Plata / Oro; en un metal, cada cicatriz se ve en ESE metal: brillante si ya
