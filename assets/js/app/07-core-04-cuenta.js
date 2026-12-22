@@ -58,6 +58,7 @@ function renderAuthState(){
     sbSessionEmail.textContent = getDisplayName(currentUser);
     accountLoginBtn.style.display = 'none';
     accountBarSession.style.display = 'flex';
+    document.getElementById('accountBarLogout').style.display = '';
     accountBarEmail.textContent = getDisplayName(currentUser);
     document.getElementById('accountAdminBtn').style.display = (typeof OWNER_USER_ID !== 'undefined' && currentUser.id === OWNER_USER_ID) ? 'block' : 'none';
     document.getElementById('adminLiveToggle').style.display = (typeof OWNER_USER_ID !== 'undefined' && currentUser.id === OWNER_USER_ID) ? 'block' : 'none';
@@ -84,6 +85,7 @@ function renderAuthState(){
     sbSession.style.display = 'none';
     accountLoginBtn.style.display = 'block';
     accountBarSession.style.display = 'none';
+    document.getElementById('accountBarLogout').style.display = 'none';
     document.getElementById('accountAdminBtn').style.display = 'none';
     document.getElementById('adminLiveToggle').style.display = 'none';
     if(sbIdentityGuest) sbIdentityGuest.style.display = 'flex';
@@ -138,6 +140,7 @@ accountMiniBtn.addEventListener('click', (e) => {
   closeOtherMiniDropdowns('accountMiniDropdown');
   const isOpen = accountMiniDropdown.classList.toggle('open');
   accountMiniBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+  fitAccountMenus();
 });
 document.addEventListener('click', (e) => {
   if(accountMiniDropdown.classList.contains('open') && !accountMiniDropdown.contains(e.target) && e.target !== accountMiniBtn){
@@ -148,6 +151,33 @@ document.addEventListener('click', (e) => {
 document.getElementById('accountBarProfileBtn').addEventListener('click', () => {
   accountMiniDropdown.classList.remove('open');
 });
+
+/* Submenus de cuenta (Color del sitio / Ayuda): que SIEMPRE quepan en la pantalla. En computador el panel de
+   al lado se corre hacia arriba lo que le falte por debajo; en celular (se abre dentro del mismo menu) el
+   menu completo no pasa del borde de abajo y se desliza por dentro. */
+function fitAccountMenus(){
+  if(!accountMiniDropdown.classList.contains('open')) return;
+  const gap = 12, vh = window.innerHeight;
+  const inline = matchMedia('(max-width:620px)').matches;
+  accountMiniDropdown.style.maxHeight = inline ? Math.max(220, vh - accountMiniDropdown.getBoundingClientRect().top - gap) + 'px' : '';
+  ['themeMiniDropdown', 'helpMiniDropdown'].forEach((id) => {
+    const fly = document.getElementById(id);
+    if(!fly) return;
+    fly.style.top = '';
+    if(inline || !fly.classList.contains('open')) return;
+    const r = fly.getBoundingClientRect();
+    const up = Math.min(r.bottom - (vh - gap), r.top - gap);
+    if(up > 0) fly.style.top = -Math.round(up) + 'px';
+  });
+}
+/* en celular, al abrir un submenu, dejarlo a la vista */
+function showAccountSubmenu(btn, isOpen){
+  fitAccountMenus();
+  if(isOpen && accountMiniDropdown.scrollHeight > accountMiniDropdown.clientHeight + 2){
+    accountMiniDropdown.scrollTop += btn.getBoundingClientRect().top - accountMiniDropdown.getBoundingClientRect().top - 10;
+  }
+}
+window.addEventListener('resize', fitAccountMenus);
 
 /* ---- menú desplegable del selector de tema (paleta 🎨) - mismo patrón que cuenta/ayuda.
    SKC_THEMES y applySkcTheme vienen del <script> de arriba de <head> (ver comentario ahí) -
@@ -160,6 +190,7 @@ themeMiniBtn.addEventListener('click', (e) => {
   closeOtherMiniDropdowns(['themeMiniDropdown', 'accountMiniDropdown']);
   const isOpen = themeMiniDropdown.classList.toggle('open');
   themeMiniBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+  showAccountSubmenu(themeMiniBtn, isOpen);
 });
 document.addEventListener('click', (e) => {
   if(themeMiniDropdown.classList.contains('open') && !themeMiniDropdown.contains(e.target) && e.target !== themeMiniBtn && !themeMiniBtn.contains(e.target)){
@@ -196,6 +227,7 @@ helpMiniBtn.addEventListener('click', (e) => {
   closeOtherMiniDropdowns(['helpMiniDropdown', 'accountMiniDropdown']);
   const isOpen = helpMiniDropdown.classList.toggle('open');
   helpMiniBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+  showAccountSubmenu(helpMiniBtn, isOpen);
 });
 document.addEventListener('click', (e) => {
   if(helpMiniDropdown.classList.contains('open') && !helpMiniDropdown.contains(e.target) && e.target !== helpMiniBtn){
