@@ -143,6 +143,16 @@ El menú fijo de escritorio conserva su aspecto original. El tema Original se re
 cambia en `SKC_THEMES`, cambiarlo también en ese selector. El acabado es solo material (cristal simulado): NO cambia medidas, posiciones,
 textos, íconos ni el tiburón.
 
+## Misma caja en todo el sitio (22-dic-2026, pedido de Juan)
+
+Todo lo de adentro (Mi Arrecife, herramientas, indicadores, noticias, La Guarida) usa el diseño de la portada: PLACA azul con remaches
++ CAJA de adentro SÓLIDA (nunca transparente detrás de textos o gráficos). Bloque "MISMA CAJA EN TODO EL SITIO" al final de `app.css`:
+`--caja` = `--glass-2` sólido, y dentro de cada placa `--bg`, `--bg2` y `--surface` valen `--caja`. Una herramienta nueva solo tiene que
+pintar sus cajitas con `var(--bg)` dentro de `.tool-detail-card` / `.indic-chart-card`; NO usar hex, grises ni `transparent`. Los widgets de
+Mi Arrecife son la placa (remaches solo arriba: abajo van los botones de tamaño). Verde/rojo/dorado solo con significado (ganancia,
+pérdida, aviso, Bitunix). La Guarida: mismas tintas en `--bc-*` (`barreras-coral.css`) y en `olfato.css`. Gráfico Pro: solo el marco del
+tema Azul; el lienzo y las velas son los que Juan eligió, no tocarlos.
+
 ## Degradado de las "cajas" (`--grad-caja`)
 
 Variable en `:root` reusada en 6 secciones de la home (categorías, panorama

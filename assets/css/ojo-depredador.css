@@ -1,11 +1,11 @@
 /* Ojo del Depredador: solo lo que no trae barreras-coral.css */
 .oj-now{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;margin:0 0 10px;padding:10px 14px;border-radius:12px;
-  border:1px solid #262d3a;background:#121823;font-size:14px;color:#cbd5e1}
+  border:1px solid #262d3a;background:#101131;font-size:14px;color:#cbd5e1}
 .oj-now b{color:#fff}
 .oj-now>b:first-child{font-size:13px;letter-spacing:.06em}
-.oj-now.is-long{border-color:rgba(0,229,160,.45);background:linear-gradient(90deg,rgba(0,229,160,.12),#121823 60%)}
+.oj-now.is-long{border-color:rgba(0,229,160,.45);background:linear-gradient(90deg,rgba(0,229,160,.12),#101131 60%)}
 .oj-now.is-long>b:first-child{color:#00e5a0}
-.oj-now.is-short{border-color:rgba(255,46,99,.45);background:linear-gradient(90deg,rgba(255,46,99,.12),#121823 60%)}
+.oj-now.is-short{border-color:rgba(255,46,99,.45);background:linear-gradient(90deg,rgba(255,46,99,.12),#101131 60%)}
 .oj-now.is-short>b:first-child{color:#ff2e63}
 .oj-now.is-wait>b:first-child{color:#9aa4bd}
 .oj-now .is-buy{color:#00e5a0}.oj-now .is-sell{color:#ff2e63}

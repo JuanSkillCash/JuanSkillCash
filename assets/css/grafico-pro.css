@@ -6,18 +6,18 @@
    y darle valor en los TRES temas. */
 :root,html[data-gp-theme="azul"]{
   color-scheme:dark;
-  --gp-bg:#0a0e1c; --gp-chart-bg:#101418;
-  --gp-chrome:#0c1126; --gp-chrome-hi:#10173a;           /* barras y paneles */
-  --gp-panel:#0d1229; --gp-panel2:#18204a; --gp-panel-sunk:#0a0f24;
-  --gp-surface:#121a3d; --gp-surface-2:#1a2350; --gp-surface-3:#222c5c; --gp-dialog:#0f1636;
-  --gp-field:#080d22; --gp-hover:rgb(126 160 255 / .09); --gp-active-bg:rgb(91 141 239 / .17);
-  --gp-border:#1f2850; --gp-border-2:#2d3a6e; --gp-hairline:rgb(140 165 255 / .10);
-  --gp-text:#e9edf7; --gp-text-2:#c2cadf; --gp-dim:#8891ad; --gp-faint:#5a6485; --gp-strong:#fff; --gp-on-accent:#fff;
+  --gp-bg:#090b16; --gp-chart-bg:#101418;
+  --gp-chrome:#0d1a35; --gp-chrome-hi:#12224a;           /* barras y paneles */
+  --gp-panel:#0e1b38; --gp-panel2:#1c2a66; --gp-panel-sunk:#101131;
+  --gp-surface:#101131; --gp-surface-2:#1b2358; --gp-surface-3:#26306e; --gp-dialog:#0f1c3b;
+  --gp-field:#0c0e26; --gp-hover:rgb(126 160 255 / .09); --gp-active-bg:rgb(91 141 239 / .17);
+  --gp-border:#1d3060; --gp-border-2:#2b4482; --gp-hairline:rgb(140 165 255 / .10);
+  --gp-text:#f7f6fb; --gp-text-2:#cfd6e8; --gp-dim:#98a1bd; --gp-faint:#6f7aa0; --gp-strong:#fff; --gp-on-accent:#fff;
   --gp-accent:#5b8def; --gp-accent-rgb:91 141 239; --gp-accent-hi:#86abff; --gp-accent-deep:#3e5e8d;
   --gp-up:#26a69a; --gp-dn:#ef5350; --gp-err-text:#ffb4b4; --gp-gold-rgb:217 165 74; --gp-on-bright:#111318;
   --gp-link:#6f9bff; --gp-link-2:#a9c4ff; --gp-link-3:#7f95d6;
   --gp-ink-rgb:255 255 255; --gp-shade-rgb:1 3 14; --gp-shade-k:1; --gp-scrim-rgb:3 5 16; --gp-scrim-k:1;
-  --gp-glass:rgb(15 22 52 / .74); --gp-glass-solid:#111939; --gp-glass-border:rgb(140 170 255 / .16);
+  --gp-glass:rgb(15 28 59 / .9); --gp-glass-solid:#101f42; --gp-glass-border:rgb(140 170 255 / .16);
   --gp-hl:rgb(170 195 255 / .07);                          /* filo de luz superior de las superficies */
   --gp-shadow-pop:0 12px 32px rgb(1 3 14 / .55),0 2px 6px rgb(1 3 14 / .35);
   --gp-shadow-lg:0 24px 64px rgb(1 3 14 / .6),0 4px 14px rgb(1 3 14 / .4);

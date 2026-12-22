@@ -118,10 +118,10 @@ async function loadBars(asset, tf, fresh){
 /* ------------------------------------------------ grafico ------------------------------------------------ */
 const chart = LW.createChart($('#boChart'), {
   autoSize: true,
-  layout: { background: { type: 'solid', color: '#101418' }, textColor: '#9aa4bd', fontFamily: "'Space Grotesk', sans-serif", attributionLogo: true },
-  grid: { vertLines: { color: '#1b2027' }, horzLines: { color: '#1b2027' } },
-  rightPriceScale: { borderColor: '#262d3a', scaleMargins: { top: 0.08, bottom: 0.08 } },
-  timeScale: { borderColor: '#262d3a', rightOffset: 10, barSpacing: 7, timeVisible: true, secondsVisible: false,
+  layout: { background: { type: 'solid', color: '#101131' }, textColor: '#9aa4bd', fontFamily: "'Space Grotesk', sans-serif", attributionLogo: true },
+  grid: { vertLines: { color: '#1a1f45' }, horzLines: { color: '#1a1f45' } },
+  rightPriceScale: { borderColor: '#263563', scaleMargins: { top: 0.08, bottom: 0.08 } },
+  timeScale: { borderColor: '#263563', rightOffset: 10, barSpacing: 7, timeVisible: true, secondsVisible: false,
     tickMarkFormatter: (t, type) => { const d = new Date(t * 1000);
       // dias y meses: el grafico los marca a la medianoche UTC (se muestran en UTC para no correr el dia); horas: hora local
       if(type === 0) return String(d.getUTCFullYear()); if(type === 1) return d.toLocaleDateString('es', { month: 'short', timeZone: 'UTC' });

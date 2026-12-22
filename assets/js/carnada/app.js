@@ -182,14 +182,14 @@ const chart = LW.createChart($('#zcChart'), {
   autoSize: true,
   layout: { background: { type: 'solid', color: 'rgb(15,11,24)' }, textColor: '#9aa4bd', fontFamily: "'Space Grotesk', sans-serif", attributionLogo: true },
   grid: { vertLines: { visible: false }, horzLines: { color: 'rgba(255,255,255,.05)' } },
-  rightPriceScale: { borderColor: '#262d3a', scaleMargins: { top: 0.06, bottom: 0.06 } },
-  timeScale: { borderColor: '#262d3a', rightOffset: 4, barSpacing: 4, minBarSpacing: 0.5, timeVisible: true, secondsVisible: false,
+  rightPriceScale: { borderColor: '#263563', scaleMargins: { top: 0.06, bottom: 0.06 } },
+  timeScale: { borderColor: '#263563', rightOffset: 4, barSpacing: 4, minBarSpacing: 0.5, timeVisible: true, secondsVisible: false,
     tickMarkFormatter: (t, type) => { const d = new Date(t * 1000);
       if(type === 0) return String(d.getFullYear()); if(type === 1) return d.toLocaleDateString('es-CO', { month: 'short' });
       if(type === 2) return d.getDate() + ' ' + d.toLocaleDateString('es-CO', { month: 'short' });
       return pad2(d.getHours()) + ':' + pad2(d.getMinutes()); } },
   localization: { locale: 'es-CO', priceFormatter: p => fP(p), timeFormatter: t => fFecha(t * 1000) },
-  crosshair: { mode: LW.CrosshairMode.Normal, vertLine: { color: '#8891ad', labelBackgroundColor: '#2a3550' }, horzLine: { color: '#8891ad', labelBackgroundColor: '#2a3550' } },
+  crosshair: { mode: LW.CrosshairMode.Normal, vertLine: { color: '#8891ad', labelBackgroundColor: '#2b4482' }, horzLine: { color: '#8891ad', labelBackgroundColor: '#2b4482' } },
   kineticScroll: { touch: true, mouse: false },
   handleScale: { axisPressedMouseMove: { time: true, price: true } },
 });

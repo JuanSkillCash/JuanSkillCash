@@ -287,7 +287,7 @@ function renderChart(soloDibujo){
       autoSize: true,
       layout: { background: { type: 'solid', color: '#07090d' }, textColor: '#9aa4bd', fontFamily: "'Space Grotesk', sans-serif", attributionLogo: true },
       grid: { vertLines: { color: '#12161d' }, horzLines: { color: '#12161d' } },
-      rightPriceScale: { borderColor: '#262d3a' }, timeScale: { borderColor: '#262d3a', rightOffset: 12, barSpacing: 8, timeVisible: true },
+      rightPriceScale: { borderColor: '#263563' }, timeScale: { borderColor: '#263563', rightOffset: 12, barSpacing: 8, timeVisible: true },
       localization: { locale: 'es', timeFormatter: t => fdt(t), priceFormatter: v => priceFmt(v) },
       crosshair: { mode: LW.CrosshairMode.Normal },
     });
@@ -375,9 +375,9 @@ const chartOpts = (h) => ({
   layout: { background: { type: 'solid', color: 'transparent' }, textColor: '#8891ad', fontFamily: "'Space Grotesk', sans-serif", attributionLogo: false },
   grid: { vertLines: { visible: false }, horzLines: { color: 'rgba(31,40,80,.6)' } },
   rightPriceScale: { borderVisible: false, scaleMargins: { top: 0.08, bottom: 0.06 } },
-  timeScale: { borderColor: '#1f2850', timeVisible: false, visible: h },
+  timeScale: { borderColor: '#1d3060', timeVisible: false, visible: h },
   localization: { locale: 'es', timeFormatter: t => fdate(t) },
-  crosshair: { vertLine: { color: '#5d6b8a', labelBackgroundColor: '#2a3550' }, horzLine: { color: '#5d6b8a', labelBackgroundColor: '#2a3550' } },
+  crosshair: { vertLine: { color: '#5d6b8a', labelBackgroundColor: '#2b4482' }, horzLine: { color: '#5d6b8a', labelBackgroundColor: '#2b4482' } },
   handleScroll: false, handleScale: false,
 });
 let eqChart = null, ddChart = null, eqSeries = null, holdSeries = null, ddSeries = null;

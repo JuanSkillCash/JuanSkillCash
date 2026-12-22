@@ -125,16 +125,16 @@ const now = () => (D.serverNow ? D.serverNow() : Date.now());
 const closedCount = (bs, tf) => bs.length && bs[bs.length - 1].time * 1000 + tfMs(tf) > now() ? bs.length - 1 : bs.length;
 
 /* ------------------------------------------------ grafico ------------------------------------------------ */
-const CANDLE_UP = '#b7d8e7', CANDLE_DN = '#3e5e8d', CHART_BG = '#101418';
+const CANDLE_UP = '#b7d8e7', CANDLE_DN = '#3e5e8d', CHART_BG = '#101131';
 const chartEl = $('#bcChart');
 const chart = LW.createChart(chartEl, {
   autoSize: true,
   layout: { background: { type: 'solid', color: CHART_BG }, textColor: '#9aa4bd', fontFamily: "'Space Grotesk', sans-serif", attributionLogo: true },
-  grid: { vertLines: { color: '#1b2027' }, horzLines: { color: '#1b2027' } },
-  rightPriceScale: { borderColor: '#262d3a', scaleMargins: { top: 0.08, bottom: 0.08 } },
-  timeScale: { borderColor: '#262d3a', rightOffset: 10, barSpacing: 8, timeVisible: true, secondsVisible: false },
+  grid: { vertLines: { color: '#1a1f45' }, horzLines: { color: '#1a1f45' } },
+  rightPriceScale: { borderColor: '#263563', scaleMargins: { top: 0.08, bottom: 0.08 } },
+  timeScale: { borderColor: '#263563', rightOffset: 10, barSpacing: 8, timeVisible: true, secondsVisible: false },
   localization: { locale: 'es', priceFormatter: p => fmtP(p), timeFormatter: t => fmtDateTime(t) },
-  crosshair: { mode: LW.CrosshairMode.Normal, vertLine: { color: '#5d6b8a', labelBackgroundColor: '#2a3550' }, horzLine: { color: '#5d6b8a', labelBackgroundColor: '#2a3550' } },
+  crosshair: { mode: LW.CrosshairMode.Normal, vertLine: { color: '#5d6b8a', labelBackgroundColor: '#2b4482' }, horzLine: { color: '#5d6b8a', labelBackgroundColor: '#2b4482' } },
   kineticScroll: { touch: true, mouse: false },
 });
 const series = chart.addSeries(LW.CandlestickSeries, { upColor: CANDLE_UP, downColor: CANDLE_DN, borderUpColor: CANDLE_UP, borderDownColor: CANDLE_DN,

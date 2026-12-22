@@ -5170,7 +5170,7 @@ body:has(.sidebar.mobile-open) #pwaInstallBtn{display:none !important}
    3) Sin backdrop-filter (vidrio "simulado", ver la nota de rendimiento de backdrop-filter:none
       mas arriba): se ve igual y no hace lenta la pagina. Solo temas oscuros en las cajitas; la
       placa usa --bg en temas claros (igual que .cat-hero-plate). */
-.tool-detail-card,.indic-chart-card,.tool-section>.tool-grid,.tool-section[data-category="guias"] .indic-guide-grid,.tool-section[data-category^="eventos-"]>.community-block,.tool-section[data-category="partners"]>.partner-block,.tool-section[data-category="guias"] .guia-panel,.skc-plate{
+.arrecife-grid-host .grid-stack-item-content,.tool-detail-card,.indic-chart-card,.tool-section>.tool-grid,.tool-section[data-category="guias"] .indic-guide-grid,.tool-section[data-category^="eventos-"]>.community-block,.tool-section[data-category="partners"]>.partner-block,.tool-section[data-category="guias"] .guia-panel,.skc-plate{
   --hp-tint:var(--bg);
   position:relative;border-radius:22px;
   background:
@@ -5182,7 +5182,7 @@ body:has(.sidebar.mobile-open) #pwaInstallBtn{display:none !important}
   border:1px solid color-mix(in srgb, var(--accent) 10%, transparent);
   box-shadow:inset 0 1px 0 color-mix(in srgb, var(--white) 8%, transparent), inset 0 -1.5px 0 rgba(0,0,0,.28), 0 30px 70px -26px rgba(1,6,14,.6);
 }
-:root:not([data-tono="claro"]) :is(.tool-detail-card,.indic-chart-card,.tool-section>.tool-grid,.tool-section[data-category="guias"] .indic-guide-grid,.tool-section[data-category^="eventos-"]>.community-block,.tool-section[data-category="partners"]>.partner-block,.tool-section[data-category="guias"] .guia-panel,.skc-plate){
+:root:not([data-tono="claro"]) :is(.arrecife-grid-host .grid-stack-item-content,.tool-detail-card,.indic-chart-card,.tool-section>.tool-grid,.tool-section[data-category="guias"] .indic-guide-grid,.tool-section[data-category^="eventos-"]>.community-block,.tool-section[data-category="partners"]>.partner-block,.tool-section[data-category="guias"] .guia-panel,.skc-plate){
   border-color:var(--glass-edge);
   --hp-tint:color-mix(in srgb, var(--glass-1) 25%, color-mix(in srgb, var(--veil, var(--bg)) 50%, #12345f));
 }
@@ -5207,11 +5207,14 @@ body:has(.sidebar.mobile-open) #pwaInstallBtn{display:none !important}
 }
 /* el vidrio de encima: cajitas de adentro. :where() deja la especificidad en la de una sola clase,
    asi los estados (.active, :hover, :focus, colores de resultado) siguen ganando como antes */
-:where(:root:not([data-tono="claro"]) :is(.tool-detail-card,.indic-chart-card)) :is(
+:where(:root:not([data-tono="claro"]) :is(.tool-detail-card,.indic-chart-card,.arrecife-widget-body)) :is(
   .calc-disclaimer,.be-note,.sum-row,.input-stepper,.lev-field,.dir-toggle,
   .gloss-item,.gloss-wotd,.indic-chart-soon,.a-btn,.cat-tab,.macro-guia-card,.macro-guia-result,.watchlist-box,
   .quiz-option,.dca-path,.ls-vol-card,.dca-selected-asset,.asset-placeholder,.session-card:not(.has-photo),
-  .search-highlight,.ts-search-row input,.asset-filter-select){
+  .search-highlight,.ts-search-row input,.asset-filter-select,
+  .asset-search input,.gloss-search-row input,.curated-asset-btn,.asset-chip,.mcap-rank-row,.mcap-howto,.dca-simulate-btn,
+  .dcaexit-tranche,.quiz-result-alloc,.corr-chip,.ts-result-row,.ts-flag-row,.avg-sim-result,.portfolio-user-bar,
+  .portfolio-list-item,.item-row,.pie-section,.returns-table-wrap,.delist-ex-card,.field:not(:has(.input-stepper))){
   background:
     radial-gradient(75% 65% at 20% -10%, color-mix(in srgb, var(--accent) 10%, transparent) 0%, transparent 55%),
     linear-gradient(165deg, color-mix(in srgb, var(--glass-2) 72%, transparent) 0%, color-mix(in srgb, var(--glass-2) 92%, transparent) 100%);
@@ -5220,10 +5223,10 @@ body:has(.sidebar.mobile-open) #pwaInstallBtn{display:none !important}
 }
 /* los campos (.field/.lev-field/.sum-row) traian borde azul fuerte de 1.5px: al pasar a vidrio se
    suaviza como el resto, y al escribir (focus) vuelve el azul para que se note donde se esta */
-:where(:root:not([data-tono="claro"]) :is(.tool-detail-card,.indic-chart-card)) :is(.input-stepper,.lev-field){border-color:color-mix(in srgb, var(--accent) 45%, transparent)}
-:where(:root:not([data-tono="claro"]) :is(.tool-detail-card,.indic-chart-card)) :is(.input-stepper,.lev-field):focus-within{border-color:var(--accent)}
+:where(:root:not([data-tono="claro"]) :is(.tool-detail-card,.indic-chart-card,.arrecife-widget-body)) :is(.input-stepper,.lev-field){border-color:color-mix(in srgb, var(--accent) 45%, transparent)}
+:where(:root:not([data-tono="claro"]) :is(.tool-detail-card,.indic-chart-card,.arrecife-widget-body)) :is(.input-stepper,.lev-field):focus-within{border-color:var(--accent)}
 /* nota de Juan (Bitunix): mismo vidrio, pero conserva su borde verde */
-:where(:root:not([data-tono="claro"]) :is(.tool-detail-card,.indic-chart-card)) .promo-note{
+:where(:root:not([data-tono="claro"]) :is(.tool-detail-card,.indic-chart-card,.arrecife-widget-body)) .promo-note{
   background:
     radial-gradient(75% 65% at 20% -10%, rgba(191,250,44,.07) 0%, transparent 55%),
     linear-gradient(165deg, color-mix(in srgb, var(--glass-2) 72%, transparent) 0%, color-mix(in srgb, var(--glass-2) 92%, transparent) 100%);
@@ -6217,3 +6220,48 @@ body:has(.sidebar.mobile-open) #pwaInstallBtn{display:none !important}
 @media(max-width:540px){
   .skc-plate.jr-head,.skc-plate.jr-filters,.skc-plate.jr-main{padding:16px 14px}
 }
+
+/* ===================== MISMA CAJA EN TODO EL SITIO (Juan, 22-dic-2026) =====================
+   Pedido: "ese mismo diseno y colores [de la pagina principal] replicalo dentro de todo... que no sea muy
+   transparente cuando hay textos o graficos... y remaches del mismo color". Cada herramienta pintaba sus cajitas
+   con --bg (negro), --bg2/--surface (gris) o transparente. --caja = el azul de las tarjetas de Panorama
+   (--glass-2) SOLIDO; dentro de toda placa esas 3 variables pasan a valer --caja, asi tambien quedan iguales los
+   resultados, tablas y listas que arma el JS. Herramienta nueva: usar var(--bg) y sale sola. Los temas claros
+   conservan sus cajas blancas (solo comparten la placa y los remaches de Mi Arrecife). */
+:root:not([data-tono="claro"]){--caja:var(--glass-2);--caja-borde:color-mix(in srgb, var(--accent) 30%, transparent)}
+:root:not([data-tono="claro"]) :is(.arrecife-grid-host .grid-stack-item-content,.tool-detail-card,.indic-chart-card,.tool-section[data-category^="eventos-"]>.community-block,.tool-section[data-category="guias"] .guia-panel) > *{
+  --bg:var(--caja);--bg2:var(--caja);--surface:var(--caja);
+}
+:root:not([data-tono="claro"]) :is(.arrecife-widget-body,.community-block) :is(.events-card,.dom-card,.fng-section,.news-detail-card,.arrecife-quote-widget){
+  --bg:var(--caja);background-color:var(--caja);border-color:color-mix(in srgb, var(--accent) 22%, transparent);
+}
+/* campos, pestanas y filtros: mismo relleno y mismo borde; el elegido se distingue por el borde/acento */
+:root:not([data-tono="claro"]) :is(.tool-detail-card,.indic-chart-card,.arrecife-widget-body,.community-block) :is(.input-stepper,.mode-tab,.field:not(:has(.input-stepper)),.tf-pill:not(.active),.cat-tab,.indic-chart-btn,.radar-asset-chip:not(.active),.cal-filter-btn:not(.active),.be-quick-btn,.a-btn,.watchlist-box-head,.radar-search input,.chip){
+  background-color:var(--caja);
+}
+:root:not([data-tono="claro"]) :is(.tool-detail-card,.indic-chart-card,.arrecife-widget-body) :is(.input-stepper,.field:not(:has(.input-stepper)),.lev-field){
+  border:1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+}
+:root:not([data-tono="claro"]) :is(.tool-detail-card,.indic-chart-card,.arrecife-widget-body) :is(.input-stepper,.field:not(:has(.input-stepper)),.lev-field):focus-within{border-color:var(--accent)}
+:root:not([data-tono="claro"]) .field.invalid .input-stepper{border-color:var(--red) !important}
+.radar-tab.active::after{background:var(--accent)}
+.radar-asset-chip.active{border-color:var(--accent);background:color-mix(in srgb, var(--accent) 22%, transparent);color:var(--white)}
+/* graficos: siempre sobre la misma caja solida */
+:root:not([data-tono="claro"]) :is(.indic-chart-card,.arrecife-widget-body) .chart-breakout{background:var(--caja) !important;border-radius:12px}
+:root:not([data-tono="claro"]) rect[id$="HoverDateBg"]{fill:var(--caja)}
+/* Mi Arrecife: la tarjeta de cada widget es la placa con remaches (los de arriba; abajo van los botones de tamano) */
+.arrecife-grid-host .grid-stack-item-content{border-radius:16px}
+.arrecife-grid-host .grid-stack-item-content::after{content:'';position:absolute;inset:5px;pointer-events:none;z-index:2;
+  --rv:radial-gradient(circle at 3.6px 3.2px, color-mix(in srgb, var(--accent) 45%, var(--white) 15%) 0, color-mix(in srgb, var(--bg) 90%, transparent) 2.9px, rgba(0,0,0,.35) 3.5px, transparent 4.1px);
+  background:var(--rv) top left/8px 8px no-repeat, var(--rv) top right/8px 8px no-repeat}
+/* detalles sueltos: lista de Sonar, notas del manual y del whitepaper, enlaces dentro de las notas (salian en azul
+   oscuro ilegible) y los "mordiscos" de los boletos de Predicciones (del color de la placa, no negros) */
+:root:not([data-tono="claro"]) :is(.indic-index-card,.indic-index-standalone,.tool-card,.indic-guide-card){--bg:var(--caja);--bg2:var(--caja);background-color:var(--caja)}
+:root:not([data-tono="claro"]) :is(.guia-highlight,.wp-abstract,.wp-figure,.wp-note){background:var(--caja)}
+:is(.calc-disclaimer,.be-note,.indic-chart-soon) a:not([class]){color:var(--accent)}
+:root:not([data-tono="claro"]) .indic-chart-card .pred-stub::before,:root:not([data-tono="claro"]) .indic-chart-card .pred-stub::after,:root:not([data-tono="claro"]) .indic-chart-card .pred-stub-tear::before{background:var(--hp-tint)}
+/* temas claros: la tarjeta de Mi Arrecife en blanco limpio, sin la sombra gris de abajo */
+:root[data-tono="claro"] .arrecife-grid-host .grid-stack-item-content{background:var(--card)}
+/* "Margen de mantenimiento": misma forma que los demas campos (no estaba dentro de un .field) */
+.input-stepper:has(#maintMarginPct,#coinmMaintMarginPct){border:1px solid color-mix(in srgb, var(--accent) 45%, transparent);border-radius:var(--r-md);padding:8px 10px}
+/* ===================== fin de "misma caja en todo el sitio" ===================== */
