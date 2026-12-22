@@ -28,7 +28,7 @@ const CAT = [
   { id: 'precio', grupo: 'Resúmenes', n: '$', name: 'Precio de Bitcoin', d: 'Precio en vivo y cambio de 24 h.', tam: [3, 2, 2, 2] },
   { id: 'lab', grupo: 'Resúmenes', n: '★', name: 'Laboratorio: quién va ganando', d: 'Qué mapa atrapa más liquidaciones reales.', tam: [5, 2, 3, 2] },
   { id: 'grafico-pro', grupo: 'Herramientas', n: 1, name: 'Gráfico Pro', href: '/herramientas/grafico-pro', d: 'Tu gráfico de trading con indicadores y dibujos.', tam: [8, 8, 4, 5] },
-  { id: 'olfato', grupo: 'Herramientas', n: 2, name: 'Olfato del Cazador', href: '/herramientas/olfato', d: 'RSI de todo el mercado en vivo.', tam: [6, 8, 4, 5] },
+  { id: 'olfato', grupo: 'Herramientas', n: 3, name: 'Olfato del Cazador', href: '/herramientas/olfato', d: 'RSI de todo el mercado en vivo.', tam: [6, 8, 4, 5] },
   { id: 'brujula', grupo: 'Indicadores en prueba', n: 1, name: 'Brújula del Océano', href: '/herramientas/brujula-del-oceano', d: 'La tendencia en todas las temporalidades.', tam: [6, 7, 4, 4] },
   { id: 'barreras', grupo: 'Indicadores en prueba', n: 2, name: 'Barreras de Coral', href: '/herramientas/barreras-de-coral', d: 'Pisos y techos del precio.', tam: [6, 8, 4, 5] },
   { id: 'ojo', grupo: 'Indicadores en prueba', n: 3, name: 'Ojo del Depredador', href: '/herramientas/ojo-del-depredador', d: 'Indicador de La Guarida.', tam: [6, 8, 4, 5] },

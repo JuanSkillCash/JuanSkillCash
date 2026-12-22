@@ -401,13 +401,20 @@ mover el mouse sobre una tarjeta (no `"none"`).
 
 ## Herramientas de La Guarida (Olfato del Cazador, Barreras de Coral y las que vengan)
 
-**Orden de La Guarida (22-dic-2026, pedido de Juan; manda sobre los números de "tarjeta N" de abajo, que son los viejos)**: pantalla principal
-= ★ Panel, 1 Gráfico Pro, 2 Olfato, 3 Bitácora, 4 Laboratorio Submarino, 5 Mordida Final. TODO lo que está en pruebas vive DENTRO del
+**Orden de La Guarida (22-dic-2026, pedido de Juan; manda sobre los números de "tarjeta N" de abajo, que son los viejos)**: la pantalla principal va
+POR TIBURÓN, una sección `.gz` por nivel (tiburón, rango de volumen del mes, línea de su color) con tarjetas numeradas de corrido (1 a 24): Gratis
+(1 Gráfico Pro, 2 Lectura del Mercado), Tigre (3 Olfato, 4 Panel), Martillo (5 Bitácora, 6 Tus Errores, 7 Alertas de Precio), Mako (8 Brújula, 9 Quién
+Está Atrapado, 10 Fuerza de las Monedas), Toro (11 Barreras, 12 Liquidaciones Reales, 13 Ballenas del Mercado), Gran Blanco (14 Mapa de Liquidación,
+15 Dinero Cerca del Precio, 16 VMC, 17 Movimientos de Ballenas), Ballena (18 Ojo, 19 Matrix, 20 Mejores Traders, 21 La Vela por Dentro), Megalodón
+(22 Mordida Final, 23 Lectura Completa, 24 Alertas de Ballenas), y al final el Laboratorio. **Gráfico Pro y todo lo de adentro es GRATIS** (gancho).
+Clases: `.guarida-lista` = terminada; `.guarida-prueba` = en pruebas (aviso + lleva a su caja del Laboratorio; la tarjeta de verdad, con `data-tool`,
+está allá); `.guarida-soon` = solo la caja, falta construirla (primero el diseño, luego lo interno). Los niveles aún NO bloquean de verdad. Prefijos SVG
+nuevos: `gza`…`gzs` + `gzw`. TODO lo que está en pruebas vive DENTRO del
 Laboratorio, en 2 cajas: **Indicadores** (1 Brújula, 2 Barreras, 3 Ojo, 4 VMC, 5 Matrix) y **Mapas de liquidación** (1 Zonas de Carnada,
 2 Marea, 3 Corrientes, 4 Ecosonda, ★ Comparación de mapas = la página `laboratorio-submarino`). Son pantallas `.guarida-vista` de la misma
 sección, con dirección `/herramientas/rangos#laboratorio`, `#laboratorio-indicadores`, `#laboratorio-mapas` (`guaridaVista`/`guaridaSube` en
 `01-core-01-base.js`). Herramienta nueva: su tarjeta en la caja que toca, y en `TOOLS` de guarida-nav.js, `CAT` del panel y `tools` del paquete
-`rangos`. Cuando Juan apruebe una, pasa a la pantalla principal con `.guarida-lista` y su "volver" apunta a `/herramientas/rangos`. Las cajas
+`rangos`. Cuando Juan apruebe una, su tarjeta real reemplaza a la `.guarida-prueba` de su tiburón con `.guarida-lista` y su "volver" apunta a `/herramientas/rangos`. Las cajas
 llevan `.guarida-caja` (no se cuentan como herramienta).
 
 Cómo funcionan por dentro NO se documenta en este repositorio (es público). Está en el repositorio PRIVADO

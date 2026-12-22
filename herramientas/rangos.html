@@ -87,7 +87,7 @@
 <link rel="preconnect" href="https://skillcash-youtube-live.juanchodigital86.workers.dev">
 <link rel="preconnect" href="https://nbvgyouzjscwtfukzxok.supabase.co">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:ital,wght@0,600;0,700;0,800;0,900;1,900&family=Space+Grotesk:wght@300;400;500;600;700&family=Caveat:wght@600;700&family=Space+Mono:wght@400;700&family=Bungee&family=Press+Start+2P&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/css/app.css?v=64f184fb">
+<link rel="stylesheet" href="/assets/css/app.css?v=59fa23de">
 <!-- (dic-2026, velocidad) los <script src> de abajo viven al FINAL del body, y medido en un
      celular gama media el navegador recien los descubria ~2 s despues de recibir el HTML (el
      preload scanner no alcanzaba a llegar hasta alla mientras se armaba la pagina). Estas
@@ -96,7 +96,7 @@
      la ventaja (y el navegador baja el archivo dos veces). supabase-js ya tiene su propio
      preload mas arriba. -->
 <!-- app-modules:preload:start -->
-<link rel="preload" as="script" href="/assets/js/app/01-core-01-base.js?v=f7d70208">
+<link rel="preload" as="script" href="/assets/js/app/01-core-01-base.js?v=22ad159f">
 <link rel="preload" as="script" href="/assets/js/app/01b-core-utils.js?v=2d09730b">
 <link rel="preload" as="script" href="/assets/js/app/03b-core-frases.js?v=9c0e7738">
 <link rel="preload" as="script" href="/assets/js/app/04-core-02-buscador.js?v=64d8c8bf">
@@ -2417,23 +2417,141 @@
         <button type="button" class="a-btn rank-ruler-cta" onclick="skcOpenProgress()">Ver Tu Rango →</button>
       </div>
 
-      <!-- dic-2026 (Juan): La Guarida se puede VER (tiburones + que desbloquea cada uno) pero todas las
-           herramientas siguen cerradas; las .guarida-lista (22-dic-2026) ya estan hechas y no llevan la
-           etiqueta "EN CONSTRUCCIÓN". Solo WIP_UNLOCKED_USER_IDS pueden probar las 2 que ya
-           existen (clase .guarida-unlocked en la seccion, la pone updateWipLockVisuals). Nombres
-           PROVISIONALES (propios, para no parecernos a MLP). Orden y niveles: ver
-           docs/rangos-tiburones-cicatrices.md "Que desbloquea cada tiburon". -->
+      <!-- La Guarida por tiburon (22-dic-2026, pedido de Juan): una seccion por nivel (.gz), con su volumen y sus tarjetas numeradas de corrido.
+           .guarida-lista = terminada; .guarida-prueba = existe y esta en pruebas (su tarjeta de verdad vive en el Laboratorio, mas abajo);
+           .guarida-soon = solo la caja, falta construirla por dentro. Todo sigue cerrado: solo entran WIP_UNLOCKED_USER_IDS. -->
       <div class="locked-tools-head">
         <h3 style="margin:0;font-size:15px;color:var(--white)">Lo que desbloquea cada tiburón</h3>
-        <div class="locked-tools-counter" id="guaridaCounter">0 / 10 · en construcción</div>
+        <div class="locked-tools-counter" id="guaridaCounter">En construcción</div>
       </div>
-      <div class="tool-grid guarida-grid">
+      <p class="gz-nota-top">Cada tiburón conserva todo lo de los anteriores.</p>
+      <nav class="gz-chips" aria-label="Ir a un nivel"><button type="button" class="gz-chip" data-gz="gratis">Gratis</button><button type="button" class="gz-chip" data-gz="tigre">Tigre</button><button type="button" class="gz-chip" data-gz="martillo">Martillo</button><button type="button" class="gz-chip" data-gz="mako">Mako</button><button type="button" class="gz-chip" data-gz="toro">Toro</button><button type="button" class="gz-chip" data-gz="gran-blanco">Gran Blanco</button><button type="button" class="gz-chip" data-gz="ballena">Ballena</button><button type="button" class="gz-chip" data-gz="megalodon">Megalodón</button><button type="button" class="gz-chip gz-chip-lab" data-guarida-vista="laboratorio">Laboratorio</button></nav>
+      <section class="gz skc-plate" id="gz-gratis" style="--rk:var(--rk-0)">
+        <header class="gz-head">
+          <span class="gz-tib gz-gratis" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 7.700-1.500"/></svg></span>
+          <div class="gz-txt"><h3>Gratis para todos</h3><p>Para conocer el mercado y empezar a mirar gráficos.</p></div>
+          <div class="gz-vol"><b>Sin operar nada</b></div>
+        </header>
+        <div class="tool-grid guarida-grid gz-2">
+        <button type="button" class="tool-card tc-premium guarida-tool guarida-lista" data-tool="livechart" data-open-livechart>
+          <div class="tool-card-head">
+            <div class="tool-card-num">1</div>
+            <div class="tool-card-headtitle"><span class="tool-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="7" y1="3" x2="7" y2="21"/><rect x="4.5" y="8" width="5" height="7" rx="1"/><line x1="17" y1="3" x2="17" y2="21"/><rect x="14.5" y="6" width="5" height="5" rx="1"/></svg></span><h3>Gráfico Pro</h3></div>
+          </div>
+          <div class="tool-card-banner tc-holo tl-l1" aria-hidden="true"><svg class="tch-art" viewBox="0 0 400 140" preserveAspectRatio="xMaxYMid slice" focusable="false"><defs>
+<linearGradient id="ggpFace" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:color-mix(in srgb,var(--sb-glow) 30%,#0b1226)"/><stop offset=".45" style="stop-color:#0b1328"/><stop offset="1" style="stop-color:#060a18"/></linearGradient>
+<linearGradient id="ggpSide" x1="0" y1="0" x2="1" y2="0"><stop offset="0" style="stop-color:#152446"/><stop offset="1" style="stop-color:#050812"/></linearGradient>
+<linearGradient id="ggpRim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:#e8f6ff;stop-opacity:.9"/><stop offset=".35" style="stop-color:var(--sb-glow);stop-opacity:.7"/><stop offset=".7" style="stop-color:#3a4a6e;stop-opacity:.6"/><stop offset="1" style="stop-color:var(--sb-glow);stop-opacity:.5"/></linearGradient>
+<linearGradient id="ggpKey" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:#22325a"/><stop offset="1" style="stop-color:#0c1430"/></linearGradient>
+<linearGradient id="ggpGlass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--sb-glow);stop-opacity:.22"/><stop offset="1" style="stop-color:var(--sb-glow);stop-opacity:.02"/></linearGradient>
+<linearGradient id="ggpTop" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:color-mix(in srgb,var(--sb-glow) 75%,#fff)"/><stop offset="1" style="stop-color:var(--sb-glow);stop-opacity:.55"/></linearGradient>
+<linearGradient id="ggpShine" x1="0" y1="0" x2="1" y2="0"><stop offset="0" style="stop-color:#fff;stop-opacity:0"/><stop offset=".5" style="stop-color:#fff;stop-opacity:.16"/><stop offset="1" style="stop-color:#fff;stop-opacity:0"/></linearGradient>
+<linearGradient id="ggpArea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--sb-glow);stop-opacity:.28"/><stop offset="1" style="stop-color:var(--sb-glow);stop-opacity:0"/></linearGradient>
+<radialGradient id="ggpOrb" cx=".35" cy=".3" r=".75"><stop offset="0" style="stop-color:color-mix(in srgb,var(--sb-glow) 55%,#fff);stop-opacity:.75"/><stop offset=".35" style="stop-color:color-mix(in srgb,var(--sb-glow) 35%,#0b1328)"/><stop offset="1" style="stop-color:#060a18"/></radialGradient>
+<linearGradient id="ggpFade" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".45" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff"/></linearGradient>
+<mask id="ggpLeft"><rect width="400" height="140" fill="url(#ggpFade)"/></mask>
+<radialGradient id="ggpPool" cx=".5" cy=".5" r=".5"><stop offset="0" style="stop-color:var(--sb-glow);stop-opacity:.55"/><stop offset="1" style="stop-color:var(--sb-glow);stop-opacity:0"/></radialGradient>
+<filter id="ggpBlur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.2"/></filter>
+</defs>
+<g class="tch-floor" mask="url(#ggpLeft)" fill="none" style="stroke:var(--sb-glow)" stroke-width=".6">
+<path opacity=".35" d="M0 104H400"/><path opacity=".22" d="M0 116H400"/><path opacity=".14" d="M0 132H400"/>
+<path opacity=".18" d="M310 96 120 140M310 96 210 140M310 96 300 140M310 96 390 140M310 96 480 140M310 96 30 140"/>
+</g>
+<g class="tch-chart" mask="url(#ggpLeft)">
+<rect x="10" y="90" width="5" height="8" rx="1" fill="#ff5a6e" opacity="0.72"/><path d="M12.5 86V102" style="stroke:var(--sb-glow)" stroke-width=".8" opacity=".6"/><rect x="28" y="78" width="5" height="16" rx="1" fill="#ff5a6e" opacity="0.72"/><path d="M30.5 74V98" style="stroke:var(--sb-glow)" stroke-width=".8" opacity=".6"/><rect x="46" y="79" width="5" height="11" rx="1" fill="#ff5a6e" opacity="0.72"/><path d="M48.5 75V94" style="stroke:var(--sb-glow)" stroke-width=".8" opacity=".6"/><rect x="64" y="67" width="5" height="19" rx="1" fill="#ff5a6e" opacity="0.72"/><path d="M66.5 63V90" style="stroke:var(--sb-glow)" stroke-width=".8" opacity=".6"/><rect x="82" y="68" width="5" height="14" rx="1" fill="#ff5a6e" opacity="0.72"/><path d="M84.5 64V86" style="stroke:var(--sb-glow)" stroke-width=".8" opacity=".6"/><rect x="100" y="69" width="5" height="9" rx="1" fill="#ff5a6e" opacity="0.72"/><path d="M102.5 65V82" style="stroke:var(--sb-glow)" stroke-width=".8" opacity=".6"/><rect x="118" y="79" width="5" height="17" rx="1" fill="#ff5a6e" opacity="0.72"/><path d="M120.5 75V100" style="stroke:var(--sb-glow)" stroke-width=".8" opacity=".6"/><rect x="136" y="80" width="5" height="12" rx="1" fill="#ff5a6e" opacity="0.72"/><path d="M138.5 76V96" style="stroke:var(--sb-glow)" stroke-width=".8" opacity=".6"/><rect x="154" y="68" width="5" height="20" rx="1" fill="#ff5a6e" opacity="0.72"/><path d="M156.5 64V92" style="stroke:var(--sb-glow)" stroke-width=".8" opacity=".6"/><rect x="172" y="69" width="5" height="15" rx="1" fill="#ff5a6e" opacity="0.72"/><path d="M174.5 65V88" style="stroke:var(--sb-glow)" stroke-width=".8" opacity=".6"/><rect x="190" y="70" width="5" height="10" rx="1" fill="#ff5a6e" opacity="0.72"/><path d="M192.5 66V84" style="stroke:var(--sb-glow)" stroke-width=".8" opacity=".6"/><rect x="208" y="80" width="5" height="18" rx="1" fill="#ff5a6e" opacity="0.72"/><path d="M210.5 76V102" style="stroke:var(--sb-glow)" stroke-width=".8" opacity=".6"/><rect x="226" y="81" width="5" height="13" rx="1" fill="#ff5a6e" opacity="0.72"/><path d="M228.5 77V98" style="stroke:var(--sb-glow)" stroke-width=".8" opacity=".6"/><path d="M0 92L236 40" style="stroke:var(--sb-glow)" stroke-width=".9" stroke-dasharray="4 3" opacity=".7"/>
+</g>
+<ellipse class="tch-pool" cx="318" cy="125" rx="74" ry="11" fill="url(#ggpPool)"/>
+<g class="tch-device">
+<path d="M376.0 12.8 387.0 17.8 390.7 86.8 380.7 90.8Z" fill="url(#ggpSide)"/><g transform="matrix(1.000,-0.120,0.060,1.000,266,26)"><rect width="110" height="78" rx="7" fill="url(#ggpFace)"/><rect x=".5" y=".5" width="109" height="77" rx="6.5" fill="none" stroke="url(#ggpRim)" stroke-width="1.2"/><rect x="6" y="6" width="98" height="54" rx="3" fill="#040a18" style="stroke:var(--sb-glow)" stroke-opacity=".55" stroke-width=".7"/><rect x="12" y="42" width="5" height="8" rx="1" fill="#ff5a6e"/><path d="M14.5 39V53" style="stroke:var(--sb-glow)" stroke-width=".7"/><rect x="22" y="36" width="5" height="15" rx="1" style="fill:var(--sb-glow)"/><path d="M24.5 32V54" style="stroke:var(--sb-glow)" stroke-width=".7"/><rect x="32" y="36" width="5" height="8" rx="1" style="fill:var(--sb-glow)"/><path d="M34.5 33V47" style="stroke:var(--sb-glow)" stroke-width=".7"/><rect x="42" y="30" width="5" height="15" rx="1" fill="#ff5a6e"/><path d="M44.5 26V48" style="stroke:var(--sb-glow)" stroke-width=".7"/><rect x="52" y="30" width="5" height="8" rx="1" style="fill:var(--sb-glow)"/><path d="M54.5 27V41" style="stroke:var(--sb-glow)" stroke-width=".7"/><rect x="62" y="24" width="5" height="15" rx="1" style="fill:var(--sb-glow)"/><path d="M64.5 20V42" style="stroke:var(--sb-glow)" stroke-width=".7"/><rect x="72" y="24" width="5" height="8" rx="1" fill="#ff5a6e"/><path d="M74.5 21V35" style="stroke:var(--sb-glow)" stroke-width=".7"/><rect x="82" y="18" width="5" height="15" rx="1" style="fill:var(--sb-glow)"/><path d="M84.5 14V36" style="stroke:var(--sb-glow)" stroke-width=".7"/><rect x="92" y="18" width="5" height="8" rx="1" style="fill:var(--sb-glow)"/><path d="M94.5 15V29" style="stroke:var(--sb-glow)" stroke-width=".7"/><path d="M10 52 100 16" stroke="#e8f6ff" stroke-width=".9" opacity=".8"/><circle cx="10" cy="52" r="1.8" fill="#e8f6ff"/><circle cx="100" cy="16" r="1.8" fill="#e8f6ff"/><rect x="8" y="66" width="14" height="6" rx="3" fill="url(#ggpKey)" style="stroke:var(--sb-glow)" stroke-opacity=".3" stroke-width=".5"/><rect x="28" y="66" width="14" height="6" rx="3" fill="url(#ggpKey)" style="stroke:var(--sb-glow)" stroke-opacity=".3" stroke-width=".5"/><rect x="48" y="66" width="14" height="6" rx="3" fill="url(#ggpKey)" style="stroke:var(--sb-glow)" stroke-opacity=".3" stroke-width=".5"/><rect x="68" y="66" width="14" height="6" rx="3" fill="url(#ggpKey)" style="stroke:var(--sb-glow)" stroke-opacity=".3" stroke-width=".5"/><rect x="88" y="66" width="14" height="6" rx="3" fill="url(#ggpKey)" style="stroke:var(--sb-glow)" stroke-opacity=".3" stroke-width=".5"/><path d="M4 3 46 3 16 47 4 47Z" fill="url(#ggpShine)" opacity=".55"/></g><path d="M318 106 312 118H340L334 106Z" fill="url(#ggpSide)"/>
+</g>
+<g class="tch-sparks" style="fill:var(--sb-glow)"><circle cx="372" cy="22" r="1.3" opacity=".8"/><circle cx="390" cy="60" r=".9" opacity=".5"/><circle cx="252" cy="108" r="1.1" opacity=".6"/><circle cx="196" cy="16" r=".8" opacity=".45"/></g>
+</svg></div>
+          <p>Tu propio gráfico de trading: varias monedas y exchanges, indicadores y herramientas de dibujo, sin pagar TradingView.</p>
+          <div class="tool-card-btn"><span class="g-on">Abrir →</span><span class="g-off">🔒 Muy pronto</span></div>
+        </button>
+        <div class="tool-card tc-premium guarida-tool guarida-soon" aria-disabled="true">
+          <div class="tool-card-head">
+            <div class="tool-card-num">2</div>
+            <div class="tool-card-headtitle"><span class="tool-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17a8 8 0 0 1 16 0"/><path d="M12 17l4-5"/></svg></span><h3>Lectura del Mercado</h3></div>
+            <div class="tool-card-tag g-tag">🚧 EN CONSTRUCCIÓN</div>
+          </div>
+          <div class="tool-card-banner tc-holo tl-h2" aria-hidden="true"><svg class="tch-art" viewBox="0 0 400 140" preserveAspectRatio="xMaxYMid slice" focusable="false"><defs>
+<linearGradient id="gzaFace" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:color-mix(in srgb,var(--sb-glow) 30%,#0b1226)"/><stop offset=".45" style="stop-color:#0b1328"/><stop offset="1" style="stop-color:#060a18"/></linearGradient>
+<linearGradient id="gzaSide" x1="0" y1="0" x2="1" y2="0"><stop offset="0" style="stop-color:#152446"/><stop offset="1" style="stop-color:#050812"/></linearGradient>
+<linearGradient id="gzaRim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:#e8f6ff;stop-opacity:.9"/><stop offset=".35" style="stop-color:var(--sb-glow);stop-opacity:.7"/><stop offset=".7" style="stop-color:#3a4a6e;stop-opacity:.6"/><stop offset="1" style="stop-color:var(--sb-glow);stop-opacity:.5"/></linearGradient>
+<linearGradient id="gzaCloud" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#00e5a0" stop-opacity=".38"/><stop offset="1" stop-color="#00e5a0" stop-opacity=".06"/></linearGradient>
+<linearGradient id="gzaFade" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".45" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff"/></linearGradient>
+<mask id="gzaLeft"><rect width="400" height="140" fill="url(#gzaFade)"/></mask>
+<radialGradient id="gzaPool" cx=".5" cy=".5" r=".5"><stop offset="0" style="stop-color:var(--sb-glow);stop-opacity:.55"/><stop offset="1" style="stop-color:var(--sb-glow);stop-opacity:0"/></radialGradient>
+</defs>
+<g class="tch-floor" mask="url(#gzaLeft)" fill="none" style="stroke:var(--sb-glow)" stroke-width=".6">
+<path opacity=".35" d="M0 104H400"/><path opacity=".22" d="M0 116H400"/><path opacity=".14" d="M0 132H400"/>
+<path opacity=".18" d="M310 96 120 140M310 96 210 140M310 96 300 140M310 96 390 140M310 96 480 140M310 96 30 140"/>
+</g>
+<g class="tch-chart" mask="url(#gzaLeft)">
+<path d="M22 67V97" stroke="#9fb3d8" stroke-width="1.2"/><rect x="17" y="74" width="10" height="16" rx="1" fill="#38ff8b"/><path d="M54 59V87" stroke="#9fb3d8" stroke-width="1.2"/><rect x="49" y="66" width="10" height="14" rx="1" fill="#38ff8b"/><path d="M86 63V95" stroke="#9fb3d8" stroke-width="1.2"/><rect x="81" y="70" width="10" height="18" rx="1" fill="#ff5a6e"/><path d="M118 51V85" stroke="#9fb3d8" stroke-width="1.2"/><rect x="113" y="58" width="10" height="20" rx="1" fill="#38ff8b"/><path d="M150 43V71" stroke="#9fb3d8" stroke-width="1.2"/><rect x="145" y="50" width="10" height="14" rx="1" fill="#38ff8b"/><path d="M182 47V77" stroke="#9fb3d8" stroke-width="1.2"/><rect x="177" y="54" width="10" height="16" rx="1" fill="#ff5a6e"/><path d="M214 33V65" stroke="#9fb3d8" stroke-width="1.2"/><rect x="209" y="40" width="10" height="18" rx="1" fill="#38ff8b"/>
+</g>
+<ellipse class="tch-pool" cx="318" cy="125" rx="74" ry="11" fill="url(#gzaPool)"/>
+<g class="tch-device">
+<path d="M347.1 12.2 358.1 17.2 363.1 109.0 353.1 113.0Z" fill="url(#gzaSide)"/><g transform="matrix(1.050,-0.126,0.063,1.050,282,20)"><rect width="62" height="96" rx="7" fill="url(#gzaFace)"/><rect x=".5" y=".5" width="61" height="95" rx="6.5" fill="none" stroke="url(#gzaRim)" stroke-width="1.2"/><path d="M12 60A19 19 0 0 1 50 60" fill="none" style="stroke:var(--sb-glow)" stroke-width="5" opacity=".35" stroke-linecap="round"/><path d="M31 41A19 19 0 0 1 50 60" fill="none" stroke="#38ff8b" stroke-width="5" stroke-linecap="round"/><path d="M31 60L42 47" stroke="#e8f6ff" stroke-width="2.4" stroke-linecap="round"/><circle cx="31" cy="60" r="3" fill="#e8f6ff"/><path d="M12 74H40M12 82H32" style="stroke:color-mix(in srgb,var(--sb-glow) 70%,#fff)" stroke-width="3" stroke-linecap="round" opacity=".7"/><path d="M12 16H36" style="stroke:var(--sb-glow)" stroke-width="4" stroke-linecap="round" opacity=".6"/></g>
+</g>
+<g class="tch-sparks" style="fill:var(--sb-glow)"><circle cx="372" cy="22" r="1.3" opacity=".8"/><circle cx="390" cy="60" r=".9" opacity=".5"/><circle cx="252" cy="108" r="1.1" opacity=".6"/><circle cx="196" cy="16" r=".8" opacity=".45"/></g>
+</svg></div>
+          <p>Te dice en palabras si el mercado va para arriba o para abajo. Aquí ves 2 datos; los demás se abren al subir de tiburón.</p>
+          <div class="tool-card-btn">🚧 En construcción</div>
+        </div>
+        </div>
+      </section>
+      <section class="gz skc-plate" id="gz-tigre" data-rango="cria" style="--rk:var(--rk-1)">
+        <header class="gz-head">
+          <img class="gz-tib" src="/assets/img/rangos/cria.webp" alt="" width="900" height="487" loading="lazy" decoding="async">
+          <div class="gz-txt"><h3>Tiburón Tigre</h3><p>Se abre con tu primera operación.</p></div>
+          <div class="gz-vol"><b>Tu primera operación</b><span>Hasta $9.999 en el mes</span></div>
+        </header>
+        <div class="tool-grid guarida-grid gz-2">
+        <button type="button" class="tool-card tc-premium guarida-tool guarida-lista" data-tool="olfato" data-open-olfato>
+          <div class="tool-card-head">
+            <div class="tool-card-num">3</div>
+            <div class="tool-card-headtitle"><span class="tool-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="2"/><path d="M16.2 7.8a6 6 0 0 1 0 8.4M7.8 16.2a6 6 0 0 1 0-8.4M19 5a10 10 0 0 1 0 14M5 19A10 10 0 0 1 5 5"/></svg></span><h3>Olfato del Cazador</h3></div>
+          </div>
+          <div class="tool-card-banner tc-holo tl-h2" aria-hidden="true"><svg class="tch-art" viewBox="0 0 400 140" preserveAspectRatio="xMaxYMid slice" focusable="false"><defs>
+<linearGradient id="golFace" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:color-mix(in srgb,var(--sb-glow) 30%,#0b1226)"/><stop offset=".45" style="stop-color:#0b1328"/><stop offset="1" style="stop-color:#060a18"/></linearGradient>
+<linearGradient id="golSide" x1="0" y1="0" x2="1" y2="0"><stop offset="0" style="stop-color:#152446"/><stop offset="1" style="stop-color:#050812"/></linearGradient>
+<linearGradient id="golRim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:#e8f6ff;stop-opacity:.9"/><stop offset=".35" style="stop-color:var(--sb-glow);stop-opacity:.7"/><stop offset=".7" style="stop-color:#3a4a6e;stop-opacity:.6"/><stop offset="1" style="stop-color:var(--sb-glow);stop-opacity:.5"/></linearGradient>
+<linearGradient id="golKey" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:#22325a"/><stop offset="1" style="stop-color:#0c1430"/></linearGradient>
+<linearGradient id="golGlass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--sb-glow);stop-opacity:.22"/><stop offset="1" style="stop-color:var(--sb-glow);stop-opacity:.02"/></linearGradient>
+<linearGradient id="golTop" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:color-mix(in srgb,var(--sb-glow) 75%,#fff)"/><stop offset="1" style="stop-color:var(--sb-glow);stop-opacity:.55"/></linearGradient>
+<linearGradient id="golShine" x1="0" y1="0" x2="1" y2="0"><stop offset="0" style="stop-color:#fff;stop-opacity:0"/><stop offset=".5" style="stop-color:#fff;stop-opacity:.16"/><stop offset="1" style="stop-color:#fff;stop-opacity:0"/></linearGradient>
+<linearGradient id="golArea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--sb-glow);stop-opacity:.28"/><stop offset="1" style="stop-color:var(--sb-glow);stop-opacity:0"/></linearGradient>
+<radialGradient id="golOrb" cx=".35" cy=".3" r=".75"><stop offset="0" style="stop-color:color-mix(in srgb,var(--sb-glow) 55%,#fff);stop-opacity:.75"/><stop offset=".35" style="stop-color:color-mix(in srgb,var(--sb-glow) 35%,#0b1328)"/><stop offset="1" style="stop-color:#060a18"/></radialGradient>
+<linearGradient id="golFade" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".45" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff"/></linearGradient>
+<mask id="golLeft"><rect width="400" height="140" fill="url(#golFade)"/></mask>
+<radialGradient id="golPool" cx=".5" cy=".5" r=".5"><stop offset="0" style="stop-color:var(--sb-glow);stop-opacity:.55"/><stop offset="1" style="stop-color:var(--sb-glow);stop-opacity:0"/></radialGradient>
+<filter id="golBlur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.2"/></filter>
+</defs>
+<g class="tch-floor" mask="url(#golLeft)" fill="none" style="stroke:var(--sb-glow)" stroke-width=".6">
+<path opacity=".35" d="M0 104H400"/><path opacity=".22" d="M0 116H400"/><path opacity=".14" d="M0 132H400"/>
+<path opacity=".18" d="M310 96 120 140M310 96 210 140M310 96 300 140M310 96 390 140M310 96 480 140M310 96 30 140"/>
+</g>
+<g class="tch-chart" mask="url(#golLeft)">
+<path d="M6 80 L30 70 L54 78 L78 58 L102 66 L126 50 L150 60 L174 44 L198 52 L230 36 L230 106 L6 106Z" fill="url(#golArea)"/>
+<polyline points="6,80 30,70 54,78 78,58 102,66 126,50 150,60 174,44 198,52 230,36" fill="none" style="stroke:var(--sb-glow)" stroke-width="5" opacity=".45" filter="url(#golBlur)"/>
+<polyline points="6,80 30,70 54,78 78,58 102,66 126,50 150,60 174,44 198,52 230,36" fill="none" style="stroke:color-mix(in srgb,var(--sb-glow) 70%,#fff)" stroke-width="1.6" stroke-linejoin="round"/>
+<path d="M54 86l-4 6h8z" style="fill:var(--sb-glow)"/><path d="M126 42l-4 -6h8z" fill="#ff5a6e"/><path d="M150 68l-4 6h8z" style="fill:var(--sb-glow)"/><path d="M198 60l-4 6h8z" style="fill:var(--sb-glow)"/></g>
+<ellipse class="tch-pool" cx="318" cy="125" rx="74" ry="11" fill="url(#golPool)"/>
+<g class="tch-device">
+<ellipse cx="320" cy="96" rx="62" ry="22" fill="url(#golSide)"/><ellipse cx="320" cy="92" rx="62" ry="22" fill="url(#golFace)" stroke="url(#golRim)" stroke-width="1.1"/><ellipse cx="320" cy="92" rx="20.46" ry="7.260000000000001" fill="none" style="stroke:var(--sb-glow)" stroke-width=".7" opacity=".5"/><ellipse cx="320" cy="92" rx="40.92" ry="14.520000000000001" fill="none" style="stroke:var(--sb-glow)" stroke-width=".7" opacity=".5"/><path d="M258 92H382M320 70V114" style="stroke:var(--sb-glow)" stroke-width=".6" opacity=".4"/><path d="M320 92L374 81A62 22 0 0 0 350 73Z" style="fill:var(--sb-glow)" opacity=".35"/><path d="M320 92L374 81" style="stroke:color-mix(in srgb,var(--sb-glow) 70%,#fff)" stroke-width="1.4"/><circle cx="354" cy="84" r="3" fill="#e8f6ff"/><circle cx="354" cy="84" r="8" style="fill:var(--sb-glow)" opacity=".35"/><circle cx="294" cy="100" r="2.6" fill="#ff5a6e"/><circle cx="334" cy="104" r="2.2" style="fill:var(--sb-glow)"/><path d="M320 92V36" style="stroke:var(--sb-glow)" stroke-width="1.2" opacity=".7"/><circle cx="321.3" cy="30.9" r="9" fill="url(#golSide)"/><circle cx="320" cy="30" r="9" fill="url(#golOrb)" stroke="url(#golRim)" stroke-width="1.1"/><path d="M307.0 22.5A15 15 0 0 1 333.0 22.5" fill="none" style="stroke:var(--sb-glow)" stroke-width="1.2" opacity="0.7"/><path d="M301.8 19.5A21 21 0 0 1 338.2 19.5" fill="none" style="stroke:var(--sb-glow)" stroke-width="1.2" opacity="0.45"/><path d="M296.6 16.5A27 27 0 0 1 343.4 16.5" fill="none" style="stroke:var(--sb-glow)" stroke-width="1.2" opacity="0.25"/>
+</g>
+<g class="tch-sparks" style="fill:var(--sb-glow)"><circle cx="372" cy="22" r="1.3" opacity=".8"/><circle cx="390" cy="60" r=".9" opacity=".5"/><circle cx="252" cy="108" r="1.1" opacity=".6"/><circle cx="196" cy="16" r=".8" opacity=".45"/></g>
+</svg></div>
+          <p>Mapa del RSI de todo el mercado: qué monedas están sobrecompradas o sobrevendidas, en vivo.</p>
+          <div class="tool-card-btn"><span class="g-on">Abrir →</span><span class="g-off">🔒 Muy pronto</span></div>
+        </button>
         <button type="button" class="tool-card tc-premium guarida-tool guarida-lista" data-tool="panel-guarida" data-open-panel-guarida>
           <div class="tool-card-head">
-            <div class="tool-card-num">★</div>
+            <div class="tool-card-num">4</div>
             <div class="tool-card-headtitle"><span class="tool-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg></span><h3>Panel de La Guarida</h3></div>
           </div>
-          <div class="tool-card-sub">🔒 TODO EN UN TABLERO</div>
           <div class="tool-card-banner tc-holo" aria-hidden="true"><svg class="tch-art" viewBox="0 0 400 140" preserveAspectRatio="xMaxYMid slice" focusable="false"><defs>
 <linearGradient id="gpnFace" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:color-mix(in srgb,var(--sb-glow) 30%,#0b1226)"/><stop offset=".45" style="stop-color:#0b1328"/><stop offset="1" style="stop-color:#060a18"/></linearGradient>
 <linearGradient id="gpnSide" x1="0" y1="0" x2="1" y2="0"><stop offset="0" style="stop-color:#152446"/><stop offset="1" style="stop-color:#050812"/></linearGradient>
@@ -2474,88 +2592,20 @@
           <p>Tu propio tablero, como Mi Arrecife: pon Gráfico Pro, los mapas y todas las herramientas de La Guarida en una sola pantalla.</p>
           <div class="tool-card-btn"><span class="g-on">Abrir →</span><span class="g-off">🔒 Muy pronto</span></div>
         </button>
-        <button type="button" class="tool-card tc-premium guarida-tool guarida-lista" data-tool="livechart" data-open-livechart>
-          <div class="tool-card-head">
-            <div class="tool-card-num">1</div>
-            <div class="tool-card-headtitle"><span class="tool-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="7" y1="3" x2="7" y2="21"/><rect x="4.5" y="8" width="5" height="7" rx="1"/><line x1="17" y1="3" x2="17" y2="21"/><rect x="14.5" y="6" width="5" height="5" rx="1"/></svg></span><h3>Gráfico Pro</h3></div>
-          </div>
-          <div class="tool-card-sub">🔒 TIBURÓN TIGRE · 1ª OPERACIÓN</div>
-          <div class="tool-card-banner tc-holo tl-l1" aria-hidden="true"><svg class="tch-art" viewBox="0 0 400 140" preserveAspectRatio="xMaxYMid slice" focusable="false"><defs>
-<linearGradient id="ggpFace" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:color-mix(in srgb,var(--sb-glow) 30%,#0b1226)"/><stop offset=".45" style="stop-color:#0b1328"/><stop offset="1" style="stop-color:#060a18"/></linearGradient>
-<linearGradient id="ggpSide" x1="0" y1="0" x2="1" y2="0"><stop offset="0" style="stop-color:#152446"/><stop offset="1" style="stop-color:#050812"/></linearGradient>
-<linearGradient id="ggpRim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:#e8f6ff;stop-opacity:.9"/><stop offset=".35" style="stop-color:var(--sb-glow);stop-opacity:.7"/><stop offset=".7" style="stop-color:#3a4a6e;stop-opacity:.6"/><stop offset="1" style="stop-color:var(--sb-glow);stop-opacity:.5"/></linearGradient>
-<linearGradient id="ggpKey" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:#22325a"/><stop offset="1" style="stop-color:#0c1430"/></linearGradient>
-<linearGradient id="ggpGlass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--sb-glow);stop-opacity:.22"/><stop offset="1" style="stop-color:var(--sb-glow);stop-opacity:.02"/></linearGradient>
-<linearGradient id="ggpTop" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:color-mix(in srgb,var(--sb-glow) 75%,#fff)"/><stop offset="1" style="stop-color:var(--sb-glow);stop-opacity:.55"/></linearGradient>
-<linearGradient id="ggpShine" x1="0" y1="0" x2="1" y2="0"><stop offset="0" style="stop-color:#fff;stop-opacity:0"/><stop offset=".5" style="stop-color:#fff;stop-opacity:.16"/><stop offset="1" style="stop-color:#fff;stop-opacity:0"/></linearGradient>
-<linearGradient id="ggpArea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--sb-glow);stop-opacity:.28"/><stop offset="1" style="stop-color:var(--sb-glow);stop-opacity:0"/></linearGradient>
-<radialGradient id="ggpOrb" cx=".35" cy=".3" r=".75"><stop offset="0" style="stop-color:color-mix(in srgb,var(--sb-glow) 55%,#fff);stop-opacity:.75"/><stop offset=".35" style="stop-color:color-mix(in srgb,var(--sb-glow) 35%,#0b1328)"/><stop offset="1" style="stop-color:#060a18"/></radialGradient>
-<linearGradient id="ggpFade" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".45" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff"/></linearGradient>
-<mask id="ggpLeft"><rect width="400" height="140" fill="url(#ggpFade)"/></mask>
-<radialGradient id="ggpPool" cx=".5" cy=".5" r=".5"><stop offset="0" style="stop-color:var(--sb-glow);stop-opacity:.55"/><stop offset="1" style="stop-color:var(--sb-glow);stop-opacity:0"/></radialGradient>
-<filter id="ggpBlur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.2"/></filter>
-</defs>
-<g class="tch-floor" mask="url(#ggpLeft)" fill="none" style="stroke:var(--sb-glow)" stroke-width=".6">
-<path opacity=".35" d="M0 104H400"/><path opacity=".22" d="M0 116H400"/><path opacity=".14" d="M0 132H400"/>
-<path opacity=".18" d="M310 96 120 140M310 96 210 140M310 96 300 140M310 96 390 140M310 96 480 140M310 96 30 140"/>
-</g>
-<g class="tch-chart" mask="url(#ggpLeft)">
-<rect x="10" y="90" width="5" height="8" rx="1" fill="#ff5a6e" opacity="0.72"/><path d="M12.5 86V102" style="stroke:var(--sb-glow)" stroke-width=".8" opacity=".6"/><rect x="28" y="78" width="5" height="16" rx="1" fill="#ff5a6e" opacity="0.72"/><path d="M30.5 74V98" style="stroke:var(--sb-glow)" stroke-width=".8" opacity=".6"/><rect x="46" y="79" width="5" height="11" rx="1" fill="#ff5a6e" opacity="0.72"/><path d="M48.5 75V94" style="stroke:var(--sb-glow)" stroke-width=".8" opacity=".6"/><rect x="64" y="67" width="5" height="19" rx="1" fill="#ff5a6e" opacity="0.72"/><path d="M66.5 63V90" style="stroke:var(--sb-glow)" stroke-width=".8" opacity=".6"/><rect x="82" y="68" width="5" height="14" rx="1" fill="#ff5a6e" opacity="0.72"/><path d="M84.5 64V86" style="stroke:var(--sb-glow)" stroke-width=".8" opacity=".6"/><rect x="100" y="69" width="5" height="9" rx="1" fill="#ff5a6e" opacity="0.72"/><path d="M102.5 65V82" style="stroke:var(--sb-glow)" stroke-width=".8" opacity=".6"/><rect x="118" y="79" width="5" height="17" rx="1" fill="#ff5a6e" opacity="0.72"/><path d="M120.5 75V100" style="stroke:var(--sb-glow)" stroke-width=".8" opacity=".6"/><rect x="136" y="80" width="5" height="12" rx="1" fill="#ff5a6e" opacity="0.72"/><path d="M138.5 76V96" style="stroke:var(--sb-glow)" stroke-width=".8" opacity=".6"/><rect x="154" y="68" width="5" height="20" rx="1" fill="#ff5a6e" opacity="0.72"/><path d="M156.5 64V92" style="stroke:var(--sb-glow)" stroke-width=".8" opacity=".6"/><rect x="172" y="69" width="5" height="15" rx="1" fill="#ff5a6e" opacity="0.72"/><path d="M174.5 65V88" style="stroke:var(--sb-glow)" stroke-width=".8" opacity=".6"/><rect x="190" y="70" width="5" height="10" rx="1" fill="#ff5a6e" opacity="0.72"/><path d="M192.5 66V84" style="stroke:var(--sb-glow)" stroke-width=".8" opacity=".6"/><rect x="208" y="80" width="5" height="18" rx="1" fill="#ff5a6e" opacity="0.72"/><path d="M210.5 76V102" style="stroke:var(--sb-glow)" stroke-width=".8" opacity=".6"/><rect x="226" y="81" width="5" height="13" rx="1" fill="#ff5a6e" opacity="0.72"/><path d="M228.5 77V98" style="stroke:var(--sb-glow)" stroke-width=".8" opacity=".6"/><path d="M0 92L236 40" style="stroke:var(--sb-glow)" stroke-width=".9" stroke-dasharray="4 3" opacity=".7"/>
-</g>
-<ellipse class="tch-pool" cx="318" cy="125" rx="74" ry="11" fill="url(#ggpPool)"/>
-<g class="tch-device">
-<path d="M376.0 12.8 387.0 17.8 390.7 86.8 380.7 90.8Z" fill="url(#ggpSide)"/><g transform="matrix(1.000,-0.120,0.060,1.000,266,26)"><rect width="110" height="78" rx="7" fill="url(#ggpFace)"/><rect x=".5" y=".5" width="109" height="77" rx="6.5" fill="none" stroke="url(#ggpRim)" stroke-width="1.2"/><rect x="6" y="6" width="98" height="54" rx="3" fill="#040a18" style="stroke:var(--sb-glow)" stroke-opacity=".55" stroke-width=".7"/><rect x="12" y="42" width="5" height="8" rx="1" fill="#ff5a6e"/><path d="M14.5 39V53" style="stroke:var(--sb-glow)" stroke-width=".7"/><rect x="22" y="36" width="5" height="15" rx="1" style="fill:var(--sb-glow)"/><path d="M24.5 32V54" style="stroke:var(--sb-glow)" stroke-width=".7"/><rect x="32" y="36" width="5" height="8" rx="1" style="fill:var(--sb-glow)"/><path d="M34.5 33V47" style="stroke:var(--sb-glow)" stroke-width=".7"/><rect x="42" y="30" width="5" height="15" rx="1" fill="#ff5a6e"/><path d="M44.5 26V48" style="stroke:var(--sb-glow)" stroke-width=".7"/><rect x="52" y="30" width="5" height="8" rx="1" style="fill:var(--sb-glow)"/><path d="M54.5 27V41" style="stroke:var(--sb-glow)" stroke-width=".7"/><rect x="62" y="24" width="5" height="15" rx="1" style="fill:var(--sb-glow)"/><path d="M64.5 20V42" style="stroke:var(--sb-glow)" stroke-width=".7"/><rect x="72" y="24" width="5" height="8" rx="1" fill="#ff5a6e"/><path d="M74.5 21V35" style="stroke:var(--sb-glow)" stroke-width=".7"/><rect x="82" y="18" width="5" height="15" rx="1" style="fill:var(--sb-glow)"/><path d="M84.5 14V36" style="stroke:var(--sb-glow)" stroke-width=".7"/><rect x="92" y="18" width="5" height="8" rx="1" style="fill:var(--sb-glow)"/><path d="M94.5 15V29" style="stroke:var(--sb-glow)" stroke-width=".7"/><path d="M10 52 100 16" stroke="#e8f6ff" stroke-width=".9" opacity=".8"/><circle cx="10" cy="52" r="1.8" fill="#e8f6ff"/><circle cx="100" cy="16" r="1.8" fill="#e8f6ff"/><rect x="8" y="66" width="14" height="6" rx="3" fill="url(#ggpKey)" style="stroke:var(--sb-glow)" stroke-opacity=".3" stroke-width=".5"/><rect x="28" y="66" width="14" height="6" rx="3" fill="url(#ggpKey)" style="stroke:var(--sb-glow)" stroke-opacity=".3" stroke-width=".5"/><rect x="48" y="66" width="14" height="6" rx="3" fill="url(#ggpKey)" style="stroke:var(--sb-glow)" stroke-opacity=".3" stroke-width=".5"/><rect x="68" y="66" width="14" height="6" rx="3" fill="url(#ggpKey)" style="stroke:var(--sb-glow)" stroke-opacity=".3" stroke-width=".5"/><rect x="88" y="66" width="14" height="6" rx="3" fill="url(#ggpKey)" style="stroke:var(--sb-glow)" stroke-opacity=".3" stroke-width=".5"/><path d="M4 3 46 3 16 47 4 47Z" fill="url(#ggpShine)" opacity=".55"/></g><path d="M318 106 312 118H340L334 106Z" fill="url(#ggpSide)"/>
-</g>
-<g class="tch-sparks" style="fill:var(--sb-glow)"><circle cx="372" cy="22" r="1.3" opacity=".8"/><circle cx="390" cy="60" r=".9" opacity=".5"/><circle cx="252" cy="108" r="1.1" opacity=".6"/><circle cx="196" cy="16" r=".8" opacity=".45"/></g>
-</svg></div>
-          <p>Tu propio gráfico de trading: varias monedas y exchanges, indicadores y herramientas de dibujo, sin pagar TradingView.</p>
-          <div class="tool-card-btn"><span class="g-on">Abrir →</span><span class="g-off">🔒 Muy pronto</span></div>
-        </button>
-        <button type="button" class="tool-card tc-premium guarida-tool guarida-lista" data-tool="olfato" data-open-olfato>
-          <div class="tool-card-head">
-            <div class="tool-card-num">2</div>
-            <div class="tool-card-headtitle"><span class="tool-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="2"/><path d="M16.2 7.8a6 6 0 0 1 0 8.4M7.8 16.2a6 6 0 0 1 0-8.4M19 5a10 10 0 0 1 0 14M5 19A10 10 0 0 1 5 5"/></svg></span><h3>Olfato del Cazador</h3></div>
-          </div>
-          <div class="tool-card-sub">🔒 TIBURÓN TIGRE · 1ª OPERACIÓN</div>
-          <div class="tool-card-banner tc-holo tl-h2" aria-hidden="true"><svg class="tch-art" viewBox="0 0 400 140" preserveAspectRatio="xMaxYMid slice" focusable="false"><defs>
-<linearGradient id="golFace" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:color-mix(in srgb,var(--sb-glow) 30%,#0b1226)"/><stop offset=".45" style="stop-color:#0b1328"/><stop offset="1" style="stop-color:#060a18"/></linearGradient>
-<linearGradient id="golSide" x1="0" y1="0" x2="1" y2="0"><stop offset="0" style="stop-color:#152446"/><stop offset="1" style="stop-color:#050812"/></linearGradient>
-<linearGradient id="golRim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:#e8f6ff;stop-opacity:.9"/><stop offset=".35" style="stop-color:var(--sb-glow);stop-opacity:.7"/><stop offset=".7" style="stop-color:#3a4a6e;stop-opacity:.6"/><stop offset="1" style="stop-color:var(--sb-glow);stop-opacity:.5"/></linearGradient>
-<linearGradient id="golKey" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:#22325a"/><stop offset="1" style="stop-color:#0c1430"/></linearGradient>
-<linearGradient id="golGlass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--sb-glow);stop-opacity:.22"/><stop offset="1" style="stop-color:var(--sb-glow);stop-opacity:.02"/></linearGradient>
-<linearGradient id="golTop" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:color-mix(in srgb,var(--sb-glow) 75%,#fff)"/><stop offset="1" style="stop-color:var(--sb-glow);stop-opacity:.55"/></linearGradient>
-<linearGradient id="golShine" x1="0" y1="0" x2="1" y2="0"><stop offset="0" style="stop-color:#fff;stop-opacity:0"/><stop offset=".5" style="stop-color:#fff;stop-opacity:.16"/><stop offset="1" style="stop-color:#fff;stop-opacity:0"/></linearGradient>
-<linearGradient id="golArea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--sb-glow);stop-opacity:.28"/><stop offset="1" style="stop-color:var(--sb-glow);stop-opacity:0"/></linearGradient>
-<radialGradient id="golOrb" cx=".35" cy=".3" r=".75"><stop offset="0" style="stop-color:color-mix(in srgb,var(--sb-glow) 55%,#fff);stop-opacity:.75"/><stop offset=".35" style="stop-color:color-mix(in srgb,var(--sb-glow) 35%,#0b1328)"/><stop offset="1" style="stop-color:#060a18"/></radialGradient>
-<linearGradient id="golFade" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".45" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff"/></linearGradient>
-<mask id="golLeft"><rect width="400" height="140" fill="url(#golFade)"/></mask>
-<radialGradient id="golPool" cx=".5" cy=".5" r=".5"><stop offset="0" style="stop-color:var(--sb-glow);stop-opacity:.55"/><stop offset="1" style="stop-color:var(--sb-glow);stop-opacity:0"/></radialGradient>
-<filter id="golBlur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.2"/></filter>
-</defs>
-<g class="tch-floor" mask="url(#golLeft)" fill="none" style="stroke:var(--sb-glow)" stroke-width=".6">
-<path opacity=".35" d="M0 104H400"/><path opacity=".22" d="M0 116H400"/><path opacity=".14" d="M0 132H400"/>
-<path opacity=".18" d="M310 96 120 140M310 96 210 140M310 96 300 140M310 96 390 140M310 96 480 140M310 96 30 140"/>
-</g>
-<g class="tch-chart" mask="url(#golLeft)">
-<path d="M6 80 L30 70 L54 78 L78 58 L102 66 L126 50 L150 60 L174 44 L198 52 L230 36 L230 106 L6 106Z" fill="url(#golArea)"/>
-<polyline points="6,80 30,70 54,78 78,58 102,66 126,50 150,60 174,44 198,52 230,36" fill="none" style="stroke:var(--sb-glow)" stroke-width="5" opacity=".45" filter="url(#golBlur)"/>
-<polyline points="6,80 30,70 54,78 78,58 102,66 126,50 150,60 174,44 198,52 230,36" fill="none" style="stroke:color-mix(in srgb,var(--sb-glow) 70%,#fff)" stroke-width="1.6" stroke-linejoin="round"/>
-<path d="M54 86l-4 6h8z" style="fill:var(--sb-glow)"/><path d="M126 42l-4 -6h8z" fill="#ff5a6e"/><path d="M150 68l-4 6h8z" style="fill:var(--sb-glow)"/><path d="M198 60l-4 6h8z" style="fill:var(--sb-glow)"/></g>
-<ellipse class="tch-pool" cx="318" cy="125" rx="74" ry="11" fill="url(#golPool)"/>
-<g class="tch-device">
-<ellipse cx="320" cy="96" rx="62" ry="22" fill="url(#golSide)"/><ellipse cx="320" cy="92" rx="62" ry="22" fill="url(#golFace)" stroke="url(#golRim)" stroke-width="1.1"/><ellipse cx="320" cy="92" rx="20.46" ry="7.260000000000001" fill="none" style="stroke:var(--sb-glow)" stroke-width=".7" opacity=".5"/><ellipse cx="320" cy="92" rx="40.92" ry="14.520000000000001" fill="none" style="stroke:var(--sb-glow)" stroke-width=".7" opacity=".5"/><path d="M258 92H382M320 70V114" style="stroke:var(--sb-glow)" stroke-width=".6" opacity=".4"/><path d="M320 92L374 81A62 22 0 0 0 350 73Z" style="fill:var(--sb-glow)" opacity=".35"/><path d="M320 92L374 81" style="stroke:color-mix(in srgb,var(--sb-glow) 70%,#fff)" stroke-width="1.4"/><circle cx="354" cy="84" r="3" fill="#e8f6ff"/><circle cx="354" cy="84" r="8" style="fill:var(--sb-glow)" opacity=".35"/><circle cx="294" cy="100" r="2.6" fill="#ff5a6e"/><circle cx="334" cy="104" r="2.2" style="fill:var(--sb-glow)"/><path d="M320 92V36" style="stroke:var(--sb-glow)" stroke-width="1.2" opacity=".7"/><circle cx="321.3" cy="30.9" r="9" fill="url(#golSide)"/><circle cx="320" cy="30" r="9" fill="url(#golOrb)" stroke="url(#golRim)" stroke-width="1.1"/><path d="M307.0 22.5A15 15 0 0 1 333.0 22.5" fill="none" style="stroke:var(--sb-glow)" stroke-width="1.2" opacity="0.7"/><path d="M301.8 19.5A21 21 0 0 1 338.2 19.5" fill="none" style="stroke:var(--sb-glow)" stroke-width="1.2" opacity="0.45"/><path d="M296.6 16.5A27 27 0 0 1 343.4 16.5" fill="none" style="stroke:var(--sb-glow)" stroke-width="1.2" opacity="0.25"/>
-</g>
-<g class="tch-sparks" style="fill:var(--sb-glow)"><circle cx="372" cy="22" r="1.3" opacity=".8"/><circle cx="390" cy="60" r=".9" opacity=".5"/><circle cx="252" cy="108" r="1.1" opacity=".6"/><circle cx="196" cy="16" r=".8" opacity=".45"/></g>
-</svg></div>
-          <p>Mapa del RSI de todo el mercado: qué monedas están sobrecompradas o sobrevendidas, en vivo.</p>
-          <div class="tool-card-btn"><span class="g-on">Abrir →</span><span class="g-off">🔒 Muy pronto</span></div>
-        </button>
+        </div>
+      </section>
+      <section class="gz skc-plate" id="gz-martillo" data-rango="explorador" style="--rk:var(--rk-2)">
+        <header class="gz-head">
+          <img class="gz-tib" src="/assets/img/rangos/explorador.webp" alt="" width="900" height="487" loading="lazy" decoding="async">
+          <div class="gz-txt"><h3>Tiburón Martillo</h3><p>Para operar con más orden y disciplina.</p></div>
+          <div class="gz-vol"><b>$10.000 a $49.999</b><span>operados en el mes</span></div>
+        </header>
+        <div class="tool-grid guarida-grid gz-3">
         <button type="button" class="tool-card tc-premium guarida-tool guarida-lista" data-tool="journal" data-open-journal>
           <div class="tool-card-head">
-            <div class="tool-card-num">3</div>
+            <div class="tool-card-num">5</div>
             <div class="tool-card-headtitle"><span class="tool-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h11a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><line x1="8" y1="8" x2="15" y2="8"/><line x1="8" y1="12" x2="15" y2="12"/><line x1="8" y1="16" x2="12" y2="16"/></svg></span><h3>Bitácora del Cazador</h3></div>
           </div>
-          <div class="tool-card-sub">🔒 TIBURÓN MARTILLO · $10.000</div>
           <div class="tool-card-banner tc-holo" aria-hidden="true"><svg class="tch-art" viewBox="0 0 400 140" preserveAspectRatio="xMaxYMid slice" focusable="false"><defs>
 <linearGradient id="gbiFace" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:color-mix(in srgb,var(--sb-glow) 30%,#0b1226)"/><stop offset=".45" style="stop-color:#0b1328"/><stop offset="1" style="stop-color:#060a18"/></linearGradient>
 <linearGradient id="gbiSide" x1="0" y1="0" x2="1" y2="0"><stop offset="0" style="stop-color:#152446"/><stop offset="1" style="stop-color:#050812"/></linearGradient>
@@ -2586,9 +2636,693 @@
           <p>Registra tus operaciones (o conéctalas desde Bitunix) y mira tu P&amp;L, winrate, drawdown y calendario.</p>
           <div class="tool-card-btn"><span class="g-on">Abrir →</span><span class="g-off">🔒 Muy pronto</span></div>
         </button>
+        <div class="tool-card tc-premium guarida-tool guarida-soon" aria-disabled="true">
+          <div class="tool-card-head">
+            <div class="tool-card-num">6</div>
+            <div class="tool-card-headtitle"><span class="tool-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l1.500 1.500L8 5M4 13l1.500 1.500L8 12M4 20h4M12 6h8M12 13h8M12 20h8"/></svg></span><h3>Tus Errores</h3></div>
+            <div class="tool-card-tag g-tag">🚧 EN CONSTRUCCIÓN</div>
+          </div>
+          <div class="tool-card-banner tc-holo tl-h2" aria-hidden="true"><svg class="tch-art" viewBox="0 0 400 140" preserveAspectRatio="xMaxYMid slice" focusable="false"><defs>
+<linearGradient id="gzbFace" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:color-mix(in srgb,var(--sb-glow) 30%,#0b1226)"/><stop offset=".45" style="stop-color:#0b1328"/><stop offset="1" style="stop-color:#060a18"/></linearGradient>
+<linearGradient id="gzbSide" x1="0" y1="0" x2="1" y2="0"><stop offset="0" style="stop-color:#152446"/><stop offset="1" style="stop-color:#050812"/></linearGradient>
+<linearGradient id="gzbRim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:#e8f6ff;stop-opacity:.9"/><stop offset=".35" style="stop-color:var(--sb-glow);stop-opacity:.7"/><stop offset=".7" style="stop-color:#3a4a6e;stop-opacity:.6"/><stop offset="1" style="stop-color:var(--sb-glow);stop-opacity:.5"/></linearGradient>
+<linearGradient id="gzbCloud" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#00e5a0" stop-opacity=".38"/><stop offset="1" stop-color="#00e5a0" stop-opacity=".06"/></linearGradient>
+<linearGradient id="gzbFade" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".45" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff"/></linearGradient>
+<mask id="gzbLeft"><rect width="400" height="140" fill="url(#gzbFade)"/></mask>
+<radialGradient id="gzbPool" cx=".5" cy=".5" r=".5"><stop offset="0" style="stop-color:var(--sb-glow);stop-opacity:.55"/><stop offset="1" style="stop-color:var(--sb-glow);stop-opacity:0"/></radialGradient>
+</defs>
+<g class="tch-floor" mask="url(#gzbLeft)" fill="none" style="stroke:var(--sb-glow)" stroke-width=".6">
+<path opacity=".35" d="M0 104H400"/><path opacity=".22" d="M0 116H400"/><path opacity=".14" d="M0 132H400"/>
+<path opacity=".18" d="M310 96 120 140M310 96 210 140M310 96 300 140M310 96 390 140M310 96 480 140M310 96 30 140"/>
+</g>
+<g class="tch-chart" mask="url(#gzbLeft)">
+<path d="M20 50L70 42L110 64L150 58L200 92L250 98" fill="none" stroke="#ff5a6e" stroke-width="1.8"/><circle cx="110" cy="64" r="8" fill="#ff5a6e" fill-opacity=".2" stroke="#ff5a6e" stroke-width="1.4"/><circle cx="200" cy="92" r="8" fill="#ff5a6e" fill-opacity=".2" stroke="#ff5a6e" stroke-width="1.4"/><path d="M0 74H250" style="stroke:var(--sb-glow)" stroke-dasharray="4 3" stroke-width="1" opacity=".6"/>
+</g>
+<ellipse class="tch-pool" cx="318" cy="125" rx="74" ry="11" fill="url(#gzbPool)"/>
+<g class="tch-device">
+<path d="M347.1 12.2 358.1 17.2 363.1 109.0 353.1 113.0Z" fill="url(#gzbSide)"/><g transform="matrix(1.050,-0.126,0.063,1.050,282,20)"><rect width="62" height="96" rx="7" fill="url(#gzbFace)"/><rect x=".5" y=".5" width="61" height="95" rx="6.5" fill="none" stroke="url(#gzbRim)" stroke-width="1.2"/><g fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 20l3 3 6-7M10 40l3 3 6-7M10 80l3 3 6-7" stroke="#38ff8b"/><path d="M10 56l8 8M18 56l-8 8" stroke="#ff5a6e"/><path d="M26 20H52M26 40H46M26 60H52M26 80H42" style="stroke:color-mix(in srgb,var(--sb-glow) 70%,#fff)" opacity=".8"/></g></g>
+</g>
+<g class="tch-sparks" style="fill:var(--sb-glow)"><circle cx="372" cy="22" r="1.3" opacity=".8"/><circle cx="390" cy="60" r=".9" opacity=".5"/><circle cx="252" cy="108" r="1.1" opacity=".6"/><circle cx="196" cy="16" r=".8" opacity=".45"/></g>
+</svg></div>
+          <p>Te avisa si operas sin stop, por revancha o demasiadas veces. Va dentro de tu Bitácora.</p>
+          <div class="tool-card-btn">🚧 En construcción</div>
+        </div>
+        <div class="tool-card tc-premium guarida-tool guarida-soon" aria-disabled="true">
+          <div class="tool-card-head">
+            <div class="tool-card-num">7</div>
+            <div class="tool-card-headtitle"><span class="tool-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4"/></svg></span><h3>Alertas de Precio</h3></div>
+            <div class="tool-card-tag g-tag">🚧 EN CONSTRUCCIÓN</div>
+          </div>
+          <div class="tool-card-banner tc-holo tl-h2" aria-hidden="true"><svg class="tch-art" viewBox="0 0 400 140" preserveAspectRatio="xMaxYMid slice" focusable="false"><defs>
+<linearGradient id="gzwFace" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:color-mix(in srgb,var(--sb-glow) 30%,#0b1226)"/><stop offset=".45" style="stop-color:#0b1328"/><stop offset="1" style="stop-color:#060a18"/></linearGradient>
+<linearGradient id="gzwSide" x1="0" y1="0" x2="1" y2="0"><stop offset="0" style="stop-color:#152446"/><stop offset="1" style="stop-color:#050812"/></linearGradient>
+<linearGradient id="gzwRim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:#e8f6ff;stop-opacity:.9"/><stop offset=".35" style="stop-color:var(--sb-glow);stop-opacity:.7"/><stop offset=".7" style="stop-color:#3a4a6e;stop-opacity:.6"/><stop offset="1" style="stop-color:var(--sb-glow);stop-opacity:.5"/></linearGradient>
+<linearGradient id="gzwCloud" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#00e5a0" stop-opacity=".38"/><stop offset="1" stop-color="#00e5a0" stop-opacity=".06"/></linearGradient>
+<linearGradient id="gzwFade" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".45" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff"/></linearGradient>
+<mask id="gzwLeft"><rect width="400" height="140" fill="url(#gzwFade)"/></mask>
+<radialGradient id="gzwPool" cx=".5" cy=".5" r=".5"><stop offset="0" style="stop-color:var(--sb-glow);stop-opacity:.55"/><stop offset="1" style="stop-color:var(--sb-glow);stop-opacity:0"/></radialGradient>
+</defs>
+<g class="tch-floor" mask="url(#gzwLeft)" fill="none" style="stroke:var(--sb-glow)" stroke-width=".6">
+<path opacity=".35" d="M0 104H400"/><path opacity=".22" d="M0 116H400"/><path opacity=".14" d="M0 132H400"/>
+<path opacity=".18" d="M310 96 120 140M310 96 210 140M310 96 300 140M310 96 390 140M310 96 480 140M310 96 30 140"/>
+</g>
+<g class="tch-chart" mask="url(#gzwLeft)">
+<polyline points="6,84 34,74 58,82 84,64 112,72 138,56 164,68 192,52 220,58 250,42" fill="none" style="stroke:color-mix(in srgb,var(--sb-glow) 70%,#fff)" stroke-width="1.8" stroke-linejoin="round"/><path d="M0 52H250" stroke="#ffc94d" stroke-width="1.4" stroke-dasharray="5 4"/><circle cx="192" cy="52" r="5" fill="#ffc94d"/><circle cx="192" cy="52" r="10" fill="none" stroke="#ffc94d" opacity=".5"/>
+</g>
+<ellipse class="tch-pool" cx="318" cy="125" rx="74" ry="11" fill="url(#gzwPool)"/>
+<g class="tch-device">
+<path d="M320 26C340 26 346 42 346 58C346 76 352 82 358 88H282C288 82 294 76 294 58C294 42 300 26 320 26Z" fill="url(#gzwFace)" stroke="url(#gzwRim)" stroke-width="1.6"/><path d="M310 94A10 10 0 0 0 330 94Z" style="fill:var(--sb-glow)" opacity=".85"/><path d="M320 26V18" style="stroke:color-mix(in srgb,var(--sb-glow) 70%,#fff)" stroke-width="4" stroke-linecap="round"/><path d="M364 34A34 34 0 0 1 368 60M276 34A34 34 0 0 0 272 60" fill="none" style="stroke:color-mix(in srgb,var(--sb-glow) 70%,#fff)" stroke-width="2.4" stroke-linecap="round" opacity=".8"/>
+</g>
+<g class="tch-sparks" style="fill:var(--sb-glow)"><circle cx="372" cy="22" r="1.3" opacity=".8"/><circle cx="390" cy="60" r=".9" opacity=".5"/><circle cx="252" cy="108" r="1.1" opacity=".6"/><circle cx="196" cy="16" r=".8" opacity=".45"/></g>
+</svg></div>
+          <p>Te avisan por Telegram cuando el precio llega a donde tú digas, aunque tengas la página cerrada.</p>
+          <div class="tool-card-btn">🚧 En construcción</div>
+        </div>
+        </div>
+      </section>
+      <section class="gz skc-plate" id="gz-mako" data-rango="cazador" style="--rk:var(--rk-3)">
+        <header class="gz-head">
+          <img class="gz-tib" src="/assets/img/rangos/cazador.webp" alt="" width="900" height="487" loading="lazy" decoding="async">
+          <div class="gz-txt"><h3>Tiburón Mako</h3><p>Para saber hacia dónde va el mercado.</p></div>
+          <div class="gz-vol"><b>$50.000 a $149.999</b><span>operados en el mes</span></div>
+        </header>
+        <div class="tool-grid guarida-grid gz-3">
+        <button type="button" class="tool-card tc-premium guarida-tool guarida-prueba" data-guarida-vista="laboratorio-indicadores">
+          <div class="tool-card-head">
+            <div class="tool-card-num">8</div>
+            <div class="tool-card-headtitle"><span class="tool-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7c3-2 6 2 9 0s6-2 9 0M3 12c3-2 6 2 9 0s6-2 9 0M3 17c3-2 6 2 9 0s6-2 9 0"/></svg></span><h3>Brújula del Océano</h3></div>
+            <div class="tool-card-tag g-tag">🚧 EN CONSTRUCCIÓN</div>
+          </div>
+          <div class="tool-card-banner tc-holo tl-h2" aria-hidden="true"><svg class="tch-art" viewBox="0 0 400 140" preserveAspectRatio="xMaxYMid slice" focusable="false"><defs>
+<linearGradient id="gznFace" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:color-mix(in srgb,var(--sb-glow) 30%,#0b1226)"/><stop offset=".45" style="stop-color:#0b1328"/><stop offset="1" style="stop-color:#060a18"/></linearGradient>
+<linearGradient id="gznSide" x1="0" y1="0" x2="1" y2="0"><stop offset="0" style="stop-color:#152446"/><stop offset="1" style="stop-color:#050812"/></linearGradient>
+<linearGradient id="gznRim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:#e8f6ff;stop-opacity:.9"/><stop offset=".35" style="stop-color:var(--sb-glow);stop-opacity:.7"/><stop offset=".7" style="stop-color:#3a4a6e;stop-opacity:.6"/><stop offset="1" style="stop-color:var(--sb-glow);stop-opacity:.5"/></linearGradient>
+<linearGradient id="gznKey" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:#22325a"/><stop offset="1" style="stop-color:#0c1430"/></linearGradient>
+<linearGradient id="gznGlass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--sb-glow);stop-opacity:.22"/><stop offset="1" style="stop-color:var(--sb-glow);stop-opacity:.02"/></linearGradient>
+<linearGradient id="gznTop" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:color-mix(in srgb,var(--sb-glow) 75%,#fff)"/><stop offset="1" style="stop-color:var(--sb-glow);stop-opacity:.55"/></linearGradient>
+<linearGradient id="gznShine" x1="0" y1="0" x2="1" y2="0"><stop offset="0" style="stop-color:#fff;stop-opacity:0"/><stop offset=".5" style="stop-color:#fff;stop-opacity:.16"/><stop offset="1" style="stop-color:#fff;stop-opacity:0"/></linearGradient>
+<linearGradient id="gznArea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--sb-glow);stop-opacity:.28"/><stop offset="1" style="stop-color:var(--sb-glow);stop-opacity:0"/></linearGradient>
+<radialGradient id="gznOrb" cx=".35" cy=".3" r=".75"><stop offset="0" style="stop-color:color-mix(in srgb,var(--sb-glow) 55%,#fff);stop-opacity:.75"/><stop offset=".35" style="stop-color:color-mix(in srgb,var(--sb-glow) 35%,#0b1328)"/><stop offset="1" style="stop-color:#060a18"/></radialGradient>
+<linearGradient id="gznFade" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".45" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff"/></linearGradient>
+<mask id="gznLeft"><rect width="400" height="140" fill="url(#gznFade)"/></mask>
+<radialGradient id="gznPool" cx=".5" cy=".5" r=".5"><stop offset="0" style="stop-color:var(--sb-glow);stop-opacity:.55"/><stop offset="1" style="stop-color:var(--sb-glow);stop-opacity:0"/></radialGradient>
+<filter id="gznBlur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.2"/></filter>
+</defs>
+<g class="tch-floor" mask="url(#gznLeft)" fill="none" style="stroke:var(--sb-glow)" stroke-width=".6">
+<path opacity=".35" d="M0 104H400"/><path opacity=".22" d="M0 116H400"/><path opacity=".14" d="M0 132H400"/>
+<path opacity=".18" d="M310 96 120 140M310 96 210 140M310 96 300 140M310 96 390 140M310 96 480 140M310 96 30 140"/>
+</g>
+<g class="tch-chart" mask="url(#gznLeft)">
+<rect x="6" y="34.7" width="22" height="2.6" rx="1.3" fill="#fff" opacity=".3"/><path d="M44 33l5 7l5 -7z" fill="#ff5a6e" opacity=".7"/><path d="M71 39l5 -7l5 7z" style="fill:var(--sb-glow)" opacity="0.48"/><path d="M98 39l5 -7l5 7z" style="fill:var(--sb-glow)" opacity="0.56"/><path d="M125 39l5 -7l5 7z" style="fill:var(--sb-glow)" opacity="0.64"/><path d="M152 39l5 -7l5 7z" style="fill:var(--sb-glow)" opacity="0.72"/><path d="M179 33l5 7l5 -7z" fill="#ff5a6e" opacity=".7"/><path d="M206 39l5 -7l5 7z" style="fill:var(--sb-glow)" opacity="0.88"/><rect x="6" y="50.7" width="22" height="2.6" rx="1.3" fill="#fff" opacity=".3"/><path d="M44 55l5 -7l5 7z" style="fill:var(--sb-glow)" opacity="0.40"/><path d="M71 55l5 -7l5 7z" style="fill:var(--sb-glow)" opacity="0.48"/><path d="M98 49l5 7l5 -7z" fill="#ff5a6e" opacity=".7"/><path d="M125 55l5 -7l5 7z" style="fill:var(--sb-glow)" opacity="0.64"/><path d="M152 55l5 -7l5 7z" style="fill:var(--sb-glow)" opacity="0.72"/><path d="M179 55l5 -7l5 7z" style="fill:var(--sb-glow)" opacity="0.80"/><path d="M206 55l5 -7l5 7z" style="fill:var(--sb-glow)" opacity="0.88"/><rect x="6" y="66.7" width="22" height="2.6" rx="1.3" fill="#fff" opacity=".3"/><path d="M44 71l5 -7l5 7z" style="fill:var(--sb-glow)" opacity="0.40"/><path d="M71 71l5 -7l5 7z" style="fill:var(--sb-glow)" opacity="0.48"/><path d="M98 71l5 -7l5 7z" style="fill:var(--sb-glow)" opacity="0.56"/><path d="M125 71l5 -7l5 7z" style="fill:var(--sb-glow)" opacity="0.64"/><path d="M152 65l5 7l5 -7z" fill="#ff5a6e" opacity=".7"/><path d="M179 71l5 -7l5 7z" style="fill:var(--sb-glow)" opacity="0.80"/><path d="M206 71l5 -7l5 7z" style="fill:var(--sb-glow)" opacity="0.88"/><rect x="6" y="82.7" width="22" height="2.6" rx="1.3" fill="#fff" opacity=".3"/><path d="M44 87l5 -7l5 7z" style="fill:var(--sb-glow)" opacity="0.40"/><path d="M71 81l5 7l5 -7z" fill="#ff5a6e" opacity=".7"/><path d="M98 87l5 -7l5 7z" style="fill:var(--sb-glow)" opacity="0.56"/><path d="M125 87l5 -7l5 7z" style="fill:var(--sb-glow)" opacity="0.64"/><path d="M152 87l5 -7l5 7z" style="fill:var(--sb-glow)" opacity="0.72"/><path d="M179 87l5 -7l5 7z" style="fill:var(--sb-glow)" opacity="0.80"/><path d="M206 81l5 7l5 -7z" fill="#ff5a6e" opacity=".7"/><rect x="6" y="98.7" width="22" height="2.6" rx="1.3" fill="#fff" opacity=".3"/><path d="M44 103l5 -7l5 7z" style="fill:var(--sb-glow)" opacity="0.40"/><path d="M71 103l5 -7l5 7z" style="fill:var(--sb-glow)" opacity="0.48"/><path d="M98 103l5 -7l5 7z" style="fill:var(--sb-glow)" opacity="0.56"/><path d="M125 97l5 7l5 -7z" fill="#ff5a6e" opacity=".7"/><path d="M152 103l5 -7l5 7z" style="fill:var(--sb-glow)" opacity="0.72"/><path d="M179 103l5 -7l5 7z" style="fill:var(--sb-glow)" opacity="0.80"/><path d="M206 103l5 -7l5 7z" style="fill:var(--sb-glow)" opacity="0.88"/></g>
+<ellipse class="tch-pool" cx="318" cy="125" rx="74" ry="11" fill="url(#gznPool)"/>
+<g class="tch-device">
+<ellipse cx="320" cy="81" rx="52" ry="34" fill="url(#gznSide)"/><ellipse cx="320" cy="74" rx="52" ry="34" fill="url(#gznFace)" stroke="url(#gznRim)" stroke-width="1.4"/><ellipse cx="320" cy="74" rx="42" ry="27" fill="none" style="stroke:var(--sb-glow)" stroke-width=".8" opacity=".55"/><path d="M362.0 74.0L356.0 74.0" style="stroke:var(--sb-glow)" stroke-width="1.6" opacity=".8"/><path d="M356.4 87.5L353.8 86.5" style="stroke:var(--sb-glow)" stroke-width="0.8" opacity=".8"/><path d="M341.0 97.4L339.5 95.7" style="stroke:var(--sb-glow)" stroke-width="0.8" opacity=".8"/><path d="M320.0 101.0L320.0 97.0" style="stroke:var(--sb-glow)" stroke-width="1.6" opacity=".8"/><path d="M299.0 97.4L300.5 95.7" style="stroke:var(--sb-glow)" stroke-width="0.8" opacity=".8"/><path d="M283.6 87.5L286.2 86.5" style="stroke:var(--sb-glow)" stroke-width="0.8" opacity=".8"/><path d="M278.0 74.0L284.0 74.0" style="stroke:var(--sb-glow)" stroke-width="1.6" opacity=".8"/><path d="M283.6 60.5L286.2 61.5" style="stroke:var(--sb-glow)" stroke-width="0.8" opacity=".8"/><path d="M299.0 50.6L300.5 52.3" style="stroke:var(--sb-glow)" stroke-width="0.8" opacity=".8"/><path d="M320.0 47.0L320.0 51.0" style="stroke:var(--sb-glow)" stroke-width="1.6" opacity=".8"/><path d="M341.0 50.6L339.5 52.3" style="stroke:var(--sb-glow)" stroke-width="0.8" opacity=".8"/><path d="M356.4 60.5L353.8 61.5" style="stroke:var(--sb-glow)" stroke-width="0.8" opacity=".8"/><path d="M320 74L350 52L325 78Z" fill="url(#gznTop)"/><path d="M320 74L290 96L315 70Z" fill="#ff5a6e" opacity=".85"/><path d="M320 74L350 52" style="stroke:var(--sb-glow)" stroke-width="5" opacity=".4" filter="url(#gznBlur)"/><circle cx="320.7" cy="74.5" r="5" fill="url(#gznSide)"/><circle cx="320" cy="74" r="5" fill="url(#gznOrb)" stroke="url(#gznRim)" stroke-width="1.1"/><path d="M286 56Q306 42 330 43" fill="none" stroke="#fff" stroke-opacity=".25" stroke-width="2" stroke-linecap="round"/>
+</g>
+<g class="tch-sparks" style="fill:var(--sb-glow)"><circle cx="372" cy="22" r="1.3" opacity=".8"/><circle cx="390" cy="60" r=".9" opacity=".5"/><circle cx="252" cy="108" r="1.1" opacity=".6"/><circle cx="196" cy="16" r=".8" opacity=".45"/></g>
+</svg></div>
+          <p>La tendencia de todas las temporalidades de un vistazo.</p>
+          <div class="g-nota">Este indicador se encuentra en pruebas en el Laboratorio.</div>
+          <div class="tool-card-btn"><span class="g-on">Ver en el Laboratorio →</span><span class="g-off">🚧 En construcción</span></div>
+        </button>
+        <div class="tool-card tc-premium guarida-tool guarida-soon" aria-disabled="true">
+          <div class="tool-card-head">
+            <div class="tool-card-num">9</div>
+            <div class="tool-card-headtitle"><span class="tool-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16M7 20h10M5 8l14-2"/><path d="M5 8l-3 6h6zM19 6l-3 6h6z"/></svg></span><h3>Quién Está Atrapado</h3></div>
+            <div class="tool-card-tag g-tag">🚧 EN CONSTRUCCIÓN</div>
+          </div>
+          <div class="tool-card-banner tc-holo tl-h2" aria-hidden="true"><svg class="tch-art" viewBox="0 0 400 140" preserveAspectRatio="xMaxYMid slice" focusable="false"><defs>
+<linearGradient id="gzdFace" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:color-mix(in srgb,var(--sb-glow) 30%,#0b1226)"/><stop offset=".45" style="stop-color:#0b1328"/><stop offset="1" style="stop-color:#060a18"/></linearGradient>
+<linearGradient id="gzdSide" x1="0" y1="0" x2="1" y2="0"><stop offset="0" style="stop-color:#152446"/><stop offset="1" style="stop-color:#050812"/></linearGradient>
+<linearGradient id="gzdRim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:#e8f6ff;stop-opacity:.9"/><stop offset=".35" style="stop-color:var(--sb-glow);stop-opacity:.7"/><stop offset=".7" style="stop-color:#3a4a6e;stop-opacity:.6"/><stop offset="1" style="stop-color:var(--sb-glow);stop-opacity:.5"/></linearGradient>
+<linearGradient id="gzdCloud" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#00e5a0" stop-opacity=".38"/><stop offset="1" stop-color="#00e5a0" stop-opacity=".06"/></linearGradient>
+<linearGradient id="gzdFade" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".45" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff"/></linearGradient>
+<mask id="gzdLeft"><rect width="400" height="140" fill="url(#gzdFade)"/></mask>
+<radialGradient id="gzdPool" cx=".5" cy=".5" r=".5"><stop offset="0" style="stop-color:var(--sb-glow);stop-opacity:.55"/><stop offset="1" style="stop-color:var(--sb-glow);stop-opacity:0"/></radialGradient>
+</defs>
+<g class="tch-floor" mask="url(#gzdLeft)" fill="none" style="stroke:var(--sb-glow)" stroke-width=".6">
+<path opacity=".35" d="M0 104H400"/><path opacity=".22" d="M0 116H400"/><path opacity=".14" d="M0 132H400"/>
+<path opacity=".18" d="M310 96 120 140M310 96 210 140M310 96 300 140M310 96 390 140M310 96 480 140M310 96 30 140"/>
+</g>
+<g class="tch-chart" mask="url(#gzdLeft)">
+<path d="M0 90C60 88 90 50 130 46S200 60 250 34" fill="none" stroke="#38ff8b" stroke-width="1.8"/><path d="M0 46C60 48 90 84 130 88S200 80 250 100" fill="none" stroke="#ff5a6e" stroke-width="1.8"/>
+</g>
+<ellipse class="tch-pool" cx="318" cy="125" rx="74" ry="11" fill="url(#gzdPool)"/>
+<g class="tch-device">
+<path d="M320 22V98M292 104H348" style="stroke:color-mix(in srgb,var(--sb-glow) 70%,#fff)" stroke-width="4" stroke-linecap="round"/><path d="M272 48L368 30" style="stroke:color-mix(in srgb,var(--sb-glow) 70%,#fff)" stroke-width="3.4" stroke-linecap="round"/><path d="M272 48L258 78H286ZM368 30L354 60H382Z" fill="none" style="stroke:var(--sb-glow)" stroke-width="1.4"/><path d="M256 78H288A16 13 0 0 1 256 78Z" fill="#ff5a6e" opacity=".85"/><path d="M352 60H384A16 13 0 0 1 352 60Z" fill="#38ff8b" opacity=".85"/><circle cx="320" cy="22" r="5" fill="#e8f6ff"/>
+</g>
+<g class="tch-sparks" style="fill:var(--sb-glow)"><circle cx="372" cy="22" r="1.3" opacity=".8"/><circle cx="390" cy="60" r=".9" opacity=".5"/><circle cx="252" cy="108" r="1.1" opacity=".6"/><circle cx="196" cy="16" r=".8" opacity=".45"/></g>
+</svg></div>
+          <p>Muestra si está entrando dinero nuevo o la gente está cerrando, y qué lado va perdiendo.</p>
+          <div class="tool-card-btn">🚧 En construcción</div>
+        </div>
+        <div class="tool-card tc-premium guarida-tool guarida-soon" aria-disabled="true">
+          <div class="tool-card-head">
+            <div class="tool-card-num">10</div>
+            <div class="tool-card-headtitle"><span class="tool-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h15M4 12h10M4 18h5"/></svg></span><h3>Fuerza de las Monedas</h3></div>
+            <div class="tool-card-tag g-tag">🚧 EN CONSTRUCCIÓN</div>
+          </div>
+          <div class="tool-card-banner tc-holo tl-h2" aria-hidden="true"><svg class="tch-art" viewBox="0 0 400 140" preserveAspectRatio="xMaxYMid slice" focusable="false"><defs>
+<linearGradient id="gzeFace" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:color-mix(in srgb,var(--sb-glow) 30%,#0b1226)"/><stop offset=".45" style="stop-color:#0b1328"/><stop offset="1" style="stop-color:#060a18"/></linearGradient>
+<linearGradient id="gzeSide" x1="0" y1="0" x2="1" y2="0"><stop offset="0" style="stop-color:#152446"/><stop offset="1" style="stop-color:#050812"/></linearGradient>
+<linearGradient id="gzeRim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:#e8f6ff;stop-opacity:.9"/><stop offset=".35" style="stop-color:var(--sb-glow);stop-opacity:.7"/><stop offset=".7" style="stop-color:#3a4a6e;stop-opacity:.6"/><stop offset="1" style="stop-color:var(--sb-glow);stop-opacity:.5"/></linearGradient>
+<linearGradient id="gzeCloud" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#00e5a0" stop-opacity=".38"/><stop offset="1" stop-color="#00e5a0" stop-opacity=".06"/></linearGradient>
+<linearGradient id="gzeFade" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".45" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff"/></linearGradient>
+<mask id="gzeLeft"><rect width="400" height="140" fill="url(#gzeFade)"/></mask>
+<radialGradient id="gzePool" cx=".5" cy=".5" r=".5"><stop offset="0" style="stop-color:var(--sb-glow);stop-opacity:.55"/><stop offset="1" style="stop-color:var(--sb-glow);stop-opacity:0"/></radialGradient>
+</defs>
+<g class="tch-floor" mask="url(#gzeLeft)" fill="none" style="stroke:var(--sb-glow)" stroke-width=".6">
+<path opacity=".35" d="M0 104H400"/><path opacity=".22" d="M0 116H400"/><path opacity=".14" d="M0 132H400"/>
+<path opacity=".18" d="M310 96 120 140M310 96 210 140M310 96 300 140M310 96 390 140M310 96 480 140M310 96 30 140"/>
+</g>
+<g class="tch-chart" mask="url(#gzeLeft)">
+<path d="M0 70H250" style="stroke:var(--sb-glow)" stroke-width="1" opacity=".6"/><g stroke-width="12"><path d="M30 70V38M66 70V50M102 70V58" stroke="#38ff8b" opacity=".8"/><path d="M138 70V82M174 70V92M210 70V102" stroke="#ff5a6e" opacity=".8"/></g>
+</g>
+<ellipse class="tch-pool" cx="318" cy="125" rx="74" ry="11" fill="url(#gzePool)"/>
+<g class="tch-device">
+<path d="M347.1 12.2 358.1 17.2 363.1 109.0 353.1 113.0Z" fill="url(#gzeSide)"/><g transform="matrix(1.050,-0.126,0.063,1.050,282,20)"><rect width="62" height="96" rx="7" fill="url(#gzeFace)"/><rect x=".5" y=".5" width="61" height="95" rx="6.5" fill="none" stroke="url(#gzeRim)" stroke-width="1.2"/><g stroke-width="6" stroke-linecap="round"><path d="M10 16H52" stroke="#38ff8b"/><path d="M10 30H42" stroke="#38ff8b" opacity=".85"/><path d="M10 44H32" stroke="#38ff8b" opacity=".6"/><path d="M10 58H24" stroke="#ff5a6e" opacity=".6"/><path d="M10 72H34" stroke="#ff5a6e" opacity=".85"/><path d="M10 86H46" stroke="#ff5a6e"/></g></g>
+</g>
+<g class="tch-sparks" style="fill:var(--sb-glow)"><circle cx="372" cy="22" r="1.3" opacity=".8"/><circle cx="390" cy="60" r=".9" opacity=".5"/><circle cx="252" cy="108" r="1.1" opacity=".6"/><circle cx="196" cy="16" r=".8" opacity=".45"/></g>
+</svg></div>
+          <p>Cuáles monedas están más fuertes y cuáles más débiles en este momento.</p>
+          <div class="tool-card-btn">🚧 En construcción</div>
+        </div>
+        </div>
+      </section>
+      <section class="gz skc-plate" id="gz-toro" data-rango="depredador" style="--rk:var(--rk-4)">
+        <header class="gz-head">
+          <img class="gz-tib" src="/assets/img/rangos/depredador.webp" alt="" width="900" height="487" loading="lazy" decoding="async">
+          <div class="gz-txt"><h3>Tiburón Toro</h3><p>Para ver dónde está el dinero grande.</p></div>
+          <div class="gz-vol"><b>$150.000 a $299.999</b><span>operados en el mes</span></div>
+        </header>
+        <div class="tool-grid guarida-grid gz-3">
+        <button type="button" class="tool-card tc-premium guarida-tool guarida-prueba" data-guarida-vista="laboratorio-indicadores">
+          <div class="tool-card-head">
+            <div class="tool-card-num">11</div>
+            <div class="tool-card-headtitle"><span class="tool-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l5-5 4 3 8-8"/><path d="M15 7h5v5"/></svg></span><h3>Barreras de Coral</h3></div>
+            <div class="tool-card-tag g-tag">🚧 EN CONSTRUCCIÓN</div>
+          </div>
+          <div class="tool-card-banner tc-holo" aria-hidden="true"><svg class="tch-art" viewBox="0 0 400 140" preserveAspectRatio="xMaxYMid slice" focusable="false"><defs>
+<linearGradient id="gzoFace" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:color-mix(in srgb,var(--sb-glow) 30%,#0b1226)"/><stop offset=".45" style="stop-color:#0b1328"/><stop offset="1" style="stop-color:#060a18"/></linearGradient>
+<linearGradient id="gzoSide" x1="0" y1="0" x2="1" y2="0"><stop offset="0" style="stop-color:#152446"/><stop offset="1" style="stop-color:#050812"/></linearGradient>
+<linearGradient id="gzoRim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:#e8f6ff;stop-opacity:.9"/><stop offset=".35" style="stop-color:var(--sb-glow);stop-opacity:.7"/><stop offset=".7" style="stop-color:#3a4a6e;stop-opacity:.6"/><stop offset="1" style="stop-color:var(--sb-glow);stop-opacity:.5"/></linearGradient>
+<linearGradient id="gzoKey" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:#22325a"/><stop offset="1" style="stop-color:#0c1430"/></linearGradient>
+<linearGradient id="gzoGlass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--sb-glow);stop-opacity:.22"/><stop offset="1" style="stop-color:var(--sb-glow);stop-opacity:.02"/></linearGradient>
+<linearGradient id="gzoTop" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:color-mix(in srgb,var(--sb-glow) 75%,#fff)"/><stop offset="1" style="stop-color:var(--sb-glow);stop-opacity:.55"/></linearGradient>
+<linearGradient id="gzoShine" x1="0" y1="0" x2="1" y2="0"><stop offset="0" style="stop-color:#fff;stop-opacity:0"/><stop offset=".5" style="stop-color:#fff;stop-opacity:.16"/><stop offset="1" style="stop-color:#fff;stop-opacity:0"/></linearGradient>
+<linearGradient id="gzoArea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--sb-glow);stop-opacity:.28"/><stop offset="1" style="stop-color:var(--sb-glow);stop-opacity:0"/></linearGradient>
+<radialGradient id="gzoOrb" cx=".35" cy=".3" r=".75"><stop offset="0" style="stop-color:color-mix(in srgb,var(--sb-glow) 55%,#fff);stop-opacity:.75"/><stop offset=".35" style="stop-color:color-mix(in srgb,var(--sb-glow) 35%,#0b1328)"/><stop offset="1" style="stop-color:#060a18"/></radialGradient>
+<linearGradient id="gzoFade" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".45" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff"/></linearGradient>
+<mask id="gzoLeft"><rect width="400" height="140" fill="url(#gzoFade)"/></mask>
+<radialGradient id="gzoPool" cx=".5" cy=".5" r=".5"><stop offset="0" style="stop-color:var(--sb-glow);stop-opacity:.55"/><stop offset="1" style="stop-color:var(--sb-glow);stop-opacity:0"/></radialGradient>
+<filter id="gzoBlur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.2"/></filter>
+</defs>
+<g class="tch-floor" mask="url(#gzoLeft)" fill="none" style="stroke:var(--sb-glow)" stroke-width=".6">
+<path opacity=".35" d="M0 104H400"/><path opacity=".22" d="M0 116H400"/><path opacity=".14" d="M0 132H400"/>
+<path opacity=".18" d="M310 96 120 140M310 96 210 140M310 96 300 140M310 96 390 140M310 96 480 140M310 96 30 140"/>
+</g>
+<g class="tch-chart" mask="url(#gzoLeft)">
+<polyline points="0,40 20,44 40,47 60,48 80,47 100,45 120,41 140,37 160,34 180,32 200,32 220,34 240,38 260,42 280,45 300,48 320,48 340,46 360,43 380,39" fill="none" stroke="#ff5a6e" stroke-width="5" opacity=".25" filter="url(#gzoBlur)"/><polyline points="0,40 20,44 40,47 60,48 80,47 100,45 120,41 140,37 160,34 180,32 200,32 220,34 240,38 260,42 280,45 300,48 320,48 340,46 360,43 380,39" fill="none" stroke="#ff5a6e" stroke-width="1.3" opacity=".8"/><polyline points="0,86 20,90 40,93 60,94 80,93 100,91 120,87 140,83 160,80 180,78 200,78 220,80 240,84 260,88 280,91 300,94 320,94 340,92 360,89 380,85" fill="none" style="stroke:var(--sb-glow)" stroke-width="5" opacity=".4" filter="url(#gzoBlur)"/><polyline points="0,86 20,90 40,93 60,94 80,93 100,91 120,87 140,83 160,80 180,78 200,78 220,80 240,84 260,88 280,91 300,94 320,94 340,92 360,89 380,85" fill="none" style="stroke:color-mix(in srgb,var(--sb-glow) 70%,#fff)" stroke-width="1.3"/><polyline points="0,63 8,74 16,82 24,87 32,88 40,84 48,77 56,68 64,59 72,53 80,50 88,52 96,57 104,64 112,72 120,78 128,81 136,81 144,76 152,67 160,57 168,47 176,39 184,35 192,36 200,41 208,49 216,60 224,69 232,77 240,81" fill="none" stroke="#e8f6ff" stroke-width="1.2" opacity=".75" stroke-linejoin="round"/></g>
+<ellipse class="tch-pool" cx="318" cy="125" rx="74" ry="11" fill="url(#gzoPool)"/>
+<g class="tch-device">
+<path d="M282 88 291 83 291 113 282 118Z" fill="url(#gzoSide)"/><path d="M262 88 271 83 291 83 282 88Z" fill="url(#gzoTop)" opacity="0.5"/><rect x="262" y="88" width="20" height="30" rx="1.5" fill="url(#gzoFace)" stroke="url(#gzoRim)" stroke-width=".9"/><rect x="264" y="90" width="5.6" height="24" rx="1" fill="url(#gzoShine)" opacity=".7"/><path d="M306 72 315 67 315 113 306 118Z" fill="url(#gzoSide)"/><path d="M286 72 295 67 315 67 306 72Z" fill="url(#gzoTop)" opacity="0.6"/><rect x="286" y="72" width="20" height="46" rx="1.5" fill="url(#gzoFace)" stroke="url(#gzoRim)" stroke-width=".9"/><rect x="288" y="74" width="5.6" height="40" rx="1" fill="url(#gzoShine)" opacity=".7"/><path d="M330 80 339 75 339 113 330 118Z" fill="url(#gzoSide)"/><path d="M310 80 319 75 339 75 330 80Z" fill="url(#gzoTop)" opacity="0.7"/><rect x="310" y="80" width="20" height="38" rx="1.5" fill="url(#gzoFace)" stroke="url(#gzoRim)" stroke-width=".9"/><rect x="312" y="82" width="5.6" height="32" rx="1" fill="url(#gzoShine)" opacity=".7"/><path d="M354 60 363 55 363 113 354 118Z" fill="url(#gzoSide)"/><path d="M334 60 343 55 363 55 354 60Z" fill="url(#gzoTop)" opacity="0.8"/><rect x="334" y="60" width="20" height="58" rx="1.5" fill="url(#gzoFace)" stroke="url(#gzoRim)" stroke-width=".9"/><rect x="336" y="62" width="5.6" height="52" rx="1" fill="url(#gzoShine)" opacity=".7"/><path d="M378 74 387 69 387 113 378 118Z" fill="url(#gzoSide)"/><path d="M358 74 367 69 387 69 378 74Z" fill="url(#gzoTop)" opacity="0.9"/><rect x="358" y="74" width="20" height="44" rx="1.5" fill="url(#gzoFace)" stroke="url(#gzoRim)" stroke-width=".9"/><rect x="360" y="76" width="5.6" height="38" rx="1" fill="url(#gzoShine)" opacity=".7"/><polyline points="252,60 274,78 298,58 322,74 346,46 372,58 392,40" fill="none" style="stroke:var(--sb-glow)" stroke-width="5" opacity=".45" filter="url(#gzoBlur)"/><polyline points="252,60 274,78 298,58 322,74 346,46 372,58 392,40" fill="none" style="stroke:color-mix(in srgb,var(--sb-glow) 70%,#fff)" stroke-width="1.6" stroke-linejoin="round"/>
+</g>
+<g class="tch-sparks" style="fill:var(--sb-glow)"><circle cx="372" cy="22" r="1.3" opacity=".8"/><circle cx="390" cy="60" r=".9" opacity=".5"/><circle cx="252" cy="108" r="1.1" opacity=".6"/><circle cx="196" cy="16" r=".8" opacity=".45"/></g>
+</svg></div>
+          <p>Pisos y techos del precio en cualquier moneda y temporalidad.</p>
+          <div class="g-nota">Este indicador se encuentra en pruebas en el Laboratorio.</div>
+          <div class="tool-card-btn"><span class="g-on">Ver en el Laboratorio →</span><span class="g-off">🚧 En construcción</span></div>
+        </button>
+        <div class="tool-card tc-premium guarida-tool guarida-soon" aria-disabled="true">
+          <div class="tool-card-head">
+            <div class="tool-card-num">12</div>
+            <div class="tool-card-headtitle"><span class="tool-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="5"/><circle cx="17" cy="7" r="3.500"/></svg></span><h3>Liquidaciones Reales</h3></div>
+            <div class="tool-card-tag g-tag">🚧 EN CONSTRUCCIÓN</div>
+          </div>
+          <div class="tool-card-banner tc-holo tl-h2" aria-hidden="true"><svg class="tch-art" viewBox="0 0 400 140" preserveAspectRatio="xMaxYMid slice" focusable="false"><defs>
+<linearGradient id="gzfFace" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:color-mix(in srgb,var(--sb-glow) 30%,#0b1226)"/><stop offset=".45" style="stop-color:#0b1328"/><stop offset="1" style="stop-color:#060a18"/></linearGradient>
+<linearGradient id="gzfSide" x1="0" y1="0" x2="1" y2="0"><stop offset="0" style="stop-color:#152446"/><stop offset="1" style="stop-color:#050812"/></linearGradient>
+<linearGradient id="gzfRim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:#e8f6ff;stop-opacity:.9"/><stop offset=".35" style="stop-color:var(--sb-glow);stop-opacity:.7"/><stop offset=".7" style="stop-color:#3a4a6e;stop-opacity:.6"/><stop offset="1" style="stop-color:var(--sb-glow);stop-opacity:.5"/></linearGradient>
+<linearGradient id="gzfCloud" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#00e5a0" stop-opacity=".38"/><stop offset="1" stop-color="#00e5a0" stop-opacity=".06"/></linearGradient>
+<linearGradient id="gzfFade" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".45" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff"/></linearGradient>
+<mask id="gzfLeft"><rect width="400" height="140" fill="url(#gzfFade)"/></mask>
+<radialGradient id="gzfPool" cx=".5" cy=".5" r=".5"><stop offset="0" style="stop-color:var(--sb-glow);stop-opacity:.55"/><stop offset="1" style="stop-color:var(--sb-glow);stop-opacity:0"/></radialGradient>
+</defs>
+<g class="tch-floor" mask="url(#gzfLeft)" fill="none" style="stroke:var(--sb-glow)" stroke-width=".6">
+<path opacity=".35" d="M0 104H400"/><path opacity=".22" d="M0 116H400"/><path opacity=".14" d="M0 132H400"/>
+<path opacity=".18" d="M310 96 120 140M310 96 210 140M310 96 300 140M310 96 390 140M310 96 480 140M310 96 30 140"/>
+</g>
+<g class="tch-chart" mask="url(#gzfLeft)">
+<path d="M22 67V97" stroke="#9fb3d8" stroke-width="1.2"/><rect x="17" y="74" width="10" height="16" rx="1" fill="#38ff8b"/><path d="M54 59V87" stroke="#9fb3d8" stroke-width="1.2"/><rect x="49" y="66" width="10" height="14" rx="1" fill="#38ff8b"/><path d="M86 63V95" stroke="#9fb3d8" stroke-width="1.2"/><rect x="81" y="70" width="10" height="18" rx="1" fill="#ff5a6e"/><path d="M118 51V85" stroke="#9fb3d8" stroke-width="1.2"/><rect x="113" y="58" width="10" height="20" rx="1" fill="#38ff8b"/><path d="M150 43V71" stroke="#9fb3d8" stroke-width="1.2"/><rect x="145" y="50" width="10" height="14" rx="1" fill="#38ff8b"/><path d="M182 47V77" stroke="#9fb3d8" stroke-width="1.2"/><rect x="177" y="54" width="10" height="16" rx="1" fill="#ff5a6e"/><path d="M214 33V65" stroke="#9fb3d8" stroke-width="1.2"/><rect x="209" y="40" width="10" height="18" rx="1" fill="#38ff8b"/><circle cx="86" cy="100" r="13" fill="#ff5a6e" fill-opacity=".28" stroke="#ff5a6e" stroke-width="1.4"/><circle cx="182" cy="82" r="9" fill="#ff5a6e" fill-opacity=".28" stroke="#ff5a6e" stroke-width="1.4"/><circle cx="214" cy="26" r="11" fill="#38ff8b" fill-opacity=".28" stroke="#38ff8b" stroke-width="1.4"/>
+</g>
+<ellipse class="tch-pool" cx="318" cy="125" rx="74" ry="11" fill="url(#gzfPool)"/>
+<g class="tch-device">
+<path d="M347.1 12.2 358.1 17.2 363.1 109.0 353.1 113.0Z" fill="url(#gzfSide)"/><g transform="matrix(1.050,-0.126,0.063,1.050,282,20)"><rect width="62" height="96" rx="7" fill="url(#gzfFace)"/><rect x=".5" y=".5" width="61" height="95" rx="6.5" fill="none" stroke="url(#gzfRim)" stroke-width="1.2"/><path d="M8 66L18 52L26 58L36 36L46 42L54 24" fill="none" style="stroke:color-mix(in srgb,var(--sb-glow) 70%,#fff)" stroke-width="2" stroke-linejoin="round"/><circle cx="26" cy="72" r="9" fill="#ff5a6e" fill-opacity=".28" stroke="#ff5a6e" stroke-width="1.4"/><circle cx="42" cy="20" r="7" fill="#38ff8b" fill-opacity=".28" stroke="#38ff8b" stroke-width="1.4"/><circle cx="47" cy="60" r="5" fill="#ff5a6e" fill-opacity=".28" stroke="#ff5a6e" stroke-width="1.4"/></g>
+</g>
+<g class="tch-sparks" style="fill:var(--sb-glow)"><circle cx="372" cy="22" r="1.3" opacity=".8"/><circle cx="390" cy="60" r=".9" opacity=".5"/><circle cx="252" cy="108" r="1.1" opacity=".6"/><circle cx="196" cy="16" r=".8" opacity=".45"/></g>
+</svg></div>
+          <p>Círculos sobre las velas en el punto donde liquidaron a la gente, y de cuánto fue.</p>
+          <div class="tool-card-btn">🚧 En construcción</div>
+        </div>
+        <div class="tool-card tc-premium guarida-tool guarida-soon" aria-disabled="true">
+          <div class="tool-card-head">
+            <div class="tool-card-num">13</div>
+            <div class="tool-card-headtitle"><span class="tool-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 13c0-5 4-7 8-7s6 3 8 3c1 0 2-1 2-3M3 13c0 4 4 6 8 6 5 0 8-3 9-8"/><path d="M7 12h.01"/></svg></span><h3>Ballenas del Mercado</h3></div>
+            <div class="tool-card-tag g-tag">🚧 EN CONSTRUCCIÓN</div>
+          </div>
+          <div class="tool-card-banner tc-holo tl-h2" aria-hidden="true"><svg class="tch-art" viewBox="0 0 400 140" preserveAspectRatio="xMaxYMid slice" focusable="false"><defs>
+<linearGradient id="gzgFace" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:color-mix(in srgb,var(--sb-glow) 30%,#0b1226)"/><stop offset=".45" style="stop-color:#0b1328"/><stop offset="1" style="stop-color:#060a18"/></linearGradient>
+<linearGradient id="gzgSide" x1="0" y1="0" x2="1" y2="0"><stop offset="0" style="stop-color:#152446"/><stop offset="1" style="stop-color:#050812"/></linearGradient>
+<linearGradient id="gzgRim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:#e8f6ff;stop-opacity:.9"/><stop offset=".35" style="stop-color:var(--sb-glow);stop-opacity:.7"/><stop offset=".7" style="stop-color:#3a4a6e;stop-opacity:.6"/><stop offset="1" style="stop-color:var(--sb-glow);stop-opacity:.5"/></linearGradient>
+<linearGradient id="gzgCloud" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#00e5a0" stop-opacity=".38"/><stop offset="1" stop-color="#00e5a0" stop-opacity=".06"/></linearGradient>
+<linearGradient id="gzgFade" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".45" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff"/></linearGradient>
+<mask id="gzgLeft"><rect width="400" height="140" fill="url(#gzgFade)"/></mask>
+<radialGradient id="gzgPool" cx=".5" cy=".5" r=".5"><stop offset="0" style="stop-color:var(--sb-glow);stop-opacity:.55"/><stop offset="1" style="stop-color:var(--sb-glow);stop-opacity:0"/></radialGradient>
+</defs>
+<g class="tch-floor" mask="url(#gzgLeft)" fill="none" style="stroke:var(--sb-glow)" stroke-width=".6">
+<path opacity=".35" d="M0 104H400"/><path opacity=".22" d="M0 116H400"/><path opacity=".14" d="M0 132H400"/>
+<path opacity=".18" d="M310 96 120 140M310 96 210 140M310 96 300 140M310 96 390 140M310 96 480 140M310 96 30 140"/>
+</g>
+<g class="tch-chart" mask="url(#gzgLeft)">
+<polyline points="6,84 34,74 58,82 84,64 112,72 138,56 164,68 192,52 220,58 250,42" fill="none" style="stroke:color-mix(in srgb,var(--sb-glow) 70%,#fff)" stroke-width="1.8" stroke-linejoin="round"/><path d="M150 62H250" stroke="#38ff8b" stroke-width="1.4" stroke-dasharray="5 4"/><path d="M150 100H250" stroke="#ff5a6e" stroke-width="1.4" stroke-dasharray="5 4"/><circle cx="150" cy="62" r="4" fill="#38ff8b"/>
+</g>
+<ellipse class="tch-pool" cx="318" cy="125" rx="74" ry="11" fill="url(#gzgPool)"/>
+<g class="tch-device">
+<path d="M262 74C264 48 290 38 316 42C338 45 350 58 358 60C366 52 366 42 360 34C372 36 378 42 380 50C388 46 394 44 398 46C394 58 384 66 372 70C362 88 340 98 314 97C284 97 262 92 262 74Z" fill="url(#gzgFace)" stroke="url(#gzgRim)" stroke-width="1.6"/><path d="M264 78C284 88 304 88 322 82" fill="none" style="stroke:color-mix(in srgb,var(--sb-glow) 70%,#fff)" stroke-width="1.6"/><circle cx="284" cy="68" r="2.6" fill="#e8f6ff"/><path d="M312 88L320 106L332 90" fill="url(#gzgSide)" stroke="url(#gzgRim)" stroke-width="1.2"/>
+</g>
+<g class="tch-sparks" style="fill:var(--sb-glow)"><circle cx="372" cy="22" r="1.3" opacity=".8"/><circle cx="390" cy="60" r=".9" opacity=".5"/><circle cx="252" cy="108" r="1.1" opacity=".6"/><circle cx="196" cy="16" r=".8" opacity=".45"/></g>
+</svg></div>
+          <p>Qué tienen abierto los más grandes, dónde entraron y dónde los liquidan.</p>
+          <div class="tool-card-btn">🚧 En construcción</div>
+        </div>
+        </div>
+      </section>
+      <section class="gz skc-plate" id="gz-gran-blanco" data-rango="gran_blanco" style="--rk:var(--rk-5)">
+        <header class="gz-head">
+          <img class="gz-tib" src="/assets/img/rangos/gran_blanco.webp" alt="" width="900" height="487" loading="lazy" decoding="async">
+          <div class="gz-txt"><h3>Tiburón Gran Blanco</h3><p>Para encontrar y probar tus entradas.</p></div>
+          <div class="gz-vol"><b>$300.000 a $399.999</b><span>operados en el mes</span></div>
+        </header>
+        <div class="tool-grid guarida-grid gz-4">
+        <button type="button" class="tool-card tc-premium guarida-tool guarida-prueba" data-guarida-vista="laboratorio-mapas">
+          <div class="tool-card-head">
+            <div class="tool-card-num">14</div>
+            <div class="tool-card-headtitle"><span class="tool-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h9M4 10h16M4 15h6M4 20h13"/></svg></span><h3>Mapa de Liquidación</h3></div>
+            <div class="tool-card-tag g-tag">🚧 EN CONSTRUCCIÓN</div>
+          </div>
+          <div class="tool-card-banner tc-holo tl-h2" aria-hidden="true"><svg class="tch-art" viewBox="0 0 400 140" preserveAspectRatio="xMaxYMid slice" focusable="false"><defs>
+<linearGradient id="gzpFace" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:color-mix(in srgb,var(--sb-glow) 30%,#0b1226)"/><stop offset=".45" style="stop-color:#0b1328"/><stop offset="1" style="stop-color:#060a18"/></linearGradient>
+<linearGradient id="gzpSide" x1="0" y1="0" x2="1" y2="0"><stop offset="0" style="stop-color:#152446"/><stop offset="1" style="stop-color:#050812"/></linearGradient>
+<linearGradient id="gzpRim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:#e8f6ff;stop-opacity:.9"/><stop offset=".35" style="stop-color:var(--sb-glow);stop-opacity:.7"/><stop offset=".7" style="stop-color:#3a4a6e;stop-opacity:.6"/><stop offset="1" style="stop-color:var(--sb-glow);stop-opacity:.5"/></linearGradient>
+<linearGradient id="gzpCloud" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#00e5a0" stop-opacity=".38"/><stop offset="1" stop-color="#00e5a0" stop-opacity=".06"/></linearGradient>
+<linearGradient id="gzpFade" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".45" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff"/></linearGradient>
+<mask id="gzpLeft"><rect width="400" height="140" fill="url(#gzpFade)"/></mask>
+<radialGradient id="gzpPool" cx=".5" cy=".5" r=".5"><stop offset="0" style="stop-color:var(--sb-glow);stop-opacity:.55"/><stop offset="1" style="stop-color:var(--sb-glow);stop-opacity:0"/></radialGradient>
+</defs>
+<g class="tch-floor" mask="url(#gzpLeft)" fill="none" style="stroke:var(--sb-glow)" stroke-width=".6">
+<path opacity=".35" d="M0 104H400"/><path opacity=".22" d="M0 116H400"/><path opacity=".14" d="M0 132H400"/>
+<path opacity=".18" d="M310 96 120 140M310 96 210 140M310 96 300 140M310 96 390 140M310 96 480 140M310 96 30 140"/>
+</g>
+<g class="tch-chart" mask="url(#gzpLeft)">
+<g style="stroke:var(--sb-glow)" stroke-linecap="round"><path d="M60 26H250" stroke-width="6" opacity=".35"/><path d="M110 40H250" stroke-width="4" opacity=".55"/><path d="M20 98H250" stroke-width="6" opacity=".3"/><path d="M90 112H250" stroke-width="4" opacity=".5"/></g><path d="M150 26H250" stroke="#ffc94d" stroke-width="3" stroke-linecap="round" opacity=".8"/><polyline points="6,72 34,64 58,76 84,60 112,68 138,56 164,74 192,62 220,70 250,58" fill="none" style="stroke:color-mix(in srgb,var(--sb-glow) 70%,#fff)" stroke-width="1.8" stroke-linejoin="round"/>
+</g>
+<ellipse class="tch-pool" cx="318" cy="125" rx="74" ry="11" fill="url(#gzpPool)"/>
+<g class="tch-device">
+<path d="M347.1 12.2 358.1 17.2 363.1 109.0 353.1 113.0Z" fill="url(#gzpSide)"/><g transform="matrix(1.050,-0.126,0.063,1.050,282,20)"><rect width="62" height="96" rx="7" fill="url(#gzpFace)"/><rect x=".5" y=".5" width="61" height="95" rx="6.5" fill="none" stroke="url(#gzpRim)" stroke-width="1.2"/><g style="stroke:var(--sb-glow)" stroke-width="4.6" stroke-linecap="round"><path d="M10 14H34" opacity=".4"/><path d="M10 23H50" opacity=".75"/><path d="M10 41H28" opacity=".35"/><path d="M10 59H24" opacity=".35"/><path d="M10 68H42" opacity=".6"/><path d="M10 86H30" opacity=".4"/></g><path d="M10 32H40M10 77H52" stroke="#ffc94d" stroke-width="4.6" stroke-linecap="round" opacity=".9"/><path d="M6 50H56" stroke="#e8f6ff" stroke-width="1.4" stroke-dasharray="3 2.5"/></g>
+</g>
+<g class="tch-sparks" style="fill:var(--sb-glow)"><circle cx="372" cy="22" r="1.3" opacity=".8"/><circle cx="390" cy="60" r=".9" opacity=".5"/><circle cx="252" cy="108" r="1.1" opacity=".6"/><circle cx="196" cy="16" r=".8" opacity=".45"/></g>
+</svg></div>
+          <p>Dónde se acumulan las liquidaciones. Aquí quedará el mapa que gane la prueba.</p>
+          <div class="g-nota">Este mapa se encuentra en pruebas en el Laboratorio.</div>
+          <div class="tool-card-btn"><span class="g-on">Ver en el Laboratorio →</span><span class="g-off">🚧 En construcción</span></div>
+        </button>
+        <div class="tool-card tc-premium guarida-tool guarida-soon" aria-disabled="true">
+          <div class="tool-card-head">
+            <div class="tool-card-num">15</div>
+            <div class="tool-card-headtitle"><span class="tool-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h18M13 6h8M9 18h12"/></svg></span><h3>Dinero Cerca del Precio</h3></div>
+            <div class="tool-card-tag g-tag">🚧 EN CONSTRUCCIÓN</div>
+          </div>
+          <div class="tool-card-banner tc-holo tl-h2" aria-hidden="true"><svg class="tch-art" viewBox="0 0 400 140" preserveAspectRatio="xMaxYMid slice" focusable="false"><defs>
+<linearGradient id="gzhFace" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:color-mix(in srgb,var(--sb-glow) 30%,#0b1226)"/><stop offset=".45" style="stop-color:#0b1328"/><stop offset="1" style="stop-color:#060a18"/></linearGradient>
+<linearGradient id="gzhSide" x1="0" y1="0" x2="1" y2="0"><stop offset="0" style="stop-color:#152446"/><stop offset="1" style="stop-color:#050812"/></linearGradient>
+<linearGradient id="gzhRim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:#e8f6ff;stop-opacity:.9"/><stop offset=".35" style="stop-color:var(--sb-glow);stop-opacity:.7"/><stop offset=".7" style="stop-color:#3a4a6e;stop-opacity:.6"/><stop offset="1" style="stop-color:var(--sb-glow);stop-opacity:.5"/></linearGradient>
+<linearGradient id="gzhCloud" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#00e5a0" stop-opacity=".38"/><stop offset="1" stop-color="#00e5a0" stop-opacity=".06"/></linearGradient>
+<linearGradient id="gzhFade" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".45" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff"/></linearGradient>
+<mask id="gzhLeft"><rect width="400" height="140" fill="url(#gzhFade)"/></mask>
+<radialGradient id="gzhPool" cx=".5" cy=".5" r=".5"><stop offset="0" style="stop-color:var(--sb-glow);stop-opacity:.55"/><stop offset="1" style="stop-color:var(--sb-glow);stop-opacity:0"/></radialGradient>
+</defs>
+<g class="tch-floor" mask="url(#gzhLeft)" fill="none" style="stroke:var(--sb-glow)" stroke-width=".6">
+<path opacity=".35" d="M0 104H400"/><path opacity=".22" d="M0 116H400"/><path opacity=".14" d="M0 132H400"/>
+<path opacity=".18" d="M310 96 120 140M310 96 210 140M310 96 300 140M310 96 390 140M310 96 480 140M310 96 30 140"/>
+</g>
+<g class="tch-chart" mask="url(#gzhLeft)">
+<path d="M0 68H250" stroke="#e8f6ff" stroke-width="1.2" stroke-dasharray="4 3"/><g stroke-width="7" stroke-linecap="round"><path d="M200 26H250M170 40H250M212 54H250" stroke="#38ff8b" opacity=".65"/><path d="M206 82H250M150 96H250M184 110H250" stroke="#ff5a6e" opacity=".65"/></g>
+</g>
+<ellipse class="tch-pool" cx="318" cy="125" rx="74" ry="11" fill="url(#gzhPool)"/>
+<g class="tch-device">
+<path d="M347.1 12.2 358.1 17.2 363.1 109.0 353.1 113.0Z" fill="url(#gzhSide)"/><g transform="matrix(1.050,-0.126,0.063,1.050,282,20)"><rect width="62" height="96" rx="7" fill="url(#gzhFace)"/><rect x=".5" y=".5" width="61" height="95" rx="6.5" fill="none" stroke="url(#gzhRim)" stroke-width="1.2"/><path d="M8 48H54" stroke="#e8f6ff" stroke-width="1.6" stroke-dasharray="3 2.5"/><g stroke-width="6" stroke-linecap="round"><path d="M22 14H52" stroke="#38ff8b"/><path d="M34 26H52" stroke="#38ff8b" opacity=".75"/><path d="M42 38H52" stroke="#38ff8b" opacity=".5"/><path d="M40 60H52" stroke="#ff5a6e" opacity=".5"/><path d="M28 72H52" stroke="#ff5a6e" opacity=".75"/><path d="M14 84H52" stroke="#ff5a6e"/></g></g>
+</g>
+<g class="tch-sparks" style="fill:var(--sb-glow)"><circle cx="372" cy="22" r="1.3" opacity=".8"/><circle cx="390" cy="60" r=".9" opacity=".5"/><circle cx="252" cy="108" r="1.1" opacity=".6"/><circle cx="196" cy="16" r=".8" opacity=".45"/></g>
+</svg></div>
+          <p>Cuánto hay por liquidar a 2 %, 5 % y 10 % del precio, arriba y abajo.</p>
+          <div class="tool-card-btn">🚧 En construcción</div>
+        </div>
+        <button type="button" class="tool-card tc-premium guarida-tool guarida-prueba" data-guarida-vista="laboratorio-indicadores">
+          <div class="tool-card-head">
+            <div class="tool-card-num">16</div>
+            <div class="tool-card-headtitle"><span class="tool-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12c2.5-5 5-5 7.5 0s5 5 7.5 0 3.5-4 5-2"/><circle cx="6" cy="16" r="1.2" fill="currentColor"/><circle cx="17" cy="7.5" r="1.2" fill="currentColor"/></svg></span><h3>VMC</h3></div>
+            <div class="tool-card-tag g-tag">🚧 EN CONSTRUCCIÓN</div>
+          </div>
+          <div class="tool-card-banner tc-holo tl-h2" aria-hidden="true"><svg class="tch-art" viewBox="0 0 400 140" preserveAspectRatio="xMaxYMid slice" focusable="false"><defs>
+<linearGradient id="gzqFace" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:color-mix(in srgb,var(--sb-glow) 30%,#0b1226)"/><stop offset=".45" style="stop-color:#0b1328"/><stop offset="1" style="stop-color:#060a18"/></linearGradient>
+<linearGradient id="gzqSide" x1="0" y1="0" x2="1" y2="0"><stop offset="0" style="stop-color:#152446"/><stop offset="1" style="stop-color:#050812"/></linearGradient>
+<linearGradient id="gzqRim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:#e8f6ff;stop-opacity:.9"/><stop offset=".35" style="stop-color:var(--sb-glow);stop-opacity:.7"/><stop offset=".7" style="stop-color:#3a4a6e;stop-opacity:.6"/><stop offset="1" style="stop-color:var(--sb-glow);stop-opacity:.5"/></linearGradient>
+<linearGradient id="gzqArea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--sb-glow);stop-opacity:.35"/><stop offset="1" style="stop-color:var(--sb-glow);stop-opacity:0"/></linearGradient>
+<linearGradient id="gzqFade" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".45" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff"/></linearGradient>
+<mask id="gzqLeft"><rect width="400" height="140" fill="url(#gzqFade)"/></mask>
+<radialGradient id="gzqPool" cx=".5" cy=".5" r=".5"><stop offset="0" style="stop-color:var(--sb-glow);stop-opacity:.55"/><stop offset="1" style="stop-color:var(--sb-glow);stop-opacity:0"/></radialGradient>
+<filter id="gzqBlur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.2"/></filter>
+</defs>
+<g class="tch-floor" mask="url(#gzqLeft)" fill="none" style="stroke:var(--sb-glow)" stroke-width=".6">
+<path opacity=".35" d="M0 104H400"/><path opacity=".22" d="M0 116H400"/><path opacity=".14" d="M0 132H400"/>
+<path opacity=".18" d="M310 96 120 140M310 96 210 140M310 96 300 140M310 96 390 140M310 96 480 140M310 96 30 140"/>
+</g>
+<g class="tch-chart" mask="url(#gzqLeft)">
+<path d="M0 70H240" stroke="#e8f6ff" stroke-width=".7" stroke-dasharray="3 3" opacity=".4"/>
+<path d="M0 70 C20 30 40 30 60 70 S100 110 120 70 S160 28 180 70 S220 108 240 70" fill="none" style="stroke:var(--sb-glow)" stroke-width="5" opacity=".4" filter="url(#gzqBlur)"/>
+<path d="M0 70 C20 30 40 30 60 70 S100 110 120 70 S160 28 180 70 S220 108 240 70" fill="none" style="stroke:color-mix(in srgb,var(--sb-glow) 70%,#fff)" stroke-width="1.6"/>
+<path d="M8 76 C28 40 48 40 68 76 S108 112 128 76 S168 38 188 76 S228 110 240 82" fill="none" stroke="#3a4a6e" stroke-width="1.4" opacity=".9"/>
+<circle cx="102" cy="104" r="7" fill="#00e5a0" opacity=".3"/><circle cx="102" cy="104" r="3" fill="#00e5a0"/>
+<circle cx="160" cy="36" r="7" fill="#ff5a6e" opacity=".3"/><circle cx="160" cy="36" r="3" fill="#ff5a6e"/>
+<circle cx="214" cy="104" r="7" fill="#00e5a0" opacity=".3"/><circle cx="214" cy="104" r="3" fill="#00e5a0"/>
+</g>
+<ellipse class="tch-pool" cx="318" cy="125" rx="74" ry="11" fill="url(#gzqPool)"/>
+<g class="tch-device">
+<path d="M347.1 12.2 358.1 17.2 363.1 109.0 353.1 113.0Z" fill="url(#gzqSide)"/><g transform="matrix(1.050,-0.126,0.063,1.050,282,20)"><rect width="62" height="96" rx="7" fill="url(#gzqFace)"/><rect x=".5" y=".5" width="61" height="95" rx="6.5" fill="none" stroke="url(#gzqRim)" stroke-width="1.2"/><path d="M6 78 L16 70 L24 74 L34 58 L42 62 L50 40 L56 30 L56 86 L6 86Z" fill="url(#gzqArea)"/><polyline points="6,78 16,70 24,74 34,58 42,62 50,40 56,30" fill="none" style="stroke:color-mix(in srgb,var(--sb-glow) 70%,#fff)" stroke-width="1.6" stroke-linejoin="round"/><rect x="8" y="10" width="26" height="5" rx="2" style="fill:var(--sb-glow)" opacity=".55"/><rect x="8" y="19" width="40" height="5" rx="2" style="fill:var(--sb-glow)" opacity=".35"/></g>
+</g>
+<g class="tch-sparks" style="fill:var(--sb-glow)"><circle cx="372" cy="22" r="1.3" opacity=".8"/><circle cx="390" cy="60" r=".9" opacity=".5"/><circle cx="252" cy="108" r="1.1" opacity=".6"/><circle cx="196" cy="16" r=".8" opacity=".45"/></g>
+</svg></div>
+          <div class="g-nota">Este indicador se encuentra en pruebas en el Laboratorio.</div>
+          <div class="tool-card-btn"><span class="g-on">Ver en el Laboratorio →</span><span class="g-off">🚧 En construcción</span></div>
+        </button>
+        <div class="tool-card tc-premium guarida-tool guarida-soon" aria-disabled="true">
+          <div class="tool-card-head">
+            <div class="tool-card-num">17</div>
+            <div class="tool-card-headtitle"><span class="tool-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h14l-4-4M20 16H6l4 4"/></svg></span><h3>Movimientos de Ballenas</h3></div>
+            <div class="tool-card-tag g-tag">🚧 EN CONSTRUCCIÓN</div>
+          </div>
+          <div class="tool-card-banner tc-holo tl-h2" aria-hidden="true"><svg class="tch-art" viewBox="0 0 400 140" preserveAspectRatio="xMaxYMid slice" focusable="false"><defs>
+<linearGradient id="gziFace" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:color-mix(in srgb,var(--sb-glow) 30%,#0b1226)"/><stop offset=".45" style="stop-color:#0b1328"/><stop offset="1" style="stop-color:#060a18"/></linearGradient>
+<linearGradient id="gziSide" x1="0" y1="0" x2="1" y2="0"><stop offset="0" style="stop-color:#152446"/><stop offset="1" style="stop-color:#050812"/></linearGradient>
+<linearGradient id="gziRim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:#e8f6ff;stop-opacity:.9"/><stop offset=".35" style="stop-color:var(--sb-glow);stop-opacity:.7"/><stop offset=".7" style="stop-color:#3a4a6e;stop-opacity:.6"/><stop offset="1" style="stop-color:var(--sb-glow);stop-opacity:.5"/></linearGradient>
+<linearGradient id="gziCloud" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#00e5a0" stop-opacity=".38"/><stop offset="1" stop-color="#00e5a0" stop-opacity=".06"/></linearGradient>
+<linearGradient id="gziFade" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".45" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff"/></linearGradient>
+<mask id="gziLeft"><rect width="400" height="140" fill="url(#gziFade)"/></mask>
+<radialGradient id="gziPool" cx=".5" cy=".5" r=".5"><stop offset="0" style="stop-color:var(--sb-glow);stop-opacity:.55"/><stop offset="1" style="stop-color:var(--sb-glow);stop-opacity:0"/></radialGradient>
+</defs>
+<g class="tch-floor" mask="url(#gziLeft)" fill="none" style="stroke:var(--sb-glow)" stroke-width=".6">
+<path opacity=".35" d="M0 104H400"/><path opacity=".22" d="M0 116H400"/><path opacity=".14" d="M0 132H400"/>
+<path opacity=".18" d="M310 96 120 140M310 96 210 140M310 96 300 140M310 96 390 140M310 96 480 140M310 96 30 140"/>
+</g>
+<g class="tch-chart" mask="url(#gziLeft)">
+<polyline points="6,84 34,74 58,82 84,64 112,72 138,56 164,68 192,52 220,58 250,42" fill="none" style="stroke:color-mix(in srgb,var(--sb-glow) 70%,#fff)" stroke-width="1.8" stroke-linejoin="round"/><path d="M84 98v-20m-6 7l6-7 6 7" fill="none" stroke="#38ff8b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M192 26v18m-6-7l6 7 6-7" fill="none" stroke="#ff5a6e" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<ellipse class="tch-pool" cx="318" cy="125" rx="74" ry="11" fill="url(#gziPool)"/>
+<g class="tch-device">
+<path d="M262 74C264 48 290 38 316 42C338 45 350 58 358 60C366 52 366 42 360 34C372 36 378 42 380 50C388 46 394 44 398 46C394 58 384 66 372 70C362 88 340 98 314 97C284 97 262 92 262 74Z" fill="url(#gziFace)" stroke="url(#gziRim)" stroke-width="1.6"/><path d="M264 78C284 88 304 88 322 82" fill="none" style="stroke:color-mix(in srgb,var(--sb-glow) 70%,#fff)" stroke-width="1.6"/><circle cx="284" cy="68" r="2.6" fill="#e8f6ff"/><path d="M312 88L320 106L332 90" fill="url(#gziSide)" stroke="url(#gziRim)" stroke-width="1.2"/><path d="M270 28h22m-7-6l7 6-7 6M328 24h-22m7-6l-7 6 7 6" fill="none" stroke="#ffc94d" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g class="tch-sparks" style="fill:var(--sb-glow)"><circle cx="372" cy="22" r="1.3" opacity=".8"/><circle cx="390" cy="60" r=".9" opacity=".5"/><circle cx="252" cy="108" r="1.1" opacity=".6"/><circle cx="196" cy="16" r=".8" opacity=".45"/></g>
+</svg></div>
+          <p>Te muestra cuándo una ballena abre, aumenta o cierra su operación.</p>
+          <div class="tool-card-btn">🚧 En construcción</div>
+        </div>
+        </div>
+      </section>
+      <section class="gz skc-plate" id="gz-ballena" data-rango="ballena" style="--rk:var(--rk-6)">
+        <header class="gz-head">
+          <img class="gz-tib" src="/assets/img/rangos/ballena.webp" alt="" width="900" height="487" loading="lazy" decoding="async">
+          <div class="gz-txt"><h3>Tiburón Ballena</h3><p>Las herramientas más completas.</p></div>
+          <div class="gz-vol"><b>$400.000 a $499.999</b><span>operados en el mes</span></div>
+        </header>
+        <div class="tool-grid guarida-grid gz-4">
+        <button type="button" class="tool-card tc-premium guarida-tool guarida-prueba" data-guarida-vista="laboratorio-indicadores">
+          <div class="tool-card-head">
+            <div class="tool-card-num">18</div>
+            <div class="tool-card-headtitle"><span class="tool-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r=".6" fill="currentColor"/></svg></span><h3>Ojo del Depredador</h3></div>
+            <div class="tool-card-tag g-tag">🚧 EN CONSTRUCCIÓN</div>
+          </div>
+          <div class="tool-card-banner tc-holo tl-h2" aria-hidden="true"><svg class="tch-art" viewBox="0 0 400 140" preserveAspectRatio="xMaxYMid slice" focusable="false"><defs>
+<linearGradient id="gzrFace" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:color-mix(in srgb,var(--sb-glow) 30%,#0b1226)"/><stop offset=".45" style="stop-color:#0b1328"/><stop offset="1" style="stop-color:#060a18"/></linearGradient>
+<linearGradient id="gzrSide" x1="0" y1="0" x2="1" y2="0"><stop offset="0" style="stop-color:#152446"/><stop offset="1" style="stop-color:#050812"/></linearGradient>
+<linearGradient id="gzrRim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:#e8f6ff;stop-opacity:.9"/><stop offset=".35" style="stop-color:var(--sb-glow);stop-opacity:.7"/><stop offset=".7" style="stop-color:#3a4a6e;stop-opacity:.6"/><stop offset="1" style="stop-color:var(--sb-glow);stop-opacity:.5"/></linearGradient>
+<linearGradient id="gzrKey" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:#22325a"/><stop offset="1" style="stop-color:#0c1430"/></linearGradient>
+<linearGradient id="gzrGlass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--sb-glow);stop-opacity:.22"/><stop offset="1" style="stop-color:var(--sb-glow);stop-opacity:.02"/></linearGradient>
+<linearGradient id="gzrTop" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:color-mix(in srgb,var(--sb-glow) 75%,#fff)"/><stop offset="1" style="stop-color:var(--sb-glow);stop-opacity:.55"/></linearGradient>
+<linearGradient id="gzrShine" x1="0" y1="0" x2="1" y2="0"><stop offset="0" style="stop-color:#fff;stop-opacity:0"/><stop offset=".5" style="stop-color:#fff;stop-opacity:.16"/><stop offset="1" style="stop-color:#fff;stop-opacity:0"/></linearGradient>
+<linearGradient id="gzrArea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--sb-glow);stop-opacity:.28"/><stop offset="1" style="stop-color:var(--sb-glow);stop-opacity:0"/></linearGradient>
+<radialGradient id="gzrOrb" cx=".35" cy=".3" r=".75"><stop offset="0" style="stop-color:color-mix(in srgb,var(--sb-glow) 55%,#fff);stop-opacity:.75"/><stop offset=".35" style="stop-color:color-mix(in srgb,var(--sb-glow) 35%,#0b1328)"/><stop offset="1" style="stop-color:#060a18"/></radialGradient>
+<linearGradient id="gzrFade" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".45" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff"/></linearGradient>
+<mask id="gzrLeft"><rect width="400" height="140" fill="url(#gzrFade)"/></mask>
+<radialGradient id="gzrPool" cx=".5" cy=".5" r=".5"><stop offset="0" style="stop-color:var(--sb-glow);stop-opacity:.55"/><stop offset="1" style="stop-color:var(--sb-glow);stop-opacity:0"/></radialGradient>
+<filter id="gzrBlur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.2"/></filter>
+</defs>
+<g class="tch-floor" mask="url(#gzrLeft)" fill="none" style="stroke:var(--sb-glow)" stroke-width=".6">
+<path opacity=".35" d="M0 104H400"/><path opacity=".22" d="M0 116H400"/><path opacity=".14" d="M0 132H400"/>
+<path opacity=".18" d="M310 96 120 140M310 96 210 140M310 96 300 140M310 96 390 140M310 96 480 140M310 96 30 140"/>
+</g>
+<g class="tch-chart" mask="url(#gzrLeft)">
+<polyline points="6,86 30,78 54,82 78,70 102,74 126,62 150,66 174,56 198,58 230,48" fill="none" style="stroke:var(--sb-glow)" stroke-width="5" opacity=".45" filter="url(#gzrBlur)"/>
+<polyline points="6,86 30,78 54,82 78,70 102,74 126,62 150,66 174,56 198,58 230,48" fill="none" style="stroke:color-mix(in srgb,var(--sb-glow) 70%,#fff)" stroke-width="1.6" stroke-linejoin="round"/>
+<path d="M0 30H240" stroke="#e8f6ff" stroke-width=".9" stroke-dasharray="4 3" opacity=".7"/><path d="M0 44H240" stroke="#e8f6ff" stroke-width=".9" stroke-dasharray="4 3" opacity=".45"/><path d="M0 66H240" style="stroke:var(--sb-glow)" stroke-width="1.1" opacity=".85"/><path d="M0 92H240" stroke="#ff5a6e" stroke-width="1.1" stroke-dasharray="4 3" opacity=".85"/></g>
+<ellipse class="tch-pool" cx="318" cy="125" rx="74" ry="11" fill="url(#gzrPool)"/>
+<g class="tch-device">
+<path d="M266 66Q322 22 378 66Q322 110 266 66Z" fill="url(#gzrFace)" stroke="url(#gzrRim)" stroke-width="1.3"/><path d="M266 66Q322 22 378 66Q322 110 266 66Z" fill="none" style="stroke:var(--sb-glow)" stroke-width="6" opacity=".25" filter="url(#gzrBlur)"/><circle cx="324.8" cy="68.0" r="20" fill="url(#gzrSide)"/><circle cx="322" cy="66" r="20" fill="url(#gzrOrb)" stroke="url(#gzrRim)" stroke-width="1.1"/><circle cx="322" cy="66" r="13" fill="none" style="stroke:var(--sb-glow)" stroke-width="1" opacity=".7"/><circle cx="322" cy="66" r="6" fill="#020610"/><circle cx="316" cy="59" r="3" fill="#fff" opacity=".7"/><g style="stroke:var(--sb-glow)" stroke-width="1.1" opacity=".75"><path d="M322 30V42M322 90V102M252 66H264M380 66H392"/></g><circle cx="322" cy="66" r="30" fill="none" style="stroke:var(--sb-glow)" stroke-width=".7" stroke-dasharray="3 4" opacity=".55"/>
+</g>
+<g class="tch-sparks" style="fill:var(--sb-glow)"><circle cx="372" cy="22" r="1.3" opacity=".8"/><circle cx="390" cy="60" r=".9" opacity=".5"/><circle cx="252" cy="108" r="1.1" opacity=".6"/><circle cx="196" cy="16" r=".8" opacity=".45"/></g>
+</svg></div>
+          <div class="g-nota">Este indicador se encuentra en pruebas en el Laboratorio.</div>
+          <div class="tool-card-btn"><span class="g-on">Ver en el Laboratorio →</span><span class="g-off">🚧 En construcción</span></div>
+        </button>
+        <button type="button" class="tool-card tc-premium guarida-tool guarida-prueba" data-guarida-vista="laboratorio-indicadores">
+          <div class="tool-card-head">
+            <div class="tool-card-num">19</div>
+            <div class="tool-card-headtitle"><span class="tool-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="6" y1="4" x2="6" y2="20"/><rect x="4" y="8" width="4" height="7" rx="1"/><line x1="13" y1="3" x2="13" y2="17"/><rect x="11" y="6" width="4" height="6" rx="1"/><path d="M17 7h4M17 13h4M17 19h4" stroke-dasharray="1.5 2"/></svg></span><h3>Matrix</h3></div>
+            <div class="tool-card-tag g-tag">🚧 EN CONSTRUCCIÓN</div>
+          </div>
+          <div class="tool-card-banner tc-holo tl-h2" aria-hidden="true"><svg class="tch-art" viewBox="0 0 400 140" preserveAspectRatio="xMaxYMid slice" focusable="false"><defs>
+<linearGradient id="gzsFace" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:color-mix(in srgb,var(--sb-glow) 30%,#0b1226)"/><stop offset=".45" style="stop-color:#0b1328"/><stop offset="1" style="stop-color:#060a18"/></linearGradient>
+<linearGradient id="gzsSide" x1="0" y1="0" x2="1" y2="0"><stop offset="0" style="stop-color:#152446"/><stop offset="1" style="stop-color:#050812"/></linearGradient>
+<linearGradient id="gzsRim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:#e8f6ff;stop-opacity:.9"/><stop offset=".35" style="stop-color:var(--sb-glow);stop-opacity:.7"/><stop offset=".7" style="stop-color:#3a4a6e;stop-opacity:.6"/><stop offset="1" style="stop-color:var(--sb-glow);stop-opacity:.5"/></linearGradient>
+<linearGradient id="gzsCloud" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#00e5a0" stop-opacity=".38"/><stop offset="1" stop-color="#00e5a0" stop-opacity=".06"/></linearGradient>
+<linearGradient id="gzsFade" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".45" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff"/></linearGradient>
+<mask id="gzsLeft"><rect width="400" height="140" fill="url(#gzsFade)"/></mask>
+<radialGradient id="gzsPool" cx=".5" cy=".5" r=".5"><stop offset="0" style="stop-color:var(--sb-glow);stop-opacity:.55"/><stop offset="1" style="stop-color:var(--sb-glow);stop-opacity:0"/></radialGradient>
+</defs>
+<g class="tch-floor" mask="url(#gzsLeft)" fill="none" style="stroke:var(--sb-glow)" stroke-width=".6">
+<path opacity=".35" d="M0 104H400"/><path opacity=".22" d="M0 116H400"/><path opacity=".14" d="M0 132H400"/>
+<path opacity=".18" d="M310 96 120 140M310 96 210 140M310 96 300 140M310 96 390 140M310 96 480 140M310 96 30 140"/>
+</g>
+<g class="tch-chart" mask="url(#gzsLeft)">
+<path d="M0 100 C60 98 110 90 150 74 S210 46 250 40 L250 56 C210 62 180 80 150 88 S60 106 0 108Z" fill="url(#gzsCloud)"/>
+<path d="M0 100 C60 98 110 90 150 74 S210 46 250 40" fill="none" stroke="#00e5a0" stroke-width="1.2" opacity=".8"/>
+<path d="M120 52H250" stroke="#2fd4ff" stroke-width="1.3" stroke-dasharray="5 4"/>
+<path d="M120 64H250" stroke="#ff3d71" stroke-width="1.3" stroke-dasharray="5 4"/>
+<path d="M120 22H250M120 32H250M120 42H250" stroke="#38ff8b" stroke-width="1.1" stroke-dasharray="5 4" opacity=".85"/>
+<g stroke-width="1.2"><path d="M40 92V104M80 86V100M120 62V84M160 50V70M200 34V54M232 26V44" stroke="#9fb3d8"/>
+<rect x="36" y="95" width="8" height="6" fill="#5fd0ff"/><rect x="76" y="89" width="8" height="8" fill="#5fd0ff"/><rect x="116" y="65" width="8" height="15" fill="#38ff8b"/><rect x="156" y="53" width="8" height="13" fill="#38ff8b"/><rect x="196" y="37" width="8" height="13" fill="#38ff8b"/><rect x="228" y="30" width="8" height="10" fill="#7a86a8"/></g>
+<rect x="104" y="108" width="34" height="11" rx="2.5" fill="#38ff8b" opacity=".85"/><path d="M121 104l3 4h-6z" fill="#38ff8b"/>
+</g>
+<ellipse class="tch-pool" cx="318" cy="125" rx="74" ry="11" fill="url(#gzsPool)"/>
+<g class="tch-device">
+<path d="M347.1 12.2 358.1 17.2 363.1 109.0 353.1 113.0Z" fill="url(#gzsSide)"/><g transform="matrix(1.050,-0.126,0.063,1.050,282,20)"><rect width="62" height="96" rx="7" fill="url(#gzsFace)"/><rect x=".5" y=".5" width="61" height="95" rx="6.5" fill="none" stroke="url(#gzsRim)" stroke-width="1.2"/><path d="M8 26H54" stroke="#38ff8b" stroke-width="1.6" stroke-dasharray="3 2.5"/><path d="M8 42H54" stroke="#2fd4ff" stroke-width="1.6" stroke-dasharray="3 2.5"/><path d="M8 52H54" stroke="#ff3d71" stroke-width="1.6" stroke-dasharray="3 2.5"/><path d="M14 80V60M24 74V50M34 64V40M44 56V30" style="stroke:color-mix(in srgb,var(--sb-glow) 70%,#fff)" stroke-width="3.4" stroke-linecap="round"/><rect x="8" y="10" width="26" height="5" rx="2" style="fill:var(--sb-glow)" opacity=".55"/></g>
+</g>
+<g class="tch-sparks" style="fill:var(--sb-glow)"><circle cx="372" cy="22" r="1.3" opacity=".8"/><circle cx="390" cy="60" r=".9" opacity=".5"/><circle cx="252" cy="108" r="1.1" opacity=".6"/><circle cx="196" cy="16" r=".8" opacity=".45"/></g>
+</svg></div>
+          <div class="g-nota">Este indicador se encuentra en pruebas en el Laboratorio.</div>
+          <div class="tool-card-btn"><span class="g-on">Ver en el Laboratorio →</span><span class="g-off">🚧 En construcción</span></div>
+        </button>
+        <div class="tool-card tc-premium guarida-tool guarida-soon" aria-disabled="true">
+          <div class="tool-card-head">
+            <div class="tool-card-num">20</div>
+            <div class="tool-card-headtitle"><span class="tool-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 20V9h6v11M3 20v-7h6M15 20v-5h6v5"/><path d="M12 4v1"/></svg></span><h3>Mejores Traders</h3></div>
+            <div class="tool-card-tag g-tag">🚧 EN CONSTRUCCIÓN</div>
+          </div>
+          <div class="tool-card-banner tc-holo tl-h2" aria-hidden="true"><svg class="tch-art" viewBox="0 0 400 140" preserveAspectRatio="xMaxYMid slice" focusable="false"><defs>
+<linearGradient id="gzjFace" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:color-mix(in srgb,var(--sb-glow) 30%,#0b1226)"/><stop offset=".45" style="stop-color:#0b1328"/><stop offset="1" style="stop-color:#060a18"/></linearGradient>
+<linearGradient id="gzjSide" x1="0" y1="0" x2="1" y2="0"><stop offset="0" style="stop-color:#152446"/><stop offset="1" style="stop-color:#050812"/></linearGradient>
+<linearGradient id="gzjRim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:#e8f6ff;stop-opacity:.9"/><stop offset=".35" style="stop-color:var(--sb-glow);stop-opacity:.7"/><stop offset=".7" style="stop-color:#3a4a6e;stop-opacity:.6"/><stop offset="1" style="stop-color:var(--sb-glow);stop-opacity:.5"/></linearGradient>
+<linearGradient id="gzjCloud" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#00e5a0" stop-opacity=".38"/><stop offset="1" stop-color="#00e5a0" stop-opacity=".06"/></linearGradient>
+<linearGradient id="gzjFade" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".45" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff"/></linearGradient>
+<mask id="gzjLeft"><rect width="400" height="140" fill="url(#gzjFade)"/></mask>
+<radialGradient id="gzjPool" cx=".5" cy=".5" r=".5"><stop offset="0" style="stop-color:var(--sb-glow);stop-opacity:.55"/><stop offset="1" style="stop-color:var(--sb-glow);stop-opacity:0"/></radialGradient>
+</defs>
+<g class="tch-floor" mask="url(#gzjLeft)" fill="none" style="stroke:var(--sb-glow)" stroke-width=".6">
+<path opacity=".35" d="M0 104H400"/><path opacity=".22" d="M0 116H400"/><path opacity=".14" d="M0 132H400"/>
+<path opacity=".18" d="M310 96 120 140M310 96 210 140M310 96 300 140M310 96 390 140M310 96 480 140M310 96 30 140"/>
+</g>
+<g class="tch-chart" mask="url(#gzjLeft)">
+<path d="M0 104C70 100 130 84 170 62S230 36 250 28" fill="none" stroke="#38ff8b" stroke-width="2"/><path d="M0 108C70 106 130 98 250 80" fill="none" style="stroke:var(--sb-glow)" stroke-width="1.4" opacity=".6"/>
+</g>
+<ellipse class="tch-pool" cx="318" cy="125" rx="74" ry="11" fill="url(#gzjPool)"/>
+<g class="tch-device">
+<path d="M266 72H302V110H266Z" fill="url(#gzjSide)" stroke="url(#gzjRim)"/><path d="M302 48H338V110H302Z" fill="url(#gzjFace)" stroke="url(#gzjRim)" stroke-width="1.4"/><path d="M338 82H374V110H338Z" fill="url(#gzjSide)" stroke="url(#gzjRim)"/><circle cx="320" cy="24" r="8" style="fill:var(--sb-glow)"/><path d="M306 46A14 14 0 0 1 334 46Z" style="fill:var(--sb-glow)"/><g fill="#9fb3d8"><circle cx="284" cy="52" r="6"/><path d="M273 70A11 11 0 0 1 295 70Z"/><circle cx="356" cy="62" r="6"/><path d="M345 80A11 11 0 0 1 367 80Z"/></g><path d="M320 62l3 6 6.600 1-4.800 4.600 1.200 6.600-6-3.200-6 3.200 1.200-6.600-4.800-4.600 6.600-1z" fill="#ffc94d"/>
+</g>
+<g class="tch-sparks" style="fill:var(--sb-glow)"><circle cx="372" cy="22" r="1.3" opacity=".8"/><circle cx="390" cy="60" r=".9" opacity=".5"/><circle cx="252" cy="108" r="1.1" opacity=".6"/><circle cx="196" cy="16" r=".8" opacity=".45"/></g>
+</svg></div>
+          <p>Quiénes ganan de forma constante, con sus resultados, para que puedas seguirlos.</p>
+          <div class="tool-card-btn">🚧 En construcción</div>
+        </div>
+        <div class="tool-card tc-premium guarida-tool guarida-soon" aria-disabled="true">
+          <div class="tool-card-head">
+            <div class="tool-card-num">21</div>
+            <div class="tool-card-headtitle"><span class="tool-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M12 3v18M4 9h16M4 15h16"/></svg></span><h3>La Vela por Dentro</h3></div>
+            <div class="tool-card-tag g-tag">🚧 EN CONSTRUCCIÓN</div>
+          </div>
+          <div class="tool-card-banner tc-holo tl-h2" aria-hidden="true"><svg class="tch-art" viewBox="0 0 400 140" preserveAspectRatio="xMaxYMid slice" focusable="false"><defs>
+<linearGradient id="gzkFace" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:color-mix(in srgb,var(--sb-glow) 30%,#0b1226)"/><stop offset=".45" style="stop-color:#0b1328"/><stop offset="1" style="stop-color:#060a18"/></linearGradient>
+<linearGradient id="gzkSide" x1="0" y1="0" x2="1" y2="0"><stop offset="0" style="stop-color:#152446"/><stop offset="1" style="stop-color:#050812"/></linearGradient>
+<linearGradient id="gzkRim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:#e8f6ff;stop-opacity:.9"/><stop offset=".35" style="stop-color:var(--sb-glow);stop-opacity:.7"/><stop offset=".7" style="stop-color:#3a4a6e;stop-opacity:.6"/><stop offset="1" style="stop-color:var(--sb-glow);stop-opacity:.5"/></linearGradient>
+<linearGradient id="gzkCloud" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#00e5a0" stop-opacity=".38"/><stop offset="1" stop-color="#00e5a0" stop-opacity=".06"/></linearGradient>
+<linearGradient id="gzkFade" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".45" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff"/></linearGradient>
+<mask id="gzkLeft"><rect width="400" height="140" fill="url(#gzkFade)"/></mask>
+<radialGradient id="gzkPool" cx=".5" cy=".5" r=".5"><stop offset="0" style="stop-color:var(--sb-glow);stop-opacity:.55"/><stop offset="1" style="stop-color:var(--sb-glow);stop-opacity:0"/></radialGradient>
+</defs>
+<g class="tch-floor" mask="url(#gzkLeft)" fill="none" style="stroke:var(--sb-glow)" stroke-width=".6">
+<path opacity=".35" d="M0 104H400"/><path opacity=".22" d="M0 116H400"/><path opacity=".14" d="M0 132H400"/>
+<path opacity=".18" d="M310 96 120 140M310 96 210 140M310 96 300 140M310 96 390 140M310 96 480 140M310 96 30 140"/>
+</g>
+<g class="tch-chart" mask="url(#gzkLeft)">
+<path d="M22 67V97" stroke="#9fb3d8" stroke-width="1.2"/><rect x="17" y="74" width="10" height="16" rx="1" fill="#38ff8b"/><path d="M54 59V87" stroke="#9fb3d8" stroke-width="1.2"/><rect x="49" y="66" width="10" height="14" rx="1" fill="#38ff8b"/><path d="M86 63V95" stroke="#9fb3d8" stroke-width="1.2"/><rect x="81" y="70" width="10" height="18" rx="1" fill="#ff5a6e"/><path d="M118 51V85" stroke="#9fb3d8" stroke-width="1.2"/><rect x="113" y="58" width="10" height="20" rx="1" fill="#38ff8b"/><path d="M150 43V71" stroke="#9fb3d8" stroke-width="1.2"/><rect x="145" y="50" width="10" height="14" rx="1" fill="#38ff8b"/><path d="M182 47V77" stroke="#9fb3d8" stroke-width="1.2"/><rect x="177" y="54" width="10" height="16" rx="1" fill="#ff5a6e"/><path d="M214 33V65" stroke="#9fb3d8" stroke-width="1.2"/><rect x="209" y="40" width="10" height="18" rx="1" fill="#38ff8b"/>
+</g>
+<ellipse class="tch-pool" cx="318" cy="125" rx="74" ry="11" fill="url(#gzkPool)"/>
+<g class="tch-device">
+<path d="M347.1 12.2 358.1 17.2 363.1 109.0 353.1 113.0Z" fill="url(#gzkSide)"/><g transform="matrix(1.050,-0.126,0.063,1.050,282,20)"><rect width="62" height="96" rx="7" fill="url(#gzkFace)"/><rect x=".5" y=".5" width="61" height="95" rx="6.5" fill="none" stroke="url(#gzkRim)" stroke-width="1.2"/><rect x="8" y="10" width="22" height="11" rx="1.5" fill="#ff5a6e" opacity="0.2"/><rect x="32" y="10" width="22" height="11" rx="1.5" fill="#38ff8b" opacity="0.5"/><rect x="8" y="23" width="22" height="11" rx="1.5" fill="#ff5a6e" opacity="0.3"/><rect x="32" y="23" width="22" height="11" rx="1.5" fill="#38ff8b" opacity="0.85"/><rect x="8" y="36" width="22" height="11" rx="1.5" fill="#ff5a6e" opacity="0.45"/><rect x="32" y="36" width="22" height="11" rx="1.5" fill="#38ff8b" opacity="0.6"/><rect x="8" y="49" width="22" height="11" rx="1.5" fill="#ff5a6e" opacity="0.7"/><rect x="32" y="49" width="22" height="11" rx="1.5" fill="#38ff8b" opacity="0.35"/><rect x="8" y="62" width="22" height="11" rx="1.5" fill="#ff5a6e" opacity="0.9"/><rect x="32" y="62" width="22" height="11" rx="1.5" fill="#38ff8b" opacity="0.25"/><rect x="8" y="75" width="22" height="11" rx="1.5" fill="#ff5a6e" opacity="0.4"/><rect x="32" y="75" width="22" height="11" rx="1.5" fill="#38ff8b" opacity="0.3"/><rect x="7" y="35" width="48" height="13" rx="2" fill="none" stroke="#ffc94d" stroke-width="1.4"/></g>
+</g>
+<g class="tch-sparks" style="fill:var(--sb-glow)"><circle cx="372" cy="22" r="1.3" opacity=".8"/><circle cx="390" cy="60" r=".9" opacity=".5"/><circle cx="252" cy="108" r="1.1" opacity=".6"/><circle cx="196" cy="16" r=".8" opacity=".45"/></g>
+</svg></div>
+          <p>Cuánto se compró y cuánto se vendió en cada precio de la vela.</p>
+          <div class="tool-card-btn">🚧 En construcción</div>
+        </div>
+        </div>
+      </section>
+      <section class="gz skc-plate" id="gz-megalodon" data-rango="alfa" style="--rk:var(--rk-7)">
+        <header class="gz-head">
+          <img class="gz-tib" src="/assets/img/rangos/alfa.webp" alt="" width="900" height="487" loading="lazy" decoding="async">
+          <div class="gz-txt"><h3>Tiburón Megalodón</h3><p>El máximo nivel: todo sin candados.</p></div>
+          <div class="gz-vol"><b>$500.000 o más</b><span>operados en el mes</span></div>
+        </header>
+        <div class="tool-grid guarida-grid gz-3">
+        <div class="tool-card tc-premium guarida-tool guarida-soon" aria-disabled="true">
+          <div class="tool-card-head">
+            <div class="tool-card-num">22</div>
+            <div class="tool-card-headtitle"><span class="tool-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></span><h3>Mordida Final</h3></div>
+            <div class="tool-card-tag g-tag">🚧 EN CONSTRUCCIÓN</div>
+          </div>
+          <div class="tool-card-banner tc-holo" aria-hidden="true"><svg class="tch-art" viewBox="0 0 400 140" preserveAspectRatio="xMaxYMid slice" focusable="false"><defs>
+<linearGradient id="gmfFace" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:color-mix(in srgb,var(--sb-glow) 30%,#0b1226)"/><stop offset=".45" style="stop-color:#0b1328"/><stop offset="1" style="stop-color:#060a18"/></linearGradient>
+<linearGradient id="gmfSide" x1="0" y1="0" x2="1" y2="0"><stop offset="0" style="stop-color:#152446"/><stop offset="1" style="stop-color:#050812"/></linearGradient>
+<linearGradient id="gmfRim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:#e8f6ff;stop-opacity:.9"/><stop offset=".35" style="stop-color:var(--sb-glow);stop-opacity:.7"/><stop offset=".7" style="stop-color:#3a4a6e;stop-opacity:.6"/><stop offset="1" style="stop-color:var(--sb-glow);stop-opacity:.5"/></linearGradient>
+<linearGradient id="gmfKey" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:#22325a"/><stop offset="1" style="stop-color:#0c1430"/></linearGradient>
+<linearGradient id="gmfGlass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--sb-glow);stop-opacity:.22"/><stop offset="1" style="stop-color:var(--sb-glow);stop-opacity:.02"/></linearGradient>
+<linearGradient id="gmfTop" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:color-mix(in srgb,var(--sb-glow) 75%,#fff)"/><stop offset="1" style="stop-color:var(--sb-glow);stop-opacity:.55"/></linearGradient>
+<linearGradient id="gmfShine" x1="0" y1="0" x2="1" y2="0"><stop offset="0" style="stop-color:#fff;stop-opacity:0"/><stop offset=".5" style="stop-color:#fff;stop-opacity:.16"/><stop offset="1" style="stop-color:#fff;stop-opacity:0"/></linearGradient>
+<linearGradient id="gmfArea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--sb-glow);stop-opacity:.28"/><stop offset="1" style="stop-color:var(--sb-glow);stop-opacity:0"/></linearGradient>
+<radialGradient id="gmfOrb" cx=".35" cy=".3" r=".75"><stop offset="0" style="stop-color:color-mix(in srgb,var(--sb-glow) 55%,#fff);stop-opacity:.75"/><stop offset=".35" style="stop-color:color-mix(in srgb,var(--sb-glow) 35%,#0b1328)"/><stop offset="1" style="stop-color:#060a18"/></radialGradient>
+<linearGradient id="gmfFade" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".45" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff"/></linearGradient>
+<mask id="gmfLeft"><rect width="400" height="140" fill="url(#gmfFade)"/></mask>
+<radialGradient id="gmfPool" cx=".5" cy=".5" r=".5"><stop offset="0" style="stop-color:var(--sb-glow);stop-opacity:.55"/><stop offset="1" style="stop-color:var(--sb-glow);stop-opacity:0"/></radialGradient>
+<filter id="gmfBlur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.2"/></filter>
+</defs>
+<g class="tch-floor" mask="url(#gmfLeft)" fill="none" style="stroke:var(--sb-glow)" stroke-width=".6">
+<path opacity=".35" d="M0 104H400"/><path opacity=".22" d="M0 116H400"/><path opacity=".14" d="M0 132H400"/>
+<path opacity=".18" d="M310 96 120 140M310 96 210 140M310 96 300 140M310 96 390 140M310 96 480 140M310 96 30 140"/>
+</g>
+<g class="tch-chart" mask="url(#gmfLeft)">
+<path d="M6 88 L30 82 L54 86 L78 72 L102 76 L126 64 L150 66 L174 50 L198 46 L230 30 L230 106 L6 106Z" fill="url(#gmfArea)"/>
+<polyline points="6,88 30,82 54,86 78,72 102,76 126,64 150,66 174,50 198,46 230,30" fill="none" style="stroke:var(--sb-glow)" stroke-width="5" opacity=".45" filter="url(#gmfBlur)"/>
+<polyline points="6,88 30,82 54,86 78,72 102,76 126,64 150,66 174,50 198,46 230,30" fill="none" style="stroke:color-mix(in srgb,var(--sb-glow) 70%,#fff)" stroke-width="1.6" stroke-linejoin="round"/>
+<path d="M0 30H240" stroke="#e8f6ff" stroke-width=".9" stroke-dasharray="4 3" opacity=".6"/><circle cx="230" cy="30" r="8" style="fill:var(--sb-glow)" opacity=".35"/><circle cx="230" cy="30" r="2.6" fill="#e8f6ff"/></g>
+<ellipse class="tch-pool" cx="318" cy="125" rx="74" ry="11" fill="url(#gmfPool)"/>
+<g class="tch-device">
+<ellipse cx="320" cy="108" rx="58" ry="14" fill="url(#gmfSide)"/><rect x="262" y="92" width="116" height="16" fill="url(#gmfSide)"/><ellipse cx="320" cy="92" rx="58" ry="14" fill="url(#gmfFace)" stroke="url(#gmfRim)" stroke-width="1.1"/><ellipse cx="320" cy="90" rx="40" ry="9.5" fill="url(#gmfSide)"/><rect x="280" y="70" width="80" height="20" fill="url(#gmfSide)"/><ellipse cx="320" cy="70" rx="40" ry="9.5" fill="url(#gmfTop)" stroke="#e8f6ff" stroke-opacity=".6" stroke-width=".8"/><ellipse cx="320" cy="70" rx="40" ry="9.5" style="fill:var(--sb-glow)" opacity=".5" filter="url(#gmfBlur)"/><rect x="280" y="70" width="6" height="20" fill="#fff" opacity=".08"/><path d="M324 14 304 46H318L312 66 336 32H322Z" style="fill:var(--sb-glow)" opacity=".45" filter="url(#gmfBlur)"/><path d="M324 14 304 46H318L312 66 336 32H322Z" fill="url(#gmfTop)" stroke="#e8f6ff" stroke-width=".9" stroke-linejoin="round"/>
+</g>
+<g class="tch-sparks" style="fill:var(--sb-glow)"><circle cx="372" cy="22" r="1.3" opacity=".8"/><circle cx="390" cy="60" r=".9" opacity=".5"/><circle cx="252" cy="108" r="1.1" opacity=".6"/><circle cx="196" cy="16" r=".8" opacity=".45"/></g>
+</svg></div>
+          <p>El súper indicador máximo y un botón para abrir la operación en Bitunix en un clic.</p>
+          <div class="tool-card-btn">🚧 En construcción</div>
+        </div>
+        <div class="tool-card tc-premium guarida-tool guarida-soon" aria-disabled="true">
+          <div class="tool-card-head">
+            <div class="tool-card-num">23</div>
+            <div class="tool-card-headtitle"><span class="tool-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 9V3M12 21v-6M9 12H3M21 12h-6"/></svg></span><h3>Lectura Completa</h3></div>
+            <div class="tool-card-tag g-tag">🚧 EN CONSTRUCCIÓN</div>
+          </div>
+          <div class="tool-card-banner tc-holo tl-h2" aria-hidden="true"><svg class="tch-art" viewBox="0 0 400 140" preserveAspectRatio="xMaxYMid slice" focusable="false"><defs>
+<linearGradient id="gzlFace" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:color-mix(in srgb,var(--sb-glow) 30%,#0b1226)"/><stop offset=".45" style="stop-color:#0b1328"/><stop offset="1" style="stop-color:#060a18"/></linearGradient>
+<linearGradient id="gzlSide" x1="0" y1="0" x2="1" y2="0"><stop offset="0" style="stop-color:#152446"/><stop offset="1" style="stop-color:#050812"/></linearGradient>
+<linearGradient id="gzlRim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:#e8f6ff;stop-opacity:.9"/><stop offset=".35" style="stop-color:var(--sb-glow);stop-opacity:.7"/><stop offset=".7" style="stop-color:#3a4a6e;stop-opacity:.6"/><stop offset="1" style="stop-color:var(--sb-glow);stop-opacity:.5"/></linearGradient>
+<linearGradient id="gzlCloud" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#00e5a0" stop-opacity=".38"/><stop offset="1" stop-color="#00e5a0" stop-opacity=".06"/></linearGradient>
+<linearGradient id="gzlFade" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".45" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff"/></linearGradient>
+<mask id="gzlLeft"><rect width="400" height="140" fill="url(#gzlFade)"/></mask>
+<radialGradient id="gzlPool" cx=".5" cy=".5" r=".5"><stop offset="0" style="stop-color:var(--sb-glow);stop-opacity:.55"/><stop offset="1" style="stop-color:var(--sb-glow);stop-opacity:0"/></radialGradient>
+</defs>
+<g class="tch-floor" mask="url(#gzlLeft)" fill="none" style="stroke:var(--sb-glow)" stroke-width=".6">
+<path opacity=".35" d="M0 104H400"/><path opacity=".22" d="M0 116H400"/><path opacity=".14" d="M0 132H400"/>
+<path opacity=".18" d="M310 96 120 140M310 96 210 140M310 96 300 140M310 96 390 140M310 96 480 140M310 96 30 140"/>
+</g>
+<g class="tch-chart" mask="url(#gzlLeft)">
+<polyline points="6,84 34,74 58,82 84,64 112,72 138,56 164,68 192,52 220,58 250,42" fill="none" style="stroke:color-mix(in srgb,var(--sb-glow) 70%,#fff)" stroke-width="1.8" stroke-linejoin="round"/><g fill="#38ff8b"><circle cx="58" cy="82" r="3"/><circle cx="138" cy="56" r="3"/><circle cx="220" cy="58" r="3"/></g><path d="M58 82L138 56L220 58" fill="none" stroke="#38ff8b" stroke-dasharray="3 3" opacity=".6"/>
+</g>
+<ellipse class="tch-pool" cx="318" cy="125" rx="74" ry="11" fill="url(#gzlPool)"/>
+<g class="tch-device">
+<path d="M320 60L282 32M320 60L362 30M320 60L372 74M320 60L334 104M320 60L278 90" style="stroke:var(--sb-glow)" stroke-width="1.6" opacity=".75"/><circle cx="320" cy="62" r="20" fill="url(#gzlFace)" stroke="url(#gzlRim)" stroke-width="1.8"/><path d="M311 62l6 6 12-13" fill="none" stroke="#38ff8b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><g fill="url(#gzlSide)" stroke="url(#gzlRim)" stroke-width="1.4"><circle cx="280" cy="30" r="10"/><circle cx="364" cy="28" r="10"/><circle cx="374" cy="75" r="10"/><circle cx="335" cy="106" r="9"/><circle cx="276" cy="92" r="10"/></g><g style="fill:var(--sb-glow)"><circle cx="280" cy="30" r="3.4"/><circle cx="364" cy="28" r="3.4"/><circle cx="374" cy="75" r="3.4"/><circle cx="335" cy="106" r="3.200"/><circle cx="276" cy="92" r="3.4"/></g>
+</g>
+<g class="tch-sparks" style="fill:var(--sb-glow)"><circle cx="372" cy="22" r="1.3" opacity=".8"/><circle cx="390" cy="60" r=".9" opacity=".5"/><circle cx="252" cy="108" r="1.1" opacity=".6"/><circle cx="196" cy="16" r=".8" opacity=".45"/></g>
+</svg></div>
+          <p>La Lectura del Mercado con todos los datos juntos, sin candados.</p>
+          <div class="tool-card-btn">🚧 En construcción</div>
+        </div>
+        <div class="tool-card tc-premium guarida-tool guarida-soon" aria-disabled="true">
+          <div class="tool-card-head">
+            <div class="tool-card-num">24</div>
+            <div class="tool-card-headtitle"><span class="tool-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4M12 9v3"/></svg></span><h3>Alertas de Ballenas</h3></div>
+            <div class="tool-card-tag g-tag">🚧 EN CONSTRUCCIÓN</div>
+          </div>
+          <div class="tool-card-banner tc-holo tl-h2" aria-hidden="true"><svg class="tch-art" viewBox="0 0 400 140" preserveAspectRatio="xMaxYMid slice" focusable="false"><defs>
+<linearGradient id="gzmFace" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:color-mix(in srgb,var(--sb-glow) 30%,#0b1226)"/><stop offset=".45" style="stop-color:#0b1328"/><stop offset="1" style="stop-color:#060a18"/></linearGradient>
+<linearGradient id="gzmSide" x1="0" y1="0" x2="1" y2="0"><stop offset="0" style="stop-color:#152446"/><stop offset="1" style="stop-color:#050812"/></linearGradient>
+<linearGradient id="gzmRim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:#e8f6ff;stop-opacity:.9"/><stop offset=".35" style="stop-color:var(--sb-glow);stop-opacity:.7"/><stop offset=".7" style="stop-color:#3a4a6e;stop-opacity:.6"/><stop offset="1" style="stop-color:var(--sb-glow);stop-opacity:.5"/></linearGradient>
+<linearGradient id="gzmCloud" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#00e5a0" stop-opacity=".38"/><stop offset="1" stop-color="#00e5a0" stop-opacity=".06"/></linearGradient>
+<linearGradient id="gzmFade" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".45" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff"/></linearGradient>
+<mask id="gzmLeft"><rect width="400" height="140" fill="url(#gzmFade)"/></mask>
+<radialGradient id="gzmPool" cx=".5" cy=".5" r=".5"><stop offset="0" style="stop-color:var(--sb-glow);stop-opacity:.55"/><stop offset="1" style="stop-color:var(--sb-glow);stop-opacity:0"/></radialGradient>
+</defs>
+<g class="tch-floor" mask="url(#gzmLeft)" fill="none" style="stroke:var(--sb-glow)" stroke-width=".6">
+<path opacity=".35" d="M0 104H400"/><path opacity=".22" d="M0 116H400"/><path opacity=".14" d="M0 132H400"/>
+<path opacity=".18" d="M310 96 120 140M310 96 210 140M310 96 300 140M310 96 390 140M310 96 480 140M310 96 30 140"/>
+</g>
+<g class="tch-chart" mask="url(#gzmLeft)">
+<path d="M22 67V97" stroke="#9fb3d8" stroke-width="1.2"/><rect x="17" y="74" width="10" height="16" rx="1" fill="#38ff8b"/><path d="M54 59V87" stroke="#9fb3d8" stroke-width="1.2"/><rect x="49" y="66" width="10" height="14" rx="1" fill="#38ff8b"/><path d="M86 63V95" stroke="#9fb3d8" stroke-width="1.2"/><rect x="81" y="70" width="10" height="18" rx="1" fill="#ff5a6e"/><path d="M118 51V85" stroke="#9fb3d8" stroke-width="1.2"/><rect x="113" y="58" width="10" height="20" rx="1" fill="#38ff8b"/><path d="M150 43V71" stroke="#9fb3d8" stroke-width="1.2"/><rect x="145" y="50" width="10" height="14" rx="1" fill="#38ff8b"/><path d="M182 47V77" stroke="#9fb3d8" stroke-width="1.2"/><rect x="177" y="54" width="10" height="16" rx="1" fill="#ff5a6e"/><path d="M214 33V65" stroke="#9fb3d8" stroke-width="1.2"/><rect x="209" y="40" width="10" height="18" rx="1" fill="#38ff8b"/><circle cx="86" cy="100" r="12" fill="#ff5a6e" fill-opacity=".28" stroke="#ff5a6e" stroke-width="1.4"/><circle cx="214" cy="26" r="10" fill="#38ff8b" fill-opacity=".28" stroke="#38ff8b" stroke-width="1.4"/>
+</g>
+<ellipse class="tch-pool" cx="318" cy="125" rx="74" ry="11" fill="url(#gzmPool)"/>
+<g class="tch-device">
+<path d="M320 26C340 26 346 42 346 58C346 76 352 82 358 88H282C288 82 294 76 294 58C294 42 300 26 320 26Z" fill="url(#gzmFace)" stroke="url(#gzmRim)" stroke-width="1.6"/><path d="M310 94A10 10 0 0 0 330 94Z" style="fill:var(--sb-glow)" opacity=".85"/><path d="M320 26V18" style="stroke:color-mix(in srgb,var(--sb-glow) 70%,#fff)" stroke-width="4" stroke-linecap="round"/><path d="M364 34A34 34 0 0 1 368 60M276 34A34 34 0 0 0 272 60" fill="none" style="stroke:color-mix(in srgb,var(--sb-glow) 70%,#fff)" stroke-width="2.4" stroke-linecap="round" opacity=".8"/><circle cx="348" cy="34" r="11" fill="#ff5a6e"/><path d="M348 28V35" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><circle cx="348" cy="39.500" r="1.600" fill="#fff"/>
+</g>
+<g class="tch-sparks" style="fill:var(--sb-glow)"><circle cx="372" cy="22" r="1.3" opacity=".8"/><circle cx="390" cy="60" r=".9" opacity=".5"/><circle cx="252" cy="108" r="1.1" opacity=".6"/><circle cx="196" cy="16" r=".8" opacity=".45"/></g>
+</svg></div>
+          <p>Aviso por Telegram cuando se mueve una ballena o hay una liquidación grande.</p>
+          <div class="tool-card-btn">🚧 En construcción</div>
+        </div>
+        </div>
+      </section>
+      <section class="gz gz-lab skc-plate" id="gz-laboratorio">
+        <header class="gz-head">
+          <span class="gz-tib gz-gratis" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3"/><path d="M7.500 15h9"/></svg></span>
+          <div class="gz-txt"><h3>Zona de pruebas</h3><p>Aquí se prueba cada herramienta antes de pasarla a su tiburón.</p></div>
+        </header>
+        <div class="tool-grid guarida-grid gz-1">
         <button type="button" class="tool-card tc-premium guarida-tool guarida-caja" data-guarida-vista="laboratorio">
           <div class="tool-card-head">
-            <div class="tool-card-num">4</div>
+            <div class="tool-card-num">★</div>
             <div class="tool-card-headtitle"><span class="tool-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3"/><path d="M7.5 15h9"/></svg></span><h3>Laboratorio Submarino</h3></div>
             <div class="tool-card-tag g-tag">EN PRUEBAS</div>
           </div>
@@ -2626,47 +3360,8 @@
           <p>Todo lo que estamos probando: los indicadores y los mapas de liquidación.</p>
           <div class="tool-card-btn"><span class="g-on">Entrar →</span><span class="g-off">🚧 En construcción</span></div>
         </button>
-        <div class="tool-card tc-premium guarida-tool guarida-soon" aria-disabled="true">
-          <div class="tool-card-head">
-            <div class="tool-card-num">5</div>
-            <div class="tool-card-headtitle"><span class="tool-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></span><h3>Mordida Final</h3></div>
-            <div class="tool-card-tag g-tag">EN CONSTRUCCIÓN</div>
-          </div>
-          <div class="tool-card-sub">🔒 TIBURÓN MEGALODÓN · $500.000</div>
-          <div class="tool-card-banner tc-holo" aria-hidden="true"><svg class="tch-art" viewBox="0 0 400 140" preserveAspectRatio="xMaxYMid slice" focusable="false"><defs>
-<linearGradient id="gmfFace" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:color-mix(in srgb,var(--sb-glow) 30%,#0b1226)"/><stop offset=".45" style="stop-color:#0b1328"/><stop offset="1" style="stop-color:#060a18"/></linearGradient>
-<linearGradient id="gmfSide" x1="0" y1="0" x2="1" y2="0"><stop offset="0" style="stop-color:#152446"/><stop offset="1" style="stop-color:#050812"/></linearGradient>
-<linearGradient id="gmfRim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:#e8f6ff;stop-opacity:.9"/><stop offset=".35" style="stop-color:var(--sb-glow);stop-opacity:.7"/><stop offset=".7" style="stop-color:#3a4a6e;stop-opacity:.6"/><stop offset="1" style="stop-color:var(--sb-glow);stop-opacity:.5"/></linearGradient>
-<linearGradient id="gmfKey" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:#22325a"/><stop offset="1" style="stop-color:#0c1430"/></linearGradient>
-<linearGradient id="gmfGlass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--sb-glow);stop-opacity:.22"/><stop offset="1" style="stop-color:var(--sb-glow);stop-opacity:.02"/></linearGradient>
-<linearGradient id="gmfTop" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:color-mix(in srgb,var(--sb-glow) 75%,#fff)"/><stop offset="1" style="stop-color:var(--sb-glow);stop-opacity:.55"/></linearGradient>
-<linearGradient id="gmfShine" x1="0" y1="0" x2="1" y2="0"><stop offset="0" style="stop-color:#fff;stop-opacity:0"/><stop offset=".5" style="stop-color:#fff;stop-opacity:.16"/><stop offset="1" style="stop-color:#fff;stop-opacity:0"/></linearGradient>
-<linearGradient id="gmfArea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--sb-glow);stop-opacity:.28"/><stop offset="1" style="stop-color:var(--sb-glow);stop-opacity:0"/></linearGradient>
-<radialGradient id="gmfOrb" cx=".35" cy=".3" r=".75"><stop offset="0" style="stop-color:color-mix(in srgb,var(--sb-glow) 55%,#fff);stop-opacity:.75"/><stop offset=".35" style="stop-color:color-mix(in srgb,var(--sb-glow) 35%,#0b1328)"/><stop offset="1" style="stop-color:#060a18"/></radialGradient>
-<linearGradient id="gmfFade" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".45" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff"/></linearGradient>
-<mask id="gmfLeft"><rect width="400" height="140" fill="url(#gmfFade)"/></mask>
-<radialGradient id="gmfPool" cx=".5" cy=".5" r=".5"><stop offset="0" style="stop-color:var(--sb-glow);stop-opacity:.55"/><stop offset="1" style="stop-color:var(--sb-glow);stop-opacity:0"/></radialGradient>
-<filter id="gmfBlur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.2"/></filter>
-</defs>
-<g class="tch-floor" mask="url(#gmfLeft)" fill="none" style="stroke:var(--sb-glow)" stroke-width=".6">
-<path opacity=".35" d="M0 104H400"/><path opacity=".22" d="M0 116H400"/><path opacity=".14" d="M0 132H400"/>
-<path opacity=".18" d="M310 96 120 140M310 96 210 140M310 96 300 140M310 96 390 140M310 96 480 140M310 96 30 140"/>
-</g>
-<g class="tch-chart" mask="url(#gmfLeft)">
-<path d="M6 88 L30 82 L54 86 L78 72 L102 76 L126 64 L150 66 L174 50 L198 46 L230 30 L230 106 L6 106Z" fill="url(#gmfArea)"/>
-<polyline points="6,88 30,82 54,86 78,72 102,76 126,64 150,66 174,50 198,46 230,30" fill="none" style="stroke:var(--sb-glow)" stroke-width="5" opacity=".45" filter="url(#gmfBlur)"/>
-<polyline points="6,88 30,82 54,86 78,72 102,76 126,64 150,66 174,50 198,46 230,30" fill="none" style="stroke:color-mix(in srgb,var(--sb-glow) 70%,#fff)" stroke-width="1.6" stroke-linejoin="round"/>
-<path d="M0 30H240" stroke="#e8f6ff" stroke-width=".9" stroke-dasharray="4 3" opacity=".6"/><circle cx="230" cy="30" r="8" style="fill:var(--sb-glow)" opacity=".35"/><circle cx="230" cy="30" r="2.6" fill="#e8f6ff"/></g>
-<ellipse class="tch-pool" cx="318" cy="125" rx="74" ry="11" fill="url(#gmfPool)"/>
-<g class="tch-device">
-<ellipse cx="320" cy="108" rx="58" ry="14" fill="url(#gmfSide)"/><rect x="262" y="92" width="116" height="16" fill="url(#gmfSide)"/><ellipse cx="320" cy="92" rx="58" ry="14" fill="url(#gmfFace)" stroke="url(#gmfRim)" stroke-width="1.1"/><ellipse cx="320" cy="90" rx="40" ry="9.5" fill="url(#gmfSide)"/><rect x="280" y="70" width="80" height="20" fill="url(#gmfSide)"/><ellipse cx="320" cy="70" rx="40" ry="9.5" fill="url(#gmfTop)" stroke="#e8f6ff" stroke-opacity=".6" stroke-width=".8"/><ellipse cx="320" cy="70" rx="40" ry="9.5" style="fill:var(--sb-glow)" opacity=".5" filter="url(#gmfBlur)"/><rect x="280" y="70" width="6" height="20" fill="#fff" opacity=".08"/><path d="M324 14 304 46H318L312 66 336 32H322Z" style="fill:var(--sb-glow)" opacity=".45" filter="url(#gmfBlur)"/><path d="M324 14 304 46H318L312 66 336 32H322Z" fill="url(#gmfTop)" stroke="#e8f6ff" stroke-width=".9" stroke-linejoin="round"/>
-</g>
-<g class="tch-sparks" style="fill:var(--sb-glow)"><circle cx="372" cy="22" r="1.3" opacity=".8"/><circle cx="390" cy="60" r=".9" opacity=".5"/><circle cx="252" cy="108" r="1.1" opacity=".6"/><circle cx="196" cy="16" r=".8" opacity=".45"/></g>
-</svg></div>
-          <p>El súper indicador máximo y un botón para abrir la operación en Bitunix en un clic.</p>
-          <div class="tool-card-btn">🚧 En construcción</div>
         </div>
-      </div>
+      </section>
       <div class="calc-disclaimer" style="margin-top:18px">
         🚧 La Guarida está en construcción: ya puedes ver qué desbloquea cada tiburón, pero las herramientas todavía no están abiertas. Mientras tanto, sigue tu racha y tu progreso en <b>Tu Rango</b>.
       </div>
@@ -2874,7 +3569,7 @@
             <div class="tool-card-headtitle"><span class="tool-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12c2.5-5 5-5 7.5 0s5 5 7.5 0 3.5-4 5-2"/><circle cx="6" cy="16" r="1.2" fill="currentColor"/><circle cx="17" cy="7.5" r="1.2" fill="currentColor"/></svg></span><h3>VMC</h3></div>
             <div class="tool-card-tag g-tag">EN PRUEBAS</div>
           </div>
-          <div class="tool-card-sub">🔒 TIBURÓN POR DEFINIR</div>
+          <div class="tool-card-sub">🔒 TIBURÓN GRAN BLANCO · $300.000</div>
           <div class="tool-card-banner tc-holo tl-h2" aria-hidden="true"><svg class="tch-art" viewBox="0 0 400 140" preserveAspectRatio="xMaxYMid slice" focusable="false"><defs>
 <linearGradient id="gvmFace" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:color-mix(in srgb,var(--sb-glow) 30%,#0b1226)"/><stop offset=".45" style="stop-color:#0b1328"/><stop offset="1" style="stop-color:#060a18"/></linearGradient>
 <linearGradient id="gvmSide" x1="0" y1="0" x2="1" y2="0"><stop offset="0" style="stop-color:#152446"/><stop offset="1" style="stop-color:#050812"/></linearGradient>
@@ -2912,7 +3607,7 @@
             <div class="tool-card-headtitle"><span class="tool-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="6" y1="4" x2="6" y2="20"/><rect x="4" y="8" width="4" height="7" rx="1"/><line x1="13" y1="3" x2="13" y2="17"/><rect x="11" y="6" width="4" height="6" rx="1"/><path d="M17 7h4M17 13h4M17 19h4" stroke-dasharray="1.5 2"/></svg></span><h3>Matrix</h3></div>
             <div class="tool-card-tag g-tag">EN PRUEBAS</div>
           </div>
-          <div class="tool-card-sub">🔒 TIBURÓN POR DEFINIR</div>
+          <div class="tool-card-sub">🔒 TIBURÓN BALLENA · $400.000</div>
           <div class="tool-card-banner tc-holo tl-h2" aria-hidden="true"><svg class="tch-art" viewBox="0 0 400 140" preserveAspectRatio="xMaxYMid slice" focusable="false"><defs>
 <linearGradient id="gmxFace" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:color-mix(in srgb,var(--sb-glow) 30%,#0b1226)"/><stop offset=".45" style="stop-color:#0b1328"/><stop offset="1" style="stop-color:#060a18"/></linearGradient>
 <linearGradient id="gmxSide" x1="0" y1="0" x2="1" y2="0"><stop offset="0" style="stop-color:#152446"/><stop offset="1" style="stop-color:#050812"/></linearGradient>
@@ -2960,7 +3655,7 @@
             <div class="tool-card-headtitle"><span class="tool-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg></span><h3>Zonas de Carnada</h3></div>
             <div class="tool-card-tag g-tag">EN PRUEBAS</div>
           </div>
-          <div class="tool-card-sub">🔒 TIBURÓN POR DEFINIR</div>
+          <div class="tool-card-sub">🔒 TIBURÓN GRAN BLANCO · $300.000</div>
           <div class="tool-card-banner tc-holo tl-h2" aria-hidden="true"><svg class="tch-art" viewBox="0 0 400 140" preserveAspectRatio="xMaxYMid slice" focusable="false"><defs>
 <linearGradient id="gzcFace" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:color-mix(in srgb,var(--sb-glow) 30%,#0b1226)"/><stop offset=".45" style="stop-color:#0b1328"/><stop offset="1" style="stop-color:#060a18"/></linearGradient>
 <linearGradient id="gzcSide" x1="0" y1="0" x2="1" y2="0"><stop offset="0" style="stop-color:#152446"/><stop offset="1" style="stop-color:#050812"/></linearGradient>
@@ -2993,7 +3688,7 @@
             <div class="tool-card-headtitle"><span class="tool-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7c2-1.5 4-1.5 6 0s4 1.5 6 0 4-1.5 6 0"/><path d="M3 12c2-1.5 4-1.5 6 0s4 1.5 6 0 4-1.5 6 0"/><path d="M3 17c2-1.5 4-1.5 6 0s4 1.5 6 0 4-1.5 6 0"/></svg></span><h3>Marea de Liquidaciones</h3></div>
             <div class="tool-card-tag g-tag">EN PRUEBAS</div>
           </div>
-          <div class="tool-card-sub">🔒 TIBURÓN POR DEFINIR</div>
+          <div class="tool-card-sub">🔒 TIBURÓN GRAN BLANCO · $300.000</div>
           <div class="tool-card-banner tc-holo tl-h2" aria-hidden="true"><svg class="tch-art" viewBox="0 0 400 140" preserveAspectRatio="xMaxYMid slice" focusable="false"><defs>
 <linearGradient id="gmrFace" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:color-mix(in srgb,var(--sb-glow) 30%,#0b1226)"/><stop offset=".45" style="stop-color:#0b1328"/><stop offset="1" style="stop-color:#060a18"/></linearGradient>
 <linearGradient id="gmrSide" x1="0" y1="0" x2="1" y2="0"><stop offset="0" style="stop-color:#152446"/><stop offset="1" style="stop-color:#050812"/></linearGradient>
@@ -3022,7 +3717,7 @@
             <div class="tool-card-headtitle"><span class="tool-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8c3 0 5 8 9 8s6-8 9-8"/><path d="M3 16c3 0 5-8 9-8s6 8 9 8"/></svg></span><h3>Corrientes Cruzadas</h3></div>
             <div class="tool-card-tag g-tag">EN PRUEBAS</div>
           </div>
-          <div class="tool-card-sub">🔒 TIBURÓN POR DEFINIR</div>
+          <div class="tool-card-sub">🔒 TIBURÓN GRAN BLANCO · $300.000</div>
           <div class="tool-card-banner tc-holo tl-h2" aria-hidden="true"><svg class="tch-art" viewBox="0 0 400 140" preserveAspectRatio="xMaxYMid slice" focusable="false"><defs>
 <linearGradient id="gccFace" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:color-mix(in srgb,var(--sb-glow) 30%,#0b1226)"/><stop offset=".45" style="stop-color:#0b1328"/><stop offset="1" style="stop-color:#060a18"/></linearGradient>
 <linearGradient id="gccSide" x1="0" y1="0" x2="1" y2="0"><stop offset="0" style="stop-color:#152446"/><stop offset="1" style="stop-color:#050812"/></linearGradient>
@@ -3051,7 +3746,7 @@
             <div class="tool-card-headtitle"><span class="tool-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v3"/><path d="M8.5 10a5 5 0 0 1 7 0"/><path d="M5.5 14a9 9 0 0 1 13 0"/><path d="M3 20l4-2 4 2 4-3 6 3"/></svg></span><h3>Ecosonda de Liquidez</h3></div>
             <div class="tool-card-tag g-tag">EN PRUEBAS</div>
           </div>
-          <div class="tool-card-sub">🔒 TIBURÓN POR DEFINIR</div>
+          <div class="tool-card-sub">🔒 TIBURÓN GRAN BLANCO · $300.000</div>
           <div class="tool-card-banner tc-holo tl-h2" aria-hidden="true"><svg class="tch-art" viewBox="0 0 400 140" preserveAspectRatio="xMaxYMid slice" focusable="false"><defs>
 <linearGradient id="gecFace" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:color-mix(in srgb,var(--sb-glow) 30%,#0b1226)"/><stop offset=".45" style="stop-color:#0b1328"/><stop offset="1" style="stop-color:#060a18"/></linearGradient>
 <linearGradient id="gecSide" x1="0" y1="0" x2="1" y2="0"><stop offset="0" style="stop-color:#152446"/><stop offset="1" style="stop-color:#050812"/></linearGradient>
@@ -4115,7 +4810,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2"></script>
 <script>window.SKC_PAGE = {"tools": ["panel-guarida", "livechart", "olfato", "journal", "brujula", "barreras", "ojo", "vmc", "matrix", "carnada", "marea", "corrientes", "ecosonda", "laboratorio"], "categories": ["rangos"], "indicadores": false, "home": false};</script>
 <!-- app-modules:script:start -->
-<script src="/assets/js/app/01-core-01-base.js?v=f7d70208"></script>
+<script src="/assets/js/app/01-core-01-base.js?v=22ad159f"></script>
 <script src="/assets/js/app/01b-core-utils.js?v=2d09730b"></script>
 <script src="/assets/js/app/03b-core-frases.js?v=9c0e7738"></script>
 <script src="/assets/js/app/04-core-02-buscador.js?v=64d8c8bf"></script>

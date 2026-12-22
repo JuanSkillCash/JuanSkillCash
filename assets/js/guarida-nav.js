@@ -14,10 +14,9 @@ if(window.top !== window){ document.documentElement.classList.add('gn-embed'); r
 // g = caja donde vive (mismo orden que La Guarida). Las flechas pasan solo entre las de la misma caja.
 const CAJAS = { guarida: ['La Guarida', ''], ind: ['Indicadores', '#laboratorio-indicadores'], map: ['Mapas de liquidación', '#laboratorio-mapas'] };
 const TOOLS = [
-  { g: 'guarida', n: '★', name: 'Panel de La Guarida', href: '/herramientas/panel-guarida' },
   { g: 'guarida', n: 1, name: 'Gráfico Pro', href: '/herramientas/grafico-pro' },
-  { g: 'guarida', n: 2, name: 'Olfato del Cazador', href: '/herramientas/olfato' },
-  { g: 'guarida', n: 5, name: 'Mordida Final', href: null },
+  { g: 'guarida', n: 3, name: 'Olfato del Cazador', href: '/herramientas/olfato' },
+  { g: 'guarida', n: 4, name: 'Panel de La Guarida', href: '/herramientas/panel-guarida' },
   { g: 'ind', n: 1, name: 'Brújula del Océano', href: '/herramientas/brujula-del-oceano' },
   { g: 'ind', n: 2, name: 'Barreras de Coral', href: '/herramientas/barreras-de-coral' },
   { g: 'ind', n: 3, name: 'Ojo del Depredador', href: '/herramientas/ojo-del-depredador' },

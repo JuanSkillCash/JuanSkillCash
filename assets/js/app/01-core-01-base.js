@@ -250,17 +250,24 @@ function guaridaVista(v){
 }
 function guaridaSube(){ // un paso atras dentro de La Guarida; false = ya estaba en la pantalla principal
   const v = guaridaActual(); if(!v || categoryDetailView.dataset.activeCategory !== 'rangos') return false;
-  if(history.state && history.state.skillcashDepth === 'guarida'){ history.back(); return true; }
-  const padre = GUARIDA_VISTAS[v][1];
-  replaceRoute(history.state, guaridaRuta(padre)); guaridaVista(padre);
+  const padre = GUARIDA_VISTAS[v][1], st = history.state, dentro = !!st && st.skillcashDepth === 'guarida';
+  if(dentro && st.de === padre){ history.back(); return true; }
+  // se entro directo a la caja desde la pantalla principal: sube a la pantalla que dice el boton
+  replaceRoute(dentro ? { skillcashDepth: 'guarida', de: '' } : st, guaridaRuta(padre)); guaridaVista(padre);
   if(!padre) setPageTitle(CATEGORY_LABELS.rangos);
   window.scrollTo({ top: 0 });
   return true;
 }
+let guaridaScroll = 0; // por donde iba en la pantalla principal, para volver al mismo tiburon
+document.querySelectorAll('.gz-chip[data-gz]').forEach(btn => btn.addEventListener('click', () => {
+  const z = document.getElementById('gz-' + btn.dataset.gz);
+  if(z) z.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+}));
 document.querySelectorAll('[data-guarida-vista]').forEach(btn => btn.addEventListener('click', async () => {
   if(!(await guaridaToolAllowed())) return;
-  const v = btn.dataset.guaridaVista;
-  pushRoute({ skillcashDepth: 'guarida' }, guaridaRuta(v)); guaridaVista(v);
+  const v = btn.dataset.guaridaVista, de = guaridaActual();
+  if(!de) guaridaScroll = window.scrollY;
+  pushRoute({ skillcashDepth: 'guarida', de }, guaridaRuta(v)); guaridaVista(v);
   window.scrollTo({ top: 0 });
 }));
 function updateWipLockVisuals(){
@@ -269,8 +276,8 @@ function updateWipLockVisuals(){
     const open = !isWipLockedForCurrentUser('guarida-herramientas');
     gSec.classList.toggle('guarida-unlocked', open);
     const cnt = document.getElementById('guaridaCounter');
-    const tot = gSec.querySelectorAll('.guarida-tool:not(.guarida-caja)').length;
-    if(cnt) cnt.textContent = open ? gSec.querySelectorAll('.guarida-lista').length + ' listas · ' + gSec.querySelectorAll('.guarida-tool:not(.guarida-soon):not(.guarida-lista):not(.guarida-caja):not([data-open-lab])').length + ' en el laboratorio' : '0 / ' + tot + ' · en construcción';
+    const n = q => gSec.querySelectorAll('.gz .guarida-tool' + q).length;
+    if(cnt) cnt.textContent = n('.guarida-lista') + ' listas · ' + n('.guarida-prueba') + ' en pruebas · ' + n('.guarida-soon') + ' en construcción';
   }
   WIP_OWNER_ONLY_CATEGORIES.forEach(cat => {
     const locked = isWipLockedForCurrentUser(cat);
@@ -387,7 +394,8 @@ function showCategoryDetail(cat){
   // maneja su propio ocultamiento) siempre se arranca mostrando el índice, nunca la última guía
   // que se hubiera quedado abierta de una visita anterior
   if(cat === 'guias' && enteringFromOverview && typeof window.showGuiasIndex === 'function') window.showGuiasIndex();
-  if(!suppressInitialScroll) categoryDetailView.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  if(cat === 'rangos' && closingFromPopstate && guaridaScroll && !guaridaActual()){ window.scrollTo(0, guaridaScroll); guaridaScroll = 0; }
+  else if(!suppressInitialScroll) categoryDetailView.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 function showCategoryOverview(){
   // en una pagina propia (ver skcPageHas) el inicio vive en la pagina completa
