@@ -1,0 +1,25 @@
+name: Diagnostico fuentes del calendario
+
+# TEMPORAL: comprueba desde GitHub que fuentes responden. Solo lee; no escribe en ninguna parte.
+on:
+  workflow_dispatch: {}
+  push:
+    branches: ["claude/**"]
+    paths: [".github/workflows/debug-fuentes-calendario.yml", "scripts/debug_fuentes_calendario.py"]
+
+permissions:
+  contents: read
+
+jobs:
+  diagnose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install --no-cache-dir requests
+      - run: python scripts/debug_fuentes_calendario.py
+        env:
+          FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
