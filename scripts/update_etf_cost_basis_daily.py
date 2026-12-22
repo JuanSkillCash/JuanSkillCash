@@ -124,8 +124,10 @@ def _precio_blockchain_info() -> dict:
 
 
 def _precio_binance() -> dict:
-    """Respaldo: cierres diarios de BTC en Binance (servidor publico de datos, sin llave) desde dic-2023, un mes
-    antes de que existieran los ETFs."""
+    """Respaldo: precio diario de BTC en Binance (servidor publico de datos, sin llave) desde dic-2023, un mes
+    antes de que existieran los ETFs. Se usa la APERTURA (00:00 UTC), no el cierre: es lo que equivale al valor que
+    blockchain.info le pone a cada fecha. Comprobado el 22-dic-2026 rehaciendo la serie: con la apertura el total de
+    BTC queda a 0,2% del de blockchain.info; con el cierre se aleja 2,8% y la grafica saltaria al cambiar de fuente."""
     out, desde = {}, int(datetime(2023, 12, 1, tzinfo=timezone.utc).timestamp() * 1000)
     while True:
         resp = requests.get(
@@ -137,7 +139,7 @@ def _precio_binance() -> dict:
             raise RuntimeError(f"Binance respondio {resp.status_code}: {resp.text[:300]}")
         velas = resp.json()
         for v in velas:
-            out[datetime.fromtimestamp(v[0] / 1000, tz=timezone.utc).date().isoformat()] = float(v[4])
+            out[datetime.fromtimestamp(v[0] / 1000, tz=timezone.utc).date().isoformat()] = float(v[1])
         if len(velas) < 1000:
             return out
         desde = velas[-1][0] + 86_400_000
@@ -154,7 +156,7 @@ def fetch_btc_price_history() -> dict:
             log.warning(f"blockchain.info solo trajo {len(precios)} dias")
         except Exception as err:
             log.warning(f"precio de BTC: {str(err)[:160]}")
-    log.warning("blockchain.info no responde: se usa el cierre diario de Binance")
+    log.warning("blockchain.info no responde: se usa el precio diario de Binance")
     return _precio_binance()
 
 
