@@ -18,8 +18,35 @@ const telegramCheckBtn = document.getElementById('telegramCheckBtn');
 const telegramCheckMsg = document.getElementById('telegramCheckMsg');
 const telegramDisconnectBtn = document.getElementById('telegramDisconnectBtn');
 
+/* ---- lo ultimo que se supo de las conexiones se guarda en el navegador (solo el estado, ningun dato de la cuenta): al recargar, las
+   pildoras salen de una vez como estaban (lo pinta un script chiquito junto a ellas en index.html) y luego se confirma con la base ---- */
+const SKC_CONEX_KEY = 'skc-conexiones';
+function skcGuardaConexion(clave, valor){
+  try{
+    if(!currentUser){ localStorage.removeItem(SKC_CONEX_KEY); return; }
+    let c = JSON.parse(localStorage.getItem(SKC_CONEX_KEY) || 'null');
+    if(!c || c.id !== currentUser.id) c = { id: currentUser.id };
+    c[clave] = valor; localStorage.setItem(SKC_CONEX_KEY, JSON.stringify(c));
+  }catch(e){ /* sin localStorage: solo se pierde el pintado inmediato */ }
+}
+// "no hay usuario" puede ser de verdad, o que la sesion guardada no se ha podido renovar (red lenta): en ese caso todavia no se sabe
+function skcSesionEnDuda(){
+  if(currentUser) return false;
+  if(!window.skcAuthDone) return true;
+  try{ return !!localStorage.getItem('sb-nbvgyouzjscwtfukzxok-auth-token'); }catch(e){ return false; }
+}
+// si la base no responde (corte, red lenta) se vuelve a intentar sola: a los 2, 6 y 15 segundos
+const skcIntentos = {};
+function skcReintenta(clave, fn){
+  const n = skcIntentos[clave] || 0; if(n > 2) return;
+  skcIntentos[clave] = n + 1;
+  setTimeout(() => { if(currentUser) fn(); }, [2000, 6000, 15000][n]);
+}
+
 const openTelegramPillBtnEl = document.getElementById('openTelegramPillBtn');
 function updateTelegramPillStatus(connected){
+  skcGuardaConexion('telegram', !!connected);
+  openTelegramPillBtnEl.classList.remove('revisando');
   openTelegramPillBtnEl.classList.toggle('connected', !!connected);
   openTelegramPillBtnEl.title = connected ? '🔵 Telegram conectado' : '⚪ Telegram desconectado — haz clic para conectar';
 }
@@ -64,9 +91,11 @@ async function ensureTelegramLinkCode(){
     const code = genTelegramLinkCode();
     // por si quedo un intento anterior sin completar - cada usuario solo puede borrar/crear SU
     // PROPIA fila (RLS), nunca se toca chat_id/linked_at desde aca
-    await sbClient.from('user_telegram_links').delete().eq('user_id', currentUser.id);
+    // (is linked_at null: un Telegram YA conectado no se borra nunca desde aca, solo con "Desconectar")
+    await sbClient.from('user_telegram_links').delete().eq('user_id', currentUser.id).is('linked_at', null);
     const { error } = await sbClient.from('user_telegram_links').insert({ user_id: currentUser.id, link_code: code });
     if(error){
+      if(error.code === '23505'){ setTimeout(loadTelegramStatus, 0); return; } // ya tenia uno conectado: volver a leer
       telegramConnectBtn.textContent = '🔗 Conectar Telegram';
       telegramConnectBtn.removeAttribute('aria-disabled');
       alert(friendlyErrMsg(error));
@@ -77,11 +106,15 @@ async function ensureTelegramLinkCode(){
   try { await telegramCodeGenInFlight; } finally { telegramCodeGenInFlight = null; }
 }
 
-async function loadTelegramStatus(){
-  if(!currentUser){ updateTelegramPillStatus(false); return; }
+// conCodigo = la ventana esta abierta: si no esta conectado, se prepara el codigo. Al cargar la pagina solo se lee, no se escribe nada
+async function loadTelegramStatus(conCodigo){
+  if(!currentUser){ if(!skcSesionEnDuda()) updateTelegramPillStatus(false); return; }
+  const uid = currentUser.id;
   const { data, error } = await sbClient.from('user_telegram_links')
-    .select('link_code,linked_at').eq('user_id', currentUser.id).maybeSingle();
-  if(error){ console.warn('no se pudo revisar el estado de Telegram', error); return; }
+    .select('link_code,linked_at').eq('user_id', uid).maybeSingle();
+  if(!currentUser || currentUser.id !== uid) return; // cerro sesion mientras se leia
+  if(error){ console.warn('no se pudo revisar el estado de Telegram', error); skcReintenta('telegram', () => loadTelegramStatus(conCodigo)); return; }
+  skcIntentos.telegram = 0;
   updateTelegramPillStatus(!!(data && data.linked_at));
   if(data && data.linked_at){
     telegramNotConnected.style.display = 'none';
@@ -96,7 +129,7 @@ async function loadTelegramStatus(){
     setTelegramLinkCode(data.link_code);
   } else {
     telegramManualBox.style.display = 'none';
-    await ensureTelegramLinkCode();
+    if(conCodigo === true) await ensureTelegramLinkCode();
   }
 }
 
@@ -118,7 +151,7 @@ function startTelegramAutoRefresh(){
       stopTelegramAutoRefresh();
       return;
     }
-    loadTelegramStatus();
+    loadTelegramStatus(true);
   }, 4000);
 }
 function stopTelegramAutoRefresh(){
@@ -137,7 +170,7 @@ telegramCopyBtn.addEventListener('click', async () => {
 
 telegramCheckBtn.addEventListener('click', async () => {
   telegramCheckMsg.textContent = 'Revisando…';
-  await loadTelegramStatus();
+  await loadTelegramStatus(true);
   if(telegramConnected.style.display === 'none'){
     telegramCheckMsg.textContent = 'Todavía no se conecta. El robot que revisa los mensajes del bot corre cada ~5 minutos — si le acabas de dar Start, espera un poco y vuelve a intentar.';
   }
@@ -146,7 +179,7 @@ telegramCheckBtn.addEventListener('click', async () => {
 telegramDisconnectBtn.addEventListener('click', async () => {
   if(!currentUser) return;
   await sbClient.from('user_telegram_links').delete().eq('user_id', currentUser.id);
-  loadTelegramStatus();
+  loadTelegramStatus(true);
 });
 
 /* ===================================================================================
@@ -195,7 +228,8 @@ const BITUNIX_PILL_TITLES = {
   rejected: '🔴 La conexión con Bitunix no se pudo validar',
 };
 function updateBitunixPillStatus(status){
-  openBitunixPillBtnEl.classList.remove('connected', 'pending', 'rejected');
+  skcGuardaConexion('bitunix', status || '');
+  openBitunixPillBtnEl.classList.remove('connected', 'pending', 'rejected', 'revisando');
   if(status) openBitunixPillBtnEl.classList.add(status);
   openBitunixPillBtnEl.title = BITUNIX_PILL_TITLES[status] || '⚪ Bitunix desconectado — haz clic para conectar';
 }
@@ -215,7 +249,7 @@ const OWNER_USER_ID = 'e4309251-6078-4233-aab3-6ab8d6c624e1';
 const TESTER_BITUNIX_UIDS = ['925977920']; // Jeison Velandia - probador de Rango de Manada
 
 async function loadBitunixStatus(){
-  if(!currentUser){ updateBitunixPillStatus(null); return; }
+  if(!currentUser){ if(!skcSesionEnDuda()) updateBitunixPillStatus(null); return; }
   if(currentUser.id === OWNER_USER_ID){
     updateBitunixPillStatus('connected');
     document.getElementById('bitunixConnectedUid').textContent = 'tu cuenta';
@@ -225,9 +259,12 @@ async function loadBitunixStatus(){
     return;
   }
   bitunixErrorEl.style.display = 'none';
+  const uid = currentUser.id;
   const { data, error } = await sbClient.from('user_exchange_connections')
-    .select('connect_path,uid,status,review_note').eq('user_id', currentUser.id).eq('exchange', 'bitunix').maybeSingle();
-  if(error){ console.warn('no se pudo revisar el estado de Bitunix', error); return; }
+    .select('connect_path,uid,status,review_note').eq('user_id', uid).eq('exchange', 'bitunix').maybeSingle();
+  if(!currentUser || currentUser.id !== uid) return; // cerro sesion mientras se leia
+  if(error){ console.warn('no se pudo revisar el estado de Bitunix', error); skcReintenta('bitunix', loadBitunixStatus); return; }
+  skcIntentos.bitunix = 0;
   if(!data){
     bitunixShowState('form');
     updateBitunixPillStatus(null);
@@ -569,9 +606,11 @@ async function loadRankStatus(){
   // Juan (dic-2026): con Bitunix ya conectado la caja "✅ Bitunix conectado..." sobra (se veia fea):
   // solo se muestra cuando hay algo que hacer (conectar, revisar, en revision).
   const statusBox = document.getElementById('rankStatusBox');
+  // y nunca antes de saberlo: la caja viene escondida en el HTML y aqui se muestra solo con la respuesta en la mano
   const showBox = on => { if(statusBox) statusBox.style.display = on ? '' : 'none'; };
-  showBox(true);
+  if(skcSesionEnDuda()){ showBox(false); return; }
   if(!currentUser){
+    showBox(true);
     rankStatusText.textContent = 'Inicia sesión y conecta tu cuenta de Bitunix para empezar a sumar rango.';
     rankConnectBitunixBtn.style.display = 'inline-flex';
     rankConnectBitunixBtn.textContent = '🦈 Conectar Bitunix';
@@ -587,9 +626,13 @@ async function loadRankStatus(){
     });
     return;
   }
+  const uid = currentUser.id;
   const { data, error } = await sbClient.from('user_exchange_connections')
-    .select('status,uid').eq('user_id', currentUser.id).eq('exchange', 'bitunix').maybeSingle();
-  if(error){ console.warn('no se pudo revisar el estado de Bitunix para el rango', error); return; }
+    .select('status,uid').eq('user_id', uid).eq('exchange', 'bitunix').maybeSingle();
+  if(!currentUser || currentUser.id !== uid) return; // cerro sesion mientras se leia
+  if(error){ console.warn('no se pudo revisar el estado de Bitunix para el rango', error); skcReintenta('rango', loadRankStatus); return; }
+  skcIntentos.rango = 0;
+  showBox(true);
   if(data && TESTER_BITUNIX_UIDS.includes(data.uid)){
     updateBitunixPillStatus('connected');
     rankConnectBitunixBtn.style.display = 'none';

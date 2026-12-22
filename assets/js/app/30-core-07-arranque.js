@@ -18,4 +18,5 @@
   applyRoute(path);
   suppressInitialScroll = false;
 })();
+skcModulosListos(); // ya cargo todo: si la sesion se supo antes, se piden ahora los datos de la cuenta (ver 07-core-04-cuenta.js)
 

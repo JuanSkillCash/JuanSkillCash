@@ -4108,6 +4108,7 @@ body :where(*):not(.hero-mascot-title, .hero-mascot-title *){ text-shadow:none !
   content:'Conectar'; font-size:11px; font-weight:600; color:var(--muted); margin-left:2px; white-space:nowrap;
 }
 #openBitunixPillBtn.connected::after, #openTelegramPillBtn.connected::after{ content:'Conectado'; color:#4ade80; }
+#openBitunixPillBtn.revisando::after, #openTelegramPillBtn.revisando::after{ content:'Revisando…'; }
 #openBitunixPillBtn.pending::after{ content:'En espera'; color:#f0b23d; }
 #openBitunixPillBtn.rejected::after{ content:'Fallido'; color:#f87171; }
 @media(max-width:860px){ #openBitunixPillBtn::after, #openTelegramPillBtn::after{ display:none; } }

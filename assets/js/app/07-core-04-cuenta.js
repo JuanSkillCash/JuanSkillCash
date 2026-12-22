@@ -321,7 +321,7 @@ const telegramModal = document.getElementById('telegramModal');
 const telegramPanel = telegramModal.querySelector('.modal-panel');
 const closeTelegram = document.getElementById('closeTelegram');
 function openTelegramModal(){
-  if(typeof loadTelegramStatus === 'function') loadTelegramStatus();
+  if(typeof loadTelegramStatus === 'function') loadTelegramStatus(true);
   if(typeof startTelegramAutoRefresh === 'function') startTelegramAutoRefresh();
   openModalGeneric(telegramModal, telegramPanel, closeTelegram);
 }
@@ -450,29 +450,35 @@ document.getElementById('profileDeleteConfirmBtn').addEventListener('click', asy
   }
 });
 
-sbClient.auth.onAuthStateChange((event, session) => {
+/* ---- datos de la cuenta (Bitunix, Telegram, rango, racha, Sharkoins, visita del dia) ----
+   Las funciones que los piden viven en modulos que cargan DESPUES de este. Si la sesion se resolvia antes de que cargaran (pasaba casi
+   siempre con la sesion vigente), no se pedia nada y al recargar todo salia "Conectar" hasta darle clic (22-dic-2026). Por eso ahora solo
+   se piden cuando ya cargo todo: 30-core-07-arranque.js, que va siempre de ultimo, avisa con skcModulosListos(). */
+let skcModulosOk = false, skcCuentaPedida = { id: undefined, t: 0 };
+function skcPideCuenta(){
+  if(!skcModulosOk || !window.skcAuthDone) return;
+  // al entrar llegan dos avisos seguidos de la misma sesion: con uno basta
+  const id = currentUser ? currentUser.id : null, t = Date.now();
+  if(skcCuentaPedida.id === id && t - skcCuentaPedida.t < 1500) return;
+  skcCuentaPedida = { id, t };
+  loadRankStatus();
+  loadTelegramStatus();
+  loadBitunixStatus();
+  loadColmillosBalance();
+  if(currentUser){ awardColmillos('daily_visit', todayKeyUTC(), 20); loadSidebarIdentityStats(); }
+}
+function skcSesion(session){
   currentUser = session ? session.user : null;
-  if(typeof loadRankStatus === 'function') loadRankStatus();
-  if(typeof loadTelegramStatus === 'function') loadTelegramStatus();
-  if(typeof loadBitunixStatus === 'function') loadBitunixStatus();
-  if(typeof loadColmillosBalance === 'function') loadColmillosBalance();
-  if(typeof awardColmillos === 'function' && currentUser) awardColmillos('daily_visit', todayKeyUTC(), 20);
-  if(typeof loadSidebarIdentityStats === 'function' && currentUser) loadSidebarIdentityStats();
-  if(typeof updateWipLockVisuals === 'function') updateWipLockVisuals();
-  renderAuthState();
-});
-// window.skcAuthReady: se cumple cuando ya se sabe si hay sesion iniciada (lo usa la pagina propia
-// de La Guarida para no echar al dueño antes de saber quien es - ver showCategoryDetail)
-window.skcAuthReady = sbClient.auth.getSession().then(({ data }) => {
-  currentUser = data.session ? data.session.user : null;
   window.skcAuthDone = true;
   renderAuthState();
-  if(typeof loadRankStatus === 'function') loadRankStatus();
-  if(typeof loadTelegramStatus === 'function') loadTelegramStatus();
-  if(typeof loadBitunixStatus === 'function') loadBitunixStatus();
-  if(typeof loadColmillosBalance === 'function') loadColmillosBalance();
-  if(typeof awardColmillos === 'function' && currentUser) awardColmillos('daily_visit', todayKeyUTC(), 20);
-  if(typeof loadSidebarIdentityStats === 'function' && currentUser) loadSidebarIdentityStats();
-  if(typeof updateWipLockVisuals === 'function') updateWipLockVisuals();
-});
-
+  updateWipLockVisuals();
+  skcPideCuenta();
+}
+function skcModulosListos(){
+  skcModulosOk = true;
+  if(window.skcAuthDone){ renderAuthState(); skcPideCuenta(); } // otra vez: portafolio, avisos y listas tambien cargan despues
+}
+sbClient.auth.onAuthStateChange((event, session) => skcSesion(session));
+// window.skcAuthReady: se cumple cuando ya se sabe si hay sesion iniciada (lo usa la pagina propia
+// de La Guarida para no echar al dueño antes de saber quien es - ver showCategoryDetail)
+window.skcAuthReady = sbClient.auth.getSession().then(({ data }) => skcSesion(data.session));

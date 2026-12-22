@@ -87,7 +87,7 @@
 <link rel="preconnect" href="https://skillcash-youtube-live.juanchodigital86.workers.dev">
 <link rel="preconnect" href="https://nbvgyouzjscwtfukzxok.supabase.co">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:ital,wght@0,600;0,700;0,800;0,900;1,900&family=Space+Grotesk:wght@300;400;500;600;700&family=Caveat:wght@600;700&family=Space+Mono:wght@400;700&family=Bungee&family=Press+Start+2P&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/css/app.css?v=8d2d2459">
+<link rel="stylesheet" href="/assets/css/app.css?v=3dfc25af">
 <!-- (dic-2026, velocidad) los <script src> de abajo viven al FINAL del body, y medido en un
      celular gama media el navegador recien los descubria ~2 s despues de recibir el HTML (el
      preload scanner no alcanzaba a llegar hasta alla mientras se armaba la pagina). Estas
@@ -102,13 +102,13 @@
 <link rel="preload" as="script" href="/assets/js/app/04-core-02-buscador.js?v=64d8c8bf">
 <link rel="preload" as="script" href="/assets/js/app/05-core-03-precios.js?v=916d561c">
 <link rel="preload" as="script" href="/assets/js/app/06-core-supabase.js?v=f06fb824">
-<link rel="preload" as="script" href="/assets/js/app/07-core-04-cuenta.js?v=3a0abf0e">
+<link rel="preload" as="script" href="/assets/js/app/07-core-04-cuenta.js?v=191107ae">
 <link rel="preload" as="script" href="/assets/js/app/26b-core-fng.js?v=45e0f075">
 <link rel="preload" as="script" href="/assets/js/app/28-core-05-panorama.js?v=bf3bf6a5">
 <link rel="preload" as="script" href="/assets/js/app/29-core-06-extras.js?v=45120b61">
-<link rel="preload" as="script" href="/assets/js/app/29c-core-06b-extras.js?v=06546316">
+<link rel="preload" as="script" href="/assets/js/app/29c-core-06b-extras.js?v=c77680e3">
 <link rel="preload" as="script" href="/assets/js/app/29d-core-06c-progreso.js?v=bfd3b793">
-<link rel="preload" as="script" href="/assets/js/app/30-core-07-arranque.js?v=d29dc549">
+<link rel="preload" as="script" href="/assets/js/app/30-core-07-arranque.js?v=15cddd6f">
 <!-- app-modules:preload:end -->
 <link rel="preload" as="script" href="/assets/js/hero-progress.js?v=1">
 <link rel="preload" as="script" href="/assets/js/icons.js?v=5">
@@ -873,6 +873,14 @@
         <span class="exchange-pill-label">Telegram</span>
         <span class="pill-dot" id="telegramPillDot"></span>
       </button>
+      <script>/* al recargar, las pildoras salen de una vez con lo ultimo que se supo (lo guarda 29c-core-06b-extras.js); con sesion y sin dato: "Revisando" */
+      (function(){ try{
+        var s = JSON.parse(localStorage.getItem('sb-nbvgyouzjscwtfukzxok-auth-token') || 'null'); if(!s) return;
+        var c = JSON.parse(localStorage.getItem('skc-conexiones') || 'null'), ok = c && s.user && c.id === s.user.id;
+        var b = document.getElementById('openBitunixPillBtn'), t = document.getElementById('openTelegramPillBtn');
+        if(!ok || c.bitunix === undefined) b.classList.add('revisando'); else if(/^(connected|pending|rejected)$/.test(c.bitunix)) b.classList.add(c.bitunix);
+        if(!ok || c.telegram === undefined) t.classList.add('revisando'); else if(c.telegram) t.classList.add('connected');
+      }catch(e){} })();</script>
 
       <button class="exchange-pill colmillos-pill" id="colmillosWalletBtn" type="button" title="Sharkoins — se ganan usando la plataforma" style="display:none">
         <img src="/assets/mascot/coin_tooth.png" alt="" width="22" height="22" style="image-rendering:pixelated;image-rendering:crisp-edges;margin:-2px 0">
@@ -3432,13 +3440,13 @@
 <script src="/assets/js/app/04-core-02-buscador.js?v=64d8c8bf"></script>
 <script src="/assets/js/app/05-core-03-precios.js?v=916d561c"></script>
 <script src="/assets/js/app/06-core-supabase.js?v=f06fb824"></script>
-<script src="/assets/js/app/07-core-04-cuenta.js?v=3a0abf0e"></script>
+<script src="/assets/js/app/07-core-04-cuenta.js?v=191107ae"></script>
 <script src="/assets/js/app/26b-core-fng.js?v=45e0f075"></script>
 <script src="/assets/js/app/28-core-05-panorama.js?v=bf3bf6a5"></script>
 <script src="/assets/js/app/29-core-06-extras.js?v=45120b61"></script>
-<script src="/assets/js/app/29c-core-06b-extras.js?v=06546316"></script>
+<script src="/assets/js/app/29c-core-06b-extras.js?v=c77680e3"></script>
 <script src="/assets/js/app/29d-core-06c-progreso.js?v=bfd3b793"></script>
-<script src="/assets/js/app/30-core-07-arranque.js?v=d29dc549"></script>
+<script src="/assets/js/app/30-core-07-arranque.js?v=15cddd6f"></script>
 <!-- app-modules:script:end -->
 <script>
 (function(){
