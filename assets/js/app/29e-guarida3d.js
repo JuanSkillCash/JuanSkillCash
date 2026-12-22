@@ -41,9 +41,9 @@
       host = document.createElement('div'); host.id = 'g3dHost'; host.innerHTML = '<div class="g3d-carga"><b>Bajando a La Guarida</b><i></i></div>'; sec.appendChild(host);
       // si la seccion se esconde (otra categoria, la Bitacora encima...) el 3D se apaga solo
       new ResizeObserver(() => { if(activo && !host.offsetWidth) apagar(); }).observe(host);
-      // al esconder o sacar el menu lateral, la 3D usa el espacio que queda (sigue la animacion del menu, cuadro a cuadro)
-      const sb = document.getElementById('sidebar'); let cs = 0;
-      if(sb) new ResizeObserver(() => { if(cs) return; cs = requestAnimationFrame(() => { cs = 0; if(activo && app) app.refresca(); }); }).observe(sb);
+      // al esconder o sacar el menu lateral, o si cambia la fila de arriba, la 3D se acomoda al espacio que queda (sigue la animacion del menu, cuadro a cuadro)
+      let cs = 0; const ro = new ResizeObserver(() => { if(cs) return; cs = requestAnimationFrame(() => { cs = 0; if(activo && app) app.refresca(); }); });
+      document.querySelectorAll('#sidebar, .mobile-topbar, #topbarBackBtn').forEach(e => ro.observe(e));
     }
     activo = true; sec.classList.remove('gv-pregunta'); raiz.classList.add('g3d-on'); window.scrollTo(0, 0); setTimeout(() => { if(activo) window.scrollTo(0, 0); }, 700);
     try{
@@ -71,7 +71,7 @@
   window.guarida3dSube = () => activo && !!app && app.estado().vista !== 'mapa' && ops.atras();
   function elegir(v){ if(v === '3d'){ if(!puede()){ showWipToast('Tu navegador no tiene activada la vista 3D.'); return; } recuerda('3d'); encender(null); } else { recuerda('simple'); pinta(); window.scrollTo({ top: 0 }); } }
   sec.querySelectorAll('[data-guarida-version]').forEach(b => b.addEventListener('click', () => elegir(b.dataset.guaridaVersion)));
-  window.addEventListener('pageshow', e => { if(e.persisted && activo && app) app.volvio(); });
+  window.addEventListener('pageshow', e => { if(e.persisted && activo && app){ app.volvio(); app.refresca(); } });
   let tR; window.addEventListener('resize', () => { clearTimeout(tR); tR = setTimeout(() => { if(activo && app) app.refresca(); }, 120); });
   window.__g3d = () => app; // para las pruebas automaticas
 })();

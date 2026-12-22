@@ -1085,6 +1085,13 @@ const TOOL_CATEGORY = {};
 document.querySelectorAll('.tool-section[data-category] .tool-card[data-tool]').forEach(card => {
   TOOL_CATEGORY[card.dataset.tool] = card.closest('.tool-section').dataset.category;
 });
+// en las paginas propias no existen las tarjetas de las demas categorias: ahi la categoria sale del grupo del menu lateral
+// (sin esto, tocar en el menu una herramienta de otra categoria no hacia nada; 22-dic-2026)
+let sbGrupo = '';
+document.querySelectorAll('.sidebar .sb-cat-label[data-category], .sidebar .sb-item[data-tool]').forEach(el => {
+  if(!el.dataset.tool) sbGrupo = el.dataset.category;
+  else if(sbGrupo && !TOOL_CATEGORY[el.dataset.tool]) TOOL_CATEGORY[el.dataset.tool] = sbGrupo;
+});
 // Glosario/Errores comunes/Manual: Juan pidió (22-nov-2026) que dejen de abrir como "pantalla
 // emergente" encima de todo y abran "directo como las herramientas" - no tienen un .tool-card
 // real adentro de ningún .tool-section (por eso el escaneo de arriba no los agarra solo), así
