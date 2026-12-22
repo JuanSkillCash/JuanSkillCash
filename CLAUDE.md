@@ -135,15 +135,16 @@ Ejemplo ya aplicado (ícono de llave, Herencia Digital en Blindaje):
 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="7" cy="7" r="4"/><line x1="10" y1="10" x2="20" y2="20"/><line x1="14" y1="14" x2="16.3" y2="11.7"/><line x1="17" y1="17" x2="19.3" y2="14.7"/></svg>
 ```
 
-## Identidad "Oceanic Luxury" y acabado del menú lateral (22-dic-2026)
+## Colores del dashboard vs. menú hamburguesa (22-dic-2026)
 
-Paleta oficial de la plataforma, definida UNA sola vez en `app.css` como `--oceanic-*` (abismo, cristal, acero, eléctrico,
-hielo, borde, texto/2/3): usar esas variables, nunca repetir los hex. Textos y títulos en blanco; el azul eléctrico solo para
-iconos, indicadores, enlaces y estados activos. Por ahora la usa el menú lateral (bloque "MENU LATERAL - ACABADO PREMIUM")
-y SOLO en el tema Original; los otros 10 temas conservan sus colores. El tema Original se reconoce por
-`[style*="--accent: #5b8def"]`: si ese acento cambia en `SKC_THEMES`, cambiarlo también en ese selector.
-El acabado es solo material (cristal simulado, sin `backdrop-filter`): Juan pidió NO cambiar medidas, posiciones, textos,
-íconos ni el tiburón. Las barras fijas del menú usan `--sb-bar`, igual al color del panel, para que no se vea un corte.
+La identidad del sitio son los azules ORIGINALES de `:root` en `app.css` y `SKC_THEMES.original` (fondo `#090b16`, cajas `#211f78` → `#0c1034`,
+acento `#5b8def`, luz `#3fb8ff`). Se probó unificar toda la plataforma con la paleta "Oceanic Luxury" (`#07152B`, `#0D2341`, `#163354`, `#31577C`…)
+y Juan la RECHAZÓ: quedaba azul grisácea. No volver a aplicarla al dashboard, La Guarida ni Gráfico Pro.
+Esa paleta (`--oceanic-*`) vive SOLO dentro de `.sidebar` en el bloque "MENU LATERAL - ACABADO PREMIUM", encerrado en
+`@media (max-width:860px)`: es el menú hamburguesa (panel desplegable) y solo en el tema Original; los otros 10 temas usan sus colores.
+El menú fijo de escritorio conserva su aspecto original. El tema Original se reconoce por `[style*="--accent: #5b8def"]`: si ese acento
+cambia en `SKC_THEMES`, cambiarlo también en ese selector. El acabado es solo material (cristal simulado): NO cambia medidas, posiciones,
+textos, íconos ni el tiburón.
 
 ## Degradado de las "cajas" (`--grad-caja`)
 

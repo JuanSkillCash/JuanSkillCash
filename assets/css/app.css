@@ -4881,10 +4881,13 @@ body:has(.sidebar.mobile-open) #pwaInstallBtn{display:none !important}
 
 /* ===================== MENU LATERAL - ACABADO PREMIUM "CRISTAL OPTICO" (Juan, dic-2026) =====================
    SOLO materiales: fondos, bordes, sombras, luz y transiciones. Ninguna regla de aqui cambia medidas,
-   posiciones, textos ni iconos (comprobado elemento por elemento antes/despues). Todo sale del tema activo. Los degradados no se pueden animar: los hover animan sombras/opacidad. */
-/* OCEANIC LUXURY: paleta oficial de la plataforma (Juan, 22-dic-2026). UNICA definicion: cualquier otra
-   parte del sitio que la adopte debe usar estas variables, no repetir los hex. */
-:root{
+   posiciones, textos ni iconos (comprobado elemento por elemento antes/despues). Todo sale del tema activo. Los degradados no se pueden animar: los hover animan sombras/opacidad.
+   SOLO en el menu hamburguesa (panel desplegable, <=860px). El menu fijo del dashboard en computador conserva
+   su aspecto y colores originales (Juan, 22-dic-2026): no sacar estas reglas del @media. */
+@media (max-width:860px){
+/* OCEANIC LUXURY: paleta PROPIA del menu hamburguesa. Vive en .sidebar (no en :root) a proposito: no debe
+   llegar al dashboard, que conserva sus azules originales. */
+.sidebar{
   --oceanic-abismo:#07152B;      /* fondo */
   --oceanic-cristal:#0D2341;     /* paneles */
   --oceanic-acero:#163354;       /* superficies elevadas */
@@ -4968,10 +4971,7 @@ body:has(.sidebar.mobile-open) #pwaInstallBtn{display:none !important}
     inset 14px 0 22px -18px color-mix(in srgb, var(--sb-steel) 36%, transparent),
     inset 0 -26px 34px -26px var(--sb-sh2);
 }
-@media (min-width:861px){ .sidebar.collapsed::before{display:none} }
-@media (max-width:860px){
-  .sidebar::before{--sb-alto:calc(100dvh - 22px);border-radius:23px}
-}
+.sidebar::before{--sb-alto:calc(100dvh - 22px);border-radius:23px}
 
 /* barras fijas (botones y buscador): mismo cristal del panel y bordes difuminados, sin el corte recto */
 .sb-top{background:linear-gradient(180deg, color-mix(in srgb, var(--sb-steel) 13%, transparent) 0%, color-mix(in srgb, var(--sb-steel) 5%, transparent) 100%), var(--sb-bar)}
@@ -5150,6 +5150,7 @@ body:has(.sidebar.mobile-open) #pwaInstallBtn{display:none !important}
 @media (prefers-reduced-motion: reduce){
   .sb-top .sb-home-btn,.sb-top .sb-toggle,.sb-search-wrap .sb-cat-toggle-all,.sb-dock-btn,.sb-identity-row,.sb-identity-card,.sb-identity-more,
   .sb-search-wrap input,.sb-search-icon,.sb-line-icon,.sb-cat-label::before,.sb-item-section::before{transition:none !important}
+}
 }
 /* ===================== fin del acabado premium del menu lateral ===================== */
 
