@@ -1,3 +1,9 @@
 __pycache__/
 *.pyc
 .cache/
+
+# capturas que dejan las pruebas de Grafico Pro al correr en la raiz (no se publican)
+/dibujos-*.png
+/exp-*.png
+/int-*.png
+/grafico-pro-*.png

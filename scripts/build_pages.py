@@ -44,9 +44,8 @@ def home_modules(html):
 HIDE_HOME = '<style>#categoryOverviewGrid,#marketDashboardBlock,#favoritesSection,.hero-mascot,.crypto-ticker{display:none!important}</style>'
 
 def bump_static(html):
-    for path in ['assets/css/app.css', 'assets/js/arrecife.js', 'assets/js/calendario-economico.js']:
-        html = re.sub(r'/' + re.escape(path) + r'\?v=[0-9a-f]+', f'/{path}?v={ver(path)}', html)
-    return html
+    # TODO .js / .css del sitio que lleve ?v= (sw.js solo guarda los que traen el hash de su contenido)
+    return re.sub(r'/(assets/[\w./-]+\.(?:js|css))\?v=[0-9a-z]+', lambda m: f'/{m.group(1)}?v={ver(m.group(1))}' if os.path.exists(m.group(1)) else m.group(0), html)
 
 # ---- paginas propias ----------------------------------------------------------------------------
 # Cada una se arma a partir de index.html quitando lo que no usa. 'modules' = ademas de los core-*.
