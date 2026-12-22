@@ -1,7 +1,8 @@
 """
 Recordatorio de RACHA por Telegram (Fase 3 de Rango / Racha / Cicatrices, ver
-docs/rangos-tiburones-cicatrices.md). Corre una vez al dia (workflow streak-reminder-telegram.yml),
-unas horas antes de que se acabe el dia UTC - las visitas se cuentan por fecha UTC
+docs/rangos-tiburones-cicatrices.md). Corre una vez al dia (workflow streak-reminder-telegram.yml,
+lanzado por update-gate-frequent.yml a las 21:00 UTC), unas horas antes de que se acabe el dia UTC - las visitas se
+cuentan por fecha UTC
 (period_key de 'daily_visit' en user_colmillos_events), asi que el dia "se cierra" a las
 00:00 UTC = 7 p.m. en Colombia.
 
@@ -12,7 +13,8 @@ A quien le escribe (solo a quien tiene Telegram vinculado en user_telegram_links
      anteayer -> "hoy todavia puedes usar el salvavidas" (la pagina solo lo ofrece al dia
      siguiente de fallar, ver skcFetchProgress en assets/js/app/29d-core-06c-progreso.js).
 Los dias tapados con salvavidas ('streak_shield') cuentan como visitados, igual que en la pagina.
-Un solo mensaje por persona por corrida; un fallo de Telegram nunca tumba la corrida.
+Un solo mensaje por persona por corrida; un fallo de Telegram nunca tumba la corrida. Fuera de HORAS_UTC se niega a
+mandar: el texto dice "antes de las 7 p.m." y a otra hora seria mentira.
 
 Variables de entorno: SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, TELEGRAM_BOT_TOKEN
 """
@@ -34,6 +36,7 @@ TELEGRAM_BOT_TOKEN = os.environ.get("TELEGRAM_BOT_TOKEN", "")
 
 MIN_STREAK = 3          # rachas mas cortas no se avisan (no molestar por 1-2 dias)
 LOOKBACK_DAYS = 120     # cuantos dias atras se leen visitas para medir la racha
+HORAS_UTC = range(20, 24)  # 3:00 a 6:59 p.m. Colombia
 SHIELD_COST = 150       # igual que SKC_SHIELD_COST en la pagina
 SITE = "juanskillcash.com"
 
@@ -100,7 +103,11 @@ def main() -> int:
     if not (SUPABASE_URL and SUPABASE_KEY and TELEGRAM_BOT_TOKEN):
         log.error("faltan SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY / TELEGRAM_BOT_TOKEN")
         return 1
-    today = datetime.now(timezone.utc).date()
+    ahora = datetime.now(timezone.utc)
+    if ahora.hour not in HORAS_UTC:
+        log.error(f"son las {ahora:%H:%M} UTC: fuera de hora, no se manda nada")
+        return 1
+    today = ahora.date()
     links = _get_all("user_telegram_links", {"select": "user_id,chat_id", "chat_id": "not.is.null"})
     if not links:
         log.info("nadie tiene telegram vinculado")

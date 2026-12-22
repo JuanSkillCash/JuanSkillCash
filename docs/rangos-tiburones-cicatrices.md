@@ -101,7 +101,9 @@ animación y la tarjeta para compartir en 1400px y 390px.
 - **Cicatrices de la Bitácora** (`trade_journal_trades`, solo operaciones cerradas):
   Primer Disparo (1/25/100 registradas) y Mano Ganadora (1/10/50 con pnl > 0). Total: 24 niveles.
 - **Recordatorio de racha por Telegram**: `scripts/streak_reminder_telegram.py` +
-  `.github/workflows/streak-reminder-telegram.yml` (diario 21:17 UTC = 4:17 p.m. Colombia).
+  `.github/workflows/streak-reminder-telegram.yml` (diario 21:00 UTC = 4:00 p.m. Colombia).
+  No tiene horario propio (el de GitHub llegaba horas tarde, con el día ya cerrado): lo lanza el primer paso de
+  `update-gate-frequent.yml`, que sí es puntual, y fuera de 20:00–23:59 UTC el script se niega a mandar.
   Racha ≥3 que se corta hoy → aviso; racha ≥3 cortada ayer → "hoy puedes usar el salvavidas".
   Solo a quien tiene Telegram vinculado.
 

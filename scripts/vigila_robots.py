@@ -80,7 +80,7 @@ ROBOTS = {
     "update-bitunix-rank.yml": ("Rangos (volumen de Bitunix)", 8),
     "sync-journal-partner-daily.yml": ("Bitácora automática", 50),
     "post-crypto-bulletin-telegram-daily.yml": ("Boletín diario de Telegram", 50),
-    "streak-reminder-telegram.yml": ("Recordatorio de racha", 50),
+    "streak-reminder-telegram.yml": ("Recordatorio de racha", 50),  # sin horario propio: lo lanza update-gate-frequent.yml
     "ipc-bls-rapido.yml": ("Inflación y empleo en el calendario", 75),
     "award-colm-leaderboard-weekly.yml": ("Premios semanales de Sharkoins", 180),
     "award-colm-leaderboard-monthly.yml": ("Premios mensuales de Sharkoins", 770),
@@ -204,11 +204,11 @@ def lee_datos() -> list[tuple]:
 
 
 def con_horario() -> dict[str, tuple[str, int]]:
-    """Todos los workflows con horario del repo, esten o no en ROBOTS (uno nuevo no se queda sin vigilar)."""
+    """Los de ROBOTS mas todo workflow con horario del repo (uno nuevo no se queda sin vigilar)."""
     out = {}
     for f in sorted(WORKFLOWS.glob("*.yml")):
         texto = f.read_text(encoding="utf8")
-        if f.name in SIN_VIGILAR or not re.search(r"^\s*- cron:", texto, re.M):
+        if f.name in SIN_VIGILAR or not (f.name in ROBOTS or re.search(r"^\s*- cron:", texto, re.M)):
             continue
         nombre = re.search(r"^name:\s*(.+)$", texto, re.M)
         out[f.name] = ROBOTS.get(f.name) or (nombre.group(1).strip() if nombre else f.name, HORAS_SI_NO_ESTA)

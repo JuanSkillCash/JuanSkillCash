@@ -20,9 +20,26 @@ jobs:
   update:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: write  # para lanzar el recordatorio de racha
     env:
       TZ: UTC
     steps:
+      # Este robot es el mas puntual (Cloudflare lo dispara cada 15 min), asi que hace de reloj del recordatorio de
+      # racha: lo lanza a las 21:00 UTC (4 p.m. Colombia). Si ese lanzamiento falla, lo repite cada 15 min hasta las
+      # 22:45; si hoy ya salio bien (o esta corriendo), no hace nada. Nunca afecta al radar de Gate.
+      - name: Lanzar el recordatorio de racha (4 p.m. Colombia)
+        continue-on-error: true
+        timeout-minutes: 1
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          case "$(date -u +%H)" in 21|22) ;; *) echo "no es la hora"; exit 0 ;; esac
+          W="repos/$GITHUB_REPOSITORY/actions/workflows/streak-reminder-telegram.yml"
+          N=$(gh api "$W/runs?per_page=20&created=%3E%3D$(date -u +%F)T20:00:00Z" --jq '[.workflow_runs[] | select(.conclusion == null or .conclusion == "success")] | length')
+          if [ "$N" = 0 ]; then gh api -X POST "$W/dispatches" -f ref=main && echo "lanzado"; else echo "hoy ya salio"; fi
+
       - uses: actions/checkout@v4
 
       - uses: actions/setup-python@v5
