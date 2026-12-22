@@ -25,6 +25,7 @@ paquetes de PyPI. Reglas que quedan:
   FECHA de cada tabla, no solo el color de la corrida.
 - Bitview (STH-MVRV y época de halving): el índice 0 de "day1" es el 2009-01-01. Hasta el 22-dic-2026 se usaba el
   2009-01-02 y todo quedaba guardado con un día de más (comprobado contra los cierres de BTC de 2018 a 2026).
+- Costo base de los ETFs: el precio de BTC sale de blockchain.info; si no responde tras 3 intentos, del cierre diario de Binance.
 - Pruebas sin internet: `python scripts/test_velas_tv.py`. Ver datos reales sin guardar: `python scripts/velas_tv.py CRYPTOCAP:BTC.D`.
 
 ## Macro (FRED / TradingView) — tabla `fred_series_history` y `macro_tv_history`

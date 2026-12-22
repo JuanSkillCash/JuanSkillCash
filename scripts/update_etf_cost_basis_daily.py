@@ -50,6 +50,7 @@ Variables de entorno requeridas:
 import os
 import re
 import sys
+import time
 import logging
 from datetime import date, datetime, timedelta, timezone
 
@@ -97,7 +98,7 @@ MONTHS = {"Jan": 1, "Feb": 2, "Mar": 3, "Apr": 4, "May": 5, "Jun": 6,
           "Jul": 7, "Aug": 8, "Sep": 9, "Oct": 10, "Nov": 11, "Dec": 12}
 
 
-def fetch_btc_price_history() -> dict:
+def _precio_blockchain_info() -> dict:
     """fecha ISO -> precio de cierre usd. CoinGecko en su tier gratuito solo da 365 dias de
     historico (devuelve 401 "exceeds the allowed time range" con days=max) - se usa en su lugar
     blockchain.info, la misma fuente que ya usa fetchHalvingHistory() del lado del cliente para
@@ -120,6 +121,41 @@ def fetch_btc_price_history() -> dict:
         d = datetime.fromtimestamp(row["x"], tz=timezone.utc).date().isoformat()
         out[d] = price
     return out
+
+
+def _precio_binance() -> dict:
+    """Respaldo: cierres diarios de BTC en Binance (servidor publico de datos, sin llave) desde dic-2023, un mes
+    antes de que existieran los ETFs."""
+    out, desde = {}, int(datetime(2023, 12, 1, tzinfo=timezone.utc).timestamp() * 1000)
+    while True:
+        resp = requests.get(
+            "https://data-api.binance.vision/api/v3/klines",
+            params={"symbol": "BTCUSDT", "interval": "1d", "limit": 1000, "startTime": desde},
+            timeout=30,
+        )
+        if resp.status_code != 200:
+            raise RuntimeError(f"Binance respondio {resp.status_code}: {resp.text[:300]}")
+        velas = resp.json()
+        for v in velas:
+            out[datetime.fromtimestamp(v[0] / 1000, tz=timezone.utc).date().isoformat()] = float(v[4])
+        if len(velas) < 1000:
+            return out
+        desde = velas[-1][0] + 86_400_000
+
+
+def fetch_btc_price_history() -> dict:
+    # blockchain.info a veces responde 503 un rato (paso el 22-dic-2026): se reintenta y, si sigue caido, Binance
+    for espera in (0, 10, 30):
+        time.sleep(espera)
+        try:
+            precios = _precio_blockchain_info()
+            if len(precios) > 1000:
+                return precios
+            log.warning(f"blockchain.info solo trajo {len(precios)} dias")
+        except Exception as err:
+            log.warning(f"precio de BTC: {str(err)[:160]}")
+    log.warning("blockchain.info no responde: se usa el cierre diario de Binance")
+    return _precio_binance()
 
 
 def parse_farside_date(text: str) -> str | None:

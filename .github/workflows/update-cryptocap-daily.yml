@@ -141,6 +141,7 @@ jobs:
         # headless (esta detras de un challenge JS de Cloudflare, un simple requests.get no
         # alcanza) - un fallo aqui no debe tumbar el resto de pasos ya corridos arriba
         continue-on-error: true
+        timeout-minutes: 12  # normalmente tarda 1-5 min; sin limite, un cuelgue bloquea la corrida siguiente
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
