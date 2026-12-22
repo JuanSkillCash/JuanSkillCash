@@ -6,7 +6,7 @@ import { crearCiudad } from './ciudad.js';
 import { crearGaleria } from './galeria.js';
 import { pintar as pintarPantalla } from './pantallas.js';
 import { lee as leeTema, hoja, fondo, claro } from './tema.js';
-const RUTA = '/assets/img/guarida3d/', V = '?v=3', quieto = matchMedia('(prefers-reduced-motion:reduce)').matches;
+const RUTA = '/assets/img/guarida3d/', V = '?v=4', quieto = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const I = { mapa: '<path d="M3 17c4 0 4-10 9-10s5 6 9 6"/><circle cx="3" cy="17" r="1.5"/><circle cx="21" cy="13" r="1.5"/>', sala: '<path d="M2 13c4-5 9-6 14-3l5-4-1 6 1 5-5-3c-5 3-10 2-14-1z"/><path d="M10 8l2-4 2 5"/>', herr: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4M7 12l3-3 2 2 4-4"/>', registro: '<path d="M6 3h12v18H6zM9 8h6M9 12h6M9 16h3"/>', atras: '<path d="M15 5l-7 7 7 7"/>', sig: '<path d="M9 5l7 7-7 7"/>', x: '<path d="M6 6l12 12M18 6L6 18"/>', candado: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>', ok: '<path d="M5 12.5l4.5 4.5L19 7.5"/>', abierto: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="2.5"/>', obra: '<path d="M4 9h16v5H4zM7 14v6M17 14v6M8 9l3 5M13 9l3 5"/>', prueba: '<path d="M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3M8 3h8M7.5 15h9"/>', subir: '<path d="M4 17l6-6 4 4 6-8M15 7h5v5"/>', ojo: '<path d="M2 12s4-6.500 10-6.500S22 12 22 12s-4 6.500-10 6.500S2 12 2 12z"/><circle cx="12" cy="12" r="2.500"/>' };
 const ic = k => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${I[k]}</svg>`, hx = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const plata = n => '$' + Math.round(n).toString().replace(/\B(?=(\d{3})+$)/g, '.');
@@ -146,7 +146,7 @@ export async function montar(host, ops) {
   // Tab no se sale de un panel abierto
   raiz.addEventListener('keydown', e => { const p = $('.panel.ab'); if (e.key !== 'Tab' || !p) return; const q = [...p.querySelectorAll('button:not([disabled])')]; if (!q.length) return; const a = raiz.activeElement; if (e.shiftKey && a === q[0]) { e.preventDefault(); q.at(-1).focus(); } else if (!e.shiftKey && a === q.at(-1)) { e.preventDefault(); q[0].focus(); } });
   const mira = { x: 0, y: 0, mx: 0, my: 0 }; let hoverEst = null, dedo = null;
-  esc.addEventListener('pointermove', e => { if (e.pointerType === 'touch') return; mira.mx = (e.clientX - L.x) / L.w * 2 - 1; mira.my = (e.clientY - L.y) / L.h * 2 - 1; const q = e.target.closest && e.target.closest('[data-est]'); hoverEst = q ? q.dataset.est : null; });
+  esc.addEventListener('pointermove', e => { if (e.pointerType === 'touch') return; const lim = v => Math.max(-1, Math.min(1, v)); mira.mx = lim((e.clientX - L.x) / L.w * 2 - 1); mira.my = lim((e.clientY - L.y) / L.h * 2 - 1); const q = e.target.closest && e.target.closest('[data-est]'); hoverEst = q ? q.dataset.est : null; });
   esc.addEventListener('pointerleave', () => { mira.mx = mira.my = 0; hoverEst = null; });
   // celular: deslizar de lado en la sala cambia de tiburon
   esc.addEventListener('touchstart', e => { dedo = vista === 'sala' && e.touches.length === 1 && !$('.panel.ab') ? [e.touches[0].clientX, e.touches[0].clientY] : null; }, { passive: true });
@@ -195,7 +195,7 @@ export async function montar(host, ops) {
     async alMapa() { while (ocupado) await dormir(80); if (vivo && vista !== 'mapa') await ir('mapa'); },
     volvio() { agua(false); arranca(); },
     ocultar() { vivo = false; cancelAnimationFrame(idC); cerrar(); agua(false); },
-    refresca: tam, ir, estado: () => ({ vista, sel, ocupado, vivo, previa, pr, enSala, rank: D().rankIdx, n: HER.length }), _: { avanza(seg) { for (let i = 0; i < seg * 25; i++) { reloj += .04; enSala ? sala.cuadro(20 + reloj, .04, vista === 'sala' || !sala.listo ? caja($('.foso')) : null, vista === 'herr' ? 1 : 0, mira) : ciudad.anima(20 + reloj, .04, 2); } } }, // solo para las pruebas
+    refresca: tam, ir, estado: () => ({ vista, sel, ocupado, vivo, previa, pr, enSala, rank: D().rankIdx, n: HER.length }), _: { sala, mira, nitido(k) { pr = k; lento = -1e9; medida(); }, avanza(seg) { for (let i = 0; i < seg * 25; i++) { reloj += .04; enSala ? sala.cuadro(20 + reloj, .04, vista === 'sala' || !sala.listo ? caja($('.foso')) : null, vista === 'herr' ? 1 : 0, mira) : ciudad.anima(20 + reloj, .04, 2); } } }, // solo para las pruebas
   };
 }
 const CSS_API = window.CSS;

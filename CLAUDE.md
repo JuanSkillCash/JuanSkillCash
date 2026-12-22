@@ -540,10 +540,12 @@ y en las dos queda un interruptor Simple | 3D. La Guarida sigue cerrada al públ
   `material()`, no con `new T.ShaderMaterial`. Los animales reciben menos película para verse naturales. Ámbar SOLO en las etiquetas "En construcción" / "En pruebas",
   nunca en marcos ni luces de los botones y pantallas (parecía el tema Medianoche). La luz cálida del salón (abajo) es otra cosa: blanco cálido, no ámbar.
 - **Un solo salón para todos los tiburones (22-dic-2026, pedido de Juan)**: `galeria.js` arma el MISMO escenario en las 9 salas (antes cada una tenía su arquitectura; no volver
-  a eso): ventanal con la ciudad, pilastras de piedra con lámpara de alabastro, luz escondida en cornisa y zócalo, techo con focos y piso de mármol oscuro pulido con filetes y
-  rombos. Ambiente de restaurante fino: costoso pero NO ostentoso, **nada de oro ni dorados**, sin muebles. La luz cálida va SOLO adentro, donde nada el tiburón (también le pasa por el
-  lomo: `salon` en `criatura.js`); el azul sigue mandando y la ciudad (`salon.webp`, sale de `scripts/guarida3d/salon.py`) se queda nocturna con sus lucecitas: así le encanta. Sala
-  cerrada = las luces apagadas. No pegar rayitas de luz al vidrio (`ARQ` viejo): no le gustaron.
+  a eso). Es un restaurante con vista a la ciudad (Juan mandó fotos): **vidrio de piso a techo con marcos delgados, MUCHO más vidrio que piso**, techo de listones de nogal con la luz
+  cálida escondida en una ranura y piso de mármol oscuro que refleja las luces. Costoso pero NO ostentoso, **nada de oro ni dorados**, sin muebles. La primera versión (pilastras de piedra con
+  lámparas de alabastro y haces cálidos) NO le convenció: no volver a ponerlas. **La ciudad es co-protagonista**: `salon.webp` (sale de `scripts/guarida3d/salon.py`) lleva las luces muy
+  prendidas y cálidas, titilan suave, y el agua y los edificios siguen azules; justo detrás del tiburón baja un poco (`detras`). Sala cerrada = las luces apagadas. Sin rayitas de luz en el vidrio.
+- **El tiburón nunca toca el borde** (Juan: "casi que se sale"): `AIRE` en `galeria.js` deja espacio contando el vaivén, el nado y el mouse en los extremos (≥67 px en computador, ≥36 en celular).
+  Si se cambia su tamaño, el vaivén o la cámara, volver a medir con las esquinas de la malla proyectadas durante todo el nado, no con una sola captura.
 - **Vinilos en el cristal**: publicidad sin enlace, como película esmerilada, un vidrio de cada 5 y alternando (Bitunix con el código SKLL20 / redes @juanskll y @juanskillcash). Textos en
   `scripts/guarida3d/vinilos.js` (Playwright → `vinilos.webp`; cada canal es un material, no un color); cuántos y cada cuánto en `VIN` de `galeria.js`. Al cambiar una imagen, subir `V`
   en `principal.js`. Se desvanecen en la vista de pantallas para no chocar con el título. Van arriba, entre los botones y el lomo del tiburón (`viY` se calcula según la pantalla).

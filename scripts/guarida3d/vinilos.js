@@ -10,7 +10,7 @@ const HTML = `<style>
 @font-face{font-family:P;font-weight:500;src:url(${b64('assets/fonts/Poppins-Medium.ttf', 'font/ttf')})}@font-face{font-family:P;font-weight:700;src:url(${b64('assets/fonts/Poppins-Bold.ttf', 'font/ttf')})}@font-face{font-family:P;font-weight:800;src:url(${b64('assets/fonts/Poppins-ExtraBold.ttf', 'font/ttf')})}
 *{margin:0;box-sizing:border-box}body{background:#000;width:1000px;font-family:P;color:#ff0}
 section{width:1000px;height:440px;padding:10px}.v{height:100%;border-radius:34px;background:#f00;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center}
-.v:before{content:"";position:absolute;inset:15px;border:4px solid #000;border-radius:21px}
+.v:before{content:"";position:absolute;inset:15px;border:3px solid rgb(255,105,0);border-radius:21px}
 p{font-weight:500;font-size:42px;line-height:1.1}.cod{font-weight:800;font-size:122px;line-height:1.04;letter-spacing:.035em;margin-right:-.035em}
 h2{font-weight:800;font-size:88px;line-height:1;letter-spacing:-.015em;margin-bottom:26px}.r{display:grid;grid-template-columns:auto auto;gap:14px 26px;align-items:center;font-weight:700;font-size:56px;line-height:1}.r span{display:flex;gap:14px;justify-content:flex-end}.r svg{width:58px;height:58px;display:block}
 canvas{display:block;margin:12px 0 22px}
