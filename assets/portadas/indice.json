@@ -378,6 +378,46 @@
   "pistas": 11
  },
  {
+  "id": "2026-01-31",
+  "titulo": "La mano que no quería la foto",
+  "edicion": "Edición semanal",
+  "fecha": "31 de enero al 6 de febrero de 2026",
+  "imagen": "/assets/portadas/2026-01-31/portada.webp",
+  "pistas": 11
+ },
+ {
+  "id": "2026-01-24",
+  "titulo": "El que se montó en el oso",
+  "edicion": "Edición semanal",
+  "fecha": "24 al 30 de enero de 2026",
+  "imagen": "/assets/portadas/2026-01-24/portada.webp",
+  "pistas": 11
+ },
+ {
+  "id": "2026-01-17",
+  "titulo": "El retrato sin manchas",
+  "edicion": "Edición semanal",
+  "fecha": "17 al 23 de enero de 2026",
+  "imagen": "/assets/portadas/2026-01-17/portada.webp",
+  "pistas": 10
+ },
+ {
+  "id": "2026-01-10",
+  "titulo": "El mundo de carga",
+  "edicion": "Edición semanal",
+  "fecha": "10 al 16 de enero de 2026",
+  "imagen": "/assets/portadas/2026-01-10/portada.webp",
+  "pistas": 10
+ },
+ {
+  "id": "2026-01-03",
+  "titulo": "La bolsa triste",
+  "edicion": "Edición semanal",
+  "fecha": "3 al 9 de enero de 2026",
+  "imagen": "/assets/portadas/2026-01-03/portada.webp",
+  "pistas": 11
+ },
+ {
   "id": "2025-12-20",
   "titulo": "El crucero y el buque",
   "edicion": "Edición doble de Navidad",

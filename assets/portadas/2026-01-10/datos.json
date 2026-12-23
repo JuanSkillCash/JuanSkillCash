@@ -1,0 +1,315 @@
+{
+ "id": "2026-01-10",
+ "titulo": "El mundo de carga",
+ "edicion": "Edición semanal",
+ "fecha": "10 al 16 de enero de 2026",
+ "imagen": "/assets/portadas/2026-01-10/portada.webp",
+ "ancho": 600,
+ "alto": 801,
+ "entrada": "Tres helicópteros se llevan el mundo colgado. Mira qué continente quedó al frente.",
+ "pistas": [
+  {
+   "id": "titular",
+   "nombre": "La ilusión Donroe",
+   "zona": [
+    0.5,
+    0.2772,
+    0.4567,
+    0.0449
+   ],
+   "ve": "«The Donroe delusion»: la ilusión Donroe. Junta «Donald» con «Monroe».",
+   "oficial": "En 1823 el presidente Monroe dijo que en América mandaba Estados Unidos y no Europa. Trump revivió esa idea y él mismo la llamó así.",
+   "fuente": "titular",
+   "teoria": "«Delusion» no es soñar, es estar convencido de algo que no es verdad. La revista usó una palabra de médico.",
+   "sospecha": 4,
+   "clave": true,
+   "punto": [
+    0.1333,
+    0.2772
+   ],
+   "recorte": [
+    0.5,
+    0.2772,
+    0.1667
+   ]
+  },
+  {
+   "id": "globo",
+   "nombre": "El mundo colgado",
+   "zona": [
+    0.5,
+    0.7865,
+    0.3667,
+    0.1873
+   ],
+   "ve": "Tres helicópteros militares cargan un globo terráqueo con cuerdas.",
+   "oficial": "El 3 de enero Estados Unidos entró a Venezuela en helicópteros y se llevó a Maduro.",
+   "fuente": "probable",
+   "teoria": "Se llevaron a un presidente y aquí los pusieron a llevarse el continente. ¿Para dónde lo llevan? El dibujo no lo dice.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.7167,
+    0.799
+   ],
+   "recorte": [
+    0.5,
+    0.774,
+    0.25
+   ]
+  },
+  {
+   "id": "sur",
+   "nombre": "Suramérica al frente",
+   "zona": [
+    0.5167,
+    0.8489,
+    0.1167,
+    0.1199
+   ],
+   "ve": "De todo el globo, lo que queda en la mitad y con más luz es Suramérica.",
+   "oficial": "La edición habla de esta parte del mundo.",
+   "fuente": "probable",
+   "teoria": "No se ve ni Europa, ni China, ni Rusia. Solo estamos nosotros. Los que miramos la portada desde aquí vamos dentro de la carga.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.5167,
+    0.8614
+   ],
+   "recorte": [
+    0.5167,
+    0.824,
+    0.15
+   ]
+  },
+  {
+   "id": "chinook",
+   "nombre": "El helicóptero de frente",
+   "zona": [
+    0.5,
+    0.362,
+    0.0833,
+    0.0524
+   ],
+   "ve": "El del centro es el más grande y viene directo hacia nosotros.",
+   "oficial": "Es un helicóptero militar de carga.",
+   "fuente": "probable",
+   "teoria": "Los otros dos están de lado. Este te mira. Trae dos luces adelante, como dos ojos.",
+   "sospecha": 4,
+   "punto": [
+    0.5,
+    0.3795
+   ]
+  },
+  {
+   "id": "cuerdas",
+   "nombre": "Las cuerdas",
+   "zona": [
+    0.195,
+    0.5743,
+    0.0333,
+    0.0624
+   ],
+   "ve": "Las cuerdas que sostienen el mundo son delgaditas.",
+   "oficial": "Son los cables con los que se carga algo pesado.",
+   "fuente": "probable",
+   "teoria": "Todo el peso depende de unos hilos. Si uno de los tres se va para otro lado, el mundo se voltea. Nadie pensó en cómo bajarlo.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.18,
+    0.5493
+   ]
+  },
+  {
+   "id": "norte",
+   "nombre": "Norteamérica",
+   "zona": [
+    0.3417,
+    0.5968,
+    0.1033,
+    0.0424
+   ],
+   "ve": "Estados Unidos también está en el globo, arriba, entre las cuerdas.",
+   "oficial": "Está en su lugar en el mapa.",
+   "fuente": "probable",
+   "teoria": "También va colgado. El que carga el mundo se está cargando a sí mismo. Si lo suelta, se cae con todos.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.3767,
+    0.5868
+   ]
+  },
+  {
+   "id": "helice",
+   "nombre": "La hélice en las letras",
+   "zona": [
+    0.55,
+    0.3034,
+    0.1333,
+    0.015
+   ],
+   "ve": "La hélice del helicóptero grande pasa por encima del título y toca las letras.",
+   "oficial": "No encontré una explicación para este detalle.",
+   "fuente": "sin",
+   "teoria": "Pasa justo entre «Donroe» y «delusion». En un segundo más la hélice corta la frase, y se queda solo con el nombre.",
+   "sospecha": 4,
+   "punto": [
+    0.6667,
+    0.2971
+   ],
+   "recorte": [
+    0.55,
+    0.2996,
+    0.0767
+   ]
+  },
+  {
+   "id": "amarillo",
+   "nombre": "El amarillo",
+   "zona": [
+    0.8667,
+    0.5493,
+    0.0833,
+    0.0749
+   ],
+   "ve": "Todo el fondo es amarillo, y el dibujo es negro.",
+   "oficial": "No encontré una explicación para este detalle.",
+   "fuente": "sin",
+   "teoria": "Amarillo y negro son los colores de «peligro, no se acerque». Es el mismo de las cintas y de los avisos de carga pesada.",
+   "sospecha": 3,
+   "punto": [
+    0.9,
+    0.5493
+   ],
+   "recorte": [
+    0.8667,
+    0.5368,
+    0.1
+   ]
+  },
+  {
+   "id": "iran",
+   "nombre": "El otro que temblaba",
+   "zona": [
+    0.6225,
+    0.0549,
+    0.1225,
+    0.02
+   ],
+   "ve": "El primer titular: «Iran’s regime trembles»: el gobierno de Irán tiembla.",
+   "oficial": "Había protestas en todo Irán.",
+   "fuente": "titular",
+   "teoria": "Escribieron «tiembla» en enero. En la portada siguiente fue el horror. A las siete semanas, la guerra. Todo estaba en fila.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.755,
+    0.0549
+   ],
+   "recorte": [
+    0.61,
+    0.0549,
+    0.09
+   ]
+  },
+  {
+   "id": "pluribus",
+   "nombre": "La economía de Pluribus",
+   "zona": [
+    0.645,
+    0.1523,
+    0.145,
+    0.02
+   ],
+   "ve": "El último: «The economics of Pluribus». Es una serie donde un virus une la mente de casi toda la humanidad.",
+   "oficial": "Un artículo sobre cómo funcionaría la economía de esa serie.",
+   "fuente": "titular",
+   "teoria": "«E pluribus unum» es el lema de Estados Unidos: «de muchos, uno». Abajo tres helicópteros están juntando a muchos países en una sola carga.",
+   "sospecha": 5,
+   "punto": [
+    0.8,
+    0.1523
+   ],
+   "recorte": [
+    0.61,
+    0.1523,
+    0.09
+   ]
+  }
+ ],
+ "hilos": [
+  {
+   "id": "carga",
+   "nombre": "La carga",
+   "ids": [
+    "globo",
+    "sur",
+    "norte"
+   ],
+   "texto": "El mundo entero va colgado, y nosotros en la mitad."
+  },
+  {
+   "id": "hilos",
+   "nombre": "De unos hilos",
+   "ids": [
+    "cuerdas",
+    "helice",
+    "chinook"
+   ],
+   "texto": "Cables delgados, una hélice en las letras y una máquina que viene de frente."
+  },
+  {
+   "id": "uno",
+   "nombre": "De muchos, uno",
+   "ids": [
+    "pluribus",
+    "titular",
+    "iran"
+   ],
+   "texto": "Un lema viejo, una idea de 1823 y el siguiente de la fila."
+  }
+ ],
+ "teoria": [
+  [
+   "La semana",
+   "El 3 de enero se llevaron a Maduro en helicóptero. Siete días después la revista dibujó helicópteros llevándose un globo."
+  ],
+  [
+   "El mapa",
+   "Lo que se ve al frente es Suramérica. Lo demás del mundo quedó atrás."
+  ],
+  [
+   "Los cables",
+   "Son delgados, y Estados Unidos también va colgado."
+  ],
+  [
+   "El mensaje",
+   "La teoría sería esta: Venezuela fue la primera caja del trasteo. El resto del continente ya está amarrado, y nadie ha dicho para dónde va."
+  ]
+ ],
+ "otra_cara": [
+  "Para ser justos: la revista está criticando esa idea, no la está anunciando. La llama ilusión y dice que le va a salir mal a todos, también a Estados Unidos.",
+  "Suramérica está al frente porque el tema era Venezuela. No hay nada que muestre que exista una lista."
+ ],
+ "fuentes": [
+  [
+   "La captura de Maduro",
+   "https://www.pbs.org/newshour/world/us-strikes-venezuela-and-says-its-leader-maduro-has-been-captured-and-flown-out-of-the-country"
+  ],
+  [
+   "Qué es la doctrina Donroe",
+   "https://en.wikipedia.org/wiki/Donroe_Doctrine"
+  ],
+  [
+   "Trump usa el nombre «Donroe»",
+   "https://www.axios.com/2026/01/07/trump-monroe-donroe-doctrine-venezuela-greenland-cuba-colombia"
+  ],
+  [
+   "Lo que decía el artículo",
+   "https://www.thenation.com/article/world/trump-maduro-war-venezuela-regime-change/"
+  ]
+ ]
+}
