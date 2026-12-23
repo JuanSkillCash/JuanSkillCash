@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- Lectura del Mercado (dic-2026). La Guarida, tarjeta 2 (gratis). Pagina hecha a mano: NO la genera scripts/build_pages.py.
+     assets/js/lectura/app.js solo dibuja: la lectura, los textos y lo que abre cada tiburon los manda el servidor de SkillCash.
+     Cerrada como el resto de La Guarida (solo dueño y probadores). Usa la base de estilos de Barreras de Coral y de VMC.
+     Al cambiar un .js/.css de aqui, actualizar su ?v= (sha1, 8 caracteres). -->
+<meta name="robots" content="noindex">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data:; connect-src 'self' https://skillcash-vigia.juanchodigital86.workers.dev https://skillcash-lectura.juanchodigital86.workers.dev https://nbvgyouzjscwtfukzxok.supabase.co https://data-api.binance.vision; object-src 'none'; base-uri 'self'; form-action 'self'">
+<script src="/assets/js/chismoso.js?v=4afe143a"></script>
+<title>Lectura del Mercado – SkillCash Tools</title>
+<meta name="theme-color" content="#0b1020">
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="preconnect" href="https://skillcash-lectura.juanchodigital86.workers.dev" crossorigin>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/css/barreras-coral.css?v=c11f60ff">
+<link rel="stylesheet" href="/assets/css/vmc.css?v=5db0f1bf">
+<link rel="stylesheet" href="/assets/css/lectura.css?v=d1e19693">
+<link rel="stylesheet" href="/assets/css/guarida-nav.css?v=76beea58">
+</head>
+<body>
+<div class="bc-app vm-app lm-app" id="bcApp">
+  <header class="bc-top">
+    <a class="bc-back" href="/herramientas/rangos" title="Volver a La Guarida"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg><span>La Guarida</span></a>
+    <div class="bc-brand">
+      <span class="bc-logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17a8 8 0 0 1 16 0"/><path d="M12 17l4-5"/></svg></span>
+      <h1>Lectura del Mercado</h1>
+    </div>
+  </header>
+
+  <div class="bc-bar lm-bar">
+    <div class="bc-seg" id="lmAssets" role="radiogroup" aria-label="Moneda"></div>
+    <div class="bc-quote"><b id="lmPrecio">–</b><span id="lmCambio"></span></div>
+    <div class="lm-como" id="lmComo" hidden><span class="bc-dim">Ver como</span><div class="bc-seg" id="lmNiveles" role="radiogroup" aria-label="Ver como otro tiburón"></div></div>
+  </div>
+
+  <main class="bc-main vm-main">
+    <div class="vm-status" id="lmStatus" hidden></div>
+    <section class="vm-view" id="lmView" hidden>
+      <div class="lm-frase" id="lmFrase" aria-live="polite"></div>
+      <div class="lm-plazos" id="lmPlazos"></div>
+      <div class="vm-card"><h2>Lo que está mirando</h2><div id="lmDatos"></div></div>
+      <div class="vm-two">
+        <div class="vm-card"><h2>Noticias fuertes que vienen</h2><div id="lmNoticias"></div></div>
+        <div class="vm-card"><h2>Las 5 monedas</h2><div id="lmTodas"></div></div>
+      </div>
+      <div class="vm-card">
+        <div class="vm-card-head"><h2 id="lmHistTit">Cómo venía</h2>
+          <div class="vm-legend"><span><i class="lm-c1"></i>Para arriba</span><span><i class="lm-c0"></i>Sin rumbo claro</span><span><i class="lm-c-1"></i>Para abajo</span></div></div>
+        <div class="lm-hist" id="lmHist"></div>
+        <p class="bc-dim lm-nota">La línea lleva el color que tenía la lectura de semanas ese día. Pasa el mouse o toca para ver cada día.</p>
+      </div>
+      <div class="vm-two">
+        <div class="vm-card"><h2>Cómo usarla</h2><div class="lm-uso" id="lmUso"></div></div>
+        <div class="vm-card"><h2>¿Qué tan en serio tomarla?</h2><div class="lm-serio" id="lmSerio"></div></div>
+      </div>
+      <p class="bc-dim lm-pie" id="lmPie"></p>
+    </section>
+  </main>
+
+  <div class="bc-lock" id="bcLock" hidden>
+    <div class="bc-lock-card">
+      <div class="bc-lock-ico" aria-hidden="true">🔒</div>
+      <h2>Lectura del Mercado está cerrada por ahora</h2>
+      <p>Muy pronto se abre para todos.</p>
+      <a class="bc-btn bc-primary" href="/herramientas/rangos">Volver a La Guarida</a>
+    </div>
+  </div>
+</div>
+
+<script src="/assets/js/rapido.js?v=05b34a33"></script>
+<script src="/assets/js/lectura/app.js?v=f14e92e7"></script>
+<script src="/assets/js/guarida-nav.js?v=8dde581b"></script>
+</body>
+</html>
