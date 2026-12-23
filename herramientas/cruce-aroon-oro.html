@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- Cruce de Aroon en oro (23-dic-2026). Laboratorio de La Guarida, caja Historial de pruebas: estrategia que NO funciono. Pagina hecha a
+     mano: NO la genera scripts/build_pages.py. assets/js/oro/app.js solo dibuja: el calculo lo hace el servidor de SkillCash.
+     Cerrada como el resto de La Guarida (solo dueño y probadores). Usa la base de estilos de Barreras de Coral y de VMC.
+     Al cambiar un .js/.css de aqui, actualizar su ?v= (sha1, 8 caracteres) igual que en grafico-pro.html. -->
+<meta name="robots" content="noindex">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data:; connect-src 'self' https://skillcash-vigia.juanchodigital86.workers.dev https://skillcash-oro.juanchodigital86.workers.dev https://nbvgyouzjscwtfukzxok.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'">
+<script src="/assets/js/chismoso.js?v=4afe143a"></script>
+<title>Cruce de Aroon en oro: no funcionó – SkillCash Tools</title>
+<meta name="theme-color" content="#0b1020">
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="preconnect" href="https://skillcash-oro.juanchodigital86.workers.dev" crossorigin>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/css/barreras-coral.css?v=c11f60ff">
+<link rel="stylesheet" href="/assets/css/vmc.css?v=5db0f1bf">
+<link rel="stylesheet" href="/assets/css/oro.css?v=f01aa3a9">
+<link rel="stylesheet" href="/assets/css/guarida-nav.css?v=76beea58">
+</head>
+<body>
+<div class="bc-app vm-app" id="bcApp">
+  <header class="bc-top">
+    <a class="bc-back" href="/herramientas/rangos#laboratorio-historial" title="Volver al Historial de pruebas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg><span>Historial</span></a>
+    <div class="bc-brand">
+      <span class="bc-logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6c4 0 5 12 9 12s5-12 9-12"/><path d="M3 18c4 0 5-12 9-12s5 12 9 12"/></svg></span>
+      <h1>Cruce de Aroon en oro</h1>
+      <span class="bc-pill or-mal">NO FUNCIONÓ</span>
+    </div>
+    <nav class="bc-tabs" role="tablist" aria-label="Vista">
+      <button type="button" role="tab" class="bc-tab" data-tab="ficha" aria-selected="true">Explicación</button>
+      <button type="button" role="tab" class="bc-tab" data-tab="resumen" aria-selected="false">Resultado</button>
+      <button type="button" role="tab" class="bc-tab" data-tab="grafico" aria-selected="false">Gráfico</button>
+      <button type="button" role="tab" class="bc-tab" data-tab="ops" aria-selected="false">Operaciones</button>
+      <button type="button" role="tab" class="bc-tab" data-tab="comparar" aria-selected="false">Comparar</button>
+    </nav>
+  </header>
+
+  <div class="vm-bar" id="orBar"></div>
+  <p class="vm-rule" id="orRule"></p>
+
+  <main class="bc-main vm-main">
+    <div class="vm-status" id="orStatus" hidden></div>
+
+    <section class="vm-view or-ficha" data-view="ficha" id="orFicha"></section>
+
+    <section class="vm-view" data-view="resumen">
+      <div class="vm-read" id="orRead"></div>
+      <div class="vm-kpis" id="orKpis"></div>
+      <div class="vm-card">
+        <div class="vm-card-head"><h2>¿Qué habría pasado con $1.000?</h2><span class="bc-dim" id="orRango"></span></div>
+        <div class="vm-eq" id="orEq"></div>
+      </div>
+      <div class="vm-two">
+        <div class="vm-card"><h2>La misma estrategia según lo que pagas</h2><div id="orCostos"></div></div>
+        <div class="vm-card"><h2>¿Cuántas llegaron al objetivo?</h2><div id="orAciertos"></div></div>
+      </div>
+      <div class="vm-card"><h2>Compras y ventas</h2><div class="vm-table-wrap"><table class="vm-table" id="orPerf"></table></div></div>
+      <details class="bc-help vm-help"><summary>¿Cómo se hizo esta prueba?</summary><ul id="orAyuda"></ul></details>
+    </section>
+
+    <section class="vm-view" data-view="grafico" hidden>
+      <div class="vm-card vm-chart-card">
+        <div class="vm-card-head"><h2 id="orVerTit">Una operación en el gráfico</h2><div class="or-nav" id="orNav"></div></div>
+        <p class="bc-dim vm-cmp-note" id="orVerSub"></p>
+        <div class="vm-price or-price" id="orPrice"></div>
+        <div class="vm-legend or-leg"><span><i class="or-e"></i>Entrada</span><span><i class="vm-mk-sell"></i>Stop</span><span><i class="vm-mk-buy"></i>Objetivo</span><span>Hora de Nueva York</span></div>
+      </div>
+    </section>
+
+    <section class="vm-view" data-view="ops" hidden>
+      <div class="vm-card">
+        <div class="vm-card-head"><h2>Lista de operaciones</h2><span class="bc-dim" id="orOpsN"></span></div>
+        <p class="bc-dim vm-cmp-note">Toca una para verla en el gráfico.</p>
+        <div class="vm-table-wrap vm-ops-wrap"><table class="vm-table vm-ops vm-cmp" id="orOps"></table></div>
+      </div>
+    </section>
+
+    <section class="vm-view" data-view="comparar" hidden>
+      <div class="vm-card">
+        <div class="vm-card-head"><h2>¿Y si se cambia una regla?</h2><span class="bc-dim" id="orCmpSub"></span></div>
+        <p class="bc-dim vm-cmp-note">Cada fila cambia una sola cosa de la estrategia del video. Toca una para verla completa. Ojo: entre tantas pruebas siempre sale alguna buena por suerte; para creerle tiene que ganar en los dos oros.</p>
+        <div class="vm-table-wrap"><table class="vm-table vm-cmp" id="orCmp"></table></div>
+      </div>
+    </section>
+  </main>
+
+  <div class="bc-lock" id="bcLock" hidden>
+    <div class="bc-lock-card">
+      <div class="bc-lock-ico" aria-hidden="true">🚧</div>
+      <h2>El Laboratorio está en construcción</h2>
+      <p>Muy pronto se desbloquea con tu tiburón. Mientras tanto lo estamos probando.</p>
+      <a class="bc-btn bc-primary" href="/herramientas/rangos">Volver a La Guarida</a>
+    </div>
+  </div>
+</div>
+
+<script src="/assets/js/rapido.js?v=05b34a33"></script>
+<script src="/assets/vendor/lightweight-charts-5.3.0/lightweight-charts.standalone.production.js"></script>
+<script src="/assets/js/oro/app.js?v=46481fa7"></script>
+<script src="/assets/js/guarida-nav.js?v=2444b5b0"></script>
+</body>
+</html>

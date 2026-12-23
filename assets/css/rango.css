@@ -6,6 +6,7 @@
 .ra-bar .bc-seg{max-width:100%;overflow-x:auto;scrollbar-width:none}
 .ra-bar .bc-seg::-webkit-scrollbar{display:none}
 .ra-bar .bc-seg button{min-height:34px}
+.ra-mon select{min-width:190px;height:42px}
 .ra-hoy{padding:18px 20px}
 .ra-frase{margin:0 0 14px;font-size:16px;line-height:1.5;color:var(--bc-text-2)}
 .ra-frase b{color:#fff}
@@ -67,7 +68,7 @@
 @media (max-width:900px){.ra-app .vm-two{grid-template-columns:1fr}}
 @media (max-width:720px){
   .ra-bar{padding:10px 12px;gap:10px}
-  .ra-ctl{width:100%}
+  .ra-ctl,.ra-mon{width:100%}
   .ra-ctl .bc-seg button{flex:1 0 auto;justify-content:center;padding:6px 9px;min-height:38px}
   .ra-app .vm-main{padding:12px 12px 32px}
   .ra-hoy{padding:16px 14px}

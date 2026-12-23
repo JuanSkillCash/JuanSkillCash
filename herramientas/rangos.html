@@ -91,7 +91,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:ital,wght@0,600;0,700;0,800;0,900;1,900&family=Space+Grotesk:wght@300;400;500;600;700&family=Caveat:wght@600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
 <!-- letras del juego de Sharkoins: no frenan la pagina (se aplican cuando ya cargo) -->
 <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Press+Start+2P&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="/assets/css/app.css?v=06d79859">
+<link rel="stylesheet" href="/assets/css/app.css?v=96da367d">
 <!-- (dic-2026, velocidad) los <script src> de abajo viven al FINAL del body, y medido en un
      celular gama media el navegador recien los descubria ~2 s despues de recibir el HTML (el
      preload scanner no alcanzaba a llegar hasta alla mientras se armaba la pagina). Estas
@@ -101,7 +101,7 @@
      la ventaja (y el navegador baja el archivo dos veces). supabase-js ya tiene su propio
      preload mas arriba. -->
 <!-- app-modules:preload:start -->
-<link rel="preload" as="script" href="/assets/js/app/01-core-01-base.js?v=9f758479" fetchpriority="low">
+<link rel="preload" as="script" href="/assets/js/app/01-core-01-base.js?v=30cdab63" fetchpriority="low">
 <link rel="preload" as="script" href="/assets/js/app/01b-core-utils.js?v=bf5d4f11" fetchpriority="low">
 <link rel="preload" as="script" href="/assets/js/app/03b-core-frases.js?v=9c0e7738" fetchpriority="low">
 <link rel="preload" as="script" href="/assets/js/app/04-core-02-buscador.js?v=64d8c8bf" fetchpriority="low">
@@ -113,7 +113,7 @@
 <link rel="preload" as="script" href="/assets/js/app/29-core-06-extras.js?v=45120b61" fetchpriority="low">
 <link rel="preload" as="script" href="/assets/js/app/29c-core-06b-extras.js?v=e62fff8b" fetchpriority="low">
 <link rel="preload" as="script" href="/assets/js/app/29d-core-06c-progreso.js?v=9b1d38a8" fetchpriority="low">
-<link rel="preload" as="script" href="/assets/js/app/29e-guarida3d.js?v=e2320b7d" fetchpriority="low">
+<link rel="preload" as="script" href="/assets/js/app/29e-guarida3d.js?v=4eb79101" fetchpriority="low">
 <link rel="preload" as="script" href="/assets/js/app/30-core-07-arranque.js?v=15cddd6f" fetchpriority="low">
 <!-- app-modules:preload:end -->
 <link rel="preload" as="script" href="/assets/js/icons.js?v=81aa7291" fetchpriority="low">
@@ -2779,10 +2779,47 @@
           <div class="gz-txt"><h3>Tiburón Mako</h3><p>Para saber hacia dónde va el mercado.</p></div>
           <div class="gz-vol"><b>$50.000 a $149.999</b><span>operados en el mes</span></div>
         </header>
-        <div class="tool-grid guarida-grid gz-3">
-        <button type="button" class="tool-card tc-premium guarida-tool guarida-prueba" data-guarida-vista="laboratorio-indicadores">
+        <div class="tool-grid guarida-grid gz-4">
+        <button type="button" class="tool-card tc-premium guarida-tool guarida-lista" data-tool="trampas" data-open-trampas>
           <div class="tool-card-head">
             <div class="tool-card-num">8</div>
+            <div class="tool-card-headtitle"><span class="tool-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h18" stroke-dasharray="3 3"/><path d="M3 19l5-5 3 2 5-12 2 9 3 3"/></svg></span><h3>Trampas del Océano</h3></div>
+          </div>
+          <div class="tool-card-banner tc-holo tl-h2" aria-hidden="true"><svg class="tch-art" viewBox="0 0 400 140" preserveAspectRatio="xMaxYMid slice" focusable="false"><defs>
+<linearGradient id="gzxFade" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".45" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff"/></linearGradient>
+<mask id="gzxLeft"><rect width="400" height="140" fill="url(#gzxFade)"/></mask>
+<radialGradient id="gzxPool" cx=".5" cy=".5" r=".5"><stop offset="0" style="stop-color:var(--sb-glow);stop-opacity:.55"/><stop offset="1" style="stop-color:var(--sb-glow);stop-opacity:0"/></radialGradient>
+<linearGradient id="gzxT" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:color-mix(in srgb,var(--sb-glow) 55%,#fff)"/><stop offset="1" style="stop-color:color-mix(in srgb,var(--sb-glow) 30%,#0b1a3a)"/></linearGradient>
+<linearGradient id="gzxB" x1="0" y1="0" x2="1" y2="0"><stop offset="0" style="stop-color:#16294f"/><stop offset=".5" style="stop-color:color-mix(in srgb,var(--sb-glow) 34%,#14244a)"/><stop offset="1" style="stop-color:#0a1430"/></linearGradient>
+<linearGradient id="gzxZ" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff2e63" stop-opacity=".42"/><stop offset="1" stop-color="#ff2e63" stop-opacity=".12"/></linearGradient>
+</defs>
+<g class="tch-floor" mask="url(#gzxLeft)" fill="none" style="stroke:var(--sb-glow)" stroke-width=".6">
+<path opacity=".35" d="M0 104H400"/><path opacity=".22" d="M0 116H400"/><path opacity=".14" d="M0 132H400"/>
+<path opacity=".18" d="M310 96 120 140M310 96 210 140M310 96 300 140M310 96 390 140M310 96 480 140M310 96 30 140"/>
+</g>
+<g class="tch-chart" mask="url(#gzxLeft)">
+<path d="M40 46H246" style="stroke:var(--sb-glow)" stroke-width="1.2" stroke-dasharray="5 4" opacity=".9"/>
+<rect x="148" y="20" width="38" height="26" rx="2" fill="url(#gzxZ)" stroke="#ff2e63" stroke-width="1" opacity=".95"/>
+<path d="M0 92 L34 76 L58 84 L86 47 L108 72 L128 62 L154 30 L168 22 L184 52 L206 86 L226 78 L250 98" fill="none" style="stroke:color-mix(in srgb,var(--sb-glow) 72%,#fff)" stroke-width="1.8" stroke-linejoin="round"/>
+<circle cx="168" cy="22" r="3.2" fill="#ff2e63"/><path d="M206 64v14M201 73l5 6 5-6" fill="none" stroke="#ff2e63" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<ellipse class="tch-pool" cx="318" cy="125" rx="74" ry="11" fill="url(#gzxPool)"/>
+<g class="tch-device">
+<path d="M266.1 93.3 271.7 61.7 268.2 89.6ZM269.9 88.2 277.0 57.2 276.2 84.9ZM279.3 83.8 287.1 53.7 288.9 81.4ZM293.1 80.7 300.6 51.3 304.9 79.4ZM309.7 79.1 316.0 50.5 322.3 79.1ZM327.1 79.4 331.4 51.3 338.9 80.7ZM343.1 81.4 344.9 53.7 352.7 83.8ZM355.8 84.9 355.0 57.2 362.1 88.2ZM363.8 89.6 360.3 61.7 365.9 93.3Z" fill="url(#gzxT)" opacity=".72"/>
+<ellipse cx="316" cy="105" rx="56" ry="18" fill="#060d20"/><path d="M260 97a56 18 0 0 0 112 0v8a56 18 0 0 1-112 0z" fill="url(#gzxB)"/>
+<ellipse cx="316" cy="97" rx="56" ry="18" fill="#0b1833" style="stroke:var(--sb-glow)" stroke-width="1"/><ellipse cx="316" cy="97" rx="44" ry="13" fill="#070f24" style="stroke:var(--sb-glow)" stroke-width=".6" stroke-opacity=".5"/>
+<g><path d="M307 40v44M325 34v42" stroke="#9fb3d8" stroke-width="1.2"/><rect x="302" y="50" width="10" height="24" rx="1.5" fill="#00e5a0"/><rect x="320" y="44" width="10" height="24" rx="1.5" fill="#ff2e63"/></g>
+<ellipse cx="316" cy="97" rx="20" ry="5.5" fill="none" style="stroke:var(--sb-glow)" stroke-width="1" opacity=".8"/>
+<path d="M368.9 97.8 363.0 69.7 366.6 102.0ZM364.9 103.6 357.3 74.7 358.2 107.3ZM354.9 108.6 346.7 78.7 344.7 111.3ZM340.2 112.1 332.3 81.4 327.7 113.6ZM322.6 113.9 316.0 82.3 309.4 113.9ZM304.3 113.6 299.7 81.4 291.8 112.1ZM287.3 111.3 285.3 78.7 277.1 108.6ZM273.8 107.3 274.7 74.7 267.1 103.6ZM265.4 102.0 269.0 69.7 263.1 97.8Z" fill="url(#gzxT)"/>
+</g>
+<g class="tch-sparks" style="fill:var(--sb-glow)"><circle cx="372" cy="22" r="1.3" opacity=".8"/><circle cx="390" cy="60" r=".9" opacity=".5"/><circle cx="252" cy="108" r="1.1" opacity=".6"/><circle cx="196" cy="16" r=".8" opacity=".45"/></g>
+</svg></div>
+          <p>Un semáforo que te avisa si una ruptura va en serio o tiene pinta de trampa, antes de que caigas en ella.</p>
+          <div class="tool-card-btn"><span class="g-on">Abrir →</span><span class="g-off">🔒 Muy pronto</span></div>
+        </button>
+        <button type="button" class="tool-card tc-premium guarida-tool guarida-prueba" data-guarida-vista="laboratorio-indicadores">
+          <div class="tool-card-head">
+            <div class="tool-card-num">9</div>
             <div class="tool-card-headtitle"><span class="tool-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7c3-2 6 2 9 0s6-2 9 0M3 12c3-2 6 2 9 0s6-2 9 0M3 17c3-2 6 2 9 0s6-2 9 0"/></svg></span><h3>Brújula del Océano</h3></div>
             <div class="tool-card-tag g-tag">🚧 EN CONSTRUCCIÓN</div>
           </div>
@@ -2819,7 +2856,7 @@
         </button>
         <div class="tool-card tc-premium guarida-tool guarida-soon" aria-disabled="true">
           <div class="tool-card-head">
-            <div class="tool-card-num">9</div>
+            <div class="tool-card-num">10</div>
             <div class="tool-card-headtitle"><span class="tool-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16M7 20h10M5 8l14-2"/><path d="M5 8l-3 6h6zM19 6l-3 6h6z"/></svg></span><h3>Quién Está Atrapado</h3></div>
             <div class="tool-card-tag g-tag">🚧 EN CONSTRUCCIÓN</div>
           </div>
@@ -2850,7 +2887,7 @@
         </div>
         <div class="tool-card tc-premium guarida-tool guarida-soon" aria-disabled="true">
           <div class="tool-card-head">
-            <div class="tool-card-num">10</div>
+            <div class="tool-card-num">11</div>
             <div class="tool-card-headtitle"><span class="tool-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h15M4 12h10M4 18h5"/></svg></span><h3>Fuerza de las Monedas</h3></div>
             <div class="tool-card-tag g-tag">🚧 EN CONSTRUCCIÓN</div>
           </div>
@@ -2890,7 +2927,7 @@
         <div class="tool-grid guarida-grid gz-3">
         <button type="button" class="tool-card tc-premium guarida-tool guarida-prueba" data-guarida-vista="laboratorio-indicadores">
           <div class="tool-card-head">
-            <div class="tool-card-num">11</div>
+            <div class="tool-card-num">12</div>
             <div class="tool-card-headtitle"><span class="tool-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l5-5 4 3 8-8"/><path d="M15 7h5v5"/></svg></span><h3>Barreras de Coral</h3></div>
             <div class="tool-card-tag g-tag">🚧 EN CONSTRUCCIÓN</div>
           </div>
@@ -2927,7 +2964,7 @@
         </button>
         <div class="tool-card tc-premium guarida-tool guarida-soon" aria-disabled="true">
           <div class="tool-card-head">
-            <div class="tool-card-num">12</div>
+            <div class="tool-card-num">13</div>
             <div class="tool-card-headtitle"><span class="tool-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="5"/><circle cx="17" cy="7" r="3.500"/></svg></span><h3>Liquidaciones Reales</h3></div>
             <div class="tool-card-tag g-tag">🚧 EN CONSTRUCCIÓN</div>
           </div>
@@ -2958,7 +2995,7 @@
         </div>
         <div class="tool-card tc-premium guarida-tool guarida-soon" aria-disabled="true">
           <div class="tool-card-head">
-            <div class="tool-card-num">13</div>
+            <div class="tool-card-num">14</div>
             <div class="tool-card-headtitle"><span class="tool-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 13c0-5 4-7 8-7s6 3 8 3c1 0 2-1 2-3M3 13c0 4 4 6 8 6 5 0 8-3 9-8"/><path d="M7 12h.01"/></svg></span><h3>Ballenas del Mercado</h3></div>
             <div class="tool-card-tag g-tag">🚧 EN CONSTRUCCIÓN</div>
           </div>
@@ -2998,7 +3035,7 @@
         <div class="tool-grid guarida-grid gz-4">
         <button type="button" class="tool-card tc-premium guarida-tool guarida-prueba" data-guarida-vista="laboratorio-mapas">
           <div class="tool-card-head">
-            <div class="tool-card-num">14</div>
+            <div class="tool-card-num">15</div>
             <div class="tool-card-headtitle"><span class="tool-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h9M4 10h16M4 15h6M4 20h13"/></svg></span><h3>Mapa de Liquidación</h3></div>
             <div class="tool-card-tag g-tag">🚧 EN CONSTRUCCIÓN</div>
           </div>
@@ -3030,7 +3067,7 @@
         </button>
         <div class="tool-card tc-premium guarida-tool guarida-soon" aria-disabled="true">
           <div class="tool-card-head">
-            <div class="tool-card-num">15</div>
+            <div class="tool-card-num">16</div>
             <div class="tool-card-headtitle"><span class="tool-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h18M13 6h8M9 18h12"/></svg></span><h3>Dinero Cerca del Precio</h3></div>
             <div class="tool-card-tag g-tag">🚧 EN CONSTRUCCIÓN</div>
           </div>
@@ -3061,7 +3098,7 @@
         </div>
         <button type="button" class="tool-card tc-premium guarida-tool guarida-prueba" data-guarida-vista="laboratorio-indicadores">
           <div class="tool-card-head">
-            <div class="tool-card-num">16</div>
+            <div class="tool-card-num">17</div>
             <div class="tool-card-headtitle"><span class="tool-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12c2.5-5 5-5 7.5 0s5 5 7.5 0 3.5-4 5-2"/><circle cx="6" cy="16" r="1.2" fill="currentColor"/><circle cx="17" cy="7.5" r="1.2" fill="currentColor"/></svg></span><h3>VMC</h3></div>
             <div class="tool-card-tag g-tag">🚧 EN CONSTRUCCIÓN</div>
           </div>
@@ -3099,7 +3136,7 @@
         </button>
         <div class="tool-card tc-premium guarida-tool guarida-soon" aria-disabled="true">
           <div class="tool-card-head">
-            <div class="tool-card-num">17</div>
+            <div class="tool-card-num">18</div>
             <div class="tool-card-headtitle"><span class="tool-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h14l-4-4M20 16H6l4 4"/></svg></span><h3>Movimientos de Ballenas</h3></div>
             <div class="tool-card-tag g-tag">🚧 EN CONSTRUCCIÓN</div>
           </div>
@@ -3139,7 +3176,7 @@
         <div class="tool-grid guarida-grid gz-4">
         <button type="button" class="tool-card tc-premium guarida-tool guarida-prueba" data-guarida-vista="laboratorio-indicadores">
           <div class="tool-card-head">
-            <div class="tool-card-num">18</div>
+            <div class="tool-card-num">19</div>
             <div class="tool-card-headtitle"><span class="tool-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r=".6" fill="currentColor"/></svg></span><h3>Ojo del Depredador</h3></div>
             <div class="tool-card-tag g-tag">🚧 EN CONSTRUCCIÓN</div>
           </div>
@@ -3177,7 +3214,7 @@
         </button>
         <button type="button" class="tool-card tc-premium guarida-tool guarida-prueba" data-guarida-vista="laboratorio-indicadores">
           <div class="tool-card-head">
-            <div class="tool-card-num">19</div>
+            <div class="tool-card-num">20</div>
             <div class="tool-card-headtitle"><span class="tool-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="6" y1="4" x2="6" y2="20"/><rect x="4" y="8" width="4" height="7" rx="1"/><line x1="13" y1="3" x2="13" y2="17"/><rect x="11" y="6" width="4" height="6" rx="1"/><path d="M17 7h4M17 13h4M17 19h4" stroke-dasharray="1.5 2"/></svg></span><h3>Matrix</h3></div>
             <div class="tool-card-tag g-tag">🚧 EN CONSTRUCCIÓN</div>
           </div>
@@ -3215,7 +3252,7 @@
         </button>
         <div class="tool-card tc-premium guarida-tool guarida-soon" aria-disabled="true">
           <div class="tool-card-head">
-            <div class="tool-card-num">20</div>
+            <div class="tool-card-num">21</div>
             <div class="tool-card-headtitle"><span class="tool-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 20V9h6v11M3 20v-7h6M15 20v-5h6v5"/><path d="M12 4v1"/></svg></span><h3>Mejores Traders</h3></div>
             <div class="tool-card-tag g-tag">🚧 EN CONSTRUCCIÓN</div>
           </div>
@@ -3246,7 +3283,7 @@
         </div>
         <div class="tool-card tc-premium guarida-tool guarida-soon" aria-disabled="true">
           <div class="tool-card-head">
-            <div class="tool-card-num">21</div>
+            <div class="tool-card-num">22</div>
             <div class="tool-card-headtitle"><span class="tool-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M12 3v18M4 9h16M4 15h16"/></svg></span><h3>La Vela por Dentro</h3></div>
             <div class="tool-card-tag g-tag">🚧 EN CONSTRUCCIÓN</div>
           </div>
@@ -3286,7 +3323,7 @@
         <div class="tool-grid guarida-grid gz-3">
         <div class="tool-card tc-premium guarida-tool guarida-soon" aria-disabled="true">
           <div class="tool-card-head">
-            <div class="tool-card-num">22</div>
+            <div class="tool-card-num">23</div>
             <div class="tool-card-headtitle"><span class="tool-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></span><h3>Mordida Final</h3></div>
             <div class="tool-card-tag g-tag">🚧 EN CONSTRUCCIÓN</div>
           </div>
@@ -3325,7 +3362,7 @@
         </div>
         <div class="tool-card tc-premium guarida-tool guarida-soon" aria-disabled="true">
           <div class="tool-card-head">
-            <div class="tool-card-num">23</div>
+            <div class="tool-card-num">24</div>
             <div class="tool-card-headtitle"><span class="tool-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 9V3M12 21v-6M9 12H3M21 12h-6"/></svg></span><h3>Lectura Completa</h3></div>
             <div class="tool-card-tag g-tag">🚧 EN CONSTRUCCIÓN</div>
           </div>
@@ -3356,7 +3393,7 @@
         </div>
         <div class="tool-card tc-premium guarida-tool guarida-soon" aria-disabled="true">
           <div class="tool-card-head">
-            <div class="tool-card-num">24</div>
+            <div class="tool-card-num">25</div>
             <div class="tool-card-headtitle"><span class="tool-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4M12 9v3"/></svg></span><h3>Alertas de Ballenas</h3></div>
             <div class="tool-card-tag g-tag">🚧 EN CONSTRUCCIÓN</div>
           </div>
@@ -3438,7 +3475,7 @@
       <div class="calc-disclaimer" style="margin-top:18px">
         🚧 La Guarida está en construcción: ya puedes ver qué desbloquea cada tiburón, pero las herramientas todavía no están abiertas. Mientras tanto, sigue tu racha y tu progreso en <b>Tu Rango</b>.
       </div>
-      <!-- Laboratorio Submarino (22-dic-2026, pedido de Juan): todo lo que esta EN PRUEBAS vive aqui adentro, en 2 cajas. Cada
+      <!-- Laboratorio Submarino (22-dic-2026, pedido de Juan): todo lo que esta EN PRUEBAS vive aqui adentro, en 2 cajas, y una tercera guarda lo que NO funciono (historial). Cada
            .guarida-vista se muestra sola (guaridaVista en 01-core-01-base.js; direccion /herramientas/rangos#laboratorio...).
            Cuando Juan apruebe una herramienta, se pasa su tarjeta a la cuadricula principal de arriba. -->
       <div class="guarida-vista" data-vista="laboratorio">
@@ -3512,6 +3549,38 @@
 </svg></div>
           <p>Zonas de Carnada, Marea de Liquidaciones, Corrientes Cruzadas y Ecosonda, y cuál acierta más.</p>
           <div class="tool-card-btn"><span class="g-on">Entrar →</span><span class="g-off">🚧 En construcción</span></div>
+        </button>
+        <button type="button" class="tool-card tc-premium guarida-tool guarida-caja guarida-nofunciono" data-guarida-vista="laboratorio-historial">
+          <div class="tool-card-head">
+            <div class="tool-card-num">3</div>
+            <div class="tool-card-headtitle"><span class="tool-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2.500h6V4"/><path d="M9.500 10.500l5 5M14.500 10.500l-5 5"/></svg></span><h3>Historial de pruebas</h3></div>
+            <div class="tool-card-tag g-tag">NO FUNCIONÓ</div>
+          </div>
+          <div class="tool-card-sub">1 ESTRATEGIA</div>
+          <div class="tool-card-banner tc-holo tl-h2" aria-hidden="true"><svg class="tch-art" viewBox="0 0 400 140" preserveAspectRatio="xMaxYMid slice" focusable="false"><defs>
+<linearGradient id="ghiFace" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:color-mix(in srgb,var(--sb-glow) 30%,#0b1226)"/><stop offset=".45" style="stop-color:#0b1328"/><stop offset="1" style="stop-color:#060a18"/></linearGradient>
+<linearGradient id="ghiSide" x1="0" y1="0" x2="1" y2="0"><stop offset="0" style="stop-color:#152446"/><stop offset="1" style="stop-color:#050812"/></linearGradient>
+<linearGradient id="ghiRim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:#e8f6ff;stop-opacity:.9"/><stop offset=".35" style="stop-color:var(--sb-glow);stop-opacity:.7"/><stop offset=".7" style="stop-color:#3a4a6e;stop-opacity:.6"/><stop offset="1" style="stop-color:var(--sb-glow);stop-opacity:.5"/></linearGradient>
+<linearGradient id="ghiCloud" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#00e5a0" stop-opacity=".38"/><stop offset="1" stop-color="#00e5a0" stop-opacity=".06"/></linearGradient>
+<linearGradient id="ghiFade" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".45" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff"/></linearGradient>
+<mask id="ghiLeft"><rect width="400" height="140" fill="url(#ghiFade)"/></mask>
+<radialGradient id="ghiPool" cx=".5" cy=".5" r=".5"><stop offset="0" style="stop-color:var(--sb-glow);stop-opacity:.55"/><stop offset="1" style="stop-color:var(--sb-glow);stop-opacity:0"/></radialGradient>
+</defs>
+<g class="tch-floor" mask="url(#ghiLeft)" fill="none" style="stroke:var(--sb-glow)" stroke-width=".6">
+<path opacity=".35" d="M0 104H400"/><path opacity=".22" d="M0 116H400"/><path opacity=".14" d="M0 132H400"/>
+<path opacity=".18" d="M310 96 120 140M310 96 210 140M310 96 300 140M310 96 390 140M310 96 480 140M310 96 30 140"/>
+</g>
+<g class="tch-chart" mask="url(#ghiLeft)">
+<path d="M0 34H250" style="stroke:var(--sb-glow)" stroke-width=".9" stroke-dasharray="4 4" opacity=".5"/><polyline points="0,36 26,44 48,34 76,56 104,50 130,72 158,66 186,90 214,86 250,108" fill="none" stroke="#ff3d71" stroke-width="2" stroke-linejoin="round" opacity=".9"/>
+</g>
+<ellipse class="tch-pool" cx="318" cy="125" rx="74" ry="11" fill="url(#ghiPool)"/>
+<g class="tch-device">
+<path d="M347.1 12.2 358.1 17.2 363.1 109.0 353.1 113.0Z" fill="url(#ghiSide)"/><g transform="matrix(1.050,-0.126,0.063,1.050,282,20)"><rect width="62" height="96" rx="7" fill="url(#ghiFace)"/><rect x=".5" y=".5" width="61" height="95" rx="6.5" fill="none" stroke="url(#ghiRim)" stroke-width="1.2"/><path d="M8 13H36" style="stroke:color-mix(in srgb,var(--sb-glow) 70%,#fff)" stroke-width="3" stroke-linecap="round"/><path d="M9 27l6 6M15 27l-6 6" stroke="#ff3d71" stroke-width="1.9" stroke-linecap="round"/><path d="M22 30H52" style="stroke:var(--sb-glow)" stroke-width="3" stroke-linecap="round" opacity=".55"/><path d="M9 43l6 6M15 43l-6 6" stroke="#ff3d71" stroke-width="1.9" stroke-linecap="round"/><path d="M22 46H52" style="stroke:var(--sb-glow)" stroke-width="3" stroke-linecap="round" opacity=".55"/><path d="M9 59l6 6M15 59l-6 6" stroke="#ff3d71" stroke-width="1.9" stroke-linecap="round"/><path d="M22 62H52" style="stroke:var(--sb-glow)" stroke-width="3" stroke-linecap="round" opacity=".55"/><path d="M9 75l6 6M15 75l-6 6" stroke="#ff3d71" stroke-width="1.9" stroke-linecap="round"/><path d="M22 78H52" style="stroke:var(--sb-glow)" stroke-width="3" stroke-linecap="round" opacity=".55"/></g>
+</g>
+<g class="tch-sparks" style="fill:var(--sb-glow)"><circle cx="372" cy="22" r="1.3" opacity=".8"/><circle cx="390" cy="60" r=".9" opacity=".5"/><circle cx="252" cy="108" r="1.1" opacity=".6"/><circle cx="196" cy="16" r=".8" opacity=".45"/></g>
+</svg></div>
+          <p>Lo que probamos y no funcionó, con sus resultados y el porqué.</p>
+          <div class="tool-card-btn"><span class="g-on">Ver →</span><span class="g-off">🚧 En construcción</span></div>
         </button>
       </div>
       </div>
@@ -3755,7 +3824,7 @@
             <div class="tool-card-headtitle"><span class="tool-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h5"/><path d="M8 12c4 0 7-3 13-7"/><path d="M8 12c4 0 7 3 13 7"/><path d="M12 12h2M17 12h2"/></svg></span><h3>Rango Esperado</h3></div>
             <div class="tool-card-tag g-tag">EN PRUEBAS</div>
           </div>
-          <div class="tool-card-sub">BITCOIN Y ETHEREUM</div>
+          <div class="tool-card-sub">12 CRIPTOMONEDAS · HASTA 24 HORAS</div>
           <div class="tool-card-banner tc-holo tl-h2" aria-hidden="true"><svg class="tch-art" viewBox="0 0 400 140" preserveAspectRatio="xMaxYMid slice" focusable="false"><defs>
 <linearGradient id="greFace" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:color-mix(in srgb,var(--sb-glow) 30%,#0b1226)"/><stop offset=".45" style="stop-color:#0b1328"/><stop offset="1" style="stop-color:#060a18"/></linearGradient>
 <linearGradient id="greSide" x1="0" y1="0" x2="1" y2="0"><stop offset="0" style="stop-color:#152446"/><stop offset="1" style="stop-color:#050812"/></linearGradient>
@@ -3955,6 +4024,51 @@
 </svg></div>
           <p>Los 4 mapas contra las liquidaciones reales del mercado, día por día.</p>
           <div class="tool-card-btn"><span class="g-on">Ver resultado →</span><span class="g-off">🚧 En construcción</span></div>
+        </button>
+      </div>
+      </div>
+      <div class="guarida-vista" data-vista="laboratorio-historial">
+      <div class="cat-hero-plate"><span class="hp-rv hp-rv-t1" aria-hidden="true"></span><span class="hp-rv hp-rv-t2" aria-hidden="true"></span><span class="hp-rv hp-rv-t3" aria-hidden="true"></span><span class="hp-rv hp-rv-t4" aria-hidden="true"></span><span class="hp-rv hp-rv-b1" aria-hidden="true"></span><span class="hp-rv hp-rv-b2" aria-hidden="true"></span><span class="hp-rv hp-rv-b3" aria-hidden="true"></span><span class="hp-rv hp-rv-b4" aria-hidden="true"></span><span class="hp-rv hp-rv-l2" aria-hidden="true"></span><span class="hp-rv hp-rv-r2" aria-hidden="true"></span>
+      <div class="tool-section-banner">
+        <div class="tool-section-banner-text"><div class="tool-section-banner-title">Historial de pruebas</div></div>
+      </div>
+      <p class="section-intro-text">Estrategias que probamos con datos reales y no funcionaron. Aquí quedan con su nombre, sus resultados y el porqué, para no repetirlas.</p>
+      </div>
+      <div class="tool-grid guarida-grid">
+        <button type="button" class="tool-card tc-premium guarida-tool guarida-nofunciono" data-tool="oro" data-open-oro>
+          <div class="tool-card-head">
+            <div class="tool-card-num">1</div>
+            <div class="tool-card-headtitle"><span class="tool-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6c4 0 5 12 9 12s5-12 9-12"/><path d="M3 18c4 0 5-12 9-12s5 12 9 12"/></svg></span><h3>Cruce de Aroon en oro</h3></div>
+            <div class="tool-card-tag g-tag">NO FUNCIONÓ</div>
+          </div>
+          <div class="tool-card-sub">ORO · 5 MINUTOS</div>
+          <div class="tool-card-banner tc-holo tl-h2" aria-hidden="true"><svg class="tch-art" viewBox="0 0 400 140" preserveAspectRatio="xMaxYMid slice" focusable="false"><defs>
+<linearGradient id="gorFade" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".45" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff"/></linearGradient>
+<mask id="gorLeft"><rect width="400" height="140" fill="url(#gorFade)"/></mask>
+<radialGradient id="gorPool" cx=".5" cy=".5" r=".5"><stop offset="0" style="stop-color:var(--sb-glow);stop-opacity:.55"/><stop offset="1" style="stop-color:var(--sb-glow);stop-opacity:0"/></radialGradient>
+<linearGradient id="gorBar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f0c768"/><stop offset="1" stop-color="#8f6420"/></linearGradient>
+<linearGradient id="gorBarS" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a87a2c"/><stop offset="1" stop-color="#4d3411"/></linearGradient>
+<linearGradient id="gorBarT" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fbe3a2"/><stop offset="1" stop-color="#d9a54a"/></linearGradient>
+</defs>
+<g class="tch-floor" mask="url(#gorLeft)" fill="none" style="stroke:var(--sb-glow)" stroke-width=".6">
+<path opacity=".35" d="M0 104H400"/><path opacity=".22" d="M0 116H400"/><path opacity=".14" d="M0 132H400"/>
+<path opacity=".18" d="M310 96 120 140M310 96 210 140M310 96 300 140M310 96 390 140M310 96 480 140M310 96 30 140"/>
+</g>
+<g class="tch-chart" mask="url(#gorLeft)">
+<path d="M0 44H250" style="stroke:var(--sb-glow)" stroke-width=".9" stroke-dasharray="4 4" opacity=".6"/>
+<path d="M0 30 L70 88 L84 26 L150 84 L170 96 L186 24 L250 58" fill="none" stroke="#38ff8b" stroke-width="1.7" stroke-linejoin="round" opacity=".9"/>
+<path d="M0 92 L34 96 L46 24 L128 92 L142 28 L214 94 L250 98" fill="none" stroke="#ff3d71" stroke-width="1.7" stroke-linejoin="round" opacity=".9"/>
+<circle cx="181" cy="52" r="7" fill="none" stroke="#38ff8b" stroke-width="1.5"/>
+</g>
+<ellipse class="tch-pool" cx="318" cy="125" rx="74" ry="11" fill="url(#gorPool)"/>
+<g class="tch-device">
+<g transform="translate(262 92)"><path d="M10 0H44L56 24H0Z" fill="url(#gorBar)"/><path d="M44 0L58 -7L70 16L56 24Z" fill="url(#gorBarS)"/><path d="M10 0L24 -7H58L44 0Z" fill="url(#gorBarT)"/><path d="M19 7H37L41 17H15Z" fill="none" stroke="#fff3cf" stroke-width=".8" opacity=".5"/></g><g transform="translate(322 92)"><path d="M10 0H44L56 24H0Z" fill="url(#gorBar)"/><path d="M44 0L58 -7L70 16L56 24Z" fill="url(#gorBarS)"/><path d="M10 0L24 -7H58L44 0Z" fill="url(#gorBarT)"/><path d="M19 7H37L41 17H15Z" fill="none" stroke="#fff3cf" stroke-width=".8" opacity=".5"/></g><g transform="translate(292 64)"><path d="M10 0H44L56 24H0Z" fill="url(#gorBar)"/><path d="M44 0L58 -7L70 16L56 24Z" fill="url(#gorBarS)"/><path d="M10 0L24 -7H58L44 0Z" fill="url(#gorBarT)"/><path d="M19 7H37L41 17H15Z" fill="none" stroke="#fff3cf" stroke-width=".8" opacity=".5"/></g>
+<path d="M236 122C262 110 290 118 316 114S372 108 400 116V140H236Z" fill="#0a1430" opacity=".82"/><path d="M236 122C262 110 290 118 316 114S372 108 400 116" fill="none" style="stroke:var(--sb-glow)" stroke-width="1" opacity=".55"/>
+</g>
+<g class="tch-sparks" style="fill:var(--sb-glow)"><circle cx="372" cy="22" r="1.3" opacity=".8"/><circle cx="390" cy="60" r=".9" opacity=".5"/><circle cx="252" cy="108" r="1.1" opacity=".6"/><circle cx="196" cy="16" r=".8" opacity=".45"/></g>
+</svg></div>
+          <p>Comprar y vender oro cuando se cruzan las dos líneas del Aroon. La probamos y pierde plata.</p>
+          <div class="tool-card-btn"><span class="g-on">Ver por qué →</span><span class="g-off">🚧 En construcción</span></div>
         </button>
       </div>
       </div>
@@ -4831,9 +4945,9 @@
 
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2"></script>
-<script>window.SKC_PAGE = {"tools": ["panel-guarida", "livechart", "olfato", "journal", "brujula", "barreras", "ojo", "vmc", "matrix", "trampas", "rango", "carnada", "marea", "corrientes", "ecosonda", "laboratorio"], "categories": ["rangos"], "indicadores": false, "home": false};</script>
+<script>window.SKC_PAGE = {"tools": ["panel-guarida", "livechart", "olfato", "journal", "brujula", "barreras", "ojo", "vmc", "matrix", "trampas", "rango", "oro", "carnada", "marea", "corrientes", "ecosonda", "laboratorio"], "categories": ["rangos"], "indicadores": false, "home": false};</script>
 <!-- app-modules:script:start -->
-<script src="/assets/js/app/01-core-01-base.js?v=9f758479"></script>
+<script src="/assets/js/app/01-core-01-base.js?v=30cdab63"></script>
 <script src="/assets/js/app/01b-core-utils.js?v=bf5d4f11"></script>
 <script src="/assets/js/app/03b-core-frases.js?v=9c0e7738"></script>
 <script src="/assets/js/app/04-core-02-buscador.js?v=64d8c8bf"></script>
@@ -4845,7 +4959,7 @@
 <script src="/assets/js/app/29-core-06-extras.js?v=45120b61"></script>
 <script src="/assets/js/app/29c-core-06b-extras.js?v=e62fff8b"></script>
 <script src="/assets/js/app/29d-core-06c-progreso.js?v=9b1d38a8"></script>
-<script src="/assets/js/app/29e-guarida3d.js?v=e2320b7d"></script>
+<script src="/assets/js/app/29e-guarida3d.js?v=4eb79101"></script>
 <script src="/assets/js/app/30-core-07-arranque.js?v=15cddd6f"></script>
 <!-- app-modules:script:end -->
 <script>
