@@ -17,7 +17,7 @@ function skcShowPortadas(){
   const box = document.getElementById('skcPortadas');
   if(!box || box.dataset.lista) return;
   box.innerHTML = '<p class="skc-prog-loading">Abriendo la portada…</p>';
-  Promise.all([skcPortadasEstilo(), loadScriptOnce('/assets/js/portadas.js?v=eac36019')]) // ?v= lo pone build_pages.py
+  Promise.all([skcPortadasEstilo(), loadScriptOnce('/assets/js/portadas.js?v=b42cbe5c')]) // ?v= lo pone build_pages.py
     .then(() => window.skcPortadasPinta(box, SKC_PORTADA_INICIAL))
     .then(() => { box.dataset.lista = '1'; })
     .catch(() => {

@@ -1,0 +1,370 @@
+{
+ "id": "2026-11-14",
+ "titulo": "El gigante hueco",
+ "edicion": "Edición semanal",
+ "fecha": "14 al 20 de noviembre de 2026",
+ "imagen": "/assets/portadas/2026-11-14/portada.webp",
+ "ancho": 600,
+ "alto": 801,
+ "entrada": "Dos letras enormes se abren por debajo. Adentro no había un cerebro: había billetes, cables cortados y un hombre cayendo.",
+ "pistas": [
+  {
+   "id": "titular",
+   "nombre": "¿Y ahora qué?",
+   "zona": [
+    0.73,
+    0.8589,
+    0.1167,
+    0.0449
+   ],
+   "ve": "«Whatever next?»: ¿y ahora qué sigue? No dice nada más.",
+   "oficial": "La edición se pregunta si el dinero que mueve a la inteligencia artificial está llegando a un punto de quiebre.",
+   "fuente": "titular",
+   "teoria": "La respuesta está dibujada encima: billetes en el aire, cables arrancados y un hombre cayendo. No es una pregunta para el futuro. Es la que uno hace cuando ya empezó.",
+   "sospecha": 4,
+   "clave": true,
+   "punto": [
+    0.8767,
+    0.8789
+   ],
+   "recorte": [
+    0.73,
+    0.8589,
+    0.1167
+   ]
+  },
+  {
+   "id": "hombre",
+   "nombre": "El hombre que cae",
+   "zona": [
+    0.5417,
+    0.7528,
+    0.1,
+    0.0699
+   ],
+   "ve": "Un hombre de pelo gris, gafas, chaqueta negra y jean cae de espaldas entre los billetes.",
+   "oficial": "No encontré que la revista diga quién es. La edición habla de la crisis en Nvidia.",
+   "fuente": "probable",
+   "teoria": "La chaqueta negra es la ropa que hizo famoso a Jensen Huang, el jefe de Nvidia. Esta edición salió en internet el 12 de noviembre, el mismo día en que él renunció. Una portada así no se dibuja en una hora. ¿Desde cuándo la tenían lista?",
+   "sospecha": 5,
+   "mercado": "Nvidia llegó a caer 43 % desde su récord de octubre.",
+   "clave": true,
+   "punto": [
+    0.55,
+    0.764
+   ]
+  },
+  {
+   "id": "hueco",
+   "nombre": "Por dentro no hay nada",
+   "zona": [
+    0.2333,
+    0.6592,
+    0.12,
+    0.0424
+   ],
+   "ve": "La letra está abierta por debajo. Es una caja de metal vacía y de ahí salen los billetes.",
+   "oficial": "Muestra que el negocio estaba relleno de dinero de los inversionistas.",
+   "fuente": "probable",
+   "teoria": "Por fuera es un monumento. Por dentro no hay máquinas ni inventos: hay billetes y cables. Lo que sostenía a la letra era la plata, y se está saliendo. Un gigante hueco solo se nota cuando se abre.",
+   "sospecha": 5,
+   "mercado": "Una empresa puede valer mucho y ganar poco. Antes de comprar, mira qué hay adentro: ventas de verdad o solo dinero prestado que da vueltas.",
+   "clave": true,
+   "punto": [
+    0.2,
+    0.6679
+   ]
+  },
+  {
+   "id": "ojo",
+   "nombre": "El triángulo",
+   "zona": [
+    0.3517,
+    0.4395,
+    0.0567,
+    0.0674
+   ],
+   "ve": "El hueco de la letra A es un triángulo negro perfecto.",
+   "oficial": "Es la forma normal de la letra A.",
+   "fuente": "probable",
+   "teoria": "Un triángulo con la punta arriba, en el centro de la torre: el dibujo favorito de los que buscan sociedades secretas. La letra A no se puede hacer sin él, es verdad. Pero podían haberlo dejado blanco como el fondo y lo pintaron negro.",
+   "sospecha": 4,
+   "clave": true
+  },
+  {
+   "id": "cables",
+   "nombre": "Los cables rojos",
+   "zona": [
+    0.31,
+    0.7266,
+    0.0433,
+    0.035
+   ],
+   "ve": "De las letras cuelgan cables rojos, cortados.",
+   "oficial": "No encontré una explicación para este detalle.",
+   "fuente": "sin",
+   "teoria": "La estructura no se apagó sola: la desconectaron. Los cables están rotos en la punta, como arrancados. Y son lo único rojo del dibujo, así que alguien quería que los vieras. ¿Quién los cortó?",
+   "sospecha": 5,
+   "clave": true
+  },
+  {
+   "id": "placa",
+   "nombre": "La tapa que se soltó",
+   "zona": [
+    0.77,
+    0.7491,
+    0.1,
+    0.0474
+   ],
+   "ve": "Dos láminas de metal van cayendo, una a cada lado.",
+   "oficial": "Son las bases de las letras, que se abrieron.",
+   "fuente": "probable",
+   "teoria": "Eran el piso de las letras. Primero se fue la base y después cayó todo lo demás. En una caída de verdad pasa igual: lo primero que falla es lo que nadie estaba mirando.",
+   "sospecha": 4,
+   "clave": true
+  },
+  {
+   "id": "submarino",
+   "nombre": "La base nueva",
+   "zona": [
+    0.6967,
+    0.1199,
+    0.19,
+    0.0212
+   ],
+   "ve": "El tercer titular: «Inside America’s new submarine base», adentro de la nueva base de submarinos de Estados Unidos.",
+   "oficial": "Queda en Australia. La revista dice que es la primera base de submarinos que Estados Unidos abre fuera de su país en 53 años.",
+   "fuente": "titular",
+   "teoria": "Mientras todos miran la bolsa, Estados Unidos mete submarinos del otro lado del mundo, cerca de China. Lo pusieron en la tercera línea, en letra pequeña. Una semana después la portada ya eran los drones.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.93,
+    0.1199
+   ],
+   "recorte": [
+    0.6167,
+    0.1199,
+    0.0867
+   ]
+  },
+  {
+   "id": "billetes",
+   "nombre": "Los billetes en blanco",
+   "zona": [
+    0.2333,
+    0.8052,
+    0.1467,
+    0.0899
+   ],
+   "ve": "Caen decenas de billetes verdes. Ninguno tiene número, cara ni país.",
+   "oficial": "Es un dibujo sencillo.",
+   "fuente": "probable",
+   "teoria": "Billetes sin valor escrito. Nadie sabría decir cuánto vale lo que está cayendo. Y todos están en el aire: no se ve a nadie abajo recogiendo.",
+   "sospecha": 3
+  },
+  {
+   "id": "circuitos",
+   "nombre": "Caminos que no llegan",
+   "zona": [
+    0.7083,
+    0.3271,
+    0.0767,
+    0.0874
+   ],
+   "ve": "Las letras tienen líneas de circuito. Casi todas terminan en un puntico, sin conectarse con nada.",
+   "oficial": "Es un adorno para que se vea tecnológico.",
+   "fuente": "probable",
+   "teoria": "Parecen inteligentes, pero ninguna línea lleva a ninguna parte. De lejos es un cerebro; de cerca, una calcomanía.",
+   "sospecha": 3,
+   "recorte": [
+    0.7083,
+    0.3271,
+    0.0933
+   ]
+  },
+  {
+   "id": "piso",
+   "nombre": "Un fondo sin piso",
+   "zona": [
+    0.3,
+    0.9363,
+    0.25,
+    0.0499
+   ],
+   "ve": "Debajo del hombre no hay nada: ni suelo, ni red, ni sombra.",
+   "oficial": "El fondo blanco hace que el dibujo resalte.",
+   "fuente": "probable",
+   "teoria": "No se sabe cuánto falta para que toque el suelo. En la portada anterior un hombre se hunde en el agua; en esta, otro cae en el aire. Dos semanas seguidas, dos poderosos cayendo.",
+   "sospecha": 4,
+   "punto": [
+    0.2,
+    0.9438
+   ],
+   "recorte": [
+    0.3,
+    0.9238,
+    0.1167
+   ]
+  },
+  {
+   "id": "viejos",
+   "nombre": "El peso de los mayores",
+   "zona": [
+    0.6433,
+    0.0549,
+    0.1367,
+    0.0212
+   ],
+   "ve": "El primer titular: «Has boomer clout peaked?», ¿ya pasó el mejor momento de los nacidos en la posguerra?",
+   "oficial": "Un artículo sobre el poder y el dinero de esa generación.",
+   "fuente": "titular",
+   "teoria": "Es la generación que tiene buena parte de las casas y de las acciones. Si ellos venden para vivir su retiro, alguien tiene que comprar. Y los jóvenes están en la otra portada, la de los que no consiguen trabajo.",
+   "sospecha": 3,
+   "mercado": "Cuando muchos dueños venden al tiempo y pocos compran, el precio baja aunque la empresa esté bien.",
+   "punto": [
+    0.7967,
+    0.0549
+   ],
+   "recorte": [
+    0.5833,
+    0.0549,
+    0.0733
+   ]
+  },
+  {
+   "id": "maga",
+   "nombre": "Después de Trump",
+   "zona": [
+    0.615,
+    0.0874,
+    0.11,
+    0.0212
+   ],
+   "ve": "El segundo titular: «The future of MAGA», el futuro del movimiento de Trump.",
+   "oficial": "Los republicanos acababan de perder las elecciones de mitad de mandato.",
+   "fuente": "titular",
+   "teoria": "Una semana antes lo pintaron hundiéndose. Ahora ya preguntan quién sigue. El título grande serviría para los dos: ¿y ahora qué?",
+   "sospecha": 3,
+   "punto": [
+    0.74,
+    0.0874
+   ],
+   "recorte": [
+    0.5833,
+    0.0874,
+    0.0733
+   ]
+  }
+ ],
+ "hilos": [
+  {
+   "id": "caida",
+   "nombre": "La caída",
+   "ids": [
+    "placa",
+    "hueco",
+    "billetes",
+    "hombre",
+    "piso"
+   ],
+   "texto": "Se suelta la base, se ve que estaba vacío, sale el dinero, cae el hombre y no hay piso."
+  },
+  {
+   "id": "mano",
+   "nombre": "¿Quién cortó?",
+   "ids": [
+    "cables",
+    "hombre",
+    "titular"
+   ],
+   "texto": "Cables arrancados, un hombre en el aire y una revista que pregunta qué sigue."
+  },
+  {
+   "id": "fachada",
+   "nombre": "Pura fachada",
+   "ids": [
+    "ojo",
+    "circuitos",
+    "hueco"
+   ],
+   "texto": "Un triángulo negro, circuitos que no conectan y una caja vacía. Todo lo que parecía cerebro era cáscara."
+  },
+  {
+   "id": "distraccion",
+   "nombre": "Mientras tanto",
+   "ids": [
+    "submarino",
+    "maga",
+    "viejos"
+   ],
+   "texto": "Submarinos, política y una generación que se despide. Lo que quedó escrito en letra chiquita."
+  }
+ ],
+ "teoria": [
+  [
+   "El monumento",
+   "Dos letras de metal, altas como edificios, con un triángulo negro en el centro. Desde abajo se ven imponentes."
+  ],
+  [
+   "La verdad",
+   "Pero la portada las dibuja desde abajo, justo por donde se abrieron. Y por dentro están vacías. Lo que las llenaba era dinero ajeno."
+  ],
+  [
+   "El hombre",
+   "Cae alguien con la chaqueta de siempre, el mismo día en que el jefe de Nvidia renuncia. Once días después lo devuelven al puesto."
+  ],
+  [
+   "El mensaje",
+   "La teoría sería esta: no fue un accidente, fue un aviso. Alguien cortó los cables para mostrar cuánto pesa un solo hombre en la bolsa, compraron barato durante la caída y lo volvieron a subir."
+  ]
+ ],
+ "otra_cara": [
+  "Para ser justos: una revista semanal tiene dibujantes que trabajan en horas, y los rumores contra Huang venían de antes. No hay ninguna prueba de que alguien planeara la caída para comprar barato.",
+  "Y la portada falló como aviso de corto plazo: varios inversionistas la tomaron como señal de que lo peor ya había pasado, y el 23 de noviembre Nvidia subió 31 % en un día. Después lo volvió a perder."
+ ],
+ "predicciones": [
+  {
+   "texto": "Nvidia vuelve a su récord de octubre de 2026.",
+   "limite": "2027-12-31",
+   "estado": "pendiente"
+  },
+  {
+   "texto": "Una empresa grande de inteligencia artificial quiebra o la venden de urgencia.",
+   "limite": "2027-12-31",
+   "estado": "pendiente"
+  },
+  {
+   "texto": "El Congreso de Estados Unidos cita a declarar a alguien de Nvidia por los chips que llegaron a China.",
+   "limite": "2027-12-31",
+   "estado": "pendiente"
+  },
+  {
+   "texto": "Llegan los primeros submarinos de Estados Unidos a la base de Australia.",
+   "limite": "2027-12-31",
+   "estado": "pendiente"
+  }
+ ],
+ "fuentes": [
+  [
+   "Resumen de la edición",
+   "https://intellicurious.com/2026/11/12/the-economist-magazine-november-14-2026/"
+  ],
+  [
+   "La renuncia de Jensen Huang",
+   "https://www.cnbc.com/2026/11/12/nvidia-jensen-huang-ceo-live-updates.html"
+  ],
+  [
+   "Nvidia lo devuelve al puesto",
+   "https://www.aljazeera.com/economy/2026/11/23/nvidia-board-reinstates-jensen-huang-as-ceo"
+  ],
+  [
+   "La portada como señal de compra",
+   "https://finance.biggo.com/news/b873a7a0-0ccf-4a7a-a3db-0574ffb262df"
+  ],
+  [
+   "La base de submarinos en Australia",
+   "https://devpolicy.org/is-australia-in-breach-of-the-south-pacific-nuclear-free-zone-treaty/"
+  ]
+ ]
+}

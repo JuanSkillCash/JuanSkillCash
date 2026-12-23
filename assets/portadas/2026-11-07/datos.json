@@ -1,0 +1,350 @@
+{
+ "id": "2026-11-07",
+ "titulo": "El surfista debajo del agua",
+ "edicion": "Edición semanal",
+ "fecha": "7 al 13 de noviembre de 2026",
+ "imagen": "/assets/portadas/2026-11-07/portada.webp",
+ "ancho": 600,
+ "alto": 801,
+ "entrada": "La única portada sin una sola frase. Un hombre bajo el agua, un teléfono que se le escapa y una cuerda amarrada al tobillo.",
+ "pistas": [
+  {
+   "id": "mudo",
+   "nombre": "La portada sin título",
+   "zona": [
+    0.135,
+    0.2172,
+    0.0967,
+    0.015
+   ],
+   "ve": "Solo está la fecha. No hay titular, ni bajada, ni lista de artículos.",
+   "oficial": "Cuando la imagen se entiende sola, a veces no ponen texto. Salió dos días después de que los demócratas ganaran la Cámara y el Senado.",
+   "fuente": "probable",
+   "teoria": "Las demás portadas de esta colección traen un título. Esta no explica nada. Cuando alguien que vive de escribir se queda callado, el silencio es la noticia. O no quisieron que nadie pudiera citarles la frase.",
+   "sospecha": 4,
+   "clave": true,
+   "punto": [
+    0.25,
+    0.2172
+   ],
+   "recorte": [
+    0.135,
+    0.2172,
+    0.09
+   ]
+  },
+  {
+   "id": "trump",
+   "nombre": "Con la boca abierta",
+   "zona": [
+    0.8167,
+    0.3645,
+    0.0767,
+    0.0599
+   ],
+   "ve": "Donald Trump está debajo del agua, con la boca abierta y mirando a la cámara.",
+   "oficial": "La revista llamó al resultado la humillación de Trump y dijo que fue la ola electoral más grande desde Watergate, hace más de 50 años.",
+   "fuente": "probable",
+   "teoria": "Debajo del agua nadie te oye. Es el hombre que más habla en el planeta y lo pusieron en el único lugar donde la voz no sirve. Si grita, traga agua.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.8267,
+    0.3745
+   ],
+   "recorte": [
+    0.8167,
+    0.362,
+    0.0933
+   ]
+  },
+  {
+   "id": "telefono",
+   "nombre": "El teléfono que se le fue",
+   "zona": [
+    0.55,
+    0.3483,
+    0.0433,
+    0.03
+   ],
+   "ve": "Entre la mano y la tabla flota un teléfono. Ya lo soltó.",
+   "oficial": "No encontré una explicación para este detalle.",
+   "fuente": "sin",
+   "teoria": "Con ese aparato mueve la bolsa, pone aranceles y contesta de madrugada. De todo lo que podían quitarle, le quitaron eso, y lo dejaron casi fuera de la vista. Sin teléfono no hay publicaciones, y sin publicaciones no hay Trump.",
+   "sospecha": 5,
+   "mercado": "Sus mensajes han movido los precios más de una vez. El 4 de noviembre, el día después de las elecciones, el Dow subió 3 %: su mejor reacción a unas elecciones de mitad de mandato en 44 años.",
+   "clave": true
+  },
+  {
+   "id": "cuerda",
+   "nombre": "La cuerda que lo amarra",
+   "zona": [
+    0.1833,
+    0.7553,
+    0.1867,
+    0.0899
+   ],
+   "ve": "Una cuerda le sale del tobillo y lo une a la tabla.",
+   "oficial": "Los surfistas la usan para no perder la tabla.",
+   "fuente": "probable",
+   "teoria": "La cuerda lo salva, pero también lo arrastra: donde vaya la tabla va él. No puede soltarse de lo que lo tumbó. Y la cuerda pasa por fuera de la portada, así que el otro extremo podría ser cualquier cosa.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.16,
+    0.7241
+   ],
+   "recorte": [
+    0.2,
+    0.7491,
+    0.15
+   ]
+  },
+  {
+   "id": "gorra",
+   "nombre": "La gorra roja",
+   "zona": [
+    0.9,
+    0.2921,
+    0.0633,
+    0.0474
+   ],
+   "ve": "La gorra roja flota sola, al revés, por encima de él.",
+   "oficial": "Es la gorra de su campaña.",
+   "fuente": "probable",
+   "teoria": "La gorra va subiendo y él va bajando. Se separaron. El movimiento seguiría a flote sin su dueño, y una semana después la revista pregunta en portada por «el futuro de MAGA».",
+   "sospecha": 4,
+   "clave": true
+  },
+  {
+   "id": "numeros",
+   "nombre": "El 45 y el 47",
+   "zona": [
+    0.7533,
+    0.427,
+    0.04,
+    0.0175
+   ],
+   "ve": "En el pecho del traje se alcanza a leer 45-47.",
+   "oficial": "Trump fue el presidente 45 y es el 47.",
+   "fuente": "probable",
+   "teoria": "Lo marcaron como se marca la ropa: para saber de quién era cuando la encuentren. Son dos números y no hay un tercero.",
+   "sospecha": 4,
+   "clave": true,
+   "punto": [
+    0.7533,
+    0.427
+   ],
+   "recorte": [
+    0.7533,
+    0.427,
+    0.05
+   ]
+  },
+  {
+   "id": "ola",
+   "nombre": "La nube blanca",
+   "zona": [
+    0.4367,
+    0.4869,
+    0.0933,
+    0.1648
+   ],
+   "ve": "A su lado baja una columna de espuma. Parece más humo que agua.",
+   "oficial": "Es la ola que lo acaba de tumbar. Azul es el color de los demócratas.",
+   "fuente": "probable",
+   "teoria": "Tapa el agua y mira solo esa columna: podría ser la explosión de una bomba. La portada del 19 de septiembre también era una nube así, hecha de letras. Van dos nubes en dos meses.",
+   "sospecha": 4,
+   "punto": [
+    0.4267,
+    0.437
+   ],
+   "recorte": [
+    0.4367,
+    0.4869,
+    0.15
+   ]
+  },
+  {
+   "id": "tabla",
+   "nombre": "La tabla roja",
+   "zona": [
+    0.225,
+    0.4494,
+    0.17,
+    0.1698
+   ],
+   "ve": "La tabla es roja y va para el lado contrario de él.",
+   "oficial": "Rojo es el color del partido republicano.",
+   "fuente": "probable",
+   "teoria": "La tabla sería el partido. Hasta ayer lo llevaba encima; ahora cada uno va por su lado. La tabla flota sola. Él no.",
+   "sospecha": 4,
+   "punto": [
+    0.2333,
+    0.412
+   ],
+   "recorte": [
+    0.2333,
+    0.437,
+    0.1833
+   ]
+  },
+  {
+   "id": "mano",
+   "nombre": "La mano que pide",
+   "zona": [
+    0.595,
+    0.2896,
+    0.0433,
+    0.035
+   ],
+   "ve": "Tiene un brazo estirado hacia arriba con los dedos abiertos.",
+   "oficial": "Está tratando de salir a la superficie.",
+   "fuente": "probable",
+   "teoria": "Es la única parte de él que casi llega a la luz. Se puede leer como un saludo, como un juramento o como alguien que pide que lo saquen. No hay otra mano en la imagen.",
+   "sospecha": 3
+  },
+  {
+   "id": "luz",
+   "nombre": "La luz de arriba",
+   "zona": [
+    0.7833,
+    0.1186,
+    0.1967,
+    0.1024
+   ],
+   "ve": "Arriba, a la derecha, entra una luz muy fuerte.",
+   "oficial": "Es el sol visto desde el fondo del agua.",
+   "fuente": "probable",
+   "teoria": "Está cerca. No se está ahogando en lo profundo, está a unas brazadas de salir. La misma imagen sirve para un final o para un regreso, y con él ya ha pasado.",
+   "sospecha": 3,
+   "punto": [
+    0.8667,
+    0.1373
+   ]
+  },
+  {
+   "id": "fondo",
+   "nombre": "Lo negro de abajo",
+   "zona": [
+    0.7,
+    0.9114,
+    0.2667,
+    0.0724
+   ],
+   "ve": "Hacia abajo el agua se vuelve negra. No se ve el fondo.",
+   "oficial": "Así se ve el mar profundo en una foto.",
+   "fuente": "probable",
+   "teoria": "Todo el mundo mira la cara. Pero la portada es más oscura abajo que clara arriba, y el cuerpo apunta para allá con los pies. Faltan dos años de gobierno, y lo que hay ahí nadie lo alumbró.",
+   "sospecha": 3,
+   "punto": [
+    0.7833,
+    0.9114
+   ],
+   "recorte": [
+    0.7167,
+    0.8989,
+    0.1167
+   ]
+  }
+ ],
+ "hilos": [
+  {
+   "id": "perdio",
+   "nombre": "Lo que perdió",
+   "ids": [
+    "telefono",
+    "gorra",
+    "tabla"
+   ],
+   "texto": "La voz, el movimiento y el partido. Tres cosas que flotan lejos de él."
+  },
+  {
+   "id": "amarrado",
+   "nombre": "Lo que no puede soltar",
+   "ids": [
+    "cuerda",
+    "tabla"
+   ],
+   "texto": "La única línea que lo une a algo sale de su propio tobillo."
+  },
+  {
+   "id": "nubes",
+   "nombre": "Las dos nubes",
+   "ids": [
+    "ola",
+    "fondo",
+    "luz"
+   ],
+   "texto": "Una columna blanca que parece explosión, negro abajo y una luz arriba. No está claro para dónde va."
+  },
+  {
+   "id": "silencio",
+   "nombre": "El silencio",
+   "ids": [
+    "mudo",
+    "trump",
+    "telefono"
+   ],
+   "texto": "Una revista sin titular, un hombre que grita sin sonido y un teléfono perdido."
+  }
+ ],
+ "teoria": [
+  [
+   "La caída",
+   "Venía parado encima de la ola y la ola lo pasó por encima. No hay titular porque la revista cree que no hace falta."
+  ],
+  [
+   "Lo que flota",
+   "Fíjate en lo que se le fue: el teléfono, la gorra y la tabla. Le dejaron el traje con los números y nada más."
+  ],
+  [
+   "La cuerda",
+   "Pero sigue amarrado. La cuerda sale de la portada y no se ve a qué más está unida. Puede ser lo que lo saque o lo que lo hunda."
+  ],
+  [
+   "El mensaje",
+   "La teoría sería esta: la portada no celebra que cayó, muestra que lo desconectaron. Sin teléfono, sin partido y sin gorra, el que queda es un hombre con dos números en el pecho y dos años por delante."
+  ]
+ ],
+ "otra_cara": [
+  "Para ser justos: es un chiste bastante directo. Ola azul, tabla roja y un político que se cae. La revista escribió que la derrota es una oportunidad para Estados Unidos, así que no esconde lo que piensa.",
+  "Y un presidente que pierde el Congreso no pierde el poder. Sigue firmando órdenes, vetando leyes y mandando al ejército. Dos semanas después estaba reunido con Xi y con Putin."
+ ],
+ "predicciones": [
+  {
+   "texto": "La Cámara de Representantes abre un juicio político contra Trump.",
+   "limite": "2027-12-31",
+   "estado": "pendiente"
+  },
+  {
+   "texto": "Trump veta al menos cinco leyes del nuevo Congreso.",
+   "limite": "2027-12-31",
+   "estado": "pendiente"
+  },
+  {
+   "texto": "Un republicano conocido anuncia que quiere ser presidente en 2028 sin el apoyo de Trump.",
+   "limite": "2027-12-31",
+   "estado": "pendiente"
+  },
+  {
+   "texto": "Trump termina 2027 en la presidencia.",
+   "limite": "2027-12-31",
+   "estado": "pendiente"
+  }
+ ],
+ "fuentes": [
+  [
+   "La portada y las elecciones",
+   "https://www.huffpost.com/entry/the-economist-donald-trump-midterms-cover_n_6aed7a6ae4b00ab0613d27b3"
+  ],
+  [
+   "Los números de la elección",
+   "https://www.cfr.org/articles/2026-election-by-the-numbers"
+  ],
+  [
+   "La bolsa el 4 de noviembre",
+   "https://www.fool.com/coverage/stock-market-today/2026/11/04/stock-market-today-nov-4-dow-surges-3-in-biggest-post-midterm-rally-in-44-years/"
+  ]
+ ]
+}

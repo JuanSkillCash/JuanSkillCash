@@ -1,0 +1,399 @@
+{
+ "id": "2026-11-21",
+ "titulo": "Cuatro drones y un solo molde",
+ "edicion": "Edición semanal",
+ "fecha": "21 al 27 de noviembre de 2026",
+ "imagen": "/assets/portadas/2026-11-21/portada.webp",
+ "ancho": 600,
+ "alto": 801,
+ "entrada": "Cuatro banderas pegadas al mismo dron, todas rumbo al occidente. Y en la esquina, el año 2027.",
+ "pistas": [
+  {
+   "id": "titular",
+   "nombre": "El eje",
+   "zona": [
+    0.2083,
+    0.7129,
+    0.1767,
+    0.0574
+   ],
+   "ve": "«Axis of malice»: el eje de la maldad, en letras blancas y grandes.",
+   "oficial": "La edición dice que China, Rusia, Irán y Corea del Norte se ayudan entre ellos y que eso debilita a Occidente.",
+   "fuente": "titular",
+   "teoria": "En enero de 2002 el presidente Bush dijo «eje del mal» y nombró a Irak, Irán y Corea del Norte. Catorce meses después invadió Irak. A un país primero le ponen el nombre y después le pasa algo. Aquí cambiaron una palabra y subieron la lista a cuatro.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.3967,
+    0.7391
+   ],
+   "recorte": [
+    0.2083,
+    0.7129,
+    0.1733
+   ]
+  },
+  {
+   "id": "molde",
+   "nombre": "Todos son el mismo",
+   "zona": [
+    0.4333,
+    0.437,
+    0.3933,
+    0.1873
+   ],
+   "ve": "Hay cuatro drones. Tienen la misma forma, las mismas líneas y la misma antena. Solo cambian el tamaño y la bandera.",
+   "oficial": "Tienen la forma del Shahed, un dron que diseñó Irán y que Rusia fabrica por miles.",
+   "fuente": "probable",
+   "teoria": "No dibujaron cuatro armas, dibujaron una sola con cuatro calcomanías. La idea sería que ya no hay cuatro países, hay un solo aparato. Y si es uno solo, atacar a uno sería atacar a todos.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.3333,
+    0.412
+   ],
+   "recorte": [
+    0.4333,
+    0.437,
+    0.3167
+   ]
+  },
+  {
+   "id": "china",
+   "nombre": "El que va de primero",
+   "zona": [
+    0.7767,
+    0.437,
+    0.0467,
+    0.0674
+   ],
+   "ve": "El dron más grande y el más adelantado lleva la bandera de China.",
+   "oficial": "China es el país más fuerte de los cuatro.",
+   "fuente": "probable",
+   "teoria": "El diseño es iraní y el que más lo usa es Rusia. Aun así, al frente pusieron a China. La portada te estaría diciendo quién manda en el grupo, aunque ese país no esté en guerra con nadie.",
+   "sospecha": 4,
+   "clave": true,
+   "punto": [
+    0.79,
+    0.4944
+   ],
+   "recorte": [
+    0.77,
+    0.437,
+    0.09
+   ]
+  },
+  {
+   "id": "rumbo",
+   "nombre": "Vuelan hacia el occidente",
+   "zona": [
+    0.125,
+    0.3271,
+    0.09,
+    0.0674
+   ],
+   "ve": "Los cuatro apuntan a la izquierda.",
+   "oficial": "La bajada dice que los cuatro son una amenaza para Occidente.",
+   "fuente": "probable",
+   "teoria": "En un mapa, la izquierda es el occidente. No están parados ni de regreso: ya salieron. Y a la izquierda, justo por donde van, está el cuadro rojo con el nombre de la revista.",
+   "sospecha": 4,
+   "clave": true
+  },
+  {
+   "id": "mundo",
+   "nombre": "El mundo que viene",
+   "zona": [
+    0.8767,
+    0.0999,
+    0.0933,
+    0.0749
+   ],
+   "ve": "En la esquina de arriba dice «The World Ahead 2027», el mundo que viene.",
+   "oficial": "Con esta edición salió el especial donde la revista cuenta lo que espera para 2027.",
+   "fuente": "titular",
+   "teoria": "De todas las portadas del año, el especial del futuro lo metieron en esta, la de los drones. El 2027 quedó en rojo, en el mismo cielo por donde vuelan. Si tuvieras que resumir su pronóstico en una imagen, ya te la dieron.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.7833,
+    0.1498
+   ],
+   "recorte": [
+    0.8767,
+    0.0999,
+    0.0967
+   ]
+  },
+  {
+   "id": "rusia",
+   "nombre": "El que lleva la guerra",
+   "zona": [
+    0.6133,
+    0.7466,
+    0.28,
+    0.1273
+   ],
+   "ve": "El dron de Rusia es el segundo más grande y va de último, abajo, en la parte roja.",
+   "oficial": "Rusia lleva años lanzando drones como este contra Ucrania. En agosto la inteligencia ucraniana calculaba que hacía unos 2.800 al mes.",
+   "fuente": "probable",
+   "teoria": "Es el único que viene saliendo del rojo. Los otros tres vuelan sobre lo negro o lo claro. Sería el que ya se metió en el fuego, y los demás miran lo que él aprende.",
+   "sospecha": 4,
+   "clave": true,
+   "punto": [
+    0.55,
+    0.7366
+   ],
+   "recorte": [
+    0.6133,
+    0.7466,
+    0.2333
+   ]
+  },
+  {
+   "id": "cumbre",
+   "nombre": "La fecha",
+   "zona": [
+    0.135,
+    0.2172,
+    0.0967,
+    0.015
+   ],
+   "ve": "La edición es del 21 al 27 de noviembre de 2026.",
+   "oficial": "Es la fecha normal de la semana.",
+   "fuente": "probable",
+   "teoria": "El 19 de noviembre, dos días antes, Trump, Xi y Putin se reunieron los tres por primera vez, en China, y Trump los llamó amigos. Mientras los tres sonreían para la foto, la revista imprimía a dos de ellos como drones. Alguien no estaría contando la misma historia.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.25,
+    0.2172
+   ],
+   "recorte": [
+    0.135,
+    0.2172,
+    0.09
+   ]
+  },
+  {
+   "id": "estelas",
+   "nombre": "Las franjas",
+   "zona": [
+    0.8417,
+    0.8801,
+    0.16,
+    0.1149
+   ],
+   "ve": "Detrás de cada dron queda una franja ancha, rosada o roja, que llega hasta el borde.",
+   "oficial": "Marcan el movimiento, como la estela de un avión.",
+   "fuente": "probable",
+   "teoria": "Mira solo las franjas y olvida los drones: rayas rojas y claras, una al lado de la otra, como las de la bandera de Estados Unidos. Los drones le estarían saliendo de adentro, o la estarían rasgando al pasar.",
+   "sospecha": 4,
+   "punto": [
+    0.9333,
+    0.9238
+   ]
+  },
+  {
+   "id": "corea",
+   "nombre": "El que casi se esconde",
+   "zona": [
+    0.6933,
+    0.2959,
+    0.1867,
+    0.0874
+   ],
+   "ve": "El dron de Corea del Norte es el que está más arriba y vuela sobre el negro.",
+   "oficial": "Corea del Norte mandó armas y unos 16.000 soldados a ayudar a Rusia.",
+   "fuente": "probable",
+   "teoria": "Negro sobre negro: es el más difícil de ver. Es el país más cerrado de los cuatro, y en la portada también lo dejaron en la sombra.",
+   "sospecha": 3,
+   "punto": [
+    0.65,
+    0.2871
+   ],
+   "recorte": [
+    0.6933,
+    0.2959,
+    0.1667
+   ]
+  },
+  {
+   "id": "iran",
+   "nombre": "El dueño del molde",
+   "zona": [
+    0.7667,
+    0.5905,
+    0.19,
+    0.0874
+   ],
+   "ve": "El dron de Irán es de los dos pequeños y va encerrado entre el de China y el de Rusia.",
+   "oficial": "Irán diseñó este tipo de dron. La misma edición trae un artículo sobre el país sin líder supremo.",
+   "fuente": "probable",
+   "teoria": "El que inventó el arma quedó en la mitad, chiquito y rodeado. Los grandes se llevaron el plano. En estas alianzas, el que pone la idea no siempre es el que cobra.",
+   "sospecha": 4,
+   "punto": [
+    0.7333,
+    0.5843
+   ],
+   "recorte": [
+    0.7667,
+    0.5905,
+    0.1667
+   ]
+  },
+  {
+   "id": "pagina",
+   "nombre": "Después de la página 44",
+   "zona": [
+    0.9017,
+    0.196,
+    0.0567,
+    0.0137
+   ],
+   "ve": "Debajo de 2027 dice «After page 44»: después de la página 44.",
+   "oficial": "Le avisa al lector dónde viene metido el especial.",
+   "fuente": "titular",
+   "teoria": "Los que juegan con números van a sumar: cuatro y cuatro. Cuatro países, cuatro drones y un 44. Seguramente es solo la página donde cupo, pero el número quedó ahí.",
+   "sospecha": 2,
+   "punto": [
+    0.98,
+    0.1998
+   ],
+   "recorte": [
+    0.9017,
+    0.196,
+    0.06
+   ]
+  },
+  {
+   "id": "nadie",
+   "nombre": "La antena",
+   "zona": [
+    0.4467,
+    0.3695,
+    0.0433,
+    0.03
+   ],
+   "ve": "Cada dron tiene una rayita que sale del ala: la antena. No tiene cabina.",
+   "oficial": "Este tipo de dron vuela solo, sin piloto.",
+   "fuente": "probable",
+   "teoria": "En toda la portada no hay una persona. Ni el que lanza, ni el que manda, ni el que lo recibe. La antena es lo único que cuenta la verdad: alguien da la orden desde muy lejos y no sale en la foto.",
+   "sospecha": 3,
+   "punto": [
+    0.4467,
+    0.3496
+   ],
+   "recorte": [
+    0.4467,
+    0.3695,
+    0.0667
+   ]
+  }
+ ],
+ "hilos": [
+  {
+   "id": "lista",
+   "nombre": "La lista",
+   "ids": [
+    "titular",
+    "china",
+    "rusia",
+    "iran",
+    "corea"
+   ],
+   "texto": "Un nombre y cuatro países. La última vez que se armó una lista así, uno de ellos terminó invadido."
+  },
+  {
+   "id": "foto",
+   "nombre": "La foto y el dibujo",
+   "ids": [
+    "cumbre",
+    "china",
+    "rusia"
+   ],
+   "texto": "Dos días antes, sonrisas en China. Dos días después, drones con esas mismas banderas."
+  },
+  {
+   "id": "ruta",
+   "nombre": "La ruta",
+   "ids": [
+    "estelas",
+    "molde",
+    "rumbo"
+   ],
+   "texto": "Salen de las franjas, vuelan juntos y apuntan al occidente."
+  },
+  {
+   "id": "futuro",
+   "nombre": "El pronóstico",
+   "ids": [
+    "mundo",
+    "pagina",
+    "nadie"
+   ],
+   "texto": "El especial de 2027 salió envuelto en la única portada sin personas y llena de armas."
+  }
+ ],
+ "teoria": [
+  [
+   "El molde",
+   "No son cuatro drones distintos, es uno solo repetido. La portada junta a cuatro países que no siempre se llevan bien y los convierte en una sola máquina."
+  ],
+  [
+   "El momento",
+   "Sale dos días después de que Trump, Xi y Putin se sentaran juntos por primera vez. Unos hablan de paz y la revista imprime un eje."
+  ],
+  [
+   "El año",
+   "Y encima le pegan el número 2027 en rojo. El especial con lo que viene no salió con la portada del robot ni con la de Navidad. Salió con esta."
+  ],
+  [
+   "El mensaje",
+   "La teoría sería esta: cuando le ponen nombre a un enemigo, están preparando a la gente. Primero la palabra, después el presupuesto y al final los drones de verdad."
+  ]
+ ],
+ "otra_cara": [
+  "Para ser justos: la cooperación existe. Hay soldados norcoreanos, drones con diseño iraní y fábricas rusas, y eso lo reportan muchos medios. No hace falta un plan secreto para dibujarlo.",
+  "También hay quien critica la portada. Medios chinos y columnistas de izquierda dicen que el tal eje es un invento, y la propia revista reconoce que los cuatro países muchas veces quieren cosas distintas."
+ ],
+ "predicciones": [
+  {
+   "texto": "Otro gobierno de Occidente usa en público la palabra «eje» para hablar de estos cuatro países.",
+   "limite": "2027-06-30",
+   "estado": "pendiente"
+  },
+  {
+   "texto": "Rusia y Ucrania firman un alto al fuego.",
+   "limite": "2027-12-31",
+   "estado": "pendiente"
+  },
+  {
+   "texto": "Trump, Xi y Putin vuelven a reunirse los tres.",
+   "limite": "2027-12-31",
+   "estado": "pendiente"
+  },
+  {
+   "texto": "Un dron de este tipo cae dentro de un país de la OTAN y deja heridos.",
+   "limite": "2027-12-31",
+   "estado": "pendiente"
+  }
+ ],
+ "fuentes": [
+  [
+   "Resumen de la edición",
+   "https://intellicurious.com/2026/11/19/the-economist-magazine-november-21-2026/"
+  ],
+  [
+   "La reunión de Trump, Xi y Putin",
+   "https://www.rferl.org/a/trump-xi-putin-summit-four-key-takeaways/33902100.html"
+  ],
+  [
+   "Cuántos drones hace Rusia",
+   "https://militarnyi.com/en/news/russia-produces-about-2-800-geran-2-drones-per-month/"
+  ],
+  [
+   "La crítica china a la portada",
+   "https://www.globaltimes.cn/page/202611/1375356.shtml"
+  ]
+ ]
+}

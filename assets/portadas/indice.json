@@ -22,5 +22,37 @@
   "fecha": "5 al 11 de diciembre de 2026",
   "imagen": "/assets/portadas/2026-12-05/portada.webp",
   "pistas": 19
+ },
+ {
+  "id": "2026-11-28",
+  "titulo": "La mano que lava los platos",
+  "edicion": "Edición semanal",
+  "fecha": "28 de noviembre al 4 de diciembre de 2026",
+  "imagen": "/assets/portadas/2026-11-28/portada.webp",
+  "pistas": 12
+ },
+ {
+  "id": "2026-11-21",
+  "titulo": "Cuatro drones y un solo molde",
+  "edicion": "Edición semanal",
+  "fecha": "21 al 27 de noviembre de 2026",
+  "imagen": "/assets/portadas/2026-11-21/portada.webp",
+  "pistas": 12
+ },
+ {
+  "id": "2026-11-14",
+  "titulo": "El gigante hueco",
+  "edicion": "Edición semanal",
+  "fecha": "14 al 20 de noviembre de 2026",
+  "imagen": "/assets/portadas/2026-11-14/portada.webp",
+  "pistas": 12
+ },
+ {
+  "id": "2026-11-07",
+  "titulo": "El surfista debajo del agua",
+  "edicion": "Edición semanal",
+  "fecha": "7 al 13 de noviembre de 2026",
+  "imagen": "/assets/portadas/2026-11-07/portada.webp",
+  "pistas": 11
  }
 ]
