@@ -1,0 +1,32 @@
+name: Radar de Deslistados - quitar lo mal guardado de Bitget y CoinW (manual)
+
+on:
+  workflow_dispatch:
+    inputs:
+      borrar:
+        description: "Borrar de verdad (sin marcar, solo cuenta)"
+        type: boolean
+        default: false
+
+jobs:
+  limpia:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: |
+          pip install --no-cache-dir requests beautifulsoup4 python-dateutil playwright
+          playwright install --with-deps chromium
+      - env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: python scripts/limpia_radares.py ${{ inputs.borrar && '--borrar' || '' }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: borrado-radares
+          path: borrado-radares.json
+          if-no-files-found: ignore
