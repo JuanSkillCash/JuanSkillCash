@@ -19,7 +19,7 @@ Comunidad (menú lateral), página `/herramientas/portadas`. Es pública.
    Opcionales: `punto` (dónde va el botón si el centro tapa letras), `recorte` = `[x, y, radio]` (la miniatura), `mercado` (Ojo de trader),
    `clave` (las del recorrido; el orden de la lista es el del recorrido).
 4. Sumarla a `indice.json`. No hay que tocar código ni correr `build_pages.py`.
-5. Probar en 1400 y 390 px, abriendo cada pista: que el círculo encierre lo que dice el texto.
+5. Probar en 1400 y 390 px, abriendo cada pista: que el círculo encierre lo que dice el texto. Mirar cada objeto AMPLIADO antes de ponerle nombre: una "bota" de la primera portada era un celular viejo de tapita y lo notó Juan.
 
 ## Reglas de los textos
 

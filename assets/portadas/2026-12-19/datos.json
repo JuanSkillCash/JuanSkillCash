@@ -473,19 +473,19 @@
    "sospecha": 3
   },
   {
-   "id": "bota",
-   "nombre": "La bota de abajo",
+   "id": "celular",
+   "nombre": "El celular viejo",
    "zona": [
     0.2283,
     0.6913,
     0.045,
     0.0338
    ],
-   "ve": "Una bota roja, casi escondida debajo de «Vanguard».",
-   "oficial": "No encontré ninguna. Parece una bota de Navidad o de esquí.",
+   "ve": "Un celular antiguo, de los de tapita, abierto y rojo. Está casi escondido debajo de «Vanguard».",
+   "oficial": "No encontré ninguna. Es como los celulares de los años noventa.",
    "fuente": "sin",
-   "teoria": "En Navidad la bota es donde aparece el regalo, o el carbón. Esta quedó colgando justo debajo del letrero del fondo de inversión.",
-   "sospecha": 2
+   "teoria": "Es el único teléfono de toda la calle, y es de los que ya nadie usa. Cuelga justo debajo del letrero de un fondo que tiene un pedazo de casi todas las empresas grandes. El aparato pasó de moda; los que pusieron el dinero siguen ahí. Y completa una lista: la carta, la llamada y el chat, las tres formas que ha tenido la misma estafa.",
+   "sospecha": 3
   },
   {
    "id": "palmeras",
@@ -583,10 +583,11 @@
    "nombre": "La carnada",
    "ids": [
     "correo",
+    "celular",
     "chats",
     "pez"
    ],
-   "texto": "Una carta, un chat y un pez que caza con una luz. Son tres épocas del mismo truco: te muestran algo que brilla y esperan a que te acerques solo."
+   "texto": "Una carta, una llamada, un chat y un pez que caza con una luz. Son tres épocas del mismo truco: te muestran algo que brilla y esperan a que te acerques solo."
   },
   {
    "id": "vida-completa",
