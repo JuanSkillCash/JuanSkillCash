@@ -436,14 +436,14 @@ mover el mouse sobre una tarjeta (no `"none"`).
 ## Herramientas de La Guarida (Olfato del Cazador, Barreras de Coral y las que vengan)
 
 **Orden de La Guarida (22-dic-2026, pedido de Juan; manda sobre los números de "tarjeta N" de abajo, que son los viejos)**: la pantalla principal va
-en orden de tiburón, todo en una sola caja y sin divisiones a la vista (cada nivel es una `<section class="gz">` invisible), con tarjetas numeradas de corrido (1 a 25; el número ya no se ve, lo usa la 3D): Gratis
-(1 Gráfico Pro, 2 Lectura del Mercado), Tigre (3 Olfato, 4 Panel), Martillo (5 Bitácora, 6 Tus Errores, 7 Alertas de Precio), Mako (8 Trampas del Océano, 9 Brújula, 10 Quién
-Está Atrapado, 11 Fuerza de las Monedas), Toro (12 Barreras, 13 Liquidaciones Reales, 14 Ballenas del Mercado), Gran Blanco (15 Mapa de Liquidación,
-16 Dinero Cerca del Precio, 17 VMC, 18 Movimientos de Ballenas), Ballena (19 Ojo, 20 Matrix, 21 Mejores Traders, 22 La Vela por Dentro), Megalodón
-(23 Mordida Final, 24 Lectura Completa, 25 Alertas de Ballenas), y al final el Laboratorio. **Gráfico Pro y todo lo de adentro es GRATIS** (gancho).
+en orden de tiburón, todo en una sola caja y sin divisiones a la vista (cada nivel es una `<section class="gz">` invisible), con tarjetas numeradas de corrido (1 a 26; el número ya no se ve, lo usa la 3D): Gratis
+(1 Gráfico Pro, 2 Lectura del Mercado), Tigre (3 Olfato, 4 Panel, 5 Rango Esperado), Martillo (6 Bitácora, 7 Tus Errores, 8 Alertas de Precio), Mako (9 Trampas del Océano, 10 Brújula, 11 Quién
+Está Atrapado, 12 Fuerza de las Monedas), Toro (13 Barreras, 14 Liquidaciones Reales, 15 Ballenas del Mercado), Gran Blanco (16 Mapa de Liquidación,
+17 Dinero Cerca del Precio, 18 VMC, 19 Movimientos de Ballenas), Ballena (20 Ojo, 21 Matrix, 22 Mejores Traders, 23 La Vela por Dentro), Megalodón
+(24 Mordida Final, 25 Lectura Completa, 26 Alertas de Ballenas), y al final el Laboratorio. **Gráfico Pro y todo lo de adentro es GRATIS** (gancho).
 Clases: `.guarida-lista` = terminada; `.guarida-prueba` = en pruebas (aviso + lleva a su caja del Laboratorio; la tarjeta de verdad, con `data-tool`,
 está allá); `.guarida-soon` = solo la caja, falta construirla (primero el diseño, luego lo interno). Los niveles ponen el candado en la tarjeta, pero aún NO bloquean de verdad. Prefijos SVG
-nuevos: `gza`…`gzs` + `gzw` + `gzx`. TODO lo que está en pruebas vive DENTRO del
+nuevos: `gza`…`gzs` + `gzw` + `gzx` + `gzy`. TODO lo que está en pruebas vive DENTRO del
 Laboratorio, en 3 cajas: **Indicadores** (1 Brújula, 2 Barreras, 3 Ojo, 4 VMC, 5 Matrix, 6 Trampas del Océano (ya terminada), 7 Rango Esperado (ya terminada)), **Mapas de liquidación** (1 Zonas de Carnada,
 2 Marea, 3 Corrientes, 4 Ecosonda, ★ Comparación de mapas = la página `laboratorio-submarino`) e **Historial de pruebas** (lo que NO funcionó, ver abajo). Son pantallas `.guarida-vista` de la misma
 sección, con dirección `/herramientas/rangos#laboratorio`, `#laboratorio-indicadores`, `#laboratorio-mapas`, `#laboratorio-historial` (`guaridaVista`/`guaridaSube` en
@@ -476,7 +476,7 @@ Trampas del Océano (`data-open-trampas`, 23-dic-2026, TERMINADA: `.guarida-list
 `assets/js/trampas/app.js` + `assets/css/trampas.css` (también carga `barreras-coral.css` y `vmc.css`; actualizar sus `?v=`). Juan: es una AYUDA para no caer en trampas, no una señal de compra o
 venta, y la página NO puede explicar cómo se calcula nada (los textos los manda el servidor). En palabras y dólares, nunca "R". Cómo funciona: repo privado.
 
-Rango Esperado (caja Indicadores n.º 7, `data-open-rango`, 23-dic-2026, TERMINADA: `.guarida-lista`; falta que Juan diga qué tiburón la abre para ponerla también en las tarjetas de afuera): página hecha a mano `herramientas/rango-esperado.html` +
+Rango Esperado (caja Indicadores n.º 7, `data-open-rango`, 23-dic-2026, TERMINADA: `.guarida-lista` afuera, en Tigre (provisional: Juan los va a reorganizar todos), y TAMBIÉN en la caja Indicadores: son dos tarjetas con el mismo `data-tool`; si cambia el texto, cambiarlo en las dos): página hecha a mano `herramientas/rango-esperado.html` +
 `assets/js/rango/app.js` + `assets/css/rango.css` (también carga `barreras-coral.css` y `vmc.css`; actualizar sus `?v=`). Piso y techo por plazo, y qué tan
 probable es tocar un precio; NO dice si sube o baja y así debe quedar escrito. Es SOLO informativo (Juan, 23-dic-2026): da una idea de por dónde se va a mover el precio; no es para operar ni una señal de long/short, y no
 lleva textos de stop, apalancamiento, objetivo ni comisión. Cómo funciona: repo privado.
