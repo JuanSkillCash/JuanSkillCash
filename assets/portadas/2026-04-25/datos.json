@@ -1,0 +1,287 @@
+{
+ "id": "2026-04-25",
+ "titulo": "El que se sentó en los votos",
+ "edicion": "Edición semanal",
+ "fecha": "25 de abril al 1 de mayo de 2026",
+ "imagen": "/assets/portadas/2026-04-25/portada.webp",
+ "ancho": 600,
+ "alto": 801,
+ "entrada": "Un hombre sentado encima de los votos, con los brazos cruzados. Faltaban seis meses para las elecciones.",
+ "pistas": [
+  {
+   "id": "titular",
+   "nombre": "Se prepara para votar",
+   "zona": [
+    0.16,
+    0.4994,
+    0.12,
+    0.0849
+   ],
+   "ve": "«America prepares for the midterms»: Estados Unidos se prepara para las elecciones de mitad de mandato.",
+   "oficial": "El 3 de noviembre de 2026 se votaba para el Congreso.",
+   "fuente": "titular",
+   "teoria": "Dice que el país se prepara. Pero en el dibujo no hay país, hay un solo hombre encima de los votos. ¿Quién se estaba preparando de verdad?",
+   "sospecha": 4,
+   "clave": true,
+   "punto": [
+    0.25,
+    0.4794
+   ]
+  },
+  {
+   "id": "costales",
+   "nombre": "Sentado en los votos",
+   "zona": [
+    0.5,
+    0.7216,
+    0.16,
+    0.0724
+   ],
+   "ve": "Está sentado sobre dos costales que dicen «VOTE», con una bandera pintada.",
+   "oficial": "La edición habla de la preocupación por cómo se iban a manejar esas elecciones.",
+   "fuente": "probable",
+   "teoria": "Así se sentaban los piratas encima del cofre. No los está contando ni los está cuidando: los tiene debajo. Para sacarlos hay que pedirle que se levante.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.5,
+    0.6991
+   ]
+  },
+  {
+   "id": "papeletas",
+   "nombre": "Los votos en el piso",
+   "zona": [
+    0.3267,
+    0.8015,
+    0.0867,
+    0.0325
+   ],
+   "ve": "Hay varias papeletas tiradas alrededor. En cada una hay una sola bolita rellena, y siempre es roja.",
+   "oficial": "No encontré una explicación para este detalle.",
+   "fuente": "sin",
+   "teoria": "El rojo es el color de su partido. Si fueran votos de todo el mundo, habría de los dos colores. O solo se cayeron los de un lado, o en este costal solo había de uno.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.3033,
+    0.7915
+   ],
+   "recorte": [
+    0.3333,
+    0.8015,
+    0.06
+   ]
+  },
+  {
+   "id": "zapatos",
+   "nombre": "Los pies encima",
+   "zona": [
+    0.5917,
+    0.804,
+    0.16,
+    0.03
+   ],
+   "ve": "Los zapatos están puestos sobre las papeletas.",
+   "oficial": "No encontré una explicación para este detalle.",
+   "fuente": "sin",
+   "teoria": "Unos votos los tiene sentados y otros los tiene pisados. De los que se ven, no hay ninguno que esté libre.",
+   "sospecha": 4,
+   "punto": [
+    0.7083,
+    0.799
+   ],
+   "recorte": [
+    0.4833,
+    0.804,
+    0.0567
+   ]
+  },
+  {
+   "id": "boca",
+   "nombre": "Los ojos en blanco",
+   "zona": [
+    0.5433,
+    0.3071,
+    0.0567,
+    0.035
+   ],
+   "ve": "Está diciendo algo, con la boca abierta. Los ojos los tiene volteados hacia el techo.",
+   "oficial": "Es una caricatura del presidente Trump.",
+   "fuente": "probable",
+   "teoria": "Es la cara del niño que no quiere prestar el juguete y mira para otro lado mientras se hace el bobo. El que está seguro de ganar no necesita sentarse encima.",
+   "sospecha": 4,
+   "clave": true,
+   "punto": [
+    0.56,
+    0.3271
+   ]
+  },
+  {
+   "id": "brazos",
+   "nombre": "Los brazos cruzados",
+   "zona": [
+    0.5867,
+    0.4806,
+    0.12,
+    0.0424
+   ],
+   "ve": "Tiene los brazos cruzados y apretados contra el pecho.",
+   "oficial": "Es el gesto de siempre del que no piensa moverse.",
+   "fuente": "probable",
+   "teoria": "Con las manos cruzadas no puede agarrar nada, pero tampoco lo pueden levantar. Está haciendo peso. A veces ganar es solo no pararse.",
+   "sospecha": 3,
+   "punto": [
+    0.6667,
+    0.4894
+   ]
+  },
+  {
+   "id": "corbata",
+   "nombre": "La corbata que señala",
+   "zona": [
+    0.5717,
+    0.5618,
+    0.0367,
+    0.0799
+   ],
+   "ve": "La corbata roja, larguísima, baja derecho hasta los costales.",
+   "oficial": "La corbata roja y larga es parte de cómo se viste.",
+   "fuente": "probable",
+   "teoria": "Es una flecha. Sale de la garganta y termina en los votos. El dibujo te dice quién habla y de qué está hablando.",
+   "sospecha": 4,
+   "clave": true,
+   "punto": [
+    0.5717,
+    0.5593
+   ]
+  },
+  {
+   "id": "armas",
+   "nombre": "La nueva industria de las armas",
+   "zona": [
+    0.6267,
+    0.0549,
+    0.1267,
+    0.02
+   ],
+   "ve": "El primer titular: «The new arms industry».",
+   "oficial": "Un artículo sobre las empresas nuevas que hacen armas.",
+   "fuente": "titular",
+   "teoria": "Lo pusieron arriba del hombre sentado en los votos. Uno tiene las papeletas y otros están fabricando lo demás. Son los dos negocios que nunca se quedan sin trabajo.",
+   "sospecha": 3,
+   "mercado": "Las acciones de defensa suelen subir cuando hay guerra y se quedan arriba después, porque los contratos duran años.",
+   "punto": [
+    0.7633,
+    0.0549
+   ],
+   "recorte": [
+    0.61,
+    0.0549,
+    0.09
+   ]
+  },
+  {
+   "id": "energia",
+   "nombre": "Al borde del precipicio",
+   "zona": [
+    0.6733,
+    0.0874,
+    0.1733,
+    0.02
+   ],
+   "ve": "El segundo: «Our energy cliff-edge dashboard», un tablero para medir qué tan cerca está el precipicio de la energía.",
+   "oficial": "La guerra de Irán había cerrado buena parte del paso del petróleo.",
+   "fuente": "titular",
+   "teoria": "No escribieron «crisis», escribieron «precipicio». Y le hicieron un tablero, como el de un carro. El que mide la distancia al borde es porque sabe que va para allá.",
+   "sospecha": 4,
+   "punto": [
+    0.8567,
+    0.0874
+   ],
+   "recorte": [
+    0.61,
+    0.0874,
+    0.09
+   ]
+  },
+  {
+   "id": "relacion",
+   "nombre": "La amistad que se enfría",
+   "zona": [
+    0.6833,
+    0.1199,
+    0.1833,
+    0.02
+   ],
+   "ve": "El tercero: «A special relationship on the rocks». Así le dicen a la amistad entre Estados Unidos y Reino Unido.",
+   "oficial": "Un artículo sobre la pelea entre los dos aliados.",
+   "fuente": "titular",
+   "teoria": "«On the rocks» es estrellarse contra las piedras y también es un trago con hielo. Los amigos de siempre, o se hunden o se están enfriando.",
+   "sospecha": 3,
+   "punto": [
+    0.8767,
+    0.1199
+   ],
+   "recorte": [
+    0.61,
+    0.1199,
+    0.09
+   ]
+  }
+ ],
+ "hilos": [
+  {
+   "id": "duenio",
+   "nombre": "El dueño de la caja",
+   "ids": [
+    "costales",
+    "zapatos",
+    "corbata"
+   ],
+   "texto": "Se sienta en unos votos, pisa los otros y la corbata señala el botín."
+  },
+  {
+   "id": "miedo",
+   "nombre": "¿Y si va perdiendo?",
+   "ids": [
+    "boca",
+    "brazos",
+    "papeletas"
+   ],
+   "texto": "Mira para otro lado, se cruza de brazos y se le caen papeles. No parece un ganador."
+  }
+ ],
+ "teoria": [
+  [
+   "El cofre",
+   "Los costales de votos son su silla. En la caricatura no los cuenta nadie."
+  ],
+  [
+   "Los papeles",
+   "Las papeletas del piso están marcadas en rojo, el color de su partido. Están debajo de los zapatos."
+  ],
+  [
+   "Lo que pasó",
+   "El 3 de noviembre su partido perdió la Cámara y el Senado. Se sentó encima y no le alcanzó."
+  ],
+  [
+   "El mensaje",
+   "La teoría sería esta: la portada no hablaba de quién iba a ganar, sino de si iba a dejar contar. Le mostraron a la gente el truco con seis meses de anticipación."
+  ]
+ ],
+ "otra_cara": [
+  "Para ser justos: es una caricatura. Dice lo que opina la revista, no muestra un hecho. No es prueba de que alguien haya tocado un voto.",
+  "Las elecciones se hicieron y su partido las perdió. Eso va en contra de la idea de que tenía los votos en el bolsillo."
+ ],
+ "fuentes": [
+  [
+   "Los resultados de noviembre de 2026",
+   "https://www.cnbc.com/2026/11/04/2026-midterm-election-results-live-updates.html"
+  ],
+  [
+   "Las curules que se definieron",
+   "https://www.usnews.com/news/national-news/articles/2026-midterm-results-which-races-are-still-undecided"
+  ]
+ ]
+}

@@ -1,0 +1,268 @@
+{
+ "id": "2026-04-04",
+ "titulo": "El que no interrumpe",
+ "edicion": "Edición semanal",
+ "fecha": "4 al 10 de abril de 2026",
+ "imagen": "/assets/portadas/2026-04-04/portada.webp",
+ "ancho": 600,
+ "alto": 801,
+ "entrada": "Uno habla. El otro sonríe. Y al lado, un consejo de guerra con más de doscientos años.",
+ "pistas": [
+  {
+   "id": "titular",
+   "nombre": "El consejo de Napoleón",
+   "zona": [
+    0.8,
+    0.3521,
+    0.16,
+    0.1223
+   ],
+   "ve": "Dice: «Nunca interrumpas a tu enemigo cuando está cometiendo un error».",
+   "oficial": "La frase se le atribuye a Napoleón. La edición cuenta que China ve la guerra de Irán como un error de Estados Unidos.",
+   "fuente": "titular",
+   "teoria": "Está escrita al lado de la cabeza de Xi, como si fuera lo que está pensando. No se la dice a nadie. Se la guarda.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.95,
+    0.2372
+   ],
+   "recorte": [
+    0.8,
+    0.3521,
+    0.15
+   ]
+  },
+  {
+   "id": "sonrisa",
+   "nombre": "La sonrisa",
+   "zona": [
+    0.8167,
+    0.764,
+    0.06,
+    0.03
+   ],
+   "ve": "Xi Jinping tiene una sonrisa pequeñita, con la boca cerrada.",
+   "oficial": "La portada muestra a los dos presidentes en una reunión.",
+   "fuente": "probable",
+   "teoria": "Es la única sonrisa de la portada, y no se la muestra al otro. Es la cara del que ve que el otro va a mover mal la ficha y se queda callado.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.8167,
+    0.7815
+   ]
+  },
+  {
+   "id": "borroso",
+   "nombre": "El que salió borroso",
+   "zona": [
+    0.1833,
+    0.5743,
+    0.1833,
+    0.1623
+   ],
+   "ve": "Trump está adelante, más cerca, pero desenfocado.",
+   "oficial": "Es una forma de decir en una foto quién es el importante.",
+   "fuente": "probable",
+   "teoria": "Lo pusieron grande y borroso. Al otro lo pusieron atrás y nítido. El que hace más ruido no es el que se ve mejor.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.1833,
+    0.4994
+   ],
+   "recorte": [
+    0.1833,
+    0.5743,
+    0.15
+   ]
+  },
+  {
+   "id": "boca",
+   "nombre": "La boca abierta",
+   "zona": [
+    0.0917,
+    0.7141,
+    0.0833,
+    0.0574
+   ],
+   "ve": "El de adelante está hablando. Tiene la boca abierta.",
+   "oficial": "No encontré una explicación para este detalle.",
+   "fuente": "sin",
+   "teoria": "Uno habla y el otro escucha. El consejo dice que no lo interrumpas. Nadie lo está interrumpiendo.",
+   "sospecha": 4,
+   "clave": true,
+   "punto": [
+    0.1,
+    0.7316
+   ]
+  },
+  {
+   "id": "audifono",
+   "nombre": "El audífono",
+   "zona": [
+    0.5867,
+    0.7054,
+    0.04,
+    0.0774
+   ],
+   "ve": "Xi lleva un audífono con un cable. Es de los que traducen.",
+   "oficial": "En esas reuniones a cada presidente le traducen al oído.",
+   "fuente": "probable",
+   "teoria": "Oye cada palabra, con unos segundos de ventaja para pensar. El otro habla y él ya sabe lo que va a contestar: nada.",
+   "sospecha": 4
+  },
+  {
+   "id": "mirada",
+   "nombre": "Hacia dónde mira",
+   "zona": [
+    0.7333,
+    0.6492,
+    0.0767,
+    0.025
+   ],
+   "ve": "Xi mira hacia el lado de Trump, tranquilo.",
+   "oficial": "No encontré una explicación para este detalle.",
+   "fuente": "sin",
+   "teoria": "No mira a la cámara ni al público. Está mirando al que se equivoca, como quien mira hervir el agua.",
+   "sospecha": 3,
+   "punto": [
+    0.7333,
+    0.6492
+   ]
+  },
+  {
+   "id": "orban",
+   "nombre": "Otro que podía caer",
+   "zona": [
+    0.6225,
+    0.0549,
+    0.1225,
+    0.02
+   ],
+   "ve": "El primer titular: «Can Orban be ousted?», ¿pueden sacar a Orbán?",
+   "oficial": "Hungría votaba el 12 de abril.",
+   "fuente": "titular",
+   "teoria": "Era el amigo de Trump en Europa. Ocho días después perdió, tras 16 años en el poder. La pregunta de la portada se contestó sola.",
+   "sospecha": 4,
+   "punto": [
+    0.755,
+    0.0549
+   ],
+   "recorte": [
+    0.61,
+    0.0549,
+    0.09
+   ]
+  },
+  {
+   "id": "credito",
+   "nombre": "La humillación del crédito",
+   "zona": [
+    0.665,
+    0.0874,
+    0.165,
+    0.02
+   ],
+   "ve": "El segundo: «The humbling of private credit».",
+   "oficial": "Un artículo sobre los fondos que prestan plata sin ser bancos.",
+   "fuente": "titular",
+   "teoria": "Es un negocio enorme que casi nadie vigila. Lo dicen con una palabra suave, «humildad». Los sustos grandes casi siempre empiezan en un renglón así.",
+   "sospecha": 4,
+   "mercado": "Cuando a los fondos les empiezan a pedir la plata de vuelta, venden lo que se pueda vender rápido. Y lo que más rápido se vende es lo que cotiza todo el día.",
+   "punto": [
+    0.84,
+    0.0874
+   ],
+   "recorte": [
+    0.61,
+    0.0874,
+    0.09
+   ]
+  },
+  {
+   "id": "petroleo",
+   "nombre": "El que ganaba con la guerra",
+   "zona": [
+    0.6367,
+    0.1199,
+    0.1367,
+    0.02
+   ],
+   "ve": "El tercero: «Iran’s booming oil profits», las ganancias del petróleo de Irán están disparadas.",
+   "oficial": "Con el petróleo caro, Irán vendía menos barriles y le pagaban más.",
+   "fuente": "titular",
+   "teoria": "Al que iban a castigar le estaba yendo bien. Ese es el error que nadie interrumpió.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.7833,
+    0.1199
+   ],
+   "recorte": [
+    0.61,
+    0.1199,
+    0.09
+   ]
+  }
+ ],
+ "hilos": [
+  {
+   "id": "juego",
+   "nombre": "La partida",
+   "ids": [
+    "titular",
+    "sonrisa",
+    "boca"
+   ],
+   "texto": "Uno habla, el otro sonríe y la frase explica por qué no dice nada."
+  },
+  {
+   "id": "error",
+   "nombre": "El error",
+   "ids": [
+    "petroleo",
+    "borroso",
+    "credito"
+   ],
+   "texto": "Irán gana plata, el crédito tiembla y el de adelante sale borroso."
+  }
+ ],
+ "teoria": [
+  [
+   "La foto",
+   "El que habla está borroso. El que calla está perfecto, hasta el último pelo."
+  ],
+  [
+   "El consejo",
+   "La frase está junto a la cabeza de Xi. Es lo que piensa, no lo que dice."
+  ],
+  [
+   "El error",
+   "Ese mes Irán ganaba más con el petróleo, no menos. Y nadie en China dijo que parara."
+  ],
+  [
+   "El mensaje",
+   "La teoría sería esta: el que gana esta guerra no disparó ni un tiro. Solo tuvo que esperar y no abrir la boca."
+  ]
+ ],
+ "otra_cara": [
+  "Para ser justos: la foto está escogida y arreglada para contar esa historia. Una sonrisa en una foto no prueba lo que alguien piensa.",
+  "China también compra mucho petróleo de esa zona, así que la guerra le salía cara. No todo era ganancia para ellos."
+ ],
+ "fuentes": [
+  [
+   "La portada y la frase",
+   "https://www.khan.co.kr/en/article/202604021641047"
+  ],
+  [
+   "Lo que piensa China de la guerra",
+   "https://athens-times.com/xi-jinping-to-trump-on-iran-war-never-interrupt-your-enemy-when-he-is-making-a-mistake/"
+  ],
+  [
+   "La derrota de Orbán, 12 de abril de 2026",
+   "https://www.pbs.org/newshour/world/hungarian-prime-minister-viktor-orban-ousted-after-painful-election-result-ending-16-years-in-power"
+  ]
+ ]
+}

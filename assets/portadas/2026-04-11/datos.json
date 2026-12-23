@@ -1,0 +1,303 @@
+{
+ "id": "2026-04-11",
+ "titulo": "La pancarta en la cara",
+ "edicion": "Edición semanal",
+ "fecha": "11 al 17 de abril de 2026",
+ "imagen": "/assets/portadas/2026-04-11/portada.webp",
+ "ancho": 600,
+ "alto": 801,
+ "entrada": "«Misión cumplida». La frase ya se usó una vez, en 2003, y no terminó bien.",
+ "pistas": [
+  {
+   "id": "titular",
+   "nombre": "Misión cumplida",
+   "zona": [
+    0.5,
+    0.4307,
+    0.4167,
+    0.0774
+   ],
+   "ve": "Una pancarta dice «MISSION ACCOMPLISHED»: misión cumplida.",
+   "oficial": "Es la misma frase que tenía detrás el presidente Bush en 2003, en un portaaviones. La guerra de Irak siguió ocho años más.",
+   "fuente": "titular",
+   "teoria": "Esa frase tiene mala suerte. La última vez que un presidente la usó, casi todos los muertos vinieron después. La revista la sacó del cajón la misma semana del alto el fuego.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.5,
+    0.4719
+   ],
+   "recorte": [
+    0.5,
+    0.437,
+    0.2
+   ]
+  },
+  {
+   "id": "cara",
+   "nombre": "La cara tapada",
+   "zona": [
+    0.5083,
+    0.412,
+    0.1167,
+    0.0549
+   ],
+   "ve": "La pancarta le tapa la cara. Solo se le ve el pelo.",
+   "oficial": "Se nota que es Trump por el pelo y el traje.",
+   "fuente": "probable",
+   "teoria": "La pancarta que debía ir detrás se le vino encima. No puede ver para dónde va. Celebra a ciegas.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.5083,
+    0.3895
+   ]
+  },
+  {
+   "id": "dedo",
+   "nombre": "El dedo arriba",
+   "zona": [
+    0.27,
+    0.5293,
+    0.06,
+    0.0624
+   ],
+   "ve": "Con una mano señala hacia arriba, como quien canta un gol.",
+   "oficial": "Es un gesto que hace mucho en sus discursos.",
+   "fuente": "probable",
+   "teoria": "Como tiene la cara tapada, no sabe a qué está señalando. Tú tampoco. Arriba no hay nada, solo globos que se van.",
+   "sospecha": 3,
+   "punto": [
+    0.2833,
+    0.5044
+   ]
+  },
+  {
+   "id": "globos",
+   "nombre": "Los globos que se van",
+   "zona": [
+    0.55,
+    0.2422,
+    0.1933,
+    0.0574
+   ],
+   "ve": "Hay globos rojos volando. No hay blancos ni azules.",
+   "oficial": "Son los globos de una fiesta política.",
+   "fuente": "probable",
+   "teoria": "Los globos de una celebración caen del techo. Estos van para arriba, sueltos. Son rojos y brillantes, como las explosiones vistas desde lejos.",
+   "sospecha": 4,
+   "clave": true,
+   "punto": [
+    0.7033,
+    0.2559
+   ],
+   "recorte": [
+    0.7033,
+    0.2559,
+    0.0567
+   ]
+  },
+  {
+   "id": "sello",
+   "nombre": "El sello",
+   "zona": [
+    0.3833,
+    0.8202,
+    0.0933,
+    0.0774
+   ],
+   "ve": "En el atril está el sello del presidente de Estados Unidos.",
+   "oficial": "Es el sello oficial que va en sus discursos.",
+   "fuente": "probable",
+   "teoria": "El águila del sello lleva en una pata una rama de olivo y en la otra unas flechas. Paz y guerra al mismo tiempo. Así quedó el trato.",
+   "sospecha": 4,
+   "clave": true,
+   "punto": [
+    0.3833,
+    0.839
+   ]
+  },
+  {
+   "id": "corbata",
+   "nombre": "La corbata",
+   "zona": [
+    0.52,
+    0.6305,
+    0.0333,
+    0.0824
+   ],
+   "ve": "La corbata roja sale por debajo de la pancarta.",
+   "oficial": "Es su corbata de siempre.",
+   "fuente": "probable",
+   "teoria": "Le taparon la cara y dejaron la corbata. Con eso basta para saber quién es. Ya no hace falta la persona, alcanza con el disfraz.",
+   "sospecha": 2,
+   "punto": [
+    0.52,
+    0.6492
+   ]
+  },
+  {
+   "id": "pin",
+   "nombre": "El pin de la bandera",
+   "zona": [
+    0.6167,
+    0.5893,
+    0.03,
+    0.0225
+   ],
+   "ve": "En la solapa lleva un pin pequeño con la bandera.",
+   "oficial": "Casi todos los políticos de Estados Unidos lo usan.",
+   "fuente": "probable",
+   "teoria": "Hay dos banderas en la portada. La chiquita la lleva en el pecho, por costumbre. La grande le tapa los ojos.",
+   "sospecha": 3
+  },
+  {
+   "id": "pakistan",
+   "nombre": "El que hizo la paz",
+   "zona": [
+    0.6458,
+    0.0549,
+    0.1458,
+    0.02
+   ],
+   "ve": "El primer titular: «Pakistan plays peacemaker»: Pakistán hace de pacificador.",
+   "oficial": "Pakistán ayudó a lograr el alto el fuego entre Estados Unidos e Irán.",
+   "fuente": "titular",
+   "teoria": "Abajo hay uno celebrando que lo logró. Arriba, en letra pequeña, dice quién lo logró. Lee los dos juntos.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.8017,
+    0.0549
+   ],
+   "recorte": [
+    0.61,
+    0.0549,
+    0.09
+   ]
+  },
+  {
+   "id": "familias",
+   "nombre": "El que hereda",
+   "zona": [
+    0.6992,
+    0.0874,
+    0.1992,
+    0.02
+   ],
+   "ve": "El segundo: «Family businesses: succession dramas», los dramas de quién hereda la empresa de la familia.",
+   "oficial": "Un artículo sobre negocios familiares.",
+   "fuente": "titular",
+   "teoria": "Lo pusieron encima de un presidente con hijos, empresas y un cargo que se acaba. Puede ser casualidad.",
+   "sospecha": 3,
+   "punto": [
+    0.9083,
+    0.0874
+   ],
+   "recorte": [
+    0.61,
+    0.0874,
+    0.09
+   ]
+  },
+  {
+   "id": "covid",
+   "nombre": "Los hospitales que quedaron",
+   "zona": [
+    0.6158,
+    0.1199,
+    0.1158,
+    0.02
+   ],
+   "ve": "El tercero: «Hospitals after covid».",
+   "oficial": "Un artículo sobre cómo quedaron los hospitales después de la pandemia.",
+   "fuente": "titular",
+   "teoria": "Es otra guerra que todos dieron por terminada. El artículo existe porque todavía no se había terminado.",
+   "sospecha": 3,
+   "punto": [
+    0.7417,
+    0.1199
+   ],
+   "recorte": [
+    0.61,
+    0.1199,
+    0.09
+   ]
+  }
+ ],
+ "hilos": [
+  {
+   "id": "ciego",
+   "nombre": "La fiesta a ciegas",
+   "ids": [
+    "cara",
+    "titular",
+    "dedo"
+   ],
+   "texto": "Tiene la pancarta en los ojos, celebra y señala hacia donde no ve."
+  },
+  {
+   "id": "repite",
+   "nombre": "La historia que se repite",
+   "ids": [
+    "titular",
+    "sello",
+    "covid"
+   ],
+   "texto": "Una frase de 2003, un águila con flechas y una pandemia que no se acababa."
+  },
+  {
+   "id": "verdad",
+   "nombre": "La letra pequeña",
+   "ids": [
+    "pakistan",
+    "familias"
+   ],
+   "texto": "Arriba dice quién hizo la paz y quién podría heredar."
+  }
+ ],
+ "teoria": [
+  [
+   "La frase",
+   "En 2003 Bush habló delante de un cartel igual. La guerra de Irak siguió ocho años."
+  ],
+  [
+   "La cara",
+   "El cartel no está detrás, está encima. No lo deja ver."
+  ],
+  [
+   "Lo que pasó después",
+   "El alto el fuego se rompió el 8 de julio. En agosto Trump publicó un «Mission Accomplished 2026». Usó la misma frase de esta portada, cuatro meses después."
+  ],
+  [
+   "El mensaje",
+   "La teoría sería esta: la revista dibujó el final antes de que pasara. Puso la frase con mala suerte y esperó. Primero salió la burla y después salió de verdad."
+  ]
+ ],
+ "otra_cara": [
+  "Para ser justos: comparar una guerra con la de Irak es lo primero que se le ocurre a cualquier periodista. No hacía falta saber nada para poner esa frase.",
+  "El alto el fuego sí existió y duró tres meses. En ese momento mucha gente creyó de buena fe que se había terminado."
+ ],
+ "fuentes": [
+  [
+   "El alto el fuego de 2026",
+   "https://en.wikipedia.org/wiki/2026_Iran_war_ceasefire"
+  ],
+  [
+   "Cómo Pakistán logró la tregua",
+   "https://www.news24.com/world/how-did-pakistan-broker-a-temporary-truce-between-iran-and-the-us-20260408-0394"
+  ],
+  [
+   "Trump publica «Mission Accomplished»",
+   "https://www.scmp.com/news/world/middle-east/article/3365374/trump-declares-mission-accomplished-iran-conflict-drags"
+  ],
+  [
+   "La publicación de agosto",
+   "https://www.mediaite.com/politics/trump/trump-declares-mission-accomplished-in-iran/"
+  ],
+  [
+   "El discurso de Bush en 2003",
+   "https://en.wikipedia.org/wiki/Mission_Accomplished_speech"
+  ]
+ ]
+}
