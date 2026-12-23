@@ -3,13 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<!-- Oro Hundido (22-dic-2026, EN PRUEBAS). Laboratorio de La Guarida, caja Indicadores: prueba de una estrategia en el oro. Pagina hecha a
+<!-- Cruce de Aroon en oro (23-dic-2026). Laboratorio de La Guarida, caja Historial de pruebas: estrategia que NO funciono. Pagina hecha a
      mano: NO la genera scripts/build_pages.py. assets/js/oro/app.js solo dibuja: el calculo lo hace el servidor de SkillCash.
      Cerrada como el resto de La Guarida (solo dueño y probadores). Usa la base de estilos de Barreras de Coral y de VMC.
      Al cambiar un .js/.css de aqui, actualizar su ?v= (sha1, 8 caracteres) igual que en grafico-pro.html. -->
 <meta name="robots" content="noindex">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data:; connect-src 'self' https://skillcash-oro.juanchodigital86.workers.dev https://nbvgyouzjscwtfukzxok.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'">
-<title>Oro Hundido – SkillCash Tools</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data:; connect-src 'self' https://skillcash-vigia.juanchodigital86.workers.dev https://skillcash-oro.juanchodigital86.workers.dev https://nbvgyouzjscwtfukzxok.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'">
+<script src="/assets/js/chismoso.js?v=4afe143a"></script>
+<title>Cruce de Aroon en oro: no funcionó – SkillCash Tools</title>
 <meta name="theme-color" content="#0b1020">
 <link rel="icon" type="image/png" href="/favicon.png">
 <link rel="preconnect" href="https://skillcash-oro.juanchodigital86.workers.dev" crossorigin>
@@ -18,20 +19,21 @@
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/css/barreras-coral.css?v=c11f60ff">
 <link rel="stylesheet" href="/assets/css/vmc.css?v=5db0f1bf">
-<link rel="stylesheet" href="/assets/css/oro.css?v=1613da7a">
+<link rel="stylesheet" href="/assets/css/oro.css?v=f01aa3a9">
 <link rel="stylesheet" href="/assets/css/guarida-nav.css?v=76beea58">
 </head>
 <body>
 <div class="bc-app vm-app" id="bcApp">
   <header class="bc-top">
-    <a class="bc-back" href="/herramientas/rangos#laboratorio-indicadores" title="Volver a Indicadores"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg><span>Indicadores</span></a>
+    <a class="bc-back" href="/herramientas/rangos#laboratorio-historial" title="Volver al Historial de pruebas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg><span>Historial</span></a>
     <div class="bc-brand">
-      <span class="bc-logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7.5 9h9l3 7h-15z"/><path d="M3 20c3-2 6 2 9 0s6-2 9 0"/><path d="M8 5c1.5-1 2.7 1 4 0s2.5-1 4 0"/></svg></span>
-      <h1>Oro Hundido</h1>
-      <span class="bc-pill">EN PRUEBAS</span>
+      <span class="bc-logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6c4 0 5 12 9 12s5-12 9-12"/><path d="M3 18c4 0 5-12 9-12s5 12 9 12"/></svg></span>
+      <h1>Cruce de Aroon en oro</h1>
+      <span class="bc-pill or-mal">NO FUNCIONÓ</span>
     </div>
     <nav class="bc-tabs" role="tablist" aria-label="Vista">
-      <button type="button" role="tab" class="bc-tab" data-tab="resumen" aria-selected="true">Resultado</button>
+      <button type="button" role="tab" class="bc-tab" data-tab="ficha" aria-selected="true">Explicación</button>
+      <button type="button" role="tab" class="bc-tab" data-tab="resumen" aria-selected="false">Resultado</button>
       <button type="button" role="tab" class="bc-tab" data-tab="grafico" aria-selected="false">Gráfico</button>
       <button type="button" role="tab" class="bc-tab" data-tab="ops" aria-selected="false">Operaciones</button>
       <button type="button" role="tab" class="bc-tab" data-tab="comparar" aria-selected="false">Comparar</button>
@@ -43,6 +45,8 @@
 
   <main class="bc-main vm-main">
     <div class="vm-status" id="orStatus" hidden></div>
+
+    <section class="vm-view or-ficha" data-view="ficha" id="orFicha"></section>
 
     <section class="vm-view" data-view="resumen">
       <div class="vm-read" id="orRead"></div>
@@ -88,7 +92,7 @@
   <div class="bc-lock" id="bcLock" hidden>
     <div class="bc-lock-card">
       <div class="bc-lock-ico" aria-hidden="true">🚧</div>
-      <h2>Oro Hundido está en construcción</h2>
+      <h2>El Laboratorio está en construcción</h2>
       <p>Muy pronto se desbloquea con tu tiburón. Mientras tanto lo estamos probando.</p>
       <a class="bc-btn bc-primary" href="/herramientas/rangos">Volver a La Guarida</a>
     </div>
@@ -97,7 +101,7 @@
 
 <script src="/assets/js/rapido.js?v=05b34a33"></script>
 <script src="/assets/vendor/lightweight-charts-5.3.0/lightweight-charts.standalone.production.js"></script>
-<script src="/assets/js/oro/app.js?v=d776e11d"></script>
-<script src="/assets/js/guarida-nav.js?v=dcbb4c2f"></script>
+<script src="/assets/js/oro/app.js?v=46481fa7"></script>
+<script src="/assets/js/guarida-nav.js?v=fe580816"></script>
 </body>
 </html>

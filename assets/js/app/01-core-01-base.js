@@ -232,10 +232,11 @@ async function guaridaToolAllowed(){
   if(isWipLockedForCurrentUser('guarida-herramientas')){ showWipToast('🔒 Esta herramienta todavía está cerrada — muy pronto se desbloquea con tu tiburón.'); return false; }
   return true;
 }
-/* La Guarida por dentro (22-dic-2026, Juan: "darle orden"): lo que esta en pruebas vive en Laboratorio Submarino, que tiene 2 cajas.
+/* La Guarida por dentro (22-dic-2026, Juan: "darle orden"): lo que esta en pruebas vive en Laboratorio Submarino, que tiene 3 cajas.
    Cada .guarida-vista es una pantalla dentro de la misma categoria, con su direccion (/herramientas/rangos#laboratorio-mapas) para
    poder volver desde cada herramienta. '' = pantalla principal. */
-const GUARIDA_VISTAS = { 'laboratorio': ['Laboratorio Submarino', ''], 'laboratorio-indicadores': ['Indicadores', 'laboratorio'], 'laboratorio-mapas': ['Mapas de liquidación', 'laboratorio'] };
+const GUARIDA_VISTAS = { 'laboratorio': ['Laboratorio Submarino', ''], 'laboratorio-indicadores': ['Indicadores', 'laboratorio'], 'laboratorio-mapas': ['Mapas de liquidación', 'laboratorio'],
+  'laboratorio-historial': ['Historial de pruebas', 'laboratorio'] }; // lo que se probo y NO funciono
 const guaridaDeHash = () => { const v = location.hash.slice(1); return GUARIDA_VISTAS[v] ? v : ''; };
 let guaridaHashInicial = guaridaDeHash(); // el arranque limpia la direccion: se guarda antes
 const guaridaRuta = v => '/herramientas/rangos' + (v ? '#' + v : '');
@@ -1382,11 +1383,11 @@ document.querySelectorAll('[data-open-matrix]').forEach(btn => btn.addEventListe
   if(!(await guaridaToolAllowed())) return;
   location.href = '/herramientas/matrix';
 }));
-// 22-dic-2026: "Oro Hundido" (Laboratorio, caja Indicadores) = prueba de una estrategia en el oro, pagina propia /herramientas/oro-hundido
+// 23-dic-2026: "Cruce de Aroon en oro" (Laboratorio, caja Historial de pruebas) = estrategia que NO funciono, pagina propia /herramientas/cruce-aroon-oro
 // (codigo en assets/js/oro/). La pagina tiene su propio candado por si alguien entra con el link.
 document.querySelectorAll('[data-open-oro]').forEach(btn => btn.addEventListener('click', async () => {
   if(!(await guaridaToolAllowed())) return;
-  location.href = '/herramientas/oro-hundido';
+  location.href = '/herramientas/cruce-aroon-oro';
 }));
 // dic-2026: "Marea de Liquidaciones" (herramienta 12 de La Guarida) = pagina propia /herramientas/marea-de-liquidaciones
 // (codigo en assets/js/marea/). La pagina tiene su propio candado por si alguien entra con el link.

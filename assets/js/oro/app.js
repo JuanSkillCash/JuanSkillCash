@@ -1,4 +1,4 @@
-/* ORO HUNDIDO - PAGINA (22-dic-2026). Laboratorio de La Guarida: prueba de una estrategia en el oro, contada en palabras y en dólares.
+/* CRUCE DE AROON EN ORO - PAGINA (23-dic-2026). Laboratorio de La Guarida, Historial de pruebas: estrategia que NO funciono, contada en palabras y en dólares.
    Solo DIBUJA: las reglas, las operaciones, los textos y los resultados los manda el servidor de SkillCash con la sesion de quien
    tiene acceso. Candado: igual que La Guarida (solo dueño y probadores; WIP_UNLOCKED_USER_IDS en assets/js/app/01-core-01-base.js). */
 (function(){
@@ -12,9 +12,9 @@ let uid = null; try { const j = JSON.parse(localStorage.getItem('sb-nbvgyouzjscw
 if(!UNLOCKED.includes(uid)){ $('#bcLock').hidden = false; document.body.classList.add('bc-locked'); return; }
 
 /* ------------------------------------------------ estado ------------------------------------------------ */
-const STORE = 'skc-oro-estado-v1', BASE = { activo: 'xau', costo: 'mkt', dirs: 'LS', obj: '2', giro: '1', min: '70', hora: 'ny' };
+const STORE = 'skc-oro-estado-v2', BASE = { activo: 'xau', costo: 'mkt', dirs: 'LS', obj: '2', giro: '1', min: '70', hora: 'ny' };
 const CAMPOS = [['activo', 'Oro'], ['costo', 'Comisión'], ['dirs', 'Operar'], ['obj', 'Objetivo'], ['giro', 'Stop'], ['min', 'Línea mínima'], ['hora', 'Horario']];
-const state = { ...BASE, tab: 'resumen' };
+const state = { ...BASE, tab: 'ficha' };
 try { const g = JSON.parse(localStorage.getItem(STORE) || '{}'); for(const k in state) if(typeof g[k] === 'string') state[k] = g[k]; } catch(e){}
 const save = () => { try { localStorage.setItem(STORE, JSON.stringify(state)); } catch(e){} };
 const opts = () => { const o = {}; for(const [k] of CAMPOS) if(k !== 'activo') o[k] = state[k]; return o; };
@@ -89,7 +89,8 @@ function abre(tab){
   state.tab = tab; save();
   document.querySelectorAll('.bc-tab').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === tab)));
   document.querySelectorAll('.vm-view').forEach(v => { v.hidden = !R || v.dataset.view !== tab; });
-  if(R) ({ resumen: curva, grafico: grafico, ops: operaciones, comparar: comparar })[tab]();
+  document.body.classList.toggle('or-lee', tab === 'ficha'); // en la explicacion no salen los selectores
+  if(R) ({ ficha: () => {}, resumen: curva, grafico: grafico, ops: operaciones, comparar: comparar })[tab]();
 }
 
 /* ------------------------------------------------ resultado ------------------------------------------------ */
@@ -208,7 +209,18 @@ function comparar(){
 }
 $('#orCmp').addEventListener('click', e => { const f = e.target.closest('tr[data-i]'); if(f){ Object.assign(state, R.comparar[+f.dataset.i].opts); verT = null; state.tab = 'resumen'; save(); run(); scrollTo({ top: 0, behavior: 'smooth' }); } });
 
-function pinta(){ controles(); lectura(); tarjetas(); costos(); aciertos(); detalle(); $('#orAyuda').innerHTML = R.textos.ayuda.map(x => '<li>' + x + '</li>').join(''); abre(state.tab); }
+/* ------------------------------------------------ explicación (la escribe el servidor) ------------------------------------------------ */
+function ficha(){
+  const F = R.textos.ficha; if(!F) return;
+  const cel = (v, meta) => typeof v === 'number' ? '<td class="' + (v >= meta ? 'up' : 'dn') + '">' + money(v) + '</td>' : '<th>' + v + '</th>';
+  const tabla = T => '<div class="vm-table-wrap"><table class="vm-table or-tabla' + (T.fin ? ' or-fin' : '') + '"><thead><tr>' + T.cab.map(c => '<th>' + c + '</th>').join('') + '</tr></thead><tbody>' + T.filas.map(f => '<tr>' + f.map(v => cel(v, 1000)).join('') + '</tr>').join('') + '</tbody></table></div>';
+  $('#orFicha').innerHTML = '<div class="vm-read or-cab"><p class="or-ver"><b class="dn">' + F.veredicto + '</b></p><p>' + F.resumen + '</p><dl>' + F.datos.map(([k, v]) => '<div><dt>' + k + '</dt><dd>' + v + '</dd></div>').join('') + '</dl></div>' +
+    F.partes.map((x, i) => '<div class="vm-card' + (x.tabla && x.tabla.fin || i === F.partes.length - 1 ? ' or-ancha' : '') + '"><h2>' + x.t + '</h2>' + (x.p ? '<p>' + x.p + '</p>' : '') + (x.l ? '<ul>' + x.l.map(y => '<li>' + y + '</li>').join('') + '</ul>' : '') + (x.tabla ? tabla(x.tabla) : '') + (x.n ? '<p class="or-nota">' + x.n + '</p>' : '') + '</div>').join('') +
+    '<div class="or-sigue"><button type="button" class="bc-btn bc-primary" data-ve="resumen">Ver la prueba completa</button><button type="button" class="bc-btn" data-ve="grafico">Ver los ejemplos del video</button></div>';
+}
+$('#orFicha').addEventListener('click', e => { const b = e.target.closest('[data-ve]'); if(b){ abre(b.dataset.ve); scrollTo({ top: 0 }); } });
+
+function pinta(){ controles(); ficha(); lectura(); tarjetas(); costos(); aciertos(); detalle(); $('#orAyuda').innerHTML = R.textos.ayuda.map(x => '<li>' + x + '</li>').join(''); abre(state.tab); }
 window.ORO = { get r(){ return R; }, state }; // para las pruebas automáticas
 document.querySelectorAll('.vm-view').forEach(v => { v.hidden = true; });
 run();
