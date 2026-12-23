@@ -11,8 +11,13 @@ actualiza cada cosa del sitio.
 
 Los robots NO instalan librerías desde el GitHub de otras personas (`pip install git+...`): una desapareció y los datos
 estuvieron parados 18 días (dic-2026). Las velas de TradingView las trae `scripts/velas_tv.py`. Al revisar robots, mirar la
-última FECHA de cada tabla, no solo si la corrida salió en verde. `scripts/vigila_robots.py` lo revisa cada día y avisa a Juan por
+última FECHA de cada tabla, no solo si la corrida salió en verde. `scripts/vigila_robots.py` lo revisa cada hora y avisa a Juan por
 Telegram: un robot o dato nuevo se suma ahí (`ROBOTS` / `DATOS`).
+
+**El vigilante ("el chismoso", 22-dic-2026, pedido de Juan)**: le avisa por Telegram, solo a él, de cualquier falla. Cuatro partes: Vigía en Cloudflare
+(cada minuto), `assets/js/chismoso.js` en todas las páginas (de PRIMER script; no quitarlo), navegador robot (`vigila-pagina.yml`) y robots/datos
+(`vigila-robots.yml`). Antes de tocarlo, o al crear una página, indicador, servidor o robot nuevo, leer docs/vigilante.md. Si Juan pega uno de esos avisos, ahí
+dice qué parte lo mandó. En una página hecha a mano, `build_pages.py` ya pone al día sus `?v=`.
 
 Antes de generar un prompt nuevo para las fotos de banner de las categorías
 ("Tus Herramientas") o de tocar esos banners, lee
@@ -439,7 +444,7 @@ Está Atrapado, 10 Fuerza de las Monedas), Toro (11 Barreras, 12 Liquidaciones R
 Clases: `.guarida-lista` = terminada; `.guarida-prueba` = en pruebas (aviso + lleva a su caja del Laboratorio; la tarjeta de verdad, con `data-tool`,
 está allá); `.guarida-soon` = solo la caja, falta construirla (primero el diseño, luego lo interno). Los niveles aún NO bloquean de verdad. Prefijos SVG
 nuevos: `gza`…`gzs` + `gzw`. TODO lo que está en pruebas vive DENTRO del
-Laboratorio, en 2 cajas: **Indicadores** (1 Brújula, 2 Barreras, 3 Ojo, 4 VMC, 5 Matrix, 6 Trampas del Océano) y **Mapas de liquidación** (1 Zonas de Carnada,
+Laboratorio, en 2 cajas: **Indicadores** (1 Brújula, 2 Barreras, 3 Ojo, 4 VMC, 5 Matrix, 6 Trampas del Océano (ya terminada)) y **Mapas de liquidación** (1 Zonas de Carnada,
 2 Marea, 3 Corrientes, 4 Ecosonda, ★ Comparación de mapas = la página `laboratorio-submarino`). Son pantallas `.guarida-vista` de la misma
 sección, con dirección `/herramientas/rangos#laboratorio`, `#laboratorio-indicadores`, `#laboratorio-mapas` (`guaridaVista`/`guaridaSube` en
 `01-core-01-base.js`). Herramienta nueva: su tarjeta en la caja que toca, y en `TOOLS` de guarida-nav.js, `CAT` del panel y `tools` del paquete
@@ -462,9 +467,9 @@ Matrix (tarjeta 10, `data-open-matrix`, 18-dic-2026): página hecha a mano `herr
 `assets/css/matrix.css` (también carga `barreras-coral.css` y `vmc.css`; actualizar sus `?v=`). Indicador con planes de operación
 + resultados + mapa de dónde funciona, en 5 activos y 14 temporalidades. Cómo funciona: repo privado.
 
-Trampas del Océano (`data-open-trampas`, 23-dic-2026, EN PRUEBAS): página hecha a mano `herramientas/trampas-del-oceano.html` + `assets/js/trampas/app.js` +
-`assets/css/trampas.css` (también carga `barreras-coral.css` y `vmc.css`; actualizar sus `?v=`). Los textos, reglas y menús los manda el servidor. En palabras y
-dólares, nunca "R". Cómo funciona y los resultados: repo privado.
+Trampas del Océano (`data-open-trampas`, 23-dic-2026, TERMINADA: `.guarida-lista` dentro de la caja Indicadores): semáforo de rupturas. Página hecha a mano `herramientas/trampas-del-oceano.html` +
+`assets/js/trampas/app.js` + `assets/css/trampas.css` (también carga `barreras-coral.css` y `vmc.css`; actualizar sus `?v=`). Juan: es una AYUDA para no caer en trampas, no una señal de compra o
+venta, y la página NO puede explicar cómo se calcula nada (los textos los manda el servidor). En palabras y dólares, nunca "R". Cómo funciona: repo privado.
 
 Marea de Liquidaciones (tarjeta 12, `data-open-marea`, 21-dic-2026, EN PRUEBAS, publicada): página
 hecha a mano `herramientas/marea-de-liquidaciones.html` + `assets/js/marea/app.js` + `assets/css/marea.css` (también carga

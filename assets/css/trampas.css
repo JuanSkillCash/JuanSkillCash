@@ -1,27 +1,36 @@
-/* Trampas del Océano (dic-2026) - Laboratorio de La Guarida. Pagina propia: herramientas/trampas-del-oceano.html.
+/* Trampas del Océano (dic-2026) - semáforo de rupturas, Laboratorio de La Guarida. Pagina propia: herramientas/trampas-del-oceano.html.
    Base: barreras-coral.css (variables --bc-*) + vmc.css (tarjetas, tablas, resultados). Aqui solo lo propio.
-   Verde = sube / gana, rojo = baja / pierde, dorado = todavia no se sabe. */
+   Las 3 luces: l0 roja = probable trampa, l1 amarilla = dudosa, l2 verde = va en serio. */
 .tr-bar{padding:8px 18px}
 .tr-bar .bc-seg{overflow-x:auto;scrollbar-width:none;max-width:100%}
 .tr-bar .bc-seg::-webkit-scrollbar{display:none}
-.tr-ctrls{display:flex;flex-wrap:wrap;gap:10px 12px}
 .tr-note{margin:10px 0 0;font-size:12.5px;line-height:1.5}
-.tr-app .up{color:var(--bc-buy)} .tr-app .dn{color:var(--bc-sell)} .tr-app .au{color:var(--bc-gold)}
+.tr-app .up{color:var(--bc-buy)} .tr-app .dn{color:var(--bc-sell)} .tr-app .tr-c0{color:#ff6b8e} .tr-app .tr-c1{color:#ffc042} .tr-app .tr-c2{color:var(--bc-buy)}
+
+/* ---------- las luces ---------- */
+.tr-luz{display:inline-block;flex:none;width:11px;height:11px;border-radius:50%;background:#ff2e63}
+.tr-luz.l1{background:#ffc042} .tr-luz.l2{background:#00e5a0}
+.tr-sem{display:flex;flex-direction:column;gap:7px;padding:8px;border-radius:999px;border:1px solid var(--bc-border-2);background:#0b1228;flex:none}
+.tr-sem .tr-luz{width:22px;height:22px;opacity:.16}
+.tr-sem .tr-luz.on{opacity:1;box-shadow:0 0 14px -2px currentColor}
+.tr-sem .l0{color:#ff2e63} .tr-sem .l1{color:#ffc042} .tr-sem .l2{color:#00e5a0}
 
 /* ---------- ahora ---------- */
 .tr-ahora{display:grid;grid-template-columns:1.15fr 1fr 1fr;gap:14px}
 .tr-ah{padding:14px 16px;border-radius:var(--bc-radius);border:1px solid var(--bc-border);background:var(--bc-panel);min-width:0}
 .tr-ah-main{border-color:var(--bc-border-2)}
-.tr-ah.is-tal{border-color:rgb(217 165 74 / .6)}
+.tr-ah.is-l0{border-color:rgb(255 46 99 / .6)} .tr-ah.is-l1{border-color:rgb(255 192 66 / .6)} .tr-ah.is-l2{border-color:rgb(0 229 160 / .55)}
+.tr-ah-sem{display:flex;gap:14px;align-items:flex-start}
+.tr-ah-sem > div{min-width:0}
 .tr-ah-k{font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--bc-dim)}
 .tr-ah-h{margin:6px 0 0;font-size:19px;font-weight:700;line-height:1.3}
 .tr-ah p{margin:8px 0 0;font-size:14px;line-height:1.5;color:var(--bc-text-2)}
 .tr-ah p b{color:#fff}
 .tr-ah-top{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
-.tr-ah-p{font:700 20px/1.2 'Space Grotesk',sans-serif}
+.tr-ah-p{font:700 20px/1.2 'Space Grotesk',sans-serif;margin-top:4px}
 .tr-ah-d{font-size:12.5px;color:var(--bc-dim)}
 .tr-esc{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
-.tr-esc li{display:grid;grid-template-columns:1fr auto;align-items:center;gap:10px;padding:8px 11px;border-radius:8px;background:var(--bc-surface);border:1px solid var(--bc-border);font-size:13px;color:var(--bc-text-2)}
+.tr-esc li{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px;padding:8px 11px;border-radius:8px;background:var(--bc-surface);border:1px solid var(--bc-border);font-size:13px;color:var(--bc-text-2)}
 .tr-esc li b{color:#fff;font-weight:600}
 .tr-esc li span:last-child{font-weight:700;font-size:13px;white-space:nowrap;text-align:right}
 
@@ -33,14 +42,12 @@
 .tr-tip b{color:#fff}
 .tr-legend{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:10px;font-size:12.5px;color:var(--bc-text-2)}
 .tr-legend span{display:inline-flex;align-items:center;gap:7px}
-.tr-legend i{display:inline-block;width:14px;height:10px;border-radius:2px;border:1px solid}
-.tr-k-up{color:var(--bc-buy);background:rgb(0 229 160 / .28)} .tr-k-dn{color:var(--bc-sell);background:rgb(255 46 99 / .28)}
-.tr-k-ok{color:var(--bc-accent-hi);background:var(--bc-accent-hi)} .tr-k-tal{color:var(--bc-gold);background:rgb(217 165 74 / .3)}
+.tr-k-tr{display:inline-block;width:15px;height:10px;border-radius:2px;border:1px solid rgb(232 240 255 / .9);background:rgb(232 240 255 / .16)}
 
 /* ---------- probabilidad ---------- */
 .tr-pb{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:11px 0;border-bottom:1px solid var(--bc-border)}
 .tr-pb:last-of-type{border-bottom:0}
-.tr-pb-n{font-weight:600;font-size:14px}
+.tr-pb-n{display:flex;align-items:center;gap:10px;font-weight:600;font-size:14px}
 .tr-pb-n small{display:block;font-weight:500;font-size:12.5px;color:var(--bc-dim);margin-top:1px}
 .tr-pb-v{font-weight:700;font-size:15px;text-align:right;white-space:nowrap}
 .tr-pb-v small{display:block;font-weight:500;font-size:11.5px;color:var(--bc-dim)}
@@ -48,36 +55,29 @@
 .tr-diez i{height:9px;border-radius:3px;background:rgb(0 229 160 / .75)}
 .tr-diez i.t{background:rgb(255 46 99 / .8)}
 
-/* ---------- las dos formas ---------- */
-.tr-dos{display:flex;flex-direction:column;gap:10px}
-.tr-f{padding:12px 14px;border-radius:10px;border:1px solid var(--bc-border);background:var(--bc-surface)}
-.tr-f-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-weight:700;font-size:14.5px}
-.tr-f-h span:last-child{white-space:nowrap}
-.tr-f p{margin:6px 0 0;font-size:13px;line-height:1.5;color:var(--bc-text-2)}
-.tr-f .bc-btn{margin-top:10px;padding:6px 12px;font-size:13px}
-.tr-help{padding:4px 2px 2px;font-size:14px;line-height:1.6;color:var(--bc-text-2)}
-.tr-help p{margin:8px 0}
-.tr-help b{color:#fff}
+/* ---------- cómo usarlo ---------- */
+.tr-uso{font-size:14px;line-height:1.55;color:var(--bc-text-2)}
+.tr-uso ol{margin:0;padding-left:20px} .tr-uso li{margin:0 0 8px} .tr-uso p{margin:8px 0 0}
+.tr-uso b{color:#fff} .tr-uso h3{margin:16px 0 0;font-size:14.5px;font-weight:700;color:var(--bc-text)}
 
 /* ---------- mapa ---------- */
 .tr-map{border-collapse:separate;border-spacing:4px;width:100%;min-width:680px;margin-top:10px}
-.tr-map.is-ex{min-width:440px}
 .tr-map th{font-size:12px;font-weight:600;color:var(--bc-dim);padding:4px 6px;text-align:center;white-space:nowrap}
 .tr-map tbody th{text-align:left;color:var(--bc-text);font-size:13px}
 .tr-map td{text-align:center;padding:8px 4px;border-radius:8px;border:1px solid transparent;min-width:64px}
 .tr-map td[data-a]{cursor:pointer}
 .tr-map td[data-a]:hover{border-color:var(--bc-accent)}
 .tr-map td b{display:block;font-size:14px;color:#fff}
-.tr-map td small{display:block;font-size:11px;color:var(--bc-text-2);margin-top:1px}
+.tr-map td small{display:flex;align-items:center;justify-content:center;gap:5px;font-size:11.5px;color:var(--bc-text-2);margin-top:2px}
+.tr-map td .tr-luz{width:7px;height:7px}
 .tr-map td.is-cur{outline:2px solid var(--bc-accent);outline-offset:1px}
 
-/* ---------- el video ---------- */
-.tr-costos{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:12px}
-.tr-c{padding:11px 13px;border-radius:10px;border:1px solid var(--bc-border);background:var(--bc-surface);min-width:0}
-.tr-c i{display:inline-block;width:12px;height:3px;border-radius:2px;margin-right:7px;vertical-align:middle}
-.tr-c-k{font-size:12.5px;color:var(--bc-text-2);line-height:1.35}
-.tr-c-v{font-weight:700;font-size:21px;margin-top:5px}
-.tr-c-s{font-size:12px;color:var(--bc-dim);margin-top:2px}
+/* ---------- en observación ---------- */
+.tr-obs-pill{display:inline-block;margin-bottom:8px;font-size:11px;font-weight:700;letter-spacing:.08em;padding:3px 10px;border-radius:999px;color:var(--bc-gold);border:1px solid rgb(217 165 74 / .55);background:rgb(217 165 74 / .08)}
+.tr-obs-seg{align-self:flex-start;max-width:100%}
+.tr-obs-kpis{margin-bottom:12px}
+.tr-vacio{margin:10px 0 0;font-size:14.5px;line-height:1.5;color:var(--bc-text-2)}
+.tr-nue-t{margin-top:12px}
 
 @media (max-width:1100px){ .tr-ahora{grid-template-columns:1fr 1fr} .tr-ah-main{grid-column:1/-1} }
 @media (max-width:820px){
@@ -88,14 +88,10 @@
   .tr-bar .bc-quote{order:3;margin-left:0;width:100%;justify-content:space-between}
   .tr-bar .bc-seg button{padding:8px 11px}
   .tr-price{height:58vh;min-height:330px}
-  .tr-costos{grid-template-columns:1fr 1fr}
-  .tr-app .vm-card-head .bc-seg{width:100%}
-  .tr-app .vm-card-head .bc-seg button{flex:1;justify-content:center;white-space:normal;padding:7px 6px;line-height:1.2}
+  .tr-obs-seg{width:100%} .tr-obs-seg button{flex:1;justify-content:center}
   .tr-legend{gap:6px 14px}
 }
 @media (max-width:620px){
   .tr-map tbody th{position:sticky;left:0;z-index:1;background:var(--bc-panel);font-size:12.5px;padding:4px 6px 4px 0}
-  .tr-map{border-spacing:3px} .tr-map.is-ex{min-width:0} .tr-map.is-ex td{min-width:0;padding:7px 2px} .tr-map.is-ex td b{font-size:13px} .tr-map.is-ex td small{font-size:10.5px}
-  #trPerf th,#trPerf td{padding:6px 5px;font-size:12px} #trPerf tbody th{white-space:normal}
-  #trVAnual th,#trVAnual td{padding:6px 4px;font-size:12px}
+  .tr-map{border-spacing:3px}
   .tr-ahora{grid-template-columns:1fr} .tr-ah-h{font-size:17.5px} }

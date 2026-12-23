@@ -218,6 +218,12 @@ if __name__ == '__main__':
         sizes.setdefault(p['bundle'], build_page(html, p, routes))
     for old, new in REDIRECTS.items():
         write_redirect(old, new)
+    # las hechas a mano (Gráfico Pro, La Guarida...) no se generan: solo se les ponen al día los ?v= de sus archivos
+    for f in [*glob.glob('herramientas/*.html'), 'mentoria.html', 'skillcash-partners.html']:
+        t = open(f, encoding='utf-8').read()
+        if 'window.SKC_PAGE' not in t and bump_static(t) != t:
+            open(f, 'w', encoding='utf-8').write(bump_static(t))
+            print('?v= al día en', f)
     write_sitemap([p['route'] for p in pages if p.get('sitemap', True)])
     for bundle, size in sizes.items():
         n = sum(1 for p in pages if p['bundle'] == bundle)

@@ -1,0 +1,74 @@
+name: Vigilar la página (navegador robot)
+
+# Abre las páginas del sitio real como un visitante, en computador y celular, y si algo se ve mal le escribe a Juan por Telegram.
+# Ver docs/vigilante.md. Lo lanza el reloj de Cloudflare cada 30 min (el horario de aquí es el respaldo). Después de cada publicación
+# espera a que salga en vivo y revisa el sitio COMPLETO.
+on:
+  schedule:
+    - cron: "17,47 * * * *"
+  push:
+    branches: [main]
+    paths: ["**.html", "assets/**", "sw.js"]
+  workflow_dispatch:
+    inputs:
+      todo:
+        description: 'Revisar el sitio completo'
+        type: boolean
+        default: false
+      callado:
+        description: 'Solo mirar: no avisar a nadie'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  # una publicación nueva reemplaza a la revisión de la anterior; las rondas normales van por su lado
+  group: vigila-pagina-${{ github.event_name == 'push' && 'publicacion' || 'ronda' }}
+  cancel-in-progress: ${{ github.event_name == 'push' }}
+
+jobs:
+  mirar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      TZ: America/Bogota
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Instalar el navegador
+        run: |
+          npm install --no-save --no-audit --no-fund playwright@1.63.0
+          npx playwright install --with-deps --only-shell chromium
+
+      - name: Abrir las páginas
+        run: node scripts/vigila_pagina.js ${{ github.event_name == 'push' && '--publicado --todo' || (inputs.todo && '--todo' || '') }} --salida resultado.json
+
+      - uses: actions/setup-python@v5
+        if: ${{ !inputs.callado }}
+        with:
+          python-version: "3.11"
+
+      # la memoria de lo ya avisado se lee al final, justo antes de decidir: dos rondas a la vez no se pisan
+      - uses: actions/cache@v4
+        if: ${{ !inputs.callado }}
+        with:
+          path: estado-pagina.json
+          key: vigila-pagina-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: vigila-pagina-
+
+      - name: Avisar si hace falta
+        if: ${{ !inputs.callado }}
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          ESTADO: estado-pagina.json
+        run: |
+          pip install --no-cache-dir -q requests
+          python scripts/vigila_robots.py --pagina resultado.json
