@@ -1,0 +1,459 @@
+{
+ "id": "2026-12-12",
+ "titulo": "El hombre en la pantalla",
+ "edicion": "Edición semanal",
+ "fecha": "12 al 18 de diciembre de 2026",
+ "imagen": "/assets/portadas/2026-12-12/portada.webp",
+ "ancho": 600,
+ "alto": 801,
+ "entrada": "Una cara gigante hecha de luz, un techo roto que no alcanzaron a tapar y un edificio donde nadie se asoma.",
+ "pistas": [
+  {
+   "id": "titular",
+   "nombre": "El título está sobre las casas",
+   "zona": [
+    0.7933,
+    0.3496,
+    0.1667,
+    0.1248
+   ],
+   "ve": "«How Putin’s war is wrecking Russia»: cómo la guerra de Putin está destrozando a Rusia. Va en letras blancas, montado sobre las ventanas del edificio.",
+   "oficial": "Es el tema de la edición: que la guerra ya le hace daño a la propia Rusia, con refinerías en llamas, filas por gasolina, recortes en escuelas y salud, y más represión.",
+   "fuente": "titular",
+   "teoria": "Podían poner esas letras sobre el cielo, sobre la pantalla o sobre él. Las pusieron encima de los apartamentos. La factura de la guerra no estaría escrita sobre el que la decide, sino sobre los que viven detrás de esas ventanas.",
+   "sospecha": 4,
+   "clave": true,
+   "punto": [
+    0.8833,
+    0.2122
+   ],
+   "recorte": [
+    0.8033,
+    0.3496,
+    0.16
+   ]
+  },
+  {
+   "id": "pantalla",
+   "nombre": "No es él, es una pantalla",
+   "zona": [
+    0.2167,
+    0.5556,
+    0.16,
+    0.2272
+   ],
+   "ve": "La cara de Putin, enorme. Pero no es una foto de él: es una pantalla gigante en la calle. Se le notan los puntos de luz.",
+   "oficial": "No encontré en qué ciudad se tomó la foto. Rusia pone sus discursos en pantallas así.",
+   "fuente": "probable",
+   "teoria": "La portada no muestra al hombre, muestra su imagen. Lo que manda en esa calle es una luz encendida. Y una pantalla tiene dos problemas: alguien la maneja desde otra parte, y se puede apagar. ¿Qué queda en esa pared el día que la apaguen?",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.2167,
+    0.6991
+   ],
+   "recorte": [
+    0.2133,
+    0.5493,
+    0.175
+   ]
+  },
+  {
+   "id": "techo",
+   "nombre": "La esquina rota",
+   "zona": [
+    0.3967,
+    0.3895,
+    0.055,
+    0.0499
+   ],
+   "ve": "Justo donde termina la pantalla, el techo del edificio viejo está roto. Se ven las tablas partidas y un hueco oscuro.",
+   "oficial": "No encontré una explicación para este detalle.",
+   "fuente": "sin",
+   "teoria": "La pantalla es nueva y brillante; lo que la sostiene se está cayendo. Taparon la fachada con una cara de luz, pero la esquina se quedó por fuera. Si querían una sola imagen de «un país que se rompe por detrás del discurso», es esta. Y está en el centro izquierdo de la portada, a la vista de todos.",
+   "sospecha": 5,
+   "mercado": "Pasa igual con un proyecto cripto: mucha pantalla, buena página y buen video. Mira siempre la esquina que no alcanzaron a tapar.",
+   "clave": true
+  },
+  {
+   "id": "bajada",
+   "nombre": "La línea que cae",
+   "zona": [
+    0.2133,
+    0.3146,
+    0.22,
+    0.1149
+   ],
+   "ve": "El borde de la pantalla y el techo bajan en diagonal, de la esquina de arriba hasta la parte rota. Tiene marcas oscuras a la misma distancia, como una regla.",
+   "oficial": "Es la perspectiva de la foto: la tomaron desde abajo y de lado.",
+   "fuente": "probable",
+   "teoria": "Míralo como un gráfico: es una caída limpia, con sus divisiones y todo, que empieza arriba y termina exactamente en la esquina rota. En este lado de la portada todo baja: el techo, el borde, los ojos y la boca.",
+   "sospecha": 4,
+   "mercado": "La tasa de interés de Rusia sigue en 14 % y su inflación pasó de 7 % en diciembre. Su banco central avisó que podría volver a subirla.",
+   "clave": true,
+   "punto": [
+    0.1033,
+    0.2559
+   ],
+   "recorte": [
+    0.2833,
+    0.3121,
+    0.14
+   ]
+  },
+  {
+   "id": "ventanas",
+   "nombre": "Nadie se asoma",
+   "zona": [
+    0.7,
+    0.7366,
+    0.1867,
+    0.1561
+   ],
+   "ve": "Decenas de ventanas iguales, piso tras piso. No se ve a nadie asomado.",
+   "oficial": "Es un edificio de apartamentos común y corriente, de los que hay en todas las ciudades rusas.",
+   "fuente": "probable",
+   "teoria": "Hay una cara que habla y cientos de ventanas calladas. Ninguna persona, ninguna bandera, ningún cartel, ni a favor ni en contra. El silencio también es un mensaje: cuando opinar cuesta caro, la gente cierra la cortina.",
+   "sospecha": 4,
+   "clave": true,
+   "punto": [
+    0.7,
+    0.7491
+   ],
+   "recorte": [
+    0.7,
+    0.7366,
+    0.1333
+   ]
+  },
+  {
+   "id": "luz",
+   "nombre": "La cortina corrida",
+   "zona": [
+    0.94,
+    0.8577,
+    0.0417,
+    0.0375
+   ],
+   "ve": "Abajo a la derecha hay una ventana distinta: la cortina está corrida hacia un lado y adentro se ve un puntico de luz.",
+   "oficial": "No encontré una explicación para este detalle.",
+   "fuente": "sin",
+   "teoria": "Entre tanta ventana cerrada, en esta hay alguien. Está en la esquina opuesta a la cara, lo más lejos posible de la pantalla. ¿Alguien que mira a escondidas? ¿O el que por fin dejó de mirar? Es el detalle más pequeño de la portada y el único que parece vivo.",
+   "sospecha": 5,
+   "clave": true
+  },
+  {
+   "id": "cifrado",
+   "nombre": "Lo más grave, en letra pequeña",
+   "zona": [
+    0.635,
+    0.0549,
+    0.1367,
+    0.025
+   ],
+   "ve": "El primer titular de la lista: «The threat to encryption», la amenaza al cifrado.",
+   "oficial": "Un artículo sobre cómo la inteligencia artificial podría romper el cifrado, el candado que protege los mensajes, los bancos y las billeteras cripto.",
+   "fuente": "titular",
+   "teoria": "La portada grande habla de una guerra con tanques. La primera línea chiquita habla de otra: la de los candados de todo el planeta. Si alguien logra abrirlos, no necesita invadir a nadie. Y lo pusieron arriba, donde uno pasa derecho para mirar la cara.",
+   "sospecha": 5,
+   "mercado": "El 5 de diciembre Bitcoin cayó por debajo de 41.000 dólares, la mitad que un mes antes, justo por ese miedo. Los laboratorios que encontraron las fallas dijeron que no es una amenaza inmediata.",
+   "clave": true,
+   "punto": [
+    0.7967,
+    0.0549
+   ],
+   "recorte": [
+    0.6933,
+    0.0549,
+    0.0633
+   ]
+  },
+  {
+   "id": "rayas",
+   "nombre": "Las rayas en la cara",
+   "zona": [
+    0.2533,
+    0.4894,
+    0.0967,
+    0.0974
+   ],
+   "ve": "Unas líneas muy finas, claras y oscuras, le cruzan la cara de arriba a abajo.",
+   "oficial": "Son las uniones de la pantalla: está armada con muchos paneles pequeños.",
+   "fuente": "probable",
+   "teoria": "Había miles de fotos perfectas de él. Escogieron una donde se notan las costuras. La cara del poder, vista de cerca, sería un rompecabezas de piezas que alguien tiene que mantener pegadas.",
+   "sospecha": 3,
+   "punto": [
+    0.2867,
+    0.4644
+   ]
+  },
+  {
+   "id": "mirada",
+   "nombre": "Los ojos hacia abajo",
+   "zona": [
+    0.1967,
+    0.5418,
+    0.0967,
+    0.0549
+   ],
+   "ve": "La cabeza sale ladeada y los ojos miran hacia abajo, no de frente.",
+   "oficial": "La inclinación viene del ángulo de la foto.",
+   "fuente": "probable",
+   "teoria": "Desde esa altura mira a la calle, donde estaría parado el que ve la portada. O sea, te mira a ti. Es la posición de una cámara de vigilancia: arriba, en una esquina y sin parpadear.",
+   "sospecha": 3
+  },
+  {
+   "id": "chimenea",
+   "nombre": "La chimenea sin humo",
+   "zona": [
+    0.2833,
+    0.2347,
+    0.0433,
+    0.0325
+   ],
+   "ve": "Sobre el techo viejo hay una chimenea. No le sale humo.",
+   "oficial": "No encontré una explicación para este detalle.",
+   "fuente": "sin",
+   "teoria": "Rusia es uno de los países con más gas y petróleo del mundo, la revista sale en diciembre, y la única chimenea de la portada está apagada. El fuego estaría en otra parte: en las refinerías.",
+   "sospecha": 3
+  },
+  {
+   "id": "rejillas",
+   "nombre": "Las rejillas",
+   "zona": [
+    0.68,
+    0.4782,
+    0.07,
+    0.0424
+   ],
+   "ve": "Debajo de las ventanas hay unas rejillas de metal, todas iguales.",
+   "oficial": "En muchos edificios sirven para esconder el aire acondicionado.",
+   "fuente": "probable",
+   "teoria": "Mira solo las rejillas y olvida el resto: barras horizontales, una celda al lado de la otra, piso tras piso. Un edificio de casas que, con esa luz, parece otra cosa.",
+   "sospecha": 3
+  },
+  {
+   "id": "azul",
+   "nombre": "La ciudad congelada",
+   "zona": [
+    0.5,
+    0.5868,
+    0.0833,
+    0.1311
+   ],
+   "ve": "El edificio y el cielo tienen un tono azul muy frío. Lo único con color de piel es la pantalla.",
+   "oficial": "Puede ser solo la forma en que editaron la foto.",
+   "fuente": "probable",
+   "teoria": "Azul de congelador. En esa misma edición la revista le pide a Europa que le entregue a Ucrania el dinero ruso que tiene congelado, unos 210.000 millones de euros. La ciudad pintada de hielo sería la pista de lo que hay en juego.",
+   "sospecha": 3,
+   "mercado": "Desde que le congelaron las reservas a Rusia en 2022, los bancos centrales compran mucho más oro que antes. El oro guardado en casa nadie lo congela.",
+   "punto": [
+    0.4367,
+    0.6991
+   ],
+   "recorte": [
+    0.5,
+    0.5868,
+    0.0933
+   ]
+  },
+  {
+   "id": "corbata",
+   "nombre": "Los dos rojos",
+   "zona": [
+    0.1817,
+    0.8939,
+    0.0567,
+    0.1049
+   ],
+   "ve": "La corbata es rojo vino. En toda la portada solo hay otro rojo: el cuadro del nombre de la revista.",
+   "oficial": "Es la corbata que llevaba puesta.",
+   "fuente": "probable",
+   "teoria": "Dos rojos y nada más: el del que da el discurso y el del que lo cuenta. Uno arriba y otro abajo, como dos firmas en el mismo papel. Los dos le están hablando a la misma gente.",
+   "sospecha": 2,
+   "recorte": [
+    0.1817,
+    0.8614,
+    0.0733
+   ]
+  },
+  {
+   "id": "newsom",
+   "nombre": "El candidato que ya presentan",
+   "zona": [
+    0.615,
+    0.0874,
+    0.12,
+    0.0225
+   ],
+   "ve": "El segundo titular: «Newsom’s California», la California de Newsom.",
+   "oficial": "Un artículo sobre el estado que gobierna Gavin Newsom.",
+   "fuente": "titular",
+   "teoria": "Todavía faltan casi dos años para las elecciones de Estados Unidos y ya le ponen el nombre al estado. A Newsom lo suenan como candidato para 2028. Así se presenta a alguien antes de presentarlo: que el nombre te vaya sonando.",
+   "sospecha": 3,
+   "punto": [
+    0.7433,
+    0.0874
+   ],
+   "recorte": [
+    0.5683,
+    0.0874,
+    0.0567
+   ]
+  },
+  {
+   "id": "espacio",
+   "nombre": "La guerra que no se ve",
+   "zona": [
+    0.5767,
+    0.1199,
+    0.0833,
+    0.0225
+   ],
+   "ve": "El tercer titular: «War in space», guerra en el espacio.",
+   "oficial": "Un artículo sobre el riesgo, cada vez mayor, de una guerra en el espacio.",
+   "fuente": "titular",
+   "teoria": "Allá arriba están el GPS, parte del internet y la hora exacta con la que trabajan los bancos. Tumbar un satélite no hace ruido ni deja fotos. Junto con el titular del cifrado, van dos guerras en las que nadie vería un soldado.",
+   "sospecha": 4,
+   "punto": [
+    0.6633,
+    0.1199
+   ],
+   "recorte": [
+    0.6033,
+    0.1199,
+    0.05
+   ]
+  },
+  {
+   "id": "pop",
+   "nombre": "Pan y circo",
+   "zona": [
+    0.5867,
+    0.1523,
+    0.09,
+    0.0225
+   ],
+   "ve": "El último titular: «Pop capitalism», capitalismo pop.",
+   "oficial": "Lo dice la portada, pero no encontré de qué trata el artículo.",
+   "fuente": "titular",
+   "teoria": "La lista va de más grave a más liviano: cifrado, política, guerra y, al final, música. Es el mismo orden de cualquier noticiero: primero el susto y de último la canción, para que te vayas tranquilo.",
+   "sospecha": 2,
+   "punto": [
+    0.6833,
+    0.1523
+   ],
+   "recorte": [
+    0.6067,
+    0.1523,
+    0.06
+   ]
+  }
+ ],
+ "hilos": [
+  {
+   "id": "fachada",
+   "nombre": "La fachada",
+   "ids": [
+    "pantalla",
+    "rayas",
+    "techo",
+    "chimenea"
+   ],
+   "texto": "Empieza en la cara perfecta. Acércate y se le ven las costuras. Sigue el borde y llegas al techo roto. Termina en una chimenea apagada. Adelante hay luz; detrás, un edificio que se cae."
+  },
+  {
+   "id": "callados",
+   "nombre": "Los callados",
+   "ids": [
+    "titular",
+    "ventanas",
+    "rejillas",
+    "luz"
+   ],
+   "texto": "El título está escrito encima de sus casas. Ellos no salen, no hablan y no se asoman. Solo en una esquina hay una cortina corrida."
+  },
+  {
+   "id": "invisibles",
+   "nombre": "Las guerras invisibles",
+   "ids": [
+    "cifrado",
+    "espacio",
+    "azul"
+   ],
+   "texto": "Una guerra contra los candados, otra en el espacio y otra con dinero congelado. Ninguna tiene soldados y las tres están en la misma portada que habla de tanques."
+  },
+  {
+   "id": "caida",
+   "nombre": "Cuesta abajo",
+   "ids": [
+    "chimenea",
+    "bajada",
+    "techo"
+   ],
+   "texto": "Sigue la línea del techo: arriba una chimenea apagada, luego la caída y, al final, el pedazo que ya se rompió."
+  }
+ ],
+ "teoria": [
+  [
+   "La imagen",
+   "La portada no muestra a un presidente, muestra una pantalla encendida. Es grande, brilla y tapa casi toda la pared. Está hecha para que no mires nada más."
+  ],
+  [
+   "Lo que hay detrás",
+   "Pero la foto se tomó de lado, y de lado se ve todo: el techo partido, la chimenea apagada, las costuras de la pantalla. La fuerza está pegada sobre algo que se está cayendo."
+  ],
+  [
+   "Los de las ventanas",
+   "El título no está sobre él, está sobre los apartamentos. Son los que pagan, y no se ve a ninguno. Solo una cortina corrida, bien lejos de la cara."
+  ],
+  [
+   "El mensaje",
+   "Mientras todos miran la pantalla, la lista pequeña habla de lo que viene: candados rotos y guerra en el espacio. La teoría sería esta: la guerra vieja se está acabando de gastar, y la nueva no va a salir en ninguna pantalla."
+  ]
+ ],
+ "otra_cara": [
+  "Para ser justos: esta revista critica a Putin abiertamente y lo dice en el título. No necesita esconderlo. Y es una foto real, no un dibujo: la chimenea, la cortina o las rejillas pueden ser pura casualidad.",
+  "Tampoco todo está en ruinas. El banco central ruso dice que la economía siguió creciendo en la segunda mitad de 2026 y que casi no hay desempleo."
+ ],
+ "predicciones": [
+  {
+   "texto": "Rusia vuelve a subir su tasa de interés, que hoy está en 14 %.",
+   "limite": "2027-06-30",
+   "estado": "pendiente"
+  },
+  {
+   "texto": "Europa aprueba entregarle a Ucrania el dinero ruso congelado. En diciembre de 2026 Ucrania dejó esa petición en pausa.",
+   "limite": "2027-12-31",
+   "estado": "pendiente"
+  },
+  {
+   "texto": "Cripto: la red de Bitcoin activa un cambio para protegerse de un ataque al cifrado.",
+   "limite": "2027-12-31",
+   "estado": "pendiente"
+  },
+  {
+   "texto": "Un país destruye o deja sin servicio el satélite de otro y lo reconoce.",
+   "limite": "2027-12-31",
+   "estado": "pendiente"
+  }
+ ],
+ "fuentes": [
+  [
+   "Resumen de la edición",
+   "https://intellicurious.com/2026/12/10/the-economist-magazine-december-12-2026/"
+  ],
+  [
+   "Bitcoin y el miedo al cifrado",
+   "https://www.cnbc.com/2026/12/05/bitcoin-ai-encryption-quantum-risk.html"
+  ],
+  [
+   "La tasa de interés de Rusia",
+   "https://www.themoscowtimes.com/2026/12/18/russian-central-bank-holds-key-rate-at-14-warns-of-possible-hikes-a812565"
+  ],
+  [
+   "El dinero ruso congelado",
+   "https://www.bloomberg.com/news/articles/2026-12-22/ukraine-pauses-push-to-tap-frozen-russia-assets-in-eu-aid-talks"
+  ]
+ ]
+}

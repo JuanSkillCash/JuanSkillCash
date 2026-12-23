@@ -122,7 +122,7 @@
 .pt-archivo{display:flex;gap:10px;overflow-x:auto;padding-bottom:12px;margin-bottom:6px;scrollbar-width:thin}
 .pt-tapa{display:flex;align-items:center;gap:12px;flex:none;width:260px;text-align:left;padding:9px;border-radius:13px;background:var(--pt-caja);border:1px solid var(--pt-borde)}
 .pt-tapa img{width:48px;height:64px;object-fit:cover;border-radius:7px}
-.pt-tapa b{display:block;font-size:13.5px;line-height:1.25}.pt-tapa i{font-style:normal;font-size:12px;color:var(--muted)}
+.pt-tapa b{display:block;font-size:13.5px;line-height:1.25}.pt-tapa i{display:block;margin-top:3px;font-style:normal;font-size:12px;line-height:1.35;color:var(--muted)}
 .pt-tapa.on,.pt-tapa:hover{border-color:var(--accent)}
 
 /* comentarios */

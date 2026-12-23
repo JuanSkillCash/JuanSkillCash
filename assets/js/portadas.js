@@ -49,6 +49,7 @@ function armazon(){
       (D.fuentes && D.fuentes.length ? '<br>Fuentes: ' + D.fuentes.map(f => '<a href="' + esc(f[1]) + '" target="_blank" rel="noopener noreferrer">' + esc(f[0]) + '</a>').join(' · ') : '') + '</p>';
   const q = s => box.querySelector(s);
   el = { mesa: q('.pt-mesa'), escena: q('.pt-escena'), lienzo: q('.pt-lienzo'), huecos: q('.pt-huecos'), hilo: q('.pt-hilo'), aro: q('.pt-aro'), panel: q('.pt-panel'), cuenta: q('.pt-cuenta i'), tour: q('[data-m="tour"]') };
+  const t = q('.pt-tapa.on'); if(t) t.parentNode.scrollLeft = t.offsetLeft - t.parentNode.offsetLeft - 20; // en celular, que la portada abierta se vea en la tira
 }
 function recorte(p){
   const T = 76, a = p.zona[2] * D.ancho, b = p.zona[3] * D.alto, [x, y] = p.recorte || p.zona, r = p.recorte ? p.recorte[2] * D.ancho : Math.max(Math.min(a, b) * 1.2, Math.max(a, b) * .85), k = T / (2 * r);
@@ -111,7 +112,7 @@ function resumenVotos(){
 }
 function panelInicio(){
   el.panel.innerHTML = '<div class="pt-kick">' + esc(D.edicion) + '</div><h2 class="pt-tit">' + esc(D.titulo) + '</h2><p class="pt-fecha">' + esc(D.fecha) + '</p><p class="pt-entrada">' + esc(D.entrada) + '</p>' +
-    '<button type="button" class="pt-empieza" data-m="tour">' + I.play + 'Empezar el recorrido</button><p class="pt-ayuda">O toca cualquier letrero de la portada. Los puntos con número son las ' + claves().length + ' pistas clave.</p><ol class="pt-claves">' + claves().map((p, i) => '<li><button type="button" data-pista="' + p.id + '"><i>' + (i + 1) + '</i>' + esc(p.nombre) + '</button></li>').join('') + '</ol>' + resumenVotos();
+    '<button type="button" class="pt-empieza" data-m="tour">' + I.play + 'Empezar el recorrido</button><p class="pt-ayuda">O toca cualquier parte de la portada. Los puntos con número son las ' + claves().length + ' pistas clave.</p><ol class="pt-claves">' + claves().map((p, i) => '<li><button type="button" data-pista="' + p.id + '"><i>' + (i + 1) + '</i>' + esc(p.nombre) + '</button></li>').join('') + '</ol>' + resumenVotos();
 }
 function panelPista(p){
   const v = votos[p.id], lista = tour ? claves() : D.pistas, i = lista.indexOf(p);
@@ -180,7 +181,7 @@ function botonTour(){
 }
 
 /* ---------- toques ---------- */
-function enPortada(e){ // tocar cualquier parte del letrero sirve, no solo el puntico: gana la zona mas ajustada
+function enPortada(e){ // tocar cualquier parte de la pista sirve, no solo el puntico: gana la zona mas ajustada
   const r = el.lienzo.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
   const hit = D.pistas.map(p => ({ p, d: Math.hypot((x - p.zona[0]) / p.zona[2], (y - p.zona[1]) / p.zona[3]), t: p.zona[2] * p.zona[3] })).filter(q => q.d <= 1.05).sort((a, b) => a.t - b.t)[0];
   return hit && hit.p;

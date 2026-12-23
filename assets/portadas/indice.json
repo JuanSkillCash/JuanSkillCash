@@ -6,5 +6,21 @@
   "fecha": "19 de diciembre de 2026 al 1 de enero de 2027",
   "imagen": "/assets/portadas/2026-12-19/portada.webp",
   "pistas": 31
+ },
+ {
+  "id": "2026-12-12",
+  "titulo": "El hombre en la pantalla",
+  "edicion": "Edición semanal",
+  "fecha": "12 al 18 de diciembre de 2026",
+  "imagen": "/assets/portadas/2026-12-12/portada.webp",
+  "pistas": 16
+ },
+ {
+  "id": "2026-12-05",
+  "titulo": "El barco que no ve",
+  "edicion": "Edición semanal",
+  "fecha": "5 al 11 de diciembre de 2026",
+  "imagen": "/assets/portadas/2026-12-05/portada.webp",
+  "pistas": 19
  }
 ]
