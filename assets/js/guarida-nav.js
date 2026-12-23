@@ -12,22 +12,23 @@ if(!UNLOCKED.includes(uid)) return;
 if(window.top !== window){ document.documentElement.classList.add('gn-embed'); return; }
 
 // g = caja donde vive (mismo orden que La Guarida). Las flechas pasan solo entre las de la misma caja.
-const CAJAS = { guarida: ['La Guarida', ''], ind: ['Indicadores', '#laboratorio-indicadores'], map: ['Mapas de liquidación', '#laboratorio-mapas'] };
+const CAJAS = { guarida: ['La Guarida', ''], ind: ['Indicadores', '#laboratorio-indicadores'], map: ['Mapas de liquidación', '#laboratorio-mapas'], his: ['Historial de pruebas', '#laboratorio-historial'] };
 const TOOLS = [
   { g: 'guarida', n: 1, name: 'Gráfico Pro', href: '/herramientas/grafico-pro' },
   { g: 'guarida', n: 3, name: 'Olfato del Cazador', href: '/herramientas/olfato' },
   { g: 'guarida', n: 4, name: 'Panel de La Guarida', href: '/herramientas/panel-guarida' },
+  { g: 'guarida', n: 8, name: 'Trampas del Océano', href: '/herramientas/trampas-del-oceano' },
   { g: 'ind', n: 1, name: 'Brújula del Océano', href: '/herramientas/brujula-del-oceano' },
   { g: 'ind', n: 2, name: 'Barreras de Coral', href: '/herramientas/barreras-de-coral' },
   { g: 'ind', n: 3, name: 'Ojo del Depredador', href: '/herramientas/ojo-del-depredador' },
   { g: 'ind', n: 4, name: 'VMC', href: '/herramientas/vmc' },
   { g: 'ind', n: 5, name: 'Matrix', href: '/herramientas/matrix' },
-  { g: 'ind', n: 6, name: 'Trampas del Océano', href: '/herramientas/trampas-del-oceano' },
   { g: 'map', n: 1, name: 'Zonas de Carnada', href: '/herramientas/zonas-de-carnada' },
   { g: 'map', n: 2, name: 'Marea de Liquidaciones', href: '/herramientas/marea-de-liquidaciones' },
   { g: 'map', n: 3, name: 'Corrientes Cruzadas', href: '/herramientas/corrientes-cruzadas' },
   { g: 'map', n: 4, name: 'Ecosonda de Liquidez', href: '/herramientas/ecosonda-de-liquidez' },
   { g: 'map', n: '★', name: 'Comparación de mapas', href: '/herramientas/laboratorio-submarino' },
+  { g: 'his', n: 1, name: 'Cruce de Aroon en oro', href: '/herramientas/cruce-aroon-oro' }, // no funciono: solo queda como historial
 ];
 const here = location.pathname.replace(/\.html$/, '').replace(/\/$/, '');
 const idx = TOOLS.findIndex(t => t.href === here);
@@ -46,9 +47,9 @@ const ICO = {
 const box = document.createElement('div');
 box.className = 'gn';
 box.innerHTML =
-  `<a class="gn-flecha" href="${prev.href}" title="Anterior: ${esc(prev.name)}" aria-label="Herramienta anterior: ${esc(prev.name)}">${ICO.izq}</a>` +
+  (nav.length < 2 ? '' : `<a class="gn-flecha" href="${prev.href}" title="Anterior: ${esc(prev.name)}" aria-label="Herramienta anterior: ${esc(prev.name)}">${ICO.izq}</a>`) +
   `<button type="button" class="gn-btn" aria-haspopup="true" aria-expanded="false" title="Cambiar de herramienta">${ICO.grid}<span>Herramientas</span><i class="gn-caret" aria-hidden="true">▾</i></button>` +
-  `<a class="gn-flecha" href="${next.href}" title="Siguiente: ${esc(next.name)}" aria-label="Herramienta siguiente: ${esc(next.name)}">${ICO.der}</a>` +
+  (nav.length < 2 ? '' : `<a class="gn-flecha" href="${next.href}" title="Siguiente: ${esc(next.name)}" aria-label="Herramienta siguiente: ${esc(next.name)}">${ICO.der}</a>`) +
   `<div class="gn-pop" role="menu" hidden><div class="gn-pop-head">La Guarida<a href="/herramientas/rangos">Ver todas las tarjetas</a></div><div class="gn-lista">` +
   TOOLS.map((t, i) => (i && t.g !== TOOLS[i - 1].g ? `<div class="gn-caja">Laboratorio · ${esc(CAJAS[t.g][0])}<a href="/herramientas/rangos${CAJAS[t.g][1]}">Ver</a></div>` : '') + (t.href
     ? `<a role="menuitem" class="gn-item${i === idx ? ' gn-aqui' : ''}" href="${t.href}"${i === idx ? ' aria-current="page"' : ''}><b>${t.n}</b><span>${esc(t.name)}</span>${i === idx ? '<em>Aquí</em>' : ''}</a>`

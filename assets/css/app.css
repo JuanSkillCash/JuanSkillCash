@@ -5596,7 +5596,7 @@ body:has(.sidebar.mobile-open) #pwaInstallBtn{display:none !important}
 .guarida-unlocked .guarida-tool:not(.guarida-soon) .g-off{display:none}
 .guarida-unlocked .guarida-tool:not(.guarida-soon) .tool-card-btn{background:var(--accent);color:#000;border-color:var(--accent)}
 .guarida-unlocked .guarida-tool:not(.guarida-soon) .g-tag{border-color:#27ae60;background:#2ecc71;color:#06220f}
-/* pantallas internas (Laboratorio Submarino y sus 2 cajas): se ve una sola a la vez */
+/* pantallas internas (Laboratorio Submarino y sus 3 cajas): se ve una sola a la vez */
 /* una seccion por tiburon (22-dic-2026, Juan: "todo separadito"): encabezado con el tiburon, su volumen y una linea de su color */
 /* cabecera "franjas" (22-dic-2026, Juan escogio la 13C entre 20 propuestas): a la izquierda el texto, y siete franjas inclinadas bajo el agua, una por
    tiburon, con su volumen y sus herramientas. El tiburon nada RECORTADO por su franja (clip-path) y la linea divisoria (::after) va SIEMPRE encima:
@@ -5701,14 +5701,9 @@ body:has(.sidebar.mobile-open) #pwaInstallBtn{display:none !important}
 .gz-vol{text-align:right}
 .gz-vol b{display:block;font-size:19px;line-height:1.25;color:var(--white);font-variant-numeric:tabular-nums}
 .gz-vol span{font-size:12.5px;color:var(--muted2)}
-.gz .guarida-grid.gz-1{grid-template-columns:minmax(0,1fr)}
-.gz .guarida-grid.gz-2{grid-template-columns:repeat(2,minmax(0,1fr))}
-.gz .guarida-grid.gz-4{grid-template-columns:repeat(2,minmax(0,1fr))}
-@media(min-width:1340px){ .gz .guarida-grid.gz-4{grid-template-columns:repeat(4,minmax(0,1fr))} }
-.gz .tool-card.tc-premium .tool-card-head h3{min-height:0}
-.gz .guarida-grid.gz-4 .tool-card.tc-premium .tool-card-head h3{min-height:2.5em}
-.g-nota{font-size:12.5px;line-height:1.5;color:var(--white);margin:0 0 14px;padding:8px 11px;border-radius:9px;border:1px dashed color-mix(in srgb,var(--gold) 55%,transparent);background:var(--bg)}
 .guarida-unlocked .guarida-tool.guarida-prueba .g-tag{color:var(--white);border-color:color-mix(in srgb,var(--gold) 55%,transparent);background:color-mix(in srgb,var(--gold) 16%,transparent)}
+.guarida-unlocked .guarida-tool.guarida-nofunciono .g-tag{color:var(--white);border-color:color-mix(in srgb,var(--red) 65%,transparent);background:color-mix(in srgb,var(--red) 20%,transparent)}
+.guarida-unlocked .guarida-tool.guarida-nofunciono .tool-card-btn,
 .guarida-unlocked .guarida-tool.guarida-prueba .tool-card-btn{background:transparent;color:var(--white);border-color:var(--accent);box-shadow:none}
 @media(max-width:640px){
   .gz-head{grid-template-columns:84px minmax(0,1fr);gap:6px 12px}
@@ -5716,7 +5711,6 @@ body:has(.sidebar.mobile-open) #pwaInstallBtn{display:none !important}
   .gz-txt h3{font-size:18px}
   .gz-vol{grid-column:1/-1;text-align:left;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
   .gz-vol b{font-size:17px}
-  .gz .guarida-grid.gz-1,.gz .guarida-grid.gz-2,.gz .guarida-grid.gz-4{grid-template-columns:minmax(0,1fr)}
 }
 .guarida-vista{display:none}
 .guarida-vista.on{display:block}
@@ -5990,19 +5984,6 @@ html.g3d-on[data-tono="claro"] :is(#topbarBackBtn,.price-ticker-track,.exchange-
   .skc-me .skc-ladder::-webkit-scrollbar{display:none}
   .skc-me .skc-ladder-step{flex:0 0 86px;scroll-snap-align:start}
 }
-/* La Guarida en celular (dic-2026, Juan: "los vidrios andan como corridos y el botón de probar como
-   pegado"): en pantallas angostas el título + etiqueta EN CONSTRUCCIÓN obligaban a la tarjeta a ser
-   más ancha que el panel y se salía por la derecha. Columnas que se encogen, etiqueta debajo del
-   título si no cabe, recuadro del ícono dentro de la tarjeta y aire sobre el botón. */
-.guarida-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
-@media(max-width:900px){ .guarida-grid{grid-template-columns:repeat(2,minmax(0,1fr))} }
-@media(max-width:560px){ .guarida-grid{grid-template-columns:minmax(0,1fr)} }
-.guarida-tool{min-width:0}
-.guarida-tool .tool-card-head{flex-wrap:wrap;row-gap:8px}
-.guarida-tool .tool-card-headtitle{flex:1 1 calc(100% - 60px)}
-.guarida-tool .tool-card-tag{margin-left:36px}
-.guarida-tool .tool-card-banner.guarida-ph{margin:4px 0 14px}
-.guarida-tool .tool-card-btn{margin-top:14px}
 /* Mi colección (dic-2026, Juan: "que ocupe el espacio de arriba a abajo"): la ventana usa toda la
    altura de la pantalla y la carta crece hasta llenar el espacio que queda (container query). */
 .skc-deck-panel{display:flex;flex-direction:column;height:calc(100dvh - 32px);max-height:none;overflow:hidden;
@@ -6143,6 +6124,61 @@ html.g3d-on[data-tono="claro"] :is(#topbarBackBtn,.price-ticker-track,.exchange-
   .tool-grid:has(> .tool-card.tc-premium){grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 .tool-card.tc-premium .tool-card-btn{line-height:18px}
+
+/* ===================== LA GUARIDA SIMPLE: TARJETAS COMPACTAS (Juan, 23-dic-2026) =====================
+   Pedido: "[miniatura] [nombre y descripcion] [Probar]", en dos columnas, para ver muchas mas herramientas sin bajar tanto. Solo CSS: el HTML
+   de cada tarjeta es el mismo (la version 3D lee nombre, numero, descripcion y estado de ahi: no cambiarlo) y la miniatura es la MISMA ilustracion,
+   recortada a su objeto. Vale para las secciones por tiburon y para las pantallas del Laboratorio.
+   - Cuadricula: maximo 2 columnas; una tarjeta sola (o la ultima de un numero impar) conserva su media columna. Si no caben dos de 300px, una.
+   - Tarjeta: 3 columnas (miniatura, texto, boton). Las filas 1 y 7 son aire (1fr) para que el texto quede centrado contra la miniatura.
+   - Tarjeta angosta (se mide la TARJETA por dentro y no la pantalla: asi cuenta el menu abierto): el boton baja debajo del texto. */
+.guarida-grid{--gg:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,max(300px,(100% - var(--gg)) / 2)),1fr)) !important;grid-auto-rows:1fr;gap:var(--gg)}
+.guarida-grid .guarida-tool.tc-premium{
+  display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-rows:minmax(0,1fr) repeat(5,auto) minmax(0,1fr);
+  min-width:0;padding:11px 14px 11px 11px;border-radius:14px}
+.guarida-tool .tool-card-head{display:contents}
+.guarida-tool.tc-premium .tc-holo{
+  grid-area:1/1/-1/2;align-self:center;width:106px;height:82px;margin:0 14px 0 0;border-radius:10px;
+  border:1px solid color-mix(in srgb,var(--sb-glow) 26%,transparent);
+  background:radial-gradient(75% 80% at 58% 55%,color-mix(in srgb,var(--sb-glow) 20%,transparent),transparent 78%),color-mix(in srgb,var(--bg) 70%,#050a1c);
+  -webkit-mask-image:none;mask-image:none;transition:border-color .22s ease}
+:root[data-tono="claro"] .guarida-tool.tc-premium .tc-holo{background:color-mix(in srgb,var(--accent) 13%,#fff)}
+/* solo el objeto: los pedazos del grafico de la izquierda se desvanecen */
+.guarida-tool .tch-art{-webkit-mask-image:linear-gradient(90deg,transparent 4%,#000 36%);mask-image:linear-gradient(90deg,transparent 4%,#000 36%)}
+.guarida-tool.tc-premium:hover .tc-holo{border-color:color-mix(in srgb,var(--sb-glow) 60%,transparent)}
+/* el numero va en la esquina de la miniatura: el nombre queda con todo el ancho */
+.guarida-tool .tool-card-num{grid-area:1/1/-1/2;align-self:center;justify-self:start;z-index:2;width:22px;height:22px;margin:0 0 48px 5px;font-size:10.5px;background:var(--caja,var(--bg));border-width:1px}
+.guarida-tool.tc-premium .tool-card-headtitle{grid-area:2/2;gap:7px}
+.guarida-tool.tc-premium .tool-card-head h3{min-height:0;font-size:15px;line-height:1.3}
+.guarida-tool .tool-card-head .tool-icon,.guarida-tool .tool-card-head .tool-icon svg{width:16px;height:16px}
+.guarida-tool.tc-premium .tool-card-sub{grid-area:3/2;margin:4px 0 0;padding:0;font-size:10.5px;line-height:15px}
+.guarida-tool.tc-premium p{grid-area:4/2;margin:4px 0 0;padding:0;min-height:0;font-size:12.5px;line-height:1.45;text-wrap:pretty}
+.g-nota{grid-area:5/2;margin:5px 0 0;padding-left:8px;border-left:2px solid color-mix(in srgb,var(--gold) 60%,transparent);font-size:11px;line-height:1.38;color:var(--muted2)}
+.guarida-tool.tc-premium .tool-card-btn{grid-area:1/3/-1/4;align-self:center;justify-content:center;margin:0 0 0 14px;padding:7px 14px;font-size:12px;line-height:16px;text-align:center;white-space:nowrap}
+.guarida-tool:is(.guarida-soon,.guarida-prueba).tc-premium .tool-card-btn{padding:6px 10px;font-size:11px;box-shadow:none}
+.guarida-unlocked .guarida-tool.guarida-prueba.tc-premium .tool-card-btn{padding:7px 14px;font-size:12px;max-width:122px;border-radius:14px;white-space:normal;text-wrap:balance}
+/* "En construccion" ya lo dice el boton: la etiqueta repetida no se muestra. En el Laboratorio ("EN PRUEBAS") si, sobre la miniatura */
+.guarida-tool.tc-premium .tool-card-tag{grid-area:1/1/-1/2;align-self:center;justify-self:center;z-index:2;margin:60px 14px 0 0;padding:1px 8px;font-size:8.5px;line-height:13px;background:color-mix(in srgb,var(--gold) 25%,var(--caja,var(--bg)))}
+.guarida-grid .guarida-tool.guarida-nofunciono .tool-card-tag{background:color-mix(in srgb,var(--red) 38%,var(--caja,var(--bg)))}
+:is(.guarida-soon,.guarida-prueba).tc-premium .tool-card-tag{display:none}
+.guarida-tool.tc-premium .tool-card-actions{top:6px;right:8px}
+.guarida-tool .tool-card-actions::after{content:none}
+/* en una sola columna cada tarjeta mide lo suyo (en dos, todas las de la seccion miden igual) */
+@media(max-width:640px){ .guarida-grid{grid-auto-rows:auto;--gg:12px} }
+@container (max-width:439px){
+  .guarida-tool.tc-premium .tool-card-btn{grid-area:6/2/7/-1;justify-self:start;margin:9px 0 0}
+  .guarida-tool[data-tool] .tool-card-headtitle{padding-right:20px} /* sitio para la estrella de favoritos */
+  .guarida-unlocked .guarida-tool.guarida-prueba.tc-premium .tool-card-btn{max-width:none;border-radius:20px;white-space:nowrap}
+  .guarida-tool.tc-premium .tc-holo{width:100px;height:76px;margin-right:14px}
+  .guarida-tool.tc-premium .tool-card-tag{margin:56px 14px 0 0}
+  .guarida-tool .tool-card-num{margin-bottom:42px}
+}
+@container (max-width:319px){
+  .guarida-tool.tc-premium .tc-holo{width:84px;height:72px;margin-right:12px}
+  .guarida-tool.tc-premium .tool-card-tag{margin:52px 12px 0 0}
+  .guarida-tool .tool-card-num{margin-bottom:38px}
+}
+/* ===================== fin de las tarjetas compactas de La Guarida ===================== */
 
 /* ===================== SONAR DE MERCADO - pulido visual (dic-2026) =====================
    Misma estructura (placas por categoria, 2 columnas, tarjetas compactas que se despliegan con el
