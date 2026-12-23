@@ -262,11 +262,7 @@ function guaridaSube(){ // un paso atras dentro de La Guarida; false = ya estaba
   window.scrollTo({ top: 0 });
   return true;
 }
-let guaridaScroll = 0; // por donde iba en la pantalla principal, para volver al mismo tiburon
-document.querySelectorAll('.gz-chip[data-gz]').forEach(btn => btn.addEventListener('click', () => {
-  const z = document.getElementById('gz-' + btn.dataset.gz);
-  if(z) z.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth', block: 'start' });
-}));
+let guaridaScroll = 0; // por donde iba en la pantalla principal, para volver al mismo sitio
 document.querySelectorAll('[data-guarida-vista]').forEach(btn => btn.addEventListener('click', async () => {
   if(!(await guaridaToolAllowed())) return;
   const v = btn.dataset.guaridaVista, de = guaridaActual();

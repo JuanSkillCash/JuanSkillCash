@@ -436,13 +436,13 @@ mover el mouse sobre una tarjeta (no `"none"`).
 ## Herramientas de La Guarida (Olfato del Cazador, Barreras de Coral y las que vengan)
 
 **Orden de La Guarida (22-dic-2026, pedido de Juan; manda sobre los números de "tarjeta N" de abajo, que son los viejos)**: la pantalla principal va
-POR TIBURÓN, una sección `.gz` por nivel (tiburón, rango de volumen del mes, línea de su color) con tarjetas numeradas de corrido (1 a 25): Gratis
+en orden de tiburón, todo en una sola caja y sin divisiones a la vista (cada nivel es una `<section class="gz">` invisible), con tarjetas numeradas de corrido (1 a 25; el número ya no se ve, lo usa la 3D): Gratis
 (1 Gráfico Pro, 2 Lectura del Mercado), Tigre (3 Olfato, 4 Panel), Martillo (5 Bitácora, 6 Tus Errores, 7 Alertas de Precio), Mako (8 Trampas del Océano, 9 Brújula, 10 Quién
 Está Atrapado, 11 Fuerza de las Monedas), Toro (12 Barreras, 13 Liquidaciones Reales, 14 Ballenas del Mercado), Gran Blanco (15 Mapa de Liquidación,
 16 Dinero Cerca del Precio, 17 VMC, 18 Movimientos de Ballenas), Ballena (19 Ojo, 20 Matrix, 21 Mejores Traders, 22 La Vela por Dentro), Megalodón
 (23 Mordida Final, 24 Lectura Completa, 25 Alertas de Ballenas), y al final el Laboratorio. **Gráfico Pro y todo lo de adentro es GRATIS** (gancho).
 Clases: `.guarida-lista` = terminada; `.guarida-prueba` = en pruebas (aviso + lleva a su caja del Laboratorio; la tarjeta de verdad, con `data-tool`,
-está allá); `.guarida-soon` = solo la caja, falta construirla (primero el diseño, luego lo interno). Los niveles aún NO bloquean de verdad. Prefijos SVG
+está allá); `.guarida-soon` = solo la caja, falta construirla (primero el diseño, luego lo interno). Los niveles ponen el candado en la tarjeta, pero aún NO bloquean de verdad. Prefijos SVG
 nuevos: `gza`…`gzs` + `gzw` + `gzx`. TODO lo que está en pruebas vive DENTRO del
 Laboratorio, en 3 cajas: **Indicadores** (1 Brújula, 2 Barreras, 3 Ojo, 4 VMC, 5 Matrix, 6 Trampas del Océano (ya terminada), 7 Rango Esperado), **Mapas de liquidación** (1 Zonas de Carnada,
 2 Marea, 3 Corrientes, 4 Ecosonda, ★ Comparación de mapas = la página `laboratorio-submarino`) e **Historial de pruebas** (lo que NO funcionó, ver abajo). Son pantallas `.guarida-vista` de la misma
@@ -599,12 +599,19 @@ categorías, usar prefijos nuevos para no repetir IDs. En La Guarida reemplazaro
 provisional `.guarida-ph` (sin fotos de tiburones, como pidió Juan); el bloqueo sigue igual. El hover mueve `.tch-device`/`.tch-panel`
 con CSS `transform`: un escalado fijo va en un `<g transform>` ENVOLVENTE, no en ese mismo `<g>`.
 
-**La Guarida simple usa el formato COMPACTO (23-dic-2026, pedido de Juan)**: `[miniatura] [nombre y descripción] [Probar]`, en dos columnas, para ver
-muchas más herramientas sin bajar tanto (antes 312–424 px por tarjeta; ahora ~106–137 en computador). Vale para las secciones por tiburón y las pantallas del
-Laboratorio. Bloque "LA GUARIDA SIMPLE: TARJETAS COMPACTAS" de `app.css`: es SOLO CSS, el HTML de cada tarjeta no cambió (la 3D lo lee) y la miniatura es la
-misma ilustración recortada a su objeto. Reglas: una tarjeta sola o la última de un número impar NO se estira (conserva su media columna); si la tarjeta es
-angosta, el botón baja debajo del texto (se mide la tarjeta, no la pantalla); "En construcción" sale una sola vez, en el botón. Una herramienta nueva: el mismo
-HTML de siempre. NO ponerle `container-type` a la sección `rangos`: dejaría atrapada la 3D, que es `position:fixed`. Las de Zona de Caza y El Banco siguen grandes.
+**La Guarida simple = como "Tus Herramientas" de la portada (23-dic-2026, pedido de Juan; las compactas en dos columnas NO le gustaron ahí)**: UNA sola caja
+(`#guaridaTodas`), Gráfico Pro grande a todo el ancho (con `categorias/grafico-pro.webp`, una captura real en perspectiva), las demás debajo y el Laboratorio cerrando a todo el
+ancho. **Sin divisiones, encabezados ni botones por rango** ("lo hace ver feo"): el tiburón de cada una va en la etiqueta debajo del nombre. Bloque "LA GUARIDA SIMPLE: COMO
+'TUS HERRAMIENTAS'" de `app.css`.
+- Las `<section class="gz" data-rango>` SIGUEN en el HTML aunque no se vean (`display:contents`): las leen la 3D, las franjas de la cabecera y los candados. Una herramienta
+  nueva va en la sección de su tiburón; la etiqueta y el candado se ponen solos.
+- **El texto NUNCA pisa el dibujo** (Juan: "se está chocando la imagen con el texto"): el dibujo tiene su recuadro propio (`--aw` × `--ah`) y solo se ve el objeto. Van de a 2, y de a
+  3 solo si cada tarjeta tiene 380 px o más. Se probó de a 3 en pantalla normal y no caben. Al tocarlo, medir en varios anchos CON y SIN candados.
+- **Candados por nivel** (`skcGuaridaCandados`, `29d-core-06c-progreso.js`): si no alcanza el tiburón, vidrio oscuro + candado, todo se sigue leyendo, y al tocarla dice cómo se abre. Son
+  SOLO de la tarjeta: los permisos reales siguen en `WIP_*` y el servidor. El dueño y los probadores son siempre Megalodón: para verlos tienen "Ver como" arriba de la caja.
+- **Historial de pruebas: sus tarjetas compactas se quedan TAL CUAL** (Juan: "me encanta cómo se ve"). Usa `.gh-lista` y no `.guarida-grid`; no pasarlo al otro diseño. Tiene una lupita
+  (`skcWireHistorial`) que filtra por nombre, activo o descripción.
+- NO ponerle `container-type` a la sección `rangos`: dejaría atrapada la 3D, que es `position:fixed`. Las tarjetas de Zona de Caza y El Banco no cambiaron.
 
 **Revisión final (dic-2026)**: en las tarjetas `.tc-premium` la etiqueta (GRATIS / EN
 CONSTRUCCIÓN) va DEBAJO del título en todas las categorías (antes solo en La Guarida); el título usa
