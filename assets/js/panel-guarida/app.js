@@ -34,6 +34,7 @@ const CAT = [
   { id: 'ojo', grupo: 'Indicadores en prueba', n: 3, name: 'Ojo del Depredador', href: '/herramientas/ojo-del-depredador', d: 'Indicador de La Guarida.', tam: [6, 8, 4, 5] },
   { id: 'vmc', grupo: 'Indicadores en prueba', n: 4, name: 'VMC', href: '/herramientas/vmc', d: 'Probador de estrategias.', tam: [6, 8, 4, 5] },
   { id: 'matrix', grupo: 'Indicadores en prueba', n: 5, name: 'Matrix', href: '/herramientas/matrix', d: 'Planes de operación y dónde funcionan.', tam: [6, 8, 4, 5] },
+  { id: 'trampas', grupo: 'Indicadores en prueba', n: 6, name: 'Trampas del Océano', href: '/herramientas/trampas-del-oceano', d: 'Rupturas que engañan y rupturas en serio.', tam: [6, 8, 4, 5] },
   { id: 'carnada', grupo: 'Mapas de liquidación en prueba', n: 1, name: 'Zonas de Carnada', href: '/herramientas/zonas-de-carnada', d: 'Mapa de calor de liquidaciones.', tam: [6, 8, 4, 5] },
   { id: 'marea', grupo: 'Mapas de liquidación en prueba', n: 2, name: 'Marea de Liquidaciones', href: '/herramientas/marea-de-liquidaciones', d: 'Mapa de liquidez y perfil lateral.', tam: [6, 8, 4, 5] },
   { id: 'corrientes', grupo: 'Mapas de liquidación en prueba', n: 3, name: 'Corrientes Cruzadas', href: '/herramientas/corrientes-cruzadas', d: 'Mapa combinado con confluencias.', tam: [6, 8, 4, 5] },

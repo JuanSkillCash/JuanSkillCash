@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- Trampas del Oceano (dic-2026, EN PRUEBAS). Laboratorio de La Guarida, caja Indicadores. Pagina hecha a mano: NO la genera
+     scripts/build_pages.py. assets/js/trampas/app.js solo dibuja: el calculo, los textos y los menus los manda el servidor de SkillCash.
+     Cerrada como el resto de La Guarida (solo dueño y probadores). Usa la base de estilos de Barreras de Coral y de VMC.
+     Al cambiar un .js/.css de aqui, actualizar su ?v= (sha1, 8 caracteres). -->
+<meta name="robots" content="noindex">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data:; connect-src 'self' https://skillcash-trampas.juanchodigital86.workers.dev https://nbvgyouzjscwtfukzxok.supabase.co https://data-api.binance.vision https://api.binance.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+<title>Trampas del Océano – SkillCash Tools</title>
+<meta name="theme-color" content="#0b1020">
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="preconnect" href="https://skillcash-trampas.juanchodigital86.workers.dev" crossorigin>
+<link rel="preconnect" href="https://data-api.binance.vision" crossorigin>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/css/barreras-coral.css?v=c11f60ff">
+<link rel="stylesheet" href="/assets/css/vmc.css?v=5db0f1bf">
+<link rel="stylesheet" href="/assets/css/trampas.css?v=125748f3">
+<link rel="stylesheet" href="/assets/css/guarida-nav.css?v=76beea58">
+</head>
+<body>
+<div class="bc-app vm-app tr-app" id="bcApp">
+  <header class="bc-top">
+    <a class="bc-back" href="/herramientas/rangos#laboratorio-indicadores" title="Volver a Indicadores"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg><span>Indicadores</span></a>
+    <div class="bc-brand">
+      <span class="bc-logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h18" stroke-dasharray="3 3"/><path d="M3 19l5-5 3 2 5-12 2 9 3 3"/></svg></span>
+      <h1>Trampas del Océano</h1>
+      <span class="bc-pill">EN PRUEBAS</span>
+    </div>
+    <nav class="bc-tabs" role="tablist" aria-label="Vista">
+      <button type="button" role="tab" class="bc-tab" data-tab="trampas" aria-selected="true">Trampas</button>
+      <button type="button" role="tab" class="bc-tab" data-tab="prueba" aria-selected="false">La prueba</button>
+      <button type="button" role="tab" class="bc-tab" data-tab="donde" aria-selected="false">¿Dónde funciona?</button>
+      <button type="button" role="tab" class="bc-tab" data-tab="video" aria-selected="false">El video</button>
+    </nav>
+  </header>
+
+  <div class="bc-bar tr-bar" id="trBar">
+    <div class="bc-seg" id="trAssets" role="radiogroup" aria-label="Activo"></div>
+    <div class="bc-seg bc-tfs" id="trTfs" role="radiogroup" aria-label="Temporalidad"></div>
+    <div class="bc-quote"><b id="trPrecio">–</b><span class="bc-dim" id="trHora"></span></div>
+  </div>
+
+  <main class="bc-main vm-main">
+    <div class="vm-status" id="trStatus" hidden></div>
+
+    <section class="vm-view" data-view="trampas" hidden>
+      <div class="tr-ahora" id="trAhora"></div>
+      <div class="vm-card tr-chart-card">
+        <div class="vm-card-head">
+          <h2 id="trChartTit">Trampas en el gráfico</h2>
+          <div class="vm-legend tr-opts">
+            <label><input type="checkbox" id="trVerTrampas">Trampas</label>
+            <label><input type="checkbox" id="trVerFuertes">Rupturas fuertes</label>
+            <label><input type="checkbox" id="trVerNiveles">Techos y pisos vivos</label>
+          </div>
+        </div>
+        <div class="tr-chart-wrap">
+          <div class="tr-price" id="trPrice"></div>
+          <div class="tr-tip" id="trTip" hidden></div>
+        </div>
+        <div class="tr-legend">
+          <span><i class="tr-k-up"></i>Vendedores atrapados</span>
+          <span><i class="tr-k-dn"></i>Compradores atrapados</span>
+          <span><i class="tr-k-ok"></i>Ruptura fuerte</span>
+          <span><i class="tr-k-tal"></i>Todavía no se sabe</span>
+        </div>
+        <p class="bc-dim tr-note">Pasa el mouse (o toca) una zona para ver qué pasó ahí. Todo se decide con velas cerradas: lo que ya salió no se borra ni se mueve.</p>
+      </div>
+      <div class="vm-two">
+        <div class="vm-card">
+          <h2>¿Es trampa o va en serio?</h2>
+          <div id="trProb"></div>
+        </div>
+        <div class="vm-card">
+          <h2>Las dos formas de jugarla</h2>
+          <div id="trDos"></div>
+        </div>
+      </div>
+      <details class="bc-help vm-help">
+        <summary>¿Qué es una trampa?</summary>
+        <div class="tr-help" id="trQue"></div>
+      </details>
+    </section>
+
+    <section class="vm-view" data-view="prueba" hidden>
+      <div class="tr-ctrls">
+        <label class="vm-field"><span>Forma de operar</span><select id="trEst"></select></label>
+        <label class="vm-field"><span>Operar</span><select id="trDirs"></select></label>
+        <label class="vm-field"><span>Objetivo</span><select id="trObj"></select></label>
+        <label class="vm-field"><span>Comisión</span><select id="trCom"></select></label>
+      </div>
+      <div class="vm-read" id="trRead"></div>
+      <div class="vm-kpis" id="trKpis"></div>
+      <div class="vm-card">
+        <div class="vm-card-head">
+          <h2>¿Cómo habrían quedado $1.000?</h2>
+          <div class="vm-legend"><span><i class="vm-dot-est"></i>Con esta forma de operar</span><label><input type="checkbox" id="trHold"><i class="vm-dot-hold"></i>Comprar y aguantar</label></div>
+        </div>
+        <div class="vm-eq" id="trEq"></div>
+      </div>
+      <div class="vm-two">
+        <div class="vm-card"><h2>Año por año</h2><div id="trYears"></div></div>
+        <div class="vm-card"><h2>Compras y ventas por separado</h2><div class="vm-table-wrap"><table class="vm-table" id="trPerf"></table></div><p class="bc-dim tr-note" id="trComo"></p></div>
+      </div>
+      <div class="vm-card">
+        <h2 id="trOpsTit">Operaciones</h2>
+        <div class="vm-table-wrap vm-ops-wrap"><table class="vm-table vm-ops" id="trOps"></table></div>
+      </div>
+    </section>
+
+    <section class="vm-view" data-view="donde" hidden>
+      <div class="vm-card">
+        <div class="vm-card-head"><h2>¿Dónde funciona cada una?</h2><div class="bc-seg" id="trMapaSeg" role="radiogroup" aria-label="Qué mirar"></div></div>
+        <p class="bc-dim tr-note" id="trMapaTxt"></p>
+        <div class="vm-table-wrap" id="trMapa"></div>
+      </div>
+      <div class="vm-card">
+        <h2>El examen: monedas que no se miraron al armar la regla</h2>
+        <p class="bc-dim tr-note" id="trExamenTxt"></p>
+        <div class="vm-table-wrap" id="trExamen"></div>
+      </div>
+    </section>
+
+    <section class="vm-view" data-view="video" hidden>
+      <div class="vm-read" id="trVRead"></div>
+      <div class="vm-card">
+        <div class="vm-card-head"><h2>$1.000 con la estrategia del video</h2><div class="bc-seg" id="trVSeg" role="radiogroup" aria-label="Historial"></div></div>
+        <div class="tr-costos" id="trCostos"></div>
+        <div class="vm-eq" id="trVEq"></div>
+        <p class="bc-dim tr-note" id="trVNote"></p>
+      </div>
+      <div class="vm-two">
+        <div class="vm-card"><h2>Los dos días que muestra el video</h2><div class="vm-table-wrap"><table class="vm-table vm-ops" id="trVDias"></table></div><p class="bc-dim tr-note" id="trVDiasTxt"></p></div>
+        <div class="vm-card"><h2>Año por año</h2><div class="vm-table-wrap"><table class="vm-table" id="trVAnual"></table></div></div>
+      </div>
+    </section>
+  </main>
+
+  <div class="bc-lock" id="bcLock" hidden>
+    <div class="bc-lock-card">
+      <div class="bc-lock-ico" aria-hidden="true">🚧</div>
+      <h2>Trampas del Océano está en construcción</h2>
+      <p>Muy pronto se desbloquea con tu tiburón. Mientras tanto lo estamos probando.</p>
+      <a class="bc-btn bc-primary" href="/herramientas/rangos">Volver a La Guarida</a>
+    </div>
+  </div>
+</div>
+
+<script src="/assets/js/rapido.js?v=05b34a33"></script>
+<script src="/assets/vendor/lightweight-charts-5.3.0/lightweight-charts.standalone.production.js"></script>
+<script src="/assets/js/trampas/app.js?v=20e41375"></script>
+<script src="/assets/js/guarida-nav.js?v=8d5e427d"></script>
+</body>
+</html>
