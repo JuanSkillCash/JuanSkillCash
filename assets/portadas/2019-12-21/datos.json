@@ -108,22 +108,60 @@
   },
   {
    "id": "reflejo",
-   "nombre": "El que no tiene reflejo",
+   "nombre": "El reflejo que no se parece",
    "zona": [
     0.0433,
     0.7066,
     0.05,
     0.0574
    ],
-   "ve": "Los pinos se reflejan en el agua. La persona no.",
+   "ve": "Los pinos se reflejan clarito en el agua. Debajo de la persona solo hay una mancha oscura y borrosa.",
    "oficial": "Es una licencia del dibujo.",
    "fuente": "probable",
-   "teoria": "El agua muestra los árboles y no lo muestra a él. En los cuentos, lo que no tiene reflejo no está de verdad ahí.",
+   "teoria": "El agua muestra los árboles completos y a él lo muestra como una sombra sin forma. Como si ya se estuviera borrando.",
    "sospecha": 5,
    "clave": true,
    "punto": [
     0.0433,
     0.7241
+   ]
+  },
+  {
+   "id": "orilla",
+   "nombre": "La otra orilla",
+   "zona": [
+    0.875,
+    0.6105,
+    0.1067,
+    0.015
+   ],
+   "ve": "Al fondo, casi borrada, hay otra orilla con árboles.",
+   "oficial": "No encontré una explicación para este detalle.",
+   "fuente": "sin",
+   "teoria": "Sí había un lugar adonde llegar. Lo tiene al frente, derecho, y él apunta el telescopio más arriba.",
+   "sospecha": 4,
+   "punto": [
+    0.9083,
+    0.6105
+   ]
+  },
+  {
+   "id": "camino",
+   "nombre": "La franja clara",
+   "zona": [
+    0.1667,
+    0.9014,
+    0.1533,
+    0.0375
+   ],
+   "ve": "En el agua hay una franja más clara, en curva, del lado de los pinos.",
+   "oficial": "No encontré una explicación para este detalle.",
+   "fuente": "sin",
+   "teoria": "Parece un camino que lo lleva de vuelta a la orilla. La salida estaba en el piso y él miraba para arriba.",
+   "sospecha": 3,
+   "punto": [
+    0.1333,
+    0.9089
    ]
   },
   {
@@ -298,19 +336,30 @@
   },
   {
    "id": "fantasma",
-   "nombre": "El que no está",
+   "nombre": "El que se borra",
    "ids": [
     "reflejo",
     "pies",
     "estrellas"
    ],
-   "texto": "No tiene reflejo, no tiene pies y mira hacia donde no hay nada."
+   "texto": "Su reflejo es una mancha, no se le ven los pies y mira hacia donde no hay nada."
+  },
+  {
+   "id": "cerca",
+   "nombre": "Lo que tenía cerca",
+   "ids": [
+    "orilla",
+    "camino",
+    "isla",
+    "telescopio"
+   ],
+   "texto": "Una orilla al frente, un camino en el agua y tierra atrás. Y él, mirando a otro planeta."
   }
  ],
  "teoria": [
   [
    "La imagen",
-   "Alguien mira el cielo con mucha atención. No hay nadie más. No se ven sus pies y el agua no lo refleja."
+   "Alguien mira el cielo con mucha atención. No hay nadie más. No se ven sus pies, y en el agua es apenas una mancha."
   ],
   [
    "La fecha",
@@ -327,7 +376,8 @@
  ],
  "otra_cara": [
   "Para ser justos: nadie en la revista podía saber lo del virus, porque la portada se cerró antes del aviso de Wuhan. Es una imagen bonita para un artículo de planetas.",
-  "Uno la mira hoy y ve el encierro. En diciembre de 2019 cualquiera habría visto a un aficionado feliz en una noche tranquila. A veces la teoría la pone el que mira."
+  "Uno la mira hoy y ve el encierro. En diciembre de 2019 cualquiera habría visto a un aficionado feliz en una noche tranquila. A veces la teoría la pone el que mira.",
+  "De la portada del telescopio no encontramos teorías en internet: lo de aquí es lectura nuestra. La pintó Owen Gent, un ilustrador inglés que trabaja con acuarela."
  ],
  "fuentes": [
   [
@@ -345,6 +395,21 @@
   [
    "Cada dibujo es una pista de un artículo",
    "https://x.com/TheEconomist/status/1869786301051900176"
+  ],
+  [
+   "La portada en la página de su ilustrador",
+   "https://www.behance.net/gallery/90737897/The-Economist-Cover-Illustration-Dec-2019"
+  ],
+  [
+   "La revisión de la portada del pangolín",
+   "https://mythdetector.com/en/russia-s-channel-one-voices-conspiracies-about-the-coronavirus-and-the-russia-ukraine-war/"
+  ]
+ ],
+ "internet": [
+  [
+   "La del pangolín es otra",
+   "Otra portada",
+   "En 2020 circuló que la revista había anunciado el virus con un pangolín, el animal que se nombró al comienzo de la pandemia. Esa es la portada anual de 2019, que salió un año antes que esta. Una página que revisa noticias falsas miró esa edición y no encontró ninguna predicción del virus."
   ]
  ]
 }

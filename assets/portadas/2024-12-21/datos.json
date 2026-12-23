@@ -236,7 +236,8 @@
    "punto": [
     0.7433,
     0.9213
-   ]
+   ],
+   "redes": "Una página mexicana dijo que es un aviso: crecer está bien, pero sin acabar con la naturaleza. El ajolote casi no queda en libertad y aquí vive en una pecera."
   },
   {
    "id": "saturno",
@@ -256,6 +257,81 @@
    "punto": [
     0.84,
     0.3096
+   ],
+   "redes": "Un mes antes, la portada anual de 2025 también traía a Saturno. En internet lo leyeron como «el fin de los tiempos». Aquí volvió a salir, colgado como un bombillo."
+  },
+  {
+   "id": "escamas",
+   "nombre": "La tela con escamas",
+   "zona": [
+    0.9417,
+    0.397,
+    0.0567,
+    0.0674
+   ],
+   "ve": "A la derecha cuelga una tela con escamas rojas, como la piel de un pez gigante.",
+   "oficial": "Es la decoración de un mercado de pescado.",
+   "fuente": "probable",
+   "teoria": "Todos están mirando los pescados chiquitos. Sobre la cabeza les cuelga la piel de uno enorme, tan grande que no cabe en el dibujo.",
+   "sospecha": 4,
+   "redes": "En una página mexicana cuentan que hubo gente que vio en esta portada la garra de un monstruo de mar, como Godzilla, abajo a la izquierda. Ahí nosotros solo vemos al fotógrafo. Lo que más se parece a un monstruo es esta tela.",
+   "punto": [
+    0.9533,
+    0.412
+   ]
+  },
+  {
+   "id": "gato",
+   "nombre": "El gato escondido",
+   "zona": [
+    0.065,
+    0.5643,
+    0.025,
+    0.0162
+   ],
+   "ve": "Un gato gris se asoma por detrás de un puesto, con las patas sobre el borde.",
+   "oficial": "Es un gato en un mercado de pescado. Va con la escena.",
+   "fuente": "probable",
+   "teoria": "Tiene el pescado y el precio al frente, y no piensa pagar. Está quieto, esperando a que alguien se distraiga.",
+   "sospecha": 3,
+   "mercado": "En todo mercado hay uno así. No hace ruido, no compra y no vende. Solo espera el momento en que los demás miran para otro lado."
+  },
+  {
+   "id": "botella",
+   "nombre": "El de la botella",
+   "zona": [
+    0.66,
+    0.412,
+    0.0367,
+    0.0499
+   ],
+   "ve": "Un señor de gafas y traje negro saca una botella del hielo y se la muestra a un hombre de chaqueta amarilla.",
+   "oficial": "No encontré una explicación para este detalle.",
+   "fuente": "sin",
+   "teoria": "Es el mejor vestido del mercado y es el que está vendiendo. No ofrece pescado. Ofrece una botella, y por ningún lado dice qué tiene.",
+   "sospecha": 3,
+   "punto": [
+    0.69,
+    0.4469
+   ]
+  },
+  {
+   "id": "ninos",
+   "nombre": "Los niños",
+   "zona": [
+    0.5367,
+    0.6542,
+    0.08,
+    0.0874
+   ],
+   "ve": "Dos niños miran con la boca abierta hacia el mismo lado. El de arriba levanta la mano.",
+   "oficial": "Algo del mercado les llamó la atención.",
+   "fuente": "probable",
+   "teoria": "Los grandes miran el celular, la cámara y el pescado. Los niños miran para arriba, hacia donde está el que cuenta los billetes. A veces el que ve primero es el que todavía no compra.",
+   "sospecha": 3,
+   "punto": [
+    0.5767,
+    0.6941
    ]
   },
   {
@@ -314,6 +390,16 @@
     "saturno"
    ],
    "texto": "Combustible que gotea, un perro lleno de cables y una guirnalda que cruza toda la portada."
+  },
+  {
+   "id": "callados",
+   "nombre": "Los que miran callados",
+   "ids": [
+    "gato",
+    "ninos",
+    "escamas"
+   ],
+   "texto": "Un gato escondido, dos niños con la boca abierta y un pez gigante colgado encima de todos."
   }
  ],
  "teoria": [
@@ -362,6 +448,44 @@
   [
    "Cada dibujo es una pista de un artículo",
    "https://x.com/TheEconomist/status/1869786301051900176"
+  ],
+  [
+   "El terremoto y el monstruo",
+   "https://re-evolucion.mx/sabias-que-las-portadas-de-the-economist-provocan-teorias-de-la-conspiracion/"
+  ],
+  [
+   "Saturno y el fin de los tiempos",
+   "https://alponiente.com/the-economist-saturno-y-el-fin-de-los-tiempos/"
+  ],
+  [
+   "El ajolote y las luces",
+   "https://www.dedinero.com.mx/todo-es-dinero/portada-navidena-de-the-economist-es-tendencia-analizamos-su-significado-y-el-ajolote-en-la-pecera/"
+  ],
+  [
+   "El mercado como el mundo",
+   "https://x.com/JoseMarioMX/status/1870936559022911688"
+  ]
+ ],
+ "internet": [
+  [
+   "El terremoto que hunde a Japón",
+   "No pasó",
+   "Cuando salió, hubo gente que dijo que avisaba de un terremoto que iba a hundir a Japón. Han pasado dos años y Japón sigue ahí."
+  ],
+  [
+   "El monstruo del mar",
+   "Teoría",
+   "Otros vieron una garra parecida a la de Godzilla y dijeron que iban a salir criaturas del fondo del mar."
+  ],
+  [
+   "El mundo es un mercado",
+   "Teoría",
+   "Un comentarista escribió en X que el mercado de Tokio es el mundo entero: las costumbres viejas y la gente de todas partes chocan en un desorden organizado."
+  ],
+  [
+   "Comprar y comprar",
+   "Teoría",
+   "La página De Dinero la leyó como una crítica: compramos de más, unos tienen mucho y otros poco, y las luces de la guirnalda son los países, todos conectados con el mismo cable."
   ]
  ]
 }

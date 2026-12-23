@@ -20,7 +20,7 @@
    "ve": "Lejos, en el horizonte, hay un buque de guerra gris. Echa humo.",
    "oficial": "La revista dice que cada detalle es una pista de un artículo. No encontré cuál corresponde a este.",
    "fuente": "sin",
-   "teoria": "Es una portada de Navidad, con pastel, magos y champaña, y dibujaron un buque de guerra. Nadie en el crucero lo está mirando. En esos días había barcos de guerra de Estados Unidos frente a Venezuela. La edición iba hasta el 2 de enero de 2026. El 3 de enero capturaron a Maduro.",
+   "teoria": "Es una portada de Navidad, con pastel, magos y champaña, y dibujaron un buque de guerra. Casi nadie en el crucero lo mira. En esos días había barcos de guerra de Estados Unidos frente a Venezuela. La edición iba hasta el 2 de enero de 2026. El 3 de enero capturaron a Maduro.",
    "sospecha": 5,
    "clave": true,
    "punto": [
@@ -98,17 +98,17 @@
   },
   {
    "id": "gorila",
-   "nombre": "El gorila que nadie ve",
+   "nombre": "El gorila con copa",
    "zona": [
     0.2833,
     0.7091,
     0.05,
     0.1124
    ],
-   "ve": "Un gorila gris, enorme, está parado en medio de la gente. Nadie lo mira.",
+   "ve": "Un gorila gris, enorme, está parado en medio de la fiesta. Tiene una copa en la mano, y un señor de abrigo a cuadros le conversa.",
    "oficial": "No encontré una explicación para este detalle.",
    "fuente": "sin",
-   "teoria": "En inglés, cuando hay un problema gigante del que nadie quiere hablar, dicen que hay un animal enorme en el cuarto. Aquí lo dibujaron de verdad. Y nadie dice nada.",
+   "teoria": "En inglés, cuando hay un problema gigante del que nadie quiere hablar, dicen que hay un animal enorme en el cuarto. Aquí ni siquiera lo esconden: le sirvieron una copa y le hacen conversación. El problema ya es un invitado más.",
    "sospecha": 5,
    "clave": true,
    "punto": [
@@ -131,7 +131,7 @@
     0.0949
    ],
    "ve": "Un hombre con peluca blanca antigua toma vino y fuma, tranquilo, en primera fila.",
-   "oficial": "La revista no dice quién es. Por la ropa se parece a Adam Smith, el padre de la economía.",
+   "oficial": "Parece Adam Smith, el padre de la economía, brindando con Jane Austen. Los dos tenían aniversario: ella cumplía 250 años ese diciembre, y el libro más famoso de él los cumplía en marzo.",
    "fuente": "probable",
    "teoria": "Va en la punta del barco, donde se ve primero todo lo que viene. Y tiene los ojos casi cerrados. Si es Adam Smith, la economía va adelante, con una copa, sin mirar.",
    "sospecha": 4,
@@ -218,7 +218,8 @@
    "punto": [
     0.5083,
     0.6017
-   ]
+   ],
+   "redes": "El blog argentino Nur para Todos se fijó en él: dice que es el anfitrión, un ilusionista parado frente al árbol mientras los demás celebran."
   },
   {
    "id": "bouse",
@@ -265,6 +266,64 @@
    ]
   },
   {
+   "id": "mira",
+   "nombre": "La que te mira a ti",
+   "zona": [
+    0.3867,
+    0.7491,
+    0.0367,
+    0.04
+   ],
+   "ve": "Una mujer de negro, con cuello blanco de encaje, está parada en la entrada de la reja. Mira de frente, muy seria.",
+   "oficial": "No encontré una explicación para este detalle.",
+   "fuente": "sin",
+   "teoria": "Todos están en lo suyo y ella te mira a ti. Está parada justo en el paso, como quien cuida que no entre nadie. Queda la duda: ¿nosotros estamos adentro de la fiesta o afuera?",
+   "sospecha": 4,
+   "clave": true,
+   "punto": [
+    0.3867,
+    0.764
+   ]
+  },
+  {
+   "id": "surf",
+   "nombre": "El que está listo para saltar",
+   "zona": [
+    0.7883,
+    0.5818,
+    0.0267,
+    0.03
+   ],
+   "ve": "Un hombre con traje de buzo está en la baranda, al lado de una tabla de surf. Mira hacia el mar.",
+   "oficial": "No encontré una explicación para este detalle.",
+   "fuente": "sin",
+   "teoria": "Está del lado del buque, vestido para el agua y al borde. En un barco lleno de gente comiendo, es el único que parece listo para bajarse.",
+   "sospecha": 4,
+   "punto": [
+    0.7767,
+    0.5943
+   ]
+  },
+  {
+   "id": "santa",
+   "nombre": "Papá Noel en el bar",
+   "zona": [
+    0.6283,
+    0.5993,
+    0.0217,
+    0.0262
+   ],
+   "ve": "En el bar hay un Papá Noel sentado solo, con un vaso en la mano.",
+   "oficial": "Es el personaje de la época.",
+   "fuente": "probable",
+   "teoria": "Es el que reparte los regalos, y está sentado en el bar. Al otro lado del barco los niños abrieron las cajas y estaban vacías. Ya sabes a quién preguntarle.",
+   "sospecha": 4,
+   "punto": [
+    0.6283,
+    0.6067
+   ]
+  },
+  {
    "id": "pescador",
    "nombre": "El cocinero que pesca",
    "zona": [
@@ -287,6 +346,21 @@
     0.5743,
     0.0733
    ]
+  },
+  {
+   "id": "peces",
+   "nombre": "Los peces que saltan",
+   "zona": [
+    0.1333,
+    0.5543,
+    0.0933,
+    0.0137
+   ],
+   "ve": "A la izquierda, varios peces saltan fuera del agua, en fila.",
+   "oficial": "No encontré una explicación para este detalle.",
+   "fuente": "sin",
+   "teoria": "El buque está a la derecha y ellos están lo más lejos posible, a la izquierda. En los desastres los animales siempre se van antes que la gente.",
+   "sospecha": 3
   },
   {
    "id": "titular",
@@ -323,7 +397,7 @@
     "dormido",
     "mago"
    ],
-   "texto": "Un buque de guerra, un gorila, un mapa abierto y un truco. Todo a la vista y nadie mira."
+   "texto": "Un buque de guerra, un mapa abierto, un truco y un gorila al que le conversan como si nada."
   },
   {
    "id": "arriba",
@@ -346,6 +420,18 @@
     "pescador"
    ],
    "texto": "Uno brinda, otra se aburre, los niños tienen cajas vacías y el cocinero pesca."
+  },
+  {
+   "id": "avisados",
+   "nombre": "Los que sí se dieron cuenta",
+   "ids": [
+    "mira",
+    "surf",
+    "peces",
+    "jane",
+    "sola"
+   ],
+   "texto": "Una mira de frente, otro se vistió para el agua, los peces saltan, una se aburre y otra dejó de bailar."
   }
  ],
  "teoria": [
@@ -355,7 +441,7 @@
   ],
   [
    "Lo que no combina",
-   "Al fondo pasa un buque de guerra echando humo. Y en medio de la gente hay un gorila gigante. Ninguna de las dos cosas la mira nadie."
+   "Al fondo pasa un buque de guerra echando humo, y casi nadie voltea. En medio de la gente hay un gorila gigante, y lo tratan como a un invitado más."
   ],
   [
    "La fecha",
@@ -394,6 +480,31 @@
   [
    "Cada dibujo es una pista de un artículo",
    "https://x.com/TheEconomist/status/1869786301051900176"
+  ],
+  [
+   "La lectura de Nur para Todos",
+   "https://nurparatodos.com.ar/la-portada-de-the-economist-que-anuncia-el-fin-de-una-era/"
+  ],
+  [
+   "«No es festiva: es incómoda»",
+   "https://x.com/JoseMarioMX/status/2002867631817121856"
+  ]
+ ],
+ "internet": [
+  [
+   "El barco es el mundo",
+   "Teoría",
+   "El blog Nur para Todos dice que el crucero es el mundo: un lugar cerrado donde los de arriba celebran el final de una época, mientras afuera todo cambia y ya no hay vuelta atrás."
+  ],
+  [
+   "No es una fiesta, es incómoda",
+   "Teoría",
+   "Un comentarista escribió en X que esta portada no es alegre, es incómoda. Luces, comida y magia sobre un mar que no miramos, mientras el mundo arde y los de siempre siguen de paseo."
+  ],
+  [
+   "La portada equivocada",
+   "Otra portada",
+   "Casi todo lo que circula sobre 2026 habla de la anual: la del balón, los misiles y las jeringas. Esta del crucero es otra. Si te muestran jeringas, no es la de Navidad."
   ]
  ]
 }

@@ -26,7 +26,8 @@
    "punto": [
     0.5017,
     0.3121
-   ]
+   ],
+   "redes": "En una página argentina dijeron que puede ser una de dos: la fusión que anunció Estados Unidos ese mes, o la amenaza de usar armas atómicas."
   },
   {
    "id": "calavera",
@@ -80,6 +81,27 @@
    "teoria": "ChatGPT había salido el 30 de noviembre de 2022, menos de un mes antes. Aquí hay una cabeza con algo sembrado adentro. O son ideas, o son semillas de otro.",
    "sospecha": 5,
    "clave": true
+  },
+  {
+   "id": "velas",
+   "nombre": "Las siete luces",
+   "zona": [
+    0.4917,
+    0.4519,
+    0.1633,
+    0.0549
+   ],
+   "ve": "Sobre las ramas hay seis velas prendidas, tres a cada lado. Con la punta del árbol suman siete.",
+   "oficial": "En Alemania los árboles de Navidad se adornaban con velas de verdad.",
+   "fuente": "probable",
+   "teoria": "Son siete luces, y la de la mitad no es una vela: es un átomo. La llama de siempre quedó a los lados. La nueva está en el centro.",
+   "sospecha": 4,
+   "redes": "En una página argentina dijeron que esto no es un árbol: que es una menorá, el candelabro judío, disfrazada de pino.",
+   "clave": true,
+   "punto": [
+    0.6283,
+    0.4569
+   ]
   },
   {
    "id": "letrero",
@@ -155,6 +177,75 @@
     0.5243,
     0.0667
    ]
+  },
+  {
+   "id": "luna",
+   "nombre": "La luna de abajo",
+   "zona": [
+    0.3967,
+    0.9076,
+    0.0333,
+    0.0225
+   ],
+   "ve": "En la franja de abajo hay una media luna roja.",
+   "oficial": "Encaja con «El futuro del hach», el viaje de los musulmanes a La Meca.",
+   "fuente": "probable",
+   "teoria": "En esa misma franja hay una vela, unas estrellas y la luna del islam. Las religiones quedaron abajo, en el borde. En la punta del árbol pusieron la ciencia.",
+   "sospecha": 5,
+   "clave": true
+  },
+  {
+   "id": "copa",
+   "nombre": "La copa y la fruta",
+   "zona": [
+    0.1833,
+    0.7765,
+    0.09,
+    0.0449
+   ],
+   "ve": "Al pie del árbol, a la izquierda, hay unas frutas y una copa como las de la iglesia.",
+   "oficial": "No encontré una explicación para este detalle.",
+   "fuente": "sin",
+   "teoria": "Fruta y copa, al pie de un árbol. La Biblia empieza con la fruta que no se podía comer y llega a la última cena con una copa. Pusieron el comienzo y el final uno al lado del otro.",
+   "sospecha": 4,
+   "punto": [
+    0.2267,
+    0.764
+   ]
+  },
+  {
+   "id": "ave",
+   "nombre": "El pájaro del piso",
+   "zona": [
+    0.8333,
+    0.784,
+    0.0733,
+    0.0449
+   ],
+   "ve": "En la esquina de abajo un pájaro grande se agacha para comerse una bolita roja.",
+   "oficial": "No encontré una explicación para este detalle.",
+   "fuente": "sin",
+   "teoria": "Arriba todo es adorno y fiesta. Abajo hay uno comiendo lo que se cayó. Al lado, en el marco, dice «lecciones de inflaciones pasadas».",
+   "sospecha": 3,
+   "punto": [
+    0.8667,
+    0.774
+   ]
+  },
+  {
+   "id": "perro",
+   "nombre": "El perro flaco",
+   "zona": [
+    0.6683,
+    0.3583,
+    0.0667,
+    0.0499
+   ],
+   "ve": "En este círculo hay un animal que salta. Parece un perro, y se le marcan las costillas.",
+   "oficial": "No encontré una explicación para este detalle.",
+   "fuente": "sin",
+   "teoria": "Al otro lado del árbol, a la misma altura, está la vaca con la estrella. A ella le tocó el premio. A él se le ven los huesos. En la misma fiesta hay para unos y no hay para otros.",
+   "sospecha": 3
   },
   {
    "id": "poema",
@@ -288,6 +379,17 @@
     "letrero"
    ],
    "texto": "Las frases del marco se leen torciendo la cabeza. Ahí pusieron la inflación."
+  },
+  {
+   "id": "altar",
+   "nombre": "Lo que pusieron en la punta",
+   "ids": [
+    "atomo",
+    "velas",
+    "luna",
+    "copa"
+   ],
+   "texto": "Una vela, una luna y una copa quedaron abajo y a los lados. Arriba quedó un átomo."
   }
  ],
  "teoria": [
@@ -332,6 +434,27 @@
   [
    "Cada dibujo es una pista de un artículo",
    "https://x.com/TheEconomist/status/1869786301051900176"
+  ],
+  [
+   "Quién compró la parte de los Rothschild",
+   "https://www.axios.com/2026/03/17/economist-sale-rothschild-stephen-smith"
+  ]
+ ],
+ "internet": [
+  [
+   "El árbol que no es un árbol",
+   "Teoría",
+   "Dicen que es una menorá, el candelabro judío, disfrazada de pino. Las velas sí están, y ese año Janucá, la fiesta judía de las luces, cayó en la misma semana. De ahí esas páginas sacan un plan contra la Navidad. Esa última parte ya es culpar a una religión, y no tiene ninguna prueba."
+  ],
+  [
+   "¿Energía o bomba?",
+   "Teoría",
+   "Unos vieron en el átomo una celebración de la energía nueva. Otros, un aviso de guerra nuclear: ese año Rusia había amenazado con sus armas atómicas."
+  ],
+  [
+   "¿Es de los Rothschild?",
+   "Ya no",
+   "Es la teoría más repetida sobre esta revista. Esa familia sí tenía una parte, cerca del 27 %, y en marzo de 2026 se la vendió a un empresario de Canadá, Stephen Smith. El dueño más grande es Exor, la empresa de la familia italiana Agnelli. Muchas de esas teorías terminan culpando a los judíos de todo. Eso es odio viejo y aquí no lo ponemos."
   ]
  ]
 }

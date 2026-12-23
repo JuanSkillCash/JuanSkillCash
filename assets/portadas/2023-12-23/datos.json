@@ -70,17 +70,17 @@
   },
   {
    "id": "telefono",
-   "nombre": "El único que mira el celular",
+   "nombre": "El de la foto",
    "zona": [
     0.37,
     0.6392,
     0.0467,
     0.0549
    ],
-   "ve": "Un hombre de saco a rayas mira su teléfono, en plena fiesta.",
+   "ve": "Un hombre de saco a rayas tiene el celular en alto, como para tomarse una foto.",
    "oficial": "No encontré una explicación para este detalle.",
    "fuente": "sin",
-   "teoria": "Todos tienen algo en la mano: herramientas, vino, flores. Él tiene una pantalla, y es el único que no está en la sala.",
+   "teoria": "Los demás tienen algo de verdad en la mano: herramientas, vino, una flor. Él está viendo la fiesta por una pantalla, y tiene al lado al de los músculos de mentira.",
    "sospecha": 3,
    "punto": [
     0.3567,
@@ -90,6 +90,46 @@
     0.37,
     0.6242,
     0.0567
+   ]
+  },
+  {
+   "id": "traje",
+   "nombre": "Los músculos de mentira",
+   "zona": [
+    0.4433,
+    0.6142,
+    0.05,
+    0.0649
+   ],
+   "ve": "Al lado del árbol hay un hombre con el cuerpo blanco y lleno de músculos. La cara y las manos son de otro color: parece un disfraz.",
+   "oficial": "No encontré una explicación para este detalle.",
+   "fuente": "sin",
+   "teoria": "Los músculos son postizos, y justo al lado hay alguien tomando una foto. Es una red social completa en dos muñecos de plastilina.",
+   "sospecha": 4,
+   "clave": true,
+   "punto": [
+    0.47,
+    0.6242
+   ]
+  },
+  {
+   "id": "safari",
+   "nombre": "El de los binóculos",
+   "zona": [
+    0.695,
+    0.4719,
+    0.04,
+    0.1099
+   ],
+   "ve": "Un hombre vestido de explorador, con sombrero grande, mira por unos binóculos.",
+   "oficial": "«De safari en Sudán del Sur» es uno de los artículos.",
+   "fuente": "titular",
+   "teoria": "Trae unos binóculos para ver muy lejos y está metido en una sala. Los apunta para el lado de la ventana, justo donde está el que mira desde afuera. Se están mirando los dos y nadie más se dio cuenta.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.68,
+    0.4994
    ]
   },
   {
@@ -186,6 +226,21 @@
    ]
   },
   {
+   "id": "martillo",
+   "nombre": "El martillo",
+   "zona": [
+    0.2067,
+    0.6067,
+    0.0217,
+    0.0187
+   ],
+   "ve": "El que está sentado junto al fuego tiene en la mano un martillo de madera, como el de las subastas.",
+   "oficial": "Encaja con «El precio de una ballena»: con ese martillo se cierra una venta.",
+   "fuente": "probable",
+   "teoria": "Está sentado encima de la cola de la ballena, con el martillo en la mano. Ya no la persigue nadie con un arpón. Ahora le ponen precio.",
+   "sospecha": 4
+  },
+  {
    "id": "roja",
    "nombre": "La cola roja",
    "zona": [
@@ -264,6 +319,25 @@
    ]
   },
   {
+   "id": "vinos",
+   "nombre": "El vino y la leña",
+   "zona": [
+    0.5967,
+    0.4644,
+    0.0633,
+    0.0424
+   ],
+   "ve": "En la pared hay un mueble lleno de botellas de vino, pegado a la leña.",
+   "oficial": "«El calentamiento global y el vino» es uno de los artículos.",
+   "fuente": "titular",
+   "teoria": "El vino necesita frío y la leña es para dar calor. Los guardaron juntos, uno al lado del otro. Es el problema completo en una sola pared.",
+   "sospecha": 3,
+   "punto": [
+    0.61,
+    0.4794
+   ]
+  },
+  {
    "id": "angel",
    "nombre": "El ángel serio",
    "zona": [
@@ -329,6 +403,17 @@
     "herramientas"
    ],
    "texto": "Un tractor de juguete, una pantalla y unas herramientas. Las máquinas ya estaban en la sala."
+  },
+  {
+   "id": "miradas",
+   "nombre": "Los que miran",
+   "ids": [
+    "safari",
+    "ventana",
+    "telefono",
+    "angel"
+   ],
+   "texto": "Uno con binóculos, uno desde afuera, uno por el celular y uno desde arriba. Cada cual ve una fiesta distinta."
   }
  ],
  "teoria": [
@@ -351,7 +436,8 @@
  ],
  "otra_cara": [
   "Para ser justos: la portada es un juego de Navidad para encontrar los artículos, y lo de la ventana puede ser simplemente un muñeco de nieve, que en Navidad no es nada raro.",
-  "Las ballenas, el león y los pingüinos salen de artículos que están en la lista de arriba. No son un código secreto. Lo interesante es dónde decidieron poner a cada uno."
+  "Las ballenas, el león y los pingüinos salen de artículos que están en la lista de arriba. No son un código secreto. Lo interesante es dónde decidieron poner a cada uno.",
+  "Buscamos en internet y no encontramos teorías sobre esta portada. Casi todo lo que aparece habla de la anual de 2024. Por eso lo de aquí es lectura nuestra."
  ],
  "fuentes": [
   [

@@ -18,8 +18,8 @@
     0.0574
    ],
    "ve": "En el casco del astronauta se reflejan tres jóvenes. No tienen casco ni traje. Están de pie, como si nada.",
-   "oficial": "No encontré una explicación para este detalle.",
-   "fuente": "sin",
+   "oficial": "Encaja con «Un ensayo sobre ser niña», otro de los artículos.",
+   "fuente": "probable",
    "teoria": "Él está forrado de pies a cabeza y ellos respiran tranquilos. Una de dos: o ese planeta no es peligroso, o el que está en peligro no lo sabe. En plena pandemia, con medio mundo de tapabocas, pusieron al protegido mirando a los que no se cuidan.",
    "sospecha": 5,
    "clave": true,
@@ -51,7 +51,8 @@
     0.5033,
     0.437,
     0.16
-   ]
+   ],
+   "redes": "Días antes el Vaticano había puesto un astronauta en su pesebre. En internet los juntaron: dijeron que era el mismo mensaje, dado dos veces."
   },
   {
    "id": "escape",
@@ -79,6 +80,23 @@
    ]
   },
   {
+   "id": "mosquito",
+   "nombre": "El mosquito",
+   "zona": [
+    0.22,
+    0.784,
+    0.0183,
+    0.0125
+   ],
+   "ve": "En el brazo hay un mosquito. Es tan pequeño que parece una mancha.",
+   "oficial": "«El impacto de la malaria en el mundo» es uno de los artículos, y la malaria la pega un mosquito.",
+   "fuente": "probable",
+   "teoria": "Lleva un traje que lo protege de todo el espacio y se le pegó un mosquito. En el año en que algo invisible paró el mundo, escondieron en el brazo al animal que más gente mata.",
+   "sospecha": 5,
+   "redes": "Una página lo encontró esa misma semana y lo puso en su lista de detalles escondidos.",
+   "clave": true
+  },
+  {
    "id": "piedra",
    "nombre": "La piedra blanca",
    "zona": [
@@ -96,7 +114,8 @@
    "punto": [
     0.4367,
     0.7441
-   ]
+   ],
+   "redes": "El astronauta del pesebre también llevaba algo en la mano, una bola que era la Luna. Por eso mucha gente comparó las dos imágenes."
   },
   {
    "id": "camuflaje",
@@ -168,6 +187,21 @@
    ]
   },
   {
+   "id": "medalla",
+   "nombre": "La cara de la medalla",
+   "zona": [
+    0.3917,
+    0.9014,
+    0.035,
+    0.0312
+   ],
+   "ve": "En la parte de abajo del traje hay una medalla de metal con una cara.",
+   "oficial": "Debe ser Erasmo, un pensador de hace 500 años. «Elogio de Erasmo» es uno de los artículos.",
+   "fuente": "probable",
+   "teoria": "El libro más famoso de Erasmo se llama «Elogio de la locura». Lo lleva puesto el que se va del planeta.",
+   "sospecha": 4
+  },
+  {
    "id": "corea",
    "nombre": "El parche de Corea",
    "zona": [
@@ -184,6 +218,27 @@
    "punto": [
     0.6133,
     0.829
+   ]
+  },
+  {
+   "id": "codigo",
+   "nombre": "El cuadro del brazo",
+   "zona": [
+    0.8417,
+    0.8901,
+    0.04,
+    0.0337
+   ],
+   "ve": "Debajo del gorro hay un cuadro negro con líneas blancas, como un laberinto.",
+   "oficial": "No encontré una explicación para este detalle.",
+   "fuente": "sin",
+   "teoria": "Una manga lleva un dibujo para engañar y la otra lleva este, que parece una clave. Las dos dicen algo y ninguna trae la traducción.",
+   "sospecha": 4,
+   "redes": "Dicen que es un código QR escondido. Lo ampliamos y no parece: son líneas, y no se le ven los cuadros que llevan esos códigos en las esquinas.",
+   "clave": true,
+   "punto": [
+    0.8417,
+    0.9014
    ]
   },
   {
@@ -305,6 +360,18 @@
     "corea"
    ],
    "texto": "Una piedra que pulió el agua, un dibujo para engañar y una bandera que no esperabas."
+  },
+  {
+   "id": "traje",
+   "nombre": "Lo que lleva encima",
+   "ids": [
+    "mosquito",
+    "medalla",
+    "codigo",
+    "camuflaje",
+    "corea"
+   ],
+   "texto": "Un mosquito, una cara, una clave, un engaño y una bandera. El traje dice más que el que va adentro."
   }
  ],
  "teoria": [
@@ -341,6 +408,31 @@
   [
    "Cada dibujo es una pista de un artículo",
    "https://x.com/TheEconomist/status/1869786301051900176"
+  ],
+  [
+   "El astronauta del pesebre",
+   "https://hyperallergic.com/609300/why-is-there-an-astronaut-in-this-years-vatican-nativity/"
+  ],
+  [
+   "La lista de detalles escondidos",
+   "https://zonadeguerrawarzone1.wordpress.com/2020/12/22/imagen-de-la-portada-de-la-revista-the-economist-algo-parecido-a-lo-que-puso-el-vaticano-en-el-belen-un-astronauta-con-un-objeto-en-la-mano/"
+  ]
+ ],
+ "internet": [
+  [
+   "El astronauta del Vaticano",
+   "Teoría",
+   "Unos días antes, el Vaticano puso en su pesebre un astronauta de cerámica con la Luna en la mano. Luego salió esta portada, con otro astronauta que lleva algo blanco en la mano. Dijeron que era una señal repetida. Las figuras del pesebre son de los años sesenta y setenta: las hicieron en una escuela de cerámica, y el astronauta es por la llegada a la Luna."
+  ],
+  [
+   "El código QR",
+   "No parece",
+   "Circuló que el cuadro negro de la manga es un código que se puede leer con el celular. Al ampliarlo son líneas, como un laberinto, y no se le ven los cuadros que llevan esos códigos en las esquinas."
+  ],
+  [
+   "Las caras del desierto",
+   "Teoría",
+   "También dicen que en las piedras del fondo se ve la cara de Erasmo. Nosotros no la vimos. La cara que sí está es la de la medalla."
   ]
  ]
 }

@@ -305,7 +305,7 @@
     0.0283,
     0.035
    ],
-   "ve": "En la ventana de la camioneta de la derecha, casi en el borde, parece asomarse una cara.",
+   "ve": "En la ventana de la camioneta de la derecha, casi en el borde, se ve la cara de un hombre. Mira hacia afuera.",
    "oficial": "Lo más probable es que sea alguien que iba pasando, o un reflejo.",
    "fuente": "sin",
    "teoria": "Sería la única persona de verdad que se deja ver en toda la portada, y está casi por fuera de la imagen. Alguien observa la escena y casi nadie lo nota.",
@@ -315,6 +315,21 @@
     0.7662,
     0.0467
    ]
+  },
+  {
+   "id": "comfort",
+   "nombre": "Lo que dice el taxi",
+   "zona": [
+    0.7767,
+    0.9587,
+    0.0867,
+    0.0125
+   ],
+   "ve": "Atrás, en el baúl, se alcanza a leer «LPG COMFORT».",
+   "oficial": "Es el nombre del carro: un Toyota Comfort que anda con gas. Es el taxi clásico de Hong Kong.",
+   "fuente": "probable",
+   "teoria": "«Comfort» quiere decir comodidad, y también consuelo. Los letreros venden lo mismo: playa, sauna, vino, golf. Y el que se llama «comodidad» está parado en medio de la calle, con el freno puesto.",
+   "sospecha": 4
   },
   {
    "id": "chinos",
@@ -355,6 +370,26 @@
     0.7833,
     0.4375,
     0.0933
+   ]
+  },
+  {
+   "id": "finlandes",
+   "nombre": "El tercer sauna",
+   "zona": [
+    0.04,
+    0.0175,
+    0.04,
+    0.0175
+   ],
+   "ve": "En la esquina de arriba hay un letrero azul, cortado. Se leen dos letras, 蘭浴. Completo diría «baño finlandés», que es un sauna.",
+   "oficial": "Es un letrero de la calle. Encaja con «La iglesia del calor», un artículo de la edición.",
+   "fuente": "probable",
+   "teoria": "Con este ya van tres saunas en la misma calle: este, el de atrás en chino y el grande en inglés. Uno puede ser casualidad. Tres ya es una calle entera diciéndote que hace calor.",
+   "sospecha": 3,
+   "recorte": [
+    0.0567,
+    0.0375,
+    0.0567
    ]
   },
   {
@@ -665,6 +700,31 @@
   [
    "Los neones de Hong Kong",
    "https://www.nbcnews.com/news/world/lights-are-going-hong-kongs-iconic-neon-signs-rcna134656"
+  ],
+  [
+   "Uno de los análisis en YouTube",
+   "https://www.youtube.com/watch?v=CEwgFPgbaGY"
+  ],
+  [
+   "Quién compró la parte de los Rothschild",
+   "https://www.axios.com/2026/03/17/economist-sale-rothschild-stephen-smith"
+  ]
+ ],
+ "internet": [
+  [
+   "La que completa la anual",
+   "Teoría",
+   "En YouTube ya hay varios análisis de esta portada. Uno de ellos la conecta con la portada anual de 2027 y con la inteligencia artificial, como si las dos contaran la misma historia."
+  ],
+  [
+   "La guerra contra la Navidad",
+   "Teoría",
+   "En Estados Unidos hay gente que dice que cambiar «Christmas» por «Holiday» es una forma de borrar la Navidad. La revista imprime las dos: una palabra para allá y la otra para el Reino Unido."
+  ],
+  [
+   "¿Es de los Rothschild?",
+   "Ya no",
+   "Es la teoría más repetida sobre esta revista. Esa familia sí tenía una parte, cerca del 27 %, y en marzo de 2026 se la vendió a un empresario de Canadá, Stephen Smith. El dueño más grande es Exor, la empresa de la familia italiana Agnelli. Muchas de esas teorías terminan culpando a los judíos de todo. Eso es odio viejo y aquí no lo ponemos."
   ]
  ]
 }

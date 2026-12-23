@@ -70,7 +70,7 @@
    "ve": "A la derecha vuelan cinco pájaros pequeñitos. En la mitad hay uno que no es pájaro: es un avión.",
    "oficial": "No encontré una explicación para este detalle.",
    "fuente": "sin",
-   "teoria": "Es del mismo color y del mismo tamaño que los pájaros. Vuela bajito, cerca de la ciudad. Hay que acercarse mucho para darse cuenta de que algo de metal viene escondido entre los pájaros.",
+   "teoria": "Es del mismo color que los pájaros y apenas un poco más grande. Vuela bajito, cerca de la ciudad. Hay que acercarse mucho para darse cuenta de que algo de metal viene escondido entre los pájaros.",
    "sospecha": 5,
    "clave": true,
    "punto": [
@@ -104,6 +104,26 @@
    ]
   },
   {
+   "id": "colores",
+   "nombre": "Azul y amarillo",
+   "zona": [
+    0.2933,
+    0.6679,
+    0.05,
+    0.0549
+   ],
+   "ve": "La sombra de la iglesia está pintada de un azul apagado, y algunos bordes son amarillos.",
+   "oficial": "Es la luz de la tarde.",
+   "fuente": "probable",
+   "teoria": "Azul y amarillo son los colores de la bandera de Ucrania. Dos meses después medio mundo puso esos dos colores en su foto de perfil.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.2933,
+    0.6941
+   ]
+  },
+  {
    "id": "tren",
    "nombre": "El tren",
    "zona": [
@@ -113,7 +133,7 @@
     0.0225
    ],
    "ve": "Un tren de vapor cruza un puente alto. Va saliendo hacia la derecha.",
-   "oficial": "«Asesinato del Orient Express» es uno de los artículos.",
+   "oficial": "La revista contó que los trenes de esta portada salen de «Asesinato del Orient Express», uno de los artículos.",
    "fuente": "titular",
    "teoria": "Sale de la ciudad, no entra. Dos meses después, millones de personas salieron de Ucrania, y muchísimas lo hicieron en tren.",
    "sospecha": 5,
@@ -183,9 +203,9 @@
     0.0112
    ],
    "ve": "Otro artículo se llama «Murder of the Orient Express»: el asesinato del Orient Express.",
-   "oficial": "Habla del famoso tren y juega con la novela de Agatha Christie.",
+   "oficial": "Es un artículo sobre las vías de tren que unían el Medio Oriente y que hoy están destruidas. El nombre juega con la novela de Agatha Christie.",
    "fuente": "titular",
-   "teoria": "En la novela el asesinato es «en» el tren. Aquí dice «del» tren. El muerto no es un pasajero, es el tren que unía a Europa de lado a lado.",
+   "teoria": "En la novela el asesinato es «en» el tren. Aquí dice «del» tren. El muerto no es un pasajero, es el tren que unía a los países. Y está dibujado saliendo de Kiev.",
    "sospecha": 4,
    "punto": [
     0.9233,
@@ -220,6 +240,25 @@
     0.25,
     0.2772,
     0.0933
+   ]
+  },
+  {
+   "id": "cruces",
+   "nombre": "Las cruces",
+   "zona": [
+    0.3967,
+    0.4644,
+    0.025,
+    0.03
+   ],
+   "ve": "En las puntas de las torres hay varias cruces. Esta es la más alta.",
+   "oficial": "Es una iglesia ortodoxa.",
+   "fuente": "probable",
+   "teoria": "Rusos y ucranianos comparten esa religión. Ese mismo año Putin la usó como una de sus razones para decir que son un solo pueblo. La cruz también estaba en la pelea.",
+   "sospecha": 3,
+   "punto": [
+    0.3967,
+    0.4569
    ]
   },
   {
@@ -315,7 +354,9 @@
  ],
  "otra_cara": [
   "Para ser justos: en diciembre de 2021 ya se hablaba en todas partes de los soldados rusos en la frontera. No hacía falta ningún secreto para pensar en Ucrania, y la revista traía un ensayo sobre eso.",
-  "El borde de hojas es un truco normal para darle profundidad a un paisaje, y el avión puede estar ahí por otro artículo. La revista no dice qué iglesia es: lo decimos por la forma."
+  "El borde de hojas es un truco normal para darle profundidad a un paisaje, y el avión puede estar ahí por otro artículo. La revista no dice qué iglesia es: lo decimos por la forma.",
+  "Hay un dato que va en contra de la teoría. En noviembre de 2021 la revista sacó su guía para 2022 y no esperaba la invasión. El editor de esa guía, Tom Standage, lo reconoció después: «no creíamos que Rusia fuera a invadir Ucrania».",
+  "La portada completa era un dibujo en tres partes, y aquí se ve una sola. Buscamos teorías en internet sobre ella y no encontramos: lo de aquí es lectura nuestra."
  ],
  "fuentes": [
   [
@@ -337,6 +378,14 @@
   [
    "Cada dibujo es una pista de un artículo",
    "https://x.com/TheEconomist/status/1869786301051900176"
+  ],
+  [
+   "El editor reconoce que no lo vieron venir",
+   "https://www.rnz.co.nz/national/programmes/afternoons/audio/2018874712/tom-standage-on-what-lies-ahead-in-2023"
+  ],
+  [
+   "Los trenes y el dibujo en tres partes",
+   "https://milled.com/the-economist-ie/inside-our-christmas-double-issue-psJF3mPWwsDj5IaK"
   ]
  ]
 }

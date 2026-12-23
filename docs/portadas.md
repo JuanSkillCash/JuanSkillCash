@@ -19,7 +19,7 @@ Comunidad (menú lateral), página `/herramientas/portadas`. Es pública.
 3. `datos.json`, copiando la forma de una existente. `zona` = `[centro x, centro y, radio x, radio y]` como fracción de la imagen (0 a 1).
    Opcionales: `punto` (dónde va el botón si el centro tapa letras), `recorte` = `[x, y, radio]` (la miniatura), `mercado` (Ojo de trader),
    `clave` (las del recorrido; el orden de la lista es el del recorrido).
-   `redes` = caja "Lo que dicen en internet", y para la portada entera `internet` = lista de `[título, "Teoría" | "Falso", texto]`.
+   `redes` = caja "Lo que dicen en internet", y para la portada entera `internet` = lista de `[título, estado, texto]` ("Teoría", "Falso" en rojo, o algo corto como "Ya no", "No pasó", "Otra portada").
 4. Sumarla a `indice.json` (si es especial, con `"tipo"`: `anual` o `navidad`; un tipo nuevo se agrega en `ESPECIAL` de `portadas.js`). No hay que tocar código ni correr `build_pages.py`.
 5. Probar en 1400 y 390 px, abriendo cada pista: que el círculo encierre lo que dice el texto. Mirar cada objeto AMPLIADO antes de ponerle nombre: una "bota" de la primera portada era un celular viejo de tapita y lo notó Juan.
 
@@ -33,6 +33,7 @@ Una portada especial sale en su montón y en el de su mes. No volver a poner pí
 
 - Tres capas SIEMPRE separadas: lo que se ve (solo hechos), la explicación oficial y la teoría. `fuente`: `titular` = lo dice la portada;
   `probable` = hay un artículo de esa edición que encaja; `sin` = no se encontró (y se dice así, no se inventa).
+- **Navidad también va a fondo** (23-dic-2026, pedido de Juan): las 8 llevan `redes` / `internet` cuando en internet se habló de ellas. De 2019, 2021 y 2023 no se encontraron teorías: se dice en `otra_cara`, no se inventan.
 - **La anual va a fondo** (23-dic-2026, pedido de Juan): además de las tres capas lleva las teorías que ya circulan en internet, de TODA la portada y no solo de los personajes.
   Van en su propia caja, diciendo quién las cuenta y con enlace en `fuentes`; si una es falsa, se dice. Los nombres de los líderes los puso la gente, no la revista. Si no se encontró a nadie que hablara de un dibujo, se dice así.
 - La teoría va en condicional o como pregunta cuando habla de personas o empresas reales: nunca acusar de un delito ni inventar un hecho.

@@ -14,7 +14,7 @@
   "edicion": "Edición doble de Navidad",
   "fecha": "19 de diciembre de 2026 al 1 de enero de 2027",
   "imagen": "/assets/portadas/2026-12-19/portada.webp",
-  "pistas": 31,
+  "pistas": 33,
   "tipo": "navidad"
  },
  {
@@ -423,7 +423,7 @@
   "edicion": "Edición doble de Navidad",
   "fecha": "20 de diciembre de 2025 al 2 de enero de 2026",
   "imagen": "/assets/portadas/2025-12-20/portada.webp",
-  "pistas": 14,
+  "pistas": 18,
   "tipo": "navidad"
  },
  {
@@ -432,7 +432,7 @@
   "edicion": "Edición doble de Navidad",
   "fecha": "21 de diciembre de 2024 al 3 de enero de 2025",
   "imagen": "/assets/portadas/2024-12-21/portada.webp",
-  "pistas": 13,
+  "pistas": 17,
   "tipo": "navidad"
  },
  {
@@ -441,7 +441,7 @@
   "edicion": "Edición doble de Navidad",
   "fecha": "23 de diciembre de 2023 al 5 de enero de 2024",
   "imagen": "/assets/portadas/2023-12-23/portada.webp",
-  "pistas": 14,
+  "pistas": 18,
   "tipo": "navidad"
  },
  {
@@ -450,7 +450,7 @@
   "edicion": "Edición doble de Navidad",
   "fecha": "24 de diciembre de 2022 al 6 de enero de 2023",
   "imagen": "/assets/portadas/2022-12-24/portada.webp",
-  "pistas": 13,
+  "pistas": 18,
   "tipo": "navidad"
  },
  {
@@ -459,7 +459,7 @@
   "edicion": "Edición doble de Navidad",
   "fecha": "18 al 31 de diciembre de 2021",
   "imagen": "/assets/portadas/2021-12-18/portada.webp",
-  "pistas": 11,
+  "pistas": 13,
   "tipo": "navidad"
  },
  {
@@ -468,7 +468,7 @@
   "edicion": "Edición doble de Navidad",
   "fecha": "19 de diciembre de 2020 al 1 de enero de 2021",
   "imagen": "/assets/portadas/2020-12-19/portada.webp",
-  "pistas": 12,
+  "pistas": 15,
   "tipo": "navidad"
  },
  {
@@ -477,7 +477,7 @@
   "edicion": "Edición doble de Navidad",
   "fecha": "21 de diciembre de 2019 al 3 de enero de 2020",
   "imagen": "/assets/portadas/2019-12-21/portada.webp",
-  "pistas": 12,
+  "pistas": 14,
   "tipo": "navidad"
  }
 ]
