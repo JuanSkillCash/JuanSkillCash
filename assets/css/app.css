@@ -5596,7 +5596,7 @@ body:has(.sidebar.mobile-open) #pwaInstallBtn{display:none !important}
 .guarida-unlocked .guarida-tool:not(.guarida-soon) .g-off{display:none}
 .guarida-unlocked .guarida-tool:not(.guarida-soon) .tool-card-btn{background:var(--accent);color:#000;border-color:var(--accent)}
 .guarida-unlocked .guarida-tool:not(.guarida-soon) .g-tag{border-color:#27ae60;background:#2ecc71;color:#06220f}
-/* pantallas internas (Laboratorio Submarino y sus 2 cajas): se ve una sola a la vez */
+/* pantallas internas (Laboratorio Submarino y sus 3 cajas): se ve una sola a la vez */
 /* una seccion por tiburon (22-dic-2026, Juan: "todo separadito"): encabezado con el tiburon, su volumen y una linea de su color */
 /* cabecera "franjas" (22-dic-2026, Juan escogio la 13C entre 20 propuestas): a la izquierda el texto, y siete franjas inclinadas bajo el agua, una por
    tiburon, con su volumen y sus herramientas. El tiburon nada RECORTADO por su franja (clip-path) y la linea divisoria (::after) va SIEMPRE encima:
@@ -5702,6 +5702,8 @@ body:has(.sidebar.mobile-open) #pwaInstallBtn{display:none !important}
 .gz-vol b{display:block;font-size:19px;line-height:1.25;color:var(--white);font-variant-numeric:tabular-nums}
 .gz-vol span{font-size:12.5px;color:var(--muted2)}
 .guarida-unlocked .guarida-tool.guarida-prueba .g-tag{color:var(--white);border-color:color-mix(in srgb,var(--gold) 55%,transparent);background:color-mix(in srgb,var(--gold) 16%,transparent)}
+.guarida-unlocked .guarida-tool.guarida-nofunciono .g-tag{color:var(--white);border-color:color-mix(in srgb,var(--red) 65%,transparent);background:color-mix(in srgb,var(--red) 20%,transparent)}
+.guarida-unlocked .guarida-tool.guarida-nofunciono .tool-card-btn,
 .guarida-unlocked .guarida-tool.guarida-prueba .tool-card-btn{background:transparent;color:var(--white);border-color:var(--accent);box-shadow:none}
 @media(max-width:640px){
   .gz-head{grid-template-columns:84px minmax(0,1fr);gap:6px 12px}
@@ -6156,7 +6158,8 @@ html.g3d-on[data-tono="claro"] :is(#topbarBackBtn,.price-ticker-track,.exchange-
 .guarida-tool:is(.guarida-soon,.guarida-prueba).tc-premium .tool-card-btn{padding:6px 10px;font-size:11px;box-shadow:none}
 .guarida-unlocked .guarida-tool.guarida-prueba.tc-premium .tool-card-btn{padding:7px 14px;font-size:12px;max-width:122px;border-radius:14px;white-space:normal;text-wrap:balance}
 /* "En construccion" ya lo dice el boton: la etiqueta repetida no se muestra. En el Laboratorio ("EN PRUEBAS") si, sobre la miniatura */
-.guarida-tool.tc-premium .tool-card-tag{grid-area:1/1/-1/2;align-self:center;justify-self:center;z-index:2;margin:60px 14px 0 0;padding:1px 8px;font-size:8.5px;line-height:13px}
+.guarida-tool.tc-premium .tool-card-tag{grid-area:1/1/-1/2;align-self:center;justify-self:center;z-index:2;margin:60px 14px 0 0;padding:1px 8px;font-size:8.5px;line-height:13px;background:color-mix(in srgb,var(--gold) 25%,var(--caja,var(--bg)))}
+.guarida-grid .guarida-tool.guarida-nofunciono .tool-card-tag{background:color-mix(in srgb,var(--red) 38%,var(--caja,var(--bg)))}
 :is(.guarida-soon,.guarida-prueba).tc-premium .tool-card-tag{display:none}
 .guarida-tool.tc-premium .tool-card-actions{top:6px;right:8px}
 .guarida-tool .tool-card-actions::after{content:none}
