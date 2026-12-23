@@ -416,28 +416,6 @@
   "Para ser justos: esta revista critica a Putin abiertamente y lo dice en el título. No necesita esconderlo. Y es una foto real, no un dibujo: la chimenea, la cortina o las rejillas pueden ser pura casualidad.",
   "Tampoco todo está en ruinas. El banco central ruso dice que la economía siguió creciendo en la segunda mitad de 2026 y que casi no hay desempleo."
  ],
- "predicciones": [
-  {
-   "texto": "Rusia vuelve a subir su tasa de interés, que hoy está en 14 %.",
-   "limite": "2027-06-30",
-   "estado": "pendiente"
-  },
-  {
-   "texto": "Europa aprueba entregarle a Ucrania el dinero ruso congelado. En diciembre de 2026 Ucrania dejó esa petición en pausa.",
-   "limite": "2027-12-31",
-   "estado": "pendiente"
-  },
-  {
-   "texto": "Cripto: la red de Bitcoin activa un cambio para protegerse de un ataque al cifrado.",
-   "limite": "2027-12-31",
-   "estado": "pendiente"
-  },
-  {
-   "texto": "Un país destruye o deja sin servicio el satélite de otro y lo reconoce.",
-   "limite": "2027-12-31",
-   "estado": "pendiente"
-  }
- ],
  "fuentes": [
   [
    "Resumen de la edición",

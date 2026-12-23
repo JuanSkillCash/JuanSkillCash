@@ -644,41 +644,6 @@
   "Para ser justos: en Navidad la revista juega a esconder en la portada los artículos de la edición. En 2024 ella misma retó a sus lectores a encontrarlos todos. Por eso aquí siempre ves la explicación oficial antes de la teoría.",
   "Un detalle que no pudimos dejar pasar: diez días antes de esta edición publicó un artículo llamado «Por qué esta es la edad de oro de las teorías de conspiración»."
  ],
- "predicciones": [
-  {
-   "texto": "Bolsa: el S&P 500 cae 20 % o más desde su punto más alto en algún momento de 2027.",
-   "pistas": [
-    "freno"
-   ],
-   "limite": "2027-12-31",
-   "estado": "pendiente"
-  },
-  {
-   "texto": "Trabajo: un país del G20 empieza a pagarle a la gente por los empleos que se pierden con la inteligencia artificial.",
-   "pistas": [
-    "titulares"
-   ],
-   "limite": "2027-12-31",
-   "estado": "pendiente"
-  },
-  {
-   "texto": "Cripto: Vanguard lanza su propio fondo de Bitcoin. Hasta ahora ha dicho que no piensa hacerlo.",
-   "pistas": [
-    "vanguard"
-   ],
-   "limite": "2027-12-31",
-   "estado": "pendiente"
-  },
-  {
-   "texto": "Hong Kong: su dólar se sale de la banda en la que lo mantienen, entre 7,75 y 7,85 por dólar de Estados Unidos.",
-   "pistas": [
-    "taxi",
-    "esqueleto"
-   ],
-   "limite": "2027-12-31",
-   "estado": "pendiente"
-  }
- ],
  "fuentes": [
   [
    "Resumen de la edición",

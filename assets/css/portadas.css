@@ -111,12 +111,6 @@
 .pt-caja p{margin:0;font-size:14.5px;line-height:1.65;color:var(--muted2)}
 .pt-caja p+p{margin-top:10px}
 .pt-actos .pt-caja:last-child{border-color:color-mix(in srgb,var(--red) 60%,transparent)}
-.pt-predi{list-style:none;margin:0;padding:0;display:grid;gap:10px}
-.pt-predi li{display:grid;grid-template-columns:auto 1fr auto;gap:6px 16px;align-items:center;padding:14px 17px}
-.pt-estado{font-size:12.5px;font-weight:700;padding:4px 11px;border-radius:99px;border:1px solid var(--gold);color:var(--gold)}
-.pt-estado.es-cumplida{border-color:var(--green);color:var(--green)}
-.pt-estado.es-fallida{border-color:var(--red);color:var(--red)}
-.pt-limite{font-size:13px;color:var(--muted);white-space:nowrap}
 .pt-pie{font-size:12.5px;line-height:1.65;color:var(--muted);margin:4px 6px 24px}
 .pt-pie a{color:var(--accent)}
 .pt-archivo{display:flex;gap:10px;overflow-x:auto;padding-bottom:12px;margin-bottom:6px;scrollbar-width:thin}
@@ -165,9 +159,6 @@
   .pt-claves{display:none} /* en celular las mismas pistas estan abajo, en los recortes */
   .pt-bloque{padding:20px 16px}
   .pt-actos{grid-template-columns:minmax(0,1fr)}
-  .pt-predi li{grid-template-columns:auto 1fr}
-  .pt-predi li p{grid-column:1/-1;grid-row:2}
-  .pt-limite{text-align:right}
 }
 @media(max-width:540px){
   .pt-b-todo span{display:none}

@@ -323,28 +323,6 @@
   "Para ser justos: una revista semanal tiene dibujantes que trabajan en horas, y los rumores contra Huang venían de antes. No hay ninguna prueba de que alguien planeara la caída para comprar barato.",
   "Y la portada falló como aviso de corto plazo: varios inversionistas la tomaron como señal de que lo peor ya había pasado, y el 23 de noviembre Nvidia subió 31 % en un día. Después lo volvió a perder."
  ],
- "predicciones": [
-  {
-   "texto": "Nvidia vuelve a su récord de octubre de 2026.",
-   "limite": "2027-12-31",
-   "estado": "pendiente"
-  },
-  {
-   "texto": "Una empresa grande de inteligencia artificial quiebra o la venden de urgencia.",
-   "limite": "2027-12-31",
-   "estado": "pendiente"
-  },
-  {
-   "texto": "El Congreso de Estados Unidos cita a declarar a alguien de Nvidia por los chips que llegaron a China.",
-   "limite": "2027-12-31",
-   "estado": "pendiente"
-  },
-  {
-   "texto": "Llegan los primeros submarinos de Estados Unidos a la base de Australia.",
-   "limite": "2027-12-31",
-   "estado": "pendiente"
-  }
- ],
  "fuentes": [
   [
    "Resumen de la edición",

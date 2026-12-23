@@ -26,8 +26,8 @@ Comunidad (menú lateral), página `/herramientas/portadas`. Es pública.
 - Tres capas SIEMPRE separadas: lo que se ve (solo hechos), la explicación oficial y la teoría. `fuente`: `titular` = lo dice la portada;
   `probable` = hay un artículo de esa edición que encaja; `sin` = no se encontró (y se dice así, no se inventa).
 - La teoría va en condicional o como pregunta cuando habla de personas o empresas reales: nunca acusar de un delito ni inventar un hecho.
-- Las predicciones deben poder comprobarse, con fecha límite. `estado`: `pendiente`, `cumplida` o `fallida`. Al vencer, se marca lo que pasó,
-  también cuando falla.
+- **Sin predicciones** (23-dic-2026, pedido de Juan): había una sección "¿Se va a cumplir?" con pronósticos escritos por nosotros y no le gustó, porque no
+  salen de ninguna revista. Se quitó de todas las portadas; no volver a ponerla.
 - Los datos (cifras, fechas) llevan su fuente en `fuentes`. No enlazar sitios que regalan la revista.
 - El crédito a la revista y "no son hechos comprobados ni consejos de inversión" (pie de la página) no se quitan.
 - El rojo aquí significa "pista" (círculo e hilo). El voto de cada quien se guarda solo en su navegador (`skc-portada-<fecha>`).

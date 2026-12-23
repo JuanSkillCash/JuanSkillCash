@@ -338,28 +338,6 @@
   "Para ser justos: una portada con un robot y una esponja también puede ser solo un chiste. Y los dedos en punta se ven bonitos en un dibujo brillante, aunque nadie los fabrique así.",
   "Además falta mucho. Tesla quería hacer 5.000 robots y ha hecho unos cientos, y no encontré una entrega comprobada de un robot que de verdad haga los oficios de una casa."
  ],
- "predicciones": [
-  {
-   "texto": "Una empresa grande entrega robots con forma humana para hacer oficios en casas, con clientes comprobados.",
-   "limite": "2027-12-31",
-   "estado": "pendiente"
-  },
-  {
-   "texto": "Tesla vende su robot Optimus a compradores de afuera, como prometió para finales de 2027.",
-   "limite": "2027-12-31",
-   "estado": "pendiente"
-  },
-  {
-   "texto": "Un país aprueba una ley o un impuesto para los robots que reemplazan trabajadores.",
-   "limite": "2027-12-31",
-   "estado": "pendiente"
-  },
-  {
-   "texto": "Jensen Huang termina 2027 como jefe de Nvidia.",
-   "limite": "2027-12-31",
-   "estado": "pendiente"
-  }
- ],
  "fuentes": [
   [
    "Resumen de la edición",

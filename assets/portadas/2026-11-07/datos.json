@@ -311,28 +311,6 @@
   "Para ser justos: es un chiste bastante directo. Ola azul, tabla roja y un político que se cae. La revista escribió que la derrota es una oportunidad para Estados Unidos, así que no esconde lo que piensa.",
   "Y un presidente que pierde el Congreso no pierde el poder. Sigue firmando órdenes, vetando leyes y mandando al ejército. Dos semanas después estaba reunido con Xi y con Putin."
  ],
- "predicciones": [
-  {
-   "texto": "La Cámara de Representantes abre un juicio político contra Trump.",
-   "limite": "2027-12-31",
-   "estado": "pendiente"
-  },
-  {
-   "texto": "Trump veta al menos cinco leyes del nuevo Congreso.",
-   "limite": "2027-12-31",
-   "estado": "pendiente"
-  },
-  {
-   "texto": "Un republicano conocido anuncia que quiere ser presidente en 2028 sin el apoyo de Trump.",
-   "limite": "2027-12-31",
-   "estado": "pendiente"
-  },
-  {
-   "texto": "Trump termina 2027 en la presidencia.",
-   "limite": "2027-12-31",
-   "estado": "pendiente"
-  }
- ],
  "fuentes": [
   [
    "La portada y las elecciones",
