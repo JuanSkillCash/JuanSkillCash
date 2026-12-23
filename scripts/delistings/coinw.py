@@ -7,127 +7,188 @@ tickers en MAYUSCULA justo despues de "Delisting of" ("Delisting of QNT, PANW, .
 Perpetual Futures", "Announcement on the Delisting of the ULTIMA Trading Pair") - los avisos
 vagos sin ticker especifico ("Announcement on the Delisting of Certain Trading Pairs") no
 tienen ningun token en mayuscula ahi, asi que se descartan solos sin necesitar una lista de
-palabras prohibidas."""
+palabras prohibidas.
+
+23-dic-2026: se leia con networkidle, que en esta pagina no llega nunca (30 s perdidos por pagina): casi todas
+las corridas se pasaban de los 120 s y no se guardaba nada. Los avisos aparecen a los ~2 s, asi que se espera
+por ellos, con un solo navegador para todo. Y solo se miran los titulos que hablan de un retiro, leyendo solo el
+aviso: antes un dividendo o un mantenimiento quedaba guardado como retiro de la moneda que saliera en el costado."""
 
 from __future__ import annotations
 
 import logging
 import re
 import time
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 from bs4 import BeautifulSoup
 
-import sys
-import os
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "..", "scripts"))
-from newlistings.common import DEFAULT_HEADERS, fetch_html_with_fallback  # noqa: E402
-
 from .common import (
-    Row, ExchangeBlocked, extract_delist_date_from_body, extract_tickers_from_body,
-    detect_market, html_to_text, is_noise, parse_delist_datetime, classify_asset_class,
-    fetch_known_delist_dates,
+    DEFAULT_HEADERS, Row, ExchangeBlocked, extract_delist_date_from_body, extract_tickers_from_body,
+    detect_market, is_noise, parse_delist_datetime, classify_asset_class, fetch_known_delist_dates,
+    texto_por_bloques,
 )
 
 log = logging.getLogger("delistings.coinw")
 
 EXCHANGE = "coinw"
-LIST_URL = "https://www.coinw.com/help-center/announcement-center/more"
+BASE_URL = "https://www.coinw.com"
+LIST_URL = BASE_URL + "/help-center/announcement-center/more"
+LINK_SEL = 'a[href*="/announcement-center/more/2"]'  # .../more/2026-12-23/titulo/8318
+AVISO_SEL = ".content-detail"
 
 _HREF_DATE_RE = re.compile(r"/more/(\d{4})-(\d{2})-(\d{2})/")
-_DELISTING_OF_TAIL_RE = re.compile(r"Delisting of\s+(?:the\s+)?(.+?)(?:\s+USDT-M Perpetual Futures\b|\s+Trading Pairs?\b|$)", re.IGNORECASE)
-_CAPS_TOKEN_RE = re.compile(r"\b([A-Z][A-Z0-9]{1,14})\b")
+_ES_RETIRO_RE = re.compile(r"delist", re.IGNORECASE)
+_DELISTING_OF_TAIL_RE = re.compile(
+    r"Delisting of\s+(?:the\s+)?(.+?)(?:\s+USDT-(?:M|Margined|TradFi)\b|\s+(?:Perpetual|Trading Pairs?)\b|$)", re.IGNORECASE)
+_CAPS_TOKEN_RE = re.compile(r"\b([A-Z0-9]*[A-Z][A-Z0-9]*)\b")
+_FRASE_RETIRO_RE = re.compile(
+    r"\bwill (?:\w+ )?(?:delist|(?:cease|suspend|stop|terminate) trading)\b|\bCoinW delisted\b", re.IGNORECASE)
+_ZONA = r"\(UTC([+-]\d{1,2})?\)"
+_FECHA_RE = re.compile(  # "08:00 on November 25, 2026 (UTC)", "17:00 (UTC+8) on November 27, 2026", "November 17, 2026, 10:00 (UTC)"
+    rf"(?:(\d{{1,2}}:\d{{2}})\s*(?:{_ZONA})?\s+on\s+)?([A-Z][a-z]{{2,8}})\s+(\d{{1,2}}),\s*(\d{{4}})(?:,\s*(\d{{1,2}}:\d{{2}}))?(?:\s*{_ZONA})?")
+_PUBLICADO_RE = re.compile(r"Published on|Last Update", re.IGNORECASE)
 
-MAX_BODY_FETCHES = 15
+MAX_BODY_FETCHES = 25
+SEGUNDOS_PARA_CUERPOS = 75  # el orquestador corta a los 120 s y ahi se pierde TODO lo leido
+DIAS_BUSCANDO_FECHA = 60
 
 
 def _extract_tickers(title: str) -> list[str]:
     m = _DELISTING_OF_TAIL_RE.search(title)
     if not m:
         return []
-    tail = m.group(1)
     out = []
-    for tok in _CAPS_TOKEN_RE.findall(tail):
-        if tok not in out:
+    # "TRIO(Ordinals)", "FORM(NEW)": lo del parentesis no es otra moneda
+    for tok in _CAPS_TOKEN_RE.findall(re.sub(r"\([^)]*\)", " ", m.group(1))):
+        for quote in ("USDT", "USDC"):  # "JIOUSDT and XANUSDT", "PNUT/USDT"
+            tok = tok.removesuffix(quote)
+        if len(tok) > 1 and tok not in out:
             out.append(tok)
     return out
 
 
-def _fetch_article_text(url: str) -> str:
-    try:
-        html, _ = fetch_html_with_fallback(url, timeout=12)
-        return html_to_text(html)
-    except Exception as e:
-        log.warning(f"[coinw] fallo trayendo articulo {url}: {e}")
+def solo_el_aviso(html: str) -> str:
+    """Texto del aviso, sin menus, costados ni la fecha en que se publico (no es la del retiro)."""
+    s = BeautifulSoup(html or "", "html.parser")
+    aviso = s.select_one(AVISO_SEL)
+    if aviso is None:
         return ""
+    return "\n".join(r for r in texto_por_bloques(aviso.descendants).split("\n") if not _PUBLICADO_RE.search(r))
+
+
+def fecha_de_retiro(cuerpo: str) -> datetime | None:
+    """CoinW lo dice siempre en una frase: "will cease trading of X/USDT starting December 30, 2026" o "will
+    delist the X Perpetual Contract at 15:00 on December 8, 2026 (UTC+8)". La hora se pasa a UTC."""
+    for r in cuerpo.split("\n"):
+        if not _FRASE_RETIRO_RE.search(r):
+            continue
+        for m in _FECHA_RE.finditer(r):
+            hora1, zona1, mes, dia, anio, hora2, zona2 = m.groups()
+            hora = hora1 or hora2
+            try:
+                dt = datetime.strptime(f"{mes[:3]} {dia} {anio} {hora or '00:00'}", "%b %d %Y %H:%M")
+            except ValueError:
+                continue
+            return (dt - timedelta(hours=int(zona1 or zona2 or 0) if hora else 0)).replace(tzinfo=timezone.utc)
+    return None
+
+
+def lee_lista(html: str) -> list[tuple[str, str]]:
+    """[(titulo, direccion)] de los avisos de una pagina, sin repetir."""
+    out = {}
+    for a in BeautifulSoup(html, "html.parser").select(LINK_SEL):
+        span = a.find("span")
+        title = (span or a).get_text(strip=True)
+        href = a.get("href", "")
+        if title:
+            out.setdefault(href if href.startswith("http") else BASE_URL + href, title)
+    return [(t, u) for u, t in out.items()]
+
+
+def _abre(page, url: str, selector: str, segundos: int = 20) -> str:
+    page.goto(url, wait_until="domcontentloaded", timeout=segundos * 1000)
+    try:
+        page.wait_for_selector(selector, timeout=segundos * 1000, state="attached")
+    except Exception:
+        pass  # sin eso en la pagina, quien llama ve que no hay nada y lo reporta
+    return page.content()
+
+
+def _fila(page, title: str, url: str, known: datetime | None, puede_abrir) -> tuple[list[str], datetime | None, datetime | None]:
+    """(monedas, fecha del aviso, fecha del retiro)."""
+    dm = _HREF_DATE_RE.search(url)
+    announced_at = datetime(*(int(x) for x in dm.groups()), tzinfo=timezone.utc) if dm else None
+    market = detect_market(title)
+    tickers = _extract_tickers(title)
+    # una fecha guardada que no es posterior al aviso salio de leer mal la pagina: se vuelve a buscar
+    delist_at = known if known and (announced_at is None or known > announced_at) else None
+    reciente = announced_at is None or datetime.now(timezone.utc) - announced_at < timedelta(days=DIAS_BUSCANDO_FECHA)
+    if (not tickers or (delist_at is None and reciente)) and puede_abrir():
+        try:
+            cuerpo = solo_el_aviso(_abre(page, url, AVISO_SEL, 12))
+        except Exception as e:
+            log.warning(f"[coinw] fallo trayendo articulo {url}: {e}")
+            cuerpo = ""
+        delist_at = delist_at or fecha_de_retiro(cuerpo) or extract_delist_date_from_body(cuerpo, announced_at, futuros=market == "futures")
+        # titulos vagos ("Delisting of Certain Trading Pairs"): las monedas estan en el cuerpo
+        tickers = tickers or extract_tickers_from_body(cuerpo)
+    return tickers, announced_at, delist_at or parse_delist_datetime(title, strict=True) or known
 
 
 def fetch(max_pages: int = 3) -> list[Row]:
-    rows: list[Row] = []
-    body_fetches_left = MAX_BODY_FETCHES
+    from playwright.sync_api import sync_playwright
+
     known_dates = fetch_known_delist_dates(EXCHANGE)
-    for page in range(1, max_pages + 1):
-        url = LIST_URL if page == 1 else f"{LIST_URL}?page={page}"
+    inicio = time.monotonic()
+    abiertos = 0
+
+    def puede_abrir() -> bool:
+        nonlocal abiertos
+        if abiertos >= MAX_BODY_FETCHES or time.monotonic() - inicio > SEGUNDOS_PARA_CUERPOS:
+            return False
+        abiertos += 1
+        return True
+
+    avisos: dict[str, str] = {}
+    rows: list[Row] = []
+    with sync_playwright() as pw:
+        browser = pw.chromium.launch()
         try:
-            html, method = fetch_html_with_fallback(url, validate=lambda h: "announcement-center" in h)
-        except Exception as e:
-            if page == 1:
-                raise ExchangeBlocked(f"[coinw] {url} no cargo: {e}")
-            break
-        log.info(f"[coinw] pagina {page} - metodo usado: {method}")
+            page = browser.new_page(user_agent=DEFAULT_HEADERS["User-Agent"])
+            for n in range(1, max_pages + 1):
+                error, lista = "", []
+                for _ in range(2 if n == 1 else 1):
+                    try:
+                        lista = lee_lista(_abre(page, LIST_URL if n == 1 else f"{LIST_URL}?page={n}", LINK_SEL))
+                    except Exception as e:
+                        error = f": {e}"
+                    if lista:
+                        break
+                if not lista:
+                    if n == 1:
+                        raise ExchangeBlocked(f"[coinw] no salio ningun aviso en /more{error}")
+                    log.warning(f"[coinw] pagina {n} sin avisos, se sigue con lo ya leido{error}")
+                    break
+                for title, url in lista:
+                    avisos.setdefault(url, title)
+            log.info(f"[coinw] {len(avisos)} avisos en {time.monotonic() - inicio:.0f} s")
 
-        soup = BeautifulSoup(html, "html.parser")
-        links = [a for a in soup.select('a[href*="/announcement-center/more/"]') if a.get("href", "").count("/") > 4]
-        if not links:
-            if page == 1:
-                raise ExchangeBlocked("[coinw] no se encontro ningun link de aviso en /more")
-            break
+            for url, title in avisos.items():
+                if not _ES_RETIRO_RE.search(title) or is_noise(title):
+                    continue
+                tickers, announced_at, delist_at = _fila(page, title, url, known_dates.get(url), puede_abrir)
+                if not tickers:
+                    log.warning(f"[coinw] no se pudieron sacar tickers de: {title!r} ({url})")
+                    continue
+                for base in tickers:
+                    rows.append(Row(
+                        exchange=EXCHANGE, symbol=f"{base}USDT", pair_base=base,
+                        source_url=url, title=title, asset_class=classify_asset_class(title),
+                        announced_at=announced_at, delist_at=delist_at, market=detect_market(title),
+                    ))
+        finally:
+            browser.close()
 
-        for a in links:
-            href = a.get("href", "")
-            spans = a.find_all("span")
-            title = spans[0].get_text(strip=True) if spans else a.get_text(strip=True)
-            if not title or is_noise(title):
-                continue
-
-            tickers = _extract_tickers(title)
-            url_full = href if href.startswith("http") else "https://www.coinw.com" + href
-
-            announced_at = None
-            dm = _HREF_DATE_RE.search(href)
-            if dm:
-                y, mo, d = (int(x) for x in dm.groups())
-                announced_at = datetime(y, mo, d, tzinfo=timezone.utc)
-
-            delist_at = known_dates.get(url_full)
-            fetched_body = False
-            if url_full not in known_dates and body_fetches_left > 0 and (delist_at is None or not tickers):
-                body_fetches_left -= 1
-                fetched_body = True
-                body_text = _fetch_article_text(url_full)
-                if delist_at is None:
-                    delist_at = extract_delist_date_from_body(body_text, announced_at) if body_text else None
-                if not tickers and body_text:
-                    # titulos vagos tipo "Announcement on the Delisting of Certain Trading
-                    # Pairs" no traen ticker - probar con el cuerpo antes de descartar
-                    tickers = extract_tickers_from_body(body_text)
-            if delist_at is None:
-                delist_at = parse_delist_datetime(title)
-
-            if not tickers:
-                continue  # ni titulo ni cuerpo traen un ticker reconocible
-
-            market = detect_market(title)
-            for base in tickers:
-                rows.append(Row(
-                    exchange=EXCHANGE, symbol=f"{base}USDT", pair_base=base,
-                    source_url=url_full, title=title, asset_class=classify_asset_class(title),
-                    announced_at=announced_at, delist_at=delist_at, market=market,
-                ))
-            if fetched_body:
-                time.sleep(0.3)
-
-        time.sleep(0.5)
-
-    log.info(f"[coinw] {len(rows)} filas")
+    log.info(f"[coinw] {len(rows)} filas ({abiertos} avisos abiertos, {time.monotonic() - inicio:.0f} s)")
     return rows

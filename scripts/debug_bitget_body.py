@@ -1,49 +1,29 @@
-"""Diagnostico puntual (no guarda nada): en que parte de la pagina de un aviso de Bitget salen los pares, para leer solo
-el aviso y no los "avisos relacionados" del costado."""
-import re
+"""Prueba manual (NO guarda nada): lo que leen Bitget y CoinW en los dos radares, desde la maquina donde corre el robot.
+Un renglon por aviso: lo leido ahora, en JSON, para compararlo con lo guardado."""
+import json
+import logging
+import os
 import sys
+import time
 
-import requests
-from bs4 import BeautifulSoup
+sys.path.insert(0, os.path.dirname(__file__))
+logging.basicConfig(level=logging.INFO, format="%(levelname)s: %(message)s")
+from delistings import bitget as d_bitget, coinw as d_coinw  # noqa: E402
+from newlistings import bitget as n_bitget, coinw as n_coinw  # noqa: E402
 
-sys.path.insert(0, "scripts")
-from delistings.common import DEFAULT_HEADERS, html_to_text  # noqa: E402
-
-URLS = [
-    "https://www.bitget.com/en/support/articles/12560603903633",  # titulo: 4 pares, 25 dic
-    "https://www.bitget.com/en/support/articles/12560603903313",  # futuros PNUT y LYN
-    "https://www.bitget.com/en/support/articles/12560603903082",  # quita margen: no es un retiro
-]
-PAR = re.compile(r"\b[A-Z0-9]{2,15}/(?:USDT|USDC|USD|BTC|ETH|BNB)\b")
-
-
-def ruta(el):
-    p, out = el.parent, []
-    while p is not None and p.name not in ("body", "[document]"):
-        out.append(f"{p.name}#{p.get('id')}.{'.'.join(p.get('class') or [])[:60]}({len(PAR.findall(p.get_text(' ')))} pares, {len(p.get_text())} letras)")
-        p = p.parent
-    return out
-
-
-for url in URLS:
-    print(f"\n{'=' * 20} {url}")
-    resp = requests.get(url, headers=DEFAULT_HEADERS, timeout=20)
-    s = BeautifulSoup(resp.text, "html.parser")
-    texto = html_to_text(resp.text)
-    print("status", resp.status_code, "html", len(resp.text), "texto", len(texto), "pares", len(set(PAR.findall(texto))))
-    print("h1:", [h.get_text(strip=True)[:120] for h in s.find_all("h1")], "| article:", len(s.find_all("article")), "| __NEXT_DATA__:", bool(s.find(id="__NEXT_DATA__")))
-    vistos = 0
-    ultima = None
-    for nodo in s.find_all(string=PAR):
-        if nodo.parent.name in ("script", "style"):
-            continue
-        r = ruta(nodo)
-        if r != ultima:
-            print("-", repr(str(nodo)[:140]))
-            print("   ", " < ".join(r[:9]))
-            vistos += 1
-        ultima = r
-        if vistos > 7:
-            break
-    print("--- texto ---")
-    print(re.sub(r"\n\s*\n+", "\n", texto)[:3500])
+for radar, modulo in (("delistings", d_bitget), ("delistings", d_coinw), ("new_listings", n_bitget), ("new_listings", n_coinw)):
+    inicio = time.monotonic()
+    try:
+        filas = modulo.fetch()
+    except Exception as e:  # noqa: BLE001 - es un reporte: que siga con el resto
+        print(f"FALLO {radar} {modulo.EXCHANGE}: {e}")
+        continue
+    print(f"LISTO {radar} {modulo.EXCHANGE}: {len(filas)} filas en {time.monotonic() - inicio:.0f} s")
+    avisos = {}
+    for f in filas:
+        cuando = getattr(f, "delist_at", None) or getattr(f, "listed_at", None)
+        a = avisos.setdefault(f.source_url, {"radar": radar, "exchange": f.exchange, "url": f.source_url, "titulo": f.title, "mercado": f.market,
+                                             "aviso": str(f.announced_at)[:16], "fecha": str(cuando)[:16], "simbolos": []})
+        a["simbolos"].append(f.symbol)
+    for a in avisos.values():
+        print("AVISO " + json.dumps(a, ensure_ascii=False))

@@ -20,7 +20,8 @@ LIST_URL = "https://www.coinw.com/help-center/announcement-center/new-listings/l
 
 _HREF_DATE_RE = re.compile(r"/latest-listings/(\d{4})-(\d{2})-(\d{2})/")
 _FUTURES_LAUNCH_RE = re.compile(
-    r"Launches\s+([A-Z0-9]+(?:\s*,\s*[A-Z0-9]+)*)\s+USDT-Margined Perpetual (?:Futures|Contract)",
+    # desde nov-2026 tambien "to List X and Y" y "Will Launch X, Y, and Z"
+    r"(?:Launches|Will Launch|(?:to|Will) List)\s+([A-Z0-9]+(?:(?:\s*,\s*and\s+|\s*,\s*|\s+and\s+)[A-Z0-9]+)*)\s+USDT-Margined Perpetual (?:Futures|Contract)",
     re.IGNORECASE,
 )
 _FUTURES_SOON_RE = re.compile(
@@ -28,11 +29,12 @@ _FUTURES_SOON_RE = re.compile(
     re.IGNORECASE,
 )
 _SPOT_PAREN_RE = re.compile(r"Will List\s+([A-Z0-9]{1,15})\s*\(", re.IGNORECASE)
+_SPOT_DEBUT_RE = re.compile(r"to Debut\s+([A-Z0-9]{1,15})\s*\(", re.IGNORECASE)
 _SPOT_PAIRS_RE = re.compile(
     r"^([A-Z0-9]+(?:\s*,\s*[A-Z0-9]+)*)\s+Spot Trading Pairs Will Be Launched on CoinW",
     re.IGNORECASE,
 )
-_INCLUDE_VERBS_RE = re.compile(r"Launches|Will List|Will Soon Launch|Trading Pairs Will Be Launched", re.IGNORECASE)
+_INCLUDE_VERBS_RE = re.compile(r"Launches|Will List|to List|Will Launch|to Debut|Will Soon Launch|Trading Pairs Will Be Launched", re.IGNORECASE)
 # "CoinW Launches CMOC(CMOC), DIS(Walt Disney), WUXIAPPTEC (WuXi AppTec)... USDT-TradFi
 # Perpetual Futures" - varios pares TICKER(Nombre), el ticker real siempre va antes del
 # parentesis (a veces pegado, a veces con espacio).
@@ -57,6 +59,9 @@ def _extract_tickers(title: str) -> tuple[list[str], str]:
     if m:
         return [m.group(1).upper()], "futures"
     m = _SPOT_PAREN_RE.search(title)
+    if m:
+        return [m.group(1).upper()], "spot"
+    m = _SPOT_DEBUT_RE.search(title)
     if m:
         return [m.group(1).upper()], "spot"
     m = _SPOT_PAIRS_RE.search(title)

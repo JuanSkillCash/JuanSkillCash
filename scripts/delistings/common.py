@@ -18,7 +18,7 @@ from datetime import datetime, timezone
 from typing import Optional
 
 import requests
-from bs4 import BeautifulSoup
+from bs4 import BeautifulSoup, NavigableString
 
 log = logging.getLogger("delistings")
 
@@ -203,21 +203,39 @@ def html_to_text(html: str) -> str:
     return BeautifulSoup(html, "html.parser").get_text(separator="\n")
 
 
+_BLOQUES = {"p", "li", "div", "br", "tr", "td", "th", "h1", "h2", "h3", "h4", "h5", "ul", "ol", "table", "section"}
+
+
+def texto_por_bloques(nodos) -> str:
+    """Texto con un renglon por parrafo. html_to_text corta en CADA etiqueta, y un "W<b>DOGE/USDT</b>"
+    (visto en CoinW) terminaba siendo DOGE; ademas separaba la fecha de la frase que la explica."""
+    partes = []
+    for n in nodos:
+        if getattr(n, "name", None) in _BLOQUES:
+            partes.append("\n")
+        elif type(n) is NavigableString and n.parent.name not in ("script", "style"):
+            partes.append(re.sub(r"\s+", " ", n))
+    return "\n".join(r for r in (x.strip() for x in "".join(partes).split("\n")) if r)
+
+
 # un mismo aviso trae varias fechas (fin de copy-trading, liquidacion de futuros, fin de
 # depositos, fin de spot, fin de retiros - regla comun #3): hay que quedarse con la fecha
 # de CESE DE SPOT, no con cualquier fecha que aparezca en el cuerpo
 _PRIMARY_DATE_CTX = re.compile(r"\bspot\b|cease\s+trading|delist|trading\s+pair", re.IGNORECASE)
 _SECONDARY_DATE_CTX = re.compile(r"deposit", re.IGNORECASE)
 _EXCLUDE_DATE_CTX = re.compile(r"futures?|perpetual|copy[- ]trading|withdraw", re.IGNORECASE)
+_EXCLUDE_DATE_CTX_FUTUROS = re.compile(r"withdraw", re.IGNORECASE)
 
 
-def extract_delist_date_from_body(body_html: str, created_at: Optional[datetime] = None) -> Optional[datetime]:
-    """Busca, frase por frase, la fecha asociada al cese de trading SPOT (no de futuros,
+def extract_delist_date_from_body(body_html: str, created_at: Optional[datetime] = None, futuros: bool = False) -> Optional[datetime]:
+    """futuros=True: el aviso ENTERO es de futuros, asi que la fecha buscada es justo esa (sin esto se
+    descartaba siempre y el retiro no salia en el radar). Busca, frase por frase, la fecha asociada al cese de trading SPOT (no de futuros,
     no de copy-trading, no de retiros) dentro del cuerpo de un anuncio. Si la unica fecha
     que aparece esta en contexto excluido (solo futuros/retiros), devuelve None en vez de
     una fecha equivocada - el caller debe caer entonces al fallback del titulo."""
     text = html_to_text(body_html)
     chunks = re.split(r"(?<=[.!?])\s+|\n+", text)
+    excluye = _EXCLUDE_DATE_CTX_FUTUROS if futuros else _EXCLUDE_DATE_CTX
 
     def _scan(strict: bool):
         best_dt, best_score, best_has_time = None, None, False
@@ -230,7 +248,7 @@ def extract_delist_date_from_body(body_html: str, created_at: Optional[datetime]
                 score += 2
             if _SECONDARY_DATE_CTX.search(chunk):
                 score += 1
-            if _EXCLUDE_DATE_CTX.search(chunk):
+            if excluye.search(chunk):
                 score -= 3
             # metadata de la pagina (ej. "ultima actualizacion"/fecha de publicacion, mostrada
             # suelta cerca del titulo) a veces queda en su propio chunk sin ninguna palabra

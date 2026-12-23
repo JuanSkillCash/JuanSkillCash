@@ -63,4 +63,20 @@ t("falla la primera: se avisa", falla(b.recorre_anuncios, "x", 10))
 b.trae_pagina = lambda tipo, c: ([], None)
 t("lista vacia: se avisa, no pasa por buena", falla(b.recorre_anuncios, "x", 10))
 
+AVISO = """<h1>Notice of Delisting {n} Spot Trading Pairs on December 25, 2026</h1><div>2026-12-18 10:00</div>
+<p>Bitget is delisting a total of 4 trading pairs on<b> December 25, 2026, 10:00 AM (UTC)</b>. Details are as follows:</p>
+<p>PLAI/USDT; UMXM/USDT; <span>NS/USDT</span>; rAAOX/USDT</p><h2>Related articles</h2>
+<a href="/en/support/articles/1"><span>Suspension of US/USDT, BILL/USDT</span></a><div>MOG/USDT</div>"""
+titulo = "Notice of Delisting 4 Spot Trading Pairs on December 25, 2026"
+cuerpo = b.solo_el_aviso(AVISO)
+t("solo el aviso, sin los relacionados", b._tickers_del_cuerpo(titulo, cuerpo) == ["PLAI", "UMXM", "NS", "RAAOX"], cuerpo)
+t("la fecha es la del retiro, no la de publicacion", str(b.extract_delist_date_from_body(cuerpo))[:16] == "2026-12-25 10:00", cuerpo)
+t("mas monedas de las que dice el titulo: no se usa ninguna", b._tickers_del_cuerpo(titulo.replace("4", "3"), cuerpo) == [])
+t("pagina sin titulo: nada", b.solo_el_aviso("<p>MOG/USDT</p>") == "")
+FUT = "Bitget will delist futures trading for PNUTUSDT from 2026-12-16 07:00(UTC+0)."
+t("fecha de un retiro de futuros", str(b.extract_delist_date_from_body(FUT, futuros=True))[:16] == "2026-12-16 07:00")
+t("margen y prestamos no son retiros", all(b._NO_ES_RETIRO_RE.search(x) for x in (
+    "Bitget Spot Margin Announcement on Suspension of US/USDT Margin Trading Services", "Announcement on Bitget Crypto Loans coin delisting",
+    "[Important] Bitget to disable margin and loan functions for CRO")) and not b._NO_ES_RETIRO_RE.search("[Important] Bitget to delist DOTUSD futures"))
+
 sys.exit(1 if malas else 0)

@@ -1,4 +1,4 @@
-name: Bitget - inspeccionar cuerpo crudo de 3 articulos (manual, diagnostico)
+name: Radares - probar la lectura de Bitget y CoinW (manual, no guarda nada)
 
 on:
   workflow_dispatch: {}
@@ -6,11 +6,18 @@ on:
 jobs:
   report:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - run: pip install --no-cache-dir requests beautifulsoup4
-      - name: Inspeccionar
+      - run: |
+          pip install --no-cache-dir requests beautifulsoup4 python-dateutil playwright websocket-client
+          playwright install --with-deps chromium
+      - name: Pruebas sin internet
+        run: |
+          python scripts/test_bitget_avisos.py
+          python scripts/test_coinw_avisos.py
+      - name: Leer sin guardar
         run: python scripts/debug_bitget_body.py

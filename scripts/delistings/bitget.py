@@ -5,23 +5,25 @@ quien escribio esto."""
 from __future__ import annotations
 
 import logging
+import re
 import time
 from datetime import datetime, timezone
 
 import requests
+from bs4 import BeautifulSoup
 
 from .common import (
     Row, DEFAULT_HEADERS, ExchangeBlocked, extract_delist_date_from_body, extract_tickers,
-    extract_tickers_from_body, detect_market,
-    is_noise, is_delay_notice, html_to_text, parse_delist_datetime,
-    classify_asset_class, fetch_known_delist_dates,
+    detect_market,
+    is_noise, is_delay_notice, parse_delist_datetime,
+    classify_asset_class, fetch_known_delist_dates, texto_por_bloques,
 )
 
 log = logging.getLogger("delistings.bitget")
 
 EXCHANGE = "bitget"
 LIST_URL = "https://api.bitget.com/api/v2/public/annoucements"  # typo real de la API
-MAX_BODY_FETCHES = 15
+MAX_BODY_FETCHES = 30
 POR_PAGINA = 10
 
 
@@ -82,13 +84,51 @@ def recorre_anuncios(ann_type: str, max_requests: int):
         time.sleep(1)
 
 
+# quitar margen, prestamos o bots de un par no es retirarlo: el par se sigue operando
+_NO_ES_RETIRO_RE = re.compile(r"\bmargin\b|crypto loan|spot bot trading|multi-asset mode", re.IGNORECASE)
+# "Notice of Delisting 4 Spot Trading Pairs on ...": cuantos pares dice el propio titulo
+_CUANTOS_RE = re.compile(r"\bDelisting (\d+) (?:\w+ )?Spot Trading Pairs?\b", re.IGNORECASE)
+_FECHA_PUBLICADO_RE = re.compile(r"\d{4}-\d{2}-\d{2} \d{2}:\d{2}")
+
+
+def solo_el_aviso(html: str) -> str:
+    """Texto del aviso y nada mas: desde despues del titulo hasta "Related articles". Leyendo la pagina
+    entera, los avisos relacionados del final metian sus monedas en este (dic-2026: un aviso de 4 pares
+    salio con 41). Sin titulo no se adivina: devuelve ""."""
+    s = BeautifulSoup(html or "", "html.parser")
+    for x in s.select('a[href*="/support/articles/"]'):
+        x.decompose()
+    h1 = s.find("h1")
+    if h1 is None:
+        return ""
+    propios = set(map(id, h1.descendants))
+    renglones = texto_por_bloques(n for n in h1.next_elements if id(n) not in propios).split("\n")
+    fin = next((i for i, r in enumerate(renglones) if r.lower() == "related articles"), len(renglones))
+    # la fecha suelta de arriba es la de publicacion, no la del retiro
+    texto = "\n".join(r for r in renglones[:fin] if not _FECHA_PUBLICADO_RE.fullmatch(r))
+    return texto.replace("（", "(").replace("）", ")")
+
+
+# las acciones tokenizadas llevan una r minuscula adelante (rAAOX/USDT)
+_PAR_RE = re.compile(r"\b(r?[A-Z0-9]{1,15})/(?:USDT|USDC|USD|BTC|ETH|BNB|EUR)\b")
+
+
+def _tickers_del_cuerpo(title: str, body_text: str) -> list[str]:
+    tickers = list(dict.fromkeys(t.upper() for t in _PAR_RE.findall(body_text)))
+    m = _CUANTOS_RE.search(title)
+    if m and len(tickers) > int(m.group(1)):
+        log.warning(f"[bitget] {title!r}: salieron {len(tickers)} monedas y el titulo dice {m.group(1)}, no se usan")
+        return []
+    return tickers
+
+
 def _fetch_article_text(url: str) -> str:
     try:
         resp = requests.get(url, headers=DEFAULT_HEADERS, timeout=12)
         if resp.status_code != 200:
             log.warning(f"[bitget] articulo {url} respondio {resp.status_code}")
             return ""
-        return html_to_text(resp.text)
+        return solo_el_aviso(resp.text)
     except requests.RequestException as e:
         log.warning(f"[bitget] fallo trayendo articulo {url}: {e}")
         return ""
@@ -101,7 +141,7 @@ def fetch(max_requests: int = 10) -> list[Row]:
 
     for item in recorre_anuncios("symbol_delisting", max_requests):
         title = (item.get("annTitle") or "").strip()
-        if not title or is_noise(title):
+        if not title or is_noise(title) or _NO_ES_RETIRO_RE.search(title):
             continue
         url = item.get("annUrl", "")
         ann_id = item.get("annId")
@@ -116,30 +156,36 @@ def fetch(max_requests: int = 10) -> list[Row]:
             # porque source_url es distinto; se deja registrado para revisar a mano)
             log.info(f"[bitget] aviso de retraso de deslistado (revisar a mano): {title!r}")
 
+        market = detect_market(title)
+        # una fecha guardada que no es posterior al aviso salio de leer mal la pagina: se vuelve a buscar
         delist_at = known_dates.get(source_url)
+        if delist_at and announced_at and delist_at <= announced_at:
+            delist_at = None
         fetched_body = False
         body_text = None
-        if delist_at is None and url and source_url not in known_dates and body_fetches_left > 0:
+        if delist_at is None and url and body_fetches_left > 0:
             body_fetches_left -= 1
             fetched_body = True
             body_text = _fetch_article_text(url)
-            delist_at = extract_delist_date_from_body(body_text, announced_at) if body_text else None
+            delist_at = extract_delist_date_from_body(body_text, announced_at, futuros=market == "futures") if body_text else None
         if delist_at is None:
-            delist_at = parse_delist_datetime(title)
+            # si esta vez no se pudo leer, se deja la que habia en vez de borrarla
+            delist_at = parse_delist_datetime(title, strict=True) or known_dates.get(source_url)
 
-        market = detect_market(title)
-        tickers = extract_tickers(title)
+        # "Delisting 18 rToken Spot Trading Pairs": del titulo solo saldria "RTOKEN". Y un nombre
+        # larguisimo no es una moneda, es la frase pegada
+        tickers = [] if _CUANTOS_RE.search(title) else [t for t in extract_tickers(title) if len(t) <= 15 and t != "SCHEDULE"]
         if not tickers and body_text:
             # titulo generico tipo "Notice of Delisting 6 Spot Trading Pairs on ..." (visto
             # desde fines de octubre 2026) - la lista real de tickers vive en el cuerpo
-            tickers = extract_tickers_from_body(body_text)
+            tickers = _tickers_del_cuerpo(title, body_text)
         if not tickers and not body_text and url and body_fetches_left > 0:
             # el cuerpo no se trajo arriba porque ya teniamos delist_at cacheado, pero sin
             # tickers en el titulo igual hace falta para saber que par es
             body_fetches_left -= 1
             fetched_body = True
             body_text = _fetch_article_text(url)
-            tickers = extract_tickers_from_body(body_text) if body_text else []
+            tickers = _tickers_del_cuerpo(title, body_text) if body_text else []
         if not tickers:
             log.warning(f"[bitget] no se pudieron sacar tickers de: {title!r} ({url})")
             continue
@@ -147,7 +193,7 @@ def fetch(max_requests: int = 10) -> list[Row]:
         for base in tickers:
             rows.append(Row(
                 exchange=EXCHANGE, symbol=f"{base}USDT", pair_base=base,
-                source_url=source_url, title=title, asset_class=classify_asset_class(title),
+                source_url=source_url, title=title, asset_class="stock" if "rtoken" in title.lower() else classify_asset_class(title),
                 announced_at=announced_at, delist_at=delist_at, market=market,
             ))
         if fetched_body:
