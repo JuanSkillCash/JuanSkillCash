@@ -1,0 +1,349 @@
+{
+ "id": "2026-07-18",
+ "titulo": "Las tres letras doradas",
+ "edicion": "Edición semanal",
+ "fecha": "18 al 24 de julio de 2026",
+ "imagen": "/assets/portadas/2026-07-18/portada.webp",
+ "ancho": 600,
+ "alto": 801,
+ "entrada": "El letrero del Departamento de Justicia tiene tres letras distintas. Léelas solas.",
+ "pistas": [
+  {
+   "id": "iniciales",
+   "nombre": "Las tres letras de oro",
+   "zona": [
+    0.3833,
+    0.4806,
+    0.3167,
+    0.1498
+   ],
+   "ve": "En el letrero del Departamento de Justicia hay tres letras distintas: la D, la J y la T. Son doradas y curvas.",
+   "oficial": "Son las iniciales de Donald J. Trump. La revista dice que el departamento se volvió una herramienta suya.",
+   "fuente": "titular",
+   "teoria": "No quitaron el letrero ni pusieron otro. Solo cambiaron tres letras, y ahora el edificio lleva su firma. Así se toma algo sin que suene la alarma: letra por letra.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.4367,
+    0.4794
+   ],
+   "recorte": [
+    0.3833,
+    0.4806,
+    0.25
+   ]
+  },
+  {
+   "id": "de",
+   "nombre": "La D",
+   "zona": [
+    0.1533,
+    0.3895,
+    0.0833,
+    0.0524
+   ],
+   "ve": "La D es dorada, inclinada y parece escrita a mano.",
+   "oficial": "Es la D de «Department» y también la de «Donald».",
+   "fuente": "titular",
+   "teoria": "Es la primera letra del edificio. Lo que cambia la primera cambia cómo se lee todo lo demás.",
+   "sospecha": 3,
+   "punto": [
+    0.1,
+    0.4295
+   ]
+  },
+  {
+   "id": "jota",
+   "nombre": "La J",
+   "zona": [
+    0.2833,
+    0.5693,
+    0.0867,
+    0.0674
+   ],
+   "ve": "La J dorada es la primera letra de la palabra «Justice».",
+   "oficial": "Es la J de «Justicia» y la del segundo nombre de Trump, John.",
+   "fuente": "titular",
+   "teoria": "Es la más grave de las tres. La palabra justicia ahora empieza con la inicial de una persona.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.25,
+    0.6217
+   ]
+  },
+  {
+   "id": "te",
+   "nombre": "La T",
+   "zona": [
+    0.5717,
+    0.568,
+    0.09,
+    0.0549
+   ],
+   "ve": "La T está en la mitad de la palabra «Justice».",
+   "oficial": "Es la T de Trump.",
+   "fuente": "titular",
+   "teoria": "Es el apellido, y quedó en todo el corazón de la palabra. Si se la quitas, ya no dice nada.",
+   "sospecha": 4,
+   "punto": [
+    0.5717,
+    0.6242
+   ]
+  },
+  {
+   "id": "adorno",
+   "nombre": "El adorno de palacio",
+   "zona": [
+    0.5,
+    0.2684,
+    0.22,
+    0.0474
+   ],
+   "ve": "Arriba del letrero hay un dibujo dorado lleno de curvas.",
+   "oficial": "Imita la decoración dorada que Trump puso en la Casa Blanca.",
+   "fuente": "probable",
+   "teoria": "Los edificios de justicia son lisos para que todos se vean iguales ahí adentro. El oro con curvas es de palacio. Y en los palacios la ley la dice el dueño.",
+   "sospecha": 4,
+   "clave": true,
+   "punto": [
+    0.5,
+    0.3096
+   ],
+   "recorte": [
+    0.5,
+    0.2684,
+    0.15
+   ]
+  },
+  {
+   "id": "placa",
+   "nombre": "La placa negra",
+   "zona": [
+    0.5033,
+    0.7728,
+    0.14,
+    0.0325
+   ],
+   "ve": "Una placa dice «Degradation in progress»: degradación en proceso.",
+   "oficial": "Se burla de los letreros de «obra en construcción».",
+   "fuente": "titular",
+   "teoria": "Dice «en proceso», no «terminada». Es un aviso de obra al revés: aquí la gente está trabajando para dañar algo, y todavía les falta.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.67,
+    0.7728
+   ],
+   "recorte": [
+    0.5033,
+    0.7728,
+    0.1333
+   ]
+  },
+  {
+   "id": "plata",
+   "nombre": "Las letras de plata",
+   "zona": [
+    0.7,
+    0.3895,
+    0.2167,
+    0.0499
+   ],
+   "ve": "Las demás letras siguen iguales: plateadas, rectas y serias.",
+   "oficial": "Es el letrero de siempre.",
+   "fuente": "probable",
+   "teoria": "Son más que las doradas, pero uno solo mira las doradas. Cuando todo el mundo sigue igual, basta con tres que brillen.",
+   "sospecha": 3,
+   "punto": [
+    0.7,
+    0.432
+   ],
+   "recorte": [
+    0.7,
+    0.3895,
+    0.1333
+   ]
+  },
+  {
+   "id": "juntas",
+   "nombre": "La cruz en la pared",
+   "zona": [
+    0.5,
+    0.6592,
+    0.2167,
+    0.02
+   ],
+   "ve": "La pared es de bloques. Las uniones forman una cruz grande detrás del letrero.",
+   "oficial": "Es una pared de piedra normal.",
+   "fuente": "probable",
+   "teoria": "Las letras están repartidas en cuatro bloques. Un letrero así se desarma por partes, y no hay que tumbar el edificio.",
+   "sospecha": 2,
+   "punto": [
+    0.5,
+    0.6592
+   ],
+   "recorte": [
+    0.5,
+    0.6592,
+    0.0667
+   ]
+  },
+  {
+   "id": "vacio",
+   "nombre": "El espacio que sobra",
+   "zona": [
+    0.5,
+    0.9051,
+    0.2,
+    0.0624
+   ],
+   "ve": "Debajo de la placa hay piedra vacía.",
+   "oficial": "No encontré una explicación para este detalle.",
+   "fuente": "sin",
+   "teoria": "Quedó espacio para otra placa. Puede que en unos años ahí diga «terminado». O el nombre del siguiente.",
+   "sospecha": 3,
+   "recorte": [
+    0.5,
+    0.9051,
+    0.1
+   ]
+  },
+  {
+   "id": "caliente",
+   "nombre": "La Tierra se calienta más rápido",
+   "zona": [
+    0.6783,
+    0.0874,
+    0.1767,
+    0.0212
+   ],
+   "ve": "El segundo titular pregunta por qué la Tierra se está calentando más rápido.",
+   "oficial": "Los científicos ven que el calor de estos años sube más rápido que antes.",
+   "fuente": "titular",
+   "teoria": "Cuatro meses después, la portada anual lo repitió en letras: «el año más caliente, otra vez».",
+   "sospecha": 3,
+   "punto": [
+    0.8733,
+    0.0874
+   ],
+   "recorte": [
+    0.6033,
+    0.0874,
+    0.09
+   ]
+  },
+  {
+   "id": "iran",
+   "nombre": "Sin plan",
+   "zona": [
+    0.5917,
+    0.0549,
+    0.09,
+    0.0212
+   ],
+   "ve": "El primer titular: «No plan for Iran», no hay plan para Irán.",
+   "oficial": "Habla de la guerra, que se volvió a prender en julio.",
+   "fuente": "titular",
+   "teoria": "Tres palabras. En marzo ya habían dicho «una guerra sin estrategia». Cuatro meses, dos titulares y la misma respuesta.",
+   "sospecha": 4,
+   "punto": [
+    0.6967,
+    0.0549
+   ],
+   "recorte": [
+    0.59,
+    0.0549,
+    0.08
+   ]
+  },
+  {
+   "id": "ia",
+   "nombre": "La IA con bandera",
+   "zona": [
+    0.64,
+    0.1199,
+    0.14,
+    0.0212
+   ],
+   "ve": "El tercer titular: «How to do AI nationalism», cómo hacer nacionalismo con la inteligencia artificial.",
+   "oficial": "Los países quieren tener su propia inteligencia artificial.",
+   "fuente": "titular",
+   "teoria": "Un mes antes la portada era un águila con el cable en el pico. Ahora explican cómo se hace. Primero el susto y luego el manual.",
+   "sospecha": 4,
+   "punto": [
+    0.7967,
+    0.1199
+   ],
+   "recorte": [
+    0.6,
+    0.1199,
+    0.0867
+   ]
+  }
+ ],
+ "hilos": [
+  {
+   "id": "firma",
+   "nombre": "La firma",
+   "ids": [
+    "de",
+    "jota",
+    "te",
+    "iniciales"
+   ],
+   "texto": "D, J, T. Léelas juntas y ya no ves el letrero, ves la firma."
+  },
+  {
+   "id": "obra",
+   "nombre": "La obra al revés",
+   "ids": [
+    "placa",
+    "juntas",
+    "vacio"
+   ],
+   "texto": "Un aviso de trabajo, unas piedras que se pueden sacar y un espacio para lo que sigue."
+  },
+  {
+   "id": "palacio",
+   "nombre": "De oficina a palacio",
+   "ids": [
+    "adorno",
+    "plata"
+   ],
+   "texto": "El oro arriba, la plata abajo. Los dos en el mismo letrero."
+  }
+ ],
+ "teoria": [
+  [
+   "El letrero",
+   "Está en su sitio y dice lo mismo de siempre. A primera vista no cambió nada."
+  ],
+  [
+   "Las letras",
+   "La D, la J y la T son de oro. Son las iniciales del presidente."
+  ],
+  [
+   "La placa",
+   "Abajo anuncian una obra, pero no están construyendo."
+  ],
+  [
+   "El mensaje",
+   "La teoría sería esta: las instituciones no se caen, se cambian por dentro. El edificio sigue ahí, con las mismas puertas y las mismas piedras. Lo que cambia es el dueño."
+  ]
+ ],
+ "otra_cara": [
+  "Para ser justos: Trump y su gente dicen lo contrario, que el departamento lo persiguió a él durante años y que lo están arreglando. Sus seguidores ven esas letras como una limpieza, no como un daño.",
+  "La revista basa su crítica en datos: más de 3.400 abogados que se fueron y casi cien veces en que los jueces recibieron información equivocada. Son cifras de la prensa, y lo mejor es leerlas completas en las fuentes de abajo."
+ ],
+ "fuentes": [
+  [
+   "La edición",
+   "https://institutiones.com/download/journal/4594-the-economist-07-18-2026.html"
+  ],
+  [
+   "Una lectura de la portada",
+   "https://lawyerup.substack.com/p/degradation-complete"
+  ]
+ ]
+}

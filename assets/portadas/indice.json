@@ -176,5 +176,38 @@
   "fecha": "1 al 7 de agosto de 2026",
   "imagen": "/assets/portadas/2026-08-01/portada.webp",
   "pistas": 10
+ },
+ {
+  "id": "2026-07-25",
+  "titulo": "El hombre de la página 42",
+  "edicion": "Edición doble de verano",
+  "fecha": "25 de julio al 7 de agosto de 2026",
+  "imagen": "/assets/portadas/2026-07-25/portada.webp",
+  "pistas": 10,
+  "tipo": "verano"
+ },
+ {
+  "id": "2026-07-18",
+  "titulo": "Las tres letras doradas",
+  "edicion": "Edición semanal",
+  "fecha": "18 al 24 de julio de 2026",
+  "imagen": "/assets/portadas/2026-07-18/portada.webp",
+  "pistas": 12
+ },
+ {
+  "id": "2026-07-11",
+  "titulo": "El hombre que cambiaría a Rusia",
+  "edicion": "Edición semanal",
+  "fecha": "11 al 17 de julio de 2026",
+  "imagen": "/assets/portadas/2026-07-11/portada.webp",
+  "pistas": 10
+ },
+ {
+  "id": "2026-07-04",
+  "titulo": "El fósforo con cara",
+  "edicion": "Edición semanal",
+  "fecha": "4 al 10 de julio de 2026",
+  "imagen": "/assets/portadas/2026-07-04/portada.webp",
+  "pistas": 11
  }
 ]
