@@ -436,14 +436,14 @@ mover el mouse sobre una tarjeta (no `"none"`).
 ## Herramientas de La Guarida (Olfato del Cazador, Barreras de Coral y las que vengan)
 
 **Orden de La Guarida (22-dic-2026, pedido de Juan; manda sobre los números de "tarjeta N" de abajo, que son los viejos)**: la pantalla principal va
-POR TIBURÓN, una sección `.gz` por nivel (tiburón, rango de volumen del mes, línea de su color) con tarjetas numeradas de corrido (1 a 24): Gratis
-(1 Gráfico Pro, 2 Lectura del Mercado), Tigre (3 Olfato, 4 Panel), Martillo (5 Bitácora, 6 Tus Errores, 7 Alertas de Precio), Mako (8 Brújula, 9 Quién
-Está Atrapado, 10 Fuerza de las Monedas), Toro (11 Barreras, 12 Liquidaciones Reales, 13 Ballenas del Mercado), Gran Blanco (14 Mapa de Liquidación,
-15 Dinero Cerca del Precio, 16 VMC, 17 Movimientos de Ballenas), Ballena (18 Ojo, 19 Matrix, 20 Mejores Traders, 21 La Vela por Dentro), Megalodón
-(22 Mordida Final, 23 Lectura Completa, 24 Alertas de Ballenas), y al final el Laboratorio. **Gráfico Pro y todo lo de adentro es GRATIS** (gancho).
+POR TIBURÓN, una sección `.gz` por nivel (tiburón, rango de volumen del mes, línea de su color) con tarjetas numeradas de corrido (1 a 25): Gratis
+(1 Gráfico Pro, 2 Lectura del Mercado), Tigre (3 Olfato, 4 Panel), Martillo (5 Bitácora, 6 Tus Errores, 7 Alertas de Precio), Mako (8 Trampas del Océano, 9 Brújula, 10 Quién
+Está Atrapado, 11 Fuerza de las Monedas), Toro (12 Barreras, 13 Liquidaciones Reales, 14 Ballenas del Mercado), Gran Blanco (15 Mapa de Liquidación,
+16 Dinero Cerca del Precio, 17 VMC, 18 Movimientos de Ballenas), Ballena (19 Ojo, 20 Matrix, 21 Mejores Traders, 22 La Vela por Dentro), Megalodón
+(23 Mordida Final, 24 Lectura Completa, 25 Alertas de Ballenas), y al final el Laboratorio. **Gráfico Pro y todo lo de adentro es GRATIS** (gancho).
 Clases: `.guarida-lista` = terminada; `.guarida-prueba` = en pruebas (aviso + lleva a su caja del Laboratorio; la tarjeta de verdad, con `data-tool`,
 está allá); `.guarida-soon` = solo la caja, falta construirla (primero el diseño, luego lo interno). Los niveles aún NO bloquean de verdad. Prefijos SVG
-nuevos: `gza`…`gzs` + `gzw`. TODO lo que está en pruebas vive DENTRO del
+nuevos: `gza`…`gzs` + `gzw` + `gzx`. TODO lo que está en pruebas vive DENTRO del
 Laboratorio, en 3 cajas: **Indicadores** (1 Brújula, 2 Barreras, 3 Ojo, 4 VMC, 5 Matrix, 6 Trampas del Océano (ya terminada)), **Mapas de liquidación** (1 Zonas de Carnada,
 2 Marea, 3 Corrientes, 4 Ecosonda, ★ Comparación de mapas = la página `laboratorio-submarino`) e **Historial de pruebas** (lo que NO funcionó, ver abajo). Son pantallas `.guarida-vista` de la misma
 sección, con dirección `/herramientas/rangos#laboratorio`, `#laboratorio-indicadores`, `#laboratorio-mapas`, `#laboratorio-historial` (`guaridaVista`/`guaridaSube` en
@@ -467,7 +467,7 @@ Matrix (tarjeta 10, `data-open-matrix`, 18-dic-2026): página hecha a mano `herr
 `assets/css/matrix.css` (también carga `barreras-coral.css` y `vmc.css`; actualizar sus `?v=`). Indicador con planes de operación
 + resultados + mapa de dónde funciona, en 5 activos y 14 temporalidades. Cómo funciona: repo privado.
 
-Trampas del Océano (`data-open-trampas`, 23-dic-2026, TERMINADA: `.guarida-lista` dentro de la caja Indicadores): semáforo de rupturas. Página hecha a mano `herramientas/trampas-del-oceano.html` +
+Trampas del Océano (`data-open-trampas`, 23-dic-2026, TERMINADA: `.guarida-lista` afuera, de primera en Mako, y TAMBIÉN en la caja Indicadores del Laboratorio, pedido de Juan: son dos tarjetas con el mismo `data-tool`; si cambia el texto, cambiarlo en las dos): semáforo de rupturas. Página hecha a mano `herramientas/trampas-del-oceano.html` +
 `assets/js/trampas/app.js` + `assets/css/trampas.css` (también carga `barreras-coral.css` y `vmc.css`; actualizar sus `?v=`). Juan: es una AYUDA para no caer en trampas, no una señal de compra o
 venta, y la página NO puede explicar cómo se calcula nada (los textos los manda el servidor). En palabras y dólares, nunca "R". Cómo funciona: repo privado.
 
