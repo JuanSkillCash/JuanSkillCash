@@ -1,0 +1,370 @@
+{
+ "id": "2026-10-03",
+ "titulo": "El filósofo sin pupilas",
+ "edicion": "Edición semanal",
+ "fecha": "3 al 9 de octubre de 2026",
+ "imagen": "/assets/portadas/2026-10-03/portada.webp",
+ "ancho": 600,
+ "alto": 801,
+ "entrada": "Una estatua de metal líquido, con los ojos vacíos y un espacio en el pecho donde debería estar el nombre.",
+ "pistas": [
+  {
+   "id": "titular",
+   "nombre": "La idea más grande",
+   "zona": [
+    0.1867,
+    0.3159,
+    0.1467,
+    0.0874
+   ],
+   "ve": "«The century’s biggest idea»: la idea más grande del siglo.",
+   "oficial": "Habla del altruismo eficaz, un movimiento que usa números para decidir cómo hacer el mayor bien posible. La revista lo llama admirable, pero peligroso.",
+   "fuente": "titular",
+   "teoria": "No es la inteligencia artificial, es la idea que tienen en la cabeza los que la construyen. La revista dice que le alarma que un grupo pequeño y con mucho poder la ponga en práctica. Lo escribieron ellos, no los conspiranoicos.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.2,
+    0.377
+   ],
+   "recorte": [
+    0.1867,
+    0.3159,
+    0.15
+   ]
+  },
+  {
+   "id": "busto",
+   "nombre": "El filósofo de metal",
+   "zona": [
+    0.495,
+    0.4806,
+    0.22,
+    0.2097
+   ],
+   "ve": "Es un busto antiguo, pero no de mármol. Parece metal líquido o una imagen de computador.",
+   "oficial": "No encontré que digan quién es. Se parece mucho a los bustos de Aristóteles, el filósofo griego que escribió sobre cómo vivir bien.",
+   "fuente": "probable",
+   "teoria": "Aristóteles fue el maestro de Alejandro Magno: enseñó sobre el bien, y su alumno salió a conquistar el mundo. Si es él, la pregunta está servida. ¿Quién es ahora el alumno?",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.4933,
+    0.3745
+   ],
+   "recorte": [
+    0.495,
+    0.4806,
+    0.25
+   ]
+  },
+  {
+   "id": "ojos",
+   "nombre": "Los ojos vacíos",
+   "zona": [
+    0.495,
+    0.4619,
+    0.1067,
+    0.0325
+   ],
+   "ve": "Los ojos no tienen pupila. Son lisos y brillantes.",
+   "oficial": "Muchas estatuas antiguas se ven así, porque la pintura se borró con el tiempo.",
+   "fuente": "probable",
+   "teoria": "Una mente que calcula el bien de todos sin mirar a nadie. Eso es justo lo que le critican al movimiento: que convierte a las personas en una cuenta.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.5333,
+    0.4794
+   ]
+  },
+  {
+   "id": "placa",
+   "nombre": "El pecho sin nombre",
+   "zona": [
+    0.4867,
+    0.7865,
+    0.22,
+    0.0574
+   ],
+   "ve": "El pecho es una placa azul, lisa y vacía. Las estatuas suelen llevar ahí el nombre.",
+   "oficial": "No encontré una explicación para este detalle.",
+   "fuente": "sin",
+   "teoria": "Dejaron el espacio y no escribieron nada. Es una idea sin dueño, o con un dueño que prefieren no nombrar. Y es azul, como una pantalla esperando a que alguien escriba.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.4867,
+    0.799
+   ],
+   "recorte": [
+    0.4867,
+    0.784,
+    0.1867
+   ]
+  },
+  {
+   "id": "rayas",
+   "nombre": "La señal que falla",
+   "zona": [
+    0.7067,
+    0.3995,
+    0.0567,
+    0.1149
+   ],
+   "ve": "A los lados de la cabeza hay rayas y punticos, como una imagen que se está cargando mal.",
+   "oficial": "Es un efecto para que parezca digital.",
+   "fuente": "probable",
+   "teoria": "La estatua no está ahí: la están transmitiendo. Y la señal falla por los bordes. Lo que parece eterno depende de que nadie apague el aparato.",
+   "sospecha": 4,
+   "clave": true,
+   "punto": [
+    0.7167,
+    0.412
+   ],
+   "recorte": [
+    0.6833,
+    0.3995,
+    0.09
+   ]
+  },
+  {
+   "id": "espejo",
+   "nombre": "La vida al revés",
+   "zona": [
+    0.6517,
+    0.1199,
+    0.1433,
+    0.0212
+   ],
+   "ve": "El tercer titular: «The nightmare of mirror life», la pesadilla de la vida espejo.",
+   "oficial": "La vida espejo serían bacterias hechas al revés, como un guante de la otra mano. Hay científicos que piden no crearlas, porque el cuerpo no sabría defenderse.",
+   "fuente": "titular",
+   "teoria": "La idea más grande del siglo arriba y la peor pesadilla del laboratorio en letra chiquita. Una es pensar en el bien de todos. La otra es algo que alguien podría hacer con buenas intenciones.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.8167,
+    0.1199
+   ],
+   "recorte": [
+    0.6517,
+    0.1199,
+    0.1033
+   ]
+  },
+  {
+   "id": "sombra",
+   "nombre": "La mancha debajo de la barba",
+   "zona": [
+    0.5,
+    0.6941,
+    0.1033,
+    0.0325
+   ],
+   "ve": "Entre la cabeza y el pecho hay una mancha oscura, café y verde. Es la única parte sucia.",
+   "oficial": "Es la sombra de la cabeza.",
+   "fuente": "probable",
+   "teoria": "Todo brilla menos el cuello, que es lo que une la cabeza con el cuerpo. La idea arriba está limpia, la base también. Lo que está podrido sería la conexión: cómo se pasa de pensar a hacer.",
+   "sospecha": 4
+  },
+  {
+   "id": "bajada",
+   "nombre": "La batalla",
+   "zona": [
+    0.11,
+    0.4619,
+    0.0733,
+    0.0449
+   ],
+   "ve": "La bajada dice «Effective altruism and the battle over AI»: el altruismo eficaz y la batalla por la inteligencia artificial.",
+   "oficial": "Hay seguidores del movimiento trabajando en las empresas más grandes de inteligencia artificial.",
+   "fuente": "titular",
+   "teoria": "Dos semanas antes la portada decía «carrera armamentista». Aquí dice «batalla». Hablan de hacer el bien con palabras de guerra.",
+   "sospecha": 4,
+   "mercado": "El dueño de FTX, Sam Bankman-Fried, se presentaba como altruista eficaz. Su exchange quebró en 2022 y lo condenaron a 25 años de cárcel por fraude. Que alguien diga que quiere salvar el mundo no es una garantía.",
+   "punto": [
+    0.1367,
+    0.5044
+   ],
+   "recorte": [
+    0.11,
+    0.4619,
+    0.08
+   ]
+  },
+  {
+   "id": "boca",
+   "nombre": "La boca cerrada",
+   "zona": [
+    0.5,
+    0.5568,
+    0.0633,
+    0.0225
+   ],
+   "ve": "La boca está cerrada y seria, casi escondida por la barba.",
+   "oficial": "Así son casi todos los bustos clásicos.",
+   "fuente": "probable",
+   "teoria": "Un filósofo vivía de conversar. Este no va a responder preguntas.",
+   "sospecha": 2,
+   "punto": [
+    0.5,
+    0.5768
+   ],
+   "recorte": [
+    0.5,
+    0.5568,
+    0.0733
+   ]
+  },
+  {
+   "id": "calor",
+   "nombre": "El mapa de calor",
+   "zona": [
+    0.1333,
+    0.5993,
+    0.11,
+    0.0874
+   ],
+   "ve": "El fondo son manchas moradas, rosadas, naranjas y amarillas, muy borrosas.",
+   "oficial": "Es un estilo de moda en el diseño.",
+   "fuente": "probable",
+   "teoria": "Parece la imagen de una cámara que ve la temperatura. Lo más caliente está abajo, en la base de la estatua, y lo más frío arriba, detrás de la cabeza. Sangre fría y piso caliente.",
+   "sospecha": 3
+  },
+  {
+   "id": "redes",
+   "nombre": "Las seis redes",
+   "zona": [
+    0.6967,
+    0.0874,
+    0.19,
+    0.0212
+   ],
+   "ve": "El segundo titular: «Two cheers for China’s “six networks”», un aplauso a medias para las seis redes de China.",
+   "oficial": "Es un plan enorme de construcción en China. La revista dice que le ayudará a ese país y al mundo.",
+   "fuente": "titular",
+   "teoria": "Mientras de este lado discuten qué está bien y qué está mal, del otro lado están haciendo los cables.",
+   "sospecha": 4,
+   "punto": [
+    0.91,
+    0.0874
+   ],
+   "recorte": [
+    0.7,
+    0.0874,
+    0.0833
+   ]
+  },
+  {
+   "id": "impuestos",
+   "nombre": "El huracán de los impuestos",
+   "zona": [
+    0.6167,
+    0.0549,
+    0.11,
+    0.0212
+   ],
+   "ve": "El primer titular: «Time to overhaul tax», es hora de cambiar los impuestos.",
+   "oficial": "La revista avisa que viene un huracán para los sistemas de impuestos.",
+   "fuente": "titular",
+   "teoria": "Si las máquinas hacen el trabajo, nadie cobra sueldo, y si nadie cobra sueldo, nadie paga impuesto por él. Alguien va a tener que pagar esa cuenta.",
+   "sospecha": 3,
+   "punto": [
+    0.74,
+    0.0549
+   ],
+   "recorte": [
+    0.6033,
+    0.0549,
+    0.09
+   ]
+  }
+ ],
+ "hilos": [
+  {
+   "id": "maestro",
+   "nombre": "El maestro y el alumno",
+   "ids": [
+    "busto",
+    "ojos",
+    "boca"
+   ],
+   "texto": "Un filósofo sin mirada y sin voz. Lo que quede de su enseñanza lo decidirá otro."
+  },
+  {
+   "id": "vacia",
+   "nombre": "Una idea sin firma",
+   "ids": [
+    "titular",
+    "placa",
+    "rayas"
+   ],
+   "texto": "La llaman la más grande del siglo, no le ponen nombre y la señal ya está fallando."
+  },
+  {
+   "id": "buenas",
+   "nombre": "Buenas intenciones",
+   "ids": [
+    "bajada",
+    "sombra",
+    "espejo"
+   ],
+   "texto": "Hacer el bien, una mancha en el cuello y un experimento que nadie podría parar."
+  },
+  {
+   "id": "cuenta",
+   "nombre": "La cuenta",
+   "ids": [
+    "impuestos",
+    "redes",
+    "calor"
+   ],
+   "texto": "Unos discuten, otros construyen y el piso se va calentando."
+  }
+ ],
+ "teoria": [
+  [
+   "La idea",
+   "Hacer el mayor bien posible, usando números. Nadie puede estar en contra. Por eso es tan fácil de vender."
+  ],
+  [
+   "La estatua",
+   "Pero le pusieron a esa idea la cara de un filósofo de metal, sin ojos y sin nombre, que además se está borrando por los lados."
+  ],
+  [
+   "Los alumnos",
+   "La idea ya salió de la universidad. Está en las empresas que hacen las máquinas más poderosas del mundo."
+  ],
+  [
+   "El mensaje",
+   "La teoría sería esta: la pelea por la inteligencia artificial no es de computadores, es de religión. Un grupo pequeño cree saber qué es lo mejor para todos, y está escribiendo esa respuesta dentro de la máquina."
+  ]
+ ],
+ "otra_cara": [
+  "Para ser justos: gracias a este movimiento se han donado millones para mosquiteros y vacunas, y fue de los primeros en pedir cuidado con la inteligencia artificial. La propia revista lo llama admirable.",
+  "Y no es una sociedad secreta. Tiene página, libros y foros abiertos donde se critican entre ellos. Una investigación interna dijo que nadie sabía del fraude de FTX."
+ ],
+ "fuentes": [
+  [
+   "La edición",
+   "https://shows.acast.com/theeconomisteditorspicks/episodes/effective-altruism-is-admirable-but-dangerous"
+  ],
+  [
+   "Una crítica del artículo",
+   "https://adamthierer.substack.com/p/on-effective-altruism"
+  ],
+  [
+   "La respuesta del movimiento",
+   "https://forum.effectivealtruism.org/posts/otiEfgcpGSukmsWzz/effective-altruism-on-cover-of-the-economist"
+  ],
+  [
+   "La vida espejo",
+   "https://www.scientificamerican.com/article/creating-mirror-life-could-be-disastrous-scientists-warn/"
+  ],
+  [
+   "La condena por FTX",
+   "https://www.axios.com/2024/03/28/sam-bankman-fried-ftx-prison-sentence"
+  ]
+ ]
+}

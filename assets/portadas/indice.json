@@ -54,5 +54,45 @@
   "fecha": "7 al 13 de noviembre de 2026",
   "imagen": "/assets/portadas/2026-11-07/portada.webp",
   "pistas": 11
+ },
+ {
+  "id": "2026-10-31",
+  "titulo": "Tres votos sin cara",
+  "edicion": "Edición semanal",
+  "fecha": "31 de octubre al 6 de noviembre de 2026",
+  "imagen": "/assets/portadas/2026-10-31/portada.webp",
+  "pistas": 11
+ },
+ {
+  "id": "2026-10-24",
+  "titulo": "La bengala y la estatua",
+  "edicion": "Edición semanal",
+  "fecha": "24 al 30 de octubre de 2026",
+  "imagen": "/assets/portadas/2026-10-24/portada.webp",
+  "pistas": 12
+ },
+ {
+  "id": "2026-10-17",
+  "titulo": "La sonrisa del banquero",
+  "edicion": "Edición semanal",
+  "fecha": "17 al 23 de octubre de 2026",
+  "imagen": "/assets/portadas/2026-10-17/portada.webp",
+  "pistas": 12
+ },
+ {
+  "id": "2026-10-10",
+  "titulo": "La caldera de la deuda",
+  "edicion": "Edición semanal",
+  "fecha": "10 al 16 de octubre de 2026",
+  "imagen": "/assets/portadas/2026-10-10/portada.webp",
+  "pistas": 11
+ },
+ {
+  "id": "2026-10-03",
+  "titulo": "El filósofo sin pupilas",
+  "edicion": "Edición semanal",
+  "fecha": "3 al 9 de octubre de 2026",
+  "imagen": "/assets/portadas/2026-10-03/portada.webp",
+  "pistas": 12
  }
 ]

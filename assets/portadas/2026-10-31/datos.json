@@ -1,0 +1,320 @@
+{
+ "id": "2026-10-31",
+ "titulo": "Tres votos sin cara",
+ "edicion": "Edición semanal",
+ "fecha": "31 de octubre al 6 de noviembre de 2026",
+ "imagen": "/assets/portadas/2026-10-31/portada.webp",
+ "ancho": 600,
+ "alto": 801,
+ "entrada": "El título los felicita, pero el dibujo les tapa la cara. Mira la ropa y el fondo: el resultado ya estaba pintado.",
+ "pistas": [
+  {
+   "id": "titular",
+   "nombre": "Los que cambian la política",
+   "zona": [
+    0.5,
+    0.2884,
+    0.31,
+    0.0474
+   ],
+   "ve": "«The Americans changing politics for the better»: los estadounidenses que cambian la política para bien.",
+   "oficial": "La edición dice que los hispanos y los asiáticos son los votantes que más cambian de lado, y que eso obliga a los partidos a hablarle a todo el mundo.",
+   "fuente": "titular",
+   "teoria": "Salió días antes de las elecciones del 3 de noviembre, señalando con el dedo quién las iba a decidir. Y pasó: los demócratas subieron 21 puntos entre asiáticos y latinos frente a 2024. O leyeron muy bien las encuestas, o ya sabían dónde se estaba jugando el partido.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.83,
+    0.3121
+   ],
+   "recorte": [
+    0.5,
+    0.2884,
+    0.2
+   ]
+  },
+  {
+   "id": "caras",
+   "nombre": "Nadie muestra la cara",
+   "zona": [
+    0.2183,
+    0.4207,
+    0.0767,
+    0.0375
+   ],
+   "ve": "Los tres miran hacia abajo. Se ve el pelo, la frente y los ojos cerrados. La cabina tapa lo demás.",
+   "oficial": "Están marcando su voto, y el voto es secreto.",
+   "fuente": "probable",
+   "teoria": "Las cabinas los cortan en dos: arriba un pelo o un sombrero, abajo unos zapatos. La persona, que es lo del medio, no sale. Para un partido eso es un votante: un origen y un voto. El título los felicita y el dibujo les borra la cara.",
+   "sospecha": 5,
+   "clave": true
+  },
+  {
+   "id": "paredes",
+   "nombre": "Tres cajas blancas",
+   "zona": [
+    0.5017,
+    0.5431,
+    0.1267,
+    0.1099
+   ],
+   "ve": "Cada uno está metido en su propia caja, con su propia bandera.",
+   "oficial": "Así son las cabinas de votación portátiles.",
+   "fuente": "probable",
+   "teoria": "Están lado a lado y ninguno puede ver al otro. Los tres piensan que deciden solos. Desde afuera, que es donde estás tú, se ve que la escena es la misma tres veces: la misma caja, la misma bandera y la misma cabeza agachada.",
+   "sospecha": 4,
+   "clave": true,
+   "punto": [
+    0.5017,
+    0.6167
+   ],
+   "recorte": [
+    0.5017,
+    0.5306,
+    0.1533
+   ]
+  },
+  {
+   "id": "viet",
+   "nombre": "Tres idiomas",
+   "zona": [
+    0.2267,
+    0.5693,
+    0.0833,
+    0.04
+   ],
+   "ve": "La primera cabina está en vietnamita, la segunda en español y la tercera en hindi.",
+   "oficial": "Son idiomas de comunidades grandes de votantes en Estados Unidos.",
+   "fuente": "probable",
+   "teoria": "No dicen lo mismo. La segunda y la tercera dicen «votar». La primera dice «cabina de votación»: nombra la caja, no lo que uno hace adentro. ¿Un descuido del dibujante, o le hablan distinto a cada uno?",
+   "sospecha": 4,
+   "clave": true,
+   "punto": [
+    0.3133,
+    0.5868
+   ]
+  },
+  {
+   "id": "rojo",
+   "nombre": "Algo rojo en cada uno",
+   "zona": [
+    0.7783,
+    0.6891,
+    0.0733,
+    0.0375
+   ],
+   "ve": "El primero lleva capucha roja, el segundo una cinta roja en el sombrero y la tercera un vestido rojo.",
+   "oficial": "No encontré una explicación para este detalle.",
+   "fuente": "sin",
+   "teoria": "En Estados Unidos el rojo es el color de los republicanos y el azul el de los demócratas. Los tres llevan algo rojo puesto y todo el fondo es azul. Venían de un lado y ya están parados en el otro. Es el resultado de la elección, dibujado unos días antes.",
+   "sospecha": 5,
+   "clave": true
+  },
+  {
+   "id": "brasil",
+   "nombre": "El rey que vuelve",
+   "zona": [
+    0.685,
+    0.0549,
+    0.1767,
+    0.0212
+   ],
+   "ve": "El primer titular: «Bracing for Brazil’s comeback king», Brasil se prepara para el rey del regreso.",
+   "oficial": "Lula ganó la segunda vuelta el 25 de octubre con el 51,79 % de los votos.",
+   "fuente": "titular",
+   "teoria": "Tres semanas antes la misma revista había escrito en portada «los Bolsonaro están de vuelta». Ganó el otro. Es bueno guardarlo: las portadas también se equivocan, y cuando se equivocan no ponen una portada nueva para decirlo.",
+   "sospecha": 4,
+   "clave": true,
+   "punto": [
+    0.88,
+    0.0549
+   ],
+   "recorte": [
+    0.5933,
+    0.0549,
+    0.08
+   ]
+  },
+  {
+   "id": "salarios",
+   "nombre": "La economía del susto",
+   "zona": [
+    0.7117,
+    0.0874,
+    0.2,
+    0.0212
+   ],
+   "ve": "El segundo titular: «Apprehension economics: AI and wages», la inteligencia artificial y los sueldos.",
+   "oficial": "Un artículo sobre el miedo a que la inteligencia artificial baje los salarios.",
+   "fuente": "titular",
+   "teoria": "Mira los tres pares de zapatos: un joven, un hombre de campo y una doctora. ¿A cuál de los tres reemplazan primero? Dos semanas después la portada ya era la inteligencia artificial.",
+   "sospecha": 4,
+   "mercado": "El miedo a perder el sueldo hace que la gente gaste menos, y eso les pega a las empresas mucho antes de que llegue el robot.",
+   "punto": [
+    0.9333,
+    0.0874
+   ],
+   "recorte": [
+    0.6,
+    0.0874,
+    0.0833
+   ]
+  },
+  {
+   "id": "sombrero",
+   "nombre": "El sombrero",
+   "zona": [
+    0.5017,
+    0.402,
+    0.08,
+    0.0462
+   ],
+   "ve": "El del medio lleva sombrero vaquero, y en la cabina dice «Votar» en español.",
+   "oficial": "Muchos hispanos votan en estados como Texas y Arizona.",
+   "fuente": "probable",
+   "teoria": "El vaquero es el símbolo más estadounidense que existe. La portada se lo puso al que habla español y lo dejó en el centro. Una semana antes la lista decía que los republicanos tenían «un problema del tamaño de Texas».",
+   "sospecha": 3
+  },
+  {
+   "id": "doctora",
+   "nombre": "El aparato en el bolsillo",
+   "zona": [
+    0.8333,
+    0.6504,
+    0.04,
+    0.025
+   ],
+   "ve": "A la tercera persona le cuelga del bolsillo de la bata un estetoscopio, el aparato para oír el corazón.",
+   "oficial": "Es una doctora que fue a votar.",
+   "fuente": "probable",
+   "teoria": "Es la única de la que sabemos el trabajo. Los demás son una prenda de ropa; ella es una profesión. A unos los presentan por de dónde vienen y a otros por lo que sirven.",
+   "sospecha": 3,
+   "punto": [
+    0.8333,
+    0.6504
+   ]
+  },
+  {
+   "id": "sombra",
+   "nombre": "La sombra larga",
+   "zona": [
+    0.9367,
+    0.799,
+    0.06,
+    0.035
+   ],
+   "ve": "Las tres cabinas hacen una sola sombra, que se estira hacia la derecha y se sale de la portada.",
+   "oficial": "La luz viene de la izquierda.",
+   "fuente": "probable",
+   "teoria": "Arriba son tres personas separadas. En el piso son una sola mancha. Así los vería el que cuenta los votos: no tres historias, un bloque.",
+   "sospecha": 3,
+   "recorte": [
+    0.8667,
+    0.799,
+    0.1033
+   ]
+  },
+  {
+   "id": "hijos",
+   "nombre": "La fábrica de bebés",
+   "zona": [
+    0.6333,
+    0.1199,
+    0.1233,
+    0.0212
+   ],
+   "ve": "El tercer titular: «New fertility technology», nueva tecnología para tener hijos.",
+   "oficial": "Un artículo sobre los avances para quedar en embarazo.",
+   "fuente": "titular",
+   "teoria": "Un mes después el titular fue «la recesión del sexo». Primero cuentan que habrá otra manera de tener hijos y después cuentan que la de siempre se está dejando de usar.",
+   "sospecha": 4,
+   "punto": [
+    0.7733,
+    0.1199
+   ],
+   "recorte": [
+    0.5867,
+    0.1199,
+    0.0733
+   ]
+  }
+ ],
+ "hilos": [
+  {
+   "id": "cuerpo",
+   "nombre": "Partidos en dos",
+   "ids": [
+    "caras",
+    "paredes",
+    "sombra"
+   ],
+   "texto": "La cabeza arriba, los pies abajo y en el medio una caja con bandera. En el piso ya son una sola sombra."
+  },
+  {
+   "id": "color",
+   "nombre": "El cambio de color",
+   "ids": [
+    "rojo",
+    "titular",
+    "sombrero"
+   ],
+   "texto": "Ropa roja, fondo azul y un título que dice que van a cambiar la política. Días después cambiaron."
+  },
+  {
+   "id": "idioma",
+   "nombre": "A cada uno lo suyo",
+   "ids": [
+    "viet",
+    "doctora",
+    "sombrero"
+   ],
+   "texto": "Un idioma, una bata y un sombrero. Los presentan por lo que los separa."
+  },
+  {
+   "id": "futuro",
+   "nombre": "El futuro en letra chiquita",
+   "ids": [
+    "salarios",
+    "hijos",
+    "brasil"
+   ],
+   "texto": "Sueldos que bajan, hijos de laboratorio y un rey que vuelve."
+  }
+ ],
+ "teoria": [
+  [
+   "El elogio",
+   "La portada dice que estas personas mejoran la política. Es una buena noticia y la pusieron grande."
+  ],
+  [
+   "El detalle",
+   "Pero no se les ve la cara. Se ve un sombrero, una bata, unos zapatos y un idioma. Lo que un partido necesita saber para mandarles un anuncio."
+  ],
+  [
+   "El color",
+   "Los tres visten algo rojo y están parados sobre azul. Días después, muchos votantes como ellos cambiaron de rojo a azul."
+  ],
+  [
+   "El mensaje",
+   "La teoría sería esta: no es un homenaje, es un mapa. La portada le mostró a cada partido cuáles son las cajas que tiene que llenar para ganar la próxima."
+  ]
+ ],
+ "otra_cara": [
+  "Para ser justos: que los latinos y los asiáticos cambian de voto lo decían las encuestas desde hacía meses. No hacía falta un plan para dibujarlo. Y en una cabina de verdad tampoco se ve la cara.",
+  "La revista además lo dice como algo bueno: si nadie tiene esos votos asegurados, los partidos tendrían que gobernar mejor en vez de insultar al otro."
+ ],
+ "fuentes": [
+  [
+   "La edición",
+   "https://fliphtml5.com/oddka/the-economist-october-2026/"
+  ],
+  [
+   "La elección en números",
+   "https://www.cfr.org/articles/2026-election-by-the-numbers"
+  ],
+  [
+   "El resultado en Brasil",
+   "https://www.riotimesonline.com/brazil-runoff-results-start-time-where-to-follow-october-25-2026/"
+  ]
+ ]
+}
