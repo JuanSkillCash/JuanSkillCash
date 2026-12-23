@@ -82,7 +82,7 @@ svg.i{width:1.15em;height:1.15em;fill:none;stroke:currentColor;stroke-width:2;st
 /* mas de 2 filas (el Laboratorio con su historial): se desplaza entre los botones de arriba y los de abajo, sin cortar pantallas */
 @container e (min-width:721px){#ars.mas{top:70px;bottom:82px;padding-top:6px;padding-bottom:20px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--bo) transparent;-webkit-mask:linear-gradient(transparent,#000 14px,#000 calc(100% - 18px),transparent);mask:linear-gradient(transparent,#000 14px,#000 calc(100% - 18px),transparent)}#ars.mas ul{margin:18px auto 8px}}
 #ars.va .pan{animation:enciende .62s var(--sua) var(--d) both}
-@keyframes enciende{0%{opacity:0;clip-path:inset(48% 6% 48% 6%);filter:brightness(4)}30%{opacity:1;clip-path:inset(48% -4% 48% -4%);filter:brightness(3)}70%{filter:brightness(1.35)}99%{clip-path:inset(-60px)}100%{opacity:1;clip-path:none;filter:none}}
+@keyframes enciende{0%{opacity:0;clip-path:inset(48% 6% 48% 6%);filter:brightness(1.6)}30%{opacity:1;clip-path:inset(48% -4% 48% -4%);filter:brightness(1.5)}70%{filter:brightness(1.12)}99%{clip-path:inset(-60px)}100%{opacity:1;clip-path:none;filter:none}}
 /* paneles */
 .panel{z-index:10;overflow:auto;overscroll-behavior:contain;visibility:hidden;display:flex;flex-direction:column;gap:14px;user-select:text;-webkit-user-select:text;scrollbar-width:thin;scrollbar-color:var(--bo) transparent}
 #sombra{inset:-600px;z-index:9;background:rgba(4,12,26,.62);opacity:0;visibility:hidden;transition:.3s}#sombra.ab{opacity:1;visibility:visible}

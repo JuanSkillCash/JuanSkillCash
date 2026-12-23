@@ -554,6 +554,10 @@ y en las dos queda un interruptor Simple | 3D. La Guarida sigue cerrada al públ
   fondo (`manta.js`) es un cuerpo hecho con código, OSCURO y lejano, como estaba en la foto: no quitarla.
 - Rendimiento: calidad que baja sola si el equipo no da, 30 cuadros por segundo en celular, se pausa con la pestaña oculta, respeta "menos movimiento"; sin WebGL queda la Simple.
 - El dueño y los probadores tienen "Ver como otro tiburón" (Ver progreso): muestra lo cerrado y cómo se abre, sin cambiar nada de la cuenta.
+- **Ritmo según la pestaña (23-dic-2026, pedido de Juan)**: Mapa y Tiburón = todo vivo (explorar, admirar); Herramientas, el detalle de una herramienta y Registro = la MISMA escena congelada (leer,
+  trabajar). Un solo mando en `principal.js` ("Ritmo"): frena en 1,2 s, sigue donde iba (nada se reinicia) y, ya quieta, la escena ni se dibuja. Algo nuevo que se mueva solo usa `vida` (tiempo de la escena), no
+  `dt` (tiempo real, para lo que debe llegar a su sitio); si cambia algo con la escena quieta, poner `sucio = true` o no se verá. El tiburón se aleja nadando y descansa arriba a la derecha (`descanso()`), no ronda.
+  Miniaturas: reloj propio, 30 % de velocidad en reposo y 85 % con el mouse encima (`REPOSO`, `VIVA`); en `pantallas.js` nada aparece ni desaparece de golpe y lo llamativo depende de `c.v`.
 - **Sigue el "Color del sitio" (22-dic-2026, pedido de Juan)**, en vivo, con `scripts/guarida3d/tema.js`. En Original no cambia nada. Son dos cosas distintas:
   - El PAISAJE (ciudad, salas, agua, animales) NO cambia de color: sigue azul con una **película** suave del tema encima, igual que el fondo de la portada (`.skc-ocean`). Antes se
     recoloreaba entero y a Juan le pareció brusco y feo: no volver a hacerlo. Se ajusta en `PEL` (oscuros: 24 % hacia el tema + 30 % de velo; claros: agua iluminada azul con un toque del tema).
