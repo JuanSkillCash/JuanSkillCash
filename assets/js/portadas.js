@@ -20,12 +20,46 @@ const pista = id => D.pistas.find(p => p.id === id);
 const punto = p => p.punto || p.zona; // donde va su boton y la chinche del hilo
 const claves = () => D.pistas.filter(p => p.clave);
 
+/* ---------- el estante: un monton de revistas por mes y uno por cada edicion especial (`tipo` en indice.json) ---------- */
+const MES = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+const ESPECIAL = { anual: ['Anual', '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c3 3 3 14 0 17M12 3.5c-3 3-3 14 0 17"/>'], navidad: ['Navidad', '<path d="M12 3 7 10h3l-4 6h12l-4-6h3zM12 16v5"/>'], verano: ['Verano', '<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M18.4 5.6 17 7M7 17l-1.4 1.4"/>'] };
+const corta = f => f.replace(/ de (\p{L}+|\d+)/gu, (m, w) => ' ' + (isNaN(w) ? w.slice(0, 3) : w)); // "31 oct al 6 nov 2026"
+const mini = x => x.imagen.replace('portada.webp', 'mini.webp');
+const cuantas = n => n + (n === 1 ? ' portada' : ' portadas');
+const mesDe = x => x.tipo === 'anual' ? 'anual' : x.id.slice(0, 7); // la anual no es de ningun mes (id "2027-anual")
+let monton = null; // clave del monton abierto: 'todas', 'navidad', '2026-12'...
+const enMonton = k => indice.filter(x => k === 'todas' || x.tipo === k || mesDe(x) === k);
+const nombreMonton = k => k === 'todas' ? 'Todas' : ESPECIAL[k] ? ESPECIAL[k][0] : MES[+k.slice(5) - 1];
+function pila(k){
+  const v = enMonton(k), on = k === monton, orden = k === 'todas' ? v.filter((x, i) => i % Math.max(1, Math.floor(v.length / 5)) === 1 || v.length < 5) : ESPECIAL[k] ? v : v.filter(x => !x.tipo).concat(v.filter(x => x.tipo)); // la especial ya tiene su propio monton
+  const abanico = orden.slice(0, k === 'todas' ? 5 : 3).reverse();
+  return '<button type="button" class="pt-pila' + (on ? ' on' : '') + '" data-monton="' + k + '" aria-pressed="' + on + '"><span class="pt-hojas n' + abanico.length + '">' + abanico.map(x => '<img src="' + esc(mini(x)) + '" alt="" loading="lazy" decoding="async">').join('') +
+    (ESPECIAL[k] ? '<em>' + ico(ESPECIAL[k][1]) + '</em>' : '') + '</span><b>' + nombreMonton(k) + '</b><i>' + cuantas(v.length) + '</i></button>';
+}
+function pintaArchivo(reparte){
+  const c = box.querySelector('.pt-archivo'); if(!c) return;
+  if(!monton || !enMonton(monton).some(x => x.id === D.id) && !reparte) monton = mesDe(indice.find(x => x.id === D.id));
+  const viejo = c.querySelector('.pt-estante'), corrido = viejo ? viejo.scrollLeft : null, meses = [...new Set(indice.map(mesDe))].filter(m => m !== 'anual');
+  let h = pila('todas') + Object.keys(ESPECIAL).filter(k => enMonton(k).length).map(pila).join(''), ano = '';
+  meses.forEach(m => { if(m.slice(0, 4) !== ano){ ano = m.slice(0, 4); h += '<span class="pt-ano">' + ano + '</span>'; } h += pila(m); });
+  c.innerHTML = '<div class="pt-arch-t"><h3 class="pt-h">¿Qué portadas quieres ver?</h3><p class="pt-sub">Cada montón es un mes. Toca uno para abrirlo.</p></div>' +
+    '<div class="pt-riel"><div class="pt-estante" role="group" aria-label="Portadas por mes y ediciones especiales">' + h + '</div>' +
+    '<button type="button" class="pt-b pt-corre" data-corre="-1" aria-label="Ver los montones de antes">' + I.ant + '</button><button type="button" class="pt-b pt-corre" data-corre="1" aria-label="Ver más montones">' + I.sig + '</button></div>' +
+    '<div class="pt-fila' + (reparte ? ' reparte' : '') + '" role="group" aria-label="' + nombreMonton(monton) + '">' + enMonton(monton).map((x, i) =>
+      '<button type="button" class="pt-tapa' + (x.id === D.id ? ' on' : '') + '" aria-current="' + (x.id === D.id) + '" data-portada="' + esc(x.id) + '" style="--i:' + Math.min(i, 8) + '"><img src="' + esc(mini(x)) + '" alt="" loading="lazy" decoding="async"><span><b>' + esc(x.titulo) + '</b><i>' + esc(corta(x.fecha)) + '</i>' +
+      (x.tipo ? '<em>' + esc(x.edicion) + '</em>' : '') + '</span></button>').join('') + '</div>';
+  const e = c.querySelector('.pt-estante'), p = e.querySelector('.on'), f = c.querySelector('.pt-fila'), t = f.querySelector('.on');
+  e.scrollLeft = corrido === null ? Math.max(0, p.offsetLeft - (e.clientWidth - p.offsetWidth) / 2) : corrido;
+  if(t) f.scrollLeft = t.offsetLeft - 4;
+  const orilla = () => { c.querySelector('[data-corre="-1"]').hidden = e.scrollLeft < 4; c.querySelector('[data-corre="1"]').hidden = e.scrollLeft + e.clientWidth > e.scrollWidth - 4; };
+  e.addEventListener('scroll', orilla, { passive: true }); orilla();
+}
+
 /* ---------- armado ---------- */
 function armazon(){
   const n = D.pistas.length;
   box.innerHTML =
-    (indice.length > 1 ? '<div class="pt-archivo" role="tablist" aria-label="Portadas">' + indice.map(x =>
-      '<button type="button" role="tab" class="pt-tapa' + (x.id === D.id ? ' on' : '') + '" aria-selected="' + (x.id === D.id) + '" data-portada="' + esc(x.id) + '"><img src="' + esc(x.imagen) + '" alt="" loading="lazy"><span><b>' + esc(x.titulo) + '</b><i>' + esc(x.fecha) + '</i></span></button>').join('') + '</div>' : '') +
+    (indice.length > 1 ? '<section class="skc-plate pt-archivo"></section>' : '') +
     '<section class="skc-plate pt-mesa"><div class="pt-izq"><div class="pt-escena" tabindex="0" role="group" aria-label="Portada interactiva. Usa las flechas para pasar de pista en pista.">' +
       '<div class="pt-lienzo"><img class="pt-foto" src="' + esc(D.imagen) + '" alt="Portada de The Economist, ' + esc(D.fecha) + '" draggable="false">' +
       '<svg class="pt-capa" viewBox="0 0 ' + D.ancho + ' ' + D.alto + '" preserveAspectRatio="none" aria-hidden="true"><defs><mask id="ptHueco"><rect width="100%" height="100%" fill="#fff"/><g class="pt-huecos"></g></mask></defs>' +
@@ -47,7 +81,7 @@ function armazon(){
       (D.fuentes && D.fuentes.length ? '<br>Fuentes: ' + D.fuentes.map(f => '<a href="' + esc(f[1]) + '" target="_blank" rel="noopener noreferrer">' + esc(f[0]) + '</a>').join(' · ') : '') + '</p>';
   const q = s => box.querySelector(s);
   el = { mesa: q('.pt-mesa'), escena: q('.pt-escena'), lienzo: q('.pt-lienzo'), huecos: q('.pt-huecos'), hilo: q('.pt-hilo'), aro: q('.pt-aro'), panel: q('.pt-panel'), cuenta: q('.pt-cuenta i'), tour: q('[data-m="tour"]') };
-  const t = q('.pt-tapa.on'); if(t) t.parentNode.scrollLeft = t.offsetLeft - t.parentNode.offsetLeft - 20; // en celular, que la portada abierta se vea en la tira
+  pintaArchivo(false);
 }
 function recorte(p){
   const T = 76, a = p.zona[2] * D.ancho, b = p.zona[3] * D.alto, [x, y] = p.recorte || p.zona, r = p.recorte ? p.recorte[2] * D.ancho : Math.max(Math.min(a, b) * 1.2, Math.max(a, b) * .85), k = T / (2 * r);
@@ -196,6 +230,8 @@ function clic(e){
       el.panel.querySelectorAll('[data-voto]').forEach(x => x.setAttribute('aria-pressed', String(votos[act.id] === x.dataset.voto)));
       const c = box.querySelector('.pt-recorte[data-pista="' + act.id + '"]'); if(c) c.dataset.voto = votos[act.id] || '';
     }
+    else if(b.dataset.monton){ monton = b.dataset.monton; pintaArchivo(true); box.querySelector('.pt-pila.on').focus({ preventScroll: true }); }
+    else if(b.dataset.corre){ const e = box.querySelector('.pt-estante'); e.scrollBy({ left: b.dataset.corre * e.clientWidth * .7, behavior: quieto() ? 'auto' : 'smooth' }); }
     else if(b.dataset.portada) carga(b.dataset.portada).catch(() => showWipToast('⚠️ No se pudo cargar esa portada. Intenta de nuevo.'));
     else if(b.dataset.m === 'todo') completa();
     else if(b.dataset.m === 'tour'){ if(!tour) empiezaTour(); else if(tour.pausado) arranca(); else pausa(); }
@@ -304,7 +340,7 @@ async function carga(id){
 window.skcPortadasPinta = async function(donde, inicial){
   indice = (await pide('/assets/portadas/indice.json')).sort((a, b) => a.id < b.id ? 1 : -1); // por fecha, la mas nueva primero (el id ES la fecha)
   const primera = !box; box = donde;
-  await carga((indice.find(x => x.id === inicial) || indice[0]).id);
+  await carga((indice.find(x => x.id === inicial) || indice.find(x => x.tipo !== 'anual')).id);
   if(!primera) return;
   box.addEventListener('click', clic);
   box.addEventListener('keydown', e => { if(e.target.closest('.pt-mesa')) tecla(e); });
@@ -312,6 +348,7 @@ window.skcPortadasPinta = async function(donde, inicial){
   box.addEventListener('focusin', e => { if(tour && !tour.pausado && e.target.matches('.pt-com textarea')) pausa(); }); // el recorrido no le quita la pista a quien esta escribiendo
   sbClient.auth.onAuthStateChange(() => setTimeout(() => { if((currentUser ? currentUser.id : null) !== com.uid) cargaCom(); }, 0)); // entro o salio de su cuenta
   new ResizeObserver(() => { // cambio de tamano, menu lateral, o volver a mostrarse la pagina
+    const est = box.querySelector('.pt-estante'); if(est) est.dispatchEvent(new Event('scroll')); // las flechas del estante, segun lo que quepa
     if(!el.escena || !el.escena.clientWidth || (medida && el.escena.clientWidth === medida.W && el.escena.clientHeight === medida.H)) return;
     mide(); el.lienzo.style.transition = 'none'; camara(hilo ? cajaDe(hilo.ids) : act ? act.zona : null); void el.lienzo.offsetWidth; el.lienzo.style.transition = '';
   }).observe(box);

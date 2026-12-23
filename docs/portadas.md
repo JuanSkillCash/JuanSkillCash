@@ -7,19 +7,26 @@ Comunidad (menú lateral), página `/herramientas/portadas`. Es pública.
 |---|---|
 | Abrir la página y bajar lo pesado | `assets/js/app/29f-portadas.js` |
 | Portada interactiva, recorrido, hilo rojo, veredicto | `assets/js/portadas.js` + `assets/css/portadas.css` (bajo demanda; sus `?v=` los pone `build_pages.py`, lista `LAZY`) |
-| Lista de portadas (de aquí sale la tira de arriba cuando hay más de una) | `assets/portadas/indice.json` |
+| Lista de portadas (de aquí salen el estante y la fila de portadas) | `assets/portadas/indice.json` |
 | Textos y zonas de cada portada | `assets/portadas/<fecha>/datos.json` + `portada.webp` |
 
 ## Sumar una portada
 
 1. Juan manda la imagen. Comprobar que es la real (circulan portadas falsas hechas con IA) y buscar de qué trata la edición.
 2. Carpeta `assets/portadas/AAAA-MM-DD/` (primer día de la edición; ese id es la fecha y ordena la lista, la más nueva primero).
-   `portada.webp` al doble del tamaño original, calidad 80.
+   `portada.webp` al doble del tamaño original, calidad 80. Luego `python3 scripts/mini_portadas.py`, que hace la `mini.webp`.
+   La anual ("The World Ahead") no es de ningún mes: su id es `AAAA-anual`, con el año del que habla.
 3. `datos.json`, copiando la forma de una existente. `zona` = `[centro x, centro y, radio x, radio y]` como fracción de la imagen (0 a 1).
    Opcionales: `punto` (dónde va el botón si el centro tapa letras), `recorte` = `[x, y, radio]` (la miniatura), `mercado` (Ojo de trader),
    `clave` (las del recorrido; el orden de la lista es el del recorrido).
-4. Sumarla a `indice.json`. No hay que tocar código ni correr `build_pages.py`.
+4. Sumarla a `indice.json` (si es especial, con `"tipo"`: `anual`, `navidad` o `verano`; un tipo nuevo se agrega en `ESPECIAL` de `portadas.js`). No hay que tocar código ni correr `build_pages.py`.
 5. Probar en 1400 y 390 px, abriendo cada pista: que el círculo encierre lo que dice el texto. Mirar cada objeto AMPLIADO antes de ponerle nombre: una "bota" de la primera portada era un celular viejo de tapita y lo notó Juan.
+
+## El estante (23-dic-2026, pedido de Juan: "filtros, pero no las píldoras de siempre")
+
+Arriba de la portada: un montón de revistas por mes y uno por cada edición especial (Todas, Anual, Navidad, Verano). El montón abierto se levanta y se
+abre en abanico; debajo salen sus portadas. Se arma solo desde `indice.json`. Tocar un montón NO cambia la portada que se está leyendo.
+Una portada especial sale en su montón y en el de su mes. No volver a poner píldoras.
 
 ## Reglas de los textos
 

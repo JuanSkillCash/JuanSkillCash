@@ -5,7 +5,8 @@
   "edicion": "Edición doble de Navidad",
   "fecha": "19 de diciembre de 2026 al 1 de enero de 2027",
   "imagen": "/assets/portadas/2026-12-19/portada.webp",
-  "pistas": 31
+  "pistas": 31,
+  "tipo": "navidad"
  },
  {
   "id": "2026-12-12",

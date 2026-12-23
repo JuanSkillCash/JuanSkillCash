@@ -11,7 +11,7 @@
 
 create table if not exists portada_comentarios (
     id uuid primary key default gen_random_uuid(),
-    portada text not null check (portada ~ '^\d{4}-\d{2}-\d{2}$'),
+    portada text not null check (portada ~ '^\d{4}-(\d{2}-\d{2}|anual)$'), -- la fecha, o "2027-anual"
     pista text check (pista ~ '^[a-z0-9-]{1,40}$'),
     user_id uuid not null default auth.uid() references auth.users(id) on delete cascade,
     nombre text not null default 'Usuario',
