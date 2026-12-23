@@ -1,0 +1,287 @@
+{
+ "id": "2026-03-21",
+ "titulo": "El casco en los ojos",
+ "edicion": "Edición semanal",
+ "fecha": "21 al 27 de marzo de 2026",
+ "imagen": "/assets/portadas/2026-03-21/portada.webp",
+ "ancho": 600,
+ "alto": 801,
+ "entrada": "Un casco que le queda grande y seis balas en la frente. Todos las ven, menos él.",
+ "pistas": [
+  {
+   "id": "titular",
+   "nombre": "Operación Furia Ciega",
+   "zona": [
+    0.5,
+    0.2709,
+    0.3267,
+    0.0325
+   ],
+   "ve": "«Operation Blind Fury»: operación furia ciega.",
+   "oficial": "La operación de Estados Unidos contra Irán se llamó de verdad «Epic Fury», furia épica. La revista le cambió una palabra.",
+   "fuente": "titular",
+   "teoria": "Para insultar a alguien no hay que inventar nada. Basta con cambiarle una palabra al nombre que él mismo escogió.",
+   "sospecha": 4,
+   "clave": true,
+   "punto": [
+    0.8417,
+    0.2709
+   ],
+   "recorte": [
+    0.4167,
+    0.2709,
+    0.1167
+   ]
+  },
+  {
+   "id": "ala",
+   "nombre": "Los ojos tapados",
+   "zona": [
+    0.7083,
+    0.6542,
+    0.0933,
+    0.02
+   ],
+   "ve": "El casco le queda tan grande que le tapa los ojos por completo.",
+   "oficial": "Es la furia ciega del título: pelea sin ver.",
+   "fuente": "probable",
+   "teoria": "El casco es para proteger la cabeza. Aquí lo que hizo fue apagarla. Y no se lo sube.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.6833,
+    0.6617
+   ]
+  },
+  {
+   "id": "balas",
+   "nombre": "Seis balas",
+   "zona": [
+    0.6967,
+    0.5568,
+    0.0833,
+    0.0599
+   ],
+   "ve": "En el casco lleva seis balas, puestas en fila.",
+   "oficial": "No encontré una explicación para este detalle.",
+   "fuente": "sin",
+   "teoria": "Un revólver tiene seis tiros. Es la cuenta de la ruleta rusa. Las lleva encima de los ojos, donde él es el único que no las puede ver.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.6967,
+    0.5293
+   ]
+  },
+  {
+   "id": "boca",
+   "nombre": "La boca",
+   "zona": [
+    0.72,
+    0.7141,
+    0.05,
+    0.0474
+   ],
+   "ve": "Grita con la boca muy abierta.",
+   "oficial": "Muestra furia.",
+   "fuente": "probable",
+   "teoria": "Le taparon los ojos y le dejaron la boca. Da órdenes sin ver a quién. Es la mitad más peligrosa de un general.",
+   "sospecha": 4,
+   "clave": true,
+   "punto": [
+    0.7433,
+    0.7366
+   ]
+  },
+  {
+   "id": "oreja",
+   "nombre": "La oreja",
+   "zona": [
+    0.41,
+    0.6804,
+    0.0433,
+    0.0449
+   ],
+   "ve": "El casco deja afuera la oreja.",
+   "oficial": "No encontré una explicación para este detalle.",
+   "fuente": "sin",
+   "teoria": "No ve, pero podría oír. Alguien le puede estar diciendo al oído para dónde disparar. La pregunta es quién.",
+   "sospecha": 4
+  },
+  {
+   "id": "mancha",
+   "nombre": "La mancha rojiza",
+   "zona": [
+    0.5433,
+    0.4894,
+    0.07,
+    0.0449
+   ],
+   "ve": "En el camuflaje hay una mancha de otro color, rojiza. Es la única así.",
+   "oficial": "Los camuflajes viejos traían manchas café.",
+   "fuente": "probable",
+   "teoria": "Un camuflaje es para esconderse. Esa mancha hace lo contrario, parece un blanco pintado en la cabeza.",
+   "sospecha": 3,
+   "punto": [
+    0.5433,
+    0.5069
+   ]
+  },
+  {
+   "id": "casco",
+   "nombre": "El casco viejo",
+   "zona": [
+    0.4833,
+    0.412,
+    0.1833,
+    0.0574
+   ],
+   "ve": "Es un casco de tela camuflada, del estilo de la guerra de Vietnam.",
+   "oficial": "Es la imagen clásica de un soldado.",
+   "fuente": "probable",
+   "teoria": "Los cascos de hoy no son así. Le pusieron el de una guerra que Estados Unidos no ganó. Y en esos cascos los soldados guardaban cigarrillos y cartas. Él guardó balas.",
+   "sospecha": 5,
+   "punto": [
+    0.4833,
+    0.3995
+   ],
+   "recorte": [
+    0.4833,
+    0.4245,
+    0.1267
+   ]
+  },
+  {
+   "id": "corbata",
+   "nombre": "La corbata",
+   "zona": [
+    0.6667,
+    0.9176,
+    0.0733,
+    0.0624
+   ],
+   "ve": "Debajo del casco va de saco y corbata.",
+   "oficial": "Es un presidente, no un soldado.",
+   "fuente": "probable",
+   "teoria": "Se puso solo la mitad del uniforme. La mitad que se ve en la foto. El resto del cuerpo sigue en la oficina.",
+   "sospecha": 4
+  },
+  {
+   "id": "cuba",
+   "nombre": "El que sigue en la fila",
+   "zona": [
+    0.7175,
+    0.0549,
+    0.2175,
+    0.02
+   ],
+   "ve": "El primer titular: «Why America and Cuba should cut a deal»: por qué deberían llegar a un acuerdo.",
+   "oficial": "Cuba estaba sin petróleo y con apagones. Unos días antes su presidente contó que ya hablaba con Estados Unidos.",
+   "fuente": "titular",
+   "teoria": "En enero fue Venezuela, en marzo Irán y ahí arriba ya estaba Cuba. La revista no preguntó si iba a pasar algo, dijo cómo le parecía que debía pasar.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.945,
+    0.0549
+   ],
+   "recorte": [
+    0.61,
+    0.0549,
+    0.09
+   ]
+  },
+  {
+   "id": "fusion",
+   "nombre": "La energía del sol",
+   "zona": [
+    0.6875,
+    0.1199,
+    0.1875,
+    0.02
+   ],
+   "ve": "El tercero: «How China is chasing fusion power»: China persigue la energía de fusión, la misma del sol.",
+   "oficial": "Un artículo de ciencia y energía.",
+   "fuente": "titular",
+   "teoria": "Unos se estaban peleando por el último petróleo. Otro estaba construyendo un sol.",
+   "sospecha": 4,
+   "mercado": "La guerra encarece lo viejo y le da plata a lo nuevo. Después de cada susto del petróleo, la plata sale a buscar otra energía.",
+   "punto": [
+    0.885,
+    0.1199
+   ],
+   "recorte": [
+    0.61,
+    0.1199,
+    0.09
+   ]
+  }
+ ],
+ "hilos": [
+  {
+   "id": "ciego",
+   "nombre": "El que dispara sin ver",
+   "ids": [
+    "ala",
+    "boca",
+    "balas"
+   ],
+   "texto": "Los ojos tapados, la boca abierta y seis balas en la frente."
+  },
+  {
+   "id": "disfraz",
+   "nombre": "El disfraz",
+   "ids": [
+    "casco",
+    "corbata",
+    "mancha"
+   ],
+   "texto": "Un casco de otra guerra encima de un traje de oficina."
+  },
+  {
+   "id": "lista",
+   "nombre": "La lista",
+   "ids": [
+    "cuba",
+    "oreja"
+   ],
+   "texto": "Alguien le habla al oído y arriba ya está escrito el siguiente nombre."
+  }
+ ],
+ "teoria": [
+  [
+   "El nombre",
+   "La operación se llamaba «Furia Épica». Le cambiaron una palabra y quedó «Furia Ciega»."
+  ],
+  [
+   "El casco",
+   "Le tapa los ojos y le deja la boca y la oreja. Puede gritar y puede oír. No puede ver."
+  ],
+  [
+   "Las balas",
+   "Son seis, como las de un revólver. Están justo encima de donde deberían estar los ojos."
+  ],
+  [
+   "El mensaje",
+   "La teoría sería esta: el que manda no sabe hacia dónde dispara, y alguien le habla al oído. La portada no se burla del que grita. Avisa del que susurra."
+  ]
+ ],
+ "otra_cara": [
+  "Para ser justos: es un montaje para decir que la guerra no tenía plan. Eso opinaba la revista y lo escribió con todas las letras dos semanas antes.",
+  "Las balas en el casco son un clásico de las películas de guerra. Que sean seis puede ser porque ahí cabían seis."
+ ],
+ "fuentes": [
+  [
+   "La portada explicada",
+   "https://en.detector.media/post/operation-blind-fury"
+  ],
+  [
+   "La portada que se volvió viral",
+   "https://www.yahoo.com/news/articles/viral-magazine-cover-delivers-blistering-065102425.html"
+  ],
+  [
+   "Cuba confirma que habla con Estados Unidos",
+   "https://www.aljazeera.com/news/2026/3/13/cuban-president-diaz-canel-says-talks-held-with-us-amid-trump-threats"
+  ]
+ ]
+}

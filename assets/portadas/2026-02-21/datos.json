@@ -1,0 +1,316 @@
+{
+ "id": "2026-02-21",
+ "titulo": "Ocho flechas en la billetera",
+ "edicion": "Edición semanal",
+ "fecha": "21 al 27 de febrero de 2026",
+ "imagen": "/assets/portadas/2026-02-21/portada.webp",
+ "ancho": 600,
+ "alto": 801,
+ "entrada": "Una billetera llena de flechas. ¿Estás seguro de que es la de un rico?",
+ "pistas": [
+  {
+   "id": "titular",
+   "nombre": "El Estado Robin Hood",
+   "zona": [
+    0.8583,
+    0.7678,
+    0.1033,
+    0.1124
+   ],
+   "ve": "«The Robin Hood state»: el Estado que les quita a los ricos para darles a los pobres.",
+   "oficial": "La revista opina que subirles los impuestos solo a los ricos no alcanza para tapar los huecos de los gobiernos.",
+   "fuente": "titular",
+   "teoria": "En el cuento, Robin Hood le robaba al gobierno, que era el que cobraba impuestos. Aquí el gobierno se puso el gorro verde. Le cambiaron el papel al bueno.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.95,
+    0.6991
+   ],
+   "recorte": [
+    0.8583,
+    0.7678,
+    0.1267
+   ]
+  },
+  {
+   "id": "billetera",
+   "nombre": "La billetera",
+   "zona": [
+    0.4667,
+    0.7303,
+    0.2133,
+    0.1049
+   ],
+   "ve": "Una billetera de cuero está clavada en el piso, llena de flechas.",
+   "oficial": "Es la plata de los ricos bajo ataque.",
+   "fuente": "probable",
+   "teoria": "No tiene nombre. La edición dice que es la de un rico, pero es una billetera café, normalita, igual a la tuya.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.3583,
+    0.7491
+   ]
+  },
+  {
+   "id": "flechas",
+   "nombre": "Ocho flechas",
+   "zona": [
+    0.5,
+    0.5368,
+    0.2333,
+    0.0999
+   ],
+   "ve": "Ocho flechas están clavadas en la billetera.",
+   "oficial": "Son los impuestos: a la renta, a la herencia, a la riqueza.",
+   "fuente": "probable",
+   "teoria": "Ocho tiros certeros. Robin Hood era famoso porque con uno le bastaba. El que tira ocho no está cobrando, está cazando.",
+   "sospecha": 4,
+   "clave": true,
+   "punto": [
+    0.5,
+    0.5493
+   ],
+   "recorte": [
+    0.5,
+    0.5493,
+    0.15
+   ]
+  },
+  {
+   "id": "fallo",
+   "nombre": "La que falló",
+   "zona": [
+    0.165,
+    0.7303,
+    0.0267,
+    0.0325
+   ],
+   "ve": "A la izquierda hay una flecha clavada en el piso. No le dio a la billetera.",
+   "oficial": "Podría ser un impuesto que no funcionó.",
+   "fuente": "probable",
+   "teoria": "También hay otra a la derecha. Son los tiros perdidos. Los ricos se mueven, y cuando se mueven la flecha cae en el piso. O le cae al que estaba al lado.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.165,
+    0.7416
+   ]
+  },
+  {
+   "id": "billetes",
+   "nombre": "Los billetes",
+   "zona": [
+    0.5583,
+    0.7865,
+    0.12,
+    0.0624
+   ],
+   "ve": "Se asoman muchos billetes de cien dólares, bien apretados.",
+   "oficial": "Muestra que es una billetera muy llena.",
+   "fuente": "probable",
+   "teoria": "Las flechas rompieron el cuero y no tocaron ni un billete. Hicieron daño y no sacaron nada.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.5833,
+    0.8115
+   ]
+  },
+  {
+   "id": "plumas",
+   "nombre": "Las plumas",
+   "zona": [
+    0.23,
+    0.231,
+    0.05,
+    0.0674
+   ],
+   "ve": "Las flechas llevan plumas verdes y de colores.",
+   "oficial": "El verde es el color de Robin Hood.",
+   "fuente": "probable",
+   "teoria": "Son plumas finas, de pájaro de verdad. Alguien pagó bien por esas flechas. Cobrar impuestos también cuesta plata.",
+   "sospecha": 2,
+   "punto": [
+    0.23,
+    0.2497
+   ]
+  },
+  {
+   "id": "logo",
+   "nombre": "La que tapa el nombre",
+   "zona": [
+    0.44,
+    0.1748,
+    0.0333,
+    0.0499
+   ],
+   "ve": "Las flechas llegan hasta el cuadro rojo de la revista y tapan un pedazo.",
+   "oficial": "No encontré una explicación para este detalle.",
+   "fuente": "sin",
+   "teoria": "Los tiros vienen desde arriba, desde donde está el nombre de la revista. ¿Quién está disparando?",
+   "sospecha": 4,
+   "punto": [
+    0.44,
+    0.1998
+   ]
+  },
+  {
+   "id": "sombra",
+   "nombre": "El fondo amarillo",
+   "zona": [
+    0.55,
+    0.9301,
+    0.1833,
+    0.0424
+   ],
+   "ve": "Todo el fondo es amarillo fuerte.",
+   "oficial": "No encontré una explicación para este detalle.",
+   "fuente": "sin",
+   "teoria": "Es el color del oro y el de las señales de peligro. Con un solo color dicen las dos cosas: aquí hay plata y aquí hay que tener cuidado.",
+   "sospecha": 2,
+   "punto": [
+    0.55,
+    0.9363
+   ],
+   "recorte": [
+    0.5,
+    0.9114,
+    0.1
+   ]
+  },
+  {
+   "id": "rusia",
+   "nombre": "La guerra eterna",
+   "zona": [
+    0.6058,
+    0.0549,
+    0.1058,
+    0.02
+   ],
+   "ve": "El primer titular: «Putin’s forever war»: la guerra eterna de Putin.",
+   "oficial": "La guerra de Ucrania cumplía cuatro años.",
+   "fuente": "titular",
+   "teoria": "Las guerras largas se pagan con impuestos. Una cosa está arriba y la otra abajo.",
+   "sospecha": 3,
+   "punto": [
+    0.7217,
+    0.0549
+   ],
+   "recorte": [
+    0.6058,
+    0.0549,
+    0.09
+   ]
+  },
+  {
+   "id": "robots",
+   "nombre": "Los robots que bailan",
+   "zona": [
+    0.6783,
+    0.0874,
+    0.1783,
+    0.02
+   ],
+   "ve": "El segundo: «RoboBop: China’s dancing robots», los robots bailarines de China.",
+   "oficial": "Los mostraron en la fiesta del Año Nuevo chino.",
+   "fuente": "titular",
+   "teoria": "Primero bailan para que te rías y les pierdas el miedo. Eso también es un plan.",
+   "sospecha": 4,
+   "punto": [
+    0.9433,
+    0.0874
+   ],
+   "recorte": [
+    0.61,
+    0.0874,
+    0.09
+   ]
+  },
+  {
+   "id": "secreto",
+   "nombre": "Usar información secreta",
+   "zona": [
+    0.6833,
+    0.1199,
+    0.1833,
+    0.02
+   ],
+   "ve": "El tercero: «When insider trading makes sense»: cuándo tiene sentido negociar con información secreta.",
+   "oficial": "Un artículo que discute esa regla.",
+   "fuente": "titular",
+   "teoria": "Es un delito y le buscaron el lado bueno. Lo pusieron encima de una billetera que están asaltando.",
+   "sospecha": 5,
+   "mercado": "El que tiene el dato antes que tú no tiene mejor suerte, tiene ventaja. Cuando un precio se mueve fuerte antes de la noticia, casi siempre es por eso.",
+   "clave": true,
+   "punto": [
+    0.8767,
+    0.1199
+   ],
+   "recorte": [
+    0.61,
+    0.1199,
+    0.09
+   ]
+  }
+ ],
+ "hilos": [
+  {
+   "id": "bueno",
+   "nombre": "¿Quién es el bueno?",
+   "ids": [
+    "titular",
+    "billetera",
+    "logo"
+   ],
+   "texto": "Robin Hood cobra impuestos, la billetera se parece a la tuya y los tiros vienen de arriba."
+  },
+  {
+   "id": "nada",
+   "nombre": "Mucho daño, nada de plata",
+   "ids": [
+    "flechas",
+    "billetes",
+    "fallo"
+   ],
+   "texto": "Ocho flechas, el cuero roto y todos los billetes adentro."
+  }
+ ],
+ "teoria": [
+  [
+   "El cuento",
+   "Robin Hood les quitaba a los que cobraban impuestos. Aquí es el Estado el que tiene el arco."
+  ],
+  [
+   "La billetera",
+   "No dice de quién es. Es café y normalita."
+  ],
+  [
+   "Los tiros",
+   "Ocho dieron en el cuero y dos cayeron en el piso. Ningún billete salió."
+  ],
+  [
+   "El mensaje",
+   "La teoría sería esta: te hablan de los ricos para que no mires la billetera. Los que tienen mucho se mueven y la flecha termina clavada en la del que se quedó quieto."
+  ]
+ ],
+ "otra_cara": [
+  "Para ser justos: la revista casi siempre está en contra de subir impuestos a la riqueza y lo dice de frente. Es una opinión, y hay economistas serios que piensan lo contrario.",
+  "Lo de que la billetera podría ser la tuya lo decimos nosotros. La edición habla de los multimillonarios."
+ ],
+ "fuentes": [
+  [
+   "Lo que dice la revista sobre los impuestos a los ricos",
+   "https://www.biznews.com/global-investing/economist-robin-hood-state-governments-soaking-rich"
+  ],
+  [
+   "El programa de radio sobre el tema",
+   "https://shows.acast.com/theintelligencepodcast/episodes/the-robin-hood-state-taxes-are-getting-more-progressive"
+  ],
+  [
+   "Quién era Robin Hood",
+   "https://en.wikipedia.org/wiki/Robin_Hood"
+  ]
+ ]
+}

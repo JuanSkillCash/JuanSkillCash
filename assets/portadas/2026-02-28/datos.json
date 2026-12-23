@@ -1,0 +1,305 @@
+{
+ "id": "2026-02-28",
+ "titulo": "La bandera sobre las piedras",
+ "edicion": "Edición semanal",
+ "fecha": "28 de febrero al 6 de marzo de 2026",
+ "imagen": "/assets/portadas/2026-02-28/portada.webp",
+ "ancho": 600,
+ "alto": 801,
+ "entrada": "Cuatro mineros copian la foto más famosa de la Segunda Guerra. La edición salió el mismo día en que empezó otra.",
+ "pistas": [
+  {
+   "id": "titular",
+   "nombre": "Cavando para la victoria",
+   "zona": [
+    0.8333,
+    0.4395,
+    0.13,
+    0.0799
+   ],
+   "ve": "«Digging for victory»: cavando para la victoria. Era el lema de la Segunda Guerra para que la gente sembrara comida en la casa.",
+   "oficial": "La edición habla de la carrera de Estados Unidos por los minerales con los que se hacen celulares, carros eléctricos y armas.",
+   "fuente": "titular",
+   "teoria": "Es una frase de guerra. La revista la sacó el 28 de febrero de 2026. Ese mismo día empezó la guerra con Irán.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.9333,
+    0.3945
+   ]
+  },
+  {
+   "id": "trampa",
+   "nombre": "La trampa",
+   "zona": [
+    0.62,
+    0.0549,
+    0.12,
+    0.02
+   ],
+   "ve": "El primer titular: «America’s trap in Iran»: la trampa de Estados Unidos en Irán.",
+   "oficial": "Las semanas anteriores Estados Unidos había llevado barcos y aviones a la zona.",
+   "fuente": "titular",
+   "teoria": "La portada tiene la misma fecha del primer bombardeo: 28 de febrero. Y ya decía «trampa». Está arriba, en letra pequeña, y hoy es lo más importante de la página.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.75,
+    0.0549
+   ],
+   "recorte": [
+    0.61,
+    0.0549,
+    0.09
+   ]
+  },
+  {
+   "id": "hombres",
+   "nombre": "Los cuatro mineros",
+   "zona": [
+    0.5,
+    0.5993,
+    0.1967,
+    0.0974
+   ],
+   "ve": "Cuatro mineros con overol naranja levantan una bandera, igual que los soldados de la foto de Iwo Jima en 1945.",
+   "oficial": "Es una copia de la foto más famosa de la Segunda Guerra. Cambia los soldados por mineros.",
+   "fuente": "probable",
+   "teoria": "En la foto de verdad eran seis soldados. Aquí hay cuatro. En la portada nadie explica por qué faltan dos.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.5,
+    0.6305
+   ],
+   "recorte": [
+    0.5,
+    0.5993,
+    0.1667
+   ]
+  },
+  {
+   "id": "manos",
+   "nombre": "Las manos en el aire",
+   "zona": [
+    0.3933,
+    0.5069,
+    0.0433,
+    0.03
+   ],
+   "ve": "A la izquierda hay manos estiradas que no alcanzan a tocar el palo.",
+   "oficial": "En la foto original también hay un soldado al que se le escapa el palo.",
+   "fuente": "probable",
+   "teoria": "Están haciendo la foto de ayudar, pero no ayudan. En toda obra hay unos que cargan y otros que salen en la foto.",
+   "sospecha": 4,
+   "punto": [
+    0.3833,
+    0.4944
+   ]
+  },
+  {
+   "id": "bandera",
+   "nombre": "La bandera",
+   "zona": [
+    0.4167,
+    0.3308,
+    0.2033,
+    0.0624
+   ],
+   "ve": "La bandera de Estados Unidos ondea en lo más alto, inclinada.",
+   "oficial": "Es la bandera de la foto original.",
+   "fuente": "probable",
+   "teoria": "No la están clavando en territorio enemigo. La están clavando en unas piedras. Lo que se conquista ahora es lo que hay debajo.",
+   "sospecha": 4,
+   "clave": true,
+   "punto": [
+    0.4333,
+    0.3196
+   ],
+   "recorte": [
+    0.4167,
+    0.3308,
+    0.15
+   ]
+  },
+  {
+   "id": "roca",
+   "nombre": "La montaña de piedras",
+   "zona": [
+    0.5,
+    0.8614,
+    0.3833,
+    0.0999
+   ],
+   "ve": "Todos están encima de una montaña de piedras grises.",
+   "oficial": "Son los minerales de los que habla la edición.",
+   "fuente": "probable",
+   "teoria": "Las piedras ya están sacadas y amontonadas. Falta lo difícil: volverlas metal. Y eso casi todo se hace en China. La victoria está encima de una montaña que todavía no sirve.",
+   "sospecha": 5,
+   "mercado": "El negocio de estos minerales no está tanto en la mina como en el que los limpia y los separa. Ahí está el embudo.",
+   "clave": true,
+   "punto": [
+    0.55,
+    0.8739
+   ],
+   "recorte": [
+    0.5,
+    0.8614,
+    0.1333
+   ]
+  },
+  {
+   "id": "picos",
+   "nombre": "Los picos en el suelo",
+   "zona": [
+    0.175,
+    0.794,
+    0.06,
+    0.0375
+   ],
+   "ve": "Hay cuatro picos tirados en las piedras.",
+   "oficial": "No encontré una explicación para este detalle.",
+   "fuente": "sin",
+   "teoria": "Cuatro mineros y cuatro picos en el piso. Nadie está cavando. El título dice «cavando» y en el dibujo todos soltaron la herramienta para salir en la foto.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.1633,
+    0.7865
+   ]
+  },
+  {
+   "id": "naranja",
+   "nombre": "El overol naranja",
+   "zona": [
+    0.6533,
+    0.6392,
+    0.0767,
+    0.0699
+   ],
+   "ve": "El overol es de un naranja muy fuerte.",
+   "oficial": "Es ropa de trabajo para que se vean en la mina.",
+   "fuente": "probable",
+   "teoria": "En Estados Unidos ese naranja también es el color del uniforme de los presos. Según cómo los mires, son héroes o son condenados a picar piedra.",
+   "sospecha": 3,
+   "punto": [
+    0.6733,
+    0.6617
+   ]
+  },
+  {
+   "id": "busqueda",
+   "nombre": "La búsqueda",
+   "zona": [
+    0.8667,
+    0.5743,
+    0.0967,
+    0.0375
+   ],
+   "ve": "Debajo del título dice: «The daunting quest for critical minerals»: la difícil búsqueda de los minerales críticos.",
+   "oficial": "La revista opina que querer dominar todos los minerales a la vez es peligroso y caro.",
+   "fuente": "titular",
+   "teoria": "Le pusieron «quest», como la búsqueda del Santo Grial. En los cuentos el que sale a buscarlo casi nunca vuelve con él.",
+   "sospecha": 3,
+   "punto": [
+    0.95,
+    0.5968
+   ]
+  },
+  {
+   "id": "credito",
+   "nombre": "El crédito en peligro",
+   "zona": [
+    0.675,
+    0.1199,
+    0.175,
+    0.02
+   ],
+   "ve": "El tercer titular: «Blue scowl: private credit in peril»: el crédito privado, en peligro.",
+   "oficial": "Un artículo sobre los fondos que prestan plata sin ser bancos.",
+   "fuente": "titular",
+   "teoria": "Cinco semanas después, en la portada del 4 de abril, ya no estaba en peligro: estaba «humillado». Le hicieron seguimiento en letra chiquita.",
+   "sospecha": 4,
+   "punto": [
+    0.86,
+    0.1199
+   ],
+   "recorte": [
+    0.61,
+    0.1199,
+    0.09
+   ]
+  }
+ ],
+ "hilos": [
+  {
+   "id": "fecha",
+   "nombre": "El 28 de febrero",
+   "ids": [
+    "trampa",
+    "titular"
+   ],
+   "texto": "Una frase de guerra y la palabra trampa. Ese día cayeron las primeras bombas."
+  },
+  {
+   "id": "foto",
+   "nombre": "Todos posando",
+   "ids": [
+    "manos",
+    "picos",
+    "hombres"
+   ],
+   "texto": "Manos que no tocan, picos en el suelo y dos que faltan."
+  },
+  {
+   "id": "piedras",
+   "nombre": "Lo que se pelea",
+   "ids": [
+    "roca",
+    "bandera",
+    "busqueda"
+   ],
+   "texto": "Una bandera clavada en piedras que todavía no son metal."
+  }
+ ],
+ "teoria": [
+  [
+   "La fecha",
+   "La edición es del 28 de febrero de 2026. Ese día Estados Unidos e Israel bombardearon Irán."
+  ],
+  [
+   "La frase",
+   "El título es un lema de la Segunda Guerra. La foto también es de esa guerra."
+  ],
+  [
+   "La letra chiquita",
+   "Arriba, de primero, decía «la trampa de Estados Unidos en Irán»."
+  ],
+  [
+   "El mensaje",
+   "La teoría sería esta: la portada hablaba de piedras, pero estaba vestida de guerra. El que leyó el primer renglón ya sabía dónde se iban a meter."
+  ]
+ ],
+ "otra_cara": [
+  "Para ser justos: la revista se cierra unos días antes de la fecha. En esas semanas los barcos y los aviones ya estaban llegando a la zona, y todos los periódicos hablaban de un posible ataque.",
+  "Copiar la foto de Iwo Jima es muy común en los dibujos de Estados Unidos. Que sean cuatro y no seis puede ser solo para que quepan."
+ ],
+ "fuentes": [
+  [
+   "La opinión de la revista sobre los minerales",
+   "https://thenightly.com.au/business/the-economist-americas-dangerous-pursuit-of-critical-mineral-dominance-c-21772346"
+  ],
+  [
+   "La foto de Iwo Jima",
+   "https://en.wikipedia.org/wiki/Raising_the_Flag_on_Iwo_Jima"
+  ],
+  [
+   "El primer día de la guerra",
+   "https://www.al-monitor.com/originals/2026/02/latest-developments-us-israel-strikes-iran"
+  ],
+  [
+   "El peso de China en los minerales",
+   "https://www.chathamhouse.org/publications/the-world-today/2026-03/america-needs-partners-challenge-chinas-critical-mineral"
+  ]
+ ]
+}
