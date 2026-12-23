@@ -1,0 +1,273 @@
+{
+ "id": "2026-05-30",
+ "titulo": "Las letras que vuelan",
+ "edicion": "Edición semanal",
+ "fecha": "30 de mayo al 5 de junio de 2026",
+ "imagen": "/assets/portadas/2026-05-30/portada.webp",
+ "ancho": 600,
+ "alto": 801,
+ "entrada": "El título está hecho con un enjambre de drones. Abajo hay un solo soldado, y no levanta el arma.",
+ "pistas": [
+  {
+   "id": "letras",
+   "nombre": "Las letras vivas",
+   "zona": [
+    0.4833,
+    0.4682,
+    0.4,
+    0.2197
+   ],
+   "ve": "El título «The new shape of war», la nueva forma de la guerra, está escrito con miles de drones.",
+   "oficial": "La revista dice que las armas baratas cambiaron la guerra: ahora un país pequeño puede defenderse de uno grande.",
+   "fuente": "titular",
+   "teoria": "No hay letras: hay un enjambre que decidió formar letras. Eso ya se hace en los espectáculos con luces. Si pueden escribir una frase en el cielo, pueden rodear una casa.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.0667,
+    0.3745
+   ],
+   "recorte": [
+    0.4833,
+    0.4682,
+    0.3667
+   ]
+  },
+  {
+   "id": "soldado",
+   "nombre": "El último soldado",
+   "zona": [
+    0.5033,
+    0.7553,
+    0.0633,
+    0.0974
+   ],
+   "ve": "Hay un solo hombre, de espaldas, mirando todo eso.",
+   "oficial": "Muestra lo pequeño que se ve un soldado frente a los drones.",
+   "fuente": "probable",
+   "teoria": "No está peleando ni corriendo. Está leyendo. En la nueva guerra el soldado es público.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.4367,
+    0.7615
+   ],
+   "recorte": [
+    0.5033,
+    0.7553,
+    0.1267
+   ]
+  },
+  {
+   "id": "fusil",
+   "nombre": "El fusil apunta al piso",
+   "zona": [
+    0.5533,
+    0.7803,
+    0.03,
+    0.0574
+   ],
+   "ve": "El hombre tiene un fusil, pero lo lleva bajado.",
+   "oficial": "No encontré una explicación para este detalle.",
+   "fuente": "sin",
+   "teoria": "Una bala contra miles de aparatos. Ni siquiera lo levanta. El que dibujó esto ya sabe quién ganó.",
+   "sospecha": 4,
+   "punto": [
+    0.5933,
+    0.799
+   ],
+   "recorte": [
+    0.5533,
+    0.774,
+    0.06
+   ]
+  },
+  {
+   "id": "cargado",
+   "nombre": "El que lleva algo",
+   "zona": [
+    0.8917,
+    0.4245,
+    0.0767,
+    0.0449
+   ],
+   "ve": "Este dron es más grande que los otros y trae una carga colgada debajo.",
+   "oficial": "Es un modelo que se usa para soltar cosas desde el aire.",
+   "fuente": "probable",
+   "teoria": "Los demás son letras. Este viene cargado. En un enjambre solo hace falta uno.",
+   "sospecha": 4,
+   "clave": true,
+   "punto": [
+    0.9083,
+    0.4719
+   ],
+   "recorte": [
+    0.8917,
+    0.4245,
+    0.0733
+   ]
+  },
+  {
+   "id": "alas",
+   "nombre": "Los de ala",
+   "zona": [
+    0.8417,
+    0.1948,
+    0.06,
+    0.0225
+   ],
+   "ve": "Arriba hay unos con forma de triángulo, como aviones pequeños.",
+   "oficial": "Se parecen a los drones de largo alcance que se usan en Ucrania y en Irán.",
+   "fuente": "probable",
+   "teoria": "Uno de esos cuesta como un carro y vuela cientos de kilómetros. Está justo encima del borde de la lista de noticias. Va para algún lado.",
+   "sospecha": 4,
+   "recorte": [
+    0.8417,
+    0.1948,
+    0.0567
+   ]
+  },
+  {
+   "id": "amarillo",
+   "nombre": "El amarillo de peligro",
+   "zona": [
+    0.1667,
+    0.8614,
+    0.1167,
+    0.0749
+   ],
+   "ve": "Todo el fondo es amarillo, con las letras negras.",
+   "oficial": "Es un color que llama la atención.",
+   "fuente": "probable",
+   "teoria": "Amarillo y negro son los colores del aviso de peligro, de la cinta que no se cruza y de las avispas. Las avispas también andan en enjambre.",
+   "sospecha": 3
+  },
+  {
+   "id": "sombra",
+   "nombre": "La única sombra",
+   "zona": [
+    0.5033,
+    0.8614,
+    0.1,
+    0.0225
+   ],
+   "ve": "El soldado tiene sombra. Los drones no.",
+   "oficial": "El soldado está parado en el piso y ellos están volando.",
+   "fuente": "probable",
+   "teoria": "El que tiene cuerpo deja sombra. Lo demás no deja huella, y por eso nadie sabe quién lo mandó.",
+   "sospecha": 3
+  },
+  {
+   "id": "cuba",
+   "nombre": "No invadan Cuba",
+   "zona": [
+    0.605,
+    0.0874,
+    0.105,
+    0.0212
+   ],
+   "ve": "El segundo titular: «Don’t invade Cuba», no invadan Cuba.",
+   "oficial": "Es una opinión de la revista sobre Estados Unidos y Cuba.",
+   "fuente": "titular",
+   "teoria": "Nadie escribe «no lo hagas» si nadie lo está pensando. En marzo ya habían propuesto un acuerdo con la isla. Pasaron de aconsejar a pedir.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.72,
+    0.0874
+   ],
+   "recorte": [
+    0.6033,
+    0.0874,
+    0.09
+   ]
+  },
+  {
+   "id": "millonarios",
+   "nombre": "Fabricar millonarios",
+   "zona": [
+    0.6367,
+    0.1199,
+    0.1367,
+    0.0212
+   ],
+   "ve": "El tercer titular: «How to mint millionaires», cómo fabricar millonarios.",
+   "oficial": "Habla de los países donde más gente se vuelve rica.",
+   "fuente": "titular",
+   "teoria": "«Mint» es fabricar monedas. Dos semanas después, las acciones de una empresa de cohetes salieron a la bolsa.",
+   "sospecha": 2,
+   "punto": [
+    0.7833,
+    0.1199
+   ],
+   "recorte": [
+    0.6033,
+    0.1199,
+    0.09
+   ]
+  }
+ ],
+ "hilos": [
+  {
+   "id": "enjambre",
+   "nombre": "El enjambre",
+   "ids": [
+    "letras",
+    "cargado",
+    "alas"
+   ],
+   "texto": "Miles que parecen adorno, uno cargado y otros que vuelan lejos."
+  },
+  {
+   "id": "hombre",
+   "nombre": "El hombre que sobra",
+   "ids": [
+    "soldado",
+    "fusil",
+    "sombra"
+   ],
+   "texto": "De espaldas, con el arma abajo y con la única sombra del dibujo."
+  },
+  {
+   "id": "aviso",
+   "nombre": "El aviso",
+   "ids": [
+    "amarillo",
+    "cuba"
+   ],
+   "texto": "Colores de peligro y una frase que empieza con «no»."
+  }
+ ],
+ "teoria": [
+  [
+   "El enjambre",
+   "Miles de aparatos que se ponen de acuerdo para formar una palabra."
+  ],
+  [
+   "El hombre",
+   "Uno solo, de espaldas y con el arma hacia el piso. Está mirando lo que lo va a reemplazar."
+  ],
+  [
+   "El aviso",
+   "En letra pequeña piden que no invadan Cuba."
+  ],
+  [
+   "El mensaje",
+   "La teoría sería esta: la guerra dejó de ser de soldados y pasó a ser de fábricas. El que haga más aparatos, y no el que tenga más valientes, es el que va a escribir la historia. En la portada ya la está escribiendo."
+  ]
+ ],
+ "otra_cara": [
+  "Para ser justos: el artículo termina en algo bueno. Dice que atacar a otro país por gusto ahora es peor negocio, porque hasta el más pequeño se puede defender.",
+  "Los drones también llevan medicinas, apagan incendios y encuentran gente perdida."
+ ],
+ "fuentes": [
+  [
+   "La edición",
+   "https://institutiones.com/download/journal/4349-the-economist-05-30-2026.html"
+  ],
+  [
+   "Una conversación sobre cómo cambió la guerra",
+   "https://yaschamounk.substack.com/p/shashank-joshi-on-how-warfare-is"
+  ]
+ ]
+}

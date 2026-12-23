@@ -22,11 +22,11 @@ const claves = () => D.pistas.filter(p => p.clave);
 
 /* ---------- el estante: un monton de revistas por mes y uno por cada edicion especial (`tipo` en indice.json) ---------- */
 const MES = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
-const ESPECIAL = { anual: ['Anual', '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c3 3 3 14 0 17M12 3.5c-3 3-3 14 0 17"/>'], navidad: ['Navidad', '<path d="M12 3 7 10h3l-4 6h12l-4-6h3zM12 16v5"/>'], verano: ['Verano', '<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M18.4 5.6 17 7M7 17l-1.4 1.4"/>'] };
+const ESPECIAL = { anual: ['Anual', '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c3 3 3 14 0 17M12 3.5c-3 3-3 14 0 17"/>'], navidad: ['Navidad', '<path d="M12 3 7 10h3l-4 6h12l-4-6h3zM12 16v5"/>'] };
 const corta = f => f.replace(/ de (\p{L}+|\d+)/gu, (m, w) => ' ' + (isNaN(w) ? w.slice(0, 3) : w)); // "31 oct al 6 nov 2026"
 const mini = x => x.imagen.replace('portada.webp', 'mini.webp');
 const cuantas = n => n + (n === 1 ? ' portada' : ' portadas');
-const mesDe = x => x.tipo === 'anual' ? 'anual' : x.id.slice(0, 7); // la anual no es de ningun mes (id "2027-anual")
+const mesDe = x => { const m = x.id.slice(0, 7); return x.tipo && !indice.some(y => !y.tipo && y.id.startsWith(m)) ? x.tipo : m; }; // una especial sin mas portadas de su mes (la anual, las navidades viejas) solo va en su monton
 let monton = null; // clave del monton abierto: 'todas', 'navidad', '2026-12'...
 const enMonton = k => indice.filter(x => k === 'todas' || x.tipo === k || mesDe(x) === k);
 const nombreMonton = k => k === 'todas' ? 'Todas' : ESPECIAL[k] ? ESPECIAL[k][0] : MES[+k.slice(5) - 1];
@@ -39,7 +39,7 @@ function pila(k){
 function pintaArchivo(reparte){
   const c = box.querySelector('.pt-archivo'); if(!c) return;
   if(!monton || !enMonton(monton).some(x => x.id === D.id) && !reparte) monton = mesDe(indice.find(x => x.id === D.id));
-  const viejo = c.querySelector('.pt-estante'), corrido = viejo ? viejo.scrollLeft : null, meses = [...new Set(indice.map(mesDe))].filter(m => m !== 'anual');
+  const viejo = c.querySelector('.pt-estante'), corrido = viejo ? viejo.scrollLeft : null, meses = [...new Set(indice.map(mesDe))].filter(m => !ESPECIAL[m]);
   let h = pila('todas') + Object.keys(ESPECIAL).filter(k => enMonton(k).length).map(pila).join(''), ano = '';
   meses.forEach(m => { if(m.slice(0, 4) !== ano){ ano = m.slice(0, 4); h += '<span class="pt-ano">' + ano + '</span>'; } h += pila(m); });
   c.innerHTML = '<div class="pt-arch-t"><h3 class="pt-h">¿Qué portadas quieres ver?</h3><p class="pt-sub">Cada montón es un mes. Toca uno para abrirlo.</p></div>' +

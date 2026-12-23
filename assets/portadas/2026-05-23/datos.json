@@ -1,0 +1,299 @@
+{
+ "id": "2026-05-23",
+ "titulo": "El cohete que salió de Wall Street",
+ "edicion": "Edición semanal",
+ "fecha": "23 al 29 de mayo de 2026",
+ "imagen": "/assets/portadas/2026-05-23/portada.webp",
+ "ancho": 600,
+ "alto": 801,
+ "entrada": "Un cohete despega en medio de los bancos de Nueva York. Busca a la gente: no hay nadie.",
+ "pistas": [
+  {
+   "id": "cohete",
+   "nombre": "El cohete en la ciudad",
+   "zona": [
+    0.5,
+    0.387,
+    0.0533,
+    0.1523
+   ],
+   "ve": "Un cohete gigante despega desde el centro de Nueva York.",
+   "oficial": "Es por SpaceX, que iba a vender sus acciones en la bolsa de esa ciudad.",
+   "fuente": "titular",
+   "teoria": "Ningún cohete sale de una ciudad, porque la quemaría. Lo pusieron ahí porque la base de lanzamiento no es Texas: es Wall Street. El combustible es la plata de la gente.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.5,
+    0.437
+   ],
+   "recorte": [
+    0.5,
+    0.387,
+    0.2
+   ]
+  },
+  {
+   "id": "humo",
+   "nombre": "La columna de humo",
+   "zona": [
+    0.5,
+    0.7615,
+    0.0667,
+    0.1124
+   ],
+   "ve": "El humo sube desde el piso, entre los edificios.",
+   "oficial": "Es el humo del despegue.",
+   "fuente": "probable",
+   "teoria": "El cohete se va y el humo se queda. En la bolsa pasa igual: unos suben y a otros les toca lo que dejan atrás.",
+   "sospecha": 4,
+   "recorte": [
+    0.5,
+    0.7615,
+    0.15
+   ]
+  },
+  {
+   "id": "calles",
+   "nombre": "Las calles tapadas",
+   "zona": [
+    0.28,
+    0.9301,
+    0.1833,
+    0.0549
+   ],
+   "ve": "El humo se mete por las calles y tapa los edificios de abajo.",
+   "oficial": "Hace que la escena se vea real.",
+   "fuente": "probable",
+   "teoria": "No hay una sola persona en el dibujo. Ni en las ventanas ni en las calles. Todos están mirando para arriba, y nadie dibujó a los que están abajo respirando eso.",
+   "sospecha": 4,
+   "recorte": [
+    0.28,
+    0.9238,
+    0.1
+   ]
+  },
+  {
+   "id": "torre",
+   "nombre": "La torre más alta",
+   "zona": [
+    0.85,
+    0.6117,
+    0.0567,
+    0.1698
+   ],
+   "ve": "A la derecha está el One World Trade Center.",
+   "oficial": "Es el edificio más alto de la ciudad. Lo hicieron donde estaban las Torres Gemelas.",
+   "fuente": "probable",
+   "teoria": "Una torre, un aparato volando y las calles llenas de humo. Quien haya vivido aquel día lo siente sin que se lo digan. Puede ser solo la vista de la ciudad. Pero escogieron justo ese ángulo.",
+   "sospecha": 4,
+   "clave": true,
+   "punto": [
+    0.85,
+    0.6991
+   ],
+   "recorte": [
+    0.85,
+    0.6117,
+    0.1833
+   ]
+  },
+  {
+   "id": "altura",
+   "nombre": "Más alto que todos",
+   "zona": [
+    0.5,
+    0.2684,
+    0.0567,
+    0.0424
+   ],
+   "ve": "La punta del cohete pasa por encima de todos los edificios y casi toca el logo.",
+   "oficial": "Es para que se vea grande.",
+   "fuente": "probable",
+   "teoria": "Una sola empresa quedó por encima de toda la ciudad de los bancos. En su primer día valió unos 2 billones de dólares.",
+   "sospecha": 4,
+   "punto": [
+    0.5,
+    0.2447
+   ]
+  },
+  {
+   "id": "atardecer",
+   "nombre": "¿Amanece o anochece?",
+   "zona": [
+    0.1333,
+    0.3745,
+    0.1167,
+    0.0749
+   ],
+   "ve": "El cielo está rosado y naranja.",
+   "oficial": "No encontré una explicación para este detalle.",
+   "fuente": "sin",
+   "teoria": "Con esa luz no se sabe si el día empieza o se acaba. Para el que compró primero es una cosa y para el que compró de último es la otra.",
+   "sospecha": 3
+  },
+  {
+   "id": "titular",
+   "nombre": "La nave Enterprise",
+   "zona": [
+    0.1967,
+    0.5818,
+    0.1633,
+    0.0574
+   ],
+   "ve": "«A Starship enterprise»: una empresa Starship.",
+   "oficial": "Starship es el cohete de SpaceX. El juego es con la nave Enterprise, de «Viaje a las estrellas».",
+   "fuente": "titular",
+   "teoria": "«Enterprise» es empresa y también aventura. En la serie la nave iba a donde nadie había llegado. Los que compran acciones carísimas, también.",
+   "sospecha": 4,
+   "clave": true,
+   "punto": [
+    0.3733,
+    0.5993
+   ],
+   "recorte": [
+    0.1967,
+    0.5818,
+    0.1567
+   ]
+  },
+  {
+   "id": "verde",
+   "nombre": "La punta verde",
+   "zona": [
+    0.3533,
+    0.7366,
+    0.04,
+    0.0674
+   ],
+   "ve": "Uno de los edificios viejos tiene el techo verde y termina en punta.",
+   "oficial": "Por la forma parece el número 40 de Wall Street, que se llama Edificio Trump.",
+   "fuente": "probable",
+   "teoria": "Parece otro cohete, pero viejo. En 1930 fue el edificio más alto del mundo por unas semanas, justo después de que se cayera la bolsa. Y hoy lleva el nombre del presidente. Lo dejaron al lado del cohete.",
+   "sospecha": 5,
+   "mercado": "Las construcciones más altas y las salidas a bolsa más grandes suelen llegar cuando el mercado está muy arriba. No es una regla, pero conviene acordarse.",
+   "clave": true,
+   "recorte": [
+    0.3533,
+    0.7241,
+    0.09
+   ]
+  },
+  {
+   "id": "maga",
+   "nombre": "El impuesto MAGA",
+   "zona": [
+    0.65,
+    0.0549,
+    0.15,
+    0.0212
+   ],
+   "ve": "El primer titular: «We calculate the MAGA tax», calculamos el impuesto MAGA.",
+   "oficial": "La cuenta de lo que cuestan las políticas de Trump.",
+   "fuente": "titular",
+   "teoria": "Le pusieron nombre de impuesto a algo que nadie aprobó como impuesto. Los números de las cosas dependen de quién los bautiza.",
+   "sospecha": 2,
+   "punto": [
+    0.81,
+    0.0549
+   ],
+   "recorte": [
+    0.6033,
+    0.0549,
+    0.09
+   ]
+  },
+  {
+   "id": "otan",
+   "nombre": "El plan B",
+   "zona": [
+    0.6267,
+    0.1199,
+    0.1267,
+    0.0212
+   ],
+   "ve": "El tercer titular: «NATO: Time for Plan B», la OTAN necesita un plan B.",
+   "oficial": "Europa se prepara por si Estados Unidos no la defiende.",
+   "fuente": "titular",
+   "teoria": "En enero escribieron que los amigos de Estados Unidos debían prepararse para estar solos. En mayo ya lo llaman plan B. En la anual, el oso está suelto.",
+   "sospecha": 4,
+   "punto": [
+    0.7667,
+    0.1199
+   ],
+   "recorte": [
+    0.6033,
+    0.1199,
+    0.09
+   ]
+  }
+ ],
+ "hilos": [
+  {
+   "id": "bolsa",
+   "nombre": "El cohete de Wall Street",
+   "ids": [
+    "cohete",
+    "titular",
+    "altura",
+    "verde"
+   ],
+   "texto": "Despega entre los bancos, lleva nombre de empresa y tiene al lado el sueño más alto de 1930."
+  },
+  {
+   "id": "abajo",
+   "nombre": "Los de abajo",
+   "ids": [
+    "humo",
+    "calles",
+    "atardecer"
+   ],
+   "texto": "Mucho humo, cero personas y una luz que no se sabe si empieza o se acaba."
+  },
+  {
+   "id": "memoria",
+   "nombre": "Lo que nadie dijo",
+   "ids": [
+    "torre",
+    "calles"
+   ],
+   "texto": "La torre nueva y las calles tapadas de humo."
+  }
+ ],
+ "teoria": [
+  [
+   "El lugar",
+   "No sale de una base. Sale del centro de la ciudad donde se mueve la plata."
+  ],
+  [
+   "El humo",
+   "Sube uno solo y el humo les queda a todos los demás."
+  ],
+  [
+   "La punta verde",
+   "Al lado hay un rascacielos viejo que también quiso tocar el cielo, en plena gran crisis."
+  ],
+  [
+   "El mensaje",
+   "La teoría sería esta: la portada celebra y avisa al mismo tiempo. Para que uno solo llegue tan alto hizo falta la plata de millones. Tres semanas después fue la salida a bolsa más grande de la historia."
+  ]
+ ],
+ "otra_cara": [
+  "Para ser justos: la empresa logró algo que nadie había hecho, cohetes que vuelven y se usan otra vez, y las acciones subieron 19 % el primer día.",
+  "La revista también advirtió que algo así se puede estrellar. Las dos cosas pueden ser ciertas."
+ ],
+ "fuentes": [
+  [
+   "La salida a bolsa",
+   "https://www.npr.org/2026/06/12/nx-s1-5855004/stock-ai-spacex-ipo-elon-musk"
+  ],
+  [
+   "El primer día",
+   "https://www.cnbc.com/2026/06/12/spacex-stock-jumps-2-trillion.html"
+  ],
+  [
+   "Una crítica de la portada",
+   "https://peofdev.wordpress.com/2026/05/27/elon-musk-the-economist-and-rocket-fuelled-capitalism/"
+  ]
+ ]
+}

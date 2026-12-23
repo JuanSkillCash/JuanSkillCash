@@ -19,12 +19,12 @@ Comunidad (menú lateral), página `/herramientas/portadas`. Es pública.
 3. `datos.json`, copiando la forma de una existente. `zona` = `[centro x, centro y, radio x, radio y]` como fracción de la imagen (0 a 1).
    Opcionales: `punto` (dónde va el botón si el centro tapa letras), `recorte` = `[x, y, radio]` (la miniatura), `mercado` (Ojo de trader),
    `clave` (las del recorrido; el orden de la lista es el del recorrido).
-4. Sumarla a `indice.json` (si es especial, con `"tipo"`: `anual`, `navidad` o `verano`; un tipo nuevo se agrega en `ESPECIAL` de `portadas.js`). No hay que tocar código ni correr `build_pages.py`.
+4. Sumarla a `indice.json` (si es especial, con `"tipo"`: `anual` o `navidad`; un tipo nuevo se agrega en `ESPECIAL` de `portadas.js`). No hay que tocar código ni correr `build_pages.py`.
 5. Probar en 1400 y 390 px, abriendo cada pista: que el círculo encierre lo que dice el texto. Mirar cada objeto AMPLIADO antes de ponerle nombre: una "bota" de la primera portada era un celular viejo de tapita y lo notó Juan.
 
 ## El estante (23-dic-2026, pedido de Juan: "filtros, pero no las píldoras de siempre")
 
-Arriba de la portada: un montón de revistas por mes y uno por cada edición especial (Todas, Anual, Navidad, Verano). El montón abierto se levanta y se
+Arriba de la portada: un montón de revistas por mes y uno por cada edición especial (Todas, Anual y Navidad; Juan pidió quitar Verano: esas van solo en su mes). El montón abierto se levanta y se
 abre en abanico; debajo salen sus portadas. Se arma solo desde `indice.json`. Tocar un montón NO cambia la portada que se está leyendo.
 Una portada especial sale en su montón y en el de su mes. No volver a poner píldoras.
 

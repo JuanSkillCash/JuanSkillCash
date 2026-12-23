@@ -183,8 +183,7 @@
   "edicion": "Edición doble de verano",
   "fecha": "25 de julio al 7 de agosto de 2026",
   "imagen": "/assets/portadas/2026-07-25/portada.webp",
-  "pistas": 10,
-  "tipo": "verano"
+  "pistas": 10
  },
  {
   "id": "2026-07-18",
@@ -240,6 +239,46 @@
   "edicion": "Edición semanal",
   "fecha": "6 al 12 de junio de 2026",
   "imagen": "/assets/portadas/2026-06-06/portada.webp",
+  "pistas": 11
+ },
+ {
+  "id": "2026-05-30",
+  "titulo": "Las letras que vuelan",
+  "edicion": "Edición semanal",
+  "fecha": "30 de mayo al 5 de junio de 2026",
+  "imagen": "/assets/portadas/2026-05-30/portada.webp",
+  "pistas": 9
+ },
+ {
+  "id": "2026-05-23",
+  "titulo": "El cohete que salió de Wall Street",
+  "edicion": "Edición semanal",
+  "fecha": "23 al 29 de mayo de 2026",
+  "imagen": "/assets/portadas/2026-05-23/portada.webp",
+  "pistas": 10
+ },
+ {
+  "id": "2026-05-16",
+  "titulo": "El hueco del que no se vuelve",
+  "edicion": "Edición semanal",
+  "fecha": "16 al 22 de mayo de 2026",
+  "imagen": "/assets/portadas/2026-05-16/portada.webp",
+  "pistas": 10
+ },
+ {
+  "id": "2026-05-09",
+  "titulo": "Dos hombres y un precipicio",
+  "edicion": "Edición semanal",
+  "fecha": "9 al 15 de mayo de 2026",
+  "imagen": "/assets/portadas/2026-05-09/portada.webp",
+  "pistas": 11
+ },
+ {
+  "id": "2026-05-02",
+  "titulo": "El barco que llora",
+  "edicion": "Edición semanal",
+  "fecha": "2 al 8 de mayo de 2026",
+  "imagen": "/assets/portadas/2026-05-02/portada.webp",
   "pistas": 11
  }
 ]
