@@ -1,0 +1,312 @@
+{
+ "id": "2026-08-29",
+ "titulo": "La bandera de alambre",
+ "edicion": "Edición semanal",
+ "fecha": "29 de agosto al 4 de septiembre de 2026",
+ "imagen": "/assets/portadas/2026-08-29/portada.webp",
+ "ancho": 600,
+ "alto": 801,
+ "entrada": "Una bandera hecha con alambre de púas. Cuenta las estrellas: no son cincuenta.",
+ "pistas": [
+  {
+   "id": "titular",
+   "nombre": "¡No entre!",
+   "zona": [
+    0.5,
+    0.2797,
+    0.2367,
+    0.0375
+   ],
+   "ve": "«KEEP OUT!»: ¡no entre! En letras negras, como un letrero de finca.",
+   "oficial": "La edición habla de la política migratoria de Estados Unidos. Reconoce que puso orden en la frontera y critica las deportaciones masivas.",
+   "fuente": "titular",
+   "teoria": "Es el aviso que uno pone en la cerca para el extraño. Pero un letrero así también lo lee el que está adentro. ¿Le hablan al que quiere entrar o al que ya no va a poder salir?",
+   "sospecha": 4,
+   "clave": true,
+   "punto": [
+    0.76,
+    0.2797
+   ],
+   "recorte": [
+    0.5,
+    0.2797,
+    0.1833
+   ]
+  },
+  {
+   "id": "estrellas",
+   "nombre": "Faltan once estrellas",
+   "zona": [
+    0.3,
+    0.4494,
+    0.2433,
+    0.1149
+   ],
+   "ve": "Las estrellas son púas de alambre. Si las cuentas, hay 39. La bandera de verdad tiene 50.",
+   "oficial": "No encontré una explicación para este detalle.",
+   "fuente": "sin",
+   "teoria": "Once menos. Puede que no cupieran. Pero si cada estrella es un estado, en esta bandera hay once que ya no están. Y once fueron los estados que se separaron del país entre 1860 y 1861, cuando empezó la guerra civil.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.3,
+    0.4644
+   ],
+   "recorte": [
+    0.3,
+    0.4494,
+    0.1667
+   ]
+  },
+  {
+   "id": "alambres",
+   "nombre": "Los catorce alambres",
+   "zona": [
+    0.7167,
+    0.6392,
+    0.2067,
+    0.1049
+   ],
+   "ve": "Las franjas son alambres. Hay catorce, y la bandera tiene trece franjas.",
+   "oficial": "Entre catorce alambres quedan trece espacios, que serían las franjas.",
+   "fuente": "probable",
+   "teoria": "Las franjas quedaron vacías: lo que ves es el aire entre los alambres. La cerca se ve, el país no. Quitaron la tela y dejaron los hilos.",
+   "sospecha": 4,
+   "punto": [
+    0.7167,
+    0.6367
+   ]
+  },
+  {
+   "id": "rojo",
+   "nombre": "El rojo de la revista",
+   "zona": [
+    0.5,
+    0.9051,
+    0.2,
+    0.0549
+   ],
+   "ve": "Todo el fondo es rojo, el mismo tono del cuadro del nombre.",
+   "oficial": "El rojo es el color de la revista y también está en la bandera.",
+   "fuente": "probable",
+   "teoria": "El cuadro del nombre casi desaparece. Por una vez la revista se borró dentro de su propia portada. La bandera perdió el azul y el blanco, y se quedó solo con el color del peligro.",
+   "sospecha": 3,
+   "recorte": [
+    0.5,
+    0.8739,
+    0.1167
+   ]
+  },
+  {
+   "id": "marca",
+   "nombre": "La mancha negra",
+   "zona": [
+    0.675,
+    0.5081,
+    0.04,
+    0.02
+   ],
+   "ve": "En el sexto alambre hay un pedacito negro, distinto de todo lo demás.",
+   "oficial": "No encontré una explicación para este detalle.",
+   "fuente": "sin",
+   "teoria": "Todos los alambres son plateados y solo hay un punto oscuro. Parece una quemadura, o el lugar donde alguien ya intentó cortar. Una cerca se rompe siempre por un punto.",
+   "sospecha": 4,
+   "clave": true,
+   "punto": [
+    0.675,
+    0.5218
+   ],
+   "recorte": [
+    0.675,
+    0.5081,
+    0.0467
+   ]
+  },
+  {
+   "id": "sombra",
+   "nombre": "La cerca no toca el suelo",
+   "zona": [
+    0.3,
+    0.5818,
+    0.2267,
+    0.0175
+   ],
+   "ve": "Los alambres dan sombra sobre el rojo: están flotando, puestos delante de algo.",
+   "oficial": "Es una foto de alambre sobre una superficie roja.",
+   "fuente": "probable",
+   "teoria": "No está clavada en ningún poste. Una cerca sin postes solo detiene al que cree que está ahí. La muralla más fuerte es la que funciona en la cabeza.",
+   "sospecha": 3,
+   "punto": [
+    0.3,
+    0.5818
+   ]
+  },
+  {
+   "id": "nombre",
+   "nombre": "El nombre cambiado",
+   "zona": [
+    0.5,
+    0.799,
+    0.2767,
+    0.025
+   ],
+   "ve": "Abajo dice «The Unwelcoming States of America»: los Estados no acogedores de América.",
+   "oficial": "Es un juego de palabras con «United», unidos.",
+   "fuente": "titular",
+   "teoria": "Para hacer el chiste quitaron una sola palabra: unidos. Arriba faltan estrellas y abajo falta la unión. Las dos bromas dicen lo mismo.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.79,
+    0.8002
+   ],
+   "recorte": [
+    0.5,
+    0.799,
+    0.2
+   ]
+  },
+  {
+   "id": "bonos",
+   "nombre": "El hombre de los bonos",
+   "zona": [
+    0.7,
+    0.0549,
+    0.1967,
+    0.0212
+   ],
+   "ve": "El primer titular: «Bessent’s bond-market misadventures», las desventuras del secretario del Tesoro con los bonos.",
+   "oficial": "El 19 de agosto Estados Unidos anunció que iba a comprar más de su propia deuda para bajar los intereses.",
+   "fuente": "titular",
+   "teoria": "Es la primera ficha de una fila. En agosto «desventuras», en septiembre «borrachera de deuda» y en octubre la caldera que explota. Seis semanas contando la misma historia, cada vez más grande.",
+   "sospecha": 5,
+   "mercado": "La compra bajó el interés un rato. El 5 de octubre el bono a 10 años llegó igual a 5,31 %. Cuando un gobierno tiene que comprar su propia deuda, el mercado lo toma como señal de nervios.",
+   "clave": true,
+   "punto": [
+    0.9167,
+    0.0549
+   ],
+   "recorte": [
+    0.6033,
+    0.0549,
+    0.09
+   ]
+  },
+  {
+   "id": "carney",
+   "nombre": "La pelea que venía",
+   "zona": [
+    0.5917,
+    0.0874,
+    0.09,
+    0.0212
+   ],
+   "ve": "El segundo titular: «Carney v Trump», Carney contra Trump.",
+   "oficial": "Un artículo sobre la pelea entre Canadá y Estados Unidos.",
+   "fuente": "titular",
+   "teoria": "Siete semanas después Carney fue la portada, con la hoja en los dientes. Aquí ya lo estaban calentando.",
+   "sospecha": 4,
+   "punto": [
+    0.6967,
+    0.0874
+   ],
+   "recorte": [
+    0.5867,
+    0.0874,
+    0.0733
+   ]
+  },
+  {
+   "id": "ley",
+   "nombre": "La guerra de las leyes",
+   "zona": [
+    0.65,
+    0.1199,
+    0.15,
+    0.0212
+   ],
+   "ve": "El tercer titular juega con «tug-of-war», tirar de la cuerda, y pone «ley» donde va «guerra».",
+   "oficial": "Un artículo sobre China y Estados Unidos usando sus leyes el uno contra el otro.",
+   "fuente": "titular",
+   "teoria": "Uno se imagina la guerra con barcos. Esta se hace con abogados, permisos y sanciones. Una cerca también se puede hacer de papel.",
+   "sospecha": 3,
+   "punto": [
+    0.8133,
+    0.1199
+   ],
+   "recorte": [
+    0.6033,
+    0.1199,
+    0.09
+   ]
+  }
+ ],
+ "hilos": [
+  {
+   "id": "cuenta",
+   "nombre": "Lo que no cuadra",
+   "ids": [
+    "estrellas",
+    "alambres",
+    "nombre"
+   ],
+   "texto": "Once estrellas menos, una franja que no existe y la palabra «unidos» borrada."
+  },
+  {
+   "id": "cerca",
+   "nombre": "¿Para quién es la cerca?",
+   "ids": [
+    "titular",
+    "sombra",
+    "marca"
+   ],
+   "texto": "Un aviso, una cerca sin postes y un punto por donde se puede romper."
+  },
+  {
+   "id": "dinero",
+   "nombre": "La fila de fichas",
+   "ids": [
+    "bonos",
+    "carney",
+    "ley"
+   ],
+   "texto": "La deuda, el vecino y las leyes. Los tres volvieron más tarde en letras grandes."
+  }
+ ],
+ "teoria": [
+  [
+   "La bandera",
+   "Quitaron la tela. Donde iban las estrellas hay púas y donde iban las franjas hay aire."
+  ],
+  [
+   "La cuenta",
+   "Hay 39 púas. Faltan once. En la historia de ese país, once estados tiene un significado: son los que un día se fueron."
+  ],
+  [
+   "La palabra",
+   "Abajo cambiaron el nombre. La única palabra que quitaron fue «unidos»."
+  ],
+  [
+   "El mensaje",
+   "La teoría sería esta: la portada parece hablar de los que quieren entrar, pero el dibujo habla de los que ya están adentro. No es una cerca contra los de afuera, es el retrato de un país que se está partiendo."
+  ]
+ ],
+ "otra_cara": [
+  "Para ser justos: hacer 50 púas en ese espacio era difícil, y muchas banderas dibujadas tienen menos estrellas. Lo más probable es que el diseñador haya puesto las que cabían.",
+  "Y el artículo no es solo crítica. Empieza reconociendo que Trump ordenó la frontera, y propone una reforma con frontera firme y puertas abiertas al talento."
+ ],
+ "fuentes": [
+  [
+   "Resumen del artículo",
+   "https://scotland.earlyline.co/p/scotland-s-universities-not-sustainable-warns-report"
+  ],
+  [
+   "Qué dice la portada",
+   "https://www.lwv.org/blog/why-immigration-central-our-nation"
+  ],
+  [
+   "La compra de bonos de agosto",
+   "https://www.cnbc.com/2026/08/20/treasury-bond-buybacks-long-term-yields.html"
+  ]
+ ]
+}
