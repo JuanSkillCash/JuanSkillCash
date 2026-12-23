@@ -1,0 +1,346 @@
+{
+ "id": "2020-12-19",
+ "titulo": "El escape",
+ "edicion": "Edición doble de Navidad",
+ "fecha": "19 de diciembre de 2020 al 1 de enero de 2021",
+ "imagen": "/assets/portadas/2020-12-19/portada.webp",
+ "ancho": 600,
+ "alto": 801,
+ "entrada": "Un astronauta en Marte, en la Navidad del año de la pandemia. Acércate al vidrio del casco: hay alguien al frente.",
+ "pistas": [
+  {
+   "id": "reflejo",
+   "nombre": "Los que están al frente",
+   "zona": [
+    0.5083,
+    0.4719,
+    0.11,
+    0.0574
+   ],
+   "ve": "En el casco del astronauta se reflejan tres jóvenes. No tienen casco ni traje. Están de pie, como si nada.",
+   "oficial": "No encontré una explicación para este detalle.",
+   "fuente": "sin",
+   "teoria": "Él está forrado de pies a cabeza y ellos respiran tranquilos. Una de dos: o ese planeta no es peligroso, o el que está en peligro no lo sabe. En plena pandemia, con medio mundo de tapabocas, pusieron al protegido mirando a los que no se cuidan.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.4933,
+    0.4644
+   ]
+  },
+  {
+   "id": "casco",
+   "nombre": "El hombre sin cara",
+   "zona": [
+    0.5033,
+    0.4544,
+    0.1767,
+    0.1498
+   ],
+   "ve": "Un astronauta con traje naranja llena toda la portada. El vidrio no deja ver quién es.",
+   "oficial": "«Un escape a Marte» es el primer artículo de la lista.",
+   "fuente": "titular",
+   "teoria": "2020 fue el año en que todos nos tapamos la cara. Aquí el que se tapó hasta el último pelo es el que logró irse. No se fue a pasear: la revista escribió «escape».",
+   "sospecha": 4,
+   "clave": true,
+   "punto": [
+    0.5033,
+    0.5493
+   ],
+   "recorte": [
+    0.5033,
+    0.437,
+    0.16
+   ]
+  },
+  {
+   "id": "escape",
+   "nombre": "Un escape",
+   "zona": [
+    0.1917,
+    0.3196,
+    0.0967,
+    0.0137
+   ],
+   "ve": "El primer artículo dice «An escape to Mars»: un escape a Marte.",
+   "oficial": "Es un artículo sobre Marte.",
+   "fuente": "titular",
+   "teoria": "Uno viaja a un lugar que le gusta y escapa de un lugar que se acaba. Escogieron la segunda palabra, en el peor diciembre en muchos años.",
+   "sospecha": 4,
+   "clave": true,
+   "punto": [
+    0.3,
+    0.3196
+   ],
+   "recorte": [
+    0.1917,
+    0.3196,
+    0.0733
+   ]
+  },
+  {
+   "id": "piedra",
+   "nombre": "La piedra blanca",
+   "zona": [
+    0.425,
+    0.7316,
+    0.07,
+    0.0275
+   ],
+   "ve": "En la mano enguantada tiene una piedra lisa, blanca y ovalada.",
+   "oficial": "«El encanto de las piedritas de playa» es uno de los artículos.",
+   "fuente": "titular",
+   "teoria": "Las piedras lisas las pule el agua. Si la recogió ahí, en ese desierto rojo hubo un río o un mar. La sostiene como quien guarda la prueba.",
+   "sospecha": 4,
+   "clave": true,
+   "punto": [
+    0.4367,
+    0.7441
+   ]
+  },
+  {
+   "id": "camuflaje",
+   "nombre": "La manga con dibujo",
+   "zona": [
+    0.21,
+    0.6941,
+    0.0667,
+    0.0824
+   ],
+   "ve": "Una manga tiene rayas negras y blancas, como un laberinto.",
+   "oficial": "«El engaño militar» es uno de los artículos. Así se pintaban los barcos de guerra para confundir al enemigo.",
+   "fuente": "probable",
+   "teoria": "Ese dibujo no esconde, engaña: sirve para que no sepas hacia dónde va el que lo lleva. ¿Para qué necesita eso un astronauta, si allá no hay nadie?",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.21,
+    0.7116
+   ]
+  },
+  {
+   "id": "isla",
+   "nombre": "Solos en el campo",
+   "zona": [
+    0.8067,
+    0.4095,
+    0.0967,
+    0.0225
+   ],
+   "ve": "Uno de los artículos se llama «Isolation in rural France»: aislados en la Francia rural.",
+   "oficial": "Es una historia de Francia.",
+   "fuente": "titular",
+   "teoria": "En 2020 «aislamiento» fue la palabra de todos los días. La dejaron en la lista como si fuera un tema de viajes.",
+   "sospecha": 3,
+   "punto": [
+    0.9167,
+    0.4095
+   ],
+   "recorte": [
+    0.8067,
+    0.4095,
+    0.0733
+   ]
+  },
+  {
+   "id": "malaria",
+   "nombre": "La otra enfermedad",
+   "zona": [
+    0.1917,
+    0.4981,
+    0.11,
+    0.0137
+   ],
+   "ve": "En la lista dice «Malaria’s world impact»: el impacto de la malaria en el mundo.",
+   "oficial": "Es un artículo sobre cómo la malaria cambió la historia.",
+   "fuente": "titular",
+   "teoria": "En la portada no aparece la palabra covid por ninguna parte. Pusieron otra enfermedad. Fue el año de una sola noticia y aquí la callaron.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.3133,
+    0.4981
+   ],
+   "recorte": [
+    0.1917,
+    0.4981,
+    0.0733
+   ]
+  },
+  {
+   "id": "corea",
+   "nombre": "El parche de Corea",
+   "zona": [
+    0.6133,
+    0.809,
+    0.0467,
+    0.0474
+   ],
+   "ve": "En el pecho hay un parche rojo y azul, como el círculo de la bandera de Corea del Sur. Encima hay dos caminantes.",
+   "oficial": "«Caminar por Corea del Sur» es uno de los artículos.",
+   "fuente": "titular",
+   "teoria": "Los astronautas llevan en el traje la bandera de su país. Este no lleva la de Estados Unidos.",
+   "sospecha": 3,
+   "punto": [
+    0.6133,
+    0.829
+   ]
+  },
+  {
+   "id": "destello",
+   "nombre": "La luz de arriba",
+   "zona": [
+    0.5,
+    0.3146,
+    0.0433,
+    0.025
+   ],
+   "ve": "Un destello muy blanco sale de la punta del casco, justo debajo del título.",
+   "oficial": "Es el sol sobre el casco.",
+   "fuente": "probable",
+   "teoria": "Está puesta donde va la estrella del árbol de Navidad. El astronauta es el árbol y los parches son los adornos.",
+   "sospecha": 3,
+   "clave": true,
+   "punto": [
+    0.53,
+    0.3046
+   ]
+  },
+  {
+   "id": "gorro",
+   "nombre": "El gorro de grado",
+   "zona": [
+    0.8333,
+    0.824,
+    0.0433,
+    0.03
+   ],
+   "ve": "En la otra manga hay un parche con un gorro de graduación.",
+   "oficial": "Podría ir con «Elogio de Erasmo», otro artículo.",
+   "fuente": "probable",
+   "teoria": "Ese año no hubo grados. Millones recibieron el diploma por una pantalla. El único que llevó el gorro puesto fue el que ya no estaba aquí.",
+   "sospecha": 3,
+   "punto": [
+    0.8333,
+    0.8439
+   ]
+  },
+  {
+   "id": "finanzas",
+   "nombre": "La promesa cuántica",
+   "zona": [
+    0.6617,
+    0.0886,
+    0.1667,
+    0.02
+   ],
+   "ve": "El segundo titular dice «Finance’s quantum promise»: la promesa cuántica de las finanzas.",
+   "oficial": "Es un artículo sobre computadores cuánticos y bancos.",
+   "fuente": "titular",
+   "teoria": "Es la tecnología que algunos temen que un día abra todas las claves, las de los bancos y las de las cripto. Le dijeron «promesa».",
+   "sospecha": 4,
+   "mercado": "Seis años después el tema sigue vivo: cada cierto tiempo alguien dice que un computador cuántico va a romper la seguridad del Bitcoin.",
+   "punto": [
+    0.8367,
+    0.0886
+   ],
+   "recorte": [
+    0.6333,
+    0.0886,
+    0.09
+   ]
+  },
+  {
+   "id": "primavera",
+   "nombre": "Diez años después",
+   "zona": [
+    0.6667,
+    0.0549,
+    0.1767,
+    0.02
+   ],
+   "ve": "El primer titular dice «The Arab spring, a decade on»: la primavera árabe, diez años después.",
+   "oficial": "Es un balance de las protestas que empezaron en diciembre de 2010.",
+   "fuente": "titular",
+   "teoria": "Aquellas protestas las prendió la comida cara y se regaron por el celular. Lo recordaron justo cuando el mundo salía de un año encerrado y sin trabajo.",
+   "sospecha": 3,
+   "punto": [
+    0.8533,
+    0.0549
+   ],
+   "recorte": [
+    0.64,
+    0.0549,
+    0.09
+   ]
+  }
+ ],
+ "hilos": [
+  {
+   "id": "huida",
+   "nombre": "El que se escapa",
+   "ids": [
+    "escape",
+    "casco",
+    "reflejo"
+   ],
+   "texto": "Uno se va con traje completo. Tres se quedan mirando, sin nada en la cara."
+  },
+  {
+   "id": "callado",
+   "nombre": "Lo que no se nombró",
+   "ids": [
+    "malaria",
+    "isla",
+    "casco"
+   ],
+   "texto": "Otra enfermedad, gente aislada y una cara tapada. Falta una palabra: covid."
+  },
+  {
+   "id": "prueba",
+   "nombre": "La prueba",
+   "ids": [
+    "piedra",
+    "camuflaje",
+    "corea"
+   ],
+   "texto": "Una piedra que pulió el agua, un dibujo para engañar y una bandera que no esperabas."
+  }
+ ],
+ "teoria": [
+  [
+   "El año",
+   "Era diciembre de 2020. Todos estábamos encerrados y con tapabocas. La revista puso a alguien tapado de pies a cabeza, en otro planeta."
+  ],
+  [
+   "El reflejo",
+   "En el vidrio hay tres jóvenes sin casco. Si eso es Marte, no podrían respirar. Entonces quizás no es Marte."
+  ],
+  [
+   "Lo que falta",
+   "Arriba hablan de malaria, de aislamiento y de escape. La palabra covid no aparece."
+  ],
+  [
+   "El mensaje",
+   "La teoría sería esta: unos pocos ya estaban listos para irse mientras los demás nos quedábamos mirando, sin protección. Y la piedra en la mano es lo que se llevan de recuerdo."
+  ]
+ ],
+ "otra_cara": [
+  "Para ser justos: es una foto armada con pistas de 19 artículos. El reflejo puede ser de los que hicieron la foto, o una pista de uno de los temas. No hay nada que diga que es un mensaje.",
+  "Después de un año entero hablando de la pandemia, lo más probable es que la revista quisiera descansar del tema. Por eso no la nombró en la portada."
+ ],
+ "fuentes": [
+  [
+   "19 artículos y una pista de cada uno",
+   "https://headtopics.com/us/christmas-double-issue-dec-19th-2020-the-economist-17493501"
+  ],
+  [
+   "El camuflaje de los barcos",
+   "https://en.wikipedia.org/wiki/Dazzle_camouflage"
+  ],
+  [
+   "Cada dibujo es una pista de un artículo",
+   "https://x.com/TheEconomist/status/1869786301051900176"
+  ]
+ ]
+}

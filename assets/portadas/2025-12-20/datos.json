@@ -1,0 +1,399 @@
+{
+ "id": "2025-12-20",
+ "titulo": "El crucero y el buque",
+ "edicion": "Edición doble de Navidad",
+ "fecha": "20 de diciembre de 2025 al 2 de enero de 2026",
+ "imagen": "/assets/portadas/2025-12-20/portada.webp",
+ "ancho": 600,
+ "alto": 801,
+ "entrada": "Una fiesta enorme en un barco. Todos comen, bailan y toman. Ahora mira el horizonte, a la derecha.",
+ "pistas": [
+  {
+   "id": "buque",
+   "nombre": "El barco gris del fondo",
+   "zona": [
+    0.8417,
+    0.5443,
+    0.07,
+    0.025
+   ],
+   "ve": "Lejos, en el horizonte, hay un buque de guerra gris. Echa humo.",
+   "oficial": "La revista dice que cada detalle es una pista de un artículo. No encontré cuál corresponde a este.",
+   "fuente": "sin",
+   "teoria": "Es una portada de Navidad, con pastel, magos y champaña, y dibujaron un buque de guerra. Nadie en el crucero lo está mirando. En esos días había barcos de guerra de Estados Unidos frente a Venezuela. La edición iba hasta el 2 de enero de 2026. El 3 de enero capturaron a Maduro.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.9,
+    0.5293
+   ],
+   "recorte": [
+    0.8583,
+    0.5493,
+    0.05
+   ]
+  },
+  {
+   "id": "espalda",
+   "nombre": "Los de la chimenea",
+   "zona": [
+    0.525,
+    0.3096,
+    0.11,
+    0.0275
+   ],
+   "ve": "Dos personas están sentadas en la chimenea, una a cada lado. Se dan la espalda.",
+   "oficial": "Podría ser el artículo sobre un campamento para aprender a conseguir pareja.",
+   "fuente": "probable",
+   "teoria": "Están en el punto más alto del barco. Desde ahí se ve todo, incluido el buque. Pero cada uno mira para su lado y ninguno avisa.",
+   "sospecha": 4,
+   "punto": [
+    0.4517,
+    0.3121
+   ]
+  },
+  {
+   "id": "sola",
+   "nombre": "La que no baila",
+   "zona": [
+    0.7283,
+    0.407,
+    0.03,
+    0.025
+   ],
+   "ve": "En el salón todos bailan. Una figura está sentada, sola, en la punta derecha.",
+   "oficial": "También encaja con el artículo sobre conseguir pareja.",
+   "fuente": "probable",
+   "teoria": "Mira de qué lado está sentada: del lado del buque. Es la única que dejó de bailar.",
+   "sospecha": 4,
+   "clave": true,
+   "punto": [
+    0.7433,
+    0.422
+   ]
+  },
+  {
+   "id": "salon",
+   "nombre": "La fiesta de arriba",
+   "zona": [
+    0.4833,
+    0.3995,
+    0.1867,
+    0.025
+   ],
+   "ve": "Un salón lleno de luz dorada, con siluetas bailando.",
+   "oficial": "No encontré una explicación para este detalle.",
+   "fuente": "sin",
+   "teoria": "Arriba bailan y no se les ve la cara. Abajo está el montón, todos apretados. Es un barco, pero está armado como un país.",
+   "sospecha": 3,
+   "punto": [
+    0.4367,
+    0.402
+   ],
+   "recorte": [
+    0.4833,
+    0.3995,
+    0.1
+   ]
+  },
+  {
+   "id": "gorila",
+   "nombre": "El gorila que nadie ve",
+   "zona": [
+    0.2833,
+    0.7091,
+    0.05,
+    0.1124
+   ],
+   "ve": "Un gorila gris, enorme, está parado en medio de la gente. Nadie lo mira.",
+   "oficial": "No encontré una explicación para este detalle.",
+   "fuente": "sin",
+   "teoria": "En inglés, cuando hay un problema gigante del que nadie quiere hablar, dicen que hay un animal enorme en el cuarto. Aquí lo dibujaron de verdad. Y nadie dice nada.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.2833,
+    0.6991
+   ],
+   "recorte": [
+    0.2833,
+    0.6492,
+    0.0767
+   ]
+  },
+  {
+   "id": "peluca",
+   "nombre": "El señor de la peluca",
+   "zona": [
+    0.5633,
+    0.7965,
+    0.09,
+    0.0949
+   ],
+   "ve": "Un hombre con peluca blanca antigua toma vino y fuma, tranquilo, en primera fila.",
+   "oficial": "La revista no dice quién es. Por la ropa se parece a Adam Smith, el padre de la economía.",
+   "fuente": "probable",
+   "teoria": "Va en la punta del barco, donde se ve primero todo lo que viene. Y tiene los ojos casi cerrados. Si es Adam Smith, la economía va adelante, con una copa, sin mirar.",
+   "sospecha": 4,
+   "clave": true,
+   "punto": [
+    0.5167,
+    0.8614
+   ]
+  },
+  {
+   "id": "jane",
+   "nombre": "Jane Austen aburrida",
+   "zona": [
+    0.77,
+    0.789,
+    0.0767,
+    0.0774
+   ],
+   "ve": "A su lado, una mujer con gorro blanco del año 1800 mira para otro lado con mala cara.",
+   "oficial": "«Jane Austen, economista» es uno de los artículos de la edición.",
+   "fuente": "titular",
+   "teoria": "Es la única de toda la cubierta que parece darse cuenta de que algo no está bien. La sentaron al lado del que habla de plata. Él disfruta y ella ya sabe cómo termina.",
+   "sospecha": 4,
+   "clave": true,
+   "punto": [
+    0.8,
+    0.8614
+   ]
+  },
+  {
+   "id": "dormido",
+   "nombre": "El que se durmió leyendo",
+   "zona": [
+    0.9267,
+    0.7715,
+    0.07,
+    0.0674
+   ],
+   "ve": "Un hombre duerme en su silla con una revista abierta. En la página hay un mapa de colores.",
+   "oficial": "Parece un chiste de la revista sobre ella misma.",
+   "fuente": "probable",
+   "teoria": "Tenía el mapa en las manos y se quedó dormido. La información estaba ahí, abierta, en la página correcta.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.95,
+    0.824
+   ]
+  },
+  {
+   "id": "perros",
+   "nombre": "Los perros que halan",
+   "zona": [
+    0.2967,
+    0.5968,
+    0.1,
+    0.035
+   ],
+   "ve": "Dos perros halan a un señor en silla de ruedas, a la izquierda de la cubierta.",
+   "oficial": "«El origen de los perros» es uno de los artículos.",
+   "fuente": "titular",
+   "teoria": "Se supone que el hombre domesticó al perro. En el dibujo son los perros los que deciden para dónde va el hombre.",
+   "sospecha": 3,
+   "punto": [
+    0.3567,
+    0.6067
+   ]
+  },
+  {
+   "id": "mago",
+   "nombre": "El mago y el conejo",
+   "zona": [
+    0.5083,
+    0.5918,
+    0.0367,
+    0.0449
+   ],
+   "ve": "En el escenario, un mago saca un conejo blanco. Está justo debajo del árbol.",
+   "oficial": "«Cómo sobrevive la magia» es otro artículo de la edición.",
+   "fuente": "titular",
+   "teoria": "Un mago trabaja con una sola regla: que mires la mano equivocada. Toda la cubierta mira la fiesta. El barco gris está del otro lado.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.5083,
+    0.6017
+   ]
+  },
+  {
+   "id": "bouse",
+   "nombre": "El letrero mal escrito",
+   "zona": [
+    0.6483,
+    0.5581,
+    0.0867,
+    0.015
+   ],
+   "ve": "El bar se llama «BOUSE». Hoy se escribe «booze», que es trago.",
+   "oficial": "Encaja con «Los sultanes de la jerga», un artículo sobre palabras de la calle.",
+   "fuente": "probable",
+   "teoria": "«Bouse» es la forma antigua de escribirlo. Un barco nuevo, con un nombre viejo. Lo que está pasando ahí ya había pasado antes.",
+   "sospecha": 3,
+   "punto": [
+    0.66,
+    0.5643
+   ]
+  },
+  {
+   "id": "cajas",
+   "nombre": "Las cajas abiertas",
+   "zona": [
+    0.2167,
+    0.839,
+    0.17,
+    0.0449
+   ],
+   "ve": "Unos niños ya abrieron los regalos. Se ven cajas rotas y papel, y no se ve ningún juguete.",
+   "oficial": "«Los apuros de los que hacen juguetes» es uno de los artículos.",
+   "fuente": "titular",
+   "teoria": "Abrieron todo y adentro no había nada. Ese año los juguetes subieron por los impuestos a lo que llega de China. A los niños les quedó la caja.",
+   "sospecha": 4,
+   "clave": true,
+   "punto": [
+    0.1333,
+    0.829
+   ],
+   "recorte": [
+    0.1333,
+    0.8215,
+    0.0733
+   ]
+  },
+  {
+   "id": "pescador",
+   "nombre": "El cocinero que pesca",
+   "zona": [
+    0.9083,
+    0.5618,
+    0.08,
+    0.0824
+   ],
+   "ve": "Un cocinero pesca desde la baranda, con una caña larga.",
+   "oficial": "Encaja con el artículo de la comida en el crucero: hay que alimentar a unas 10.000 personas.",
+   "fuente": "probable",
+   "teoria": "Un barco con comida para miles, y el cocinero está pescando. O le gusta el pescado fresco, o la comida no va a alcanzar.",
+   "sospecha": 3,
+   "punto": [
+    0.8833,
+    0.6017
+   ],
+   "recorte": [
+    0.9083,
+    0.5743,
+    0.0733
+   ]
+  },
+  {
+   "id": "titular",
+   "nombre": "La fiesta sin nombre",
+   "zona": [
+    0.7333,
+    0.1099,
+    0.1733,
+    0.0325
+   ],
+   "ve": "«HOLIDAY DOUBLE ISSUE»: edición doble de las fiestas.",
+   "oficial": "La edición de Estados Unidos dice «Holiday» y la de Reino Unido dice «Christmas».",
+   "fuente": "titular",
+   "teoria": "Es la misma revista con dos nombres. Según dónde vivas te dicen «Navidad» o te dicen «fiestas». El mensaje cambia con el que lo lee.",
+   "sospecha": 2,
+   "punto": [
+    0.9133,
+    0.1248
+   ],
+   "recorte": [
+    0.7333,
+    0.1099,
+    0.15
+   ]
+  }
+ ],
+ "hilos": [
+  {
+   "id": "nadie",
+   "nombre": "Lo que nadie está mirando",
+   "ids": [
+    "buque",
+    "gorila",
+    "dormido",
+    "mago"
+   ],
+   "texto": "Un buque de guerra, un gorila, un mapa abierto y un truco. Todo a la vista y nadie mira."
+  },
+  {
+   "id": "arriba",
+   "nombre": "Los de la fiesta",
+   "ids": [
+    "salon",
+    "sola",
+    "espalda",
+    "bouse"
+   ],
+   "texto": "Arriba bailan, beben y se dan la espalda. Una sola persona paró."
+  },
+  {
+   "id": "plata",
+   "nombre": "La economía va adelante",
+   "ids": [
+    "peluca",
+    "jane",
+    "cajas",
+    "pescador"
+   ],
+   "texto": "Uno brinda, otra se aburre, los niños tienen cajas vacías y el cocinero pesca."
+  }
+ ],
+ "teoria": [
+  [
+   "La escena",
+   "Un crucero lleno de gente contenta. Hay pastel, magia, perros y champaña. Parece la portada más inocente del año."
+  ],
+  [
+   "Lo que no combina",
+   "Al fondo pasa un buque de guerra echando humo. Y en medio de la gente hay un gorila gigante. Ninguna de las dos cosas la mira nadie."
+  ],
+  [
+   "La fecha",
+   "En diciembre de 2025 había barcos de guerra de Estados Unidos en el Caribe. La edición terminó el 2 de enero. Al día siguiente, Estados Unidos capturó a Maduro en Venezuela."
+  ],
+  [
+   "El mensaje",
+   "La teoría sería esta: la portada muestra a todo el mundo de vacaciones mientras algo grande pasa por detrás. Lo pusieron pequeño y gris, para que solo lo viera el que buscara."
+  ]
+ ],
+ "otra_cara": [
+  "Para ser justos: los buques en el Caribe ya eran noticia desde noviembre, así que dibujar uno no era adivinar. La propia revista dice que en esta edición quiere descansar de las noticias y poner algo más alegre.",
+  "Además cada detalle es un juego: hay que encontrar a qué artículo pertenece. El buque puede ser una de esas pistas, y nosotros no encontramos cuál."
+ ],
+ "fuentes": [
+  [
+   "La guía de la edición y su portada",
+   "https://x.com/TheEconomist/status/2002012336270278769"
+  ],
+  [
+   "La comida en el crucero",
+   "https://milled.com/the-economist-de/inside-our-christmas-double-issue-gmJ0K-j9foJkEala"
+  ],
+  [
+   "Los juguetes y los impuestos a China",
+   "https://finance.yahoo.com/news/u-toymakers-struggle-1-billion-170040146.html"
+  ],
+  [
+   "Los buques en el Caribe, noviembre de 2025",
+   "https://www.npr.org/2025/11/15/nx-s1-5609888/aircraft-carrier-caribbean-venezuela-military-action"
+  ],
+  [
+   "La captura de Maduro",
+   "https://www.pbs.org/newshour/world/us-strikes-venezuela-and-says-its-leader-maduro-has-been-captured-and-flown-out-of-the-country"
+  ],
+  [
+   "Cada dibujo es una pista de un artículo",
+   "https://x.com/TheEconomist/status/1869786301051900176"
+  ]
+ ]
+}

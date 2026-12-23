@@ -1,0 +1,350 @@
+{
+ "id": "2019-12-21",
+ "titulo": "La última Navidad de antes",
+ "edicion": "Edición doble de Navidad",
+ "fecha": "21 de diciembre de 2019 al 3 de enero de 2020",
+ "imagen": "/assets/portadas/2019-12-21/portada.webp",
+ "ancho": 600,
+ "alto": 801,
+ "entrada": "Una persona sola en medio de la nada, mirando las estrellas. Fue la última portada antes de que el mundo cambiara.",
+ "pistas": [
+  {
+   "id": "persona",
+   "nombre": "Solo en la mitad",
+   "zona": [
+    0.4667,
+    0.6941,
+    0.0567,
+    0.0699
+   ],
+   "ve": "Una persona está sola, en medio de un lago o de una neblina. Mira por un telescopio.",
+   "oficial": "«Planetas que se pasean» es el primer artículo de la lista.",
+   "fuente": "probable",
+   "teoria": "No hay casa, ni barco, ni huellas. Es la última portada de 2019. Tres meses después medio mundo estaba así: solo, quieto y mirando de lejos.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.4667,
+    0.7141
+   ]
+  },
+  {
+   "id": "pies",
+   "nombre": "Los pies que no están",
+   "zona": [
+    0.4733,
+    0.7491,
+    0.0667,
+    0.0325
+   ],
+   "ve": "Los pies se pierden en el agua blanca. No se ve en qué está parado.",
+   "oficial": "No encontré una explicación para este detalle.",
+   "fuente": "sin",
+   "teoria": "Puede ser hielo, puede ser agua y puede ser niebla. Él está tan concentrado en el cielo que no se ha fijado en el piso.",
+   "sospecha": 4,
+   "punto": [
+    0.5,
+    0.7765
+   ]
+  },
+  {
+   "id": "telescopio",
+   "nombre": "Mirando para donde no es",
+   "zona": [
+    0.57,
+    0.6392,
+    0.08,
+    0.0624
+   ],
+   "ve": "El telescopio apunta hacia arriba, a las estrellas.",
+   "oficial": "Encaja con el artículo de los planetas.",
+   "fuente": "probable",
+   "teoria": "El 31 de diciembre de 2019, dentro de la fecha de esta misma edición, la ciudad de Wuhan avisó de unos casos raros de neumonía. Todos miraban lejos. Lo que venía era chiquito y estaba aquí abajo.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.61,
+    0.6492
+   ]
+  },
+  {
+   "id": "bufanda",
+   "nombre": "La bufanda roja",
+   "zona": [
+    0.4433,
+    0.6579,
+    0.0333,
+    0.0175
+   ],
+   "ve": "Una bufanda roja flota hacia atrás. Es lo único rojo del dibujo, fuera del nombre de la revista y unas estrellitas.",
+   "oficial": "No encontré una explicación para este detalle.",
+   "fuente": "sin",
+   "teoria": "El viento le pega de frente, desde el lado para donde está mirando. Lo que viene ya se siente. Y el rojo es la señal de siempre: cuidado.",
+   "sospecha": 4,
+   "clave": true,
+   "punto": [
+    0.43,
+    0.6667
+   ]
+  },
+  {
+   "id": "isla",
+   "nombre": "La orilla de pinos",
+   "zona": [
+    0.0733,
+    0.5768,
+    0.0833,
+    0.1024
+   ],
+   "ve": "A la izquierda hay una punta de tierra con pinos negros. Es la única tierra firme.",
+   "oficial": "No encontré una explicación para este detalle.",
+   "fuente": "sin",
+   "teoria": "Quedó detrás de él. Para ver mejor se alejó de lo único seguro que había.",
+   "sospecha": 3,
+   "punto": [
+    0.0833,
+    0.5493
+   ]
+  },
+  {
+   "id": "reflejo",
+   "nombre": "El que no tiene reflejo",
+   "zona": [
+    0.0433,
+    0.7066,
+    0.05,
+    0.0574
+   ],
+   "ve": "Los pinos se reflejan en el agua. La persona no.",
+   "oficial": "Es una licencia del dibujo.",
+   "fuente": "probable",
+   "teoria": "El agua muestra los árboles y no lo muestra a él. En los cuentos, lo que no tiene reflejo no está de verdad ahí.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.0433,
+    0.7241
+   ]
+  },
+  {
+   "id": "borg",
+   "nombre": "Cuidado con los Borg",
+   "zona": [
+    0.8,
+    0.3421,
+    0.1433,
+    0.0137
+   ],
+   "ve": "El único ensayo se llama «Beware the Borg»: cuidado con los Borg. Son los villanos de una serie del espacio, unas máquinas que piensan todas juntas.",
+   "oficial": "Pregunta si las computadoras podrían llegar a manejar la economía de un país, y qué pasaría con la democracia.",
+   "fuente": "titular",
+   "teoria": "Es de 2019, tres años antes de ChatGPT. Lo escribieron como un juego de ciencia ficción. Hoy esa misma pregunta la hacen en serio en las portadas.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.9533,
+    0.3421
+   ],
+   "recorte": [
+    0.8,
+    0.3421,
+    0.0933
+   ]
+  },
+  {
+   "id": "chips",
+   "nombre": "La fábrica de los chips",
+   "zona": [
+    0.2633,
+    0.3683,
+    0.1467,
+    0.0137
+   ],
+   "ve": "En la lista dice «The $17bn chip factory»: la fábrica de chips de 17.000 millones de dólares.",
+   "oficial": "Es un artículo sobre una fábrica de chips gigantesca.",
+   "fuente": "titular",
+   "teoria": "Un año después faltaban chips en todo el mundo y no había carros nuevos. Hoy los países se pelean por esas fábricas. Aquí era una curiosidad de Navidad.",
+   "sospecha": 5,
+   "mercado": "El que en esa Navidad leyó completo el artículo de los chips, y no solo el de los planetas, vio primero el negocio de la década.",
+   "clave": true,
+   "punto": [
+    0.1033,
+    0.3683
+   ],
+   "recorte": [
+    0.2633,
+    0.3683,
+    0.0933
+   ]
+  },
+  {
+   "id": "siberia",
+   "nombre": "Las ironías de Siberia",
+   "zona": [
+    0.77,
+    0.3146,
+    0.1367,
+    0.0137
+   ],
+   "ve": "Otro artículo se llama «The ironies of Siberia».",
+   "oficial": "Es un artículo sobre la región más fría de Rusia.",
+   "fuente": "titular",
+   "teoria": "El dibujo podría ser ese mismo lugar: pinos, hielo y nadie. Entre tantos temas, el paisaje de la portada es ruso.",
+   "sospecha": 3,
+   "punto": [
+    0.92,
+    0.3146
+   ],
+   "recorte": [
+    0.77,
+    0.3146,
+    0.0933
+   ]
+  },
+  {
+   "id": "boeing",
+   "nombre": "La apuesta que salió mal",
+   "zona": [
+    0.6333,
+    0.1211,
+    0.1267,
+    0.02
+   ],
+   "ve": "El tercer titular dice «Boeing’s bet backfires»: la apuesta de Boeing sale mal.",
+   "oficial": "Boeing tenía parado su avión 737 MAX después de dos accidentes.",
+   "fuente": "titular",
+   "teoria": "Hablaban de un avión que no podía volar. Cuatro meses después no volaba casi ninguno.",
+   "sospecha": 4,
+   "clave": true,
+   "punto": [
+    0.7733,
+    0.1211
+   ],
+   "recorte": [
+    0.6167,
+    0.1211,
+    0.09
+   ]
+  },
+  {
+   "id": "pais",
+   "nombre": "El país del año",
+   "zona": [
+    0.6417,
+    0.1536,
+    0.1367,
+    0.02
+   ],
+   "ve": "El cuarto titular dice «Our country of the year»: nuestro país del año. Fue Uzbekistán.",
+   "oficial": "Cada diciembre la revista escoge al país que más mejoró.",
+   "fuente": "titular",
+   "teoria": "Premian al que más mejora, no al más feliz ni al más rico. Un mes después ya no importaba ningún premio.",
+   "sospecha": 2,
+   "punto": [
+    0.79,
+    0.1536
+   ],
+   "recorte": [
+    0.6267,
+    0.1536,
+    0.09
+   ]
+  },
+  {
+   "id": "estrellas",
+   "nombre": "El cielo casi vacío",
+   "zona": [
+    0.55,
+    0.5493,
+    0.2,
+    0.0424
+   ],
+   "ve": "Arriba hay muchas estrellas. En el pedazo de cielo adonde apunta el telescopio casi no se ve ninguna.",
+   "oficial": "El cielo se va aclarando hacia abajo.",
+   "fuente": "probable",
+   "teoria": "Está mirando con toda la atención hacia donde no hay nada. O nosotros no vemos lo que él está viendo.",
+   "sospecha": 4,
+   "punto": [
+    0.6667,
+    0.5493
+   ],
+   "recorte": [
+    0.55,
+    0.5493,
+    0.1
+   ]
+  }
+ ],
+ "hilos": [
+  {
+   "id": "antes",
+   "nombre": "Diez días antes",
+   "ids": [
+    "telescopio",
+    "persona",
+    "bufanda"
+   ],
+   "texto": "Uno mira lejos, solo, con el viento en contra. Wuhan avisó el 31 de diciembre."
+  },
+  {
+   "id": "futuro",
+   "nombre": "El futuro estaba en la lista",
+   "ids": [
+    "borg",
+    "chips",
+    "boeing"
+   ],
+   "texto": "Máquinas que mandan, una fábrica de chips y aviones quietos. Todo salió, pero más tarde."
+  },
+  {
+   "id": "fantasma",
+   "nombre": "El que no está",
+   "ids": [
+    "reflejo",
+    "pies",
+    "estrellas"
+   ],
+   "texto": "No tiene reflejo, no tiene pies y mira hacia donde no hay nada."
+  }
+ ],
+ "teoria": [
+  [
+   "La imagen",
+   "Alguien mira el cielo con mucha atención. No hay nadie más. No se ven sus pies y el agua no lo refleja."
+  ],
+  [
+   "La fecha",
+   "La edición iba del 21 de diciembre de 2019 al 3 de enero de 2020. El 31 de diciembre, Wuhan avisó de los primeros casos."
+  ],
+  [
+   "La lista",
+   "Arriba hablan de máquinas que podrían mandar, de una fábrica de chips y de aviones quietos. Todo eso fue noticia grande después."
+  ],
+  [
+   "El mensaje",
+   "La teoría sería esta: la portada es el retrato del año que venía. Una persona sola, quieta y a distancia de todos, buscando muy lejos una respuesta que estaba cerca."
+  ]
+ ],
+ "otra_cara": [
+  "Para ser justos: nadie en la revista podía saber lo del virus, porque la portada se cerró antes del aviso de Wuhan. Es una imagen bonita para un artículo de planetas.",
+  "Uno la mira hoy y ve el encierro. En diciembre de 2019 cualquiera habría visto a un aficionado feliz en una noche tranquila. A veces la teoría la pone el que mira."
+ ],
+ "fuentes": [
+  [
+   "El aviso de Wuhan, 31 de diciembre de 2019",
+   "https://www.who.int/news/item/29-06-2020-covidtimeline"
+  ],
+  [
+   "El ensayo sobre los Borg",
+   "https://www.demdigest.org/?p=53620"
+  ],
+  [
+   "La fábrica de chips",
+   "https://dokumen.pub/the-economist-december-21st-2019-double-issue.html"
+  ],
+  [
+   "Cada dibujo es una pista de un artículo",
+   "https://x.com/TheEconomist/status/1869786301051900176"
+  ]
+ ]
+}

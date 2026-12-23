@@ -1,0 +1,337 @@
+{
+ "id": "2022-12-24",
+ "titulo": "El árbol del átomo",
+ "edicion": "Edición doble de Navidad",
+ "fecha": "24 de diciembre de 2022 al 6 de enero de 2023",
+ "imagen": "/assets/portadas/2022-12-24/portada.webp",
+ "ancho": 600,
+ "alto": 801,
+ "entrada": "Parece una tarjeta de Navidad de la abuela. Mira qué pusieron en la punta del árbol y qué cuelga de los lados.",
+ "pistas": [
+  {
+   "id": "atomo",
+   "nombre": "El átomo en vez de la estrella",
+   "zona": [
+    0.5017,
+    0.3296,
+    0.09,
+    0.0699
+   ],
+   "ve": "En la punta del árbol no hay una estrella. Hay un átomo rojo.",
+   "oficial": "La revista no lo explica en la portada. Podría ir con «la nueva visión del mundo de la tecnología».",
+   "fuente": "probable",
+   "teoria": "El 13 de diciembre de 2022, once días antes de la fecha de la edición, Estados Unidos anunció que por primera vez sacó más energía de la que metió al unir átomos. La estrella de Navidad ahora es de laboratorio. Cambiaron el camino a Belén por un experimento.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.5017,
+    0.3121
+   ]
+  },
+  {
+   "id": "calavera",
+   "nombre": "La calavera en la ficha",
+   "zona": [
+    0.2233,
+    0.4519,
+    0.0633,
+    0.0474
+   ],
+   "ve": "Dentro de una ficha de casino hay una calavera verde.",
+   "oficial": "No encontré una explicación para este detalle.",
+   "fuente": "sin",
+   "teoria": "El 11 de noviembre de 2022 se quebró FTX, una de las casas de cripto más grandes del mundo. Seis semanas después, en el árbol de Navidad colgaron una ficha de casino con un muerto adentro. No escribieron la palabra cripto. No hacía falta.",
+   "sospecha": 5,
+   "mercado": "En esos días el Bitcoin andaba por los 16.000 dólares y todo el mundo lo daba por muerto. El que compró cuando la calavera estaba en la portada compró barato.",
+   "clave": true
+  },
+  {
+   "id": "virus",
+   "nombre": "La bola con puntas",
+   "zona": [
+    0.5017,
+    0.9126,
+    0.0433,
+    0.03
+   ],
+   "ve": "En la franja de abajo hay una bola roja llena de puntas.",
+   "oficial": "No encontré una explicación para este detalle.",
+   "fuente": "sin",
+   "teoria": "Puede ser un sol o un adorno. Pero después de tres años de pandemia todos sabemos a qué se parece una bola con puntas. Quedó en el centro exacto, debajo del árbol, donde van los regalos.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.5017,
+    0.9301
+   ]
+  },
+  {
+   "id": "cerebro",
+   "nombre": "La cabeza con puntos",
+   "zona": [
+    0.1933,
+    0.5643,
+    0.0633,
+    0.0474
+   ],
+   "ve": "Una cabeza de perfil, con puntos verdes donde va el cerebro.",
+   "oficial": "No encontré una explicación para este detalle.",
+   "fuente": "sin",
+   "teoria": "ChatGPT había salido el 30 de noviembre de 2022, menos de un mes antes. Aquí hay una cabeza con algo sembrado adentro. O son ideas, o son semillas de otro.",
+   "sospecha": 5,
+   "clave": true
+  },
+  {
+   "id": "letrero",
+   "nombre": "La nueva visión del mundo",
+   "zona": [
+    0.6733,
+    0.8489,
+    0.28,
+    0.0225
+   ],
+   "ve": "En el marco de abajo dice «The new tech world view»: la nueva visión del mundo de la tecnología.",
+   "oficial": "Es un artículo sobre lo que piensan Sam Altman y otros dueños de tecnología.",
+   "fuente": "titular",
+   "teoria": "Casi nadie conocía a Altman en esa Navidad. Su artículo quedó escrito en el piso del árbol, abajo del todo, como la base que sostiene lo demás. Tres años después manda en todas las portadas.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.6667,
+    0.8689
+   ],
+   "recorte": [
+    0.7,
+    0.8489,
+    0.1
+   ]
+  },
+  {
+   "id": "gripe",
+   "nombre": "Pierde el control",
+   "zona": [
+    0.2367,
+    0.8489,
+    0.15,
+    0.0225
+   ],
+   "ve": "A su lado dice «loses its grip»: pierde el control. La frase empieza en el lado izquierdo del marco, con «Copyright».",
+   "oficial": "Es un artículo sobre los derechos de autor.",
+   "fuente": "titular",
+   "teoria": "Se quedó sin fuerza el derecho de autor, justo un mes después de que saliera una máquina entrenada con lo que escribió todo el mundo.",
+   "sospecha": 4,
+   "punto": [
+    0.2367,
+    0.8689
+   ],
+   "recorte": [
+    0.2367,
+    0.8489,
+    0.1
+   ]
+  },
+  {
+   "id": "inflacion",
+   "nombre": "La lección que se repite",
+   "zona": [
+    0.9283,
+    0.613,
+    0.025,
+    0.2397
+   ],
+   "ve": "En el lado derecho del marco dice «Lessons of inflations past»: lecciones de inflaciones pasadas.",
+   "oficial": "Es un artículo de historia sobre las subidas de precios.",
+   "fuente": "titular",
+   "teoria": "Para leerlo tienes que torcer la cabeza. La lección está escrita en el marco y de lado, donde nadie la lee. Así suele pasar con las lecciones.",
+   "sospecha": 3,
+   "mercado": "En 2022 la inflación en Estados Unidos pasó del 9 %, la más alta en cuarenta años.",
+   "clave": true,
+   "punto": [
+    0.9667,
+    0.6242
+   ],
+   "recorte": [
+    0.9167,
+    0.5243,
+    0.0667
+   ]
+  },
+  {
+   "id": "poema",
+   "nombre": "La letra china",
+   "zona": [
+    0.1833,
+    0.6804,
+    0.0667,
+    0.0499
+   ],
+   "ve": "Un círculo rojo con una letra china grande. Quiere decir «poema».",
+   "oficial": "Debe ser la pista de un artículo sobre poesía china.",
+   "fuente": "probable",
+   "teoria": "Es la única palabra de los adornos, y está en chino. En el resto del árbol hay dibujos. El que no sepa leerla no se entera de nada.",
+   "sospecha": 3
+  },
+  {
+   "id": "balon",
+   "nombre": "El balón en el círculo verde",
+   "zona": [
+    0.7783,
+    0.4494,
+    0.0667,
+    0.0499
+   ],
+   "ve": "Un balón de fútbol dentro de un círculo verde y rojo.",
+   "oficial": "Encaja con el Mundial de Catar, que terminó el 18 de diciembre de 2022.",
+   "fuente": "probable",
+   "teoria": "Está justo al frente de la calavera, a la misma altura. A un lado el juego y al otro la apuesta.",
+   "sospecha": 3
+  },
+  {
+   "id": "pareja",
+   "nombre": "La pareja separada",
+   "zona": [
+    0.81,
+    0.6804,
+    0.0667,
+    0.0499
+   ],
+   "ve": "Un hombre y una mujer dentro de un círculo. Ella tiene una cartera en la mano.",
+   "oficial": "No encontré una explicación para este detalle.",
+   "fuente": "sin",
+   "teoria": "No se miran. Están en el mismo adorno y cada uno por su lado. Al otro lado del árbol, a la misma altura, está el poema.",
+   "sospecha": 2
+  },
+  {
+   "id": "cebu",
+   "nombre": "La vaca con estrella",
+   "zona": [
+    0.3367,
+    0.3596,
+    0.07,
+    0.0524
+   ],
+   "ve": "Una vaca con joroba, que parece un cebú, lleva una estrella verde encima.",
+   "oficial": "Podría ir con «Los amish en Indonesia» o con otro artículo.",
+   "fuente": "probable",
+   "teoria": "En el becerro de oro la gente adoraba a un animal. Aquí la estrella que debía ir en la punta del árbol la tiene la vaca.",
+   "sospecha": 3
+  },
+  {
+   "id": "ondas",
+   "nombre": "El árbol que parece agua",
+   "zona": [
+    0.5,
+    0.5993,
+    0.22,
+    0.1498
+   ],
+   "ve": "Las ramas no parecen de pino. Se enroscan como olas.",
+   "oficial": "Es el estilo del grabado.",
+   "fuente": "probable",
+   "teoria": "Un árbol verde hecho de olas, sobre un piso con letras. Si lo miras rápido parece que la marea está subiendo.",
+   "sospecha": 3,
+   "punto": [
+    0.5,
+    0.5868
+   ],
+   "recorte": [
+    0.5,
+    0.5868,
+    0.15
+   ]
+  },
+  {
+   "id": "bates",
+   "nombre": "Los bates cruzados",
+   "zona": [
+    0.805,
+    0.5668,
+    0.0633,
+    0.0474
+   ],
+   "ve": "Dos bates de críquet forman una equis.",
+   "oficial": "No encontré una explicación para este detalle.",
+   "fuente": "sin",
+   "teoria": "Cruzados así parecen huesos. La calavera está al otro lado del árbol. Si los juntas tienes una bandera de piratas partida en dos.",
+   "sospecha": 4,
+   "clave": true
+  }
+ ],
+ "hilos": [
+  {
+   "id": "casa",
+   "nombre": "La casa de apuestas",
+   "ids": [
+    "calavera",
+    "bates",
+    "balon"
+   ],
+   "texto": "Una calavera, dos palos cruzados y un balón. Juega el que quiere y pierde el que se queda."
+  },
+  {
+   "id": "maquina",
+   "nombre": "El año en que llegó la máquina",
+   "ids": [
+    "cerebro",
+    "letrero",
+    "gripe",
+    "atomo"
+   ],
+   "texto": "Una cabeza con puntos, el nombre de Altman debajo del árbol y un átomo en la punta. Todo en el mismo mes."
+  },
+  {
+   "id": "lado",
+   "nombre": "Lo que está escrito de lado",
+   "ids": [
+    "inflacion",
+    "gripe",
+    "letrero"
+   ],
+   "texto": "Las frases del marco se leen torciendo la cabeza. Ahí pusieron la inflación."
+  }
+ ],
+ "teoria": [
+  [
+   "El árbol",
+   "En la punta va un átomo. La estrella de Belén guiaba a los reyes. Esta guía a los laboratorios."
+  ],
+  [
+   "Los adornos",
+   "Hay una calavera en una ficha de casino, una cabeza con puntos y unos palos cruzados. No es lo que uno cuelga en Navidad."
+  ],
+  [
+   "El marco",
+   "Las frases dan la vuelta al dibujo. Hablan de inflación, de derechos de autor que se pierden y de una nueva visión del mundo."
+  ],
+  [
+   "El mensaje",
+   "La teoría sería esta: es una tarjeta para despedir un mundo y saludar otro. Se va el dinero fácil de las cripto y llega la inteligencia artificial, con una energía nueva en la punta."
+  ]
+ ],
+ "otra_cara": [
+  "Para ser justos: la mayoría de los adornos son pistas de artículos de la edición, y varios no pudimos conectarlos con ninguno. Que no los encontremos no quiere decir que escondan algo.",
+  "Las portadas se dibujan con semanas de anticipación. El átomo pudo estar listo antes del anuncio de la fusión, y entonces sería una coincidencia muy bonita."
+ ],
+ "fuentes": [
+  [
+   "La nueva visión del mundo de la tecnología",
+   "https://let.iiec.unam.mx/node/4568"
+  ],
+  [
+   "El anuncio de la fusión, 13 de diciembre de 2022",
+   "https://www.aip.org/fyi/2022/national-ignition-facility-achieves-long-sought-fusion-goal"
+  ],
+  [
+   "La quiebra de FTX",
+   "https://www.coindesk.com/markets/2022/11/11/bitcoin-sees-new-dip-after-ftx-bankruptcy-filing/"
+  ],
+  [
+   "La inflación de 2022",
+   "https://www.pbs.org/newshour/economy/u-s-inflation-at-9-1-percent-a-record-high"
+  ],
+  [
+   "Cada dibujo es una pista de un artículo",
+   "https://x.com/TheEconomist/status/1869786301051900176"
+  ]
+ ]
+}
