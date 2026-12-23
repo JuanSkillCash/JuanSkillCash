@@ -1,5 +1,14 @@
 [
  {
+  "id": "2027-anual",
+  "titulo": "El mundo en una bola",
+  "edicion": "Edición anual 2027",
+  "fecha": "Noviembre de 2026",
+  "imagen": "/assets/portadas/2027-anual/portada.webp",
+  "pistas": 43,
+  "tipo": "anual"
+ },
+ {
   "id": "2026-12-19",
   "titulo": "La fiesta con el freno pisado",
   "edicion": "Edición doble de Navidad",
