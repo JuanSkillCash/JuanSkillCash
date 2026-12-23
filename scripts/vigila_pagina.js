@@ -89,7 +89,8 @@ async function revisa(br, pag, vista, memoria) {
   try {
     await prepara(ctx, memoria);
     const p = await ctx.newPage(), js = new Set(), arch = new Set(), serv = new Set(); let fin = false;
-    p.on('pageerror', e => { const m = String(e.message).split('\n')[0].slice(0, 160); if (!/ResizeObserver|play\(\)|AbortError/.test(m)) js.add(m); });
+    // lo que falle dentro de un recuadro ajeno (TradingView, Crypto Bubbles, YouTube) no es nuestro
+    p.on('pageerror', e => { if (/https?:\/\//.test(e.stack || '') && !(e.stack || '').includes(SITIO + '/')) return; const m = String(e.message).split('\n')[0].slice(0, 160); if (!/ResizeObserver|play\(\)|AbortError/.test(m)) js.add(m); });
     p.on('requestfailed', q => { if (fin) return; const u = new URL(q.url()), t = q.failure()?.errorText || ''; if (/ABORTED/.test(t)) return; caidos.add(u.hostname);
       if (u.hostname === 'juanskillcash.com') arch.add(u.pathname); });
     p.on('response', r => { const u = new URL(r.url()), s = r.status(); if (s < 400) return; caidos.add(u.hostname);
