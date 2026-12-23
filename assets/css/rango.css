@@ -22,6 +22,8 @@
 .ra-sub{margin:14px 0 0;font-size:14px;color:var(--bc-text-2)}
 .ra-sub b{color:#fff}
 .ra-chico{font-size:12.5px;margin:6px 0 0;line-height:1.5}
+.ra-ojo{margin:12px 0 0;padding:9px 12px;border:1px solid rgb(217 165 74 / .45);border-radius:9px;background:var(--bc-surface);font-size:13px;line-height:1.5;color:var(--bc-text-2)}
+.ra-ojo b{color:var(--bc-gold)}
 .ra-chart{height:min(430px,56vh);background:var(--bc-chart);border:1px solid var(--bc-border);border-radius:var(--bc-radius);overflow:hidden}
 .ra-graf{min-height:0;font-size:13px;color:var(--bc-dim)}
 .ra-app .vm-card{padding:16px 18px}
@@ -70,6 +72,7 @@
   .ra-bar{padding:10px 12px;gap:10px}
   .ra-ctl,.ra-mon{width:100%}
   .ra-ctl .bc-seg button{flex:1 0 auto;justify-content:center;padding:6px 9px;min-height:38px}
+  .ra-ctl .ra-plz{display:grid;grid-template-columns:repeat(4,1fr)}
   .ra-app .vm-main{padding:12px 12px 32px}
   .ra-hoy{padding:16px 14px}
   .ra-dos{grid-template-columns:1fr 1fr}

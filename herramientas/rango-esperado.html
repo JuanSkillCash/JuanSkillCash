@@ -10,7 +10,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data:; connect-src 'self' https://skillcash-vigia.juanchodigital86.workers.dev https://skillcash-rango.juanchodigital86.workers.dev https://nbvgyouzjscwtfukzxok.supabase.co https://data-api.binance.vision https://api.binance.com">
 <script src="/assets/js/chismoso.js?v=4afe143a"></script>
 <title>Rango Esperado – SkillCash Tools</title>
-<meta name="description" content="Rango Esperado: entre qué precios lo normal es que se muevan las principales criptomonedas en las próximas horas.">
+<meta name="description" content="Rango Esperado: entre qué precios lo normal es que se muevan las principales criptomonedas, de los próximos 3 minutos a las próximas 24 horas.">
 <meta name="theme-color" content="#0b1020">
 <link rel="icon" type="image/png" href="/favicon.png">
 <link rel="preconnect" href="https://skillcash-rango.juanchodigital86.workers.dev" crossorigin>
@@ -20,7 +20,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/css/barreras-coral.css?v=c11f60ff">
 <link rel="stylesheet" href="/assets/css/vmc.css?v=5db0f1bf">
-<link rel="stylesheet" href="/assets/css/rango.css?v=66e0ffbc">
+<link rel="stylesheet" href="/assets/css/rango.css?v=273a0bd5">
 <link rel="stylesheet" href="/assets/css/guarida-nav.css?v=76beea58">
 </head>
 <body>
@@ -36,7 +36,7 @@
 
   <div class="vm-bar ra-bar">
     <label class="vm-field ra-mon"><span>Moneda</span><select id="raMon"></select></label>
-    <div class="ra-ctl"><span>Plazo</span><div class="bc-seg" id="raPlz" role="radiogroup" aria-label="Plazo"><button type="button" role="radio" data-v="1">1 h</button><button type="button" role="radio" data-v="4">4 h</button><button type="button" role="radio" data-v="12">12 h</button><button type="button" role="radio" data-v="24">24 h</button></div></div>
+    <div class="ra-ctl"><span>Plazo</span><div class="bc-seg ra-plz" id="raPlz" role="radiogroup" aria-label="Plazo"><button type="button" role="radio" data-v="m3">3 min</button><button type="button" role="radio" data-v="m5">5 min</button><button type="button" role="radio" data-v="m15">15 min</button><button type="button" role="radio" data-v="m30">30 min</button><button type="button" role="radio" data-v="m60">1 h</button><button type="button" role="radio" data-v="4">4 h</button><button type="button" role="radio" data-v="12">12 h</button><button type="button" role="radio" data-v="24">24 h</button></div></div>
     <div class="ra-ctl"><span>Cuántas veces se cumple</span><div class="bc-seg" id="raNiv" role="radiogroup" aria-label="Cuántas veces se cumple"><button type="button" role="radio" data-v="0">5 de 10</button><button type="button" role="radio" data-v="1">8 de 10</button><button type="button" role="radio" data-v="2">9 de 10</button><button type="button" role="radio" data-v="3">95 de 100</button></div></div>
   </div>
 
@@ -53,6 +53,7 @@
           </div>
           <p class="ra-sub"><b id="raDonde"></b> <span id="raFuera"></span></p>
           <p class="bc-dim ra-chico" id="raPie"></p>
+          <p class="ra-ojo" id="raOjo" hidden></p>
         </section>
       </div>
 
@@ -68,7 +69,7 @@
           <p class="bc-dim ra-chico">Escribe un precio y mira qué tan probable es que lo toque.</p>
           <div class="ra-prueba">
             <label class="ra-in"><span>$</span><input id="raPrecio" type="text" inputmode="decimal" autocomplete="off" aria-label="Precio que quieres probar" placeholder="Tu precio"></label>
-            <div class="ra-chips" id="raChips" role="group" aria-label="Distancias rápidas"><button type="button" data-d="-1">−1 %</button><button type="button" data-d="-2">−2 %</button><button type="button" data-d="-5">−5 %</button><button type="button" data-d="1">+1 %</button><button type="button" data-d="2">+2 %</button><button type="button" data-d="5">+5 %</button></div>
+            <div class="ra-chips" id="raChips" role="group" aria-label="Distancias rápidas"></div>
           </div>
           <div id="raRes" aria-live="polite"></div>
         </section>
@@ -116,7 +117,7 @@
 
 <script src="/assets/js/rapido.js?v=05b34a33"></script>
 <script src="/assets/vendor/lightweight-charts-5.3.0/lightweight-charts.standalone.production.js"></script>
-<script src="/assets/js/rango/app.js?v=41267a14"></script>
+<script src="/assets/js/rango/app.js?v=2e3f3fa0"></script>
 <script src="/assets/js/guarida-nav.js?v=2444b5b0"></script>
 </body>
 </html>
