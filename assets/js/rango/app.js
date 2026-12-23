@@ -1,0 +1,188 @@
+/* RANGO ESPERADO - PAGINA (23-dic-2026, EN PRUEBAS). Laboratorio de La Guarida, caja Indicadores. Dice entre que precios lo
+   normal es que se quede el precio en un plazo, y que tan probable es que toque un precio que escribas. NO dice si sube o baja.
+   Solo DIBUJA: el rango, las probabilidades y los resultados los calcula el servidor de SkillCash cada hora.
+   Candado: igual que La Guarida (solo dueño y probadores; WIP_UNLOCKED_USER_IDS en assets/js/app/01-core-01-base.js). */
+(function(){
+'use strict';
+const LW = window.LightweightCharts, RAP = window.SKCRapido, $ = s => document.querySelector(s);
+
+/* ------------------------------------------------ candado ------------------------------------------------ */
+const UNLOCKED = ['e4309251-6078-4233-aab3-6ab8d6c624e1', '7fc2bf39-44e5-4055-aacb-e9f88bff6adc'];
+function bloquea(){ $('#raLock').hidden = false; document.body.classList.add('bc-locked'); RAP.listo(); }
+let uid = null; try { const j = JSON.parse(localStorage.getItem('sb-nbvgyouzjscwtfukzxok-auth-token') || 'null'); uid = j && j.user && j.user.id; } catch(e){}
+if(!UNLOCKED.includes(uid)){ bloquea(); return; }
+
+/* ------------------------------------------------ constantes y estado ------------------------------------------------ */
+const HORA = 36e5, SRV = 'https://skillcash-rango.juanchodigital86.workers.dev';
+const MON = { btc: { n: 'Bitcoin', s: 'BTC', sym: 'BTCUSDT' }, eth: { n: 'Ethereum', s: 'ETH', sym: 'ETHUSDT' } };
+// plazo (horas) -> texto, velas con que se dibuja y cuantas de historia se ven
+const PLZ = { 1: ['la próxima hora', '1 hora', '5m', 3e5, 60], 4: ['las próximas 4 horas', '4 horas', '15m', 9e5, 64], 12: ['las próximas 12 horas', '12 horas', '1h', HORA, 60],
+  24: ['las próximas 24 horas', '24 horas', '1h', HORA, 84], 72: ['los próximos 3 días', '3 días', '4h', 4 * HORA, 72], 168: ['los próximos 7 días', '7 días', '4h', 4 * HORA, 96] };
+const NIV = [['5 de cada 10', 50], ['8 de cada 10', 80], ['9 de cada 10', 90], ['95 de cada 100', 95]];
+const STORE = 'skc-rango-estado-v1', st = { m: 'btc', p: 24, k: 1, x: {} };
+try { const g = JSON.parse(localStorage.getItem(STORE) || '{}'); if(MON[g.m]) st.m = g.m; if(PLZ[g.p]) st.p = +g.p; if(NIV[g.k]) st.k = +g.k; if(g.x && typeof g.x === 'object') st.x = g.x; } catch(e){}
+const guarda = () => { try { localStorage.setItem(STORE, JSON.stringify(st)); } catch(e){} };
+let datos = null, vivo = {}, deAntes = 0;
+
+/* ------------------------------------------------ formato ------------------------------------------------ */
+const nf = (v, d = 0) => Number(v).toLocaleString('es-CO', { minimumFractionDigits: d, maximumFractionDigits: d });
+const dec = v => v >= 10000 ? 0 : v >= 1000 ? 1 : 2, usd = v => v == null || !isFinite(v) ? '–' : '$' + nf(v, dec(v));
+const signo = (v, d = 1) => (v > 0 ? '+' : v < 0 ? '−' : '') + nf(Math.abs(v), d) + ' %';
+const cien = p => p < .01 ? 'menos de 1' : p > .99 ? 'más de 99' : nf(p * 100);
+const hhmm = t => new Date(t).toLocaleTimeString('es-CO', { hour: 'numeric', minute: '2-digit' });
+function cuando(t){
+  const d = new Date(t), h = new Date(), dias = Math.round((new Date(d).setHours(0, 0, 0, 0) - new Date(h).setHours(0, 0, 0, 0)) / 864e5);
+  return (dias === 0 ? 'hoy' : dias === 1 ? 'mañana' : dias === -1 ? 'ayer' : 'el ' + d.toLocaleDateString('es', { weekday: 'long', day: 'numeric' })) + ' a las ' + hhmm(t);
+}
+const fcorta = t => new Date(t).toLocaleDateString('es', { day: 'numeric', month: 'short', year: 'numeric' });
+const foto = () => datos && datos.monedas[st.m], banda = (p = st.p, k = st.k) => foto().plazos[p].bandas[k];
+const precioYa = () => vivo[st.m] || foto() && foto().precio;
+
+/* ------------------------------------------------ servidor ------------------------------------------------ */
+const estado = $('#raEstado');
+function avisa(t, mal){ estado.hidden = !t; estado.classList.toggle('is-err', !!mal); estado.textContent = t || ''; }
+let pidiendo = false, fallas = 0;
+async function pide(){
+  if(pidiendo) return; pidiendo = true;
+  try {
+    const tok = await RAP.sesion(); if(!tok) throw Object.assign(new Error('sesion'), { status: 401 });
+    const j = await RAP.pideJSON(SRV + '/rango', { method: 'POST', cache: 'no-store', headers: { Authorization: 'Bearer ' + tok, 'Content-Type': 'application/json' }, body: '{}', limite: 15000 });
+    if(!j || !j.ok || !j.monedas) throw new Error('servidor');
+    datos = j; fallas = 0; deAntes = 0; RAP.recuerda('rango', 'todo', j); pinta();
+  } catch(e){
+    fallas++;
+    if(e.status === 403){ RAP.olvida('rango'); bloquea(); }
+    else if(e.status === 401) avisa('Tu sesión se venció. Abre la página principal, entra de nuevo y vuelve aquí.', true);
+    else if(!datos) avisa(e.status === 503 ? 'El servidor está preparando el primer pronóstico. Se reintenta solo en un momento.' : 'No pude traer el pronóstico. Reintentando…', true);
+    else if(fallas > 2) avisos();
+    RAP.listo();
+  } finally { pidiendo = false; }
+}
+function avisos(){
+  const f = foto(); if(!f) return;
+  if(Date.now() - f.cierre > 3 * HORA) avisa('El servidor todavía no entrega un pronóstico nuevo. Este se hizo ' + cuando(f.cierre), true);
+  else if(deAntes) avisa('Actualizando… Mientras tanto ves lo guardado a las ' + hhmm(deAntes)); else avisa('');
+}
+
+/* ------------------------------------------------ grafico ------------------------------------------------ */
+const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim(), ACC = css('--bc-accent') || '#5b8def', HI = css('--bc-accent-hi') || '#86abff';
+const chart = LW.createChart($('#raChart'), { autoSize: true, layout: { background: { color: css('--bc-chart') }, textColor: css('--bc-dim'), fontFamily: "'Space Grotesk',sans-serif", attributionLogo: false },
+  grid: { vertLines: { color: 'rgba(43,68,130,.22)' }, horzLines: { color: 'rgba(43,68,130,.22)' } }, rightPriceScale: { borderColor: css('--bc-border') }, crosshair: { mode: LW.CrosshairMode.Normal },
+  timeScale: { borderColor: css('--bc-border'), timeVisible: true, secondsVisible: false, rightOffset: 1 }, handleScale: { axisPressedMouseMove: { price: false } },
+  localization: { locale: 'es-CO', priceFormatter: v => nf(v, dec(v)), timeFormatter: t => new Date(t * 1000).toLocaleString('es-CO', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', timeZone: 'UTC' }) } });
+// las horas se dibujan en la hora del aparato de quien mira (por eso el timeZone UTC de arriba)
+const loc = ms => Math.floor(ms / 1000) - new Date(ms).getTimezoneOffset() * 60;
+const velas = chart.addSeries(LW.CandlestickSeries, { upColor: '#00c48c', downColor: '#ff4d72', wickUpColor: '#00c48c', wickDownColor: '#ff4d72', borderVisible: false, priceLineVisible: false,
+  autoscaleInfoProvider: orig => { const r = orig(); if(!r || !r.priceRange || !foto()) return r; const [a, b] = banda(); r.priceRange.minValue = Math.min(r.priceRange.minValue, a); r.priceRange.maxValue = Math.max(r.priceRange.maxValue, b); return r; } });
+const futuro = chart.addSeries(LW.LineSeries, { lineVisible: false, pointMarkersVisible: false, crosshairMarkerVisible: false, priceLineVisible: false, lastValueVisible: false, autoscaleInfoProvider: () => null });
+let abanico = []; // [{ t (tiempo del grafico), b: [[piso, techo] x4] }]
+/* abanico: cuanto se puede alejar segun pasan las horas (une los plazos que entrega el servidor) */
+function armaAbanico(){
+  const f = foto(), paso = PLZ[st.p][3], P = f.precio, nodos = [0].concat(datos.plazos), ini = Math.floor(f.cierre / paso) * paso, fin = f.plazos[st.p].hasta, out = [];
+  const en = (h, k, l) => { let i = 1; while(i < nodos.length - 1 && nodos[i] < h) i++; const a = nodos[i - 1], b = nodos[i], y = n => n ? Math.log(f.plazos[n].bandas[k][l] / P) : 0, u = (Math.sqrt(h) - Math.sqrt(a)) / (Math.sqrt(b) - Math.sqrt(a)); return P * Math.exp(y(a) + u * (y(b) - y(a))); };
+  for(let t = ini; ; t += paso){ const h = Math.max(0, Math.min(st.p, (t - f.cierre) / HORA)); out.push({ t: loc(t), b: [0, 1, 2, 3].map(k => h ? [en(h, k, 0), en(h, k, 1)] : [P, P]) }); if(t >= fin) break; }
+  return out;
+}
+let refresca = () => {};
+velas.attachPrimitive({ attached(p){ refresca = p.requestUpdate; }, detached(){}, updateAllViews(){},
+  paneViews: () => [{ zOrder: () => 'bottom', renderer: () => ({ draw(tg){ tg.useMediaCoordinateSpace(({ context: c }) => {
+    if(!abanico.length) return; const ts = chart.timeScale(), pts = abanico.map(a => ({ x: ts.timeToCoordinate(a.t), b: a.b.map(z => z.map(v => velas.priceToCoordinate(v))) })).filter(a => a.x != null && a.b.every(z => z.every(v => v != null)));
+    if(pts.length < 2) return;
+    for(let k = 3; k >= 0; k--){ if(k > st.k) continue; // solo hasta la seguridad elegida
+      c.beginPath(); pts.forEach((a, i) => i ? c.lineTo(a.x, a.b[k][1]) : c.moveTo(a.x, a.b[k][1])); for(let i = pts.length - 1; i >= 0; i--) c.lineTo(pts[i].x, pts[i].b[k][0]); c.closePath();
+      c.globalAlpha = k === st.k ? .16 : .1; c.fillStyle = HI; c.fill(); c.globalAlpha = 1; }
+    c.lineWidth = 2; c.strokeStyle = HI; for(const l of [0, 1]){ c.beginPath(); pts.forEach((a, i) => i ? c.lineTo(a.x, a.b[st.k][l]) : c.moveTo(a.x, a.b[st.k][l])); c.stroke(); }
+    c.setLineDash([4, 4]); c.lineWidth = 1; c.strokeStyle = 'rgba(207,214,232,.45)'; c.beginPath(); c.moveTo(pts[0].x, pts[0].b[0][0]); c.lineTo(pts[pts.length - 1].x, pts[0].b[0][0]); c.stroke(); c.setLineDash([]);
+  }); } }) }] });
+const linea = (o) => velas.createPriceLine(Object.assign({ price: 0, lineWidth: 1, lineStyle: LW.LineStyle.Dotted, axisLabelVisible: true, lineVisible: false }, o));
+const lTecho = linea({ color: ACC, title: 'Techo' }), lPiso = linea({ color: ACC, title: 'Piso' }); let lTuyo = null;
+let claveVelas = '', turno = 0, ultVela = 0;
+async function traeVelas(entero){
+  const m = st.m, p = st.p, [, , tf, paso, hist] = PLZ[p], clave = m + tf, my = entero ? ++turno : turno;
+  try {
+    const r = await RAP.pideJSON(`https://data-api.binance.vision/api/v3/klines?symbol=${MON[m].sym}&interval=${tf}&limit=${entero ? 300 : 2}`);
+    if(my !== turno || !Array.isArray(r) || !r.length) return;
+    const bs = r.map(b => ({ time: loc(+b[0]), open: +b[1], high: +b[2], low: +b[3], close: +b[4] })), u = bs[bs.length - 1];
+    if(entero){ velas.setData(bs); claveVelas = clave; } else if(claveVelas === clave) for(const b of bs) if(b.time >= ultVela) velas.update(b);
+    ultVela = u.time; vivo[m] = u.close; $('#raGraf').textContent = ''; pintaVivo(); if(entero){ pintaAbanico(); encuadra(); }
+  } catch(e){ if(entero && my === turno) $('#raGraf').textContent = 'No pude traer las velas. Reintentando…'; }
+}
+function encuadra(){ if(!datos || !abanico.length || claveVelas !== st.m + PLZ[st.p][2]) return; const n = velas.data().length; chart.priceScale('right').applyOptions({ autoScale: true });
+  chart.timeScale().setVisibleLogicalRange({ from: n - PLZ[st.p][4] * (innerWidth < 720 ? .55 : 1), to: n + abanico.length + .5 }); }
+function pintaAbanico(){
+  if(!datos || claveVelas !== st.m + PLZ[st.p][2]) return;
+  abanico = armaAbanico(); futuro.setData(abanico.map(a => ({ time: a.t, value: a.b[0][0] })));
+  const [a, b] = banda(); lTecho.applyOptions({ price: b }); lPiso.applyOptions({ price: a }); lineaTuya(); refresca();
+}
+function lineaTuya(){ if(lTuyo){ velas.removePriceLine(lTuyo); lTuyo = null; } const x = st.x[st.m]; if(x > 0 && foto()) lTuyo = linea({ price: x, color: '#d9a54a', title: 'Tu precio', lineVisible: true, lineStyle: LW.LineStyle.Dashed }); }
+
+/* ------------------------------------------------ textos y tablas ------------------------------------------------ */
+function pintaVivo(){
+  const f = foto(), v = precioYa(); if(!f || !v) return; const [a, b] = banda(), pos = Math.max(0, Math.min(1, (v - a) / (b - a)));
+  $('#raVivo').textContent = usd(v); $('#raPunto').style.left = (pos * 100).toFixed(1) + '%';
+  $('#raDonde').textContent = v > b ? 'El precio ya pasó el techo de este rango.' : v < a ? 'El precio ya perdió el piso de este rango.' : pos > .85 ? 'Adentro, cerca del techo.' : pos < .15 ? 'Adentro, cerca del piso.' : 'Adentro del rango.';
+}
+function pinta(){
+  const f = foto(); if(!f) return; const [a, b] = banda(), P = f.precio, M = MON[st.m];
+  $('#raFrase').innerHTML = `En <b>${PLZ[st.p][0]}</b>, ${NIV[st.k][0]} veces ${M.n} se queda <b>todo el tiempo</b> entre estos dos precios:`;
+  $('#raPiso').textContent = usd(a); $('#raTecho').textContent = usd(b); $('#raPisoP').textContent = signo((a / P - 1) * 100); $('#raTechoP').textContent = signo((b / P - 1) * 100);
+  $('#raPie').textContent = `Calculado a las ${hhmm(f.cierre)} con ${M.s} en ${usd(P)}. Se renueva cada hora y vale hasta ${cuando(f.plazos[st.p].hasta)}`;
+  $('#raFuera').textContent = [ 'La otra mitad de las veces se sale', 'Las otras 2 veces se sale', 'La otra vez se sale', 'Las otras 5 veces se sale' ][st.k] + ' por arriba o por abajo. No dice hacia dónde va.';
+  $('#raTabla').innerHTML = '<thead><tr><th>Plazo</th><th>Piso</th><th>Techo</th><th>Se aleja</th><th>Vale hasta</th></tr></thead><tbody>' + datos.plazos.map(p => { const [x, y] = banda(p); return `<tr data-p="${p}"${p === st.p ? ' class="ra-sel"' : ''}><td><button type="button">${PLZ[p][1]}</button></td><td>${usd(x)}</td><td>${usd(y)}</td><td>± ${nf((y / P - 1) * 100, 1)} %</td><td>${cuando(f.plazos[p].hasta)}</td></tr>`; }).join('') + '</tbody>';
+  document.querySelectorAll('.ra-niv').forEach(e => { e.textContent = NIV[st.k][0]; });
+  pintaVivo(); pintaPrueba(); pintaCumple(); pintaAbanico(); avisos(); $('#raTodo').hidden = false; RAP.listo();
+}
+/* probabilidad de TOCAR un precio: se lee entre los puntos que entrega el servidor */
+function toca(p, x){
+  const f = foto(), P = f.precio, z = f.plazos[p], arr = x > P, g = arr ? z.sube : z.baja, r = f.reja, d = v => Math.abs(v - P); if(x === P) return 1;
+  if(d(x) <= d(g[0])) return 1; if(d(x) >= d(g[g.length - 1])) return 1 - r[r.length - 1];
+  let i = 1; while(d(g[i]) < d(x)) i++; const u = d(g[i]) - d(g[i - 1]); return 1 - (r[i - 1] + (r[i] - r[i - 1]) * (u > 0 ? (d(x) - d(g[i - 1])) / u : 0));
+}
+const lee = t => { t = String(t).replace(/[^\d.,]/g, ''); if(!t) return NaN;
+  if(/^\d{1,3}([.,]\d{3})+$/.test(t)) return +t.replace(/[.,]/g, ''); // 46.500 o 46,500
+  const u = Math.max(t.lastIndexOf('.'), t.lastIndexOf(',')); return u < 0 ? +t : +(t.slice(0, u).replace(/[.,]/g, '') + '.' + t.slice(u + 1)); };
+function pintaPrueba(){
+  const f = foto(), x = st.x[st.m], caja = $('#raRes'); lineaTuya();
+  if(!(x > 0)){ caja.innerHTML = '<p class="bc-dim">Escribe un precio o toca una de las distancias de arriba.</p>'; return; }
+  const v = precioYa(), P = f.precio, p = toca(st.p, x), ya = x > P ? v >= x : v <= x;
+  const txt = ya ? 'El precio ya está ahí.' : p >= .7 ? 'Muy cerca: lo más normal es que lo toque.' : p >= .4 ? 'Casi cara o sello: lo toca más o menos la mitad de las veces.' : p >= .2 ? 'Queda dentro del movimiento normal: lo puede tocar sin que pase nada raro.' : p >= .05 ? 'Está lejos, pero de vez en cuando llega.' : 'Solo lo tocaría un movimiento fuera de lo común.';
+  caja.innerHTML = `<p class="ra-prob"><b>${cien(p)}</b> de cada 100 veces ${MON[st.m].s} <b>toca ${usd(x)}</b> (${signo((x / P - 1) * 100)}) en ${PLZ[st.p][0]}.</p><p class="ra-lec">${txt}</p><div class="ra-barras">` +
+    datos.plazos.map(q => { const z = toca(q, x); return `<div class="ra-b${q === st.p ? ' ra-sel' : ''}"><span>${PLZ[q][1]}</span><i><u style="width:${Math.max(1, z * 100).toFixed(1)}%"></u></i><b>${z < .01 ? '&lt;1' : nf(z * 100)}</b></div>`; }).join('') + '</div><p class="bc-dim ra-chico">Veces de cada 100 que lo toca en cada plazo, aunque después se devuelva.</p>';
+}
+function pintaCumple(){
+  const f = foto(), E = f.estudio, V = f.vivo, anos = Object.keys(E.plazos[24].anos), k = st.k, prom = NIV[k][1];
+  $('#raProm').innerHTML = `Promete <b>${NIV[k][0]}</b>. Esto es lo que cumplió, de cada 100 pronósticos:`;
+  $('#raCumple').innerHTML = `<thead><tr><th>Plazo</th><th>Total</th>${anos.map(y => `<th>${y}</th>`).join('')}</tr></thead><tbody>` + datos.plazos.map(p => { const x = E.plazos[p]; return `<tr${p === st.p ? ' class="ra-sel"' : ''}><td>${PLZ[p][1]}</td><td><b>${nf(x.ok[k], 1)}</b></td>${anos.map(y => `<td class="${Math.abs(x.anos[y][k] - prom) > 5 ? 'ra-lejos' : ''}">${nf(x.anos[y][k])}</td>`).join('')}</tr>`; }).join('') + '</tbody>';
+  $('#raCasos').textContent = `${nf(E.plazos[24].n)} pronósticos por plazo, uno cada hora desde enero de ${new Date(E.desde).getUTCFullYear()}, hechos solo con lo que se sabía en ese momento.`;
+  $('#raVivoT').textContent = V ? `Pronósticos hechos en vivo desde el ${fcorta(V.desde)}. Se califican solos cuando se cumple el plazo. En los plazos largos, un solo movimiento fuerte puede dañar muchos seguidos: hay que mirarlos con semanas de datos.` : 'El registro en vivo empieza con el próximo pronóstico.';
+  $('#raEnVivo').innerHTML = V ? datos.plazos.map(p => { const c = V.cuenta[p] || { n: 0, ok: [0, 0, 0, 0] }, u = (V.ult[p] || []).slice(-24);
+    return `<div class="ra-v${p === st.p ? ' ra-sel' : ''}"><span>${PLZ[p][1]}</span><b>${c.n ? `${nf(c.ok[k])} de ${nf(c.n)}` : 'esperando'}</b><em>${u.map(z => `<i class="${z[2][k] ? 'si' : 'no'}" title="${cuando(z[0])}: ${z[2][k] ? 'se quedó adentro' : 'se salió'} (${usd(z[3])} a ${usd(z[4])})"></i>`).join('')}</em></div>`; }).join('') : '';
+}
+
+/* ------------------------------------------------ controles ------------------------------------------------ */
+function grupo(id, clave, val){ const g = $(id); const pon = () => g.querySelectorAll('button').forEach(b => { const s = b.dataset.v === String(st[clave]); b.setAttribute('aria-checked', String(s)); b.tabIndex = s ? 0 : -1; });
+  g.addEventListener('click', e => { const b = e.target.closest('button'); if(b) val(b.dataset.v); });
+  g.addEventListener('keydown', e => { const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if(!d) return; e.preventDefault(); const l = [...g.querySelectorAll('button')], n = l[(l.findIndex(b => b.tabIndex === 0) + d + l.length) % l.length]; n.click(); n.focus(); }); pon(); return pon; }
+const pM = grupo('#raMon', 'm', v => { if(v === st.m) return; st.m = v; cambio(true); }), pP = grupo('#raPlz', 'p', v => { st.p = +v; cambio(claveVelas !== st.m + PLZ[st.p][2]); }), pK = grupo('#raNiv', 'k', v => { st.k = +v; cambio(false); });
+function cambio(nuevas){
+  guarda(); pM(); pP(); pK(); if(nuevas){ claveVelas = ''; abanico = []; velas.setData([]); futuro.setData([]); ultVela = 0; }
+  ponPrecio(); pinta(); if(nuevas) traeVelas(true); else encuadra();
+}
+const inp = $('#raPrecio'), ponPrecio = () => { const x = st.x[st.m]; inp.value = x > 0 ? nf(x, x % 1 ? 2 : 0) : ''; };
+let espera = 0;
+inp.addEventListener('input', () => { clearTimeout(espera); espera = setTimeout(() => { const x = lee(inp.value), P = foto() && foto().precio; st.x[st.m] = x > 0 && P && x > P / 20 && x < P * 20 ? x : 0; guarda(); if(datos) pintaPrueba(); }, 250); });
+$('#raChips').addEventListener('click', e => { const b = e.target.closest('button'); if(!b || !foto()) return; const P = foto().precio; st.x[st.m] = +(P * (1 + b.dataset.d / 100)).toFixed(P > 1000 ? 0 : 2); guarda(); ponPrecio(); pintaPrueba(); });
+$('#raTabla').addEventListener('click', e => { const r = e.target.closest('tr[data-p]'); if(r){ st.p = +r.dataset.p; cambio(claveVelas !== st.m + PLZ[st.p][2]); } });
+
+/* ------------------------------------------------ arranque y reloj ------------------------------------------------ */
+ponPrecio(); traeVelas(true);
+(async () => { const u = await RAP.ultimo('rango', 'todo', 6 * HORA); if(u && !datos){ datos = u.v; deAntes = u.at; pinta(); encuadra(); } await pide(); encuadra(); })();
+let pasos = 0;
+setInterval(() => {
+  if(document.hidden) return; pasos++;
+  if(!claveVelas) traeVelas(true); else traeVelas(false);
+  const f = foto(); if(!f || deAntes ? pasos % 2 === 0 : Date.now() > f.cierre + HORA + 75e3 && pasos % 4 === 0) pide(); // un pronostico nuevo cada hora
+}, 10000);
+document.addEventListener('visibilitychange', () => { if(!document.hidden){ traeVelas(!claveVelas); const f = foto(); if(!f || Date.now() > f.cierre + HORA + 75e3) pide(); } });
+window.RANGO = { get datos(){ return datos; }, get abanico(){ return abanico; }, st, toca, lee };
+})();

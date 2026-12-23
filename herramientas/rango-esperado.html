@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- Rango Esperado (23-dic-2026, EN PRUEBAS). Laboratorio de La Guarida, caja Indicadores. Pagina hecha a mano: NO la genera
+     scripts/build_pages.py. assets/js/rango/app.js solo dibuja: el calculo lo hace el servidor de SkillCash. Cerrada como el
+     resto de La Guarida. Al cambiar un .js/.css de aqui, actualizar su ?v= (sha1, 8 caracteres). -->
+<meta name="robots" content="noindex">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data:; connect-src 'self' https://skillcash-vigia.juanchodigital86.workers.dev https://skillcash-rango.juanchodigital86.workers.dev https://nbvgyouzjscwtfukzxok.supabase.co https://data-api.binance.vision https://api.binance.com">
+<script src="/assets/js/chismoso.js?v=4afe143a"></script>
+<title>Rango Esperado – SkillCash Tools</title>
+<meta name="description" content="Rango Esperado: entre qué precios lo normal es que se mueva Bitcoin o Ethereum en las próximas horas o días.">
+<meta name="theme-color" content="#0b1020">
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="preconnect" href="https://skillcash-rango.juanchodigital86.workers.dev" crossorigin>
+<link rel="preconnect" href="https://data-api.binance.vision" crossorigin>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/css/barreras-coral.css?v=c11f60ff">
+<link rel="stylesheet" href="/assets/css/vmc.css?v=5db0f1bf">
+<link rel="stylesheet" href="/assets/css/rango.css?v=2b506ac0">
+<link rel="stylesheet" href="/assets/css/guarida-nav.css?v=76beea58">
+</head>
+<body>
+<div class="bc-app vm-app ra-app">
+  <header class="bc-top">
+    <a class="bc-back" href="/herramientas/rangos#laboratorio-indicadores" title="Volver a Indicadores"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg><span>Indicadores</span></a>
+    <div class="bc-brand">
+      <span class="bc-logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h5"/><path d="M8 12c4 0 7-3 13-7"/><path d="M8 12c4 0 7 3 13 7"/><path d="M12 12h2M17 12h2"/></svg></span>
+      <h1>Rango Esperado</h1>
+      <span class="bc-pill">EN PRUEBAS</span>
+    </div>
+  </header>
+
+  <div class="vm-bar ra-bar">
+    <div class="ra-ctl"><span>Moneda</span><div class="bc-seg" id="raMon" role="radiogroup" aria-label="Moneda"><button type="button" role="radio" data-v="btc">Bitcoin</button><button type="button" role="radio" data-v="eth">Ethereum</button></div></div>
+    <div class="ra-ctl"><span>Plazo</span><div class="bc-seg" id="raPlz" role="radiogroup" aria-label="Plazo"><button type="button" role="radio" data-v="1">1 h</button><button type="button" role="radio" data-v="4">4 h</button><button type="button" role="radio" data-v="12">12 h</button><button type="button" role="radio" data-v="24">24 h</button><button type="button" role="radio" data-v="72">3 días</button><button type="button" role="radio" data-v="168">7 días</button></div></div>
+    <div class="ra-ctl"><span>Cuántas veces se cumple</span><div class="bc-seg" id="raNiv" role="radiogroup" aria-label="Cuántas veces se cumple"><button type="button" role="radio" data-v="0">5 de 10</button><button type="button" role="radio" data-v="1">8 de 10</button><button type="button" role="radio" data-v="2">9 de 10</button><button type="button" role="radio" data-v="3">95 de 100</button></div></div>
+  </div>
+
+  <main class="bc-main vm-main">
+    <div class="vm-status" id="raEstado" role="status" aria-live="polite">Trayendo el pronóstico…</div>
+    <div class="vm-view">
+      <div id="raTodo" class="vm-view" hidden>
+        <section class="vm-card ra-hoy">
+          <p class="ra-frase" id="raFrase"></p>
+          <div class="ra-dos">
+            <div class="ra-lado"><span>Piso</span><b id="raPiso">–</b><em id="raPisoP"></em></div>
+            <div class="ra-regla" aria-hidden="true"><i class="ra-punto" id="raPunto" style="left:50%"><b id="raVivo"></b></i></div>
+            <div class="ra-lado"><span>Techo</span><b id="raTecho">–</b><em id="raTechoP"></em></div>
+          </div>
+          <p class="ra-sub"><b id="raDonde"></b> <span id="raFuera"></span></p>
+          <p class="bc-dim ra-chico" id="raPie"></p>
+        </section>
+      </div>
+
+      <section class="vm-card">
+        <div class="vm-card-head"><h2>Hasta dónde puede llegar</h2><span class="ra-graf" id="raGraf" role="status"></span></div>
+        <div class="ra-chart" id="raChart"></div>
+        <p class="bc-dim ra-chico">La zona azul es el rango: se abre porque, con más tiempo, el precio se puede alejar más. La línea punteada es el precio de cuando se calculó.</p>
+      </section>
+
+      <div class="vm-two">
+        <section class="vm-card">
+          <h2>Prueba tu stop, tu objetivo o tu liquidación</h2>
+          <p class="bc-dim ra-chico">Escribe un precio y mira qué tan probable es que lo toque.</p>
+          <div class="ra-prueba">
+            <label class="ra-in"><span>$</span><input id="raPrecio" type="text" inputmode="decimal" autocomplete="off" aria-label="Precio que quieres probar" placeholder="Tu precio"></label>
+            <div class="ra-chips" id="raChips" role="group" aria-label="Distancias rápidas"><button type="button" data-d="-1">−1 %</button><button type="button" data-d="-2">−2 %</button><button type="button" data-d="-5">−5 %</button><button type="button" data-d="1">+1 %</button><button type="button" data-d="2">+2 %</button><button type="button" data-d="5">+5 %</button></div>
+          </div>
+          <div id="raRes" aria-live="polite"></div>
+        </section>
+        <section class="vm-card">
+          <h2>Todos los plazos</h2>
+          <p class="bc-dim ra-chico">Rangos que se cumplen <span class="ra-niv"></span> veces. Toca una fila para verla.</p>
+          <div class="ra-tw" style="margin-top:10px"><table class="ra-t" id="raTabla"></table></div>
+        </section>
+      </div>
+
+      <section class="vm-card">
+        <h2>¿Cumple lo que promete?</h2>
+        <p class="ra-sub" id="raProm" style="margin:0 0 10px"></p>
+        <div class="ra-tw"><table class="ra-t" id="raCumple"></table></div>
+        <p class="bc-dim ra-chico"><span id="raCasos"></span> En dorado, los años que se alejaron más de 5 puntos. En 3 y 7 días un mes suelto puede salir bastante mejor o peor que el promedio.</p>
+        <h3>En vivo, en el Laboratorio</h3>
+        <p class="bc-dim ra-chico" id="raVivoT"></p>
+        <div class="ra-vs" id="raEnVivo"></div>
+      </section>
+
+      <details class="bc-help vm-help">
+        <summary>¿Cómo usar el Rango Esperado?</summary>
+        <ul>
+          <li><b>No dice si sube o baja.</b> Dice cuánto se puede mover sin que sea raro.</li>
+          <li><b>Para el stop:</b> si queda dentro del rango, un movimiento normal te puede sacar aunque tengas razón.</li>
+          <li><b>Para el apalancamiento:</b> si tu precio de liquidación cae dentro del rango de 9 de 10, estás arriesgando demasiado para ese plazo.</li>
+          <li><b>Para el objetivo:</b> si queda muy por fuera, le estás pidiendo un movimiento poco común.</li>
+          <li><b>Más seguridad = rango más ancho.</b> El de 5 de 10 es angosto y falla la mitad de las veces: así debe ser.</li>
+          <li>Una noticia fuerte puede romper cualquier rango. Eso ya está contado en las veces que falla.</li>
+        </ul>
+      </details>
+      <p class="ra-aviso">⚠️ Herramienta de SkillCash en pruebas. Lo que pasó antes no asegura lo que pasará después. No es asesoría financiera.</p>
+    </div>
+  </main>
+
+  <div class="bc-lock" id="raLock" hidden>
+    <div class="bc-lock-card">
+      <div class="bc-lock-ico" aria-hidden="true">🚧</div>
+      <h2>Rango Esperado está en construcción</h2>
+      <p>Muy pronto se desbloquea con tu tiburón. Mientras tanto lo estamos probando.</p>
+      <a class="bc-btn bc-primary" href="/herramientas/rangos">Volver a La Guarida</a>
+    </div>
+  </div>
+</div>
+
+<script src="/assets/js/rapido.js?v=05b34a33"></script>
+<script src="/assets/vendor/lightweight-charts-5.3.0/lightweight-charts.standalone.production.js"></script>
+<script src="/assets/js/rango/app.js?v=7ab15d50"></script>
+<script src="/assets/js/guarida-nav.js?v=2d754760"></script>
+</body>
+</html>

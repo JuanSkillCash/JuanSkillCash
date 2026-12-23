@@ -1406,6 +1406,12 @@ document.querySelectorAll('[data-open-corrientes]').forEach(btn => btn.addEventL
   if(!(await guaridaToolAllowed())) return;
   location.href = '/herramientas/corrientes-cruzadas';
 }));
+// 23-dic-2026: "Rango Esperado" (Laboratorio, caja Indicadores) = pagina propia /herramientas/rango-esperado
+// (codigo en assets/js/rango/). La pagina tiene su propio candado por si alguien entra con el link.
+document.querySelectorAll('[data-open-rango]').forEach(btn => btn.addEventListener('click', async () => {
+  if(!(await guaridaToolAllowed())) return;
+  location.href = '/herramientas/rango-esperado';
+}));
 // 21-dic-2026: "Ecosonda de Liquidez" (herramienta 14 de La Guarida) = pagina propia /herramientas/ecosonda-de-liquidez
 // (codigo en assets/js/ecosonda/). La pagina tiene su propio candado por si alguien entra con el link.
 document.querySelectorAll('[data-open-ecosonda]').forEach(btn => btn.addEventListener('click', async () => {
