@@ -116,7 +116,8 @@ alrededor de cada publicación oficial EEUU) + un respaldo diario a las 00:30 UT
   comparten la lectura (`recorre_anuncios` en `scripts/delistings/bitget.py`). **CoinW**: su página nunca queda "en silencio"
   (`networkidle` = 30 s perdidos); se espera por los avisos. En los dos, las monedas salen SOLO del aviso (`solo_el_aviso`), nunca de la
   página entera: los "avisos relacionados" metían monedas falsas (un aviso de 4 pares quedó con 41) y eso llega por Telegram a quien
-  sigue la moneda. Margen, préstamos, dividendos y mantenimientos no son retiros. Pruebas: `scripts/test_bitget_avisos.py`,
+  sigue la moneda. Margen, préstamos, dividendos y mantenimientos no son retiros. En Nuevos Listados, `saca_monedas` (`newlistings/bitget.py`) saca TODAS las del
+  aviso (si el título dice "12" y nombra 2, las demás salen del cuerpo) y la API dice si es spot o futuros. Pruebas: `scripts/test_bitget_avisos.py`,
   `scripts/test_coinw_avisos.py`; leer de verdad sin guardar: workflow manual `debug-bitget-body.yml`.
 - **Radares**: BloFin no deja leer su página a los robots; sus futuros (nuevos y retirados) salen de su API oficial y los de spot quedan sin fuente. Kraken: RSS de su blog (`rss/asset-listings.xml`).
 
