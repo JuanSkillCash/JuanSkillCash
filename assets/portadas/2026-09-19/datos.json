@@ -1,0 +1,345 @@
+{
+ "id": "2026-09-19",
+ "titulo": "La bomba hecha de letras",
+ "edicion": "Edición semanal",
+ "fecha": "19 al 25 de septiembre de 2026",
+ "imagen": "/assets/portadas/2026-09-19/portada.webp",
+ "ancho": 600,
+ "alto": 801,
+ "entrada": "Un hongo nuclear escrito letra por letra. Y en la esquina de abajo, casi invisible, la máquina pregunta: ¿sí o no?",
+ "pistas": [
+  {
+   "id": "titular",
+   "nombre": "¿Se puede parar?",
+   "zona": [
+    0.5,
+    0.2659,
+    0.38,
+    0.0375
+   ],
+   "ve": "«Can the AI arms race be stopped?»: ¿se puede parar la carrera armamentista de la inteligencia artificial?",
+   "oficial": "La revista dice que el que frene para hacerla más segura puede quedarse atrás frente a su rival.",
+   "fuente": "titular",
+   "teoria": "Preguntan si se puede parar y debajo ponen la bomba ya explotada. Un hongo así no aparece antes de la explosión, aparece después. La respuesta sería que no, que llegamos tarde.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.9,
+    0.2659
+   ],
+   "recorte": [
+    0.5,
+    0.2659,
+    0.2167
+   ]
+  },
+  {
+   "id": "sino",
+   "nombre": "¿Sí o no?",
+   "zona": [
+    0.7883,
+    0.8414,
+    0.0433,
+    0.0187
+   ],
+   "ve": "Abajo a la derecha, al final de todo, dice «y/n?». En inglés es: yes o no, ¿sí o no?",
+   "oficial": "Es lo que preguntaban los computadores viejos antes de ejecutar una orden.",
+   "fuente": "probable",
+   "teoria": "Es el detalle más escondido de la portada y el más fuerte. La máquina está esperando que alguien apriete una tecla. La bomba ya está dibujada y falta la confirmación. ¿Quién tiene la mano en el teclado? Tú eres el que está frente a la pantalla.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.8333,
+    0.8439
+   ],
+   "recorte": [
+    0.7767,
+    0.839,
+    0.0567
+   ]
+  },
+  {
+   "id": "letras",
+   "nombre": "La nube de letras Q",
+   "zona": [
+    0.4833,
+    0.4557,
+    0.15,
+    0.0749
+   ],
+   "ve": "El hongo está hecho de letras. Casi todas son la misma: la Q.",
+   "oficial": "Es una técnica vieja de dibujar con letras. La Q llena mucho espacio y por eso brilla más.",
+   "fuente": "probable",
+   "teoria": "Hay veintiséis letras para escoger. Usaron miles de veces la Q, la misma que se volvió famosa por la mayor teoría conspirativa de los últimos años en Estados Unidos. Puede ser puro diseño. Pero nadie la repite tanto sin darse cuenta.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.4833,
+    0.437
+   ],
+   "recorte": [
+    0.4833,
+    0.4557,
+    0.0733
+   ]
+  },
+  {
+   "id": "cabeza",
+   "nombre": "La cabeza",
+   "zona": [
+    0.5,
+    0.593,
+    0.3467,
+    0.2697
+   ],
+   "ve": "Aleja la vista: la nube es el cráneo, el tallo es el cuello y la base son los hombros.",
+   "oficial": "La silueta es la de un hongo nuclear.",
+   "fuente": "probable",
+   "teoria": "Son dos dibujos en uno. Si lo miras rápido es una bomba. Si lo miras despacio es una persona sin cara, hecha de letras. La explosión y la mente nueva serían la misma cosa.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.5,
+    0.5243
+   ],
+   "recorte": [
+    0.5,
+    0.5868,
+    0.3583
+   ]
+  },
+  {
+   "id": "anillo",
+   "nombre": "El anillo",
+   "zona": [
+    0.5083,
+    0.6492,
+    0.2167,
+    0.0375
+   ],
+   "ve": "Alrededor del tallo hay un aro de letras, como los anillos de un planeta.",
+   "oficial": "Las explosiones nucleares grandes forman anillos de vapor.",
+   "fuente": "probable",
+   "teoria": "Parece también un planeta con su órbita, o una corona que se cayó hasta el cuello. Es la parte más desordenada: ahí casi no hay letras Q, hay números y letras mezcladas. Como si fuera el único pedazo con un mensaje adentro.",
+   "sospecha": 3,
+   "punto": [
+    0.3467,
+    0.6542
+   ],
+   "recorte": [
+    0.5083,
+    0.6492,
+    0.15
+   ]
+  },
+  {
+   "id": "deuda",
+   "nombre": "La borrachera de deuda",
+   "zona": [
+    0.6217,
+    0.0874,
+    0.1167,
+    0.0212
+   ],
+   "ve": "El segundo titular: «The global debt binge», el mundo se emborracha de deuda.",
+   "oficial": "Un artículo sobre lo mucho que deben los gobiernos.",
+   "fuente": "titular",
+   "teoria": "Tres semanas después la deuda fue la portada, con una caldera a punto de reventar. Aquí ya la habían avisado, debajo de una bomba.",
+   "sospecha": 4,
+   "mercado": "Construir inteligencia artificial cuesta muchísimo y buena parte se paga con deuda. Son dos titulares, pero puede ser la misma cuenta.",
+   "punto": [
+    0.7533,
+    0.0874
+   ],
+   "recorte": [
+    0.6033,
+    0.0874,
+    0.09
+   ]
+  },
+  {
+   "id": "taiwan",
+   "nombre": "El paisaje del infierno",
+   "zona": [
+    0.6467,
+    0.1199,
+    0.14,
+    0.0212
+   ],
+   "ve": "El tercer titular: «Taiwan’s hellscape defence», la defensa infernal de Taiwán.",
+   "oficial": "Es un plan para llenar el mar de drones si China intenta invadir la isla.",
+   "fuente": "titular",
+   "teoria": "En Taiwán se fabrica la mayoría de los chips más avanzados del mundo. Si de verdad hay una carrera por la inteligencia artificial, la meta queda en esa isla. Los dos titulares se necesitan el uno al otro.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.8033,
+    0.1199
+   ],
+   "recorte": [
+    0.5933,
+    0.1199,
+    0.08
+   ]
+  },
+  {
+   "id": "pantalla",
+   "nombre": "La pantalla vieja",
+   "zona": [
+    0.1333,
+    0.9238,
+    0.11,
+    0.0574
+   ],
+   "ve": "El fondo negro tiene rayas horizontales muy finas, como las de un monitor antiguo.",
+   "oficial": "Le da aspecto de computador de los años ochenta.",
+   "fuente": "probable",
+   "teoria": "Hablan del futuro con una pantalla del pasado. En 1983 una película, Juegos de guerra, contó que un computador casi empieza una guerra nuclear porque creía que era un juego. Al final la máquina entiende que la única forma de ganar es no jugar.",
+   "sospecha": 4
+  },
+  {
+   "id": "putin",
+   "nombre": "Los métodos nuevos",
+   "zona": [
+    0.615,
+    0.0549,
+    0.11,
+    0.0212
+   ],
+   "ve": "El primer titular: «Putin’s new methods», los nuevos métodos de Putin.",
+   "oficial": "Un artículo sobre lo que está haciendo Rusia.",
+   "fuente": "titular",
+   "teoria": "El país con más bombas nucleares del mundo, en la primera línea, justo encima de un hongo nuclear. Está al lado del dibujo y casi nadie los junta.",
+   "sospecha": 3,
+   "punto": [
+    0.74,
+    0.0549
+   ],
+   "recorte": [
+    0.6033,
+    0.0549,
+    0.09
+   ]
+  },
+  {
+   "id": "dormir",
+   "nombre": "Durmiendo en el trabajo",
+   "zona": [
+    0.5967,
+    0.1523,
+    0.09,
+    0.0212
+   ],
+   "ve": "El último titular: «Sleeping at work», dormir en el trabajo.",
+   "oficial": "Un artículo liviano, para cerrar la lista.",
+   "fuente": "titular",
+   "teoria": "Debajo de esa frase viene la pregunta de si alguien puede parar esto. Es el chiste perfecto: los que tenían que vigilar estaban dormidos.",
+   "sospecha": 3,
+   "punto": [
+    0.7033,
+    0.1523
+   ],
+   "recorte": [
+    0.5967,
+    0.1523,
+    0.0833
+   ]
+  },
+  {
+   "id": "azul",
+   "nombre": "El azul que brilla",
+   "zona": [
+    0.3167,
+    0.8614,
+    0.1333,
+    0.03
+   ],
+   "ve": "La bomba es azul y brilla como un aviso de neón. No tiene fuego ni humo.",
+   "oficial": "Es el color de las pantallas.",
+   "fuente": "probable",
+   "teoria": "Una explosión que no quema, no suena y se ve bonita. Dos meses después el mismo azul iluminaba la mano de un robot con una esponja.",
+   "sospecha": 3,
+   "punto": [
+    0.3167,
+    0.8814
+   ]
+  }
+ ],
+ "hilos": [
+  {
+   "id": "orden",
+   "nombre": "La orden",
+   "ids": [
+    "titular",
+    "sino",
+    "pantalla"
+   ],
+   "texto": "Una pregunta arriba, otra pregunta abajo y una pantalla esperando que alguien responda."
+  },
+  {
+   "id": "dibujo",
+   "nombre": "Dos dibujos en uno",
+   "ids": [
+    "letras",
+    "cabeza",
+    "anillo"
+   ],
+   "texto": "De cerca son letras, de lejos es una bomba y de más lejos es una cabeza."
+  },
+  {
+   "id": "meta",
+   "nombre": "La carrera de verdad",
+   "ids": [
+    "putin",
+    "taiwan",
+    "deuda"
+   ],
+   "texto": "Un país con bombas, una isla con chips y una deuda para pagarlo todo."
+  },
+  {
+   "id": "dormidos",
+   "nombre": "Los que debían vigilar",
+   "ids": [
+    "dormir",
+    "sino"
+   ],
+   "texto": "Alguien duerme y el cursor sigue esperando."
+  }
+ ],
+ "teoria": [
+  [
+   "La bomba",
+   "No está hecha de fuego, está hecha de texto. El arma nueva no se lanza desde un avión, se escribe."
+  ],
+  [
+   "La forma",
+   "Si te alejas, la nube es una cabeza. Lo que explotó y lo que nació serían lo mismo."
+  ],
+  [
+   "La pregunta",
+   "El título pregunta si se puede parar. Pero la última línea no pregunta eso. Pregunta si continuar: sí o no."
+  ],
+  [
+   "El mensaje",
+   "La teoría sería esta: la decisión todavía no está tomada, y la portada lo confiesa en la letra más pequeña. Alguien, en algún lado, tiene el cursor titilando."
+  ]
+ ],
+ "otra_cara": [
+  "Para ser justos: dibujar con letras es una técnica de hace más de cincuenta años, y la Q se usa porque es de las que más tinta tienen. No hace falta un mensaje secreto.",
+  "Y la bomba no ha explotado. Hay gobiernos y empresas hablando de reglas, aunque van despacio. La propia revista dice que la salida pasa por que Estados Unidos y China se pongan de acuerdo en algo."
+ ],
+ "fuentes": [
+  [
+   "La portada, explicada",
+   "https://www.scottosphere.org/2026/09/governing-ai/"
+  ],
+  [
+   "El dilema de frenar",
+   "https://mjzanon.com/brazilian-ip-news/a-corrida-pela-inteligencia-artificial-pode-ser-segura/"
+  ],
+  [
+   "El avance de la revista",
+   "https://eng.pressbee.net/show4888393.html"
+  ]
+ ]
+}

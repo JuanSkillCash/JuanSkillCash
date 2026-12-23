@@ -94,5 +94,37 @@
   "fecha": "3 al 9 de octubre de 2026",
   "imagen": "/assets/portadas/2026-10-03/portada.webp",
   "pistas": 12
+ },
+ {
+  "id": "2026-09-26",
+  "titulo": "El soldado de las maletas",
+  "edicion": "Edición semanal",
+  "fecha": "26 de septiembre al 2 de octubre de 2026",
+  "imagen": "/assets/portadas/2026-09-26/portada.webp",
+  "pistas": 11
+ },
+ {
+  "id": "2026-09-19",
+  "titulo": "La bomba hecha de letras",
+  "edicion": "Edición semanal",
+  "fecha": "19 al 25 de septiembre de 2026",
+  "imagen": "/assets/portadas/2026-09-19/portada.webp",
+  "pistas": 11
+ },
+ {
+  "id": "2026-09-12",
+  "titulo": "Lo que tapa el muro",
+  "edicion": "Edición semanal",
+  "fecha": "12 al 18 de septiembre de 2026",
+  "imagen": "/assets/portadas/2026-09-12/portada.webp",
+  "pistas": 11
+ },
+ {
+  "id": "2026-09-05",
+  "titulo": "El hechicero y la bola de cristal",
+  "edicion": "Edición semanal",
+  "fecha": "5 al 11 de septiembre de 2026",
+  "imagen": "/assets/portadas/2026-09-05/portada.webp",
+  "pistas": 12
  }
 ]

@@ -1,0 +1,355 @@
+{
+ "id": "2026-09-05",
+ "titulo": "El hechicero y la bola de cristal",
+ "edicion": "Edición semanal",
+ "fecha": "5 al 11 de septiembre de 2026",
+ "imagen": "/assets/portadas/2026-09-05/portada.webp",
+ "ancho": 600,
+ "alto": 801,
+ "entrada": "Un hombre verde rodea una bola de cristal. Adentro no está el futuro. Y sus ojos no la miran a ella, te miran a ti.",
+ "pistas": [
+  {
+   "id": "titular",
+   "nombre": "El hechicero",
+   "zona": [
+    0.1783,
+    0.3396,
+    0.1567,
+    0.1124
+   ],
+   "ve": "«The sorcerer of silicon»: el hechicero del silicio. Es Jensen Huang, el jefe de Nvidia.",
+   "oficial": "La revista lo llama el mago del auge de la inteligencia artificial, y dice que el miedo a una burbuja casi no tiene razón.",
+   "fuente": "titular",
+   "teoria": "En los cuentos hay magos y hay hechiceros. El mago hace trucos, el hechicero hace tratos. Un mes después Nvidia tocó su precio más alto, y nueve semanas después él ya no tenía el puesto.",
+   "sospecha": 5,
+   "mercado": "Hay inversionistas que usan estas portadas al revés: cuando la revista pone a alguien en lo más alto, empiezan a desconfiar. Aquí les funcionó: Nvidia cayó 43 % desde su récord de octubre.",
+   "clave": true,
+   "punto": [
+    0.28,
+    0.422
+   ],
+   "recorte": [
+    0.1783,
+    0.3396,
+    0.16
+   ]
+  },
+  {
+   "id": "bola",
+   "nombre": "La bola de cristal",
+   "zona": [
+    0.5117,
+    0.7203,
+    0.16,
+    0.1223
+   ],
+   "ve": "Tiene las manos alrededor de una bola que brilla, como un adivino.",
+   "oficial": "Es la imagen clásica del que ve el futuro.",
+   "fuente": "probable",
+   "teoria": "Un adivino te dice lo que va a pasar. Pero este vende lo que va a pasar. Si todos compran los chips porque él dijo que se van a necesitar, su predicción se cumple sola.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.5117,
+    0.774
+   ]
+  },
+  {
+   "id": "chip",
+   "nombre": "Lo que hay adentro",
+   "zona": [
+    0.505,
+    0.7203,
+    0.0467,
+    0.035
+   ],
+   "ve": "En el centro de la bola no está el futuro. Hay un chip.",
+   "oficial": "Es el producto que vende Nvidia.",
+   "fuente": "probable",
+   "teoria": "Te asomas a ver tu destino y encuentras su mercancía. El chip es lo más pequeño del dibujo y todo lo demás gira alrededor.",
+   "sospecha": 4,
+   "clave": true,
+   "punto": [
+    0.505,
+    0.7203
+   ]
+  },
+  {
+   "id": "ojo",
+   "nombre": "El ojo de la marca",
+   "zona": [
+    0.3933,
+    0.8939,
+    0.0567,
+    0.035
+   ],
+   "ve": "En los chips se ve el logo de Nvidia. Es un ojo.",
+   "oficial": "Es el logo de la empresa desde hace muchos años.",
+   "fuente": "probable",
+   "teoria": "Un hechicero, una bola de cristal y varios ojos flotando alrededor. El ojo que todo lo ve no lo inventó el dibujante: ya estaba en la marca. La portada solo le dio el lugar donde siempre pareció estar.",
+   "sospecha": 5,
+   "clave": true,
+   "recorte": [
+    0.3867,
+    0.9014,
+    0.07
+   ]
+  },
+  {
+   "id": "manos",
+   "nombre": "No la toca",
+   "zona": [
+    0.2833,
+    0.7054,
+    0.0867,
+    0.0849
+   ],
+   "ve": "Las manos rodean la bola, pero no la tocan.",
+   "oficial": "Así se dibuja a los magos.",
+   "fuente": "probable",
+   "teoria": "El que no toca no deja huellas. La bola flota sola y él parece dirigirla. ¿La controla, o hace el gesto para que creamos que la controla?",
+   "sospecha": 4,
+   "punto": [
+    0.2667,
+    0.6991
+   ]
+  },
+  {
+   "id": "remolino",
+   "nombre": "El remolino",
+   "zona": [
+    0.7333,
+    0.8614,
+    0.22,
+    0.0949
+   ],
+   "ve": "Los billetes, los chips y las monedas giran alrededor de la bola.",
+   "oficial": "Muestra cuánto dinero mueve la empresa.",
+   "fuente": "probable",
+   "teoria": "Míralo bien: ¿el dinero sale de la bola o la bola se lo está tragando? Un remolino siempre termina en el centro. Diez semanas después otra portada mostró los billetes cayendo de las letras AI.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.7833,
+    0.8739
+   ],
+   "recorte": [
+    0.7333,
+    0.8614,
+    0.1667
+   ]
+  },
+  {
+   "id": "mirada",
+   "nombre": "Te mira a ti",
+   "zona": [
+    0.505,
+    0.4357,
+    0.1133,
+    0.0325
+   ],
+   "ve": "Los ojos no miran la bola. Miran al que tiene la revista en la mano.",
+   "oficial": "Es una forma de llamar la atención del lector.",
+   "fuente": "probable",
+   "teoria": "Un adivino de verdad mira la bola. El que te mira a ti está pendiente de otra cosa: de si te lo estás creyendo.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.505,
+    0.4644
+   ],
+   "recorte": [
+    0.505,
+    0.4345,
+    0.1067
+   ]
+  },
+  {
+   "id": "luz",
+   "nombre": "Iluminado desde abajo",
+   "zona": [
+    0.51,
+    0.3121,
+    0.1167,
+    0.0499
+   ],
+   "ve": "La cara está alumbrada por la bola, de abajo hacia arriba.",
+   "oficial": "La luz viene de la bola de cristal.",
+   "fuente": "probable",
+   "teoria": "Es la luz de las historias de terror, la de la linterna debajo de la barbilla. A los héroes los alumbran desde arriba.",
+   "sospecha": 4,
+   "punto": [
+    0.51,
+    0.2934
+   ],
+   "recorte": [
+    0.51,
+    0.3246,
+    0.1333
+   ]
+  },
+  {
+   "id": "verde",
+   "nombre": "Todo es del mismo verde",
+   "zona": [
+    0.8967,
+    0.2559,
+    0.0967,
+    0.0849
+   ],
+   "ve": "El dibujo entero es verde y negro: la piel, los chips y los billetes.",
+   "oficial": "Es el color de Nvidia y el del dólar.",
+   "fuente": "probable",
+   "teoria": "La cara tiene el color de la plata. No se sabe dónde termina el hombre y dónde empieza el billete.",
+   "sospecha": 3,
+   "punto": [
+    0.8833,
+    0.3121
+   ]
+  },
+  {
+   "id": "panico",
+   "nombre": "El pánico de los cables",
+   "zona": [
+    0.66,
+    0.0549,
+    0.1567,
+    0.0212
+   ],
+   "ve": "El primer titular: «Moral panic over data centres», pánico por los centros de datos.",
+   "oficial": "Un artículo sobre la gente que protesta contra esos edificios.",
+   "fuente": "titular",
+   "teoria": "Llaman pánico a la queja de los vecinos por la luz y el agua que gastan. Arriba se ríen del miedo y abajo pintan a un brujo.",
+   "sospecha": 4,
+   "punto": [
+    0.83,
+    0.0549
+   ],
+   "recorte": [
+    0.5933,
+    0.0549,
+    0.08
+   ]
+  },
+  {
+   "id": "tapiz",
+   "nombre": "La tela que cuenta una invasión",
+   "zona": [
+    0.69,
+    0.1523,
+    0.1867,
+    0.0212
+   ],
+   "ve": "El último titular habla del tapiz de Bayeux, una tela de hace casi mil años.",
+   "oficial": "Un artículo sobre esa obra, que cuenta en dibujos cómo invadieron Inglaterra en 1066.",
+   "fuente": "titular",
+   "teoria": "Es una historia de poder contada en escenas, para que la entendiera el que no sabía leer. En una de ellas la gente señala un cometa como mal aviso. O sea, lo mismo que estamos haciendo aquí con las portadas.",
+   "sospecha": 5,
+   "punto": [
+    0.89,
+    0.1523
+   ],
+   "recorte": [
+    0.61,
+    0.1523,
+    0.0933
+   ]
+  },
+  {
+   "id": "estrella",
+   "nombre": "La chispa",
+   "zona": [
+    0.2417,
+    0.5918,
+    0.0433,
+    0.0325
+   ],
+   "ve": "Al lado de la mano hay una estrella que brilla, con un rastro de puntos.",
+   "oficial": "Es el brillo de la magia.",
+   "fuente": "probable",
+   "teoria": "Ese mismo brillito de cuatro puntas es el que usan muchas aplicaciones para marcar lo que hace la inteligencia artificial. Nos acostumbraron a que la magia tuviera un botón.",
+   "sospecha": 4
+  }
+ ],
+ "hilos": [
+  {
+   "id": "tres",
+   "nombre": "La caída del mago",
+   "ids": [
+    "titular",
+    "remolino",
+    "luz"
+   ],
+   "texto": "Septiembre lo corona, noviembre lo tumba y a los once días vuelve. Esta es la primera escena."
+  },
+  {
+   "id": "truco",
+   "nombre": "El truco",
+   "ids": [
+    "manos",
+    "mirada",
+    "chip"
+   ],
+   "texto": "No toca la bola, no la mira y adentro está lo que vende."
+  },
+  {
+   "id": "ojos",
+   "nombre": "Los ojos",
+   "ids": [
+    "ojo",
+    "mirada",
+    "estrella"
+   ],
+   "texto": "El de la marca, los de él y el brillo que nos enseñaron a llamar magia."
+  },
+  {
+   "id": "aviso",
+   "nombre": "El cometa",
+   "ids": [
+    "tapiz",
+    "panico"
+   ],
+   "texto": "Hace mil años señalaban el cielo. Hoy señalan los edificios donde viven las máquinas."
+  }
+ ],
+ "teoria": [
+  [
+   "El personaje",
+   "Lo pintaron como a un brujo, con la luz desde abajo y la cara del color del dólar. Lo llaman genio y lo dibujan como villano."
+  ],
+  [
+   "El truco",
+   "No toca la bola ni la mira. Adentro hay un chip con el ojo de su marca. El futuro que anuncia es el que vende."
+  ],
+  [
+   "Las tres escenas",
+   "En septiembre es el hechicero. El 14 de noviembre un hombre cae entre billetes. El 28 anuncian su loco regreso. Vistas juntas, las portadas cuentan una sola historia."
+  ],
+  [
+   "El mensaje",
+   "La teoría sería esta: la revista no predijo la caída, preparó al personaje. A alguien primero lo suben a donde todos lo vean, y desde ahí la caída vale mucho más."
+  ]
+ ],
+ "otra_cara": [
+  "Para ser justos: el artículo lo defendía. Decía que el miedo a la burbuja era exagerado, así que si querían avisar de la caída, avisaron lo contrario.",
+  "Huang renunció por un escándalo de su vida privada con una posible espía de por medio, no por la portada. Y la junta lo devolvió once días después. Que las tres imágenes encajen puede ser solo que las estamos mirando con la historia ya terminada."
+ ],
+ "fuentes": [
+  [
+   "La portada y lo que pasó después",
+   "https://x.com/elliottwaveintl/status/2121256833327219091"
+  ],
+  [
+   "¿Sirven las portadas para invertir?",
+   "https://commodityreport.substack.com/p/does-the-economist-cover-indicator"
+  ],
+  [
+   "La renuncia de Jensen Huang",
+   "https://www.cnbc.com/2026/11/12/nvidia-jensen-huang-ceo-live-updates.html"
+  ],
+  [
+   "El récord de Nvidia",
+   "https://www.kadoa.com/companies/insights/nvidia-under-jensen-huang"
+  ]
+ ]
+}

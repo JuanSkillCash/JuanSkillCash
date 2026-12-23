@@ -1,0 +1,323 @@
+{
+ "id": "2026-09-26",
+ "titulo": "El soldado de las maletas",
+ "edicion": "Edición semanal",
+ "fecha": "26 de septiembre al 2 de octubre de 2026",
+ "imagen": "/assets/portadas/2026-09-26/portada.webp",
+ "ancho": 600,
+ "alto": 801,
+ "entrada": "Lleva cinco banderas pegadas al equipaje, humo a la espalda y los ojos tapados. Lo que no lleva es el fusil.",
+ "pistas": [
+  {
+   "id": "titular",
+   "nombre": "Cuando, no si",
+   "zona": [
+    0.1733,
+    0.3321,
+    0.1533,
+    0.1074
+   ],
+   "ve": "«When America walks away»: cuando Estados Unidos se va.",
+   "oficial": "La edición dice que se acaban las décadas en que Estados Unidos mandaba en Oriente Medio.",
+   "fuente": "titular",
+   "teoria": "No dice «si se va», dice «cuando». Lo dan por hecho. Cuatro días después de la fecha de esta portada, el 30 de septiembre, salieron los últimos soldados estadounidenses de Irak.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.2433,
+    0.407
+   ],
+   "recorte": [
+    0.1733,
+    0.3321,
+    0.1533
+   ]
+  },
+  {
+   "id": "ojos",
+   "nombre": "Los ojos en la sombra",
+   "zona": [
+    0.495,
+    0.3783,
+    0.0667,
+    0.0275
+   ],
+   "ve": "El sombrero le hace sombra justo sobre los ojos. No se le ven.",
+   "oficial": "El sol del desierto viene desde arriba.",
+   "fuente": "probable",
+   "teoria": "No sabemos si va triste, aliviado o con rabia, y la portada se aseguró de que no lo supiéramos. Un soldado sin ojos no es una persona, es una orden que camina.",
+   "sospecha": 4,
+   "clave": true
+  },
+  {
+   "id": "arma",
+   "nombre": "¿Y el fusil?",
+   "zona": [
+    0.5,
+    0.5306,
+    0.1167,
+    0.0924
+   ],
+   "ve": "Lleva morral, chaleco, bolsillos, una maleta y un bolso. No lleva ningún arma.",
+   "oficial": "No encontré una explicación para este detalle.",
+   "fuente": "sin",
+   "teoria": "Está saliendo de una zona de guerra con humo a la espalda y no tiene fusil. O ya no lo necesita, o lo dejó allá. La última vez que Estados Unidos salió con prisa de un país, en 2021, muchas de sus armas quedaron en Afganistán.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.5,
+    0.5493
+   ]
+  },
+  {
+   "id": "maleta",
+   "nombre": "Los países en la maleta",
+   "zona": [
+    0.3217,
+    0.789,
+    0.1033,
+    0.0574
+   ],
+   "ve": "La maleta tiene calcomanías, como las de un turista: Israel, Siria y Baréin.",
+   "oficial": "Son países donde Estados Unidos ha tenido tropas o aliados.",
+   "fuente": "probable",
+   "teoria": "Fíjate en Israel. De los otros se puede ir un ejército, pero Israel era el amigo que nunca se dejaba. Está pegado en la maleta, junto a los que ya quedaron atrás.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.3267,
+    0.7491
+   ],
+   "recorte": [
+    0.3267,
+    0.7915,
+    0.0933
+   ]
+  },
+  {
+   "id": "bolso",
+   "nombre": "El otro bolso",
+   "zona": [
+    0.6533,
+    0.7715,
+    0.0567,
+    0.035
+   ],
+   "ve": "En el bolso negro hay dos banderas más: la de Arabia Saudita y una que parece la de Irak.",
+   "oficial": "Son otros dos países de la zona.",
+   "fuente": "probable",
+   "teoria": "Arabia Saudita vende petróleo en dólares, y ese trato es una de las patas que sostiene al dólar. Si el que cuidaba la puerta se va, ¿por qué seguirían cobrando en su moneda?",
+   "sospecha": 5,
+   "mercado": "Si el petróleo se empieza a vender en otra moneda, el dólar pierde compradores. Es un cambio lento, pero es de los grandes.",
+   "clave": true,
+   "punto": [
+    0.6833,
+    0.7241
+   ]
+  },
+  {
+   "id": "humo",
+   "nombre": "La nube que tapa el cielo",
+   "zona": [
+    0.8033,
+    0.2372,
+    0.1733,
+    0.1598
+   ],
+   "ve": "Una columna de humo enorme sube por la derecha y llega hasta los titulares.",
+   "oficial": "Son incendios o bombardeos a lo lejos.",
+   "fuente": "probable",
+   "teoria": "Él camina hacia nosotros y el fuego queda detrás. No lo apagó. Y el humo se mete entre los titulares, como si lo que pasa allá también fuera a llegar a esas otras noticias.",
+   "sospecha": 4,
+   "punto": [
+    0.7833,
+    0.2996
+   ],
+   "recorte": [
+    0.7833,
+    0.2497,
+    0.1833
+   ]
+  },
+  {
+   "id": "parche",
+   "nombre": "La bandera chiquita",
+   "zona": [
+    0.495,
+    0.4594,
+    0.04,
+    0.0212
+   ],
+   "ve": "Lo único rojo y azul del dibujo del soldado es un parche en el pecho.",
+   "oficial": "Es la bandera de su uniforme.",
+   "fuente": "probable",
+   "teoria": "Todo él es color arena, se confunde con el desierto. Si le quitas ese parche podría ser de cualquier ejército. La bandera más pequeña de su historia, en el hombre que lleva todo el peso.",
+   "sospecha": 3,
+   "punto": [
+    0.53,
+    0.4769
+   ]
+  },
+  {
+   "id": "ruedas",
+   "nombre": "Ruedas en la arena",
+   "zona": [
+    0.31,
+    0.8702,
+    0.11,
+    0.0212
+   ],
+   "ve": "Lleva una maleta de ruedas, de aeropuerto, sobre la arena.",
+   "oficial": "Es un contraste para que se entienda que se va de viaje.",
+   "fuente": "probable",
+   "teoria": "Una maleta así no sirve en el desierto. Sirve en un pasillo liso. Trajo a un lugar algo hecho para otro lugar, y lleva veinte años arrastrándolo.",
+   "sospecha": 4
+  },
+  {
+   "id": "huellas",
+   "nombre": "Sin huellas",
+   "zona": [
+    0.8367,
+    0.799,
+    0.1367,
+    0.0599
+   ],
+   "ve": "La arena a su alrededor está lisa. No se ven sus pisadas.",
+   "oficial": "El dibujante no las puso.",
+   "fuente": "probable",
+   "teoria": "Tantos años allá y el desierto no guarda ni un paso. Es la imagen más dura de la portada y no tiene ni una línea dibujada.",
+   "sospecha": 4,
+   "recorte": [
+    0.8,
+    0.8115,
+    0.1333
+   ]
+  },
+  {
+   "id": "casas",
+   "nombre": "El aviso de las casas",
+   "zona": [
+    0.6667,
+    0.0549,
+    0.16,
+    0.0212
+   ],
+   "ve": "El primer titular: «Get ready for a housing crunch», prepárese para un apretón de vivienda.",
+   "oficial": "Un artículo sobre los problemas que vienen en el mercado de la vivienda.",
+   "fuente": "titular",
+   "teoria": "Dos semanas después la portada preguntó si iban a explotar los bonos. Las hipotecas se mueven con esos bonos. Lo avisaron primero en letra chiquita.",
+   "sospecha": 4,
+   "mercado": "Cuando sube el interés de los bonos, suben las cuotas de las casas y se venden menos.",
+   "punto": [
+    0.84,
+    0.0549
+   ],
+   "recorte": [
+    0.5867,
+    0.0549,
+    0.0733
+   ]
+  },
+  {
+   "id": "chinos",
+   "nombre": "Los que siguen en China",
+   "zona": [
+    0.6767,
+    0.0874,
+    0.17,
+    0.0212
+   ],
+   "ve": "El segundo titular: «A portrait of China’s next leaders», un retrato de los próximos líderes de China.",
+   "oficial": "Un artículo sobre los políticos que vienen detrás de Xi Jinping.",
+   "fuente": "titular",
+   "teoria": "Uno se va caminando y al lado ya presentan a los que llegan. En la misma página está la salida de uno y la entrada del otro.",
+   "sospecha": 5,
+   "punto": [
+    0.8633,
+    0.0874
+   ],
+   "recorte": [
+    0.5933,
+    0.0874,
+    0.08
+   ]
+  }
+ ],
+ "hilos": [
+  {
+   "id": "equipaje",
+   "nombre": "El equipaje",
+   "ids": [
+    "maleta",
+    "bolso",
+    "ruedas"
+   ],
+   "texto": "Cinco banderas pegadas como recuerdos de viaje. Los países que se lleva o los países que deja."
+  },
+  {
+   "id": "falta",
+   "nombre": "Lo que falta",
+   "ids": [
+    "ojos",
+    "arma",
+    "huellas"
+   ],
+   "texto": "Ni mirada, ni fusil, ni pisadas. Lo que no está dibujado también habla."
+  },
+  {
+   "id": "relevo",
+   "nombre": "El relevo",
+   "ids": [
+    "titular",
+    "chinos"
+   ],
+   "texto": "Cuando uno se va, otro llega. Los dos salen en la misma portada."
+  },
+  {
+   "id": "fuego",
+   "nombre": "El fuego atrás",
+   "ids": [
+    "humo",
+    "casas",
+    "parche"
+   ],
+   "texto": "El humo sube hasta los titulares: lo de allá llega a la casa de acá."
+  }
+ ],
+ "teoria": [
+  [
+   "La salida",
+   "Un hombre solo, cargado, caminando hacia ti. Detrás hay humo. No mira atrás."
+  ],
+  [
+   "El equipaje",
+   "Las banderas van pegadas como recuerdos de vacaciones. Entre ellas está un aliado que se suponía intocable."
+  ],
+  [
+   "Lo que dejó",
+   "No se ven armas ni huellas. Como si nunca hubiera estado, o como si algo se hubiera quedado allá."
+  ],
+  [
+   "El mensaje",
+   "La teoría sería esta: no es una retirada, es una entrega. Uno deja el puesto y otro lo recibe, y el nombre del que recibe está en letra chiquita, en el segundo titular."
+  ]
+ ],
+ "otra_cara": [
+  "Para ser justos: Estados Unidos no se fue de Oriente Medio. Salió de Irak y de Siria, pero todavía tiene entre 40.000 y 50.000 militares en más de 20 sitios de la zona.",
+  "Y la fecha de salida de Irak se conocía desde antes. La revista no la adivinó: escogió una buena semana para su portada."
+ ],
+ "fuentes": [
+  [
+   "La portada y su mensaje",
+   "https://mei.edu/publication/the-coming-debate-over-the-us-military-presence-in-the-gulf/"
+  ],
+  [
+   "Salen los últimos soldados de Irak",
+   "https://www.npr.org/2026/09/30/nx-s1-5983426/u-s-withdraws-final-troops-from-iraq"
+  ],
+  [
+   "Las bases dañadas en la guerra con Irán",
+   "https://www.csmonitor.com/USA/Military/2026/0929/iran-war-middle-east-military-bases"
+  ]
+ ]
+}
