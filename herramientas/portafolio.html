@@ -91,7 +91,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:ital,wght@0,600;0,700;0,800;0,900;1,900&family=Space+Grotesk:wght@300;400;500;600;700&family=Caveat:wght@600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
 <!-- letras del juego de Sharkoins: no frenan la pagina (se aplican cuando ya cargo) -->
 <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Press+Start+2P&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="/assets/css/app.css?v=96da367d">
+<link rel="stylesheet" href="/assets/css/app.css?v=dd752c9a">
 <!-- (dic-2026, velocidad) los <script src> de abajo viven al FINAL del body, y medido en un
      celular gama media el navegador recien los descubria ~2 s despues de recibir el HTML (el
      preload scanner no alcanzaba a llegar hasta alla mientras se armaba la pagina). Estas
@@ -101,7 +101,7 @@
      la ventaja (y el navegador baja el archivo dos veces). supabase-js ya tiene su propio
      preload mas arriba. -->
 <!-- app-modules:preload:start -->
-<link rel="preload" as="script" href="/assets/js/app/01-core-01-base.js?v=e18f2d48" fetchpriority="low">
+<link rel="preload" as="script" href="/assets/js/app/01-core-01-base.js?v=13e234b0" fetchpriority="low">
 <link rel="preload" as="script" href="/assets/js/app/01b-core-utils.js?v=bf5d4f11" fetchpriority="low">
 <link rel="preload" as="script" href="/assets/js/app/02-calculadora.js?v=43eac1ae" fetchpriority="low">
 <link rel="preload" as="script" href="/assets/js/app/03-rentabilidad-ventana.js?v=3a1b72a5" fetchpriority="low">
@@ -129,7 +129,7 @@
 <link rel="preload" as="script" href="/assets/js/app/29a-radares.js?v=d65849ac" fetchpriority="low">
 <link rel="preload" as="script" href="/assets/js/app/29b-milista.js?v=87561f2f" fetchpriority="low">
 <link rel="preload" as="script" href="/assets/js/app/29c-core-06b-extras.js?v=e62fff8b" fetchpriority="low">
-<link rel="preload" as="script" href="/assets/js/app/29d-core-06c-progreso.js?v=9b1d38a8" fetchpriority="low">
+<link rel="preload" as="script" href="/assets/js/app/29d-core-06c-progreso.js?v=72cda44d" fetchpriority="low">
 <link rel="preload" as="script" href="/assets/js/app/29e-guarida3d.js?v=ffcb6ee4" fetchpriority="low">
 <link rel="preload" as="script" href="/assets/js/app/30-core-07-arranque.js?v=15cddd6f" fetchpriority="low">
 <!-- app-modules:preload:end -->
@@ -5732,17 +5732,16 @@
         <p class="auth-note" style="border:none;padding:0;margin:0;font-size:11.5px;max-width:none">🔄 Mes vencido: lo que operas en un mes es tu rango de todo el mes siguiente. En tu primer mes, el rango sube en vivo.</p>
       </div>
 
-      <!-- La Guarida por tiburon (22-dic-2026, pedido de Juan): una seccion por nivel (.gz), con su volumen y sus tarjetas numeradas de corrido.
-           .guarida-lista = terminada; .guarida-prueba = existe y esta en pruebas (su tarjeta de verdad vive en el Laboratorio, mas abajo);
+      <!-- Estados de una tarjeta: .guarida-lista = terminada; .guarida-prueba = existe y esta en pruebas (su tarjeta de verdad vive en el Laboratorio, mas abajo);
            .guarida-soon = solo la caja, falta construirla por dentro. Todo sigue cerrado: solo entran WIP_UNLOCKED_USER_IDS. -->
-      <nav class="gz-chips" aria-label="Ir a un nivel"><button type="button" class="gz-chip" data-gz="gratis">Gratis</button><button type="button" class="gz-chip" data-gz="tigre">Tigre</button><button type="button" class="gz-chip" data-gz="martillo">Martillo</button><button type="button" class="gz-chip" data-gz="mako">Mako</button><button type="button" class="gz-chip" data-gz="toro">Toro</button><button type="button" class="gz-chip" data-gz="gran-blanco">Gran Blanco</button><button type="button" class="gz-chip" data-gz="ballena">Ballena</button><button type="button" class="gz-chip" data-gz="megalodon">Megalodón</button><button type="button" class="gz-chip gz-chip-lab" data-guarida-vista="laboratorio">Laboratorio</button></nav>
-      <section class="gz skc-plate" id="gz-gratis" style="--rk:var(--rk-0)">
-        <header class="gz-head">
-          <span class="gz-tib gz-gratis" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 7.700-1.500"/></svg></span>
-          <div class="gz-txt"><h3>Gratis para todos</h3><p>Para conocer el mercado y empezar a mirar gráficos.</p></div>
-          <div class="gz-vol"><b>Sin operar nada</b></div>
-        </header>
-        <div class="tool-grid guarida-grid gz-2">
+      <!-- "Ver como otro tiburon": solo lo ven el dueño y los probadores (29d-core-06c-progreso.js); no cambia nada de la cuenta -->
+      <label class="gd-como" hidden>Ver como <select id="guaridaComo"></select></label>
+      <!-- Todas las herramientas en UNA sola caja, como "Tus Herramientas" de la portada (23-dic-2026, Juan): Grafico Pro grande y las demas de a 3, sin
+           separar por rango. Las <section class="gz"> siguen en el HTML pero no se ven (display:contents): dicen de que tiburon es cada tarjeta y las leen
+           la version 3D, las franjas de la cabecera y los candados. Una herramienta nueva va en la seccion de su tiburon. -->
+      <div class="guarida-todas skc-plate" id="guaridaTodas">
+      <section class="gz" id="gz-gratis">
+        <div class="tool-grid guarida-grid">
         <button type="button" class="tool-card tc-premium guarida-tool guarida-lista" data-tool="livechart" data-open-livechart>
           <div class="tool-card-head">
             <div class="tool-card-num">1</div>
@@ -5812,13 +5811,8 @@
         </div>
         </div>
       </section>
-      <section class="gz skc-plate" id="gz-tigre" data-rango="cria" style="--rk:var(--rk-1)">
-        <header class="gz-head">
-          <img class="gz-tib" src="/assets/img/rangos/cria.webp" alt="" width="900" height="487" loading="lazy" decoding="async">
-          <div class="gz-txt"><h3>Tiburón Tigre</h3><p>Se abre con tu primera operación.</p></div>
-          <div class="gz-vol"><b>Tu primera operación</b><span>Hasta $9.999 en el mes</span></div>
-        </header>
-        <div class="tool-grid guarida-grid gz-2">
+      <section class="gz" id="gz-tigre" data-rango="cria">
+        <div class="tool-grid guarida-grid">
         <button type="button" class="tool-card tc-premium guarida-tool guarida-lista" data-tool="olfato" data-open-olfato>
           <div class="tool-card-head">
             <div class="tool-card-num">3</div>
@@ -5904,13 +5898,8 @@
         </button>
         </div>
       </section>
-      <section class="gz skc-plate" id="gz-martillo" data-rango="explorador" style="--rk:var(--rk-2)">
-        <header class="gz-head">
-          <img class="gz-tib" src="/assets/img/rangos/explorador.webp" alt="" width="900" height="487" loading="lazy" decoding="async">
-          <div class="gz-txt"><h3>Tiburón Martillo</h3><p>Para operar con más orden y disciplina.</p></div>
-          <div class="gz-vol"><b>$10.000 a $49.999</b><span>operados en el mes</span></div>
-        </header>
-        <div class="tool-grid guarida-grid gz-3">
+      <section class="gz" id="gz-martillo" data-rango="explorador">
+        <div class="tool-grid guarida-grid">
         <button type="button" class="tool-card tc-premium guarida-tool guarida-lista" data-tool="journal" data-open-journal>
           <div class="tool-card-head">
             <div class="tool-card-num">5</div>
@@ -6010,13 +5999,8 @@
         </div>
         </div>
       </section>
-      <section class="gz skc-plate" id="gz-mako" data-rango="cazador" style="--rk:var(--rk-3)">
-        <header class="gz-head">
-          <img class="gz-tib" src="/assets/img/rangos/cazador.webp" alt="" width="900" height="487" loading="lazy" decoding="async">
-          <div class="gz-txt"><h3>Tiburón Mako</h3><p>Para saber hacia dónde va el mercado.</p></div>
-          <div class="gz-vol"><b>$50.000 a $149.999</b><span>operados en el mes</span></div>
-        </header>
-        <div class="tool-grid guarida-grid gz-4">
+      <section class="gz" id="gz-mako" data-rango="cazador">
+        <div class="tool-grid guarida-grid">
         <button type="button" class="tool-card tc-premium guarida-tool guarida-lista" data-tool="trampas" data-open-trampas>
           <div class="tool-card-head">
             <div class="tool-card-num">8</div>
@@ -6155,13 +6139,8 @@
         </div>
         </div>
       </section>
-      <section class="gz skc-plate" id="gz-toro" data-rango="depredador" style="--rk:var(--rk-4)">
-        <header class="gz-head">
-          <img class="gz-tib" src="/assets/img/rangos/depredador.webp" alt="" width="900" height="487" loading="lazy" decoding="async">
-          <div class="gz-txt"><h3>Tiburón Toro</h3><p>Para ver dónde está el dinero grande.</p></div>
-          <div class="gz-vol"><b>$150.000 a $299.999</b><span>operados en el mes</span></div>
-        </header>
-        <div class="tool-grid guarida-grid gz-3">
+      <section class="gz" id="gz-toro" data-rango="depredador">
+        <div class="tool-grid guarida-grid">
         <button type="button" class="tool-card tc-premium guarida-tool guarida-prueba" data-guarida-vista="laboratorio-indicadores">
           <div class="tool-card-head">
             <div class="tool-card-num">12</div>
@@ -6263,13 +6242,8 @@
         </div>
         </div>
       </section>
-      <section class="gz skc-plate" id="gz-gran-blanco" data-rango="gran_blanco" style="--rk:var(--rk-5)">
-        <header class="gz-head">
-          <img class="gz-tib" src="/assets/img/rangos/gran_blanco.webp" alt="" width="900" height="487" loading="lazy" decoding="async">
-          <div class="gz-txt"><h3>Tiburón Gran Blanco</h3><p>Para encontrar y probar tus entradas.</p></div>
-          <div class="gz-vol"><b>$300.000 a $399.999</b><span>operados en el mes</span></div>
-        </header>
-        <div class="tool-grid guarida-grid gz-4">
+      <section class="gz" id="gz-gran-blanco" data-rango="gran_blanco">
+        <div class="tool-grid guarida-grid">
         <button type="button" class="tool-card tc-premium guarida-tool guarida-prueba" data-guarida-vista="laboratorio-mapas">
           <div class="tool-card-head">
             <div class="tool-card-num">15</div>
@@ -6330,7 +6304,7 @@
 </g>
 <g class="tch-sparks" style="fill:var(--sb-glow)"><circle cx="372" cy="22" r="1.3" opacity=".8"/><circle cx="390" cy="60" r=".9" opacity=".5"/><circle cx="252" cy="108" r="1.1" opacity=".6"/><circle cx="196" cy="16" r=".8" opacity=".45"/></g>
 </svg></div>
-          <p>Cuánto hay por liquidar a 2 %, 5 % y 10 % del precio, arriba y abajo.</p>
+          <p>Cuánto hay por liquidar a 2&nbsp;%, 5&nbsp;% y 10&nbsp;% del precio, arriba y abajo.</p>
           <div class="tool-card-btn">🚧 En construcción</div>
         </div>
         <button type="button" class="tool-card tc-premium guarida-tool guarida-prueba" data-guarida-vista="laboratorio-indicadores">
@@ -6404,13 +6378,8 @@
         </div>
         </div>
       </section>
-      <section class="gz skc-plate" id="gz-ballena" data-rango="ballena" style="--rk:var(--rk-6)">
-        <header class="gz-head">
-          <img class="gz-tib" src="/assets/img/rangos/ballena.webp" alt="" width="900" height="487" loading="lazy" decoding="async">
-          <div class="gz-txt"><h3>Tiburón Ballena</h3><p>Las herramientas más completas.</p></div>
-          <div class="gz-vol"><b>$400.000 a $499.999</b><span>operados en el mes</span></div>
-        </header>
-        <div class="tool-grid guarida-grid gz-4">
+      <section class="gz" id="gz-ballena" data-rango="ballena">
+        <div class="tool-grid guarida-grid">
         <button type="button" class="tool-card tc-premium guarida-tool guarida-prueba" data-guarida-vista="laboratorio-indicadores">
           <div class="tool-card-head">
             <div class="tool-card-num">19</div>
@@ -6551,13 +6520,8 @@
         </div>
         </div>
       </section>
-      <section class="gz skc-plate" id="gz-megalodon" data-rango="alfa" style="--rk:var(--rk-7)">
-        <header class="gz-head">
-          <img class="gz-tib" src="/assets/img/rangos/alfa.webp" alt="" width="900" height="487" loading="lazy" decoding="async">
-          <div class="gz-txt"><h3>Tiburón Megalodón</h3><p>El máximo nivel: todo sin candados.</p></div>
-          <div class="gz-vol"><b>$500.000 o más</b><span>operados en el mes</span></div>
-        </header>
-        <div class="tool-grid guarida-grid gz-3">
+      <section class="gz" id="gz-megalodon" data-rango="alfa">
+        <div class="tool-grid guarida-grid">
         <div class="tool-card tc-premium guarida-tool guarida-soon" aria-disabled="true">
           <div class="tool-card-head">
             <div class="tool-card-num">23</div>
@@ -6661,12 +6625,8 @@
         </div>
         </div>
       </section>
-      <section class="gz gz-lab skc-plate" id="gz-laboratorio">
-        <header class="gz-head">
-          <span class="gz-tib gz-gratis" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3"/><path d="M7.500 15h9"/></svg></span>
-          <div class="gz-txt"><h3>Zona de pruebas</h3><p>Aquí se prueba cada herramienta antes de pasarla a su tiburón.</p></div>
-        </header>
-        <div class="tool-grid guarida-grid gz-1">
+      <section class="gz" id="gz-laboratorio">
+        <div class="tool-grid guarida-grid">
         <button type="button" class="tool-card tc-premium guarida-tool guarida-caja" data-guarida-vista="laboratorio">
           <div class="tool-card-head">
             <div class="tool-card-num">★</div>
@@ -6709,6 +6669,7 @@
         </button>
         </div>
       </section>
+      </div>
       <div class="calc-disclaimer" style="margin-top:18px">
         🚧 La Guarida está en construcción: ya puedes ver qué desbloquea cada tiburón, pero las herramientas todavía no están abiertas. Mientras tanto, sigue tu racha y tu progreso en <b>Tu Rango</b>.
       </div>
@@ -7236,7 +7197,10 @@
       </div>
       <p class="section-intro-text">Estrategias que probamos con datos reales y no funcionaron. Aquí quedan con su nombre, sus resultados y el porqué, para no repetirlas.</p>
       </div>
-      <div class="tool-grid guarida-grid">
+      <!-- La lista del Historial conserva sus tarjetas compactas (.gh-lista): a Juan le encantan asi, no pasarlas al otro diseño. La lupita filtra por nombre, activo o descripcion. -->
+      <label class="gh-busca" title="Buscar una prueba"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.2 16.2 21 21"/></svg><input id="histBusca" type="text" inputmode="search" placeholder="Buscar una prueba…" aria-label="Buscar una prueba" autocomplete="off" spellcheck="false" maxlength="60"></label>
+      <p class="gh-nada" id="histNada" role="status" hidden></p>
+      <div class="tool-grid gh-lista" id="histLista">
         <button type="button" class="tool-card tc-premium guarida-tool guarida-nofunciono" data-tool="oro" data-open-oro>
           <div class="tool-card-head">
             <div class="tool-card-num">1</div>
@@ -10666,7 +10630,7 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2"></script>
 <!-- app-modules:script:start -->
-<script src="/assets/js/app/01-core-01-base.js?v=e18f2d48"></script>
+<script src="/assets/js/app/01-core-01-base.js?v=13e234b0"></script>
 <script src="/assets/js/app/01b-core-utils.js?v=bf5d4f11"></script>
 <script src="/assets/js/app/02-calculadora.js?v=43eac1ae"></script>
 <script src="/assets/js/app/03-rentabilidad-ventana.js?v=3a1b72a5"></script>
@@ -10694,7 +10658,7 @@
 <script src="/assets/js/app/29a-radares.js?v=d65849ac"></script>
 <script src="/assets/js/app/29b-milista.js?v=87561f2f"></script>
 <script src="/assets/js/app/29c-core-06b-extras.js?v=e62fff8b"></script>
-<script src="/assets/js/app/29d-core-06c-progreso.js?v=9b1d38a8"></script>
+<script src="/assets/js/app/29d-core-06c-progreso.js?v=72cda44d"></script>
 <script src="/assets/js/app/29e-guarida3d.js?v=ffcb6ee4"></script>
 <script src="/assets/js/app/30-core-07-arranque.js?v=15cddd6f"></script>
 <!-- app-modules:script:end -->
