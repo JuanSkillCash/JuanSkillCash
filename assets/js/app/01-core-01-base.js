@@ -1385,6 +1385,12 @@ document.querySelectorAll('[data-open-oro]').forEach(btn => btn.addEventListener
   if(!(await guaridaToolAllowed())) return;
   location.href = '/herramientas/cruce-aroon-oro';
 }));
+// 23-dic-2026: "Lectura del Mercado" (tarjeta 2, gratis) = pagina propia /herramientas/lectura-del-mercado
+// (codigo en assets/js/lectura/). La pagina tiene su propio candado por si alguien entra con el link.
+document.querySelectorAll('[data-open-lectura]').forEach(btn => btn.addEventListener('click', async () => {
+  if(!(await guaridaToolAllowed())) return;
+  location.href = '/herramientas/lectura-del-mercado';
+}));
 // 23-dic-2026: "Trampas del Océano" (Laboratorio, caja Indicadores) = pagina propia /herramientas/trampas-del-oceano
 // (codigo en assets/js/trampas/). La pagina tiene su propio candado por si alguien entra con el link.
 document.querySelectorAll('[data-open-trampas]').forEach(btn => btn.addEventListener('click', async () => {

@@ -467,6 +467,11 @@ Matrix (tarjeta 10, `data-open-matrix`, 18-dic-2026): página hecha a mano `herr
 `assets/css/matrix.css` (también carga `barreras-coral.css` y `vmc.css`; actualizar sus `?v=`). Indicador con planes de operación
 + resultados + mapa de dónde funciona, en 5 activos y 14 temporalidades. Cómo funciona: repo privado.
 
+Lectura del Mercado (tarjeta 2, gratis, `data-open-lectura`, 23-dic-2026, `.guarida-lista`): dice en palabras cómo está cada moneda en dos plazos y avisa las noticias fuertes
+de EE. UU. Página hecha a mano `herramientas/lectura-del-mercado.html` + `assets/js/lectura/app.js` + `assets/css/lectura.css` (también carga `barreras-coral.css` y `vmc.css`;
+actualizar sus `?v=`). Se ven 2 datos y cada tiburón abre uno más: lo cerrado NO sale del servidor (solo su nombre y quién lo abre). "Ver como" es solo para el dueño y los
+probadores. Los textos los manda el servidor: no escribir aquí cómo se calcula. Es contexto, no una señal. Cómo funciona: repo privado.
+
 Trampas del Océano (`data-open-trampas`, 23-dic-2026, TERMINADA: `.guarida-lista` afuera, de primera en Mako, y TAMBIÉN en la caja Indicadores del Laboratorio, pedido de Juan: son dos tarjetas con el mismo `data-tool`; si cambia el texto, cambiarlo en las dos): semáforo de rupturas. Página hecha a mano `herramientas/trampas-del-oceano.html` +
 `assets/js/trampas/app.js` + `assets/css/trampas.css` (también carga `barreras-coral.css` y `vmc.css`; actualizar sus `?v=`). Juan: es una AYUDA para no caer en trampas, no una señal de compra o
 venta, y la página NO puede explicar cómo se calcula nada (los textos los manda el servidor). En palabras y dólares, nunca "R". Cómo funciona: repo privado.

@@ -15,6 +15,7 @@ if(window.top !== window){ document.documentElement.classList.add('gn-embed'); r
 const CAJAS = { guarida: ['La Guarida', ''], ind: ['Indicadores', '#laboratorio-indicadores'], map: ['Mapas de liquidación', '#laboratorio-mapas'], his: ['Historial de pruebas', '#laboratorio-historial'] };
 const TOOLS = [
   { g: 'guarida', n: 1, name: 'Gráfico Pro', href: '/herramientas/grafico-pro' },
+  { g: 'guarida', n: 2, name: 'Lectura del Mercado', href: '/herramientas/lectura-del-mercado' },
   { g: 'guarida', n: 3, name: 'Olfato del Cazador', href: '/herramientas/olfato' },
   { g: 'guarida', n: 4, name: 'Panel de La Guarida', href: '/herramientas/panel-guarida' },
   { g: 'guarida', n: 8, name: 'Trampas del Océano', href: '/herramientas/trampas-del-oceano' },
