@@ -1,4 +1,4 @@
-/* RANGO ESPERADO - PAGINA (23-dic-2026, EN PRUEBAS). Laboratorio de La Guarida, caja Indicadores. Dice entre que precios lo
+/* RANGO ESPERADO - PAGINA (23-dic-2026, TERMINADA). Laboratorio de La Guarida, caja Indicadores. Dice entre que precios lo
    normal es que se quede el precio en un plazo, y que tan probable es que toque un precio que escribas. NO dice si sube o baja.
    Solo DIBUJA: el rango, las probabilidades y los resultados los calcula el servidor de SkillCash cada hora.
    Candado: igual que La Guarida (solo dueño y probadores; WIP_UNLOCKED_USER_IDS en assets/js/app/01-core-01-base.js). */
@@ -189,7 +189,7 @@ function pintaCumple(){
   $('#raCasos').textContent = (O === J ? 'Hasta 1 hora: un pronóstico cada 7 minutos, desde enero de 2022. De 4 a 24 horas: uno cada hora, desde enero de 2020. Las monedas más nuevas empiezan después.' : `Hasta 1 hora: un pronóstico cada 7 minutos, desde ${mes(E.desdeC)}. De 4 a 24 horas: uno cada hora, desde ${mes(E.desde)}.`) + ' Es una prueba con precios que ya pasaron, y cada pronóstico usa solo lo que se sabía en ese momento. Como son tan seguidos, muchos se cruzan entre sí.';
   $('#raAnosT').textContent = `${nombre}: cuántos acertó de cada 100. Lo prometido es ${nf(prom)}.`;
   $('#raCumple').innerHTML = `<thead><tr><th>Plazo</th>${anos.map(y => `<th>${y}</th>`).join('')}</tr></thead><tbody>` + ps.map(p => `<tr${tr(p)}><td>${PLZ[p][1]}</td>${anos.map(y => { const v = E.plazos[p].anos[y]; return v ? `<td class="${Math.abs(v[k] - prom) > 5 ? 'ra-lejos' : ''}">${nf(v[k])}</td>` : '<td>–</td>'; }).join('')}</tr>`).join('') + '</tbody>';
-  $('#raVivoH').textContent = `En vivo, en el Laboratorio: ${nombre}`;
+  $('#raVivoH').textContent = `En vivo: ${nombre}`;
   $('#raVivoT').textContent = V ? `Pronósticos hechos de verdad desde el ${fcorta(esMin(st.p) && V.desdeC || V.desde || V.desdeC)}: uno cada cuarto de hora en los plazos de hasta 1 hora y uno cada hora en los demás. Se califican solos cuando se cumple el plazo. Un solo movimiento fuerte puede dañar varios seguidos: hay que mirarlos con semanas de datos.` : 'El registro en vivo empieza con el próximo pronóstico.';
   $('#raEnVivo').innerHTML = V ? ps.map(p => { const c = V.cuenta[p] || { n: 0, ok: [0, 0, 0, 0] }, u = (V.ult[p] || []).slice(-24);
     return `<div class="ra-v${p === st.p ? ' ra-sel' : ''}"><span>${PLZ[p][1]}</span><b>${c.n ? `${nf(c.ok[k])} de ${nf(c.n)}` : 'esperando'}</b><em>${u.map(z => `<i class="${z[2][k] ? 'si' : 'no'}" title="${cuando(z[0])}: ${z[2][k] ? 'acertó' : 'no acertó'}"></i>`).join('')}</em></div>`; }).join('') : '';

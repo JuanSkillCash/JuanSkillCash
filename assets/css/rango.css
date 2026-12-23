@@ -1,4 +1,4 @@
-/* Rango Esperado (23-dic-2026, EN PRUEBAS). Usa la base de barreras-coral.css y vmc.css: aqui solo lo propio.
+/* Rango Esperado (23-dic-2026, TERMINADA). Usa la base de barreras-coral.css y vmc.css: aqui solo lo propio.
    Azul = el rango (no es ganancia ni perdida). Dorado = el precio que escribe la persona. */
 .ra-bar{gap:10px 16px}
 .ra-ctl{display:flex;flex-direction:column;gap:5px;min-width:0}

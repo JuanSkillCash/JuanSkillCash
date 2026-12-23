@@ -444,7 +444,7 @@ Está Atrapado, 11 Fuerza de las Monedas), Toro (12 Barreras, 13 Liquidaciones R
 Clases: `.guarida-lista` = terminada; `.guarida-prueba` = en pruebas (aviso + lleva a su caja del Laboratorio; la tarjeta de verdad, con `data-tool`,
 está allá); `.guarida-soon` = solo la caja, falta construirla (primero el diseño, luego lo interno). Los niveles ponen el candado en la tarjeta, pero aún NO bloquean de verdad. Prefijos SVG
 nuevos: `gza`…`gzs` + `gzw` + `gzx`. TODO lo que está en pruebas vive DENTRO del
-Laboratorio, en 3 cajas: **Indicadores** (1 Brújula, 2 Barreras, 3 Ojo, 4 VMC, 5 Matrix, 6 Trampas del Océano (ya terminada), 7 Rango Esperado), **Mapas de liquidación** (1 Zonas de Carnada,
+Laboratorio, en 3 cajas: **Indicadores** (1 Brújula, 2 Barreras, 3 Ojo, 4 VMC, 5 Matrix, 6 Trampas del Océano (ya terminada), 7 Rango Esperado (ya terminada)), **Mapas de liquidación** (1 Zonas de Carnada,
 2 Marea, 3 Corrientes, 4 Ecosonda, ★ Comparación de mapas = la página `laboratorio-submarino`) e **Historial de pruebas** (lo que NO funcionó, ver abajo). Son pantallas `.guarida-vista` de la misma
 sección, con dirección `/herramientas/rangos#laboratorio`, `#laboratorio-indicadores`, `#laboratorio-mapas`, `#laboratorio-historial` (`guaridaVista`/`guaridaSube` en
 `01-core-01-base.js`). Herramienta nueva: su tarjeta en la caja que toca, y en `TOOLS` de guarida-nav.js, `CAT` del panel y `tools` del paquete
@@ -471,7 +471,7 @@ Trampas del Océano (`data-open-trampas`, 23-dic-2026, TERMINADA: `.guarida-list
 `assets/js/trampas/app.js` + `assets/css/trampas.css` (también carga `barreras-coral.css` y `vmc.css`; actualizar sus `?v=`). Juan: es una AYUDA para no caer en trampas, no una señal de compra o
 venta, y la página NO puede explicar cómo se calcula nada (los textos los manda el servidor). En palabras y dólares, nunca "R". Cómo funciona: repo privado.
 
-Rango Esperado (caja Indicadores n.º 7, `data-open-rango`, 23-dic-2026, EN PRUEBAS): página hecha a mano `herramientas/rango-esperado.html` +
+Rango Esperado (caja Indicadores n.º 7, `data-open-rango`, 23-dic-2026, TERMINADA: `.guarida-lista`; falta que Juan diga qué tiburón la abre para ponerla también en las tarjetas de afuera): página hecha a mano `herramientas/rango-esperado.html` +
 `assets/js/rango/app.js` + `assets/css/rango.css` (también carga `barreras-coral.css` y `vmc.css`; actualizar sus `?v=`). Piso y techo por plazo, y qué tan
 probable es tocar un precio; NO dice si sube o baja y así debe quedar escrito. Es SOLO informativo (Juan, 23-dic-2026): da una idea de por dónde se va a mover el precio; no es para operar ni una señal de long/short, y no
 lleva textos de stop, apalancamiento, objetivo ni comisión. Cómo funciona: repo privado.
