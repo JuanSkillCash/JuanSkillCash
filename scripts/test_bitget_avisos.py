@@ -8,6 +8,7 @@ import sys
 sys.path.insert(0, os.path.dirname(__file__))
 from delistings import bitget as b  # noqa: E402
 from delistings.common import ExchangeBlocked  # noqa: E402
+from newlistings import bitget as n  # noqa: E402
 
 malas = 0
 
@@ -78,5 +79,26 @@ t("fecha de un retiro de futuros", str(b.extract_delist_date_from_body(FUT, futu
 t("margen y prestamos no son retiros", all(b._NO_ES_RETIRO_RE.search(x) for x in (
     "Bitget Spot Margin Announcement on Suspension of US/USDT Margin Trading Services", "Announcement on Bitget Crypto Loans coin delisting",
     "[Important] Bitget to disable margin and loan functions for CRO")) and not b._NO_ES_RETIRO_RE.search("[Important] Bitget to delist DOTUSD futures"))
+
+for titulo, espera in [  # titulos reales de noviembre y diciembre de 2026
+    ("Bitget Announcement on the Listing of HONUSDT, QTUMETFUSDT, NTSKUSDT and CIBRUSDT Stock Perps", "HON QTUMETF NTSK CIBR"),
+    ("Bitget Lists XLFUSDT, FXIUSDT, BIDUUSDT and YINNUSDT Stock Perps", "XLF FXI BIDU YINN"),
+    ("Bitget to list DXYUSDT (U.S. Dollar Index) TradFi perpetual futures", "DXY"),
+    ("Bitget Lists KBHKD (Kingboard Laminates) Quanto Perpetual Futures", "KBHKD"),
+    ("CATLHKDUSDT now launched for futures trading and trading bots", "CATLHKD"),
+    ("Bitget to list spot stock asset rANT", "RANT"),
+    ("[Initial listing] Bitget to list STRATO (STRATO) in the RWA zone", "STRATO"),
+    ("[Initial listing] Bitget to list Saturn (STRN)  in the DeFi zone", "STRN"),
+]:
+    sale = n.saca_monedas(titulo)
+    t("nuevo: " + titulo[:70], sale == espera.split(), sale)
+HK = "Bitget lists 3 Hong Kong stock Quanto perpetual futures, including CATLHKD (CATL) and ZIJINHKD (Zijin Mining)"
+sale = n.saca_monedas(HK, lambda: "CATLHKDUSDT\nZIJINHKDUSDT, WUXIHKDUSDT\nCATLHKDUSDT")
+t("nuevo: las que faltan salen del cuerpo", sale == ["CATLHKD", "ZIJINHKD", "WUXIHKD"], sale)
+sale = n.saca_monedas(HK, lambda: "CATLHKDUSDT, OTRAUSDT, MASUSDT, UNAMASUSDT")
+t("nuevo: si no cuadra la cantidad, solo las del titulo", sale == ["CATLHKD", "ZIJINHKD"], sale)
+sale = n.saca_monedas("Bitget Announces Listing of TWTSMUSDT (TSMC) and 2 Other Popular Taiwan Stock Perps", lambda: "TWTSMUSDT, HONHAIUSDT, MEDIATEKUSDT")
+t("nuevo: \"y 2 mas\" tambien salen del cuerpo", sale == ["TWTSM", "HONHAI", "MEDIATEK"], sale)
+t("nuevo: otro par en USDC de una moneda que ya estaba no cuenta", bool(n._SOLO_USDC_RE.search("PUMPUSDC now launched for futures trading and trading bots")))
 
 sys.exit(1 if malas else 0)
