@@ -444,7 +444,7 @@ Está Atrapado, 10 Fuerza de las Monedas), Toro (11 Barreras, 12 Liquidaciones R
 Clases: `.guarida-lista` = terminada; `.guarida-prueba` = en pruebas (aviso + lleva a su caja del Laboratorio; la tarjeta de verdad, con `data-tool`,
 está allá); `.guarida-soon` = solo la caja, falta construirla (primero el diseño, luego lo interno). Los niveles aún NO bloquean de verdad. Prefijos SVG
 nuevos: `gza`…`gzs` + `gzw`. TODO lo que está en pruebas vive DENTRO del
-Laboratorio, en 2 cajas: **Indicadores** (1 Brújula, 2 Barreras, 3 Ojo, 4 VMC, 5 Matrix) y **Mapas de liquidación** (1 Zonas de Carnada,
+Laboratorio, en 2 cajas: **Indicadores** (1 Brújula, 2 Barreras, 3 Ojo, 4 VMC, 5 Matrix, 6 Rango Esperado) y **Mapas de liquidación** (1 Zonas de Carnada,
 2 Marea, 3 Corrientes, 4 Ecosonda, ★ Comparación de mapas = la página `laboratorio-submarino`). Son pantallas `.guarida-vista` de la misma
 sección, con dirección `/herramientas/rangos#laboratorio`, `#laboratorio-indicadores`, `#laboratorio-mapas` (`guaridaVista`/`guaridaSube` en
 `01-core-01-base.js`). Herramienta nueva: su tarjeta en la caja que toca, y en `TOOLS` de guarida-nav.js, `CAT` del panel y `tools` del paquete
@@ -466,6 +466,10 @@ VMC (tarjeta 9, `data-open-vmc`, 18-dic-2026, SIN descripción por pedido de Jua
 Matrix (tarjeta 10, `data-open-matrix`, 18-dic-2026): página hecha a mano `herramientas/matrix.html` + `assets/js/matrix/app.js` +
 `assets/css/matrix.css` (también carga `barreras-coral.css` y `vmc.css`; actualizar sus `?v=`). Indicador con planes de operación
 + resultados + mapa de dónde funciona, en 5 activos y 14 temporalidades. Cómo funciona: repo privado.
+
+Rango Esperado (caja Indicadores n.º 6, `data-open-rango`, 23-dic-2026, EN PRUEBAS): página hecha a mano `herramientas/rango-esperado.html` +
+`assets/js/rango/app.js` + `assets/css/rango.css` (también carga `barreras-coral.css` y `vmc.css`; actualizar sus `?v=`). Piso y techo por plazo, y qué tan
+probable es tocar un precio; NO dice si sube o baja y así debe quedar escrito. Cómo funciona: repo privado.
 
 Marea de Liquidaciones (tarjeta 12, `data-open-marea`, 21-dic-2026, EN PRUEBAS, publicada): página
 hecha a mano `herramientas/marea-de-liquidaciones.html` + `assets/js/marea/app.js` + `assets/css/marea.css` (también carga
