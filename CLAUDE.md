@@ -444,7 +444,7 @@ Está Atrapado, 10 Fuerza de las Monedas), Toro (11 Barreras, 12 Liquidaciones R
 Clases: `.guarida-lista` = terminada; `.guarida-prueba` = en pruebas (aviso + lleva a su caja del Laboratorio; la tarjeta de verdad, con `data-tool`,
 está allá); `.guarida-soon` = solo la caja, falta construirla (primero el diseño, luego lo interno). Los niveles aún NO bloquean de verdad. Prefijos SVG
 nuevos: `gza`…`gzs` + `gzw`. TODO lo que está en pruebas vive DENTRO del
-Laboratorio, en 3 cajas: **Indicadores** (1 Brújula, 2 Barreras, 3 Ojo, 4 VMC, 5 Matrix), **Mapas de liquidación** (1 Zonas de Carnada,
+Laboratorio, en 3 cajas: **Indicadores** (1 Brújula, 2 Barreras, 3 Ojo, 4 VMC, 5 Matrix, 6 Trampas del Océano (ya terminada)), **Mapas de liquidación** (1 Zonas de Carnada,
 2 Marea, 3 Corrientes, 4 Ecosonda, ★ Comparación de mapas = la página `laboratorio-submarino`) e **Historial de pruebas** (lo que NO funcionó, ver abajo). Son pantallas `.guarida-vista` de la misma
 sección, con dirección `/herramientas/rangos#laboratorio`, `#laboratorio-indicadores`, `#laboratorio-mapas`, `#laboratorio-historial` (`guaridaVista`/`guaridaSube` en
 `01-core-01-base.js`). Herramienta nueva: su tarjeta en la caja que toca, y en `TOOLS` de guarida-nav.js, `CAT` del panel y `tools` del paquete
@@ -466,6 +466,10 @@ VMC (tarjeta 9, `data-open-vmc`, 18-dic-2026, SIN descripción por pedido de Jua
 Matrix (tarjeta 10, `data-open-matrix`, 18-dic-2026): página hecha a mano `herramientas/matrix.html` + `assets/js/matrix/app.js` +
 `assets/css/matrix.css` (también carga `barreras-coral.css` y `vmc.css`; actualizar sus `?v=`). Indicador con planes de operación
 + resultados + mapa de dónde funciona, en 5 activos y 14 temporalidades. Cómo funciona: repo privado.
+
+Trampas del Océano (`data-open-trampas`, 23-dic-2026, TERMINADA: `.guarida-lista` dentro de la caja Indicadores): semáforo de rupturas. Página hecha a mano `herramientas/trampas-del-oceano.html` +
+`assets/js/trampas/app.js` + `assets/css/trampas.css` (también carga `barreras-coral.css` y `vmc.css`; actualizar sus `?v=`). Juan: es una AYUDA para no caer en trampas, no una señal de compra o
+venta, y la página NO puede explicar cómo se calcula nada (los textos los manda el servidor). En palabras y dólares, nunca "R". Cómo funciona: repo privado.
 
 **Historial de pruebas (23-dic-2026, pedido de Juan)**: tercera caja DENTRO del Laboratorio, con lo que se probó y no funcionó, para que se entienda por qué. Cada
 estrategia va con su **nombre técnico real** (nunca uno inventado), la etiqueta roja "NO FUNCIONÓ" (clase `.guarida-nofunciono`) y su página con la explicación. Para sumar una:

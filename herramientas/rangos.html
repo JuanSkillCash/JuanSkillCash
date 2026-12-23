@@ -101,7 +101,7 @@
      la ventaja (y el navegador baja el archivo dos veces). supabase-js ya tiene su propio
      preload mas arriba. -->
 <!-- app-modules:preload:start -->
-<link rel="preload" as="script" href="/assets/js/app/01-core-01-base.js?v=0486146e" fetchpriority="low">
+<link rel="preload" as="script" href="/assets/js/app/01-core-01-base.js?v=e18f2d48" fetchpriority="low">
 <link rel="preload" as="script" href="/assets/js/app/01b-core-utils.js?v=bf5d4f11" fetchpriority="low">
 <link rel="preload" as="script" href="/assets/js/app/03b-core-frases.js?v=9c0e7738" fetchpriority="low">
 <link rel="preload" as="script" href="/assets/js/app/04-core-02-buscador.js?v=64d8c8bf" fetchpriority="low">
@@ -113,7 +113,7 @@
 <link rel="preload" as="script" href="/assets/js/app/29-core-06-extras.js?v=45120b61" fetchpriority="low">
 <link rel="preload" as="script" href="/assets/js/app/29c-core-06b-extras.js?v=e62fff8b" fetchpriority="low">
 <link rel="preload" as="script" href="/assets/js/app/29d-core-06c-progreso.js?v=9b1d38a8" fetchpriority="low">
-<link rel="preload" as="script" href="/assets/js/app/29e-guarida3d.js?v=f8c8e45e" fetchpriority="low">
+<link rel="preload" as="script" href="/assets/js/app/29e-guarida3d.js?v=4eb79101" fetchpriority="low">
 <link rel="preload" as="script" href="/assets/js/app/30-core-07-arranque.js?v=15cddd6f" fetchpriority="low">
 <!-- app-modules:preload:end -->
 <link rel="preload" as="script" href="/assets/js/icons.js?v=81aa7291" fetchpriority="low">
@@ -3455,7 +3455,7 @@
             <div class="tool-card-headtitle"><span class="tool-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l5-6 4 3 8-9"/><path d="M15 5h5v5"/><path d="M3 21h18"/></svg></span><h3>Indicadores</h3></div>
             <div class="tool-card-tag g-tag">EN PRUEBAS</div>
           </div>
-          <div class="tool-card-sub">5 INDICADORES</div>
+          <div class="tool-card-sub">6 INDICADORES</div>
           <div class="tool-card-banner tc-holo tl-h2" aria-hidden="true"><svg class="tch-art" viewBox="0 0 400 140" preserveAspectRatio="xMaxYMid slice" focusable="false"><defs>
 <linearGradient id="ginFace" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:color-mix(in srgb,var(--sb-glow) 30%,#0b1226)"/><stop offset=".45" style="stop-color:#0b1328"/><stop offset="1" style="stop-color:#060a18"/></linearGradient>
 <linearGradient id="ginSide" x1="0" y1="0" x2="1" y2="0"><stop offset="0" style="stop-color:#152446"/><stop offset="1" style="stop-color:#050812"/></linearGradient>
@@ -3478,7 +3478,7 @@
 </g>
 <g class="tch-sparks" style="fill:var(--sb-glow)"><circle cx="372" cy="22" r="1.3" opacity=".8"/><circle cx="390" cy="60" r=".9" opacity=".5"/><circle cx="252" cy="108" r="1.1" opacity=".6"/><circle cx="196" cy="16" r=".8" opacity=".45"/></g>
 </svg></div>
-          <p>Brújula del Océano, Barreras de Coral, Ojo del Depredador, VMC y Matrix.</p>
+          <p>Brújula del Océano, Barreras de Coral, Ojo del Depredador, VMC, Matrix y Trampas del Océano.</p>
           <div class="tool-card-btn"><span class="g-on">Entrar →</span><span class="g-off">🚧 En construcción</span></div>
         </button>
         <button type="button" class="tool-card tc-premium guarida-tool guarida-caja" data-guarida-vista="laboratorio-mapas">
@@ -3552,7 +3552,7 @@
       <div class="tool-section-banner">
         <div class="tool-section-banner-text"><div class="tool-section-banner-title">Indicadores</div></div>
       </div>
-      <p class="section-intro-text">Los indicadores que estamos probando antes de darlos por terminados.</p>
+      <p class="section-intro-text">Los indicadores que estamos probando y los que ya pasaron la prueba.</p>
       </div>
       <div class="tool-grid guarida-grid">
         <button type="button" class="tool-card tc-premium guarida-tool" data-tool="brujula" data-open-brujula>
@@ -3743,6 +3743,43 @@
 <g class="tch-sparks" style="fill:var(--sb-glow)"><circle cx="372" cy="22" r="1.3" opacity=".8"/><circle cx="390" cy="60" r=".9" opacity=".5"/><circle cx="252" cy="108" r="1.1" opacity=".6"/><circle cx="196" cy="16" r=".8" opacity=".45"/></g>
 </svg></div>
           <div class="tool-card-btn"><span class="g-on">Probar →</span><span class="g-off">🚧 En construcción</span></div>
+        </button>
+        <button type="button" class="tool-card tc-premium guarida-tool guarida-lista" data-tool="trampas" data-open-trampas>
+          <div class="tool-card-head">
+            <div class="tool-card-num">6</div>
+            <div class="tool-card-headtitle"><span class="tool-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h18" stroke-dasharray="3 3"/><path d="M3 19l5-5 3 2 5-12 2 9 3 3"/></svg></span><h3>Trampas del Océano</h3></div>
+          </div>
+          <div class="tool-card-banner tc-holo tl-h2" aria-hidden="true"><svg class="tch-art" viewBox="0 0 400 140" preserveAspectRatio="xMaxYMid slice" focusable="false"><defs>
+<linearGradient id="gtrFade" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".45" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff"/></linearGradient>
+<mask id="gtrLeft"><rect width="400" height="140" fill="url(#gtrFade)"/></mask>
+<radialGradient id="gtrPool" cx=".5" cy=".5" r=".5"><stop offset="0" style="stop-color:var(--sb-glow);stop-opacity:.55"/><stop offset="1" style="stop-color:var(--sb-glow);stop-opacity:0"/></radialGradient>
+<linearGradient id="gtrT" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:color-mix(in srgb,var(--sb-glow) 55%,#fff)"/><stop offset="1" style="stop-color:color-mix(in srgb,var(--sb-glow) 30%,#0b1a3a)"/></linearGradient>
+<linearGradient id="gtrB" x1="0" y1="0" x2="1" y2="0"><stop offset="0" style="stop-color:#16294f"/><stop offset=".5" style="stop-color:color-mix(in srgb,var(--sb-glow) 34%,#14244a)"/><stop offset="1" style="stop-color:#0a1430"/></linearGradient>
+<linearGradient id="gtrZ" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff2e63" stop-opacity=".42"/><stop offset="1" stop-color="#ff2e63" stop-opacity=".12"/></linearGradient>
+</defs>
+<g class="tch-floor" mask="url(#gtrLeft)" fill="none" style="stroke:var(--sb-glow)" stroke-width=".6">
+<path opacity=".35" d="M0 104H400"/><path opacity=".22" d="M0 116H400"/><path opacity=".14" d="M0 132H400"/>
+<path opacity=".18" d="M310 96 120 140M310 96 210 140M310 96 300 140M310 96 390 140M310 96 480 140M310 96 30 140"/>
+</g>
+<g class="tch-chart" mask="url(#gtrLeft)">
+<path d="M40 46H246" style="stroke:var(--sb-glow)" stroke-width="1.2" stroke-dasharray="5 4" opacity=".9"/>
+<rect x="148" y="20" width="38" height="26" rx="2" fill="url(#gtrZ)" stroke="#ff2e63" stroke-width="1" opacity=".95"/>
+<path d="M0 92 L34 76 L58 84 L86 47 L108 72 L128 62 L154 30 L168 22 L184 52 L206 86 L226 78 L250 98" fill="none" style="stroke:color-mix(in srgb,var(--sb-glow) 72%,#fff)" stroke-width="1.8" stroke-linejoin="round"/>
+<circle cx="168" cy="22" r="3.2" fill="#ff2e63"/><path d="M206 64v14M201 73l5 6 5-6" fill="none" stroke="#ff2e63" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<ellipse class="tch-pool" cx="318" cy="125" rx="74" ry="11" fill="url(#gtrPool)"/>
+<g class="tch-device">
+<path d="M266.1 93.3 271.7 61.7 268.2 89.6ZM269.9 88.2 277.0 57.2 276.2 84.9ZM279.3 83.8 287.1 53.7 288.9 81.4ZM293.1 80.7 300.6 51.3 304.9 79.4ZM309.7 79.1 316.0 50.5 322.3 79.1ZM327.1 79.4 331.4 51.3 338.9 80.7ZM343.1 81.4 344.9 53.7 352.7 83.8ZM355.8 84.9 355.0 57.2 362.1 88.2ZM363.8 89.6 360.3 61.7 365.9 93.3Z" fill="url(#gtrT)" opacity=".72"/>
+<ellipse cx="316" cy="105" rx="56" ry="18" fill="#060d20"/><path d="M260 97a56 18 0 0 0 112 0v8a56 18 0 0 1-112 0z" fill="url(#gtrB)"/>
+<ellipse cx="316" cy="97" rx="56" ry="18" fill="#0b1833" style="stroke:var(--sb-glow)" stroke-width="1"/><ellipse cx="316" cy="97" rx="44" ry="13" fill="#070f24" style="stroke:var(--sb-glow)" stroke-width=".6" stroke-opacity=".5"/>
+<g><path d="M307 40v44M325 34v42" stroke="#9fb3d8" stroke-width="1.2"/><rect x="302" y="50" width="10" height="24" rx="1.5" fill="#00e5a0"/><rect x="320" y="44" width="10" height="24" rx="1.5" fill="#ff2e63"/></g>
+<ellipse cx="316" cy="97" rx="20" ry="5.5" fill="none" style="stroke:var(--sb-glow)" stroke-width="1" opacity=".8"/>
+<path d="M368.9 97.8 363.0 69.7 366.6 102.0ZM364.9 103.6 357.3 74.7 358.2 107.3ZM354.9 108.6 346.7 78.7 344.7 111.3ZM340.2 112.1 332.3 81.4 327.7 113.6ZM322.6 113.9 316.0 82.3 309.4 113.9ZM304.3 113.6 299.7 81.4 291.8 112.1ZM287.3 111.3 285.3 78.7 277.1 108.6ZM273.8 107.3 274.7 74.7 267.1 103.6ZM265.4 102.0 269.0 69.7 263.1 97.8Z" fill="url(#gtrT)"/>
+</g>
+<g class="tch-sparks" style="fill:var(--sb-glow)"><circle cx="372" cy="22" r="1.3" opacity=".8"/><circle cx="390" cy="60" r=".9" opacity=".5"/><circle cx="252" cy="108" r="1.1" opacity=".6"/><circle cx="196" cy="16" r=".8" opacity=".45"/></g>
+</svg></div>
+          <p>Un semáforo que te avisa si una ruptura va en serio o tiene pinta de trampa, antes de que caigas en ella.</p>
+          <div class="tool-card-btn"><span class="g-on">Abrir →</span><span class="g-off">🔒 Muy pronto</span></div>
         </button>
       </div>
       </div>
@@ -4836,9 +4873,9 @@
 
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2"></script>
-<script>window.SKC_PAGE = {"tools": ["panel-guarida", "livechart", "olfato", "journal", "brujula", "barreras", "ojo", "vmc", "matrix", "oro", "carnada", "marea", "corrientes", "ecosonda", "laboratorio"], "categories": ["rangos"], "indicadores": false, "home": false};</script>
+<script>window.SKC_PAGE = {"tools": ["panel-guarida", "livechart", "olfato", "journal", "brujula", "barreras", "ojo", "vmc", "matrix", "trampas", "oro", "carnada", "marea", "corrientes", "ecosonda", "laboratorio"], "categories": ["rangos"], "indicadores": false, "home": false};</script>
 <!-- app-modules:script:start -->
-<script src="/assets/js/app/01-core-01-base.js?v=0486146e"></script>
+<script src="/assets/js/app/01-core-01-base.js?v=e18f2d48"></script>
 <script src="/assets/js/app/01b-core-utils.js?v=bf5d4f11"></script>
 <script src="/assets/js/app/03b-core-frases.js?v=9c0e7738"></script>
 <script src="/assets/js/app/04-core-02-buscador.js?v=64d8c8bf"></script>
@@ -4850,7 +4887,7 @@
 <script src="/assets/js/app/29-core-06-extras.js?v=45120b61"></script>
 <script src="/assets/js/app/29c-core-06b-extras.js?v=e62fff8b"></script>
 <script src="/assets/js/app/29d-core-06c-progreso.js?v=9b1d38a8"></script>
-<script src="/assets/js/app/29e-guarida3d.js?v=f8c8e45e"></script>
+<script src="/assets/js/app/29e-guarida3d.js?v=4eb79101"></script>
 <script src="/assets/js/app/30-core-07-arranque.js?v=15cddd6f"></script>
 <!-- app-modules:script:end -->
 <script>
