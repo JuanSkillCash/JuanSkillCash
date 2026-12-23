@@ -33,6 +33,7 @@ Una portada especial sale en su montón y en el de su mes. No volver a poner pí
 
 - Tres capas SIEMPRE separadas: lo que se ve (solo hechos), la explicación oficial y la teoría. `fuente`: `titular` = lo dice la portada;
   `probable` = hay un artículo de esa edición que encaja; `sin` = no se encontró (y se dice así, no se inventa).
+- **Fuentes que no se enlazan**: páginas que terminan culpando a los judíos ("los Rothschild") o a otra religión. La teoría se puede contar ("una autora de Nueva Zelanda dice…"), sin enlace, y la caja "¿Es de los Rothschild?" aclara de quién es la revista de verdad.
 - **Navidad también va a fondo** (23-dic-2026, pedido de Juan): las 8 llevan `redes` / `internet` cuando en internet se habló de ellas. De 2019, 2021 y 2023 no se encontraron teorías: se dice en `otra_cara`, no se inventan.
 - **La anual va a fondo** (23-dic-2026, pedido de Juan): además de las tres capas lleva las teorías que ya circulan en internet, de TODA la portada y no solo de los personajes.
   Van en su propia caja, diciendo quién las cuenta y con enlace en `fuentes`; si una es falsa, se dice. Los nombres de los líderes los puso la gente, no la revista. Si no se encontró a nadie que hablara de un dibujo, se dice así.
