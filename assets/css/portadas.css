@@ -125,6 +125,37 @@
 .pt-tapa b{display:block;font-size:13.5px;line-height:1.25}.pt-tapa i{font-style:normal;font-size:12px;color:var(--muted)}
 .pt-tapa.on,.pt-tapa:hover{border-color:var(--accent)}
 
+/* comentarios */
+.pt-com{margin-top:18px}
+.pt-bloque-com .pt-com{margin-top:0}
+.pt-com-n{color:var(--muted);font-weight:700}
+.pt-com textarea{display:block;width:100%;box-sizing:border-box;min-height:64px;resize:none;padding:12px 14px;border-radius:12px;background:var(--pt-caja);border:1px solid var(--pt-borde);color:var(--white);font:500 15px/1.5 inherit;font-family:inherit}
+.pt-com textarea::placeholder{color:var(--muted)}
+.pt-com textarea:focus{border-color:var(--accent);outline:none}
+.pt-com-pie{display:flex;align-items:center;justify-content:space-between;margin-top:8px;font-size:12.5px;color:var(--muted)}
+#skcPortadas .pt-com-ok{padding:0 22px;border-color:var(--accent)}
+#skcPortadas .pt-com-ok:disabled{opacity:.55;cursor:default}
+.pt-com-entra,.pt-com-mas{width:100%}
+.pt-com-msg{margin:8px 0 0;font-size:13.5px;font-weight:600;color:var(--muted2)}
+.pt-com-msg:empty{display:none}
+.pt-com-msg.mal{color:var(--red)}
+.pt-com-lista{display:grid;gap:10px;margin-top:14px}
+.pt-bloque-com .pt-com-lista{grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));align-items:start}
+.pt-bloque-com .pt-com-nada,.pt-bloque-com .pt-com-mas{grid-column:1/-1}
+.pt-com-nada{margin:0;font-size:14px;color:var(--muted)}
+.pt-un{padding:12px 15px;border-radius:12px;background:var(--pt-caja);border:1px solid var(--pt-borde);min-width:0}
+.pt-un header{display:flex;flex-wrap:wrap;align-items:center;gap:3px 10px;font-size:14px}
+.pt-un time,.pt-un small{font-size:12.5px;color:var(--muted)}
+.pt-un p{margin:5px 0 0;font-size:14.5px;line-height:1.55;color:var(--muted2);overflow-wrap:anywhere;white-space:pre-line}
+.pt-un footer{display:flex;gap:16px}
+.pt-un.es-oculto{border-style:dashed}
+.pt-com-p{margin-left:auto;padding:4px 11px;border-radius:99px;background:none;border:1px solid color-mix(in srgb,var(--red) 60%,transparent)}
+#skcPortadas .pt-com-p{font-size:12px;font-weight:600}
+.pt-com-l{padding:8px 0 2px;background:none;border:0}
+#skcPortadas .pt-com-l{font-size:12.5px;font-weight:600;color:var(--accent)}
+.pt-recorte i em{position:absolute;right:-5px;top:-3px;min-width:22px;height:22px;box-sizing:border-box;padding:0 6px;border-radius:99px;background:var(--accent);color:#fff;font:800 11.5px/22px 'Poppins',sans-serif}
+:root[data-tono="claro"] .pt-recorte i em{color:var(--bg)}
+
 @media(max-width:1240px){.pt-claves{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:900px){
   .pt-mesa{grid-template-columns:minmax(0,1fr);gap:16px;padding:14px;scroll-margin-top:72px}
@@ -143,6 +174,7 @@
   .pt-b{padding:0 12px}
   .pt-punto{width:10px;height:10px;margin:-5px 0 0 -5px;border-width:1.5px;box-shadow:0 0 0 2px rgba(4,6,18,.55)}
   #skcPortadas .pt-punto.es-clave{width:22px;height:22px;margin:-11px 0 0 -11px;font-size:11px;line-height:19px}
+  .pt-com textarea{font-size:16px} /* con menos, el iPhone acerca la pantalla al escribir */
   .pt-recortes{grid-template-columns:repeat(3,minmax(0,1fr))}
   .pt-hilos{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
   .pt-hilo-b{padding:12px}

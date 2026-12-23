@@ -31,3 +31,12 @@ Comunidad (menú lateral), página `/herramientas/portadas`. Es pública.
 - Los datos (cifras, fechas) llevan su fuente en `fuentes`. No enlazar sitios que regalan la revista.
 - El crédito a la revista y "no son hechos comprobados ni consejos de inversión" (pie de la página) no se quitan.
 - El rojo aquí significa "pista" (círculo e hilo). El voto de cada quien se guarda solo en su navegador (`skc-portada-<fecha>`).
+
+## Comentarios (23-dic-2026, pedido de Juan)
+
+Tabla `portada_comentarios` (`scripts/sql/create_portada_comentarios.sql`; Juan la corre una vez en Supabase). Mientras no exista, la página no
+muestra nada de comentarios. Se comenta una pista (dentro de su panel) o la portada (abajo, "Lo que dice la gente"); el número azul en cada recorte
+es cuántos tiene. Leer es libre, escribir pide cuenta. La página lee con `portada_comentarios_lista()`, que nunca dice de qué cuenta es cada uno.
+Las reglas las pone la base, no la página: sin enlaces, uno cada 15 s y 30 al día; con teléfono queda oculto. Los insultos los marca el Worker de
+noticias (`?action=moderate`) y quedan ocultos "en revisión". El dueño ve los ocultos con borde punteado y puede mostrar, ocultar o borrar.
+Los comentarios se guardan por `id` de pista: si se cambia el `id` de una pista ya publicada, los suyos pierden la etiqueta.

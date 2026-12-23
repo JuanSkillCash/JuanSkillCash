@@ -44,6 +44,7 @@ function armazon(){
       '<div class="pt-caja pt-otra"><h4>La otra cara</h4>' + D.otra_cara.map(t => '<p>' + esc(t) + '</p>').join('') + '</div></section>' +
     '<section class="skc-plate pt-bloque"><h3 class="pt-h">¿Se va a cumplir?</h3><p class="pt-sub">Si la portada de verdad avisa algo, tiene que poder comprobarse. Estas son las predicciones que salen de la teoría, con fecha límite.</p><ul class="pt-predi">' +
       D.predicciones.map(q => '<li class="pt-caja"><span class="pt-estado es-' + esc(q.estado) + '">' + ({ pendiente: 'Pendiente', cumplida: 'Se cumplió', fallida: 'No se cumplió' }[q.estado] || '') + '</span><p>' + esc(q.texto) + '</p><span class="pt-limite">Hasta el ' + fechaCorta(q.limite) + '</span></li>').join('') + '</ul></section>' +
+    '<section class="skc-plate pt-bloque pt-bloque-com" hidden><h3 class="pt-h">Lo que dice la gente<span class="pt-com-n"></span></h3><p class="pt-sub">Cuenta qué ves tú en la portada. Para comentar una pista en especial, ábrela y escribe ahí.</p>' + cajaCom('') + '</section>' +
     '<p class="pt-pie">Esto es una interpretación para pensar y conversar: no son hechos comprobados ni consejos de inversión. Portada © The Economist, mostrada para comentarla; SkillCash no tiene relación con la revista.' +
       (D.fuentes && D.fuentes.length ? '<br>Fuentes: ' + D.fuentes.map(f => '<a href="' + esc(f[1]) + '" target="_blank" rel="noopener noreferrer">' + esc(f[0]) + '</a>').join(' · ') : '') + '</p>';
   const q = s => box.querySelector(s);
@@ -119,7 +120,7 @@ function panelPista(p){
     '<div class="pt-capa-t"><h4>La explicación oficial <em class="es-' + p.fuente + '">' + FUENTE[p.fuente] + '</em></h4><p>' + esc(p.oficial) + '</p></div>' +
     '<div class="pt-capa-t es-teoria"><h4>La teoría</h4><p>' + esc(p.teoria) + '</p></div>' +
     (p.mercado ? '<div class="pt-capa-t"><h4>Ojo de trader</h4><p>' + esc(p.mercado) + '</p></div>' : '') +
-    '<div class="pt-voto" role="group" aria-label="Tu veredicto"><span>¿Tú qué crees?</span><button type="button" data-voto="casualidad" aria-pressed="' + (v === 'casualidad') + '">Casualidad</button><button type="button" data-voto="mensaje" aria-pressed="' + (v === 'mensaje') + '">Mensaje</button></div>';
+    '<div class="pt-voto" role="group" aria-label="Tu veredicto"><span>¿Tú qué crees?</span><button type="button" data-voto="casualidad" aria-pressed="' + (v === 'casualidad') + '">Casualidad</button><button type="button" data-voto="mensaje" aria-pressed="' + (v === 'mensaje') + '">Mensaje</button></div>' + cajaCom(p.id);
 }
 function panelHilo(h){
   el.panel.innerHTML = '<div class="pt-kick">El hilo rojo</div><h2 class="pt-tit">' + esc(h.nombre) + '</h2><div class="pt-capa-t es-teoria"><p>' + esc(h.texto) + '</p></div><div class="pt-pasos">' +
@@ -136,6 +137,7 @@ function pinta(){
   if(!quieto()){ el.panel.classList.remove('entra'); void el.panel.offsetWidth; el.panel.classList.add('entra'); }
   box.querySelectorAll('.pt-recorte,.pt-punto').forEach(b => { b.classList.toggle('on', !!act && b.dataset.pista === act.id); });
   box.querySelectorAll('.pt-recorte').forEach(b => { b.dataset.voto = votos[b.dataset.pista] || ''; });
+  if(com) pintaCom();
   box.querySelectorAll('.pt-hilo-b').forEach(b => b.setAttribute('aria-pressed', String(!!hilo && b.dataset.hilo === hilo.id)));
 }
 function alaVista(){ // si la portada quedo fuera de la pantalla (se toco un recorte o un hilo de mas abajo)
@@ -186,7 +188,8 @@ function enPortada(e){ // tocar cualquier parte del letrero sirve, no solo el pu
 function clic(e){
   const b = e.target.closest('button');
   if(b && box.contains(b)){
-    if(b.dataset.pista){ paraTour(); abre(pista(b.dataset.pista)); }
+    if(b.dataset.c) accionCom(b);
+    else if(b.dataset.pista){ paraTour(); abre(pista(b.dataset.pista)); }
     else if(b.dataset.hilo){ const h = D.hilos.find(x => x.id === b.dataset.hilo); if(hilo === h) completa(); else abreHilo(h); }
     else if(b.dataset.voto){
       if(votos[act.id] === b.dataset.voto) delete votos[act.id]; else votos[act.id] = b.dataset.voto;
@@ -206,15 +209,102 @@ function clic(e){
   }
 }
 function tecla(e){
+  if(e.target.closest('textarea')) return; // escribiendo un comentario
   if(e.key === 'ArrowRight') paso(1); else if(e.key === 'ArrowLeft') paso(-1); else if(e.key === 'Escape' && (act || hilo)) completa(); else return;
   e.preventDefault();
 }
 
+/* ---------- comentarios (scripts/sql/create_portada_comentarios.sql) ----------
+   Una sola lista por portada; se pinta en dos partes: dentro de cada pista (los de esa pista) y abajo (todos). Si la tabla aun no
+   existe en la base, no se muestra nada. Las reglas de verdad (enlaces, limites, quien borra) las pone la base, no esta pagina. */
+const MODERA = 'https://skillcash-noticias.juanchodigital86.workers.dev/?action=moderate', MAX = 400;
+const REGLA = { sin_enlaces: 'No se permiten enlaces en los comentarios.', muy_seguido: 'Vas muy rápido. Espera unos segundos y publica de nuevo.', limite_del_dia: 'Llegaste al máximo de comentarios por hoy.' };
+let com = null, borrador = {}, cuantos = {};
+const comInicio = () => ({ lista: null, estado: 'cargando', uid: currentUser ? currentUser.id : null });
+const esDueno = () => !!currentUser && currentUser.id === 'e4309251-6078-4233-aab3-6ab8d6c624e1'; // solo muestra botones: el permiso lo revisa la base
+const nCom = id => com && com.lista ? com.lista.filter(c => c.pista === id && !c.oculto).length : 0;
+function hace(iso){
+  const m = Math.round((Date.now() - new Date(iso)) / 60000);
+  return m < 1 ? 'ahora' : m < 60 ? 'hace ' + m + ' min' : m < 1440 ? 'hace ' + Math.round(m / 60) + ' h' : m < 43200 ? 'hace ' + Math.round(m / 1440) + ' d' : fechaCorta(iso.slice(0, 10));
+}
+async function cargaCom(){
+  const mia = com = Object.assign(comInicio(), { lista: com && com.portada === D.id ? com.lista : null, portada: D.id });
+  let r;
+  try{ r = await Promise.race([sbClient.rpc('portada_comentarios_lista', { p_portada: D.id }), new Promise((ok, mal) => setTimeout(() => mal(new Error('tarda')), 15000))]); }
+  catch(e){ r = { error: e }; }
+  if(mia !== com) return; // mientras tanto cambio de portada o de cuenta
+  if(r.error || !Array.isArray(r.data)) com.estado = /PGRST202|42883/.test(r.error && r.error.code) ? 'no' : 'falla';
+  else { com.lista = r.data; com.estado = 'ok'; }
+  pintaCom(true);
+}
+const cajaCom = id => '<div class="pt-com" data-com="' + (id || '') + '" hidden><div class="pt-com-form"></div><p class="pt-com-msg" role="status"></p><div class="pt-com-lista"></div></div>';
+function pintaCom(conForm){
+  box.querySelectorAll('.pt-com').forEach(c => {
+    const id = c.dataset.com;
+    c.hidden = com.estado === 'no'; const bl = c.closest('.pt-bloque-com'); if(bl) bl.hidden = c.hidden;
+    if(conForm || !c.querySelector('.pt-com-form').firstChild) formCom(c, id);
+    const l = com.lista && com.lista.filter(x => !id || x.pista === id), caja = c.querySelector('.pt-com-lista');
+    if(!l){ caja.innerHTML = com.estado === 'falla' ? '<p class="pt-com-nada">No se pudieron cargar los comentarios. <button type="button" class="pt-com-l" data-c="otra">Reintentar</button></p>' : '<p class="pt-com-nada">Cargando comentarios…</p>'; return; }
+    const ver = cuantos[id] || (id ? 4 : 8);
+    caja.innerHTML = l.length ? l.slice(0, ver).map(x => unCom(x, id)).join('') + (l.length > ver ? '<button type="button" class="pt-b pt-com-mas" data-c="mas">Ver más comentarios</button>' : '')
+      : '<p class="pt-com-nada">' + (id ? 'Nadie ha comentado esta pista. Empieza tú.' : 'Todavía no hay comentarios. Empieza tú.') + '</p>';
+  });
+  const h = box.querySelector('.pt-com-n'); if(h) h.textContent = com.lista && com.lista.length ? ' (' + com.lista.length + ')' : '';
+  box.querySelectorAll('.pt-recorte').forEach(b => { const n = nCom(b.dataset.pista), i = b.querySelector('i'); i.innerHTML = n ? '<em title="' + n + (n === 1 ? ' comentario' : ' comentarios') + '">' + n + '</em>' : ''; });
+}
+function unCom(x, id){
+  const p = !id && x.pista && pista(x.pista);
+  return '<article class="pt-un' + (x.oculto ? ' es-oculto' : '') + '" data-id="' + esc(x.id) + '"><header><b>' + esc(x.nombre) + '</b><time>' + hace(x.creado) + '</time>' +
+    (p ? '<button type="button" class="pt-com-p" data-pista="' + p.id + '">' + esc(p.nombre) + '</button>' : '') + '</header><p>' + esc(x.texto) + '</p>' +
+    (x.oculto ? '<small>' + (esDueno() ? 'Oculto: solo lo ven tú y quien lo escribió.' : 'En revisión: por ahora solo lo ves tú.') + '</small>' : '') +
+    (x.mio || esDueno() ? '<footer>' + (esDueno() ? '<button type="button" class="pt-com-l" data-c="ver">' + (x.oculto ? 'Mostrar' : 'Ocultar') + '</button>' : '') + '<button type="button" class="pt-com-l" data-c="borra">Borrar</button></footer>' : '') + '</article>';
+}
+function formCom(c, id){
+  const f = c.querySelector('.pt-com-form'), t = borrador[id] || '';
+  f.innerHTML = currentUser
+    ? '<textarea rows="2" maxlength="' + MAX + '" aria-label="Tu comentario" placeholder="' + (id ? '¿Qué ves tú en esta pista?' : '¿Qué crees que quiere decir esta portada?') + '">' + esc(t) + '</textarea><div class="pt-com-pie"><span>' + t.length + '/' + MAX + '</span><button type="button" class="pt-b pt-com-ok" data-c="publica">Publicar</button></div>'
+    : '<button type="button" class="pt-b pt-com-entra" data-c="entra">Inicia sesión para comentar</button>';
+}
+async function moderado(texto){ // si la revision falla o tarda, se publica igual: el dueño siempre puede ocultarlo
+  try{ const r = await skcFetch(MODERA, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text: texto }) }, 6000); return !!(await r.json()).flagged; }
+  catch(e){ return false; }
+}
+async function accionCom(b){
+  const c = b.closest('.pt-com'), id = c.dataset.com, a = b.dataset.c, dice = (t, mal) => { const m = c.querySelector('.pt-com-msg'); m.textContent = t; m.classList.toggle('mal', !!mal); };
+  if(a === 'entra') return openAuthModal();
+  if(a === 'otra') return cargaCom();
+  if(a === 'mas'){ cuantos[id] = (cuantos[id] || (id ? 4 : 8)) + 12; return pintaCom(); }
+  if(a === 'publica'){
+    const ta = c.querySelector('textarea'), texto = ta.value.trim(), de = D.id;
+    if(texto.length < 3) return dice('Escribe al menos unas palabras.', true);
+    b.disabled = true; dice('Publicando…');
+    const oculto = await moderado(texto);
+    let error; try{ ({ error } = await sbClient.from('portada_comentarios').insert({ portada: de, pista: id || null, texto, oculto })); }catch(e){ error = e; }
+    b.disabled = false;
+    if(error){ const k = Object.keys(REGLA).find(x => String(error.message).includes(x)); return dice(k ? REGLA[k] : 'No se pudo publicar. Revisa tu conexión e intenta de nuevo.', true); }
+    delete borrador[id]; if(ta.value.trim() === texto){ ta.value = ''; cuentaLetras(ta); }
+    dice(oculto ? 'Tu comentario quedó en revisión antes de mostrarse.' : '¡Publicado!');
+    return D.id === de ? cargaLista() : null;
+  }
+  const x = com.lista.find(y => y.id === b.closest('.pt-un').dataset.id); if(!x) return;
+  if(a === 'borra' && !confirm('¿Borrar este comentario?')) return;
+  b.disabled = true;
+  const t = sbClient.from('portada_comentarios');
+  let error; try{ ({ error } = await (a === 'borra' ? t.delete() : t.update({ oculto: !x.oculto })).eq('id', x.id)); }catch(e){ error = e; }
+  if(error){ b.disabled = false; return dice('No se pudo. Intenta de nuevo.', true); }
+  cargaLista();
+}
+async function cargaLista(){ // refresca solo la lista, sin tocar lo que la persona este escribiendo
+  const de = D.id; let r; try{ r = await sbClient.rpc('portada_comentarios_lista', { p_portada: de }); }catch(e){ return; }
+  if(D.id === de && !r.error && Array.isArray(r.data)){ com.lista = r.data; com.estado = 'ok'; pintaCom(); }
+}
+function cuentaLetras(ta){ ta.closest('.pt-com').querySelector('.pt-com-pie span').textContent = ta.value.length + '/' + MAX; ta.style.height = 'auto'; ta.style.height = Math.min(220, ta.scrollHeight + 2) + 'px'; }
+
 async function carga(id){
   const d = await pide('/assets/portadas/' + encodeURIComponent(id) + '/datos.json');
   if(tour) paraTour();
-  D = d; act = hilo = null; votos = lee(LL());
-  armazon(); pinta();
+  D = d; act = hilo = null; votos = lee(LL()); borrador = {}; cuantos = {}; com = comInicio();
+  armazon(); pinta(); cargaCom();
   if(indice.length > 1) replaceRoute(history.state, routePathForCategory('portadas') + '#' + D.id);
 }
 window.skcPortadasPinta = async function(donde, inicial){
@@ -224,6 +314,9 @@ window.skcPortadasPinta = async function(donde, inicial){
   if(!primera) return;
   box.addEventListener('click', clic);
   box.addEventListener('keydown', e => { if(e.target.closest('.pt-mesa')) tecla(e); });
+  box.addEventListener('input', e => { if(e.target.matches('.pt-com textarea')){ borrador[e.target.closest('.pt-com').dataset.com] = e.target.value; cuentaLetras(e.target); } });
+  box.addEventListener('focusin', e => { if(tour && !tour.pausado && e.target.matches('.pt-com textarea')) pausa(); }); // el recorrido no le quita la pista a quien esta escribiendo
+  sbClient.auth.onAuthStateChange(() => setTimeout(() => { if((currentUser ? currentUser.id : null) !== com.uid) cargaCom(); }, 0)); // entro o salio de su cuenta
   new ResizeObserver(() => { // cambio de tamano, menu lateral, o volver a mostrarse la pagina
     if(!el.escena || !el.escena.clientWidth || (medida && el.escena.clientWidth === medida.W && el.escena.clientHeight === medida.H)) return;
     mide(); el.lienzo.style.transition = 'none'; camara(hilo ? cajaDe(hilo.ids) : act ? act.zona : null); void el.lienzo.offsetWidth; el.lienzo.style.transition = '';
