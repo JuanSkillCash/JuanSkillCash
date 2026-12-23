@@ -578,6 +578,13 @@ categorías, usar prefijos nuevos para no repetir IDs. En La Guarida reemplazaro
 provisional `.guarida-ph` (sin fotos de tiburones, como pidió Juan); el bloqueo sigue igual. El hover mueve `.tch-device`/`.tch-panel`
 con CSS `transform`: un escalado fijo va en un `<g transform>` ENVOLVENTE, no en ese mismo `<g>`.
 
+**La Guarida simple usa el formato COMPACTO (23-dic-2026, pedido de Juan)**: `[miniatura] [nombre y descripción] [Probar]`, en dos columnas, para ver
+muchas más herramientas sin bajar tanto (antes 312–424 px por tarjeta; ahora ~106–137 en computador). Vale para las secciones por tiburón y las pantallas del
+Laboratorio. Bloque "LA GUARIDA SIMPLE: TARJETAS COMPACTAS" de `app.css`: es SOLO CSS, el HTML de cada tarjeta no cambió (la 3D lo lee) y la miniatura es la
+misma ilustración recortada a su objeto. Reglas: una tarjeta sola o la última de un número impar NO se estira (conserva su media columna); si la tarjeta es
+angosta, el botón baja debajo del texto (se mide la tarjeta, no la pantalla); "En construcción" sale una sola vez, en el botón. Una herramienta nueva: el mismo
+HTML de siempre. NO ponerle `container-type` a la sección `rangos`: dejaría atrapada la 3D, que es `position:fixed`. Las de Zona de Caza y El Banco siguen grandes.
+
 **Revisión final (dic-2026)**: en las tarjetas `.tc-premium` la etiqueta (GRATIS / EN
 CONSTRUCCIÓN) va DEBAJO del título en todas las categorías (antes solo en La Guarida); el título usa
 `cqi` (14,5–16px según el ancho de cada tarjeta); botón anclado abajo; entre 901 y 1150px la
