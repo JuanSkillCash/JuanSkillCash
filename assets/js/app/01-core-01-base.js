@@ -1382,6 +1382,12 @@ document.querySelectorAll('[data-open-matrix]').forEach(btn => btn.addEventListe
   if(!(await guaridaToolAllowed())) return;
   location.href = '/herramientas/matrix';
 }));
+// 22-dic-2026: "Oro Hundido" (Laboratorio, caja Indicadores) = prueba de una estrategia en el oro, pagina propia /herramientas/oro-hundido
+// (codigo en assets/js/oro/). La pagina tiene su propio candado por si alguien entra con el link.
+document.querySelectorAll('[data-open-oro]').forEach(btn => btn.addEventListener('click', async () => {
+  if(!(await guaridaToolAllowed())) return;
+  location.href = '/herramientas/oro-hundido';
+}));
 // dic-2026: "Marea de Liquidaciones" (herramienta 12 de La Guarida) = pagina propia /herramientas/marea-de-liquidaciones
 // (codigo en assets/js/marea/). La pagina tiene su propio candado por si alguien entra con el link.
 document.querySelectorAll('[data-open-marea]').forEach(btn => btn.addEventListener('click', async () => {
