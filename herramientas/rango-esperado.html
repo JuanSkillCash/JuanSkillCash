@@ -20,7 +20,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/css/barreras-coral.css?v=c11f60ff">
 <link rel="stylesheet" href="/assets/css/vmc.css?v=5db0f1bf">
-<link rel="stylesheet" href="/assets/css/rango.css?v=273a0bd5">
+<link rel="stylesheet" href="/assets/css/rango.css?v=a7c1103b">
 <link rel="stylesheet" href="/assets/css/guarida-nav.css?v=76beea58">
 </head>
 <body>
@@ -32,6 +32,10 @@
       <h1>Rango Esperado</h1>
       <span class="bc-pill">EN PRUEBAS</span>
     </div>
+    <nav class="bc-tabs" role="tablist" aria-label="Vista">
+      <button type="button" role="tab" class="bc-tab" data-tab="rango" aria-selected="true">Rango</button>
+      <button type="button" role="tab" class="bc-tab" data-tab="aciertos" aria-selected="false">¿Acertó?</button>
+    </nav>
   </header>
 
   <div class="vm-bar ra-bar">
@@ -42,7 +46,7 @@
 
   <main class="bc-main vm-main">
     <div class="vm-status" id="raEstado" role="status" aria-live="polite">Trayendo el pronóstico…</div>
-    <div class="vm-view">
+    <div class="vm-view" id="raVRango">
       <div id="raTodo" class="vm-view ra-dato" hidden>
         <section class="vm-card ra-hoy">
           <p class="ra-frase" id="raFrase"></p>
@@ -53,7 +57,7 @@
           </div>
           <p class="ra-sub"><b id="raDonde"></b> <span id="raFuera"></span></p>
           <p class="bc-dim ra-chico" id="raPie"></p>
-          <p class="ra-ojo" id="raOjo" hidden></p>
+          <p class="ra-ojo" id="raOjo"><b>Esto no es una señal de compra ni de venta.</b> Solo muestra entre qué precios se suele mover. Que esté cerca del piso no quiere decir que vaya a subir, ni cerca del techo que vaya a bajar.<span id="raOjoC" hidden> Cuando sale una noticia de EE. UU., los plazos de minutos fallan más.</span></p>
         </section>
       </div>
 
@@ -65,7 +69,7 @@
 
       <div class="vm-two ra-dato" hidden>
         <section class="vm-card">
-          <h2>Prueba tu stop, tu objetivo o tu liquidación</h2>
+          <h2>¿Qué tan probable es que toque un precio?</h2>
           <p class="bc-dim ra-chico">Escribe un precio y mira qué tan probable es que lo toque.</p>
           <div class="ra-prueba">
             <label class="ra-in"><span>$</span><input id="raPrecio" type="text" inputmode="decimal" autocomplete="off" aria-label="Precio que quieres probar" placeholder="Tu precio"></label>
@@ -80,27 +84,42 @@
         </section>
       </div>
 
-      <section class="vm-card ra-dato" hidden>
-        <h2>¿Cumple lo que promete?</h2>
-        <p class="ra-sub" id="raProm" style="margin:0 0 10px"></p>
-        <div class="ra-tw"><table class="ra-t" id="raCumple"></table></div>
-        <p class="bc-dim ra-chico"><span id="raCasos"></span> En dorado, los años que se alejaron más de 5 puntos.</p>
-        <h3>En vivo, en el Laboratorio</h3>
-        <p class="bc-dim ra-chico" id="raVivoT"></p>
-        <div class="ra-vs" id="raEnVivo"></div>
-      </section>
-
       <details class="bc-help vm-help">
         <summary>¿Cómo usar el Rango Esperado?</summary>
         <ul>
           <li><b>«8 de cada 10» no es que vaya a subir.</b> Es que 8 de cada 10 veces el precio no se sale de ese piso y ese techo. Nunca dice hacia dónde va.</li>
-          <li><b>Para el stop:</b> si queda dentro del rango, un movimiento normal te puede sacar aunque tengas razón.</li>
-          <li><b>Para el apalancamiento:</b> si tu precio de liquidación cae dentro del rango de 9 de 10, estás arriesgando demasiado para ese plazo.</li>
-          <li><b>Para el objetivo:</b> si queda muy por fuera, le estás pidiendo un movimiento poco común.</li>
+          <li><b>Para qué sirve:</b> para tener una idea de por dónde se puede mover el precio en ese plazo, y de qué sería un movimiento fuera de lo común.</li>
+          <li><b>Para qué no sirve:</b> para decidir si comprar o vender. El piso no es un punto para entrar en long ni el techo uno para entrar en short: el precio puede romper cualquiera de los dos y seguir.</li>
           <li><b>Más seguridad = rango más ancho.</b> El de 5 de 10 es angosto y falla la mitad de las veces: así debe ser.</li>
           <li>Una noticia fuerte puede romper cualquier rango. Eso ya está contado en las veces que falla.</li>
         </ul>
       </details>
+    </div>
+
+    <div class="vm-view" id="raVAciertos" hidden>
+      <section class="vm-card ra-est" hidden>
+        <div class="vm-card-head ra-cab"><h2>¿Acertó el rango?</h2><div class="bc-seg" id="raDe" role="radiogroup" aria-label="De qué monedas"><button type="button" role="radio" data-v="una"></button><button type="button" role="radio" data-v="juntas">Las 12 monedas</button></div></div>
+        <p class="ra-sub" id="raProm" style="margin:0 0 10px"></p>
+        <div class="ra-tw"><table class="ra-t" id="raAcierta"></table></div>
+        <p class="bc-dim ra-chico"><b>Acertó:</b> el precio se quedó todo el plazo entre el piso y el techo. <b>No acertó:</b> se salió, aunque fuera un momento.</p>
+        <p class="bc-dim ra-chico" id="raCasos"></p>
+      </section>
+      <section class="vm-card ra-est" hidden>
+        <h2>Año por año</h2>
+        <p class="bc-dim ra-chico" style="margin:0 0 10px" id="raAnosT"></p>
+        <div class="ra-tw"><table class="ra-t" id="raCumple"></table></div>
+        <p class="bc-dim ra-chico">En dorado, los años que se alejaron más de 5 puntos de lo prometido.</p>
+      </section>
+      <section class="vm-card ra-est" hidden>
+        <h2 id="raVivoH"></h2>
+        <p class="bc-dim ra-chico" id="raVivoT"></p>
+        <div class="ra-vs" id="raEnVivo"></div>
+        <h3 id="raUltT"></h3>
+        <div class="ra-tw" style="margin-top:10px"><table class="ra-t" id="raUlt"></table></div>
+      </section>
+    </div>
+
+    <div class="vm-view">
       <p class="ra-aviso">⚠️ Herramienta de SkillCash en pruebas. Lo que pasó antes no asegura lo que pasará después. No es asesoría financiera.</p>
     </div>
   </main>
@@ -117,7 +136,7 @@
 
 <script src="/assets/js/rapido.js?v=05b34a33"></script>
 <script src="/assets/vendor/lightweight-charts-5.3.0/lightweight-charts.standalone.production.js"></script>
-<script src="/assets/js/rango/app.js?v=2e3f3fa0"></script>
+<script src="/assets/js/rango/app.js?v=0db4e6f2"></script>
 <script src="/assets/js/guarida-nav.js?v=2444b5b0"></script>
 </body>
 </html>

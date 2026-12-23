@@ -57,6 +57,11 @@
 .ra-t tr[data-p]{cursor:pointer}
 .ra-t tr[data-p]:hover td,.ra-t tr.ra-sel td{background:var(--bc-surface-2)}
 .ra-t tr.ra-sel td{color:#fff}
+.ra-t td.ra-si{color:var(--bc-buy)} .ra-t td.ra-no{color:var(--bc-sell)}
+.ra-t tr.ra-tot td{border-top:1px solid var(--bc-border-2);color:#fff;font-weight:600}
+.ra-t tr:is(.ra-tot,.ra-sel) td.ra-si{color:var(--bc-buy)} .ra-t tr:is(.ra-tot,.ra-sel) td.ra-no{color:var(--bc-sell)}
+.ra-t td b{color:#fff} .ra-t td.ra-si b,.ra-t td.ra-no b{color:inherit}
+.ra-cab{flex-wrap:wrap;gap:10px}
 .ra-t td.ra-lejos{color:var(--bc-gold)}
 .ra-vs{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin-top:10px}
 .ra-v{padding:10px 12px;border:1px solid var(--bc-border);border-radius:9px;background:var(--bc-surface);display:grid;grid-template-columns:1fr auto;gap:6px;font-size:13px;color:var(--bc-text-2)}
@@ -66,7 +71,7 @@
 .ra-v i{flex:0 1 8px;height:8px;border-radius:2px}
 .ra-v i.si{background:var(--bc-buy)} .ra-v i.no{background:var(--bc-sell)}
 .ra-app h3{margin:18px 0 0;font-size:14.5px}
-.ra-aviso{margin:0;font-size:12.5px;color:var(--bc-dim);line-height:1.55}
+.ra-aviso{margin:14px 0 0;font-size:12.5px;color:var(--bc-dim);line-height:1.55}
 @media (max-width:900px){.ra-app .vm-two{grid-template-columns:1fr}}
 @media (max-width:720px){
   .ra-bar{padding:10px 12px;gap:10px}
@@ -81,6 +86,11 @@
   .ra-in{max-width:none;flex-basis:100%}
   .ra-chips button{flex:1 1 28%}
   .ra-t th,.ra-t td{padding:9px 9px}
+  #raAcierta{font-size:12px} #raAcierta th,#raAcierta td{padding:9px 4px} #raAcierta th:first-child,#raAcierta td:first-child{padding-left:8px} #raAcierta th:last-child,#raAcierta td:last-child{padding-right:8px}
+  #raAcierta th{white-space:normal;font-size:11px;line-height:1.25;vertical-align:bottom}
+  #raUlt{font-size:12px} #raUlt th,#raUlt td{padding:8px 6px;white-space:normal}
+  .ra-cab .bc-seg{width:100%} .ra-cab .bc-seg button{flex:1;justify-content:center;min-height:38px}
   #raTabla th:last-child,#raTabla td:last-child{display:none} /* la hora ya sale arriba */
 }
+@media (max-width:380px){#raAcierta{font-size:11px;letter-spacing:-.02em} #raAcierta th{font-size:10px} #raAcierta th,#raAcierta td{padding:9px 2px} .ra-app .vm-card{padding:14px 11px}}
 @media (prefers-reduced-motion:reduce){.ra-punto{transition:none}}

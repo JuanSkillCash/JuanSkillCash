@@ -146,24 +146,18 @@ function pintaVivo(){
   $('#raVivo').textContent = usd(v); $('#raPunto').style.left = (pos * 100).toFixed(1) + '%';
   $('#raDonde').textContent = v > b ? 'El precio ya pasó el techo de este rango.' : v < a ? 'El precio ya perdió el piso de este rango.' : pos > .85 ? 'Adentro, cerca del techo.' : pos < .15 ? 'Adentro, cerca del piso.' : 'Adentro del rango.';
 }
-const muestra = si => document.querySelectorAll('.ra-dato').forEach(e => { e.hidden = !si; }); // sin datos de la moneda no se deja a la vista lo de otra
+const muestra = (si, est = si) => { document.querySelectorAll('.ra-dato').forEach(e => { e.hidden = !si; }); document.querySelectorAll('.ra-est').forEach(e => { e.hidden = !est; }); }; // sin datos de la moneda no se deja a la vista lo de otra
 function pinta(){
-  if(!foto()) return; if(!hay(st.p)){ muestra(false); pintaAbanico(); avisos(); RAP.listo(); return; }
+  if(!foto()) return; pintaCumple(); if(!hay(st.p)){ muestra(false, true); pintaAbanico(); avisos(); RAP.listo(); return; }
   const f = base(), [a, b] = banda(), P = f.precio, [nombre, sigla] = MON[st.m], c = esCorto(st.p), min = f === corto();
   $('#raFrase').innerHTML = `En <b>${PLZ[st.p][0]}</b>, ${NIV[st.k][0]} veces ${nombre} se queda <b>todo el tiempo</b> entre estos dos precios:`;
   $('#raPiso').textContent = usd(a); $('#raTecho').textContent = usd(b); $('#raPisoP').textContent = signo((a / P - 1) * 100, c ? 2 : 1); $('#raTechoP').textContent = signo((b / P - 1) * 100, c ? 2 : 1);
   $('#raPie').textContent = `Calculado a las ${hhmm(f.cierre)} con ${sigla} en ${usd(P)}. Se renueva cada ${min ? 'minuto' : 'hora'} y vale hasta ${cuando(pred().hasta)}`;
-  $('#raOjo').hidden = !c; if(c) $('#raOjo').innerHTML = ojoCorto(P, a, b);
+  $('#raOjoC').hidden = !c;
   $('#raFuera').textContent = [ 'La otra mitad de las veces se sale', 'Las otras 2 veces se sale', 'La otra vez se sale', 'Las otras 5 veces se sale' ][st.k] + ' por arriba o por abajo. No dice hacia dónde va.';
   $('#raTabla').innerHTML = '<thead><tr><th>Plazo</th><th>Piso</th><th>Techo</th><th>Se aleja</th><th>Vale hasta</th></tr></thead><tbody>' + plazos().map(p => { const [x, y] = banda(p), P = base(p).precio; return `<tr data-p="${p}"${p === st.p ? ' class="ra-sel"' : ''}><td><button type="button">${PLZ[p][1]}</button></td><td>${usd(x)}</td><td>${usd(y)}</td><td>± ${nf((y / P - 1) * 100, esCorto(p) ? 2 : 1)} %</td><td>${cuando(pred(p).hasta)}</td></tr>`; }).join('') + '</tbody>';
   document.querySelectorAll('.ra-niv').forEach(e => { e.textContent = NIV[st.k][0]; });
-  pintaVivo(); pintaPrueba(); pintaCumple(); pintaAbanico(); avisos(); muestra(true); RAP.listo();
-}
-/* en minutos el movimiento normal es chiquito: se compara con lo que cuesta abrir y cerrar (0,06 % + 0,06 %, la misma comision de la Calculadora de Futuros) */
-const COMISION = .12;
-function ojoCorto(P, a, b){
-  const d = (Math.sqrt(b / a) - 1) * 100, t = PLZ[st.p][1].replace('min', 'minutos'), v = d / COMISION;
-  return `<b>Ojo con la comisión:</b> en ${t}, este rango es de más o menos ${nf(d, 2)} % para cada lado. Abrir y cerrar a mercado cuesta cerca de ${nf(COMISION, 2)} %` + (v < 1.3 ? ': casi todo ese movimiento se va en comisión.' : v < 3 ? ': una buena parte de ese movimiento se va en comisión.' : '.') + ' Y cuando sale una noticia de EE. UU., estos plazos fallan más.';
+  pintaVivo(); pintaPrueba(); pintaAbanico(); avisos(); muestra(true); RAP.listo();
 }
 /* probabilidad de TOCAR un precio: se lee entre los puntos que entrega el servidor */
 function toca(p, x){
@@ -183,14 +177,24 @@ function pintaPrueba(){
   caja.innerHTML = `<p class="ra-prob"><b>${cien(p)}</b> de cada 100 veces ${MON[st.m][1]} <b>toca ${usd(x)}</b> (${signo((x / P - 1) * 100, Math.abs(x / P - 1) < .01 ? 2 : 1)}) en ${PLZ[st.p][0]}.</p><p class="ra-lec">${txt}</p><div class="ra-barras">` +
     plazos().map(q => { const z = toca(q, x); return `<div class="ra-b${q === st.p ? ' ra-sel' : ''}"><span>${PLZ[q][1]}</span><i><u style="width:${Math.max(1, z * 100).toFixed(1)}%"></u></i><b>${z < .01 ? '&lt;1' : nf(z * 100)}</b></div>`; }).join('') + '</div><p class="bc-dim ra-chico">Veces de cada 100 que lo toca en cada plazo, aunque después se devuelva.</p>';
 }
+/* pestaña "¿Acertó?": cuantos pronosticos hizo en cada plazo, cuantos acertaron y cuantos no; año por año; y los que va haciendo en vivo */
+let de = 'una';
 function pintaCumple(){
-  const f = foto(), E = f.estudio, V = f.vivo, ps = ORDEN.filter(p => E.plazos[p]), anos = [...new Set(ps.flatMap(p => Object.keys(E.plazos[p].anos)))].sort(), k = st.k, prom = NIV[k][1], c = esMin(st.p);
-  $('#raProm').innerHTML = `Promete <b>${NIV[k][0]}</b>. Esto es lo que cumplió, de cada 100 pronósticos:`;
-  $('#raCumple').innerHTML = `<thead><tr><th>Plazo</th><th>Total</th>${anos.map(y => `<th>${y}</th>`).join('')}</tr></thead><tbody>` + ps.map(p => { const x = E.plazos[p]; return `<tr${p === st.p ? ' class="ra-sel"' : ''}><td>${PLZ[p][1]}</td><td><b>${nf(x.ok[k], 1)}</b></td>${anos.map(y => { const v = x.anos[y]; return v ? `<td class="${Math.abs(v[k] - prom) > 5 ? 'ra-lejos' : ''}">${nf(v[k])}</td>` : '<td>–</td>'; }).join('')}</tr>`; }).join('') + '</tbody>';
-  $('#raCasos').textContent = `${nf(E.plazos[st.p].n)} pronósticos de ${PLZ[st.p][1].replace('min', 'minutos')}, uno cada ${c ? '7 minutos' : 'hora'} desde ${new Date(c ? E.desdeC : E.desde).toLocaleDateString('es', { month: 'long', year: 'numeric', timeZone: 'UTC' })}, hechos solo con lo que se sabía en ese momento.`;
-  $('#raVivoT').textContent = V ? `Pronósticos hechos en vivo desde el ${fcorta(c && V.desdeC || V.desde || V.desdeC)}: uno cada cuarto de hora en los plazos de hasta 1 hora y uno cada hora en los demás. Se califican solos cuando se cumple el plazo. Un solo movimiento fuerte puede dañar varios seguidos: hay que mirarlos con semanas de datos.` : 'El registro en vivo empieza con el próximo pronóstico.';
+  const f = foto(), E = f.estudio, V = f.vivo, J = f.juntas, ps = ORDEN.filter(p => E.plazos[p]), anos = [...new Set(ps.flatMap(p => Object.keys(E.plazos[p].anos)))].sort(), k = st.k, prom = NIV[k][1], nombre = MON[st.m][0], tr = p => p === st.p ? ' class="ra-sel"' : '';
+  const g = $('#raDe'); g.hidden = !J; g.children[0].textContent = nombre; [...g.children].forEach(b => { const x = b.dataset.v === (J ? de : 'una'); b.setAttribute('aria-checked', String(x)); b.tabIndex = x ? 0 : -1; });
+  const O = J && de === 'juntas' ? J : E.plazos, si = p => O[p].si ? O[p].si[k] : Math.round(O[p].n * O[p].ok[k] / 100), fila = (t, n, a, c = '') => `<tr${c}><td>${t}</td><td>${nf(n)}</td><td class="ra-si">${nf(a)}</td><td class="ra-no">${nf(n - a)}</td><td><b>${nf(100 * a / n, 1)}</b></td></tr>`, suma = fn => ps.reduce((z, p) => z + fn(p), 0);
+  $('#raProm').innerHTML = `Este rango promete acertar <b>${NIV[k][0]}</b> veces. Esto fue lo que pasó:`;
+  $('#raAcierta').innerHTML = '<thead><tr><th>Plazo</th><th>Pronósticos</th><th>Acertó</th><th>No acertó</th><th>De cada 100</th></tr></thead><tbody>' + ps.map(p => fila(PLZ[p][1], O[p].n, si(p), tr(p))).join('') + fila('Todos', suma(p => O[p].n), suma(si), ' class="ra-tot"') + '</tbody>';
+  const mes = t => new Date(t).toLocaleDateString('es', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+  $('#raCasos').textContent = (O === J ? 'Hasta 1 hora: un pronóstico cada 7 minutos, desde enero de 2022. De 4 a 24 horas: uno cada hora, desde enero de 2020. Las monedas más nuevas empiezan después.' : `Hasta 1 hora: un pronóstico cada 7 minutos, desde ${mes(E.desdeC)}. De 4 a 24 horas: uno cada hora, desde ${mes(E.desde)}.`) + ' Es una prueba con precios que ya pasaron, y cada pronóstico usa solo lo que se sabía en ese momento. Como son tan seguidos, muchos se cruzan entre sí.';
+  $('#raAnosT').textContent = `${nombre}: cuántos acertó de cada 100. Lo prometido es ${nf(prom)}.`;
+  $('#raCumple').innerHTML = `<thead><tr><th>Plazo</th>${anos.map(y => `<th>${y}</th>`).join('')}</tr></thead><tbody>` + ps.map(p => `<tr${tr(p)}><td>${PLZ[p][1]}</td>${anos.map(y => { const v = E.plazos[p].anos[y]; return v ? `<td class="${Math.abs(v[k] - prom) > 5 ? 'ra-lejos' : ''}">${nf(v[k])}</td>` : '<td>–</td>'; }).join('')}</tr>`).join('') + '</tbody>';
+  $('#raVivoH').textContent = `En vivo, en el Laboratorio: ${nombre}`;
+  $('#raVivoT').textContent = V ? `Pronósticos hechos de verdad desde el ${fcorta(esMin(st.p) && V.desdeC || V.desde || V.desdeC)}: uno cada cuarto de hora en los plazos de hasta 1 hora y uno cada hora en los demás. Se califican solos cuando se cumple el plazo. Un solo movimiento fuerte puede dañar varios seguidos: hay que mirarlos con semanas de datos.` : 'El registro en vivo empieza con el próximo pronóstico.';
   $('#raEnVivo').innerHTML = V ? ps.map(p => { const c = V.cuenta[p] || { n: 0, ok: [0, 0, 0, 0] }, u = (V.ult[p] || []).slice(-24);
-    return `<div class="ra-v${p === st.p ? ' ra-sel' : ''}"><span>${PLZ[p][1]}</span><b>${c.n ? `${nf(c.ok[k])} de ${nf(c.n)}` : 'esperando'}</b><em>${u.map(z => `<i class="${z[2][k] ? 'si' : 'no'}" title="${cuando(z[0])}: ${z[2][k] ? 'se quedó adentro' : 'se salió'} (${usd(z[3])} a ${usd(z[4])})"></i>`).join('')}</em></div>`; }).join('') : '';
+    return `<div class="ra-v${p === st.p ? ' ra-sel' : ''}"><span>${PLZ[p][1]}</span><b>${c.n ? `${nf(c.ok[k])} de ${nf(c.n)}` : 'esperando'}</b><em>${u.map(z => `<i class="${z[2][k] ? 'si' : 'no'}" title="${cuando(z[0])}: ${z[2][k] ? 'acertó' : 'no acertó'}"></i>`).join('')}</em></div>`; }).join('') : '';
+  const u = (V && V.ult[st.p] || []).slice(-12).reverse(); $('#raUltT').textContent = u.length ? `Los últimos de ${PLZ[st.p][1].replace('min', 'minutos')}` : ''; $('#raUlt').parentElement.hidden = !u.length;
+  $('#raUlt').innerHTML = '<thead><tr><th>Se hizo</th><th>Precio</th><th>Se movió entre</th><th>¿Acertó?</th></tr></thead><tbody>' + u.map(z => `<tr><td>${cuando(z[0]).replace(/\s([ap])\.\s?m\./, '\u00a0$1.\u00a0m.')}</td><td>${usd(z[1])}</td><td>${usd(z[3])} y ${usd(z[4])}</td><td class="${z[2][k] ? 'ra-si' : 'ra-no'}"><b>${z[2][k] ? 'Sí' : 'No'}</b></td></tr>`).join('') + '</tbody>';
 }
 
 /* ------------------------------------------------ controles ------------------------------------------------ */
@@ -207,6 +211,8 @@ function cambio(nuevas, otra){
   if(otra){ if(lTuyo){ velas.removePriceLine(lTuyo); lTuyo = null; } if(!datos()){ muestra(false); avisa(`Trayendo el pronóstico de ${MON[st.m][0]}…`); } }
   ponPrecio(); chips(); if(datos()) pinta(); if(nuevas) traeVelas(true); else encuadra(); if(otra) abre(); else if(faltaCorto()) pideCorto();
 }
+$('#raDe').addEventListener('click', e => { const b = e.target.closest('button'); if(b && foto()){ de = b.dataset.v; pintaCumple(); } });
+document.querySelectorAll('.bc-tab').forEach(b => b.addEventListener('click', () => { const t = b.dataset.tab; document.querySelectorAll('.bc-tab').forEach(x => x.setAttribute('aria-selected', String(x === b))); $('#raVRango').hidden = t !== 'rango'; $('#raVAciertos').hidden = t !== 'aciertos'; if(t === 'rango') requestAnimationFrame(encuadra); }));
 const inp = $('#raPrecio'), ponPrecio = () => { const x = st.x[st.m]; inp.value = x > 0 ? x.toLocaleString('es-CO', { maximumFractionDigits: 6 }) : ''; };
 let espera = 0;
 inp.addEventListener('input', () => { clearTimeout(espera); espera = setTimeout(() => { const P = base() && base().precio, x = lee(inp.value, P); st.x[st.m] = x > 0 && P && x > P / 20 && x < P * 20 ? x : 0; guarda(); if(hay(st.p)) pintaPrueba(); }, 250); });

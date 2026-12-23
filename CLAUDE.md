@@ -473,7 +473,8 @@ venta, y la página NO puede explicar cómo se calcula nada (los textos los mand
 
 Rango Esperado (caja Indicadores n.º 7, `data-open-rango`, 23-dic-2026, EN PRUEBAS): página hecha a mano `herramientas/rango-esperado.html` +
 `assets/js/rango/app.js` + `assets/css/rango.css` (también carga `barreras-coral.css` y `vmc.css`; actualizar sus `?v=`). Piso y techo por plazo, y qué tan
-probable es tocar un precio; NO dice si sube o baja y así debe quedar escrito. Cómo funciona: repo privado.
+probable es tocar un precio; NO dice si sube o baja y así debe quedar escrito. Es SOLO informativo (Juan, 23-dic-2026): da una idea de por dónde se va a mover el precio; no es para operar ni una señal de long/short, y no
+lleva textos de stop, apalancamiento, objetivo ni comisión. Cómo funciona: repo privado.
 
 **Historial de pruebas (23-dic-2026, pedido de Juan)**: tercera caja DENTRO del Laboratorio, con lo que se probó y no funcionó, para que se entienda por qué. Cada
 estrategia va con su **nombre técnico real** (nunca uno inventado), la etiqueta roja "NO FUNCIONÓ" (clase `.guarida-nofunciono`) y su página con la explicación. Para sumar una:
