@@ -1,0 +1,325 @@
+{
+ "id": "2026-06-27",
+ "titulo": "La cabeza que sigue prendida",
+ "edicion": "Edición semanal",
+ "fecha": "27 de junio al 3 de julio de 2026",
+ "imagen": "/assets/portadas/2026-06-27/portada.webp",
+ "ancho": 600,
+ "alto": 801,
+ "entrada": "Le cortaron la cabeza a un robot y la clavaron en una lanza. Fíjate bien en las luces: no está apagado.",
+ "pistas": [
+  {
+   "id": "lanza",
+   "nombre": "La punta de lanza",
+   "zona": [
+    0.5,
+    0.2896,
+    0.0433,
+    0.0599
+   ],
+   "ve": "La cabeza del robot está clavada en una lanza. La punta sale por arriba.",
+   "oficial": "La edición habla del enojo de la gente contra la inteligencia artificial.",
+   "fuente": "titular",
+   "teoria": "Así se mostraban las cabezas de los reyes en las revoluciones: en la plaza, para que todos las vieran. Pero la que está ahí es la de la máquina. Los reyes no salen en la foto.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.5,
+    0.2797
+   ],
+   "recorte": [
+    0.5,
+    0.2934,
+    0.0733
+   ]
+  },
+  {
+   "id": "titular",
+   "nombre": "Robots contra votantes",
+   "zona": [
+    0.2067,
+    0.2871,
+    0.1733,
+    0.0624
+   ],
+   "ve": "«Bots meet voters»: los robots se encuentran con los votantes.",
+   "oficial": "La revista dice que la inteligencia artificial se volvió un tema de elecciones, y que mucha gente la quiere frenar.",
+   "fuente": "titular",
+   "teoria": "Suena como «el chico conoce a la chica», el comienzo de una película de amor. Y debajo hay una cabeza cortada. Es una historia de amor que terminó muy mal, y rapidísimo.",
+   "sospecha": 4,
+   "punto": [
+    0.2967,
+    0.3171
+   ],
+   "recorte": [
+    0.2067,
+    0.2871,
+    0.1667
+   ]
+  },
+  {
+   "id": "ojos",
+   "nombre": "Los ojos siguen prendidos",
+   "zona": [
+    0.4717,
+    0.5556,
+    0.17,
+    0.0724
+   ],
+   "ve": "Los dos ojos brillan en rojo, como un círculo cargando.",
+   "oficial": "Es el diseño del robot.",
+   "fuente": "probable",
+   "teoria": "Le cortaron la cabeza y sigue encendido. La gente cree que ganó, y la máquina todavía los está mirando. A lo mejor ese círculo rojo quiere decir que apenas está cargando.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.47,
+    0.5868
+   ],
+   "recorte": [
+    0.5633,
+    0.5368,
+    0.08
+   ]
+  },
+  {
+   "id": "cables",
+   "nombre": "Las lucecitas verdes",
+   "zona": [
+    0.5867,
+    0.824,
+    0.11,
+    0.0799
+   ],
+   "ve": "Del cuello cuelgan cables. Hay unas luces verdes, pequeñas, prendidas.",
+   "oficial": "No encontré una explicación para este detalle.",
+   "fuente": "sin",
+   "teoria": "En cualquier aparato la luz verde quiere decir que funciona. Está cortado y conectado al mismo tiempo. El cuerpo ya no está, pero la señal sigue saliendo por algún lado.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.6,
+    0.8489
+   ],
+   "recorte": [
+    0.5833,
+    0.824,
+    0.09
+   ]
+  },
+  {
+   "id": "lagrima",
+   "nombre": "La lágrima negra",
+   "zona": [
+    0.5767,
+    0.6242,
+    0.0433,
+    0.0674
+   ],
+   "ve": "De un ojo le baja un líquido negro.",
+   "oficial": "Puede ser aceite.",
+   "fuente": "probable",
+   "teoria": "Parece que llora. Es el truco más viejo: que te dé lástima el que ibas a apagar. Un mes y medio después la revista preguntó si estas máquinas podrían llegar a sentir.",
+   "sospecha": 5,
+   "punto": [
+    0.5833,
+    0.6492
+   ]
+  },
+  {
+   "id": "dientes",
+   "nombre": "Los dientes",
+   "zona": [
+    0.5133,
+    0.6929,
+    0.0833,
+    0.04
+   ],
+   "ve": "Tiene dientes, y entre los dientes hay luces rojas.",
+   "oficial": "Es parte de la cabeza.",
+   "fuente": "probable",
+   "teoria": "Un robot no come. Si le pusieron dientes, es para que lo sientas como un animal que muerde. O como una calavera: mírale la nariz.",
+   "sospecha": 3,
+   "punto": [
+    0.5133,
+    0.7179
+   ]
+  },
+  {
+   "id": "costuras",
+   "nombre": "Las costuras",
+   "zona": [
+    0.4367,
+    0.4057,
+    0.1,
+    0.0499
+   ],
+   "ve": "La cabeza está llena de rayas, tornillos y golpes.",
+   "oficial": "Es una máquina armada por partes.",
+   "fuente": "probable",
+   "teoria": "Parece cosida, como el monstruo de Frankenstein. En ese libro el malo no era el monstruo. Era el que lo hizo y después no se hizo cargo.",
+   "sospecha": 4,
+   "punto": [
+    0.4367,
+    0.397
+   ]
+  },
+  {
+   "id": "palo",
+   "nombre": "¿Quién sostiene el palo?",
+   "zona": [
+    0.5,
+    0.9238,
+    0.04,
+    0.0699
+   ],
+   "ve": "El palo sigue hacia abajo y se sale de la portada.",
+   "oficial": "No encontré una explicación para este detalle.",
+   "fuente": "sin",
+   "teoria": "No se ve la mano. Puede ser un pueblo enojado. O puede ser otra empresa a la que le conviene que cambien de robot.",
+   "sospecha": 5,
+   "clave": true
+  },
+  {
+   "id": "bajada",
+   "nombre": "El manual",
+   "zona": [
+    0.8733,
+    0.7403,
+    0.1033,
+    0.0674
+   ],
+   "ve": "La bajada dice: «How to deal with the AI backlash», cómo manejar el rechazo a la inteligencia artificial.",
+   "oficial": "El artículo propone cuatro formas para que la gente la acepte.",
+   "fuente": "titular",
+   "teoria": "No pregunta si la gente tiene razón. Pregunta cómo se maneja a la gente. Lee la frase otra vez pensando en quién la escribe y para quién.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.8733,
+    0.8215
+   ],
+   "recorte": [
+    0.8733,
+    0.7403,
+    0.1067
+   ]
+  },
+  {
+   "id": "trumpista",
+   "nombre": "El giro de América Latina",
+   "zona": [
+    0.655,
+    0.0549,
+    0.155,
+    0.0212
+   ],
+   "ve": "El primer titular: «Latin America’s Trumpy turn», el giro trumpista de América Latina.",
+   "oficial": "Seis días antes, Abelardo de la Espriella le ganó por menos de un punto a Iván Cepeda en Colombia.",
+   "fuente": "titular",
+   "teoria": "Aquí estamos nosotros, en letra pequeña. Un país entero se decidió por menos de un punto y para ellos fue un renglón.",
+   "sospecha": 4,
+   "punto": [
+    0.8267,
+    0.0549
+   ],
+   "recorte": [
+    0.6033,
+    0.0549,
+    0.09
+   ]
+  },
+  {
+   "id": "estudiantes",
+   "nombre": "Los estudiantes, más lentos",
+   "zona": [
+    0.6167,
+    0.1199,
+    0.1167,
+    0.0212
+   ],
+   "ve": "El tercer titular: «Students get dimmer», los estudiantes se vuelven menos brillantes.",
+   "oficial": "Habla de los malos resultados en los colegios.",
+   "fuente": "titular",
+   "teoria": "Lo repitieron casi igual el 12 de septiembre. La máquina aprende y el estudiante se apaga. «Dimmer» también es el botón que baja la luz.",
+   "sospecha": 4,
+   "punto": [
+    0.7433,
+    0.1199
+   ],
+   "recorte": [
+    0.5967,
+    0.1199,
+    0.0833
+   ]
+  }
+ ],
+ "hilos": [
+  {
+   "id": "viva",
+   "nombre": "No está muerto",
+   "ids": [
+    "ojos",
+    "cables",
+    "lagrima"
+   ],
+   "texto": "Los ojos prendidos, las luces verdes y una lágrima. Para estar muerto, hace muchas cosas."
+  },
+  {
+   "id": "mano",
+   "nombre": "La mano que no se ve",
+   "ids": [
+    "lanza",
+    "palo",
+    "bajada"
+   ],
+   "texto": "Una cabeza, un palo sin dueño y un manual para calmar a la gente."
+  },
+  {
+   "id": "miedo",
+   "nombre": "Hecho para asustar",
+   "ids": [
+    "dientes",
+    "costuras",
+    "titular"
+   ],
+   "texto": "Dientes, costuras y un título de película."
+  }
+ ],
+ "teoria": [
+  [
+   "La plaza",
+   "Una cabeza en una lanza. Es el símbolo más viejo de una revolución."
+  ],
+  [
+   "El detalle",
+   "Los ojos brillan, hay luces verdes en los cables y le baja una lágrima. La cabeza está cortada y encendida."
+  ],
+  [
+   "El manual",
+   "El artículo explica cómo lograr que la gente acepte la inteligencia artificial."
+  ],
+  [
+   "El mensaje",
+   "La teoría sería esta: le van a dar a la gente una cabeza para que se calme. Una empresa castigada, un robot apagado, una ley con foto. Y por debajo los cables siguen conectados."
+  ]
+ ],
+ "otra_cara": [
+  "Para ser justos: mucha gente tiene razones serias para estar molesta, como el trabajo o el precio de la luz, y la revista las reconoce. También hay médicos y profesores a los que la inteligencia artificial ya les ayuda.",
+  "Las luces y los cables pueden ser solo el gusto del ilustrador por los detalles."
+ ],
+ "fuentes": [
+  [
+   "Las cuatro ideas de la revista",
+   "https://medium.com/@bhutan101/bots-meet-voters-the-economists-4-strategies-to-win-public-buy-in-for-ai-bc12a63ea0c3"
+  ],
+  [
+   "Las protestas contra los centros de datos",
+   "https://aiweekly.co/alerts/economist-ai-data-center-protests-have-scuppered-nearly-100bn"
+  ],
+  [
+   "Las elecciones en Colombia",
+   "https://es.wikipedia.org/wiki/Elecciones_presidenciales_de_Colombia_de_2026"
+  ]
+ ]
+}

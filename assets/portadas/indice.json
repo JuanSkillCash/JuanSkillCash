@@ -209,5 +209,37 @@
   "fecha": "4 al 10 de julio de 2026",
   "imagen": "/assets/portadas/2026-07-04/portada.webp",
   "pistas": 11
+ },
+ {
+  "id": "2026-06-27",
+  "titulo": "La cabeza que sigue prendida",
+  "edicion": "Edición semanal",
+  "fecha": "27 de junio al 3 de julio de 2026",
+  "imagen": "/assets/portadas/2026-06-27/portada.webp",
+  "pistas": 11
+ },
+ {
+  "id": "2026-06-20",
+  "titulo": "El águila que cazó un ratón",
+  "edicion": "Edición semanal",
+  "fecha": "20 al 26 de junio de 2026",
+  "imagen": "/assets/portadas/2026-06-20/portada.webp",
+  "pistas": 11
+ },
+ {
+  "id": "2026-06-13",
+  "titulo": "La final escondida",
+  "edicion": "Edición semanal",
+  "fecha": "13 al 19 de junio de 2026",
+  "imagen": "/assets/portadas/2026-06-13/portada.webp",
+  "pistas": 11
+ },
+ {
+  "id": "2026-06-06",
+  "titulo": "La revolución en calcomanías",
+  "edicion": "Edición semanal",
+  "fecha": "6 al 12 de junio de 2026",
+  "imagen": "/assets/portadas/2026-06-06/portada.webp",
+  "pistas": 11
  }
 ]
