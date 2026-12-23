@@ -29,7 +29,7 @@ export function leerHerramientas() {
   const uno = (el, s, est, extra) => { const nombre = txt(el, 'h3'); let desc = [...el.children].filter(c => c.tagName === 'P' && !c.classList.contains('g-nota')).map(c => c.textContent.trim().replace(/\s+/g, ' ')).join(' '); if (/^Indicador XX/i.test(desc)) desc = ''; return { id: s + ':' + norm(nombre).replace(/[^a-z0-9]+/g, '-'), s, nombre, num: txt(el, '.tool-card-num'), desc, real: est, ...extra }; };
   for (const s of SECTORES) { if (s.id === 'lab') continue; const g = document.getElementById(s.gz); if (!g) continue;
     for (const el of g.querySelectorAll('.guarida-tool')) { if (el.classList.contains('guarida-lista')) out.push(uno(el, s.id, 'lista', { abre: el })); else if (el.classList.contains('guarida-prueba')) { const n = norm(txt(el, 'h3')), v = lab.find(x => norm(txt(x, 'h3')) === n); out.push(uno(el, s.id, 'pruebas', { abre: v || null })); } else out.push(uno(el, s.id, 'construir', { abre: null })); } }
-  for (const el of lab) out.push(uno(el, 'lab', 'pruebas', { abre: el })); return out;
+  for (const el of lab) out.push(uno(el, 'lab', el.classList.contains('guarida-lista') ? 'lista' : 'pruebas', { abre: el })); return out;
 }
 // Edificio de la foto que ocupa cada sector (0..1 desde arriba a la izquierda), tamaño de su zona de luz y acercamiento de su camara
 const e = (x, y, rx, ry, cx, cy, z, lado) => ({ x, y, rx, ry, cx, cy, z, lado });
