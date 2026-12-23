@@ -248,6 +248,7 @@ async function loadSidebarIdentityStats(){
 /* ---- Fase 3: marco de la foto segun el rango (foto del menu lateral + boton de cuenta de arriba).
    -1 = sin rango / sin sesion: quita el marco. Colores en app.css ([data-skc-rank]). ---- */
 function skcApplyRankFrame(idx){
+  if(idx >= 0 || currentUser || window.skcAuthDone) skcGuaridaCandados(idx); // al cargar llega un -1 antes de saber quien entro
   ['sbIdentityAvatar', 'accountMiniBtn'].forEach(id => {
     const el = document.getElementById(id);
     if(!el) return;
@@ -413,5 +414,71 @@ function skcPreguntaAviso(){ // la llaman Tu Rango y La Guarida cada vez que se 
     const lista = step.querySelector('.rank-step-tools');
     if(lista) lista.replaceChildren(...[...document.querySelectorAll('.gz[data-rango="' + step.dataset.rank + '"] .guarida-tool h3')].map(h => Object.assign(document.createElement('li'), { textContent: h.textContent })));
   });
-  if(document.querySelector('.gz-tib')) skcPideNado(); // los de La Guarida simple vienen en el HTML
+})();
+
+/* la lupita del Historial de pruebas (Juan, 23-dic-2026): cada palabra escrita tiene que estar en la tarjeta, sin importar tildes ni mayusculas */
+(function skcWireHistorial(){
+  const inp = document.getElementById('histBusca'), lista = document.getElementById('histLista'), nada = document.getElementById('histNada');
+  if(!inp || !lista) return;
+  const plano = t => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  const filtra = () => {
+    const pal = plano(inp.value).split(/\s+/).filter(Boolean); let n = 0;
+    lista.querySelectorAll('.guarida-tool').forEach(t => {
+      const txt = plano([...t.querySelectorAll('h3, .tool-card-sub, p')].map(e => e.textContent).join(' ')), va = pal.every(w => txt.includes(w));
+      t.hidden = !va; if(va) n++;
+    });
+    nada.hidden = n > 0; nada.textContent = n ? '' : 'No hay ninguna prueba con «' + inp.value.trim() + '».';
+  };
+  inp.addEventListener('input', filtra);
+  inp.addEventListener('keydown', e => { if(e.key === 'Escape'){ e.stopPropagation(); inp.value = ''; filtra(); inp.blur(); } });
+})();
+
+/* ===================== candados de La Guarida simple (Juan, 23-dic-2026) =====================
+   "Si no tienes el nivel, un vidrio encima o un candado, igual que se pueda leer lo que es cada cosa". El tiburon de cada tarjeta sale de su
+   <section class="gz" data-rango>; sin data-rango = gratis. Es SOLO de la tarjeta: los permisos de cada herramienta siguen donde siempre
+   (WIP_* en 01-core-01-base.js y el servidor). El dueño y los probadores son siempre Megalodon: para ver los candados tienen "Ver como". */
+let skcGuaridaNivel = null, skcGuaridaComo = null; // el tiburon de la persona (null = aun no se sabe) y el que esta mirando con "Ver como"
+function skcGuaridaCandados(idx){
+  const caja = document.getElementById('guaridaTodas');
+  if(!caja) return;
+  if(idx !== undefined){
+    skcGuaridaNivel = idx;
+    try{ localStorage.setItem('skc-guarida-nivel', String(idx)); }catch(e){} // para pintarlos de una vez la proxima
+    const como = caja.parentNode.querySelector('.gd-como');
+    if(como){ como.hidden = !(skcProgressCache && skcProgressCache.isAlfaFixed && currentUser); if(como.hidden) skcGuaridaComo = null; }
+  }
+  const mio = skcGuaridaComo === null ? skcGuaridaNivel : skcGuaridaComo;
+  caja.querySelectorAll('.gz[data-rango]').forEach(z => {
+    const cerrado = mio !== null && mio < SKC_RANKS.findIndex(r => r.id === z.dataset.rango);
+    z.querySelectorAll('.guarida-tool').forEach(t => t.classList.toggle('g-cerrada', cerrado));
+  });
+}
+(function skcWireGuarida(){
+  const caja = document.getElementById('guaridaTodas');
+  if(!caja) return;
+  const candado = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2.4"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+  caja.querySelectorAll('.gz:not(#gz-laboratorio) .guarida-tool').forEach(t => {
+    const r = SKC_RANKS.find(x => x.id === t.closest('.gz').dataset.rango), cab = t.querySelector('.tool-card-head'), btn = t.querySelector('.tool-card-btn');
+    // la etiqueta debajo del nombre dice de que tiburon es ("En construccion" ya lo dice el boton)
+    const tag = cab.querySelector('.tool-card-tag') || cab.appendChild(document.createElement('div'));
+    tag.className = 'tool-card-tag'; tag.textContent = r ? r.name.toUpperCase() : 'GRATIS';
+    if(!r) return;
+    t.insertAdjacentHTML('beforeend', '<span class="g-vidrio" aria-hidden="true"><i>' + candado + '</i></span>');
+    if(btn && btn.querySelector('.g-on')) btn.insertAdjacentHTML('beforeend', '<span class="g-cerr">Bloqueada</span>');
+  });
+  // tocar una cerrada no la abre: dice como se consigue. En la 3D no aplica: ella tiene sus propios candados
+  caja.addEventListener('click', e => {
+    const t = e.target.closest('.g-cerrada');
+    if(!t || document.documentElement.classList.contains('g3d-on') || e.target.closest('.fav-star')) return;
+    e.preventDefault(); e.stopPropagation();
+    const r = SKC_RANKS.find(x => x.id === t.closest('.gz').dataset.rango);
+    showWipToast('🔒 Se abre con ' + r.name + ': ' + (r.min ? r.need + ' en el mes' : 'tu primera operación del mes') + '.');
+  }, true);
+  const como = document.getElementById('guaridaComo');
+  if(como){
+    como.innerHTML = '<option value="">Mi tiburón</option><option value="-1">Sin tiburón</option>' + SKC_RANKS.map((r, i) => '<option value="' + i + '">' + r.name + '</option>').join('');
+    como.addEventListener('change', () => { skcGuaridaComo = como.value === '' ? null : Number(como.value); skcGuaridaCandados(); });
+  }
+  try{ const v = localStorage.getItem('skc-guarida-nivel'); if(v !== null) skcGuaridaNivel = Number(v); }catch(e){}
+  skcGuaridaCandados();
 })();
