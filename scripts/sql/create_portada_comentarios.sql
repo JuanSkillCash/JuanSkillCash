@@ -3,7 +3,8 @@
 -- * Cualquiera los lee; para escribir hay que tener cuenta. Cada comentario es de una portada y, si se quiere, de una pista.
 -- * El nombre lo pone la base de datos desde el perfil (nadie puede firmar con el nombre de otro) y la pagina nunca recibe
 --   de que cuenta es cada comentario: se leen con portada_comentarios_lista().
--- * Sin enlaces, maximo uno cada 15 segundos y 30 al dia por persona. Un texto con un telefono queda oculto hasta que el dueño lo revise.
+-- * Sin enlaces, maximo uno cada 15 segundos y 30 al dia por persona. Un texto con insultos,
+--   odio, un telefono o "escribeme a mi grupo" queda oculto hasta que el dueño lo revise.
 -- * Cada quien borra los suyos. El dueño puede ocultar, mostrar o borrar cualquiera.
 --
 -- Ejecutar una sola vez en el SQL editor de Supabase. Seguro de correr mas de una vez.
@@ -23,7 +24,8 @@ create index if not exists portada_comentarios_user_idx on portada_comentarios (
 
 alter table portada_comentarios enable row level security;
 revoke all on portada_comentarios from anon, authenticated;
-grant select, insert, delete on portada_comentarios to authenticated;
+grant select, delete on portada_comentarios to authenticated;
+grant insert (portada, pista, texto) on portada_comentarios to authenticated; -- lo demas lo pone la base
 grant update (oculto) on portada_comentarios to authenticated;
 
 drop policy if exists "cada quien ve los suyos y el dueño todos" on portada_comentarios;
@@ -49,6 +51,7 @@ security definer
 set search_path = public
 as $$
 declare
+    limpio text := translate(lower(new.texto), 'áéíóúüàèìòù', 'aeiouuaeiou');
     es_dueno boolean := auth.uid() = 'e4309251-6078-4233-aab3-6ab8d6c624e1'::uuid;
 begin
     new.texto := trim(new.texto);
@@ -67,7 +70,15 @@ begin
     if (select count(*) from portada_comentarios c where c.user_id = new.user_id and c.created_at > now() - interval '1 day') >= 30 then
         raise exception 'limite_del_dia';
     end if;
-    if new.texto ~ '(\d[ .-]?){10,}' then new.oculto := true; end if;
+    -- insultos y odio / venta y contacto por fuera / telefonos: no se rechazan, quedan ocultos "en revision" (el dueño los puede mostrar)
+    if limpio ~ '\m(idiotas?|imbecil(es)?|estupid[oa]s?|pendej[oa]s?|cabron(es|a|as)?|maricon(es)?|malparid[oa]s?|gonorreas?|putas?|putos?|hij[oa]s? ?de ?puta|hijue?putas?|hp|zorras?|mongolic[oa]s?|retrasad[oa]s?|subnormal(es)?|carevergas?|sudacas?|muerete|matate)\M'
+       or limpio ~ '\m(maldit[oa]s?|put[oa]s?|asqueros[oa]s?|cochin[oa]s?) (negr|judi|indi|chin|rus|arab|musulm|venec|gay|mari|gring|viej|mujer)'
+       or limpio ~ '(te voy a matar|deberian (morir|desaparecer|matar)|(negr[oa]s?|judi[oa]s?|indi[oa]s?|chin[oa]s?|gays?|venec[oa]s?) de mierda|de mierda,? (largate|callate)|come ?mierda)'
+       or limpio ~ '\m(escribeme|escribanme|contactame|contactenme|agregame|hablame|whatsapp|wasap|wsp|seguidores baratos|airdrop|codigo de (referido|invitacion)|(mi|nuestro) (grupo|canal|pagina|telegram|curso)|grupo vip)\M'
+       or limpio ~ '\m(gana|gane|ganas|ganar|genera|generar) (hasta )?(\$ ?\d|\d+ ?(\$|usd|dolar|euro|diario|al dia))'
+       or limpio ~ '(\d[ .-]?){10,}' then
+        new.oculto := true;
+    end if;
     return new;
 end;
 $$;

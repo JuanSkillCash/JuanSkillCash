@@ -217,8 +217,8 @@ function tecla(e){
 
 /* ---------- comentarios (scripts/sql/create_portada_comentarios.sql) ----------
    Una sola lista por portada; se pinta en dos partes: dentro de cada pista (los de esa pista) y abajo (todos). Si la tabla aun no
-   existe en la base, no se muestra nada. Las reglas de verdad (enlaces, limites, quien borra) las pone la base, no esta pagina. */
-const MODERA = 'https://skillcash-noticias.juanchodigital86.workers.dev/?action=moderate', MAX = 400;
+   existe en la base, no se muestra nada. Las reglas de verdad (enlaces, insultos, limites, quien borra) las pone la base, no esta pagina. */
+const MAX = 400;
 const REGLA = { sin_enlaces: 'No se permiten enlaces en los comentarios.', muy_seguido: 'Vas muy rápido. Espera unos segundos y publica de nuevo.', limite_del_dia: 'Llegaste al máximo de comentarios por hoy.' };
 let com = null, borrador = {}, cuantos = {};
 const comInicio = () => ({ lista: null, estado: 'cargando', uid: currentUser ? currentUser.id : null });
@@ -266,10 +266,6 @@ function formCom(c, id){
     ? '<textarea rows="2" maxlength="' + MAX + '" aria-label="Tu comentario" placeholder="' + (id ? '¿Qué ves tú en esta pista?' : '¿Qué crees que quiere decir esta portada?') + '">' + esc(t) + '</textarea><div class="pt-com-pie"><span>' + t.length + '/' + MAX + '</span><button type="button" class="pt-b pt-com-ok" data-c="publica">Publicar</button></div>'
     : '<button type="button" class="pt-b pt-com-entra" data-c="entra">Inicia sesión para comentar</button>';
 }
-async function moderado(texto){ // si la revision falla o tarda, se publica igual: el dueño siempre puede ocultarlo
-  try{ const r = await skcFetch(MODERA, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text: texto }) }, 6000); return !!(await r.json()).flagged; }
-  catch(e){ return false; }
-}
 async function accionCom(b){
   const c = b.closest('.pt-com'), id = c.dataset.com, a = b.dataset.c, dice = (t, mal) => { const m = c.querySelector('.pt-com-msg'); m.textContent = t; m.classList.toggle('mal', !!mal); };
   if(a === 'entra') return openAuthModal();
@@ -279,12 +275,11 @@ async function accionCom(b){
     const ta = c.querySelector('textarea'), texto = ta.value.trim(), de = D.id;
     if(texto.length < 3) return dice('Escribe al menos unas palabras.', true);
     b.disabled = true; dice('Publicando…');
-    const oculto = await moderado(texto);
-    let error; try{ ({ error } = await sbClient.from('portada_comentarios').insert({ portada: de, pista: id || null, texto, oculto })); }catch(e){ error = e; }
+    let error, data; try{ ({ data, error } = await sbClient.from('portada_comentarios').insert({ portada: de, pista: id || null, texto }).select('oculto').maybeSingle()); }catch(e){ error = e; }
     b.disabled = false;
     if(error){ const k = Object.keys(REGLA).find(x => String(error.message).includes(x)); return dice(k ? REGLA[k] : 'No se pudo publicar. Revisa tu conexión e intenta de nuevo.', true); }
     delete borrador[id]; if(ta.value.trim() === texto){ ta.value = ''; cuentaLetras(ta); }
-    dice(oculto ? 'Tu comentario quedó en revisión antes de mostrarse.' : '¡Publicado!');
+    dice(data && data.oculto ? 'Tu comentario quedó en revisión antes de mostrarse.' : '¡Publicado!');
     return D.id === de ? cargaLista() : null;
   }
   const x = com.lista.find(y => y.id === b.closest('.pt-un').dataset.id); if(!x) return;
