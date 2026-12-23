@@ -76,6 +76,9 @@ function armazon(){
     '<section class="skc-plate pt-bloque"><h3 class="pt-h">Las ' + n + ' pistas</h3><p class="pt-sub">Cada recorte es un pedacito de la portada. Tócalo para verlo de cerca.</p><div class="pt-recortes">' + D.pistas.map(recorte).join('') + '</div></section>' +
     '<section class="skc-plate pt-bloque pt-teoria"><h3 class="pt-h">La teoría completa</h3><div class="pt-actos">' + D.teoria.map(t => '<article class="pt-caja"><h4>' + esc(t[0]) + '</h4><p>' + esc(t[1]) + '</p></article>').join('') + '</div>' +
       '<div class="pt-caja pt-otra"><h4>La otra cara</h4>' + D.otra_cara.map(t => '<p>' + esc(t) + '</p>').join('') + '</div></section>' +
+    // teorias que circulan sobre la portada completa (opcional): [titulo, 'Teoría' | 'Falso', texto]
+    (D.internet && D.internet.length ? '<section class="skc-plate pt-bloque"><h3 class="pt-h">Lo que circula en internet</h3><p class="pt-sub">Teorías que la gente comparte sobre la portada completa. No son nuestras y ninguna está comprobada.</p><div class="pt-actos">' +
+      D.internet.map(t => '<article class="pt-caja"><h4>' + esc(t[0]) + ' <em' + (t[1] === 'Falso' ? ' class="es-falso"' : '') + '>' + esc(t[1]) + '</em></h4><p>' + esc(t[2]) + '</p></article>').join('') + '</div></section>' : '') +
     '<section class="skc-plate pt-bloque pt-bloque-com" hidden><h3 class="pt-h">Lo que dice la gente<span class="pt-com-n"></span></h3><p class="pt-sub">Cuenta qué ves tú en la portada. Para comentar una pista en especial, ábrela y escribe ahí.</p>' + cajaCom('') + '</section>' +
     '<p class="pt-pie">Esto es una interpretación para pensar y conversar: no son hechos comprobados ni consejos de inversión. Portada © The Economist, mostrada para comentarla; SkillCash no tiene relación con la revista.' +
       (D.fuentes && D.fuentes.length ? '<br>Fuentes: ' + D.fuentes.map(f => '<a href="' + esc(f[1]) + '" target="_blank" rel="noopener noreferrer">' + esc(f[0]) + '</a>').join(' · ') : '') + '</p>';
@@ -151,6 +154,7 @@ function panelPista(p){
   el.panel.innerHTML = '<div class="pt-kick"><span>' + (i >= 0 ? 'Pista ' + (i + 1) + ' de ' + lista.length : 'Pista') + '</span><span class="pt-sos">Sospecha ' + barras(p.sospecha) + '</span></div><h2 class="pt-tit">' + esc(p.nombre) + '</h2>' +
     '<div class="pt-capa-t"><h4>Lo que se ve</h4><p>' + esc(p.ve) + '</p></div>' +
     '<div class="pt-capa-t"><h4>La explicación oficial <em class="es-' + p.fuente + '">' + FUENTE[p.fuente] + '</em></h4><p>' + esc(p.oficial) + '</p></div>' +
+    (p.redes ? '<div class="pt-capa-t es-redes"><h4>Lo que dicen en internet</h4><p>' + esc(p.redes) + '</p></div>' : '') +
     '<div class="pt-capa-t es-teoria"><h4>La teoría</h4><p>' + esc(p.teoria) + '</p></div>' +
     (p.mercado ? '<div class="pt-capa-t"><h4>Ojo de trader</h4><p>' + esc(p.mercado) + '</p></div>' : '') +
     '<div class="pt-voto" role="group" aria-label="Tu veredicto"><span>¿Tú qué crees?</span><button type="button" data-voto="casualidad" aria-pressed="' + (v === 'casualidad') + '">Casualidad</button><button type="button" data-voto="mensaje" aria-pressed="' + (v === 'mensaje') + '">Mensaje</button></div>' + cajaCom(p.id);
@@ -190,7 +194,7 @@ function paso(d){
 /* ---------- recorrido: pasa solo por las pistas clave, con tiempo para leer cada una ---------- */
 function cuentaAtras(){
   clearTimeout(tour.reloj);
-  const p = act, letras = (p.ve + p.oficial + p.teoria + (p.mercado || '')).length;
+  const p = act, letras = (p.ve + p.oficial + p.teoria + (p.redes || '') + (p.mercado || '')).length;
   tour.queda = Math.max(9000, letras * 58); arranca();
 }
 function arranca(){

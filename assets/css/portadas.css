@@ -72,7 +72,9 @@
 .pt-capa-t.es-teoria{border-color:color-mix(in srgb,var(--red) 60%,transparent)}
 .pt-capa-t.es-teoria h4{color:var(--white)}
 .pt-capa-t.es-teoria p{font-size:15.5px;color:var(--white)}
-.pt-capa-t em{font-style:normal;font-size:12px;font-weight:600;padding:2px 9px;border-radius:99px;border:1px solid var(--pt-borde);color:var(--muted2)}
+.pt-capa-t em,.pt-caja h4 em{font-style:normal;font-size:12px;font-weight:600;padding:2px 9px;border-radius:99px;border:1px solid var(--pt-borde);color:var(--muted2)}
+.pt-caja h4 em{display:inline-block;margin-left:2px;white-space:nowrap}
+.pt-caja h4 em.es-falso{border-color:var(--red);color:var(--white)}
 .pt-capa-t em.es-titular{border-color:var(--accent);color:var(--white)}
 .pt-voto{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
 .pt-voto span{grid-column:1/-1;font-size:14px;font-weight:700}
@@ -110,7 +112,7 @@
 .pt-caja h4{margin:0 0 6px;font-family:'Poppins',sans-serif;font-size:16px;font-weight:800}
 .pt-caja p{margin:0;font-size:14.5px;line-height:1.65;color:var(--muted2)}
 .pt-caja p+p{margin-top:10px}
-.pt-actos .pt-caja:last-child{border-color:color-mix(in srgb,var(--red) 60%,transparent)}
+.pt-teoria .pt-actos .pt-caja:last-child{border-color:color-mix(in srgb,var(--red) 60%,transparent)}
 .pt-pie{font-size:12.5px;line-height:1.65;color:var(--muted);margin:4px 6px 24px}
 .pt-pie a{color:var(--accent)}
 .pt-archivo{padding:22px 26px 16px}
