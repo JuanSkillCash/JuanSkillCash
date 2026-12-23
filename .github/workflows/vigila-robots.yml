@@ -1,11 +1,11 @@
 name: Vigilar los robots (aviso a Juan por Telegram)
 
-# Una vez al dia revisa que los datos del sitio y los robots esten al dia; si algo se paro, le escribe a Juan por
-# Telegram. Si todo esta bien no manda nada. Ver scripts/vigila_robots.py.
-# 12:41 UTC = 7:41 a.m. Colombia; el horario de GitHub suele llegar unas horas tarde, siempre de dia para Juan.
+# Cada hora revisa que los datos del sitio, los robots, los exchanges de los radares y el vigia de Cloudflare esten al dia; si
+# algo se paro, le escribe a Juan por Telegram. Si todo esta bien no manda nada. Ver scripts/vigila_robots.py y docs/vigilante.md.
+# Lo lanza el reloj de Cloudflare; el horario de aqui es el respaldo (el de GitHub llega horas tarde).
 on:
   schedule:
-    - cron: "41 12 * * *"
+    - cron: "41 */3 * * *"
   workflow_dispatch:
     inputs:
       prueba:
