@@ -1,0 +1,235 @@
+/* "Mensajes Ocultos" (/herramientas/portadas): cada portada es una investigacion que se recorre. Se carga solo al abrir la pagina
+   (29f-portadas.js). Aqui NO hay textos de ninguna portada: todo sale de assets/portadas/indice.json y <fecha>/datos.json.
+   Zonas: [centro x, centro y, radio x, radio y] como fraccion de la imagen (0 a 1). Ver docs/portadas.md */
+(function(){
+const NS = 'http://www.w3.org/2000/svg';
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const ico = d => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>';
+const I = { ant: ico('<path d="m15 5-7 7 7 7"/>'), sig: ico('<path d="m9 5 7 7-7 7"/>'), play: ico('<path d="M8 5v14l11-7z"/>'), pausa: ico('<path d="M9 5v14M15 5v14"/>'),
+  todo: ico('<path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/>'), hilo: ico('<circle cx="5" cy="6" r="2"/><circle cx="19" cy="10" r="2"/><circle cx="8" cy="19" r="2"/><path d="m7 6.7 10 2.6M17.4 11.3 9.5 17.6"/>') };
+const FUENTE = { titular: 'Lo dice la portada', probable: 'Probable', sin: 'Sin explicación' };
+const quieto = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+const angosto = () => matchMedia('(max-width: 900px)').matches;
+const lee = k => { try{ return JSON.parse(localStorage.getItem(k) || '{}') || {}; }catch(e){ return {}; } };
+const pide = url => skcFetch(url).then(r => { if(!r.ok) throw new Error(url + ' ' + r.status); return r.json(); });
+const fechaCorta = iso => { const [a, m, d] = iso.split('-').map(Number); return d + ' ' + ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'][m - 1] + ' ' + a; };
+
+let D = null, indice = [], box = null, el = {}, votos = {}, act = null, hilo = null, tour = null, medida = null;
+const LL = () => 'skc-portada-' + D.id; // el veredicto de cada quien se guarda solo en su navegador
+const pista = id => D.pistas.find(p => p.id === id);
+const punto = p => p.punto || p.zona; // donde va su boton y la chinche del hilo
+const claves = () => D.pistas.filter(p => p.clave);
+
+/* ---------- armado ---------- */
+function armazon(){
+  const n = D.pistas.length;
+  box.innerHTML =
+    (indice.length > 1 ? '<div class="pt-archivo" role="tablist" aria-label="Portadas">' + indice.map(x =>
+      '<button type="button" role="tab" class="pt-tapa' + (x.id === D.id ? ' on' : '') + '" aria-selected="' + (x.id === D.id) + '" data-portada="' + esc(x.id) + '"><img src="' + esc(x.imagen) + '" alt="" loading="lazy"><span><b>' + esc(x.titulo) + '</b><i>' + esc(x.fecha) + '</i></span></button>').join('') + '</div>' : '') +
+    '<section class="skc-plate pt-mesa"><div class="pt-izq"><div class="pt-escena" tabindex="0" role="group" aria-label="Portada interactiva. Usa las flechas para pasar de pista en pista.">' +
+      '<div class="pt-lienzo"><img class="pt-foto" src="' + esc(D.imagen) + '" alt="Portada de The Economist, ' + esc(D.fecha) + '" draggable="false">' +
+      '<svg class="pt-capa" viewBox="0 0 ' + D.ancho + ' ' + D.alto + '" preserveAspectRatio="none" aria-hidden="true"><defs><mask id="ptHueco"><rect width="100%" height="100%" fill="#fff"/><g class="pt-huecos"></g></mask></defs>' +
+      '<rect class="pt-sombra" width="100%" height="100%" mask="url(#ptHueco)"/><g class="pt-hilo"></g><g class="pt-aro"></g></svg>' +
+      '<div class="pt-puntos">' + D.pistas.map(p => '<button type="button" class="pt-punto' + (p.clave ? ' es-clave' : '') + '" data-pista="' + p.id + '" style="left:' + punto(p)[0] * 100 + '%;top:' + punto(p)[1] * 100 + '%" aria-label="' + esc(p.nombre) + '">' + (p.clave ? claves().indexOf(p) + 1 : '') + '</button>').join('') + '</div></div>' +
+      '<div class="pt-cuenta" aria-hidden="true"><i></i></div></div>' +
+    '<div class="pt-mandos"><button type="button" class="pt-b" data-m="ant" aria-label="Pista anterior">' + I.ant + '</button>' +
+      '<button type="button" class="pt-b pt-b-tour" data-m="tour">' + I.play + '<span>Recorrido</span></button>' +
+      '<button type="button" class="pt-b" data-m="sig" aria-label="Pista siguiente">' + I.sig + '</button>' +
+      '<button type="button" class="pt-b pt-b-todo" data-m="todo">' + I.todo + '<span>Ver completa</span></button></div></div>' +
+    '<div class="pt-panel" aria-live="polite"></div></section>' +
+    '<section class="skc-plate pt-bloque"><h3 class="pt-h">El hilo rojo</h3><p class="pt-sub">Pistas que juntas cuentan una historia. Toca una para ver el hilo sobre la portada.</p><div class="pt-hilos">' +
+      D.hilos.map(h => '<button type="button" class="pt-hilo-b" data-hilo="' + h.id + '">' + I.hilo + '<b>' + esc(h.nombre) + '</b><span>' + h.ids.length + ' pistas</span></button>').join('') + '</div></section>' +
+    '<section class="skc-plate pt-bloque"><h3 class="pt-h">Las ' + n + ' pistas</h3><p class="pt-sub">Cada recorte es un pedacito de la portada. Tócalo para verlo de cerca.</p><div class="pt-recortes">' + D.pistas.map(recorte).join('') + '</div></section>' +
+    '<section class="skc-plate pt-bloque pt-teoria"><h3 class="pt-h">La teoría completa</h3><div class="pt-actos">' + D.teoria.map(t => '<article class="pt-caja"><h4>' + esc(t[0]) + '</h4><p>' + esc(t[1]) + '</p></article>').join('') + '</div>' +
+      '<div class="pt-caja pt-otra"><h4>La otra cara</h4>' + D.otra_cara.map(t => '<p>' + esc(t) + '</p>').join('') + '</div></section>' +
+    '<section class="skc-plate pt-bloque"><h3 class="pt-h">¿Se va a cumplir?</h3><p class="pt-sub">Si la portada de verdad avisa algo, tiene que poder comprobarse. Estas son las predicciones que salen de la teoría, con fecha límite.</p><ul class="pt-predi">' +
+      D.predicciones.map(q => '<li class="pt-caja"><span class="pt-estado es-' + esc(q.estado) + '">' + ({ pendiente: 'Pendiente', cumplida: 'Se cumplió', fallida: 'No se cumplió' }[q.estado] || '') + '</span><p>' + esc(q.texto) + '</p><span class="pt-limite">Hasta el ' + fechaCorta(q.limite) + '</span></li>').join('') + '</ul></section>' +
+    '<p class="pt-pie">Esto es una interpretación para pensar y conversar: no son hechos comprobados ni consejos de inversión. Portada © The Economist, mostrada para comentarla; SkillCash no tiene relación con la revista.' +
+      (D.fuentes && D.fuentes.length ? '<br>Fuentes: ' + D.fuentes.map(f => '<a href="' + esc(f[1]) + '" target="_blank" rel="noopener noreferrer">' + esc(f[0]) + '</a>').join(' · ') : '') + '</p>';
+  const q = s => box.querySelector(s);
+  el = { mesa: q('.pt-mesa'), escena: q('.pt-escena'), lienzo: q('.pt-lienzo'), huecos: q('.pt-huecos'), hilo: q('.pt-hilo'), aro: q('.pt-aro'), panel: q('.pt-panel'), cuenta: q('.pt-cuenta i'), tour: q('[data-m="tour"]') };
+}
+function recorte(p){
+  const T = 76, a = p.zona[2] * D.ancho, b = p.zona[3] * D.alto, [x, y] = p.recorte || p.zona, r = p.recorte ? p.recorte[2] * D.ancho : Math.max(Math.min(a, b) * 1.2, Math.max(a, b) * .85), k = T / (2 * r);
+  const w = D.ancho * k, h = D.alto * k, lim = (v, t) => Math.min(0, Math.max(T - t, v));
+  return '<button type="button" class="pt-recorte" data-pista="' + p.id + '"><i style="background-image:url(' + esc(D.imagen) + ');background-size:' + w.toFixed(1) + 'px ' + h.toFixed(1) + 'px;background-position:' +
+    lim(T / 2 - x * w, w).toFixed(1) + 'px ' + lim(T / 2 - y * h, h).toFixed(1) + 'px"></i><span>' + esc(p.nombre) + '</span></button>';
+}
+
+/* ---------- camara ---------- */
+function mide(){
+  const W = el.escena.clientWidth, H = el.escena.clientHeight, r = D.ancho / D.alto, iw = Math.min(W, H * r);
+  medida = { W, H, iw, ih: iw / r };
+  el.lienzo.style.width = iw + 'px'; el.lienzo.style.height = iw / r + 'px';
+}
+function camara(z){ // z = zona o null (portada completa)
+  const { W, H, iw, ih } = medida;
+  let s = 1, tx = (W - iw) / 2, ty = (H - ih) / 2;
+  if(z){
+    s = Math.max(1.15, Math.min(4, W * .7 / (2 * z[2] * iw), H * .7 / (2 * z[3] * ih)));
+    const pone = (c, t, V) => t * s <= V ? (V - t * s) / 2 : Math.min(0, Math.max(V - t * s, V / 2 - c * t * s));
+    tx = pone(z[0], iw, W); ty = pone(z[1], ih, H);
+  }
+  // grosor parejo del circulo y del hilo sin importar el acercamiento: --u = cuantas unidades del dibujo mide 1 px de pantalla
+  el.lienzo.style.setProperty('--u', (D.ancho / (iw * s)).toFixed(4));
+  el.lienzo.style.transform = 'translate(' + tx.toFixed(1) + 'px,' + ty.toFixed(1) + 'px) scale(' + s.toFixed(4) + ')';
+}
+const cajaDe = ids => { // zona que abarca varias pistas
+  const q = ids.map(id => pista(id).zona), x0 = Math.min(...q.map(z => z[0] - z[2])), x1 = Math.max(...q.map(z => z[0] + z[2])), y0 = Math.min(...q.map(z => z[1] - z[3])), y1 = Math.max(...q.map(z => z[1] + z[3]));
+  return [(x0 + x1) / 2, (y0 + y1) / 2, (x1 - x0) / 2, (y1 - y0) / 2];
+};
+const nuevo = (t, at) => { const e = document.createElementNS(NS, t); for(const k in at) e.setAttribute(k, at[k]); return e; };
+// circulo de marcador, hecho a mano: da un poco mas de una vuelta y no cierra perfecto
+function aroMano(z){
+  const cx = z[0] * D.ancho, cy = z[1] * D.alto, a = z[2] * D.ancho * 1.05, b = z[3] * D.alto * 1.05, pts = [];
+  for(let i = 0; i <= 46; i++){ const t = -2.2 + i / 46 * 6.9, k = 1 + .035 * Math.sin(t * 1.7 + 1) + i / 46 * .035; pts.push((cx + a * k * Math.cos(t)).toFixed(1) + ' ' + (cy + b * k * Math.sin(t)).toFixed(1)); }
+  return 'M' + pts.join('L');
+}
+function capa(ids, conHilo){
+  el.huecos.replaceChildren(); el.aro.replaceChildren(); el.hilo.replaceChildren();
+  ids.forEach(id => {
+    const z = pista(id).zona;
+    el.huecos.appendChild(nuevo('ellipse', { cx: z[0] * D.ancho, cy: z[1] * D.alto, rx: z[2] * D.ancho * 1.04, ry: z[3] * D.alto * 1.04, fill: '#000' }));
+    if(!conHilo){ const d = aroMano(z); ['pt-aro-b', 'pt-aro-r'].forEach(c => el.aro.appendChild(nuevo('path', { d, class: c, pathLength: 1 }))); }
+  });
+  if(conHilo){
+    const c = ids.map(id => { const z = punto(pista(id)); return [z[0] * D.ancho, z[1] * D.alto]; });
+    const d = 'M' + c.map(p => p.map(v => v.toFixed(1)).join(' ')).join('L');
+    ['pt-cuerda-b', 'pt-cuerda'].forEach(k => el.hilo.appendChild(nuevo('path', { d, class: k, pathLength: 1 })));
+    c.forEach(p => el.hilo.appendChild(nuevo('circle', { cx: p[0], cy: p[1], r: 6, class: 'pt-chinche' })));
+  }
+}
+
+/* ---------- panel ---------- */
+const barras = n => '<span class="pt-barras" role="img" aria-label="Nivel de sospecha ' + n + ' de 5">' + [1, 2, 3, 4, 5].map(i => '<i' + (i <= n ? ' class="on"' : '') + '></i>').join('') + '</span>';
+function resumenVotos(){
+  const v = Object.values(votos), m = v.filter(x => x === 'mensaje').length;
+  if(!v.length) return '<p class="pt-vere">Cuando revises una pista, di si te parece casualidad o mensaje. Aquí verás tu veredicto.</p>';
+  const pc = Math.round(m / v.length * 100);
+  return '<div class="pt-vere"><b>Tu veredicto</b><div class="pt-medidor"><i style="width:' + pc + '%"></i></div><span>De ' + v.length + (v.length === 1 ? ' pista revisada, ' : ' pistas revisadas, ') + m + (m === 1 ? ' te parece' : ' te parecen') + ' mensaje.</span></div>';
+}
+function panelInicio(){
+  el.panel.innerHTML = '<div class="pt-kick">' + esc(D.edicion) + '</div><h2 class="pt-tit">' + esc(D.titulo) + '</h2><p class="pt-fecha">' + esc(D.fecha) + '</p><p class="pt-entrada">' + esc(D.entrada) + '</p>' +
+    '<button type="button" class="pt-empieza" data-m="tour">' + I.play + 'Empezar el recorrido</button><p class="pt-ayuda">O toca cualquier letrero de la portada. Los puntos con número son las ' + claves().length + ' pistas clave.</p><ol class="pt-claves">' + claves().map((p, i) => '<li><button type="button" data-pista="' + p.id + '"><i>' + (i + 1) + '</i>' + esc(p.nombre) + '</button></li>').join('') + '</ol>' + resumenVotos();
+}
+function panelPista(p){
+  const v = votos[p.id], lista = tour ? claves() : D.pistas, i = lista.indexOf(p);
+  el.panel.innerHTML = '<div class="pt-kick"><span>' + (i >= 0 ? 'Pista ' + (i + 1) + ' de ' + lista.length : 'Pista') + '</span><span class="pt-sos">Sospecha ' + barras(p.sospecha) + '</span></div><h2 class="pt-tit">' + esc(p.nombre) + '</h2>' +
+    '<div class="pt-capa-t"><h4>Lo que se ve</h4><p>' + esc(p.ve) + '</p></div>' +
+    '<div class="pt-capa-t"><h4>La explicación oficial <em class="es-' + p.fuente + '">' + FUENTE[p.fuente] + '</em></h4><p>' + esc(p.oficial) + '</p></div>' +
+    '<div class="pt-capa-t es-teoria"><h4>La teoría</h4><p>' + esc(p.teoria) + '</p></div>' +
+    (p.mercado ? '<div class="pt-capa-t"><h4>Ojo de trader</h4><p>' + esc(p.mercado) + '</p></div>' : '') +
+    '<div class="pt-voto" role="group" aria-label="Tu veredicto"><span>¿Tú qué crees?</span><button type="button" data-voto="casualidad" aria-pressed="' + (v === 'casualidad') + '">Casualidad</button><button type="button" data-voto="mensaje" aria-pressed="' + (v === 'mensaje') + '">Mensaje</button></div>';
+}
+function panelHilo(h){
+  el.panel.innerHTML = '<div class="pt-kick">El hilo rojo</div><h2 class="pt-tit">' + esc(h.nombre) + '</h2><div class="pt-capa-t es-teoria"><p>' + esc(h.texto) + '</p></div><div class="pt-pasos">' +
+    h.ids.map(id => '<button type="button" data-pista="' + id + '">' + esc(pista(id).nombre) + '</button>').join('') + '</div>';
+}
+function pinta(){
+  const abierto = !!(act || hilo);
+  el.mesa.classList.toggle('abierta', abierto); el.mesa.classList.toggle('con-hilo', !!hilo);
+  mide(); // en celular la portada se encoge al abrir una pista
+  if(hilo){ capa(hilo.ids, true); camara(cajaDe(hilo.ids)); panelHilo(hilo); }
+  else if(act){ capa([act.id]); camara(act.zona); panelPista(act); }
+  else { capa([]); camara(null); panelInicio(); }
+  el.panel.scrollTop = 0;
+  if(!quieto()){ el.panel.classList.remove('entra'); void el.panel.offsetWidth; el.panel.classList.add('entra'); }
+  box.querySelectorAll('.pt-recorte,.pt-punto').forEach(b => { b.classList.toggle('on', !!act && b.dataset.pista === act.id); });
+  box.querySelectorAll('.pt-recorte').forEach(b => { b.dataset.voto = votos[b.dataset.pista] || ''; });
+  box.querySelectorAll('.pt-hilo-b').forEach(b => b.setAttribute('aria-pressed', String(!!hilo && b.dataset.hilo === hilo.id)));
+}
+function alaVista(){ // si la portada quedo fuera de la pantalla (se toco un recorte o un hilo de mas abajo)
+  const r = el.mesa.getBoundingClientRect(), alto = parseFloat(getComputedStyle(el.mesa).scrollMarginTop) || 0;
+  if(r.top < alto - 4 || r.top > innerHeight * .35) el.mesa.scrollIntoView({ behavior: quieto() ? 'auto' : 'smooth', block: 'start' });
+}
+function abre(p, mover){ hilo = null; act = p; pinta(); if(mover !== false) alaVista(); }
+function abreHilo(h){ paraTour(); act = null; hilo = h; pinta(); alaVista(); }
+function completa(){ paraTour(); act = hilo = null; pinta(); }
+function paso(d){
+  const l = tour ? claves() : D.pistas, i = act ? l.indexOf(act) : (d > 0 ? -1 : 0);
+  if(tour && d > 0 && i === l.length - 1){ completa(); return; }
+  abre(l[(i + d + l.length) % l.length]);
+  if(tour) cuentaAtras();
+}
+
+/* ---------- recorrido: pasa solo por las pistas clave, con tiempo para leer cada una ---------- */
+function cuentaAtras(){
+  clearTimeout(tour.reloj);
+  const p = act, letras = (p.ve + p.oficial + p.teoria + (p.mercado || '')).length;
+  tour.queda = Math.max(9000, letras * 58); arranca();
+}
+function arranca(){
+  tour.desde = Date.now(); tour.total = tour.total && tour.pausado ? tour.total : tour.queda; tour.pausado = false;
+  const hecho = 1 - tour.queda / tour.total;
+  el.cuenta.style.transition = 'none'; el.cuenta.style.transform = 'scaleX(' + hecho + ')'; void el.cuenta.offsetWidth;
+  el.cuenta.style.transition = 'transform ' + tour.queda + 'ms linear'; el.cuenta.style.transform = 'scaleX(1)';
+  tour.reloj = setTimeout(() => paso(1), tour.queda); botonTour();
+}
+function pausa(){
+  clearTimeout(tour.reloj); tour.queda = Math.max(1500, tour.queda - (Date.now() - tour.desde)); tour.pausado = true;
+  const t = getComputedStyle(el.cuenta).transform; el.cuenta.style.transition = 'none'; el.cuenta.style.transform = t; botonTour();
+}
+function empiezaTour(){ tour = {}; abre(claves()[0]); cuentaAtras(); }
+function paraTour(){ if(!tour) return; clearTimeout(tour.reloj); tour = null; el.cuenta.style.transition = 'none'; el.cuenta.style.transform = 'scaleX(0)'; botonTour(); }
+function botonTour(){
+  const va = tour && !tour.pausado;
+  el.tour.innerHTML = (va ? I.pausa : I.play) + '<span>' + (va ? 'Pausar' : tour ? 'Seguir' : 'Recorrido') + '</span>';
+  el.mesa.classList.toggle('en-tour', !!tour);
+}
+
+/* ---------- toques ---------- */
+function enPortada(e){ // tocar cualquier parte del letrero sirve, no solo el puntico: gana la zona mas ajustada
+  const r = el.lienzo.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+  const hit = D.pistas.map(p => ({ p, d: Math.hypot((x - p.zona[0]) / p.zona[2], (y - p.zona[1]) / p.zona[3]), t: p.zona[2] * p.zona[3] })).filter(q => q.d <= 1.05).sort((a, b) => a.t - b.t)[0];
+  return hit && hit.p;
+}
+function clic(e){
+  const b = e.target.closest('button');
+  if(b && box.contains(b)){
+    if(b.dataset.pista){ paraTour(); abre(pista(b.dataset.pista)); }
+    else if(b.dataset.hilo){ const h = D.hilos.find(x => x.id === b.dataset.hilo); if(hilo === h) completa(); else abreHilo(h); }
+    else if(b.dataset.voto){
+      if(votos[act.id] === b.dataset.voto) delete votos[act.id]; else votos[act.id] = b.dataset.voto;
+      try{ localStorage.setItem(LL(), JSON.stringify(votos)); }catch(err){}
+      el.panel.querySelectorAll('[data-voto]').forEach(x => x.setAttribute('aria-pressed', String(votos[act.id] === x.dataset.voto)));
+      const c = box.querySelector('.pt-recorte[data-pista="' + act.id + '"]'); if(c) c.dataset.voto = votos[act.id] || '';
+    }
+    else if(b.dataset.portada) carga(b.dataset.portada).catch(() => showWipToast('⚠️ No se pudo cargar esa portada. Intenta de nuevo.'));
+    else if(b.dataset.m === 'todo') completa();
+    else if(b.dataset.m === 'tour'){ if(!tour) empiezaTour(); else if(tour.pausado) arranca(); else pausa(); }
+    else if(b.dataset.m) paso(b.dataset.m === 'sig' ? 1 : -1);
+    return;
+  }
+  if(e.target.closest('.pt-escena')){
+    if(act || hilo){ completa(); return; } // con una pista abierta, tocar la imagen vuelve a la portada completa
+    const p = enPortada(e); if(p) abre(p);
+  }
+}
+function tecla(e){
+  if(e.key === 'ArrowRight') paso(1); else if(e.key === 'ArrowLeft') paso(-1); else if(e.key === 'Escape' && (act || hilo)) completa(); else return;
+  e.preventDefault();
+}
+
+async function carga(id){
+  const d = await pide('/assets/portadas/' + encodeURIComponent(id) + '/datos.json');
+  if(tour) paraTour();
+  D = d; act = hilo = null; votos = lee(LL());
+  armazon(); pinta();
+  if(indice.length > 1) replaceRoute(history.state, routePathForCategory('portadas') + '#' + D.id);
+}
+window.skcPortadasPinta = async function(donde, inicial){
+  indice = (await pide('/assets/portadas/indice.json')).sort((a, b) => a.id < b.id ? 1 : -1); // por fecha, la mas nueva primero (el id ES la fecha)
+  const primera = !box; box = donde;
+  await carga((indice.find(x => x.id === inicial) || indice[0]).id);
+  if(!primera) return;
+  box.addEventListener('click', clic);
+  box.addEventListener('keydown', e => { if(e.target.closest('.pt-mesa')) tecla(e); });
+  new ResizeObserver(() => { // cambio de tamano, menu lateral, o volver a mostrarse la pagina
+    if(!el.escena || !el.escena.clientWidth || (medida && el.escena.clientWidth === medida.W && el.escena.clientHeight === medida.H)) return;
+    mide(); el.lienzo.style.transition = 'none'; camara(hilo ? cajaDe(hilo.ids) : act ? act.zona : null); void el.lienzo.offsetWidth; el.lienzo.style.transition = '';
+  }).observe(box);
+  // el recorrido espera si la persona se va a otra pestana o a otra parte del sitio
+  document.addEventListener('visibilitychange', () => { if(tour && !tour.pausado && document.hidden) pausa(); });
+  new IntersectionObserver(v => { if(tour && !tour.pausado && !v[v.length - 1].isIntersecting) pausa(); }).observe(box);
+};
+})();

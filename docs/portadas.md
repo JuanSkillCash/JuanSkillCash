@@ -1,0 +1,33 @@
+# Mensajes Ocultos (portadas de The Economist)
+
+Pedido de Juan (23-dic-2026): analizar la portada semanal y la anual con teoría de conspiración, pista por pista, de forma dinámica. Vive en
+Comunidad (menú lateral), página `/herramientas/portadas`. Es pública.
+
+| Qué | Dónde |
+|---|---|
+| Abrir la página y bajar lo pesado | `assets/js/app/29f-portadas.js` |
+| Portada interactiva, recorrido, hilo rojo, veredicto | `assets/js/portadas.js` + `assets/css/portadas.css` (bajo demanda; sus `?v=` los pone `build_pages.py`, lista `LAZY`) |
+| Lista de portadas (de aquí sale la tira de arriba cuando hay más de una) | `assets/portadas/indice.json` |
+| Textos y zonas de cada portada | `assets/portadas/<fecha>/datos.json` + `portada.webp` |
+
+## Sumar una portada
+
+1. Juan manda la imagen. Comprobar que es la real (circulan portadas falsas hechas con IA) y buscar de qué trata la edición.
+2. Carpeta `assets/portadas/AAAA-MM-DD/` (primer día de la edición; ese id es la fecha y ordena la lista, la más nueva primero).
+   `portada.webp` al doble del tamaño original, calidad 80.
+3. `datos.json`, copiando la forma de una existente. `zona` = `[centro x, centro y, radio x, radio y]` como fracción de la imagen (0 a 1).
+   Opcionales: `punto` (dónde va el botón si el centro tapa letras), `recorte` = `[x, y, radio]` (la miniatura), `mercado` (Ojo de trader),
+   `clave` (las del recorrido; el orden de la lista es el del recorrido).
+4. Sumarla a `indice.json`. No hay que tocar código ni correr `build_pages.py`.
+5. Probar en 1400 y 390 px, abriendo cada pista: que el círculo encierre lo que dice el texto.
+
+## Reglas de los textos
+
+- Tres capas SIEMPRE separadas: lo que se ve (solo hechos), la explicación oficial y la teoría. `fuente`: `titular` = lo dice la portada;
+  `probable` = hay un artículo de esa edición que encaja; `sin` = no se encontró (y se dice así, no se inventa).
+- La teoría va en condicional o como pregunta cuando habla de personas o empresas reales: nunca acusar de un delito ni inventar un hecho.
+- Las predicciones deben poder comprobarse, con fecha límite. `estado`: `pendiente`, `cumplida` o `fallida`. Al vencer, se marca lo que pasó,
+  también cuando falla.
+- Los datos (cifras, fechas) llevan su fuente en `fuentes`. No enlazar sitios que regalan la revista.
+- El crédito a la revista y "no son hechos comprobados ni consejos de inversión" (pie de la página) no se quitan.
+- El rojo aquí significa "pista" (círculo e hilo). El voto de cada quien se guarda solo en su navegador (`skc-portada-<fecha>`).
