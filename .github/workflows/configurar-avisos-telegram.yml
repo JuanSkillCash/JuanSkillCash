@@ -8,7 +8,7 @@ on:
       destino:
         description: 'A qué servidor'
         type: choice
-        options: [olfato, barreras, ambos]
+        options: [olfato, barreras, ambos, vigia]
         default: olfato
 permissions:
   id-token: write

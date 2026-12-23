@@ -46,6 +46,9 @@ const SCHEDULE = [
   { cron: '30 0 * * *', workflow: 'update-cryptocap-daily.yml', alias: 'diario' },
   // 04:59 UTC = 11:59pm Colombia - Bitacora via Partner API (pedido explicito de Juan)
   { cron: '59 4 * * *', workflow: 'sync-journal-partner-daily.yml', alias: 'bitacora' },
+  // El vigilante (docs/vigilante.md): cada hora robots y datos; cada 30 min el navegador robot, en minutos libres de los demas
+  { cron: '41 * * * *', workflow: 'vigila-robots.yml', alias: 'vigila' },
+  { cron: '7,37 * * * *', workflow: 'vigila-pagina.yml', alias: 'vigila-pagina' },
   // Datos macro de EEUU, lunes a viernes, hora de Nueva York (ver update-macro-realtime.yml):
   // 8:50 CPI/empleo/PIB, 10:20 ISM PMI, 13:20 M2, 13:40 RRP, 14:20 FOMC, 16:20 TGA,
   // 16:50 balance Fed, 18:00 curva del Tesoro
