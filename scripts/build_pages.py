@@ -88,7 +88,7 @@ BUNDLES = {
     'campanas': {'categories': ['campanas'], 'tools': [], 'modals': [], 'modules': ['aliados']},
     # Tu Rango: su codigo pesado (assets/js/progreso.js) carga bajo demanda, no es un modulo
     'progreso': {'categories': ['progreso'], 'tools': [], 'modals': [], 'modules': []},
-    # Mensajes Ocultos: portadas de The Economist (docs/portadas.md)
+    # Portadas de The Economist (docs/portadas.md)
     'portadas': {'categories': ['portadas'], 'tools': [], 'modals': [], 'modules': ['portadas']},
     'eventos-youtube': {'categories': ['eventos-youtube'], 'tools': [], 'modals': [], 'modules': []},
     'eventos-calendario': {'categories': ['eventos-calendario'], 'tools': [], 'modals': [], 'modules': []},

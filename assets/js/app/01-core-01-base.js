@@ -327,7 +327,7 @@ function showCategoryDetail(cat){
   // si la seccion viene "dormida" (ver hydrateLazySection), se despierta antes de mostrarla
   hydrateLazySection(document.querySelector('.tool-section[data-category="' + cat + '"]'));
   if(cat === 'progreso' && typeof skcShowProgressPage === 'function') skcShowProgressPage(); // Tu Rango (29d-core-06c-progreso.js)
-  if(cat === 'portadas' && typeof skcShowPortadas === 'function') skcShowPortadas(); // Mensajes Ocultos (29f-portadas.js)
+  if(cat === 'portadas' && typeof skcShowPortadas === 'function') skcShowPortadas(); // Portadas de The Economist (29f-portadas.js)
   if((cat === 'partners' || cat === 'campanas') && typeof skcShowAliados === 'function') skcShowAliados(cat); // Aliados y sus campañas (29g-aliados.js)
   if(typeof closeJournalPage === 'function') closeJournalPage();
   if(typeof closeAdminPage === 'function') closeAdminPage();
@@ -723,7 +723,7 @@ CATEGORY_LABELS['eventos-calendario'] = 'Calendario Económico';
 CATEGORY_LABELS['eventos-noticias'] = 'Noticias';
 CATEGORY_LABELS['guias'] = 'Guías';
 CATEGORY_LABELS['progreso'] = 'Tu Rango';
-CATEGORY_LABELS['portadas'] = 'Mensajes Ocultos';
+CATEGORY_LABELS['portadas'] = 'Portadas de The Economist';
 CATEGORY_LABELS['partners'] = 'Aliados';
 CATEGORY_LABELS['campanas'] = 'Campañas activas';
 const TOOL_LABELS = {};

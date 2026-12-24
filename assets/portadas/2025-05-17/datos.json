@@ -1,0 +1,831 @@
+{
+ "id": "2025-05-17",
+ "titulo": "Cripto en el pantano",
+ "edicion": "Edición semanal",
+ "fecha": "17 al 23 de mayo de 2025",
+ "imagen": "/assets/portadas/2025-05-17/portada.webp",
+ "ancho": 600,
+ "alto": 801,
+ "entrada": "Criptomonedas flotando en un pantano, frente al edificio donde se hacen las leyes. El Bitcoin sale dos veces: uno al derecho y otro de cabeza. Esa misma semana rompió su récord y el presidente cenó con los dueños de su propia criptomoneda.",
+ "pistas": [
+  {
+   "id": "titulo",
+   "nombre": "El pantano",
+   "zona": [
+    0.5,
+    0.2634,
+    0.3467,
+    0.0424
+   ],
+   "ve": "El título dice «Crypto meets the swamp»: las criptomonedas se encuentran con el pantano.",
+   "oficial": "En la política de Estados Unidos, «el pantano» es la forma de llamar a los negocios sucios de Washington.",
+   "fuente": "titular",
+   "teoria": "En 2016 Donald Trump hizo campaña prometiendo secar el pantano. Casi nueve años después, con él otra vez de presidente, la revista lo dibuja lleno hasta el borde y con criptomonedas encima. No lo secaron: le echaron otra clase de plata.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.14,
+    0.2634
+   ],
+   "recorte": [
+    0.7,
+    0.2634,
+    0.1333
+   ]
+  },
+  {
+   "id": "bitcoin",
+   "nombre": "El Bitcoin en primera fila",
+   "zona": [
+    0.7833,
+    0.9351,
+    0.2367,
+    0.0649
+   ],
+   "ve": "La criptomoneda más grande es un Bitcoin. Está adelante, boca arriba y con la B al derecho. No cabe completa en la hoja.",
+   "oficial": "Es la criptomoneda más conocida.",
+   "fuente": "probable",
+   "teoria": "El jueves 22 de mayo, el sexto día de esta edición, el Bitcoin rompió su récord: casi 112.000 dólares. La revista lo puso flotando en agua sucia la misma semana en que valía más que nunca.",
+   "sospecha": 5,
+   "clave": true,
+   "recorte": [
+    0.7833,
+    0.9301,
+    0.1667
+   ]
+  },
+  {
+   "id": "cortado",
+   "nombre": "El Bitcoin de cabeza",
+   "zona": [
+    0.0717,
+    0.7665,
+    0.0783,
+    0.0362
+   ],
+   "ve": "A la izquierda hay otro Bitcoin, cortado por el borde. Compáralo con el grande: la B está patas arriba.",
+   "oficial": "No encontramos una explicación para este detalle.",
+   "fuente": "sin",
+   "teoria": "Es la misma criptomoneda dos veces en la misma portada: una al derecho y otra de cabeza. Esa semana el Bitcoin iba para arriba, en récord. Al final de 2026 valía menos de la mitad. Las dos caras ya estaban flotando en la misma agua.",
+   "sospecha": 5,
+   "clave": true,
+   "recorte": [
+    0.08,
+    0.7665,
+    0.0867
+   ]
+  },
+  {
+   "id": "ethereum",
+   "nombre": "Ethereum, acostado",
+   "zona": [
+    0.2867,
+    0.8477,
+    0.18,
+    0.0574
+   ],
+   "ve": "La segunda más grande es Ethereum. Su rombo, que siempre va parado, quedó acostado. El borde está metido en el agua.",
+   "oficial": "Es la segunda criptomoneda más conocida.",
+   "fuente": "probable",
+   "teoria": "En la portada de Alicia era la más grande y corría de primera, con los brazos abiertos. Aquí el Bitcoin le quitó el puesto y ella quedó tirada de lado. La revista cobró 99,9 Ethereum por aquella portada. Menos de cuatro años después dibujó esa misma criptomoneda en agua sucia.",
+   "sospecha": 5,
+   "clave": true,
+   "recorte": [
+    0.2867,
+    0.8427,
+    0.1583
+   ]
+  },
+  {
+   "id": "flota",
+   "nombre": "Nadie las puede tocar",
+   "zona": [
+    0.7483,
+    0.7341,
+    0.1033,
+    0.03
+   ],
+   "ve": "Son criptomonedas, pero las pintaron como monedas de metal, con borde, brillo y hasta reflejo en el agua.",
+   "oficial": "Las criptomonedas no tienen cuerpo: son anotaciones en una red de computadores. Casi siempre las dibujan como monedas doradas para que se entienda qué son.",
+   "fuente": "probable",
+   "teoria": "Una criptomoneda no pesa y no se puede recoger con la mano. Si estas flotan es porque algo las sostiene, y lo único que hay detrás es el edificio. En marzo de 2025 Trump ordenó guardar como reserva los Bitcoin que la justicia había decomisado, unos 200.000. El gobierno pasó de perseguirlos a cuidarlos.",
+   "mercado": "Si un precio flota por lo que dice un gobierno, también se puede hundir por lo que diga el siguiente.",
+   "sospecha": 5,
+   "clave": true,
+   "recorte": [
+    0.7483,
+    0.7303,
+    0.1133
+   ]
+  },
+  {
+   "id": "frase",
+   "nombre": "«No va a terminar bien»",
+   "zona": [
+    0.5,
+    0.3171,
+    0.1367,
+    0.0187
+   ],
+   "ve": "Debajo del título dice «Why it won’t end well»: por qué no va a terminar bien.",
+   "oficial": "Es la opinión del artículo principal.",
+   "fuente": "titular",
+   "teoria": "Esa semana sonaba a chiste, con el Bitcoin en récord. En octubre llegó más alto: 126.000 dólares. Después vino la bajada. El 23 de diciembre de 2026 valía unos 47.000, menos de la mitad que en la semana de esta portada. La frase se demoró, pero ahí está.",
+   "mercado": "Tener razón y llegar a tiempo son dos cosas distintas. El que vendió con esta portada vio subir el precio más de cuatro meses antes de la caída.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.67,
+    0.3171
+   ],
+   "recorte": [
+    0.5,
+    0.3171,
+    0.12
+   ]
+  },
+  {
+   "id": "capitolio",
+   "nombre": "El agua llegó a la puerta",
+   "zona": [
+    0.5,
+    0.4557,
+    0.1033,
+    0.0774
+   ],
+   "ve": "Al fondo está el Capitolio, donde se hacen las leyes de Estados Unidos. El pantano le llega hasta el frente.",
+   "oficial": "El artículo dice que las criptomonedas se metieron demasiado con el gobierno.",
+   "fuente": "probable",
+   "teoria": "El lunes 19 de mayo, el tercer día de esta edición, el Senado destrabó la ley de las criptomonedas que copian el precio del dólar. El 18 de julio Trump la firmó. En el dibujo no están tocando la puerta: ya están adentro del jardín.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.5,
+    0.4644
+   ],
+   "recorte": [
+    0.5,
+    0.437,
+    0.13
+   ]
+  },
+  {
+   "id": "fecha",
+   "nombre": "Siete días muy cargados",
+   "zona": [
+    0.5767,
+    0.1848,
+    0.0733,
+    0.0125
+   ],
+   "ve": "La fecha: del 17 al 23 de mayo de 2025.",
+   "oficial": "Son los días de la edición.",
+   "fuente": "titular",
+   "teoria": "Adentro de esos siete días está el 22 de mayo, el día en que la gente de cripto celebra que alguien pagó dos pizzas con 10.000 Bitcoin en 2010. Ese mismo día de 2025 se juntaron tres cosas: el aniversario, el récord del precio y la cena del presidente con los dueños de su criptomoneda.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.69,
+    0.1848
+   ],
+   "recorte": [
+    0.5767,
+    0.1848,
+    0.0833
+   ]
+  },
+  {
+   "id": "nadie",
+   "nombre": "Faltan los invitados",
+   "zona": [
+    0.55,
+    0.6092,
+    0.1167,
+    0.0162
+   ],
+   "ve": "La orilla está vacía. No hay dueños, ni políticos, ni nadie cuidando.",
+   "oficial": "No encontramos una explicación para este detalle.",
+   "fuente": "sin",
+   "redes": "El gobierno no quiso publicar la lista de invitados. Dijo que Trump iba en su tiempo libre y que cumple las leyes sobre conflictos de interés.",
+   "teoria": "La noche del 22 de mayo, Trump cenó en su club de golf con los que más tenían de su propia criptomoneda. Se calcula que gastaron cerca de 148 millones de dólares para conseguir puesto. La portada muestra las criptomonedas y muestra el edificio. Los que estaban en la mesa no salen.",
+   "sospecha": 5,
+   "clave": true,
+   "recorte": [
+    0.55,
+    0.6055,
+    0.1033
+   ]
+  },
+  {
+   "id": "camino",
+   "nombre": "El camino hasta la puerta",
+   "zona": [
+    0.5,
+    0.6654,
+    0.1667,
+    0.03
+   ],
+   "ve": "Hacia el fondo las criptomonedas se van haciendo chiquitas. Las últimas quedan cerca de la orilla del Capitolio.",
+   "oficial": "No encontramos una explicación para este detalle.",
+   "fuente": "sin",
+   "teoria": "Míralas desde adelante hacia atrás. Son como piedras para cruzar un río: se puede ir saltando de una en una, desde donde estás tú hasta el edificio donde se hacen las leyes. La pregunta es si van entrando o van saliendo.",
+   "sospecha": 5,
+   "clave": true,
+   "recorte": [
+    0.5,
+    0.6617,
+    0.1367
+   ]
+  },
+  {
+   "id": "hundida",
+   "nombre": "La que ya se hundió",
+   "zona": [
+    0.4467,
+    0.7553,
+    0.08,
+    0.0275
+   ],
+   "ve": "Una está debajo del agua. Se le ve el borde, pero no se sabe qué criptomoneda es.",
+   "oficial": "No encontramos una explicación para este detalle.",
+   "fuente": "sin",
+   "teoria": "En la portada de Alicia también había una cayendo, y también le taparon el símbolo. Dos portadas y la misma criptomoneda sin nombre. En mayo de 2025, una de las que más daba de qué hablar era la del propio presidente. Esa no se ve por ninguna parte. ¿O sí?",
+   "sospecha": 5,
+   "clave": true,
+   "recorte": [
+    0.4467,
+    0.7553,
+    0.0933
+   ]
+  },
+  {
+   "id": "dolar",
+   "nombre": "Falta el dólar",
+   "zona": [
+    0.935,
+    0.7591,
+    0.09,
+    0.0424
+   ],
+   "ve": "A la derecha hay otra criptomoneda, cortada por el borde. Tampoco se alcanza a leer cuál es. Ninguna muestra el signo del dólar.",
+   "oficial": "No encontramos una explicación para este detalle.",
+   "fuente": "sin",
+   "teoria": "En la de Alicia sí había una con el signo del dólar. Aquí no, y la ley que movió el Senado esa semana era justo sobre las criptomonedas que copian el dólar. La familia del presidente tiene una, USD1. Ese mismo mes la escogieron para un negocio de 2.000 millones de dólares con Binance. La más importante de la historia sería la que no está.",
+   "sospecha": 5,
+   "clave": true,
+   "recorte": [
+    0.925,
+    0.7591,
+    0.0933
+   ]
+  },
+  {
+   "id": "triangulo",
+   "nombre": "La pirámide acostada",
+   "zona": [
+    0.6883,
+    0.9363,
+    0.045,
+    0.025
+   ],
+   "ve": "Pegado a la B del Bitcoin grande hay un triángulo de lado. La punta es oscura y unas rayitas la separan del resto.",
+   "oficial": "Sería parte del diseño, que imita los caminitos de un circuito de computador.",
+   "fuente": "probable",
+   "teoria": "El billete de un dólar tiene una pirámide con la punta suelta. Aquí hay otra, acostada y casi escondida, al lado de la B. En una portada donde no se ve ningún signo de dólar, este sería su rastro.",
+   "sospecha": 4,
+   "clave": true,
+   "recorte": [
+    0.6883,
+    0.9363,
+    0.0567
+   ]
+  },
+  {
+   "id": "libertad",
+   "nombre": "La Libertad, allá arriba",
+   "zona": [
+    0.5,
+    0.3546,
+    0.0217,
+    0.0212
+   ],
+   "ve": "En la punta de la cúpula hay una figura oscura y muy chiquita.",
+   "oficial": "Es una estatua de verdad, de bronce y de casi seis metros. Está ahí desde 1863 y se llama «Freedom»: Libertad.",
+   "fuente": "probable",
+   "teoria": "El Bitcoin nació prometiendo libertad: plata sin bancos y sin gobierno. Aquí la Libertad quedó tan lejos que casi nadie la ve, y tiene encima la frase «no va a terminar bien». Las criptomonedas no van hacia ella. Van hacia el edificio.",
+   "sospecha": 5,
+   "clave": true,
+   "recorte": [
+    0.5,
+    0.362,
+    0.0533
+   ]
+  },
+  {
+   "id": "musgo",
+   "nombre": "El musgo que no es de ahí",
+   "zona": [
+    0.3217,
+    0.437,
+    0.1033,
+    0.0924
+   ],
+   "ve": "De los árboles cuelgan barbas largas y oscuras. Parece musgo español.",
+   "oficial": "No encontramos por qué escogieron estos árboles.",
+   "fuente": "sin",
+   "teoria": "Ese musgo no crece en Washington: hace mucho frío para él. Crece más al sur, y en Florida está por todas partes. En Florida queda Mar-a-Lago, la casa de Trump. El pantano de la portada no sería el de la ciudad. Lo habrían traído de otra parte.",
+   "sospecha": 5,
+   "clave": true,
+   "recorte": [
+    0.3217,
+    0.4182,
+    0.12
+   ]
+  },
+  {
+   "id": "logo",
+   "nombre": "Un hueco, una caída y un pantano",
+   "zona": [
+    0.2683,
+    0.1186,
+    0.22,
+    0.0824
+   ],
+   "ve": "El logo de siempre, en rojo.",
+   "oficial": "Es el logo de la revista.",
+   "fuente": "titular",
+   "teoria": "La revista ya había hecho esto. En septiembre de 2021 dibujó un hueco, en 2022 una caída y ahora un pantano. Mira los precios: la primera salió 53 días antes de un récord, la segunda dos días antes del piso y esta en la semana de otro récord. Las tres cayeron cerca de un día importante.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.2683,
+    0.1823
+   ],
+   "recorte": [
+    0.2683,
+    0.1149,
+    0.12
+   ]
+  },
+  {
+   "id": "economia",
+   "nombre": "La economía en rojo",
+   "zona": [
+    0.6267,
+    0.1199,
+    0.12,
+    0.0175
+   ],
+   "ve": "El tercer titular dice «America’s red economy»: la economía roja de Estados Unidos.",
+   "oficial": "Es otro artículo de la edición. No lo pudimos leer completo.",
+   "fuente": "titular",
+   "teoria": "Rojo es estar perdiendo, y rojo es el color del partido de Trump. El viernes 16 de mayo, un día antes de esta edición, la agencia Moody’s le quitó a Estados Unidos la nota más alta de su deuda. Era la última de las tres grandes que se la daba. Las cuentas salen del mismo edificio que está en el pantano.",
+   "mercado": "Seis días después de perder esa nota, el Bitcoin marcó récord. Cuando la gente duda de la deuda de un país, parte de la plata busca otro sitio.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.7867,
+    0.1199
+   ],
+   "recorte": [
+    0.6267,
+    0.1199,
+    0.1033
+   ]
+  },
+  {
+   "id": "entrando",
+   "nombre": "La que se está llenando",
+   "zona": [
+    0.1717,
+    0.6941,
+    0.0967,
+    0.025
+   ],
+   "ve": "A la izquierda hay una que el agua ya cubrió hasta la mitad.",
+   "oficial": "No encontramos una explicación para este detalle.",
+   "fuente": "sin",
+   "teoria": "Míralas juntas y son tres pasos. El Bitcoin de adelante está seco. A esta ya le entró el agua. La del centro quedó debajo. La teoría sería que no se hunden todas el mismo día: se hunden una por una.",
+   "mercado": "Cuando el mercado baja, las criptomonedas chiquitas suelen caer más que el Bitcoin.",
+   "sospecha": 4,
+   "recorte": [
+    0.1717,
+    0.6941,
+    0.1033
+   ]
+  },
+  {
+   "id": "sinnombre",
+   "nombre": "Las que no se reconocen",
+   "zona": [
+    0.2717,
+    0.7366,
+    0.1067,
+    0.0287
+   ],
+   "ve": "Se cuentan unas catorce criptomonedas. Solo se reconocen tres: dos Bitcoin y un Ethereum.",
+   "oficial": "No encontramos una explicación para este detalle.",
+   "fuente": "sin",
+   "teoria": "Las demás brillan igual, pero no se sabe cuáles son. Así se vende una criptomoneda nueva: primero el brillo y después las preguntas.",
+   "mercado": "Si no puedes decir para qué sirve una criptomoneda, lo único que estás comprando es el brillo.",
+   "sospecha": 4,
+   "recorte": [
+    0.2717,
+    0.7341,
+    0.1133
+   ]
+  },
+  {
+   "id": "agua",
+   "nombre": "El agua no tiene fondo",
+   "zona": [
+    0.5367,
+    0.839,
+    0.0567,
+    0.0325
+   ],
+   "ve": "Cerca del Capitolio el agua se ve verdosa. Donde están las criptomonedas grandes es casi negra.",
+   "oficial": "No encontramos una explicación para este detalle.",
+   "fuente": "sin",
+   "teoria": "En la portada de Alicia por lo menos se veía el hueco. Aquí no se ve nada: puede tener un metro o puede tener cien. Entre más cerca estás de la plata, menos se ve lo que hay debajo.",
+   "sospecha": 4,
+   "recorte": [
+    0.5367,
+    0.839,
+    0.0833
+   ]
+  },
+  {
+   "id": "aviones",
+   "nombre": "El avión con su número",
+   "zona": [
+    0.6483,
+    0.1523,
+    0.14,
+    0.0175
+   ],
+   "ve": "El cuarto titular dice «The future of fighter planes»: el futuro de los aviones de guerra.",
+   "oficial": "Diez días antes, India y Pakistán habían tenido un combate con más de cien aviones.",
+   "fuente": "titular",
+   "teoria": "En marzo Trump presentó el nuevo avión de guerra de su país. Se llama F-47, y él es el presidente número 47. Una criptomoneda con su nombre, un avión con su número y el Capitolio en un pantano, todo en los mismos meses.",
+   "sospecha": 4,
+   "punto": [
+    0.8233,
+    0.1523
+   ],
+   "recorte": [
+    0.6483,
+    0.1523,
+    0.1133
+   ]
+  },
+  {
+   "id": "arbol",
+   "nombre": "Más alto que las leyes",
+   "zona": [
+    0.91,
+    0.427,
+    0.0933,
+    0.0824
+   ],
+   "ve": "Los árboles de los lados se ven más altos que las alas del Capitolio y las tapan casi todas.",
+   "oficial": "No encontramos una explicación para este detalle.",
+   "fuente": "sin",
+   "teoria": "En esas dos alas trabajan los que votan las leyes: en una los senadores y en la otra los representantes. Es lo que el pantano se está tragando. Lo único que queda libre es la cúpula, o sea la parte de la foto.",
+   "sospecha": 4,
+   "recorte": [
+    0.9,
+    0.4182,
+    0.11
+   ]
+  },
+  {
+   "id": "cielo",
+   "nombre": "A plena luz",
+   "zona": [
+    0.68,
+    0.397,
+    0.0767,
+    0.0424
+   ],
+   "ve": "Está nublado, pero es de día.",
+   "oficial": "No encontramos una explicación para este detalle.",
+   "fuente": "sin",
+   "teoria": "La portada de 2022 pasa de noche. Esta pasa de día. Ya nadie tuvo que esconderse: la cena, la ley y la criptomoneda del presidente salieron en todos los noticieros.",
+   "sospecha": 4,
+   "recorte": [
+    0.6667,
+    0.3995,
+    0.1
+   ]
+  },
+  {
+   "id": "siria",
+   "nombre": "Quitar la sanción",
+   "zona": [
+    0.6133,
+    0.0874,
+    0.1067,
+    0.0175
+   ],
+   "ve": "El segundo titular dice «Syria after sanctions»: Siria después de las sanciones.",
+   "oficial": "El 13 de mayo Trump anunció que le iba a quitar las sanciones a Siria.",
+   "fuente": "titular",
+   "teoria": "Una firma le cierra a un país la puerta de la plata y otra firma se la abre. Con las criptomonedas pasaría lo mismo: ayer las perseguían y hoy tienen puesto en la mesa. No cambiaron ellas. Cambió el que firma.",
+   "sospecha": 3,
+   "punto": [
+    0.74,
+    0.0874
+   ],
+   "recorte": [
+    0.6133,
+    0.0874,
+    0.1
+   ]
+  },
+  {
+   "id": "seco",
+   "nombre": "El árbol pelado",
+   "zona": [
+    0.7433,
+    0.5843,
+    0.0867,
+    0.0599
+   ],
+   "ve": "En el centro del pantano hay un árbol casi sin hojas, con el tronco metido en el agua.",
+   "oficial": "No encontramos una explicación para este detalle.",
+   "fuente": "sin",
+   "teoria": "Está parado justo entre las criptomonedas y el edificio. Los que están lejos del agua tienen hojas. El que está en la mitad de todo es el que se va secando.",
+   "sospecha": 3,
+   "recorte": [
+    0.7433,
+    0.5805,
+    0.1
+   ]
+  },
+  {
+   "id": "europa",
+   "nombre": "Libertad en el primer renglón",
+   "zona": [
+    0.66,
+    0.0549,
+    0.15,
+    0.0175
+   ],
+   "ve": "El primer titular dice «Europe’s free-speech problem»: el problema de Europa con la libertad de expresión.",
+   "oficial": "Es otro artículo de la edición.",
+   "fuente": "titular",
+   "teoria": "La primera línea habla de libertad y la estatua de la Libertad está abajo, chiquita y rodeada de pantano. Señalan el problema del vecino y dibujan el de la casa.",
+   "sospecha": 3,
+   "punto": [
+    0.83,
+    0.0549
+   ],
+   "recorte": [
+    0.66,
+    0.0549,
+    0.11
+   ]
+  },
+  {
+   "id": "orilla",
+   "nombre": "Las maticas de la orilla",
+   "zona": [
+    0.1333,
+    0.6542,
+    0.12,
+    0.0225
+   ],
+   "ve": "En la orilla crecen maticas pegadas al suelo. Algunas se ven rosadas.",
+   "oficial": "No encontramos una explicación para este detalle.",
+   "fuente": "sin",
+   "teoria": "Parece piso firme, pero es la orilla. Queda justo donde tocaría pararse para sacar la primera.",
+   "sospecha": 2,
+   "recorte": [
+    0.15,
+    0.6542,
+    0.1
+   ]
+  }
+ ],
+ "hilos": [
+  {
+   "id": "semana",
+   "nombre": "Todo en siete días",
+   "ids": [
+    "fecha",
+    "capitolio",
+    "nadie",
+    "bitcoin"
+   ],
+   "texto": "El 19 se movió la ley en el Senado. El 22 fueron el récord y la cena. La fecha de la portada los encierra a todos."
+  },
+  {
+   "id": "piedras",
+   "nombre": "Piedras para cruzar",
+   "ids": [
+    "ethereum",
+    "sinnombre",
+    "camino",
+    "capitolio"
+   ],
+   "texto": "Las criptomonedas van de grande a chiquita, desde tus pies hasta el Capitolio."
+  },
+  {
+   "id": "cabeza",
+   "nombre": "Al derecho y al revés",
+   "ids": [
+    "bitcoin",
+    "cortado",
+    "frase"
+   ],
+   "texto": "El Bitcoin sale dos veces: uno al derecho y otro de cabeza. Esa semana marcó récord. Al final de 2026 había perdido más de la mitad."
+  },
+  {
+   "id": "pasos",
+   "nombre": "Arriba, a medias y abajo",
+   "ids": [
+    "bitcoin",
+    "entrando",
+    "hundida"
+   ],
+   "texto": "Una está seca, a otra le entró el agua y la tercera ya quedó debajo."
+  },
+  {
+   "id": "dolar",
+   "nombre": "El dólar escondido",
+   "ids": [
+    "triangulo",
+    "dolar",
+    "economia"
+   ],
+   "texto": "No hay ningún signo de dólar. Lo que hay es un triángulo como el del billete y un titular sobre la economía en rojo."
+  },
+  {
+   "id": "falta",
+   "nombre": "Lo que no está",
+   "ids": [
+    "dolar",
+    "hundida",
+    "nadie"
+   ],
+   "texto": "Falta la criptomoneda del dólar, falta el nombre de la que se hundió y faltan los invitados."
+  },
+  {
+   "id": "traido",
+   "nombre": "El pantano no es de ahí",
+   "ids": [
+    "titulo",
+    "musgo",
+    "arbol"
+   ],
+   "texto": "Prometieron secarlo. El musgo que cuelga no crece en Washington. Crece en el sur, como en Florida."
+  },
+  {
+   "id": "libre",
+   "nombre": "¿Dónde quedó la libertad?",
+   "ids": [
+    "europa",
+    "libertad",
+    "flota"
+   ],
+   "texto": "Está en el primer titular y en la punta de la cúpula. Las criptomonedas se quedaron abajo, en el agua."
+  }
+ ],
+ "teoria": [
+  [
+   "El lugar",
+   "Es el Capitolio, pero con árboles de otra parte. El pantano no estaba ahí: llegó."
+  ],
+  [
+   "Las criptomonedas",
+   "El Bitcoin sale al derecho y también de cabeza. El Ethereum quedó acostado. A una le entró el agua y otra ya está debajo. Las demás hacen una fila hasta el edificio, justo cuando el Senado movía la ley de las que copian el dólar."
+  ],
+  [
+   "Lo que falta",
+   "No están los invitados de la cena, ni la criptomoneda del presidente, ni la del dólar. Lo más importante de la semana quedó por fuera del dibujo."
+  ],
+  [
+   "El mensaje",
+   "La teoría sería esta: no estaban hablando del precio, estaban hablando del dueño. Algo que nació para no depender de nadie terminó flotando gracias a un gobierno. Y lo que un gobierno sostiene, otro lo puede soltar."
+  ]
+ ],
+ "internet": [
+  [
+   "El cripto-pantano y la marca de la bestia",
+   "Teoría",
+   "Así se llama un video de YouTube en español sobre esta portada. Dice que el poder político se está tragando a las criptomonedas y se pregunta si ya llegó la marca de la bestia, la que en la Biblia hace falta para comprar y vender. En la portada no hay ninguna marca ni ningún número."
+  ],
+  [
+   "«Es propaganda»",
+   "Opinión",
+   "En X, mucha gente de cripto dijo que era un ataque de un medio viejo que se está acabando, y que el Bitcoin ya valía cerca de 2 billones de dólares entre todos."
+  ],
+  [
+   "La maldición de la portada",
+   "A medias",
+   "Dicen que lo que esta revista entierra, sube. Al comienzo se cumplió: récord esa misma semana y otro en octubre. Después no: al final de 2026 el Bitcoin valía menos de la mitad que esa semana."
+  ]
+ ],
+ "otra_cara": [
+  "Para ser justos: aquí no había mucho misterio. La cena, la criptomoneda del presidente y los negocios de su familia salieron en todos los periódicos. La revista solo los dibujó.",
+  "El gobierno de Trump dijo que no había ningún conflicto de interés y que el presidente cumple todas las leyes sobre ese tema.",
+  "Cuando se riegan varias monedas, cada una cae como quiera: que un Bitcoin quede de cabeza puede ser casualidad. Y el triángulo no lo pusieron solo en el grande. Sale igual en el otro Bitcoin, así que lo más seguro es que venga con el diseño.",
+  "Que el precio bajara más de un año después no prueba que fuera por lo que decía el artículo. Un precio se mueve por muchas cosas.",
+  "Lo de que Washington se construyó sobre un pantano es más leyenda que verdad. Los árboles y el musgo son los de un pantano de película, y para eso los habrían puesto. La portada la hizo el estudio de Peter Crowther, en Londres."
+ ],
+ "fuentes": [
+  [
+   "Resumen del artículo principal",
+   "https://forklog.com/en/the-ultimate-swamp-asset-the-economists-disillusionment-with-cryptocurrencies/"
+  ],
+  [
+   "El estudio que hizo la portada",
+   "https://www.debutart.com/artist/associates-peter-crowther/crypto-meets-the-swamp-cover-the-economist"
+  ],
+  [
+   "La historia de «secar el pantano»",
+   "https://rollcall.com/2016/10/18/a-history-of-draining-the-swamp/"
+  ],
+  [
+   "Washington no era un pantano",
+   "https://www.newsweek.com/draining-swamp-history-rejects-insult-capital-565447"
+  ],
+  [
+   "El récord del Bitcoin y la cena",
+   "https://www.nbcnews.com/business/markets/bitcoin-price-surges-fresh-record-ahead-trump-crypto-dinner-rcna208505"
+  ],
+  [
+   "El día de la pizza",
+   "https://www.blockworks.com/news/bitcoin-pizza-day-price-record-billion"
+  ],
+  [
+   "Los 148 millones de la cena",
+   "https://malaymail.com/news/world/2025/05/23/wealthy-foreign-crypto-investors-descend-on-trumps-golf-club-for-us148m-trump-meme-coin-dinner-raising-concerns-over-foreign-influence-in-us-politics/177808"
+  ],
+  [
+   "Lo que respondió el gobierno",
+   "https://www.npr.org/2025/05/22/nx-s1-5407411/white-house-denies-conflicts-of-interest-as-trump-joins-dinner-for-meme-coin-investors"
+  ],
+  [
+   "El Senado mueve la ley",
+   "https://www.theblock.co/news/markets/2025-05-19-senate-votes-to-move-forward-on-landmark-stablecoin-legislation-354944"
+  ],
+  [
+   "Trump firma la ley",
+   "https://www.cbsnews.com/news/trump-signs-genius-act-crypto-bill"
+  ],
+  [
+   "USD1 y el negocio con Binance",
+   "https://www.pymnts.com/cryptocurrency/2025/trump-family-stablecoin-used-for-mgxs-2-billion-binance-investment/"
+  ],
+  [
+   "Las monedas de recuerdo de Bitcoin",
+   "https://www.coindesk.com/review-ravenbit-keeps-physical-bitcoin-meme-alive/"
+  ],
+  [
+   "La pirámide del billete de un dólar",
+   "https://www.cbsnews.com/news/great-seal-of-us-mysteries-revealed"
+  ],
+  [
+   "La reserva de Bitcoin",
+   "https://fortune.com/crypto/2025/03/06/president-donald-trump-signs-bitcoin-reserve-digital-asset-stockpile-executive-order/"
+  ],
+  [
+   "El récord de octubre de 2025",
+   "https://www.nasdaq.com/articles/economist-just-proclaimed-death-bitcoin-once-again-reports-bitcoins-death-have-been"
+  ],
+  [
+   "El Bitcoin el 23 de diciembre de 2026",
+   "https://fortune.com/article/price-of-bitcoin-12-23-2026/"
+  ],
+  [
+   "La estatua de la cúpula",
+   "https://www.aoc.gov/art/other-statues/statue-freedom"
+  ],
+  [
+   "Hasta dónde crece el musgo español",
+   "https://en.wikipedia.org/wiki/Spanish_moss"
+  ],
+  [
+   "Moody’s baja la nota",
+   "https://www.axios.com/2025/05/16/moody-us-credit-rating"
+  ],
+  [
+   "Las sanciones a Siria",
+   "https://www.aljazeera.com/news/2025/5/13/trump-says-us-to-lift-syria-sanctions-ending-years-of-washingtons-policy"
+  ],
+  [
+   "El avión F-47",
+   "https://www.npr.org/2025/03/22/nx-s1-5337416/trump-f47-fighter-jet-boeing"
+  ],
+  [
+   "El combate entre India y Pakistán",
+   "https://www.rnz.co.nz/news/world/568868/how-pakistan-shot-down-india-s-cutting-edge-fighter-using-chinese-gear"
+  ],
+  [
+   "Lo que dijo la gente en X",
+   "https://www.tekedia.com/the-economist-publishes-an-article-crypto-meets-the-swamp-generating-heated-crypto-sentiment-on-x/"
+  ]
+ ]
+}

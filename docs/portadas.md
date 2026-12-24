@@ -1,4 +1,7 @@
-# Mensajes Ocultos (portadas de The Economist)
+# Portadas de The Economist
+
+Hasta el 24-dic-2026 se llamaba "Mensajes Ocultos". Juan quería ponerle solo "The Economist", pero es una marca registrada y parecería que la herramienta es de ellos: por eso
+lleva "Portadas de" y abajo sigue el aviso de que SkillCash no tiene relación con la revista (`.pt-pie`). No quitar ninguna de las dos cosas. En el menú lateral dice "Portadas The Economist" porque con el "de" no cabe.
 
 Pedido de Juan (23-dic-2026): analizar la portada semanal y la anual con teoría de conspiración, pista por pista, de forma dinámica. Vive en
 Comunidad (menú lateral), página `/herramientas/portadas`. Es pública.
@@ -8,6 +11,7 @@ Comunidad (menú lateral), página `/herramientas/portadas`. Es pública.
 | Abrir la página y bajar lo pesado | `assets/js/app/29f-portadas.js` |
 | Portada interactiva, recorrido, hilo rojo, veredicto | `assets/js/portadas.js` + `assets/css/portadas.css` (bajo demanda; sus `?v=` los pone `build_pages.py`, lista `LAZY`) |
 | Lista de portadas (de aquí salen el estante y la fila de portadas) | `assets/portadas/indice.json` |
+| Enlace al archivo oficial de la revista (arriba del estante) | `ARCHIVO` en `assets/js/portadas.js` |
 | Textos y zonas de cada portada | `assets/portadas/<fecha>/datos.json` + `portada.webp` |
 
 ## Sumar una portada
@@ -20,19 +24,28 @@ Comunidad (menú lateral), página `/herramientas/portadas`. Es pública.
    Opcionales: `punto` (dónde va el botón si el centro tapa letras), `recorte` = `[x, y, radio]` (la miniatura), `mercado` (Ojo de trader),
    `clave` (las del recorrido; el orden de la lista es el del recorrido).
    `redes` = caja "Lo que dicen en internet", y para la portada entera `internet` = lista de `[título, estado, texto]` ("Teoría", "Falso" en rojo, o algo corto como "Ya no", "No pasó", "Otra portada").
-4. Sumarla a `indice.json` (si es especial, con `"tipo"`: `anual` o `navidad`; un tipo nuevo se agrega en `ESPECIAL` de `portadas.js`). No hay que tocar código ni correr `build_pages.py`.
+4. Sumarla a `indice.json` (si es especial, con `"tipo"`: `anual`, `navidad` o `cripto`; un tipo nuevo se agrega en `ESPECIAL` de `portadas.js`). No hay que tocar código ni correr `build_pages.py`.
 5. Probar en 1400 y 390 px, abriendo cada pista: que el círculo encierre lo que dice el texto. Mirar cada objeto AMPLIADO antes de ponerle nombre: una "bota" de la primera portada era un celular viejo de tapita y lo notó Juan.
 
 ## El estante (23-dic-2026, pedido de Juan: "filtros, pero no las píldoras de siempre")
 
-Arriba de la portada: un montón de revistas por mes y uno por cada edición especial (Todas, Anual y Navidad; Juan pidió quitar Verano: esas van solo en su mes). El montón abierto se levanta y se
+Arriba de la portada: un montón de revistas por mes y uno por cada edición especial (Todas, Anual, Navidad y Cripto; Juan pidió quitar Verano: esas van solo en su mes). El montón abierto se levanta y se
 abre en abanico; debajo salen sus portadas. Se arma solo desde `indice.json`. Tocar un montón NO cambia la portada que se está leyendo.
-Una portada especial sale en su montón y en el de su mes. No volver a poner píldoras.
+**Cripto (24-dic-2026, pedido de Juan)** es para portadas cuyo dibujo o título principal es de criptomonedas, no para las que solo las nombran en la lista de artículos. La primera es la del
+18-sep-2021 (Alicia y el conejo), la que hizo que Juan empezara a mirar la revista. También están 19-nov-2022 (los meteoritos, tras la caída de FTX) y 17-may-2025 (el pantano). Todas van
+**a fondo como las de Navidad** (más de 20 pistas, hilos, `internet` y `otra_cara`).
+**Una portada especial sale en su montón y TAMBIÉN en el de su mes**, para que no parezca que falta (vale igual para las cripto que vengan). Las viejas, de meses que no tenemos,
+van solo en su montón: Juan no quiere un mes con una sola portada de 2021, 2022 o 2025. Ya lo hace solo `mesDe()` en `portadas.js`.
+Otras portadas de cripto o dinero digital que existen y no tenemos (falta que Juan mande la imagen): 9-ene-1988 (el ave fénix y la moneda «2018»), 31-oct-2015 («The trust machine») y
+8-may-2021 («Govcoins»). Menos directas: feb-2007 («The end of the cash era») y la anual 2022. Ojo: la de oct-2022 «Regime change» con el símbolo del Bitcoin no se pudo confirmar; revisar el archivo oficial antes de sumarla. No volver a poner píldoras.
+La tarjeta de una Navidad dice "Navidad · Vale por dos semanas" (pedido de Juan): es edición doble y por eso diciembre tiene una portada menos; no falta ninguna.
 
 ## Reglas de los textos
 
+- **Llamar las cosas por lo que son** (24-dic-2026): la portada del pantano decía "monedas de oro" y Juan lo corrigió: lo que flota son CRIPTOMONEDAS (Bitcoin y Ethereum). El color no es el
+  objeto. En una portada con monedas: enderezar y girar cada una (vienen en perspectiva), decir cuál es, en qué posición quedó (de cabeza, acostada, hundida) y, si no se reconoce, decirlo.
 - Tres capas SIEMPRE separadas: lo que se ve (solo hechos), la explicación oficial y la teoría. `fuente`: `titular` = lo dice la portada;
-  `probable` = hay un artículo de esa edición que encaja; `sin` = no se encontró (y se dice así, no se inventa).
+  `revista` = lo contó la propia revista por fuera de la portada (una entrevista, su cuenta de X); `probable` = hay un artículo de esa edición que encaja; `sin` = no se encontró (y se dice así, no se inventa).
 - **Fuentes que no se enlazan**: páginas que terminan culpando a los judíos ("los Rothschild") o a otra religión. La teoría se puede contar ("una autora de Nueva Zelanda dice…"), sin enlace, y la caja "¿Es de los Rothschild?" aclara de quién es la revista de verdad.
 - **Navidad también va a fondo** (23-dic-2026, pedido de Juan): las 8 llevan `redes` / `internet` cuando en internet se habló de ellas. De 2019, 2021 y 2023 no se encontraron teorías: se dice en `otra_cara`, no se inventan.
 - **La anual va a fondo** (23-dic-2026, pedido de Juan): además de las tres capas lleva las teorías que ya circulan en internet, de TODA la portada y no solo de los personajes.
