@@ -22,6 +22,7 @@ on:
 
 permissions:
   contents: read
+  id-token: write  # para pedirle al vigía que despierte a Claude (docs/vigilante.md, "Arreglos automáticos")
 
 concurrency:
   # una publicación nueva reemplaza a la revisión de la anterior; las rondas normales van por su lado
@@ -68,6 +69,7 @@ jobs:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          CLAUDE_DESPIERTA_TOKEN: ${{ secrets.CLAUDE_DESPIERTA_TOKEN }}
           ESTADO: estado-pagina.json
         run: |
           pip install --no-cache-dir -q requests

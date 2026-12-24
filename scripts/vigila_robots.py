@@ -24,7 +24,7 @@ Uso: python scripts/vigila_robots.py             revisa y avisa si hace falta
      python scripts/vigila_robots.py --prueba    revisa y manda siempre el resultado
      python scripts/vigila_robots.py --pagina resultado.json
      python scripts/vigila_robots.py --mirar     revisa y lo imprime; no manda nada ni guarda estado
-Variables: SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, TELEGRAM_BOT_TOKEN, GITHUB_TOKEN, GITHUB_REPOSITORY
+Variables: SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, TELEGRAM_BOT_TOKEN, GITHUB_TOKEN, GITHUB_REPOSITORY, CLAUDE_DESPIERTA_TOKEN
 """
 from __future__ import annotations
 
@@ -45,6 +45,10 @@ HORAS_EXCHANGE = 6
 # exchanges que ya se sabe que no se dejan leer y no tienen arreglo por ahora: no se avisa todos los dias de lo mismo
 EXCHANGES_CONOCIDOS = {("delistings", "blofin")}  # su pagina responde 403; los futuros salen de su API (scripts/delistings/blofin.py)
 VIGIA = "https://skillcash-vigia.juanchodigital86.workers.dev/ping"
+# Claude entra solo a arreglar (docs/vigilante.md, "Arreglos automaticos"). La clave es un secreto; esto es solo el nombre de la tarea
+TAREA_CLAUDE = "https://api.anthropic.com/v1/claude_code/routines/trig_01RRVwL62gNZDePpbcqKQUhx/fire"
+PIDE_A_CLAUDE = "Para arreglarlo, cópiale este mensaje a Claude."
+CLAUDE_ENTRO = "🛠️ Claude ya entró a arreglarlo. Te escribe aquí apenas termine."
 DOMINIO = "https://rdap.verisign.com/com/v1/domain/juanskillcash.com"
 HORAS_SI_NO_ESTA = 200
 WORKFLOWS = Path(__file__).resolve().parent.parent / ".github" / "workflows"
@@ -224,6 +228,12 @@ def calendario_sin_actual(eventos: list[dict], ahora: datetime) -> dict[str, str
     return {"dato:calendario-actual": f"Calendario económico: sin dato \"Actual\" en {len(faltan)} evento(s): " + ", ".join(faltan[:4])}
 
 
+def toca_arreglar(problemas: dict[str, str], estado: dict, hoy: date) -> bool:
+    """Se despierta a Claude por algo nuevo, o si toca recordar que sigue mal; no cuando el mensaje solo cuenta que algo se arreglo."""
+    avisado = estado.get("avisado")
+    return any(k not in estado.get("problemas", {}) for k in problemas) or bool(problemas) and (not avisado or (hoy - date.fromisoformat(avisado)).days >= RECORDAR_DIAS)
+
+
 def decide(problemas: dict[str, str], estado: dict, hoy: date) -> tuple[str | None, dict]:
     """Que mensaje toca hoy (o ninguno) y como queda el estado."""
     antes, avisado = estado.get("problemas", {}), estado.get("avisado")
@@ -251,7 +261,7 @@ def decide_pagina(encontrado: dict, estado: dict, ahora: datetime) -> tuple[str 
             r = renglones_pagina(list(grupo.values()), solo_nombre=titulo[0] == "✅")
             partes.append("\n".join([titulo] + [f"• {x}" for x in r[:12]] + ([f"• …y {len(r) - 12} más"] if len(r) > 12 else [])))
     if nuevos or viejos:
-        partes.append("Para arreglarlo, cópiale este mensaje a Claude.")
+        partes.append(PIDE_A_CLAUDE)
     return ("\n\n".join(partes)[:4000] or None), {"problemas": quedan}
 
 
@@ -284,7 +294,7 @@ def arma(problemas: dict[str, str], listos: list[str] = ()) -> str:
     if listos:
         partes.append("✅ Ya se arregló: " + ", ".join(dict.fromkeys(listos)) + ".")
     if problemas:
-        partes.append("Para arreglarlo, cópiale este mensaje a Claude.")
+        partes.append(PIDE_A_CLAUDE)
     elif listos:
         partes.append("Todo lo demás está al día.")
     return "\n\n".join(partes)[:4000]
@@ -410,6 +420,30 @@ def manda(texto: str) -> bool:
     return send_telegram_message(os.environ.get("TELEGRAM_BOT_TOKEN", ""), chat, texto)
 
 
+def despierta_claude(texto: str) -> bool:
+    """Le pide al vigia que despierte a Claude (el pone los topes). Si el vigia no contesta, que puede ser justo la falla, directo."""
+    try:
+        r = requests.get(os.environ["ACTIONS_ID_TOKEN_REQUEST_URL"] + "&audience=skillcash-vigia", timeout=20,
+                         headers={"Authorization": "Bearer " + os.environ["ACTIONS_ID_TOKEN_REQUEST_TOKEN"]})
+        r = requests.post(VIGIA.replace("/ping", "/despierta"), json={"oidc": r.json()["value"], "texto": texto[:4000]}, timeout=60)
+        if r.status_code == 200:
+            print("el vigia desperto a Claude" if r.json().get("ok") else f"el vigia no desperto a Claude: {r.json().get('porque')}")
+            return bool(r.json().get("ok"))
+        print(f"el vigia respondio {r.status_code}")
+    except (KeyError, ValueError, requests.RequestException) as e:
+        print(f"no pude hablar con el vigia: {type(e).__name__}")
+    clave = os.environ.get("CLAUDE_DESPIERTA_TOKEN")
+    if not clave:
+        return False
+    try:  # sin reintentos: cada pedido abre otra sesion
+        r = requests.post(TAREA_CLAUDE, json={"text": texto[:4000]}, timeout=60, headers={"Authorization": f"Bearer {clave}", "anthropic-version": "2023-06-01"})
+        print(f"desperte a Claude directo: {r.status_code}")
+        return r.status_code == 200
+    except requests.RequestException as e:
+        print(f"no pude despertar a Claude: {type(e).__name__}")
+        return False
+
+
 def _estado(ruta: Path) -> dict:
     try:
         return json.loads(ruta.read_text(encoding="utf8"))
@@ -424,6 +458,8 @@ def _guarda(ruta: Path, estado: dict):
 def main_pagina(archivo: str) -> int:
     ruta = Path(os.environ.get("ESTADO", "estado-pagina.json"))
     texto, nuevo = decide_pagina(json.loads(Path(archivo).read_text(encoding="utf8")), _estado(ruta), datetime.now(timezone.utc))
+    if texto and PIDE_A_CLAUDE in texto and despierta_claude(texto.replace(PIDE_A_CLAUDE, "").strip()):
+        texto = texto.replace(PIDE_A_CLAUDE, CLAUDE_ENTRO)
     print("Mensaje:\n" + texto if texto else "Nada nuevo que contar")
     if texto and not manda(texto):
         return 1
@@ -460,6 +496,8 @@ def main(modo: str) -> int:
             print(f"   {a}: ultima buena {b}, ultima corrida {f} (margen {h} h)")
         return 0
     texto, nuevo = decide(problemas, estado, ahora.date())
+    if not modo and texto and toca_arreglar(problemas, estado, ahora.date()) and despierta_claude(arma(problemas).replace(PIDE_A_CLAUDE, "").strip()):
+        texto = texto.replace(PIDE_A_CLAUDE, CLAUDE_ENTRO)
     if modo == "--prueba":
         texto = "🔔 Prueba del aviso de robots\n\n" + (arma(problemas) if problemas else
                  f"Revisé {len({d[0] for d in datos})} datos de la página y {len(robots)} robots: todos están al día.\n\n"

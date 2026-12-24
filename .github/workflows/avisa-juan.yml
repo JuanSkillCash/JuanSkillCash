@@ -1,0 +1,35 @@
+name: Escribirle a Juan por Telegram
+
+# Lo lanza Claude cuando termina de arreglar una falla (o necesita que Juan decida algo). Le llega SOLO a Juan.
+# Ver docs/vigilante.md, "Arreglos automáticos".
+on:
+  workflow_dispatch:
+    inputs:
+      texto:
+        description: 'El mensaje'
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  avisar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - run: pip install --no-cache-dir -q requests
+
+      # el texto se lee del evento, no de una variable: así no queda escrito en el registro, que es público
+      - name: Mandar el mensaje
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+        run: python scripts/avisa_juan.py

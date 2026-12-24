@@ -19,6 +19,10 @@ Telegram: un robot o dato nuevo se suma ahí (`ROBOTS` / `DATOS`).
 (`vigila-robots.yml`). Antes de tocarlo, o al crear una página, indicador, servidor o robot nuevo, leer docs/vigilante.md. Si Juan pega uno de esos avisos, ahí
 dice qué parte lo mandó. En una página hecha a mano, `build_pages.py` ya pone al día sus `?v=`.
 
+**Arreglos automáticos (24-dic-2026, pedido de Juan)**: con cada falla confirmada el vigilante abre una sesión de Claude que la arregla. Juan autorizó
+que ESAS sesiones publiquen directo en main los arreglos que pasen las pruebas y le avisen por Telegram (workflow `avisa-juan.yml`). Lo extremo se le
+pregunta en horario laboral (`scripts/horario_juan.py`); datos de usuarios, cuentas, claves o dinero, siempre. Ver docs/vigilante.md.
+
 Antes de generar un prompt nuevo para las fotos de banner de las categorías
 ("Tus Herramientas") o de tocar esos banners, lee
 docs/estilo-banners-atlantis-tiburones.md — ahí está guardado, palabra por
