@@ -8,7 +8,7 @@ import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 const fuente = readFileSync(new URL('../workers/economic-calendar/worker.js', import.meta.url), 'utf8');
-const NOMBRES = 'textoPlano,OFICIALES,FRED_MAP,calculaActualFred,leeFechaFred,numeroDesdeActualFred,feriadosFed,diaHabil,armaAgenda,agendaFed,calculaTtlSegundos,traduceEvento';
+const NOMBRES = 'textoPlano,OFICIALES,FRED_MAP,calculaActualFred,intentaFred,leeFechaFred,numeroDesdeActualFred,feriadosFed,diaHabil,armaAgenda,agendaFed,calculaTtlSegundos,traduceEvento';
 const tmp = join(mkdtempSync(join(tmpdir(), 'cal-')), 'worker.mjs');
 writeFileSync(tmp, fuente + `\nexport const _p = { ${NOMBRES} };\n`);
 const guardado = new Map();
@@ -71,6 +71,22 @@ assert.equal(F('retail sales m/m', 748690, 748693), '0,0%', 'nunca -0,0%');
 assert.equal(p.numeroDesdeActualFred('0,2%'), 0.2);
 assert.equal(p.numeroDesdeActualFred('-120,3B'), -120.3);
 assert.equal(p.leeFechaFred('2026-11-25 07:42:53-06'), Date.parse('2026-11-25T13:42:53Z'));
+
+// el dato trimestral lleva la fecha en que EMPIEZA el trimestre: el final del tercero (1-jul) sale el 23-dic, 175 días después
+{
+  const real = globalThis.fetch, ahora = Date.now;
+  const fred = async (evento, fecha, hoy, actualizada, obs) => {
+    Date.now = () => Date.parse(hoy);
+    globalThis.fetch = async (url) => new Response(JSON.stringify(String(url).includes('/observations')
+      ? { observations: obs.map(([date, value]) => ({ date, value })) } : { seriess: [{ last_updated: actualizada }] }));
+    try { return await p.intentaFred(ev(evento, fecha), { FRED_API_KEY: 'x' }, null); } finally { globalThis.fetch = real; Date.now = ahora; }
+  };
+  const PRECIOS = [['2026-07-01', '134.113'], ['2026-04-01', '133.416']];
+  assert.equal(await fred('Final GDP Price Index q/q', DIC23, '2026-12-23T14:05:00Z', '2026-12-23 07:57:00-06', PRECIOS), '2,1%');
+  assert.equal(await fred('Final GDP Price Index q/q', DIC23, '2026-12-23T13:40:00Z', '2026-11-25 07:57:00-06', PRECIOS), null, 'FRED todavía no la actualiza');
+  assert.equal(await fred('Final GDP Price Index q/q', DIC23, '2027-03-25T14:05:00Z', '2027-03-25 07:57:00-05', PRECIOS), null, 'es de otro trimestre');
+  assert.equal(await fred('Factory Orders m/m', '2026-12-23T15:00:00Z', '2026-12-23T16:05:00Z', '2026-12-23 09:10:00-06', [['2026-08-01', '101'], ['2026-07-01', '100']]), null, 'lo mensual sigue con el tope de 110 días');
+}
 
 // agenda
 assert.deepEqual(p.feriadosFed(2027), ['2027-01-01', '2027-06-19', '2027-07-05', '2027-11-11', '2027-12-25', '2027-01-18', '2027-02-15', '2027-05-31', '2027-09-06', '2027-10-11', '2027-11-25']);

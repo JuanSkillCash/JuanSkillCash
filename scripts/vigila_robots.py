@@ -322,12 +322,23 @@ def _cuando(corridas: dict) -> datetime | None:
     return datetime.fromisoformat(r[0]["created_at"].replace("Z", "+00:00")) if r else None
 
 
+def confirma_parado(buena: datetime | None, fin: str | None, todas: list[dict]) -> tuple[datetime | None, str | None]:
+    """(ultima corrida buena, resultado de la ultima) corregido con la lista completa de corridas, la mas nueva primero."""
+    hechas = [r for r in todas if r.get("conclusion")]
+    buenas = [_cuando({"workflow_runs": [r]}) for r in hechas if r["conclusion"] == "success"]
+    return max([x for x in [buena, *buenas] if x], default=None), hechas[0]["conclusion"] if hechas else fin
+
+
 def lee_robots() -> list[tuple]:
     def uno(d):
         archivo, (nombre, horas) = d
         try:
             buena = _cuando(_github(f"{archivo}/runs?status=success&per_page=1"))
             fin = (_github(f"{archivo}/runs?status=completed&per_page=1").get("workflow_runs") or [{}])[0].get("conclusion")
+            if not buena or datetime.now(timezone.utc) - buena > timedelta(hours=horas):
+                # la busqueda filtrada de GitHub a veces contesta con una lista vieja: el 24-dic-2026 dijo que Miedo y Codicia no
+                # corria desde el 20 y habia corrido cada hora. Antes de avisar se mira la lista completa, sin filtro.
+                buena, fin = confirma_parado(buena, fin, _github(f"{archivo}/runs?per_page=30").get("workflow_runs") or [])
             return archivo, nombre, horas, buena, fin
         except Exception as e:
             print(f"no pude revisar {archivo}: {e}")
@@ -375,6 +386,10 @@ def reloj_parado(ahora: datetime) -> dict[str, str]:
     archivo, horas = RELOJ
     try:
         ultimo = _cuando(_github(f"{archivo}/runs?event=workflow_dispatch&per_page=1"))
+        if not ultimo or ahora - ultimo > timedelta(hours=horas):  # la lista filtrada puede venir vieja: ver lee_robots
+            todas = _github(f"{archivo}/runs?per_page=30").get("workflow_runs") or []
+            lanzadas = [_cuando({"workflow_runs": [r]}) for r in todas if r.get("event") == "workflow_dispatch"]
+            ultimo = max([x for x in [ultimo, *lanzadas] if x], default=None)
     except Exception as e:
         print(f"no pude revisar el reloj: {e}")
         return {}

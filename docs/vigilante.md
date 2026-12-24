@@ -40,6 +40,8 @@ pasó a una persona o a varias). Nunca la cuenta, el correo, montos ni direccion
 ## Probar
 
 - `python3 scripts/test_vigila_robots.py` (sin internet).
+- "No ha vuelto a correr" con la última corrida en verde: la búsqueda filtrada de GitHub a veces contesta con una lista vieja (24-dic-2026, Miedo y
+  Codicia, que corría cada hora). `lee_robots` y `reloj_parado` ya lo confirman con la lista completa antes de avisar.
 - "X no se deja leer" no siempre es un bloqueo: también sale si el exchange cambió su formato o si llegó vacío (0 avisos). Mirar el registro de la corrida del radar.
 - `node scripts/vigila_pagina.js --solo indicadores/vix-indice-del-miedo` (con `ESPEJO=http://localhost:8765` para la copia local).
 - En GitHub: "Vigilar la página" con *callado* mira sin avisar; "Vigilar los robots" con *prueba* manda siempre un mensaje.

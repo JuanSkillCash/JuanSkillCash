@@ -642,6 +642,14 @@ function leeFechaFred(txt) {
   return m ? Date.parse(m[1] + 'T' + m[2] + m[3] + ':00') : null;
 }
 
+// Días que puede tener el último dato. FRED le pone a cada dato la fecha en que EMPIEZA su periodo: el tercer trimestre es
+// "1 de julio" y su cifra final sale el 23 de diciembre, 175 días después. Con el tope de 110 (bueno para lo mensual) ningún
+// dato trimestral del PIB, la cuenta corriente, los costos laborales o la productividad pasaba (24-dic-2026).
+function diasMaxFred(obs) {
+  const trimestral = obs.length > 1 && (Date.parse(obs[0].fecha) - Date.parse(obs[1].fecha)) / 86400000 > 80;
+  return trimestral ? 200 : 110;
+}
+
 function calculaActualFred(calc, obs, decimales) {
   if (!obs.length) return null;
   if (calc === 'ultimoDirectoPct' ) return formatoPct(obs[0].valor, decimales);
@@ -701,10 +709,12 @@ async function intentaFred(evFF, env, debug) {
       }
     }
     const obs = await obtieneObservacionesFred(cfg.serie, env.FRED_API_KEY);
-    // seguridad extra: la observación más nueva no debería tener más de ~110 días (cubre hasta
-    // series trimestrales como el PIB) - si es más vieja que eso, FRED probablemente no se ha
+    // seguridad extra: si la observación más nueva es demasiado vieja, FRED probablemente no se ha
     // actualizado todavía para este periodo, mejor no mostrar nada que mostrar algo viejo
-    if (!obs.length || (Date.now() - Date.parse(obs[0].fecha)) / 86400000 > 110) return null;
+    if (!obs.length || (Date.now() - Date.parse(obs[0].fecha)) / 86400000 > diasMaxFred(obs)) {
+      if (debug) debug[clave] = { serie: cfg.serie, esperando: 'el ultimo dato de FRED es muy viejo', obsMasNueva: obs[0] && obs[0].fecha };
+      return null;
+    }
     if (cfg.mesAnterior) {
       const [y, m] = fechaEnZona(evFF.fechaUTC, 'America/New_York').split('-').map(Number);
       const esperado = (m === 1 ? (y - 1) + '-12' : y + '-' + String(m - 1).padStart(2, '0')) + '-01';
