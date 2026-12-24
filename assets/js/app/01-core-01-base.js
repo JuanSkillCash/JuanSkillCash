@@ -328,6 +328,7 @@ function showCategoryDetail(cat){
   hydrateLazySection(document.querySelector('.tool-section[data-category="' + cat + '"]'));
   if(cat === 'progreso' && typeof skcShowProgressPage === 'function') skcShowProgressPage(); // Tu Rango (29d-core-06c-progreso.js)
   if(cat === 'portadas' && typeof skcShowPortadas === 'function') skcShowPortadas(); // Mensajes Ocultos (29f-portadas.js)
+  if(cat === 'partners' && typeof skcShowAliados === 'function') skcShowAliados(); // Aliados (29g-aliados.js)
   if(typeof closeJournalPage === 'function') closeJournalPage();
   if(typeof closeAdminPage === 'function') closeAdminPage();
   if(typeof closeLiveChartPage === 'function') closeLiveChartPage();

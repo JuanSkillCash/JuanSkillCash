@@ -128,6 +128,10 @@ nuevo necesita su propia pregunta de sí o no y su interruptor para apagarlo; si
 Todo lo de una portada vive en `assets/portadas/<fecha>/datos.json`: sumar una NO toca código. Lo que se ve, la explicación oficial y la teoría van
 siempre separados. Antes de sumar o cambiar una, leer docs/portadas.md.
 
+**Aliados (24-dic-2026, pedido de Juan)**: Bitunix y Zoomex, cada uno en una vitrina con su escena 3D viva (`scripts/aliados3d/` → `assets/js/aliados3d.js`,
+GENERADO). Las campañas de Zoomex viven en `assets/aliados/campanas.json`: sumar o quitar una NO toca código y las vencidas se quitan solas. Los textos de Bitunix
+son los de siempre: no cambiarlos. Sin tiburones ahí. Antes de tocar algo, leer docs/aliados.md.
+
 **Secciones "dormidas"**: el contenido de Guías (`.tool-section[data-category="guias"]`) y de la
 página de Sharkoins (`#colmillosPageView`) va dentro de un `<template data-lazy-section>`: no existe
 como elementos reales hasta que `hydrateLazySection()` lo despierta — al abrir la categoría, antes
@@ -581,7 +585,7 @@ y en las dos queda un interruptor Simple | 3D. La Guarida sigue cerrada al públ
   prendidas y cálidas, titilan suave, y el agua y los edificios siguen azules; justo detrás del tiburón baja un poco (`detras`). Sala cerrada = las luces apagadas. Sin rayitas de luz en el vidrio.
 - **El tiburón nunca toca el borde** (Juan: "casi que se sale"): `AIRE` en `galeria.js` deja espacio contando el vaivén, el nado y el mouse en los extremos (≥67 px en computador, ≥36 en celular).
   Si se cambia su tamaño, el vaivén o la cámara, volver a medir con las esquinas de la malla proyectadas durante todo el nado, no con una sola captura.
-- **Vinilos en el cristal**: publicidad sin enlace, como película esmerilada, un vidrio de cada 5 y alternando (Bitunix con el código SKLL20 / redes @juanskll y @juanskillcash). Textos en
+- **Vinilos en el cristal**: publicidad sin enlace, como película esmerilada, un vidrio de cada 5 y alternando (Bitunix con el código SKLL20 / redes @juanskll y @juanskillcash / Zoomex con su muñequito). Textos en
   `scripts/guarida3d/vinilos.js` (Playwright → `vinilos.webp`; cada canal es un material, no un color); cuántos y cada cuánto en `VIN` de `galeria.js`. Al cambiar una imagen, subir `V`
   en `principal.js`. Se desvanecen en la vista de pantallas para no chocar con el título. Van arriba, entre los botones y el lomo del tiburón (`viY` se calcula según la pantalla).
 - Trampas: con la 3D abierta `.app` queda fija, para que la página de atrás no se desplace; la 3D se reacomoda sola al esconder o sacar el menú lateral. `html.g3d-on` esconde la sección simple y bloquea el scroll; se quita sola si la sección deja de verse (ResizeObserver). `window.__g3d()` da el estado para pruebas.

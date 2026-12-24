@@ -12,7 +12,7 @@ const PISO = -.86, FONDO = -2.7, CY = .10; // CY = altura de la camara
 /* ---------- El salon: UNO solo, el mismo para todos los tiburones (Juan, 22-dic-2026). Un restaurante con vista a la ciudad: vidrio de piso a techo con marcos
    delgados, luz calida escondida en el techo, piso de marmol oscuro que refleja las luces. MUCHO mas vidrio que piso. Costoso pero sobrio: sin dorados, sin muebles y
    sin lamparas (las de alabastro se quitaron: no le gustaron). La ciudad es co-protagonista. Es un tramo que se repite cada P ---------- */
-const P = 1.62, TE = 1.43, VIN = { cada: 5, n: 2, w: 1.16, h: .51 }; // TE = techo; VIN = vinilos del cristal: uno cada tantos vidrios, cuantos hay y su tamaño
+const P = 1.62, TE = 1.43, VIN = { cada: 5, n: 3, w: 1.16, h: .51 }; // TE = techo; VIN = vinilos del cristal: uno cada tantos vidrios, cuantos hay y su tamaño
 const MARCO = 0, FILO = 1, TIRA = 2;
 const caja = (w, h, d, x, y, z, m = MARCO) => { const g = new T.BoxGeometry(w, h, d).translate(x, y, z).toNonIndexed(); g.deleteAttribute('uv'); if (w >= P) for (const k of ['position', 'normal']) g.setAttribute(k, new T.BufferAttribute(g.attributes[k].array.slice(36), 3)); /* las piezas de tramo a tramo van sin tapas: se veia una rayita en la union */ g.setAttribute('em', new T.BufferAttribute(new Float32Array(g.attributes.position.count).fill(m), 1)); return g; };
 const tramo = () => { const F = FONDO, Y = PISO, me = (Y + TE) / 2, al = TE - Y, PL = P + .004; return [
@@ -60,7 +60,7 @@ void main(){ float X = vW.x + avance, k = floor(X / P), lx = X - (k + .5) * P, b
   vec2 rf = vec2(mod(X + V.x * .35, P) - P * .5, vW.y - .98); c += CAL * abre * (exp(-dot(rf * vec2(1., 2.2), rf * vec2(1., 2.2)) * 900.) * .30 + exp(-dot(rf, rf) * 60.) * .035); // reflejo de los focos del salon en el cristal
   float a = 0.; vec2 u = vec2(lx / ${n2(VIN.w)}, (vW.y - viY) / ${n2(VIN.h)}) + .5; float cu = mod(floor(k / ${VIN.cada}.), ${VIN.n}.); vec3 m = texture2D(vinilo, vec2(u.x, (clamp(u.y, 0., 1.) + ${VIN.n - 1}. - cu) / ${VIN.n}.)).rgb;
   if(mod(k, ${VIN.cada}.) == 2. && u.x > 0. && u.x < 1. && u.y > 0. && u.y < 1.){ // pelicula esmerilada: deja pasar la luz de la ciudad, pero borrosa
-    vec3 f = mix(ciudad(vW, V, 5.2), vec3(.66, .84, .98), .40) + (ns(vW.xy * 160.) - .5) * .018; f = mix(f, vec3(.97, .985, 1.), m.g); f = mix(f, vec3(.70, .97, .16), m.b); a = max(m.r, max(m.g, m.b)) * viA; c = c * (1. - a * .7) + f * a * mix(.50, 1., abre); }
+    vec3 f = mix(ciudad(vW, V, 5.2), vec3(.66, .84, .98), .40) + (ns(vW.xy * 160.) - .5) * .018; f = mix(f, vec3(.97, .985, 1.), m.g); f = mix(f, cu > 1.5 ? vec3(.07, .96, .90) : vec3(.70, .97, .16), m.b); a = max(m.r, max(m.g, m.b)) * viA; c = c * (1. - a * .7) + f * a * mix(.50, 1., abre); }
   gl_FragColor = vec4(c, a); }`;
 // haces de luz azul en el agua, muy tenues
 const RAV = 'attribute float ix; uniform float P, avance, total, paso, vel; varying vec2 v; varying float vx; void main(){ v = uv; vec3 p = position; float x = mod(ix * P * paso - avance * vel + total * .5, total * paso) - total * .5; vx = x; p.x += x; gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.); }';

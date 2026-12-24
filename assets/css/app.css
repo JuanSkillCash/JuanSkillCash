@@ -6467,3 +6467,105 @@ html.g3d-on[data-tono="claro"] :is(#topbarBackBtn,.price-ticker-track,.exchange-
 .modal-overlay:not(.inline-mode) .modal-panel[style*="max-width"] .calc-head{display:block;text-align:center}
 .modal-overlay:not(.inline-mode) .modal-panel[style*="max-width"] .calc-eyebrow{justify-content:center}
 .modal-overlay:not(.inline-mode) .modal-panel[style*="max-width"] .calc-title{margin:4px 0;text-align:center}
+
+/* ================= ALIADOS (24-dic-2026): cada aliado es una vitrina con su escena 3D =================
+   La placa azul de afuera es la de todo el sitio; adentro, la vitrina lleva el color del aliado (--al = su color, --al-f = su fondo oscuro, en r,g,b).
+   Es una "foto" oscura en todos los temas: por eso los textos de adentro son blancos fijos. --lado = donde queda el objeto (0 a 1); lo lee aliados3d.js */
+.tool-section[data-category="partners"]>.partner-block.al-caja{padding:24px;container:aliado/inline-size}
+.al-vitrina,.al-banner{position:relative;overflow:hidden;border-radius:16px;background:rgb(var(--al-f));color:#fff;border:1px solid rgba(var(--al),.30);box-shadow:0 22px 50px -26px rgba(var(--al),.45)}
+.al-escena{position:relative;height:310px;--lado:.5;background:rgb(var(--al-f)) center/cover no-repeat;cursor:default}
+.al-escena[data-escena="bitunix"]{background-image:url(/assets/img/aliados/bitunix-m.webp)}
+.al-escena[data-escena="zoomex"]{background-image:url(/assets/img/aliados/zoomex-m.webp)}
+.al-escena[data-escena="navidad"]{background-image:url(/assets/img/aliados/navidad-m.webp)}
+.al-escena[data-escena="btc"]{background-image:url(/assets/img/aliados/btc-m.webp)}
+.al-escena[data-escena="posicion"]{background-image:url(/assets/img/aliados/posicion-m.webp)}
+.al-lienzo{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity .6s}
+.al-lienzo.al-lista{opacity:1}
+.al-escena::after{content:'';position:absolute;inset:auto 0 0;height:34%;background:linear-gradient(rgba(var(--al-f),0),rgb(var(--al-f)));pointer-events:none}
+.al-texto{position:relative;padding:4px 22px 26px}
+.al-caja .partner-block-top{gap:12px 16px;margin-bottom:18px}
+.al-caja .partner-block-wordmark{height:34px}
+#aliadoZoomex .partner-block-wordmark{height:29px}
+.al-caja .partner-block-kicker{color:rgb(var(--al));border:1px solid rgba(var(--al),.38);background:rgba(var(--al),.10);border-radius:99px;padding:5px 11px}
+.al-caja .partner-block-desc{color:rgba(255,255,255,.80);font-size:15px;margin-bottom:18px}
+.al-caja .partner-perks{margin-bottom:24px;gap:8px}
+.al-caja .perk-chip{color:#fff;border-color:rgba(var(--al),.26);background:rgba(var(--al-f),.62)}
+.al-caja .perk-chip-dot{background:rgb(var(--al));box-shadow:0 0 8px rgba(var(--al),.8)}
+.al-caja .partner-cta{position:relative;overflow:hidden;color:#050a08;background:rgb(var(--al));border-radius:13px;box-shadow:0 14px 34px -14px rgba(var(--al),.75),inset 0 1px 0 rgba(255,255,255,.55)}
+.al-caja .partner-cta::after{content:'';position:absolute;top:0;bottom:0;left:0;width:38%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.62),transparent);transform:translateX(-130%) skewX(-18deg)}
+.al-caja .partner-cta:hover{box-shadow:0 18px 40px -12px rgba(var(--al),.85),inset 0 1px 0 rgba(255,255,255,.55)}
+.al-caja .partner-cta:hover::after{transform:translateX(330%) skewX(-18deg);transition:transform .75s ease-out}
+.al-caja .partner-cta-sub{color:rgba(255,255,255,.64);font-size:12.5px}
+.al-caja .partner-cta-sub strong{color:#fff}
+.al-botones{display:flex;flex-wrap:wrap;gap:12px}
+.al-botones .partner-cta{padding:14px 21px}
+.al-camp-btn,.al-cerrar{display:inline-flex;align-items:center;gap:10px;font:700 14px 'Poppins',sans-serif;color:#fff;background:rgba(var(--al-f),.72);border:1px solid rgba(var(--al),.55);border-radius:13px;padding:12px 16px;cursor:pointer;transition:background .2s,border-color .2s,transform .2s}
+.al-camp-btn[hidden],.al-campanas[hidden]{display:none}
+.al-camp-btn:hover,.al-cerrar:hover{background:rgba(var(--al),.16);border-color:rgb(var(--al))}
+.al-camp-btn:hover{transform:translateY(-2px)}
+.al-camp-btn svg{width:19px;height:19px;color:rgb(var(--al))}
+.al-cuantas{min-width:23px;height:23px;padding:0 6px;border-radius:99px;display:grid;place-items:center;font-size:12.5px;font-weight:800;color:#031516;background:rgb(var(--al));animation:alLate 2.4s ease-out infinite}
+@keyframes alLate{0%{box-shadow:0 0 0 0 rgba(var(--al),.55)}60%,100%{box-shadow:0 0 0 11px rgba(var(--al),0)}}
+.al-caja :is(a,button,summary):focus-visible{outline:2px solid #fff;outline-offset:3px}
+/* campañas */
+.al-campanas{padding-top:26px;scroll-margin-top:16px}
+.al-camp-cab{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:16px}
+.al-camp-cab h2{font:800 clamp(20px,2.4vw,26px) 'Poppins',sans-serif;color:var(--white);margin:0}
+.al-cerrar{padding:8px 13px;font-size:13px}
+.al-cerrar svg{width:16px;height:16px}
+.al-lista-c{display:grid;gap:18px}
+.al-banner{display:flex;flex-direction:column;animation:alEntra .55s cubic-bezier(.2,.8,.2,1) backwards}
+.al-banner:nth-child(2){animation-delay:.09s}.al-banner:nth-child(3){animation-delay:.18s}
+@keyframes alEntra{from{opacity:0;transform:translateY(26px)}}
+.al-banner .al-texto{display:flex;flex-direction:column;align-items:flex-start;flex:1}
+.al-etiqueta{font:700 11.5px 'Poppins',sans-serif;color:rgb(var(--al));border:1px solid rgba(var(--al),.45);background:rgba(var(--al-f),.70);border-radius:99px;padding:5px 12px}
+.al-banner h3{font:800 clamp(23px,6.4cqi,29px)/1.14 'Poppins',sans-serif;color:#fff;margin:13px 0 9px;text-wrap:balance}
+.al-banner .al-res{font-size:15px;line-height:1.6;color:rgba(255,255,255,.84);margin:0 0 16px;max-width:52ch}
+.al-premios{list-style:none;margin:0 0 18px;padding:0;width:100%;border-top:1px solid rgba(var(--al),.20)}
+.al-premios li{display:grid;grid-template-columns:39% 1fr;gap:4px 14px;align-items:baseline;padding:10px 0;border-bottom:1px solid rgba(var(--al),.20)}
+.al-premios b{font:800 15px 'Poppins',sans-serif;color:rgb(var(--al))}
+.al-premios span{font-size:13.5px;line-height:1.5;color:rgba(255,255,255,.80)}
+.al-datos{display:flex;flex-wrap:wrap;gap:6px 18px;margin:0 0 18px;font-size:13.5px;color:rgba(255,255,255,.84)}
+.al-datos span{display:flex;align-items:center;gap:8px}
+.al-datos span::before{content:'';width:6px;height:6px;border-radius:50%;background:rgb(var(--al));flex:none}
+.al-cierre{margin:auto 0 18px}
+.al-reloj{display:flex;gap:7px;margin-bottom:10px}
+.al-reloj span{width:56px;padding:8px 0 7px;border-radius:11px;text-align:center;background:rgba(var(--al-f),.74);border:1px solid rgba(var(--al),.32)}
+.al-reloj b{display:block;font:800 21px/1 'Poppins',sans-serif;color:#fff;font-variant-numeric:tabular-nums}
+.al-reloj i{font-style:normal;font-size:11px;color:rgba(255,255,255,.66)}
+.al-cierre small{display:flex;align-items:center;gap:7px;font-size:13px;color:rgba(255,255,255,.78)}
+.al-cierre svg{width:15px;height:15px;color:rgb(var(--al));flex:none}
+.al-como{width:100%;margin-top:16px;border-top:1px solid rgba(var(--al),.20)}
+.al-como summary{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 2px 4px;font:700 13.5px 'Poppins',sans-serif;color:#fff;cursor:pointer;list-style:none}
+.al-como summary::-webkit-details-marker{display:none}
+.al-como summary svg{width:18px;height:18px;color:rgb(var(--al));transition:transform .25s}
+.al-como[open] summary svg{transform:rotate(180deg)}
+.al-como ol{list-style:none;counter-reset:p;margin:12px 0 0;padding:0;display:grid;gap:10px}
+.al-como li{counter-increment:p;position:relative;padding-left:36px;font-size:14px;line-height:1.55;color:rgba(255,255,255,.86);min-height:25px}
+.al-como li::before{content:counter(p);position:absolute;left:0;top:-1px;width:25px;height:25px;border-radius:50%;display:grid;place-items:center;font:800 12.5px 'Poppins',sans-serif;color:#031516;background:rgb(var(--al))}
+.al-como p{margin:12px 0 0;font-size:13px;line-height:1.55;color:rgba(255,255,255,.70)}
+.al-nota{font-size:12.5px;line-height:1.6;color:var(--muted2);margin:16px 2px 0}
+/* con espacio: el objeto a la derecha y el texto encima de la zona oscura */
+@container aliado (min-width:700px){
+  .al-vitrina{min-height:470px;display:flex;align-items:center}
+  .al-vitrina>.al-escena,.al-ancha>.al-escena{position:absolute;inset:0;height:auto;--lado:.75;background-position:right center}
+  .al-vitrina>.al-escena[data-escena="bitunix"]{background-image:url(/assets/img/aliados/bitunix.webp)}
+  .al-vitrina>.al-escena[data-escena="zoomex"]{background-image:url(/assets/img/aliados/zoomex.webp)}
+  .al-ancha>.al-escena[data-escena="navidad"]{--lado:.73;background-image:url(/assets/img/aliados/navidad.webp)}
+  .al-vitrina>.al-escena::after,.al-ancha>.al-escena::after{inset:0;height:auto;background:linear-gradient(90deg,rgba(var(--al-f),.88),rgba(var(--al-f),.66) 34%,rgba(var(--al-f),0) 57%)}
+  .al-vitrina>.al-texto{width:53%;padding:34px 0 34px 38px}
+  .al-lista-c{grid-template-columns:1fr 1fr}
+  .al-ancha{grid-column:1/-1;min-height:480px}
+  .al-ancha>.al-escena{bottom:auto;height:min(100%,580px)} /* al abrir los pasos la tarjeta crece, la escena no: si crece, se monta sobre el texto */
+  .al-ancha:has(details[open])>.al-escena{-webkit-mask-image:linear-gradient(#000 76%,transparent);mask-image:linear-gradient(#000 76%,transparent)}
+  .al-ancha .al-texto{width:44%;padding:32px 0 30px 38px;justify-content:center;pointer-events:none}
+  .al-ancha .al-texto>*{pointer-events:auto}
+  .al-ancha .al-cierre{margin-top:0}
+  .al-ancha h3{font-size:clamp(30px,3.7cqi,42px)}
+  .al-banner:not(.al-ancha)>.al-escena{height:290px}
+}
+@container aliado (min-width:700px) and (max-width:959px){.al-vitrina>.al-texto{width:54%;padding-left:28px}.al-botones{flex-direction:column;align-items:flex-start}.al-vitrina>.al-escena{--lado:.77}.al-ancha .al-texto{width:42%;padding-left:28px}
+  /* solo la foto quieta (sin 3D): entera y fundida arriba y abajo, para que no se monte sobre el texto */
+  :is(.al-vitrina,.al-ancha)>.al-escena:not(:has(.al-lista)){background-size:112% auto;-webkit-mask-image:linear-gradient(transparent 17%,#000 38%,#000 66%,transparent 83%);mask-image:linear-gradient(transparent 17%,#000 38%,#000 66%,transparent 83%)}}
+@media(max-width:540px){.tool-section[data-category="partners"]>.partner-block.al-caja{padding:12px}.al-escena{height:290px}.al-texto{padding:4px 18px 22px}.al-caja .partner-block-top{gap:10px}.al-caja .partner-block-wordmark{height:25px}#aliadoZoomex .partner-block-wordmark{height:22px}.al-caja .partner-block-kicker{font-size:9.5px;padding:4px 9px}.al-caja :is(.partner-cta,.al-camp-btn){width:100%;justify-content:center}.al-reloj span{width:auto;flex:1}.al-reloj,.al-cierre{width:100%}}
+@media(prefers-reduced-motion:reduce){.al-cuantas,.al-banner{animation:none}.al-caja .partner-cta::after{display:none}}

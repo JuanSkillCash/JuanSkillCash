@@ -1,0 +1,63 @@
+[
+ {
+  "id": "navidad",
+  "aliado": "zoomex",
+  "escena": "navidad",
+  "destacada": true,
+  "etiqueta": "Exclusiva de SkillCash",
+  "titulo": "Bono navideño de 10 USDT",
+  "resumen": "Haz tu primer depósito de al menos 20 USD y recibe un bono de trading de 10 USDT.",
+  "cierra": "2026-12-31T00:00:00Z",
+  "datos": ["Usuarios nuevos de Latinoamérica", "20 bonos, por orden de llegada"],
+  "link": "https://www.zoomex.com/es-MX/event/skillcash-depositbonus1218?affiliate_id=905474",
+  "boton": "Quiero mi bono",
+  "pasos": [
+   "Crea tu cuenta de Zoomex desde este enlace e inscríbete en la promoción.",
+   "Completa la verificación facial.",
+   "Haz tu primer depósito de al menos 20 USD.",
+   "Vuelve a la página del evento y reclama el bono manualmente. Se acredita en los 30 minutos siguientes."
+  ],
+  "ojo": ["El bono dura 7 días desde que se acredita y tiene una tasa de deducción del 50 %. Lo que no uses se vence.", "Una sola cuenta y un solo bono por persona."]
+ },
+ {
+  "id": "airdrop-btc",
+  "aliado": "zoomex",
+  "escena": "btc",
+  "etiqueta": "Airdrop de Bitcoin",
+  "titulo": "2 BTC en premios",
+  "resumen": "Completa las tareas del evento y recibe hasta 330 USD en BTC, según los requisitos que cumplas.",
+  "cierra": "2027-01-10T10:00:00Z",
+  "premios": [
+   ["10 USD en BTC", "Depósito de al menos 50 USD."],
+   ["30 USD en BTC", "Depósito de al menos 150 USD y 10.000 USDT de volumen en futuros."],
+   ["Hasta 300 USD en BTC", "120.000 USDT de volumen en futuros: entras al reparto de 1 BTC."]
+  ],
+  "link": "https://www.zoomex.com/es-MX/airdrop/detail?code=BTC_28&affiliate_id=905474",
+  "boton": "Inscribirme en el airdrop",
+  "ojo": ["Inscríbete primero en el evento: solo cuentan los depósitos y operaciones que hagas después."]
+ },
+ {
+  "id": "posicion-100",
+  "aliado": "zoomex",
+  "escena": "posicion",
+  "etiqueta": "Sin depósito",
+  "titulo": "Posición de 100 USDT en BTC, gratis",
+  "resumen": "Un cupón para abrir una posición de BTC sin depositar ni haber operado antes.",
+  "cierra": "2026-12-31",
+  "premios": [
+   ["100 USDT", "Tamaño de la posición que abres en BTC."],
+   ["5 USDT a 20x", "Margen y apalancamiento que ya trae el cupón."],
+   ["0 USD", "No tienes que depositar."]
+  ],
+  "datos": ["Usuarios nuevos de Latinoamérica", "100 cupones, por orden de llegada"],
+  "link": "https://www.zoomex.com/es-MX/event/latam-signposition-1221?affiliate_id=905474",
+  "boton": "Reclamar mi cupón",
+  "pasos": [
+   "Entra al enlace y crea tu cuenta nueva.",
+   "Completa la verificación facial: es el único requisito.",
+   "Regresa a la página del evento y toca «Reclamar cupón».",
+   "En menos de 30 minutos queda en tu cuenta, listo para abrir tu posición en BTC."
+  ],
+  "ojo": ["Puede cerrar antes del 31 de diciembre si se agotan los 100 cupones."]
+ }
+]

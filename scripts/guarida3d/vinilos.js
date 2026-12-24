@@ -1,6 +1,6 @@
 // Vinilos pegados en el cristal de las salas (assets/img/guarida3d/vinilos.webp): publicidad sin enlace. Uno debajo del otro, de 1000 x 440 cada uno.
-// No es un dibujo a color: cada canal dice que hay en ese punto. Rojo = pelicula esmerilada, verde = letra blanca, azul = verde de Bitunix; negro = vidrio limpio.
-// Para cambiar un texto: editarlo aqui, correr  node scripts/guarida3d/vinilos.js  y subir V en principal.js. Otro vinilo = otra <section> (y VINILOS en galeria.js).
+// No es un dibujo a color: cada canal dice que hay en ese punto. Rojo = pelicula esmerilada, verde = letra blanca, azul = el color de la marca (verde de Bitunix, aguamarina de Zoomex: lo pone VF en galeria.js); negro = vidrio limpio.
+// Para cambiar un texto: editarlo aqui, correr  node scripts/guarida3d/vinilos.js  y subir V en principal.js. Otro vinilo = otra <section>, el alto de la pagina y VIN.n en galeria.js. El muñequito de Zoomex sale de zoomex.js.
 const { chromium } = require('playwright'), fs = require('fs'), path = require('path'), { execFileSync } = require('child_process');
 const R = path.join(__dirname, '../..'), b64 = (f, t) => `data:${t};base64,${fs.readFileSync(path.join(R, f)).toString('base64')}`;
 const pie = fs.readFileSync(path.join(R, 'index.html'), 'utf8'), icono = n => (pie.match(new RegExp(`aria-label="${n}">\\s*<svg[^>]*>(.*?)</svg>`)) || [])[1]; // los mismos iconos del pie de pagina
@@ -14,14 +14,20 @@ section{width:1000px;height:440px;padding:10px}.v{height:100%;border-radius:34px
 p{font-weight:500;font-size:42px;line-height:1.1}.cod{font-weight:800;font-size:122px;line-height:1.04;letter-spacing:.035em;margin-right:-.035em}
 h2{font-weight:800;font-size:88px;line-height:1;letter-spacing:-.015em;margin-bottom:26px}.r{display:grid;grid-template-columns:auto auto;gap:14px 26px;align-items:center;font-weight:700;font-size:56px;line-height:1}.r span{display:flex;gap:14px;justify-content:flex-end}.r svg{width:58px;height:58px;display:block}
 canvas{display:block;margin:12px 0 22px}
+#zx{flex-direction:row;justify-content:flex-start}#zx canvas{margin:0 0 0 34px;width:330px;height:396px;flex:none}#zx div{flex:1;text-align:center;padding-right:30px}#zx svg{width:500px;display:block;margin:0 auto 26px;fill:#f0f}#zx h2{font-size:58px;margin:0 0 12px;white-space:nowrap}#zx p{font-size:35px;white-space:nowrap}
 </style><section><div class="v"><canvas width="560" height="104"></canvas><p>Regístrate con el código</p><div class="cod">SKLL20</div></div></section>
-<section><div class="v"><h2>Sígueme</h2><div class="r"><span>${ic('TikTok')}</span>@juanskll<span>${ic('Instagram')}${ic('Threads')}</span>@juanskillcash</div></div></section>`;
+<section><div class="v"><h2>Sígueme</h2><div class="r"><span>${ic('TikTok')}</span>@juanskll<span>${ic('Instagram')}${ic('Threads')}</span>@juanskillcash</div></div></section>
+<section><div class="v" id="zx"><canvas id="robot" width="700" height="840"></canvas><div>${fs.readFileSync(path.join(R, 'assets/img/aliados/zoomex.svg'), 'utf8').replace(/ (width|height|fill)="[^"]*"/g, '')}<h2>Exchange aliado</h2><p>Mira sus campañas en Aliados</p></div></div></section>`;
 (async () => {
-  const b = await chromium.launch(), p = await b.newPage({ viewport: { width: 1000, height: 880 } }); await p.setContent(HTML);
+  const b = await chromium.launch(), p = await b.newPage({ viewport: { width: 1000, height: 1320 } }); await p.setContent(HTML);
   await p.evaluate(async src => { // logo: la hoja verde va en azul (tinta de Bitunix) y las letras blancas en verde (tinta blanca), sobre la pelicula
     await document.fonts.ready; const i = new Image(); i.src = src; await i.decode(); const c = document.querySelector('canvas'), g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(i, 0, 0, c.width, c.height);
     const d = g.getImageData(0, 0, c.width, c.height), q = d.data; for (let k = 0; k < q.length; k += 4) { const hoja = q[k + 1] - q[k + 2] > 90, a = q[k + 3]; q[k] = 255; q[k + 1] = hoja ? 0 : a; q[k + 2] = hoja ? a : 0; q[k + 3] = 255; } g.putImageData(d, 0, 0);
   }, b64('assets/img/logo-partner-wordmark.png', 'image/png'));
+  await p.evaluate(async src => { // muñequito: lo blanco va en tinta blanca (sus sombras dejan ver la pelicula), lo aguamarina en la tinta de la marca y el visor queda en vidrio limpio
+    const i = new Image(); i.src = src; await i.decode(); const c = document.getElementById('robot'), g = c.getContext('2d'); g.drawImage(i, 0, 0); const d = g.getImageData(0, 0, c.width, c.height), q = d.data, s = (a, b, v) => { v = Math.min(1, Math.max(0, (v - a) / (b - a))); return v * v * (3 - 2 * v); };
+    for (let k = 0; k < q.length; k += 4) { const R = q[k], G = q[k + 1], B = q[k + 2], a = q[k + 3] / 255, mx = Math.max(R, G, B), marca = s(35, 95, (G + B) / 2 - R), osc = 1 - s(45, 105, mx), claro = s(95, 235, mx); q[k] = 255 * (1 - a * osc); q[k + 1] = 255 * a * (1 - osc) * (1 - marca) * (.30 + .70 * claro); q[k + 2] = 255 * a * (1 - osc) * marca * (.45 + .55 * claro); q[k + 3] = 255; } g.putImageData(d, 0, 0);
+  }, b64('scripts/guarida3d/zoomex.png', 'image/png'));
   const tmp = path.join(require('os').tmpdir(), 'vinilos.png'); await p.screenshot({ path: tmp }); await b.close();
   execFileSync('python3', ['-c', 'import sys; from PIL import Image; Image.open(sys.argv[1]).convert("RGB").save(sys.argv[2], lossless=True, method=6)', tmp, path.join(R, 'assets/img/guarida3d/vinilos.webp')]); fs.unlinkSync(tmp);
 })();
