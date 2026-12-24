@@ -27,6 +27,22 @@ r = V.robots_parados([("a.yml", "A", 8, H(24 * 18), "failure"), ("b.yml", "B", 8
 t("robot que falla, que no corre, que nunca sirvio", "desde el 4 dic; la última corrida falló" in r["robot:a.yml"] and "no ha vuelto a correr" in r["robot:b.yml"]
   and "nunca" in r["robot:c.yml"] and "no pude revisar" in r["robot:d.yml"], r)
 
+# la busqueda filtrada de GitHub contesto con una lista vieja (24-dic-2026: "no corre desde el 20 dic", y corria cada hora)
+C_ = lambda h, fin, ev="workflow_dispatch": {"created_at": H(h).isoformat().replace("+00:00", "Z"), "conclusion": fin, "event": ev}
+real, vieja = V._github, {"workflow_runs": [C_(94, "success")]}
+V.con_horario, _con = lambda: {"a.yml": ("A", 4)}, V.con_horario
+V.datetime, _dtr = type("R", (datetime,), {"now": classmethod(lambda c, tz=None: AHORA)}), V.datetime
+def falsa(completa):
+    V._github = lambda ruta: {"workflow_runs": completa} if "status=" not in ruta and "event=" not in ruta else vieja
+    return V.robots_parados(V.lee_robots(), AHORA), V.reloj_parado(AHORA)
+r1 = falsa([C_(0, None), C_(1, "success"), C_(2, "success")])
+r2 = falsa([C_(1, "failure"), C_(2, "failure"), C_(94, "success")])
+r3 = falsa([C_(94, "success")])
+V._github, V.con_horario, V.datetime = real, _con, _dtr
+t("lista vieja de GitHub: no es un robot parado", r1 == ({}, {}), r1)
+t("robot que de verdad falla sigue avisando", "la última corrida falló" in r2[0].get("robot:a.yml", "") and r2[1] == {}, r2)
+t("robot y reloj parados de verdad siguen avisando", "no ha vuelto a correr" in r3[0].get("robot:a.yml", "") and "robot:reloj" in r3[1], r3)
+
 from datetime import datetime as _dt, timezone as _tz
 E = lambda h, **k: {"eventoES": "PCE", "evento": "PCE", "importancia": 3, "prevision": "0,2%", "actual": None, "fechaUTC": f"2026-12-22T{h:02d}:30:00.000Z", **k}
 AH = _dt(2026, 12, 22, 18, 0, tzinfo=_tz.utc)
