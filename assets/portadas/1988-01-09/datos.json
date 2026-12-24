@@ -1,0 +1,787 @@
+{
+ "id": "1988-01-09",
+ "titulo": "El fénix y la moneda del mundo",
+ "edicion": "Edición semanal",
+ "fecha": "9 al 15 de enero de 1988",
+ "imagen": "/assets/portadas/1988-01-09/portada.webp",
+ "ancho": 380,
+ "alto": 526,
+ "entrada": "Un ave fénix parada sobre billetes en llamas, con una moneda colgada del cuello que dice 2018. Es una de las portadas más compartidas de la revista. Es de verdad, pero no habla del Bitcoin: habla de una sola moneda para el mundo entero.",
+ "pistas": [
+  {
+   "id": "anio",
+   "nombre": "2018",
+   "zona": [
+    0.4974,
+    0.6331,
+    0.0658,
+    0.0209
+   ],
+   "ve": "En la parte de abajo de la moneda dice 2018. La portada es de enero de 1988: faltaban 30 años.",
+   "oficial": "El artículo cierra pidiendo que uno anote la moneda mundial para más o menos 2018 y que la reciba con gusto cuando llegue.",
+   "fuente": "revista",
+   "teoria": "Llegó 2018 y la moneda no apareció. Pero el 14 de noviembre de ese año, la jefa del Fondo Monetario Internacional, Christine Lagarde, se paró en Singapur y pidió que los bancos centrales pensaran en sacar su propia moneda digital. Hoy Lagarde dirige el Banco Central Europeo, el que está haciendo el euro digital. No llegó la moneda. Pero ese año sí se habló de ella en voz alta.",
+   "mercado": "El que compró Bitcoin en enero de 2018 creyendo que ese era el año de la portada vio caer el precio más de 70 % en el año. Fue su peor año hasta ese momento.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.4974,
+    0.6654
+   ],
+   "recorte": [
+    0.5,
+    0.6179,
+    0.1184
+   ]
+  },
+  {
+   "id": "fecha",
+   "nombre": "Un 9 de enero",
+   "zona": [
+    0.0947,
+    0.1711,
+    0.0895,
+    0.0152
+   ],
+   "ve": "La edición empieza el 9 de enero de 1988. La fecha está debajo del logo, en letra blanca tan pequeña que apenas se ve.",
+   "oficial": "No encontramos una explicación para este detalle.",
+   "fuente": "sin",
+   "redes": "A mucha gente que llega al Bitcoin le muestran esta portada como si lo hubiera anunciado. La cuenta de los 21 años la hicimos nosotros.",
+   "teoria": "El 9 de enero de 2009, Satoshi Nakamoto puso a funcionar el Bitcoin: ese día soltó el programa y ese día quedó hecho el primer bloque después del bloque cero. Son 21 años exactos, contados al día. ¿Y cuántos bitcoins van a existir? 21 millones.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.0237,
+    0.192
+   ],
+   "recorte": [
+    0.1263,
+    0.1673,
+    0.1211
+   ]
+  },
+  {
+   "id": "diez",
+   "nombre": "Le quitas el diez",
+   "zona": [
+    0.5158,
+    0.5266,
+    0.0605,
+    0.038
+   ],
+   "ve": "Arriba de la moneda hay un 10 grande y oscuro. Es lo que más se lee de toda la moneda.",
+   "oficial": "Es el valor: diez fénix.",
+   "fuente": "titular",
+   "teoria": "Haz la cuenta con los dos números de la moneda: 2018 menos 10 da 2008. En octubre de 2008 se presentó el Bitcoin. Con números pasa mucho que uno encuentra lo que busca. Aun así, son los únicos dos números de la moneda.",
+   "sospecha": 4,
+   "clave": true,
+   "punto": [
+    0.5158,
+    0.4696
+   ],
+   "recorte": [
+    0.5079,
+    0.5418,
+    0.1105
+   ]
+  },
+  {
+   "id": "nombre",
+   "nombre": "La moneda que ya se llamó así",
+   "zona": [
+    0.6,
+    0.5703,
+    0.05,
+    0.0684
+   ],
+   "ve": "Alrededor de la moneda dice «Ten Phoenix»: diez fénix.",
+   "oficial": "Es el nombre que la revista le inventó a la moneda mundial: el fénix.",
+   "fuente": "titular",
+   "teoria": "No era un nombre nuevo. La primera moneda de Grecia, cuando se hizo país, se llamó fénix. Salió en 1828, y en 1832 ya la habían cambiado por el dracma. Duró cuatro años. La revista le puso a la moneda del mundo el nombre de una que ya se había muerto.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.6605,
+    0.5779
+   ],
+   "recorte": [
+    0.5842,
+    0.5703,
+    0.1184
+   ]
+  },
+  {
+   "id": "simbolo",
+   "nombre": "El signo de la nada",
+   "zona": [
+    0.5026,
+    0.5837,
+    0.0526,
+    0.0304
+   ],
+   "ve": "En la mitad de la moneda hay un círculo atravesado por una raya.",
+   "oficial": "Puede ser la letra griega fi, la primera de la palabra «fénix» en griego.",
+   "fuente": "probable",
+   "teoria": "Es casi igual a otro signo: el que usan los matemáticos para decir «vacío», un conjunto que no tiene nada adentro. La moneda de todo el mundo, marcada en el centro con el signo de la nada. Un dinero que vale mientras la gente crea en él.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.4395,
+    0.5875
+   ],
+   "recorte": [
+    0.5026,
+    0.5837,
+    0.0947
+   ]
+  },
+  {
+   "id": "sinpais",
+   "nombre": "¿De qué país es?",
+   "zona": [
+    0.5,
+    0.5779,
+    0.1526,
+    0.0989
+   ],
+   "ve": "La moneda no dice de qué país es ni qué banco la hace.",
+   "oficial": "Es la idea del artículo: un dinero para los países ricos y para algunos pobres. La cantidad la decidiría un banco central nuevo, nacido quizás del Fondo Monetario Internacional.",
+   "fuente": "revista",
+   "teoria": "Ahí está lo importante, y en la portada no lo dicen. El artículo sí lo cuenta: los países se quedarían sin poder manejar su propio dinero. En 2021 la revista dibujó otra moneda sin nombre de país, la de la G con el ojo. Entre las dos hay 33 años.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.3684,
+    0.6426
+   ],
+   "recorte": [
+    0.5,
+    0.5779,
+    0.1632
+   ]
+  },
+  {
+   "id": "fenix",
+   "nombre": "No es un águila",
+   "zona": [
+    0.4526,
+    0.3612,
+    0.1474,
+    0.1141
+   ],
+   "ve": "El animal de la portada no es un águila. Es un ave fénix, el pájaro que se quema y vuelve a nacer de sus cenizas.",
+   "oficial": "El fénix nace de las cenizas del anterior. La moneda nueva nacería de las cenizas de las monedas de cada país.",
+   "fuente": "probable",
+   "teoria": "En la leyenda solo puede haber un fénix a la vez. Para que nazca el nuevo, el otro se tiene que quemar. Con el dinero sería lo mismo: una sola moneda para todos, y para que llegue, las demás tienen que arder. No es una amenaza. Es el requisito.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.5579,
+    0.365
+   ],
+   "recorte": [
+    0.4474,
+    0.3612,
+    0.1789
+   ]
+  },
+  {
+   "id": "penacho",
+   "nombre": "Las plumas de la cabeza",
+   "zona": [
+    0.3737,
+    0.2681,
+    0.0895,
+    0.0532
+   ],
+   "ve": "El ave lleva en la cabeza un penacho de tres plumas raras: una recta y dos que se enroscan.",
+   "oficial": "Es la forma en que muchos dibujantes separan al fénix de un águila común.",
+   "fuente": "probable",
+   "teoria": "Un escritor famoso entre los masones, Manly P. Hall, decía que el águila del escudo de Estados Unidos al comienzo era un fénix, y que se notaba por las plumitas de la cabeza. Y es verdad que uno de los diseños que descartaron en 1782 tenía un fénix. En esta portada, el que está parado encima de los billetes es el fénix.",
+   "sospecha": 4,
+   "clave": true,
+   "punto": [
+    0.2816,
+    0.2433
+   ],
+   "recorte": [
+    0.3842,
+    0.2852,
+    0.1158
+   ]
+  },
+  {
+   "id": "mirada",
+   "nombre": "Mira para el mismo lado",
+   "zona": [
+    0.4026,
+    0.3422,
+    0.0579,
+    0.038
+   ],
+   "ve": "El ave tiene la cabeza volteada hacia la izquierda de la página.",
+   "oficial": "No encontramos una explicación para este detalle.",
+   "fuente": "sin",
+   "teoria": "El águila del billete de un dólar también mira hacia ese lado, y también tiene las alas abiertas. Es la misma pose. Le quitaron el escudo del pecho y en el mismo lugar le pusieron la moneda nueva.",
+   "sospecha": 4,
+   "punto": [
+    0.3184,
+    0.3422
+   ],
+   "recorte": [
+    0.4079,
+    0.3422,
+    0.0947
+   ]
+  },
+  {
+   "id": "cadena",
+   "nombre": "La lleva o la amarra",
+   "zona": [
+    0.4421,
+    0.4696,
+    0.0368,
+    0.038
+   ],
+   "ve": "La moneda le cuelga del cuello con una cadena.",
+   "oficial": "No encontramos una explicación para este detalle.",
+   "fuente": "sin",
+   "teoria": "Puede ser una medalla. También puede ser una correa. Los pájaros vuelan, y a este le colgaron del cuello un disco que le tapa todo el pecho. En 2015 la revista volvió a juntar una moneda y una cadena, y esa vez la cadena le daba la vuelta al planeta entero.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.3895,
+    0.4525
+   ],
+   "recorte": [
+    0.4684,
+    0.4753,
+    0.0895
+   ]
+  },
+  {
+   "id": "fuego",
+   "nombre": "El incendio",
+   "zona": [
+    0.2263,
+    0.7567,
+    0.1211,
+    0.076
+   ],
+   "ve": "Detrás del ave hay un incendio, y el fuego sale de una montaña de billetes.",
+   "oficial": "Menos de tres meses antes la bolsa se había desplomado. El artículo avisaba que antes de la moneda mundial vendrían más golpes del cambio, otras caídas de la bolsa y quizás una o dos recesiones.",
+   "fuente": "revista",
+   "teoria": "Fíjate en el orden: primero el fuego y después el pájaro. El artículo no dice que los políticos vayan a escoger la moneda nueva porque les guste. Dice que antes harán falta más golpes para que se decidan. El incendio no es un accidente en el camino: es parte del camino.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.1105,
+    0.7319
+   ],
+   "recorte": [
+    0.2368,
+    0.7567,
+    0.1368
+   ]
+  },
+  {
+   "id": "billetes",
+   "nombre": "El cóctel de monedas",
+   "zona": [
+    0.2842,
+    0.8859,
+    0.1895,
+    0.0722
+   ],
+   "ve": "En el piso hay un montón de billetes distintos, unos amarillos, otros verdes y otros grises.",
+   "oficial": "El artículo dice que los precios ya no se verían en dólares, yenes ni marcos. Y que el fénix empezaría como un cóctel de monedas de varios países.",
+   "fuente": "revista",
+   "teoria": "En junio de 2019, Facebook anunció Libra: una moneda para todo el mundo, hecha con una mezcla de monedas de varios países. La misma receta, un año después de la fecha. Los gobiernos se le fueron encima y nunca salió. La idea no les molestaba. Les molestaba que la moneda fuera de otro.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.0737,
+    0.8308
+   ],
+   "recorte": [
+    0.2763,
+    0.8783,
+    0.1632
+   ]
+  },
+  {
+   "id": "garras",
+   "nombre": "Parado encima",
+   "zona": [
+    0.5842,
+    0.8707,
+    0.1,
+    0.0494
+   ],
+   "ve": "El ave tiene las garras clavadas sobre los billetes.",
+   "oficial": "Según el artículo, los países ya no podrían fabricar billetes para tapar sus huecos. Tendrían que pedir prestado.",
+   "fuente": "revista",
+   "teoria": "No los está cuidando como a un nido. Los está pisando. Y las garras no están sueltas: están agarrando. La moneda nueva no llega a convivir con las otras. Llega a pararse encima.",
+   "sospecha": 4,
+   "clave": true,
+   "punto": [
+    0.6789,
+    0.8897
+   ],
+   "recorte": [
+    0.4737,
+    0.865,
+    0.1474
+   ]
+  },
+  {
+   "id": "intactos",
+   "nombre": "Los que no se quemaron",
+   "zona": [
+    0.8579,
+    0.9011,
+    0.1105,
+    0.0494
+   ],
+   "ve": "El fuego está atrás. Los billetes de adelante, los de la derecha, siguen enteros.",
+   "oficial": "No encontramos una explicación para este detalle.",
+   "fuente": "sin",
+   "teoria": "Han pasado casi 39 años y el dólar sigue ahí, aunque más flaco. Cerca del año 2000, los países guardaban en dólares unos 70 de cada 100 de sus reservas. A mediados de 2026 iban por casi 57. No se quemó de un golpe, como en el dibujo. Se ha ido chamuscando despacio.",
+   "sospecha": 4,
+   "punto": [
+    0.9526,
+    0.9468
+   ],
+   "recorte": [
+    0.8289,
+    0.8935,
+    0.1368
+   ]
+  },
+  {
+   "id": "alas",
+   "nombre": "Las puntas en el fuego",
+   "zona": [
+    0.1632,
+    0.6654,
+    0.0895,
+    0.1616
+   ],
+   "ve": "Las alas están abiertas, pero apuntan hacia abajo y las puntas se meten en las llamas.",
+   "oficial": "No encontramos una explicación para este detalle.",
+   "fuente": "sin",
+   "teoria": "Un pájaro que se escapa del fuego sube las alas. Este las baja y las mete. El fuego no lo está atacando: es de donde sale. Para el fénix la crisis no es un problema. Es la cuna.",
+   "sospecha": 4,
+   "punto": [
+    0.1,
+    0.5703
+   ],
+   "recorte": [
+    0.1737,
+    0.6654,
+    0.1632
+   ]
+  },
+  {
+   "id": "cola",
+   "nombre": "Todavía está negro",
+   "zona": [
+    0.4789,
+    0.7319,
+    0.0842,
+    0.0837
+   ],
+   "ve": "La parte de abajo del cuerpo es casi negra, como si fuera carbón. Hacia arriba las plumas se van poniendo naranjas.",
+   "oficial": "No encontramos una explicación para este detalle.",
+   "fuente": "sin",
+   "teoria": "De la moneda para abajo parece quemado, y de la moneda para arriba parece recién nacido. La línea que separa lo muerto de lo vivo es la moneda. Está a medio nacer, y así la dejaron en el dibujo.",
+   "sospecha": 3,
+   "punto": [
+    0.4789,
+    0.7452
+   ],
+   "recorte": [
+    0.4868,
+    0.7186,
+    0.1368
+   ]
+  },
+  {
+   "id": "titulo",
+   "nombre": "Alístate",
+   "zona": [
+    0.7895,
+    0.2471,
+    0.2,
+    0.0285
+   ],
+   "ve": "El título empieza con «Get ready»: alístate, prepárate.",
+   "oficial": "El título completo dice «Prepárate para una moneda mundial». Era una opinión de la revista, sin firma, como casi todo lo que publica.",
+   "fuente": "titular",
+   "teoria": "No preguntan si te gustaría. Tampoco dicen «podría». Te mandan a prepararte, como el que avisa que ya salió para tu casa. En 2021 volvieron a usar ese tono: las monedas digitales que «van a» transformar las finanzas.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.5447,
+    0.2395
+   ],
+   "recorte": [
+    0.7842,
+    0.2662,
+    0.1579
+   ]
+  },
+  {
+   "id": "verde",
+   "nombre": "El color del título",
+   "zona": [
+    0.7789,
+    0.2909,
+    0.2105,
+    0.0266
+   ],
+   "ve": "Las letras del título no son negras. Son de un verde muy oscuro.",
+   "oficial": "No encontramos una explicación para este detalle.",
+   "fuente": "sin",
+   "teoria": "Es el color de los billetes de dólar. Anuncian el fin del dólar con la tinta del dólar. En toda la portada, ese verde solo está en dos partes: en el título y en unos billetes del piso.",
+   "sospecha": 3,
+   "punto": [
+    0.5526,
+    0.3004
+   ],
+   "recorte": [
+    0.7789,
+    0.2776,
+    0.1579
+   ]
+  },
+  {
+   "id": "takeshita",
+   "nombre": "El invitado que llegó esa semana",
+   "zona": [
+    0.6921,
+    0.0817,
+    0.2026,
+    0.019
+   ],
+   "ve": "El segundo titular dice «Takeshita comes to town»: Takeshita llega a la ciudad.",
+   "oficial": "Noboru Takeshita era el primer ministro de Japón. El 13 de enero, en plena semana de esta edición, se reunió en Washington con el presidente Reagan.",
+   "fuente": "titular",
+   "teoria": "El 4 de enero, el dólar había caído a su punto más bajo frente al yen desde la Segunda Guerra Mundial. En esa visita acordaron sostenerlo. ¿Con qué? Con los derechos especiales de giro, un dinero hecho con varias monedas que maneja el Fondo Monetario. El artículo dice que el fénix empezaría siendo algo así. Y esa misma semana dos potencias se pusieron de acuerdo para usarlo.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.4368,
+    0.0684
+   ],
+   "recorte": [
+    0.7105,
+    0.0817,
+    0.1579
+   ]
+  },
+  {
+   "id": "bancos",
+   "nombre": "Los bancos se echan para atrás",
+   "zona": [
+    0.7211,
+    0.1236,
+    0.2263,
+    0.019
+   ],
+   "ve": "El tercer titular dice «Investment banks pull back»: los bancos de inversión se repliegan.",
+   "oficial": "Después del desplome de octubre de 1987, los bancos de Nueva York empezaron a sacar gente. En mayo se hablaba de 15.000 despedidos.",
+   "fuente": "titular",
+   "teoria": "Veinte años después pasó lo mismo, pero más grande. En septiembre de 2008 quebró Lehman Brothers, uno de esos bancos. Menos de siete semanas después apareció el documento del Bitcoin. Primero se queman los bancos y después nace la moneda. El dibujo ya tenía ese orden.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.9632,
+    0.1331
+   ],
+   "recorte": [
+    0.7105,
+    0.1236,
+    0.1579
+   ]
+  },
+  {
+   "id": "perestroika",
+   "nombre": "El examen que perdieron",
+   "zona": [
+    0.6842,
+    0.1673,
+    0.1947,
+    0.019
+   ],
+   "ve": "El cuarto titular dice «Perestroika’s first test»: el primer examen de la perestroika.",
+   "oficial": "El 1 de enero de 1988 empezó en la Unión Soviética una ley que les daba más libertad a las empresas del Estado. Era la gran reforma de Gorbachov.",
+   "fuente": "titular",
+   "teoria": "Perdieron el examen. A finales de 1991 la Unión Soviética ya no existía. En 1988 medio mundo ni siquiera usaba el mismo sistema, así que una moneda para todos era imposible. Cuatro años después de esta portada, ese problema ya no estaba.",
+   "sospecha": 4,
+   "punto": [
+    0.9632,
+    0.1806
+   ],
+   "recorte": [
+    0.6974,
+    0.1673,
+    0.1526
+   ]
+  },
+  {
+   "id": "britania",
+   "nombre": "La fiesta que se acabó",
+   "zona": [
+    0.7105,
+    0.038,
+    0.2158,
+    0.019
+   ],
+   "ve": "El primer titular pregunta «Can Britain keep booming?»: ¿puede el Reino Unido seguir creciendo así?",
+   "oficial": "El país vivía un gran momento: crecía rápido y las casas subían de precio.",
+   "fuente": "titular",
+   "teoria": "La respuesta fue no. En octubre de 1989 los intereses ya estaban en 15 %, después cayeron los precios de las casas y vino la recesión. Y cuando Europa hizo su moneda única, los británicos se quedaron por fuera. La revista que le pidió al mundo prepararse para una sola moneda es de Londres, donde todavía pagan con libras.",
+   "sospecha": 4,
+   "punto": [
+    0.9632,
+    0.0399
+   ],
+   "recorte": [
+    0.7105,
+    0.0418,
+    0.1579
+   ]
+  },
+  {
+   "id": "logo",
+   "nombre": "Once años después",
+   "zona": [
+    0.25,
+    0.1008,
+    0.2368,
+    0.0875
+   ],
+   "ve": "El logo rojo de la revista.",
+   "oficial": "Es el logo de siempre.",
+   "fuente": "titular",
+   "teoria": "Dicen que lo que sale en esta portada pasa al revés. Aquí pasó en pequeño. En junio de 1988, cinco meses después, Europa armó el grupo que diseñó su moneda única. En 1999 nació el euro con 11 países, y en 2026 ya van 21. No es la moneda del mundo, pero es lo más parecido que ha salido de esas cenizas.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.0421,
+    0.0456
+   ],
+   "recorte": [
+    0.25,
+    0.1008,
+    0.1474
+   ]
+  }
+ ],
+ "hilos": [
+  {
+   "id": "orden",
+   "nombre": "Primero el fuego",
+   "ids": [
+    "bancos",
+    "fuego",
+    "billetes",
+    "fenix"
+   ],
+   "texto": "Se caen los bancos, se queman los billetes y de ahí sale el pájaro. En ese orden."
+  },
+  {
+   "id": "numeros",
+   "nombre": "Las cuentas",
+   "ids": [
+    "fecha",
+    "diez",
+    "anio"
+   ],
+   "texto": "Del 9 de enero de 1988 al de 2009 hay 21 años. De 2018 quitas 10 y te da 2008. Todo termina cayendo en el Bitcoin."
+  },
+  {
+   "id": "manda",
+   "nombre": "¿Quién manda?",
+   "ids": [
+    "takeshita",
+    "sinpais",
+    "cadena",
+    "garras"
+   ],
+   "texto": "Un fondo mundial, una moneda sin país, una cadena en el cuello y unas garras encima del dinero de los demás."
+  },
+  {
+   "id": "dolar",
+   "nombre": "El disfraz del dólar",
+   "ids": [
+    "mirada",
+    "penacho",
+    "verde",
+    "intactos"
+   ],
+   "texto": "La pose del águila, el verde de los billetes y un fénix en el lugar del águila."
+  },
+  {
+   "id": "pequeno",
+   "nombre": "Lo que pasó después",
+   "ids": [
+    "logo",
+    "britania",
+    "perestroika",
+    "anio"
+   ],
+   "texto": "Nació el euro, los británicos no entraron, la Unión Soviética se acabó y el 2018 pasó de largo."
+  }
+ ],
+ "teoria": [
+  [
+   "El anuncio",
+   "En 1988 pusieron en la portada el nombre, el valor y hasta el año de una moneda mundial."
+  ],
+  [
+   "El método",
+   "Primero tienen que quemarse los billetes. La moneda nueva no llega en los buenos tiempos: llega cuando la gente está cansada de las crisis."
+  ],
+  [
+   "Las tres portadas",
+   "El fénix en 1988, la cadena alrededor del planeta en 2015 y la moneda con el ojo en 2021. La primera la anuncia, la segunda muestra la máquina y la tercera muestra quién mira."
+  ],
+  [
+   "El mensaje",
+   "La teoría sería esta: la fecha falló, pero el plan no se ha caído. En vez de una sola moneda para todos, cada banco central haría la suya, digital, y después las conectarían. El fénix no nació en 2018. Lo que nació ese año fue la conversación."
+  ]
+ ],
+ "internet": [
+  [
+   "«Predijeron el Bitcoin»",
+   "No es eso",
+   "Es lo que más se repite. Pero el fénix del artículo lo manejaría un banco central, que podría hacer más o menos cantidad. El Bitcoin es lo contrario: no tiene dueño y la cantidad está fija. Lo que hay son coincidencias de fechas, y las contamos arriba."
+  ],
+  [
+   "«Esa portada es un montaje»",
+   "Es real",
+   "La duda se entiende, porque el archivo oficial de la revista en internet empieza en 1997 y ahí no está. Pero el artículo está citado con su edición y sus páginas: volumen 306, páginas 9 y 10, 9 de enero de 1988."
+  ],
+  [
+   "El plan de 33 años",
+   "Teoría",
+   "De esta portada a la de la moneda con el ojo, en mayo de 2021, van 33 años. Muchos dicen que no es casualidad, por el grado 33 de los masones. Es una cuenta entre dos fechas, no una prueba."
+  ],
+  [
+   "«Lo escribió un Rothschild»",
+   "Sin pruebas",
+   "Varias páginas dicen que el artículo es de Jacob Rothschild. No encontramos nada que lo confirme, y la revista casi nunca firma lo que publica. Muchas de esas páginas terminan culpando a los judíos de todo. Eso es odio viejo y aquí no lo ponemos."
+  ]
+ ],
+ "otra_cara": [
+  "No era un secreto. Era la opinión de una revista que cualquiera podía comprar.",
+  "La idea ya se discutía en Europa. Ese mismo invierno, Francia e Italia estaban pidiendo una moneda común.",
+  "Poner una fecha a 30 años es una forma de decir «algún día». Y la fecha falló: 2018 pasó sin moneda mundial.",
+  "Después de un desplome de la bolsa, un fénix es de los primeros dibujos que se le ocurren a cualquiera.",
+  "Cuidado con las copias «mejoradas» con inteligencia artificial. Probamos una y le había cambiado el año de la moneda, el nombre y hasta la fecha de la revista. En la original dice 2018."
+ ],
+ "fuentes": [
+  [
+   "La portada y lo que decía el artículo",
+   "https://framingbitcoin.com/get-ready-for-a-world-currency-the-economist-foresees-the-birth-of-bitcoin-in-1988/"
+  ],
+  [
+   "¿Se cumplió lo de 1988?",
+   "https://bitcoin.com.au/1988-economist-magazine-prediction-come-true/"
+  ],
+  [
+   "¿Libra era la moneda de la portada?",
+   "https://fullycrypto.com/is-libra-the-world-currency-the-economist-predicted-in-1988"
+  ],
+  [
+   "Lagarde en Singapur, noviembre de 2018",
+   "https://www.imf.org/es/news/articles/2018/11/13/sp111418-winds-of-change-the-case-for-new-digital-currency"
+  ],
+  [
+   "El acuerdo del euro digital",
+   "https://www.brusselstimes.com/2444630/eu-deal-sets-rules-for-digital-euro-launch-promises-privacy-and-free-services"
+  ],
+  [
+   "El peor año del Bitcoin",
+   "https://www.coindesk.com/down-more-than-70-in-2018-bitcoin-closes-its-worst-year-on-record"
+  ],
+  [
+   "El 9 de enero de 2009",
+   "https://en.bitcoin.it/wiki/2009"
+  ],
+  [
+   "El primer bloque",
+   "https://www.blockchain.com/btc/block-height/1"
+  ],
+  [
+   "Los 21 millones",
+   "https://www.theblock.co/news/ecosystems/2026-03-09-bitcoin-mined-supply-hits-20-million-btc-392660"
+  ],
+  [
+   "El fénix, la moneda de Grecia",
+   "https://en.wikipedia.org/wiki/Phoenix_(currency)"
+  ],
+  [
+   "El signo del conjunto vacío",
+   "https://en.wikipedia.org/wiki/Empty_set"
+  ],
+  [
+   "La leyenda del fénix",
+   "https://www.history.com/articles/phoenix-bird-myth-origins"
+  ],
+  [
+   "El fénix que descartaron en 1782",
+   "https://greatseal.com/committees/thirdcomm/index.html"
+  ],
+  [
+   "Lo que decía Manly P. Hall",
+   "https://dailygrail.com/?p=2930"
+  ],
+  [
+   "Libra, la moneda de Facebook",
+   "https://www.swissinfo.ch/eng/facebook-libra--the-inside-story-of-how-the-cryptocurrency-dream-died/47433038"
+  ],
+  [
+   "El dólar en las reservas del mundo",
+   "https://www.centralbanking.com/central-banks/economics/data/7977210/dollars-share-of-foreign-reserves-fell-slightly-in-q2-imf"
+  ],
+  [
+   "Cuánto ha bajado el dólar desde el 2000",
+   "https://www.vantagemarkets.com/market-analysis/de-dollarization-dollar-reserve-status-imf-cofer-data/"
+  ],
+  [
+   "La reunión de Reagan y Takeshita",
+   "https://csmonitor.com/1988/0114/atak.html"
+  ],
+  [
+   "El acuerdo para sostener el dólar",
+   "https://paperspast.natlib.govt.nz/newspapers/CHP19880126.2.84"
+  ],
+  [
+   "El dólar a 120 yenes",
+   "https://finance.yahoo.com/news/history-japans-intervention-currency-markets-055640598.html"
+  ],
+  [
+   "Los despedidos de Wall Street",
+   "https://csmonitor.com/1988/0510/abmw.html"
+  ],
+  [
+   "La ley de las empresas soviéticas",
+   "https://en.wikipedia.org/wiki/Law_On_State_Enterprise_(Soviet)"
+  ],
+  [
+   "El final de la fiesta británica",
+   "https://en.wikipedia.org/wiki/Lawson_Boom"
+  ],
+  [
+   "El grupo que diseñó el euro",
+   "https://en.wikipedia.org/wiki/Delors_Committee"
+  ],
+  [
+   "El euro llega a 21 países",
+   "https://www.banque-france.fr/en/news/21st-member-euro-area-2026-bulgaria"
+  ]
+ ]
+}

@@ -524,5 +524,14 @@
   "imagen": "/assets/portadas/2015-10-31/portada.webp",
   "pistas": 26,
   "tipo": "cripto"
+ },
+ {
+  "id": "1988-01-09",
+  "titulo": "El fénix y la moneda del mundo",
+  "edicion": "Edición semanal",
+  "fecha": "9 al 15 de enero de 1988",
+  "imagen": "/assets/portadas/1988-01-09/portada.webp",
+  "pistas": 23,
+  "tipo": "cripto"
  }
 ]
