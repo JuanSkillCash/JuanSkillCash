@@ -1,0 +1,712 @@
+{
+ "id": "2022-11-19",
+ "titulo": "Fuego sobre el desierto",
+ "edicion": "Edición semanal",
+ "fecha": "19 al 25 de noviembre de 2022",
+ "imagen": "/assets/portadas/2022-11-19/portada.webp",
+ "ancho": 600,
+ "alto": 789,
+ "entrada": "Tres bolas de fuego caen sobre el Viejo Oeste. La más grande le apunta al cerro de un minero que murió buscando plata. Dos días después, el Bitcoin tocó piso.",
+ "pistas": [
+  {
+   "id": "grande",
+   "nombre": "La bola más grande",
+   "zona": [
+    0.675,
+    0.7541,
+    0.1033,
+    0.0608
+   ],
+   "ve": "Tres bolas de fuego cruzan el cielo. La más grande va adelante y es la que está más cerca del suelo.",
+   "oficial": "El artículo principal habla de la quiebra de FTX, una de las casas de cambio de criptomonedas más grandes del mundo.",
+   "fuente": "probable",
+   "teoria": "Sería FTX. El 11 de noviembre se declaró en bancarrota junto con más de cien empresas de su grupo. Ocho días después empezó esta edición. No la dibujaron caída: la dibujaron cayendo, cuando todavía no ha tocado el piso.",
+   "sospecha": 5,
+   "clave": true,
+   "recorte": [
+    0.675,
+    0.7503,
+    0.1033
+   ]
+  },
+  {
+   "id": "merrick",
+   "nombre": "El cerro del minero",
+   "zona": [
+    0.8117,
+    0.8517,
+    0.0967,
+    0.0583
+   ],
+   "ve": "La bola grande va directo hacia el cerro rojo de la derecha.",
+   "oficial": "Se parece a Merrick Butte, un cerro que existe de verdad en Monument Valley, en Estados Unidos.",
+   "fuente": "probable",
+   "teoria": "Ese cerro lleva el nombre de un minero que se metió en esa tierra a buscar plata y lo mataron ahí. De todos los cerros del mundo, la bola de fuego le apunta al del hombre que fue por el metal y no volvió.",
+   "sospecha": 5,
+   "clave": true,
+   "recorte": [
+    0.8117,
+    0.8492,
+    0.1033
+   ]
+  },
+  {
+   "id": "piso",
+   "nombre": "Todavía no ha caído",
+   "zona": [
+    0.7533,
+    0.7959,
+    0.05,
+    0.0228
+   ],
+   "ve": "Entre la bola y el cerro queda un pedacito de cielo. El golpe no se ve.",
+   "oficial": "No encontramos una explicación para este detalle.",
+   "fuente": "sin",
+   "teoria": "El título dice «caída», pero dibujaron el segundo antes del golpe. El Bitcoin tocó 15.480 dólares el lunes 21 de noviembre, su precio más bajo en dos años. Era el tercer día de esta edición. El golpe pasó con la revista todavía en los puestos de venta.",
+   "mercado": "El miedo más grande y el precio más barato suelen llegar juntos. El problema es que ese día nadie sabe que ese es el piso.",
+   "sospecha": 5,
+   "clave": true,
+   "recorte": [
+    0.7533,
+    0.7883,
+    0.0833
+   ]
+  },
+  {
+   "id": "estrellas",
+   "nombre": "La lluvia de estrellas",
+   "zona": [
+    0.8833,
+    0.3435,
+    0.0433,
+    0.0241
+   ],
+   "ve": "El cielo está lleno de estrellas quietas. Una, al lado del título, se ve más que las otras.",
+   "oficial": "No encontramos una explicación para este detalle.",
+   "fuente": "sin",
+   "teoria": "Esa semana se esperaba una lluvia de estrellas de verdad, las Leónidas. Algunos expertos calculaban un pico fuerte para la madrugada del 19 de noviembre, el primer día de esta edición. La lluvia grande del cielo nunca llegó. La de las criptomonedas sí.",
+   "sospecha": 5,
+   "clave": true,
+   "recorte": [
+    0.8667,
+    0.3612,
+    0.1
+   ]
+  },
+  {
+   "id": "grafica",
+   "nombre": "La forma de la caída",
+   "zona": [
+    0.37,
+    0.5729,
+    0.3533,
+    0.218
+   ],
+   "ve": "Todo cae en la misma dirección: de arriba a la izquierda hacia abajo a la derecha.",
+   "oficial": "No encontramos una explicación para este detalle.",
+   "fuente": "sin",
+   "teoria": "Mírala como un trader. De izquierda a derecha y bajando: es la forma que tiene una gráfica cuando el precio se hunde. Sería la gráfica de 2022, dibujada con fuego. El Bitcoin empezó ese año cerca de 46.000 dólares y en estos días andaba por los 16.000.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.1033,
+    0.403
+   ],
+   "recorte": [
+    0.2833,
+    0.5323,
+    0.2167
+   ]
+  },
+  {
+   "id": "tercera",
+   "nombre": "Son tres",
+   "zona": [
+    0.2967,
+    0.6134,
+    0.0767,
+    0.0456
+   ],
+   "ve": "Detrás de la grande vienen otras dos bolas, cada una con su cola. Esta es la que viene de última.",
+   "oficial": "No encontramos una explicación para este detalle.",
+   "fuente": "sin",
+   "teoria": "2022 tuvo tres golpes grandes. En mayo se hundió Terra. Entre junio y julio cayeron Celsius, Voyager y el fondo Three Arrows. En noviembre, FTX. Tres golpes, tres bolas, y todas vienen del mismo lado.",
+   "sospecha": 5,
+   "clave": true,
+   "recorte": [
+    0.2833,
+    0.6058,
+    0.1
+   ]
+  },
+  {
+   "id": "chiquitas",
+   "nombre": "Las dos chiquitas",
+   "zona": [
+    0.4183,
+    0.7224,
+    0.05,
+    0.0266
+   ],
+   "ve": "Debajo de las grandes hay dos rayitas casi pegadas, una al lado de la otra.",
+   "oficial": "No encontramos una explicación para este detalle.",
+   "fuente": "sin",
+   "teoria": "Van detrás de la grande, como si las arrastrara. El 28 de noviembre, nueve días después de esta fecha, quebró BlockFi. En enero quebró Genesis. Las dos prestaban plata con criptomonedas y las dos quedaron atrapadas por la caída de FTX. Eran dos, y en el dibujo hay dos.",
+   "sospecha": 5,
+   "clave": true,
+   "recorte": [
+    0.4183,
+    0.7224,
+    0.07
+   ]
+  },
+  {
+   "id": "nave",
+   "nombre": "Lo que se rompe",
+   "zona": [
+    0.12,
+    0.4867,
+    0.1033,
+    0.0507
+   ],
+   "ve": "Las colas están llenas de pedacitos: chispas, puntos rojos y trozos que se sueltan.",
+   "oficial": "No encontramos una explicación para este detalle.",
+   "fuente": "sin",
+   "teoria": "No parece una piedra: parece algo que se está rompiendo. Así se vio la nave europea Julio Verne cuando se deshizo al volver a la Tierra, en 2008. Un meteorito viene de afuera. Esto sería otra cosa: algo que hicieron los hombres, que subió mucho y se está devolviendo.",
+   "sospecha": 5,
+   "clave": true,
+   "recorte": [
+    0.1417,
+    0.4943,
+    0.125
+   ]
+  },
+  {
+   "id": "oeste",
+   "nombre": "El Viejo Oeste",
+   "zona": [
+    0.5,
+    0.9594,
+    0.3333,
+    0.0304
+   ],
+   "ve": "El suelo es un desierto rojo con matorrales. Es el paisaje de las películas de vaqueros.",
+   "oficial": "No encontramos por qué escogieron este lugar.",
+   "fuente": "sin",
+   "teoria": "En agosto de 2021, el jefe de la comisión que vigila la bolsa de Estados Unidos dijo que las criptomonedas eran como el Viejo Oeste. Quince meses después, la revista las dibuja estrellándose justo ahí: en la tierra sin ley.",
+   "sospecha": 5,
+   "clave": true,
+   "recorte": [
+    0.5,
+    0.9379,
+    0.15
+   ]
+  },
+  {
+   "id": "sin-moneda",
+   "nombre": "No hay ni una moneda",
+   "zona": [
+    0.8333,
+    0.545,
+    0.1167,
+    0.076
+   ],
+   "ve": "En todo el dibujo no hay una moneda ni un símbolo. Solo el título dice de qué se trata.",
+   "oficial": "No encontramos una explicación para este detalle.",
+   "fuente": "sin",
+   "teoria": "En la portada de Alicia, catorce meses antes, las monedas tenían brazos y piernas y corrían. Aquí ya no queda ninguna: solo fuego. Tápale el título y podría ser la portada de cualquier desastre. Cuando algo sube le ponen brazos y piernas. Cuando cae, ni lo dibujan.",
+   "sospecha": 5,
+   "clave": true,
+   "recorte": [
+    0.8,
+    0.545,
+    0.125
+   ]
+  },
+  {
+   "id": "titulo",
+   "nombre": "Afuera afirma, adentro pregunta",
+   "zona": [
+    0.5,
+    0.3118,
+    0.3567,
+    0.0608
+   ],
+   "ve": "El título dice «Crypto’s downfall»: la caída de las criptomonedas. Va en mayúsculas y sin ninguna duda.",
+   "oficial": "El artículo principal se llama distinto: «Is this the end of crypto?», ¿es este el fin de las criptomonedas?",
+   "fuente": "titular",
+   "teoria": "Adentro es una pregunta. Afuera ya es una sentencia. La mayoría de la gente nunca abre la revista: ve la portada en una vitrina o en el celular. Se lleva el susto y no la duda.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.13,
+    0.3118
+   ],
+   "recorte": [
+    0.5,
+    0.3118,
+    0.1583
+   ]
+  },
+  {
+   "id": "trump",
+   "nombre": "El que vuelve",
+   "zona": [
+    0.73,
+    0.0875,
+    0.2267,
+    0.0177
+   ],
+   "ve": "El segundo titular dice «Trump v DeSantis: what could go wrong?»: ¿qué podría salir mal?",
+   "oficial": "Trump anunció el 15 de noviembre de 2022 que volvía a ser candidato. Ron DeSantis, gobernador de Florida, era su rival más fuerte en el partido.",
+   "fuente": "titular",
+   "teoria": "En la misma portada las criptomonedas se mueren y Trump apenas está volviendo. Dos años y medio después, la revista las dibujó flotando frente al Capitolio, con él de presidente. El que les iba a abrir la puerta ya estaba aquí, en el segundo renglón.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.475,
+    0.0875
+   ],
+   "recorte": [
+    0.6167,
+    0.0875,
+    0.1
+   ]
+  },
+  {
+   "id": "indonesia",
+   "nombre": "La otra moneda",
+   "zona": [
+    0.6983,
+    0.0545,
+    0.1933,
+    0.0177
+   ],
+   "ve": "El primer titular dice «Indonesia, Asia’s overlooked giant»: el gigante de Asia al que nadie le pone cuidado.",
+   "oficial": "Indonesia acababa de recibir a los líderes del G20 en Bali, el 15 y 16 de noviembre.",
+   "fuente": "titular",
+   "redes": "Desde esa misma semana, varias páginas dijeron que a FTX la tumbaron para abrirle paso al dinero digital de los gobiernos. No mostraron pruebas. Lo que se probó en el juicio fue un fraude.",
+   "teoria": "Todo el mundo miraba caer a FTX. En esos mismos días, en Bali, los líderes acordaron seguir estudiando las monedas digitales de los bancos centrales. La moneda sin dueño se quema en el dibujo. La que sí tiene dueño sigue en la lista, sin que nadie le ponga cuidado.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.9267,
+    0.0545
+   ],
+   "recorte": [
+    0.625,
+    0.0545,
+    0.1033
+   ]
+  },
+  {
+   "id": "logo",
+   "nombre": "La maldición de la portada",
+   "zona": [
+    0.27,
+    0.1204,
+    0.2217,
+    0.0849
+   ],
+   "ve": "El logo de la revista, rojo como el desierto de abajo.",
+   "oficial": "Es el logo de siempre.",
+   "fuente": "titular",
+   "redes": "Uno de esos dos analistas, Brent Donnelly, escribió en X once meses después que el Bitcoin iba ganando 107 % desde esta portada.",
+   "teoria": "En los mercados hay una creencia famosa: cuando esta revista pone algo en la portada, después pasa lo contrario. En 2016, dos analistas del banco Citi revisaron 44 portadas. Las que tenían un mensaje fuerte se equivocaron 68 de cada 100 veces, un año después. Esta entra en la lista: el Bitcoin tocó piso a los dos días.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.27,
+    0.185
+   ],
+   "recorte": [
+    0.27,
+    0.1166,
+    0.12
+   ]
+  },
+  {
+   "id": "optimismo",
+   "nombre": "Los que tenían esperanza",
+   "zona": [
+    0.68,
+    0.1217,
+    0.1767,
+    0.0177
+   ],
+   "ve": "El tercer titular dice «Investors’ misguided optimism»: el optimismo equivocado de los inversionistas.",
+   "oficial": "Es otro artículo de la edición. La bolsa venía subiendo desde octubre.",
+   "fuente": "titular",
+   "teoria": "La bolsa de Estados Unidos ya había tocado su piso el 12 de octubre, y ahí empezó una subida larga. O sea que los optimistas no estaban equivocados. En una sola portada anunciaron dos finales, el de la bolsa y el de las criptomonedas, y las dos terminaron subiendo.",
+   "mercado": "Dos avisos de miedo en la misma portada, y los dos cerca del piso. Una portada te cuenta el ánimo de la gente, no el precio de mañana.",
+   "sospecha": 5,
+   "punto": [
+    0.88,
+    0.1217
+   ],
+   "recorte": [
+    0.6083,
+    0.1217,
+    0.1
+   ]
+  },
+  {
+   "id": "catar",
+   "nombre": "El Mundial y el aviso",
+   "zona": [
+    0.6867,
+    0.1546,
+    0.1833,
+    0.0177
+   ],
+   "ve": "El cuarto titular dice «In defence of Qatar’s World Cup»: en defensa del Mundial de Catar.",
+   "oficial": "El Mundial empezó el 20 de noviembre, el segundo día de esta edición.",
+   "fuente": "titular",
+   "teoria": "Uno de los patrocinadores oficiales del Mundial era Crypto.com. Medio planeta prendió el televisor y vio en la cancha el nombre de una empresa de criptomonedas, la misma semana en que la revista anunciaba su caída. Fiesta en la pantalla y fuego en el cielo.",
+   "sospecha": 4,
+   "punto": [
+    0.8867,
+    0.1546
+   ],
+   "recorte": [
+    0.6083,
+    0.1546,
+    0.1
+   ]
+  },
+  {
+   "id": "segunda",
+   "nombre": "La que va pegada",
+   "zona": [
+    0.55,
+    0.6413,
+    0.0733,
+    0.0431
+   ],
+   "ve": "La segunda bola va casi encima de la grande. Tiene la cola roja y un resplandor azul más fuerte que las otras.",
+   "oficial": "No encontramos una explicación para este detalle.",
+   "fuente": "sin",
+   "teoria": "FTX no cayó sola. Iba pegada a Alameda, la otra empresa del mismo dueño, la que hacía las apuestas con la plata de los clientes. En el cielo se ven igual: dos bolas, una al lado de la otra, cayendo al tiempo.",
+   "sospecha": 4,
+   "recorte": [
+    0.5417,
+    0.6362,
+    0.1
+   ]
+  },
+  {
+   "id": "sola",
+   "nombre": "La que cae aparte",
+   "zona": [
+    0.08,
+    0.5868,
+    0.0567,
+    0.0355
+   ],
+   "ve": "A la izquierda, lejos de las demás, hay una rayita delgada que casi no se ve.",
+   "oficial": "No encontramos una explicación para este detalle.",
+   "fuente": "sin",
+   "teoria": "Cae al mismo tiempo y hacia el mismo lado, pero apartada, donde nadie está mirando. El dueño de FTX seguía en Bahamas, dando entrevistas. Lo detuvieron allá el 12 de diciembre, un poco más de tres semanas después de esta fecha. Al año siguiente lo condenaron por fraude.",
+   "sospecha": 4,
+   "recorte": [
+    0.0833,
+    0.5868,
+    0.0733
+   ]
+  },
+  {
+   "id": "dorada",
+   "nombre": "La cola dorada",
+   "zona": [
+    0.32,
+    0.5374,
+    0.0867,
+    0.0558
+   ],
+   "ve": "La cola de la bola grande es dorada. Es la única de ese color.",
+   "oficial": "No encontramos una explicación para este detalle.",
+   "fuente": "sin",
+   "teoria": "Dorada, como las monedas de la portada de Alicia. El oro se quedó atrás, en la cola, y se va volviendo humo. Adelante, en la punta, solo queda una luz blanca que se quema.",
+   "sospecha": 4,
+   "recorte": [
+    0.3333,
+    0.545,
+    0.1
+   ]
+  },
+  {
+   "id": "mitones",
+   "nombre": "Una mano a la izquierda",
+   "zona": [
+    0.1717,
+    0.839,
+    0.0833,
+    0.0482
+   ],
+   "ve": "A la izquierda hay un cerro con una torre delgada al lado. Parece una mano con el pulgar afuera.",
+   "oficial": "Se parece a West Mitten. «Mitten» es un guante de esos que solo separan el pulgar.",
+   "fuente": "probable",
+   "teoria": "Es una mano que sale de la tierra. Podría estar pidiendo ayuda. O podría estar esperando lo que va a caer. En toda quiebra hay gente que lo pierde todo y gente que llega con la mano abierta a comprar barato.",
+   "sospecha": 4,
+   "recorte": [
+    0.1717,
+    0.8428,
+    0.1
+   ]
+  },
+  {
+   "id": "centro",
+   "nombre": "La otra mano",
+   "zona": [
+    0.5033,
+    0.872,
+    0.0467,
+    0.0317
+   ],
+   "ve": "En el centro, muy lejos, hay otro cerro igual, más chiquito y con el pulgar al otro lado.",
+   "oficial": "Se parece a East Mitten, la pareja del anterior.",
+   "fuente": "probable",
+   "teoria": "Es la pareja de la primera mano, pero está lejísimos y nada le va a caer encima. Queda justo en la mitad, debajo del título. Los que miran desde lejos y en el centro nunca salen quemados.",
+   "sospecha": 3,
+   "recorte": [
+    0.5033,
+    0.872,
+    0.07
+   ]
+  },
+  {
+   "id": "horizonte",
+   "nombre": "La franja azul",
+   "zona": [
+    0.66,
+    0.8707,
+    0.0767,
+    0.0139
+   ],
+   "ve": "Detrás de los cerros, a ras del suelo, el cielo negro se vuelve azul.",
+   "oficial": "No encontramos una explicación para este detalle.",
+   "fuente": "sin",
+   "teoria": "Puede ser la última luz del día o la primera de la mañana. La portada no lo dice. El que vio aquí el final vendió cerca del piso. Un año después, el Bitcoin valía más o menos el doble.",
+   "sospecha": 4,
+   "recorte": [
+    0.66,
+    0.8619,
+    0.0833
+   ]
+  },
+  {
+   "id": "nadie",
+   "nombre": "No hay nadie",
+   "zona": [
+    0.3333,
+    0.9227,
+    0.0767,
+    0.0203
+   ],
+   "ve": "No hay una persona, ni una casa, ni una carretera.",
+   "oficial": "No encontramos una explicación para este detalle.",
+   "fuente": "sin",
+   "teoria": "En esos días FTX reconoció que le podía deber plata a más de un millón de personas. En el dibujo no aparece ni una. La caída se ve hasta bonita, porque no se ve a quién le cayó encima.",
+   "sospecha": 5,
+   "recorte": [
+    0.3583,
+    0.9151,
+    0.0917
+   ]
+  }
+ ],
+ "hilos": [
+  {
+   "id": "golpes",
+   "nombre": "Los golpes de 2022",
+   "ids": [
+    "tercera",
+    "segunda",
+    "grande",
+    "chiquitas"
+   ],
+   "texto": "Tres bolas grandes y dos chiquitas. Terra, Celsius y FTX. Después, BlockFi y Genesis."
+  },
+  {
+   "id": "dias",
+   "nombre": "Tres días seguidos",
+   "ids": [
+    "estrellas",
+    "catar",
+    "piso"
+   ],
+   "texto": "El 19 se esperaba la lluvia de estrellas. El 20 empezó el Mundial. El 21 el Bitcoin tocó piso. Todo dentro de la misma edición."
+  },
+  {
+   "id": "minero",
+   "nombre": "Directo al minero",
+   "ids": [
+    "grande",
+    "piso",
+    "merrick"
+   ],
+   "texto": "Sigue la línea de la bola grande. Termina en el cerro del hombre que fue a buscar plata y no volvió."
+  },
+  {
+   "id": "ley",
+   "nombre": "La tierra sin ley",
+   "ids": [
+    "oeste",
+    "mitones",
+    "centro",
+    "merrick"
+   ],
+   "texto": "Primero llamaron a las criptomonedas el Viejo Oeste. Después las dibujaron cayendo sobre el Viejo Oeste de verdad."
+  },
+  {
+   "id": "despues",
+   "nombre": "Lo que venía después",
+   "ids": [
+    "trump",
+    "indonesia",
+    "sin-moneda"
+   ],
+   "texto": "Arriba, en letra pequeña, el candidato que las iba a apoyar y el país donde se habló de la moneda de los gobiernos."
+  }
+ ],
+ "teoria": [
+  [
+   "El blanco",
+   "La bola más grande no cae en cualquier parte. Va hacia un cerro que lleva el nombre de un minero muerto por buscar plata."
+  ],
+  [
+   "El momento",
+   "No muestran el golpe, sino el segundo antes. El Bitcoin tocó piso el 21 de noviembre, con esta revista todavía en la calle."
+  ],
+  [
+   "Lo pequeño",
+   "Arriba, en los titulares, están Trump, el país del G20 y la bolsa. Lo que iba a mover a las criptomonedas después ya estaba en la lista."
+  ],
+  [
+   "El mensaje",
+   "La teoría sería esta: la portada no anunció el final, anunció el piso. El que se asustó vendió barato. El que entendió el dibujo miró hacia dónde iba la bola y esperó a que cayera."
+  ]
+ ],
+ "internet": [
+  [
+   "La maldición de la portada",
+   "A veces",
+   "Es lo que más se dice de esta portada: que cuando la revista entierra algo, ese algo sube. Aquí se cumplió, porque el Bitcoin más o menos se dobló en un año. Pero el mismo estudio dice que cerca de una de cada tres veces no pasa."
+  ],
+  [
+   "«A FTX la tumbaron a propósito»",
+   "Sin pruebas",
+   "La idea es que alguien provocó la caída para que la gente les perdiera la fe a las criptomonedas y aceptara el dinero digital de los gobiernos. Nadie ha mostrado pruebas. En el juicio se probó algo más simple: usaron la plata de los clientes."
+  ],
+  [
+   "La plata de Ucrania",
+   "Falso",
+   "También corrió que FTX lavaba la ayuda que Estados Unidos le mandaba a Ucrania. No apareció ninguna prueba y el gobierno de Ucrania lo desmintió."
+  ],
+  [
+   "«Lo dijeron desde 1988»",
+   "Otra portada",
+   "En enero de 1988 la revista dibujó un ave fénix sobre billetes en llamas, con una moneda que decía 2018, y habló de una moneda para todo el mundo. Hay quienes unen las dos: primero anunciaron el dinero nuevo y aquí queman el que no controlan. La de 1988 hablaba de una moneda manejada por un banco central, no del Bitcoin."
+  ]
+ ],
+ "otra_cara": [
+  "Para ser justos: el aviso tenía razón de sobra. FTX sí se cayó, mucha gente perdió su plata y su dueño fue condenado por fraude.",
+  "La revista tampoco dijo que las criptomonedas fueran a llegar a cero. En esos mismos días publicó otro artículo donde explicaba que eso era muy difícil de imaginar.",
+  "El paisaje es de los más fotografiados del mundo. Lo pudieron escoger solo porque es bonito y porque el rojo se ve bien contra el negro.",
+  "Lo de la maldición funciona hasta que no funciona. En mayo de 2025 la revista volvió a avisar, y esa vez el precio terminó muy abajo. Mira esa portada, también está en el montón de Cripto."
+ ],
+ "fuentes": [
+  [
+   "El artículo principal y la portada",
+   "https://fortune.com/crypto/2022/11/22/the-end-of-crypto-not-so-fast"
+  ],
+  [
+   "La caída de FTX, paso a paso",
+   "https://www.aljazeera.com/economy/2022/12/13/timeline-the-rise-and-spectacular-fall-of-ftx"
+  ],
+  [
+   "Más de un millón de personas",
+   "https://www.cnbc.com/2022/11/15/ftx-says-could-have-over-1-million-creditors-in-new-bankruptcy-filing.html"
+  ],
+  [
+   "Los golpes de 2022",
+   "https://decrypt.co/117420/story-of-the-year-crypto-contagion-terra-ftx"
+  ],
+  [
+   "La quiebra de Genesis",
+   "https://www.aljazeera.com/economy/2023/1/20/crypto-giant-genesis-files-for-bankruptcy-after-ftx-collapse"
+  ],
+  [
+   "El Bitcoin toca 15.480",
+   "https://www.kitco.com/news/article/2022-11-21/fear-takes-over-crypto-market-btc-dips-multi-year-low-15480"
+  ],
+  [
+   "Cómo empezó el Bitcoin en 2022",
+   "https://www.aljazeera.com/economy/2022/1/31/bitcoin-on-track-for-its-worst-january-since-2018-crypto-winter"
+  ],
+  [
+   "El cerro Merrick",
+   "https://en.wikipedia.org/wiki/Merrick_Butte"
+  ],
+  [
+   "Los cerros con forma de guante",
+   "https://en.wikipedia.org/wiki/West_and_East_Mitten_Buttes"
+  ],
+  [
+   "«Es como el Viejo Oeste»",
+   "https://www.sec.gov/news/speech/gensler-aspen-security-forum-2021-08-03"
+  ],
+  [
+   "La lluvia de estrellas que se esperaba",
+   "https://www.astronomy.com/science/the-leonid-meteor-shower-is-expected-to-dazzle-this-year/"
+  ],
+  [
+   "La lluvia que no llegó",
+   "https://www.imo.net/no-2022-leonid-outburst-detected/"
+  ],
+  [
+   "La nave Julio Verne se deshace",
+   "https://www.nasa.gov/image-article/re-entry-of-jules-verne"
+  ],
+  [
+   "Trump anuncia su campaña",
+   "https://www.nbcnews.com/politics/donald-trump/trump-announce-president-2024-rcna36987"
+  ],
+  [
+   "El G20 y las monedas digitales",
+   "https://katadata.co.id/desysetyowati/finansial/637776e7854d1/g20-sepakat-perkuat-stabilitas-sistem-keuangan-global"
+  ],
+  [
+   "El piso de la bolsa en octubre de 2022",
+   "https://www.investing.com/news/economy/sp-500-confirms-bull-market-with-record-close-3278680"
+  ],
+  [
+   "El primer partido del Mundial",
+   "https://www.aljazeera.com/sports/2022/11/20/qatar-world-cup-2022-hosts-beaten-by-ecuador-opening-game"
+  ],
+  [
+   "Crypto.com en el Mundial",
+   "https://inside.fifa.com/media-releases/crypto-com-unveiled-as-fifa-world-cup-qatar-2022-tm-official-sponsor"
+  ],
+  [
+   "La maldición de la portada",
+   "https://www.readtrung.com/p/the-economist-cover-curse-explained"
+  ],
+  [
+   "El estudio de las 44 portadas",
+   "https://en.wikipedia.org/wiki/Magazine_cover_indicator"
+  ],
+  [
+   "El Bitcoin, once meses después",
+   "https://x.com/donnelly_brent/status/1716811175760114148"
+  ],
+  [
+   "Lo de Ucrania no tiene pruebas",
+   "https://www.mediamatters.org/fox-news/right-wing-outlets-are-pushing-unfounded-conspiracy-theory-about-collapsed-cryptocurrency"
+  ],
+  [
+   "La portada de 1988",
+   "https://framingbitcoin.com/get-ready-for-a-world-currency-the-economist-foresees-the-birth-of-bitcoin-in-1988/"
+  ]
+ ]
+}

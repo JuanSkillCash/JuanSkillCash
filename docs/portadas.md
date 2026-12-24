@@ -29,8 +29,12 @@ Comunidad (menú lateral), página `/herramientas/portadas`. Es pública.
 Arriba de la portada: un montón de revistas por mes y uno por cada edición especial (Todas, Anual, Navidad y Cripto; Juan pidió quitar Verano: esas van solo en su mes). El montón abierto se levanta y se
 abre en abanico; debajo salen sus portadas. Se arma solo desde `indice.json`. Tocar un montón NO cambia la portada que se está leyendo.
 **Cripto (24-dic-2026, pedido de Juan)** es para portadas cuyo dibujo o título principal es de criptomonedas, no para las que solo las nombran en la lista de artículos. La primera es la del
-18-sep-2021 (Alicia y el conejo), la que hizo que Juan empezara a mirar la revista. Hay más: 19-nov-2022 (los meteoritos, tras la caída de FTX) y 17-may-2025 (cripto y política); falta la imagen.
-Una portada especial sale en su montón y en el de su mes. No volver a poner píldoras.
+18-sep-2021 (Alicia y el conejo), la que hizo que Juan empezara a mirar la revista. También están 19-nov-2022 (los meteoritos, tras la caída de FTX) y 17-may-2025 (el pantano). Todas van
+**a fondo como las de Navidad** (más de 20 pistas, hilos, `internet` y `otra_cara`).
+**Una portada especial sale en su montón y TAMBIÉN en el de su mes**, para que no parezca que falta (vale igual para las cripto que vengan). Las viejas, de meses que no tenemos,
+van solo en su montón: Juan no quiere un mes con una sola portada de 2021, 2022 o 2025. Ya lo hace solo `mesDe()` en `portadas.js`.
+Otras portadas de cripto o dinero digital que existen y no tenemos (falta que Juan mande la imagen): 9-ene-1988 (el ave fénix y la moneda «2018»), 31-oct-2015 («The trust machine») y
+8-may-2021 («Govcoins»). Menos directas: feb-2007 («The end of the cash era») y la anual 2022. Ojo: la de oct-2022 «Regime change» con el símbolo del Bitcoin no se pudo confirmar; revisar el archivo oficial antes de sumarla. No volver a poner píldoras.
 
 ## Reglas de los textos
 

@@ -174,8 +174,8 @@
    "ve": "Entre las monedas va una con el signo del dólar.",
    "oficial": "Puede ser por las criptomonedas que copian el precio del dólar. La revista no lo aclara en la portada.",
    "fuente": "probable",
-   "teoria": "Todos se fijaron en el Bitcoin y en Ethereum. Pocos se preguntaron qué hacía ahí la moneda de siempre. El dólar va para el mismo hueco que las demás.",
-   "sospecha": 4,
+   "teoria": "Pocos se preguntaron qué hacía ahí la moneda de siempre. Once días antes, el 7 de septiembre, El Salvador había puesto al Bitcoin como moneda oficial, al lado del dólar. Aquí corren juntos otra vez, y los dos van para el mismo hueco.",
+   "sospecha": 5,
    "clave": true
   },
   {
@@ -410,6 +410,115 @@
     0.0563,
     0.0904
    ]
+  },
+  {
+   "id": "falda",
+   "nombre": "Vestida de oro",
+   "zona": [
+    0.8292,
+    0.774,
+    0.1167,
+    0.0582
+   ],
+   "ve": "La falda de Alicia es amarilla, del mismo tono de las monedas.",
+   "oficial": "Hoy casi todos la imaginan de azul. Pero en 1890, cuando los dibujos del cuento salieron a color, el vestido era amarillo.",
+   "fuente": "probable",
+   "teoria": "Las monedas son doradas y ella también. Vistas desde lejos hacen una sola fila, y Alicia sería la octava. No vino a mirar cómo se caen las otras: es la siguiente.",
+   "sospecha": 4,
+   "recorte": [
+    0.8333,
+    0.774,
+    0.1042
+   ]
+  },
+  {
+   "id": "mano",
+   "nombre": "La mano que se sale",
+   "zona": [
+    0.95,
+    0.663,
+    0.0433,
+    0.0288
+   ],
+   "ve": "La mano de atrás se sale del dibujo y queda sobre el papel blanco.",
+   "oficial": "No encontramos una explicación para este detalle.",
+   "fuente": "sin",
+   "teoria": "Con los ojos mira el hueco y con la mano busca de dónde agarrarse, pero ahí ya no hay dibujo. La serpiente también se salió. Una estaría tratando de entrar a nuestro lado y la otra tratando de escapar.",
+   "sospecha": 4,
+   "punto": [
+    0.9583,
+    0.637
+   ],
+   "recorte": [
+    0.925,
+    0.6575,
+    0.0708
+   ]
+  },
+  {
+   "id": "tronco",
+   "nombre": "El tronco partido",
+   "zona": [
+    0.4033,
+    0.6747,
+    0.04,
+    0.0582
+   ],
+   "ve": "Detrás del conejo hay un tronco cortado y astillado. Tiene el mismo dorado de las monedas.",
+   "oficial": "No encontramos una explicación para este detalle.",
+   "fuente": "sin",
+   "teoria": "Ahí había algo grande y ya no está. El conejo le pasa por el lado sin mirarlo. No sería la primera vez: a finales de 2017 el Bitcoin estuvo cerca de 20.000 dólares, y un año después valía menos de 4.000.",
+   "sospecha": 3,
+   "recorte": [
+    0.4033,
+    0.6747,
+    0.075
+   ]
+  },
+  {
+   "id": "luz",
+   "nombre": "La luz está atrás",
+   "zona": [
+    0.2417,
+    0.5,
+    0.1083,
+    0.0616
+   ],
+   "ve": "Al fondo, a la izquierda, el bosque está claro y con neblina blanca. Adelante, donde está el hueco, todo es más oscuro.",
+   "oficial": "No encontramos una explicación para este detalle.",
+   "fuente": "sin",
+   "teoria": "La salida estaría por donde vinieron. Alicia, el conejo y las monedas le dan la espalda. Nadie voltea a mirar por dónde se sale cuando todos están corriendo para adentro.",
+   "mercado": "Antes de entrar, decide por dónde vas a salir. Adentro del hueco ya es tarde para pensarlo.",
+   "sospecha": 3,
+   "recorte": [
+    0.2417,
+    0.5,
+    0.0958
+   ]
+  },
+  {
+   "id": "vacunas",
+   "nombre": "Evidencia o ideología",
+   "zona": [
+    0.7367,
+    0.0192,
+    0.2375,
+    0.0178
+   ],
+   "ve": "El primer titular dice «Vaccine mandates: evidence v ideology»: obligar a vacunarse, la evidencia contra la ideología.",
+   "oficial": "En 2021 varios países discutían si la vacuna debía ser obligatoria.",
+   "fuente": "titular",
+   "teoria": "Es un titular sobre a quién creerle. Abajo hay una niña que no le pregunta a nadie: vio pasar a un conejo con afán y se fue detrás.",
+   "sospecha": 2,
+   "punto": [
+    0.9767,
+    0.0411
+   ],
+   "recorte": [
+    0.6333,
+    0.0192,
+    0.0917
+   ]
   }
  ],
  "hilos": [
@@ -446,6 +555,16 @@
    "texto": "El 18 de septiembre preguntaron quién seguía en China. El 24 la respuesta fueron las criptomonedas."
   },
   {
+   "id": "afuera",
+   "nombre": "Los que se salen",
+   "ids": [
+    "serpiente",
+    "mano",
+    "luz"
+   ],
+   "texto": "La serpiente y la mano de Alicia ya están por fuera del dibujo. La luz queda atrás. Parece que alguien está buscando la salida."
+  },
+  {
    "id": "venta",
    "nombre": "El aviso y la venta",
    "ids": [
@@ -475,6 +594,16 @@
   ]
  ],
  "internet": [
+  [
+   "La maldición de la portada",
+   "A medias",
+   "En los mercados dicen que cuando esta revista pone algo en la portada, después pasa lo contrario. Aquí la cuenta sale a medias: el Bitcoin subió 53 días más y luego cayó un año entero."
+  ],
+  [
+   "Las monedas escondidas",
+   "Otra portada",
+   "Dos meses después salió la portada anual de 2022. Varias páginas de criptomonedas encontraron ahí, escondidos, los símbolos de Bitcoin, Ethereum, Cardano y Litecoin. Hay quienes las leen juntas: primero el hueco y después las monedas repartidas por el mundo."
+  ],
   [
    "«La revista de la élite avisa»",
    "Teoría",
@@ -548,6 +677,26 @@
   [
    "El cuento completo de Alicia",
    "https://gutenberg.org/cache/epub/11/pg11-images.html"
+  ],
+  [
+   "El Bitcoin, moneda oficial en El Salvador",
+   "https://en.wikipedia.org/wiki/Bitcoin_Law"
+  ],
+  [
+   "La maldición de la portada",
+   "https://www.readtrung.com/p/the-economist-cover-curse-explained"
+  ],
+  [
+   "Las monedas de la portada anual de 2022",
+   "https://cryptonews.net/news/finance/2641461/"
+  ],
+  [
+   "El vestido amarillo de 1890",
+   "https://en.wikipedia.org/wiki/Alice_in_Wonderland_dress"
+  ],
+  [
+   "La caída del Bitcoin en 2018",
+   "https://cointelegraph.com/news/a-brief-history-of-bitcoin-crashes-and-bear-markets-2009-2022"
   ],
   [
    "La paloma y la serpiente",
