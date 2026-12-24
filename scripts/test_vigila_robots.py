@@ -99,5 +99,37 @@ m, _ = V.decide_pagina({"revisadas": ["pag:"], "problemas": {f"pag:{i}:computado
 t("pagina: muchas con lo mismo = un renglon", "30 páginas (P0 (computador), P1" in m and m.count("•") == 1, m)
 t("pagina: todo bien = silencio", V.decide_pagina({"revisadas": ["pag:a:celular"], "problemas": {}}, {}, AHORA)[0] is None)
 
+# --- Claude entra solo a arreglar (24-dic-2026) ---
+P2 = {**P, "robot:a": "A: no termina bien"}
+t("despierta por algo nuevo, no al repetir ni cuando algo se arregla", V.toca_arreglar(P, {}, HOY) and V.toca_arreglar(P2, e, HOY) and not V.toca_arreglar(P, e, HOY + timedelta(days=1))
+  and not V.toca_arreglar(P, {"problemas": P2, "avisado": HOY.isoformat()}, HOY) and not V.toca_arreglar({}, e, HOY + timedelta(days=9)))
+t("y al recordar que sigue mal", V.toca_arreglar(P, e, HOY + timedelta(days=3)))
+
+import os
+class R_:
+    def __init__(s, c, j=None): s.status_code, s._j = c, j or {}
+    def json(s): return s._j
+def prueba_despierta(vigia, clave="k", tarea=200):
+    hechos = []
+    def post(url, **k):
+        hechos.append((url, k)); r = vigia if "vigia" in url else R_(tarea)
+        if isinstance(r, Exception): raise r
+        return r
+    g, p, os.environ["ACTIONS_ID_TOKEN_REQUEST_URL"], os.environ["ACTIONS_ID_TOKEN_REQUEST_TOKEN"] = V.requests.get, V.requests.post, "http://x?a=1", "t"
+    os.environ.pop("CLAUDE_DESPIERTA_TOKEN", None)
+    if clave: os.environ["CLAUDE_DESPIERTA_TOKEN"] = clave
+    V.requests.get, V.requests.post = lambda *a, **k: R_(200, {"value": "oidc"}), post
+    try: return V.despierta_claude("algo fallo"), [u for u, _ in hechos], hechos
+    finally: V.requests.get, V.requests.post = g, p
+a = prueba_despierta(R_(200, {"ok": True})); b = prueba_despierta(R_(200, {"ok": False, "porque": "tope"}))
+c = prueba_despierta(V.requests.ConnectionError()); d = prueba_despierta(R_(500), clave=None); x = prueba_despierta(R_(500), tarea=429)
+t("el vigia despierta a Claude", a[0] and len(a[1]) == 1 and a[2][0][1]["json"] == {"oidc": "oidc", "texto": "algo fallo"}, a)
+t("si el vigia dice que no (tope), se respeta", not b[0] and len(b[1]) == 1, b)
+t("vigia dormido: directo, una sola vez", c[0] and c[1][1] == V.TAREA_CLAUDE and c[2][1][1]["json"] == {"text": "algo fallo"}, c)
+t("sin clave o con error: no miente", not d[0] and len(d[1]) == 1 and not x[0] and len(x[1]) == 2, (d, x))
+
+import avisa_juan
+t("mensaje de Claude a Juan", avisa_juan.texto_del_evento({"inputs": {"texto": " ✅ Ya quedó\\nQué falló: x "}}) == "✅ Ya quedó\nQué falló: x" and avisa_juan.texto_del_evento({}) == "")
+
 print(f"{ok} bien, {mal} mal")
 raise SystemExit(1 if mal else 0)

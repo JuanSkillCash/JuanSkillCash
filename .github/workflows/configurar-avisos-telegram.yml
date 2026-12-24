@@ -1,5 +1,6 @@
 # Conecta los avisos de fallas de las herramientas de La Guarida con el bot de Telegram, SOLO al chat de Juan.
 # Se corre a mano una vez por servidor (o si cambia el token del bot): le entrega el token y el chat de Juan.
+# Destino "claude": le entrega al vigía la clave para despertar a Claude (secreto CLAUDE_DESPIERTA_TOKEN; docs/vigilante.md).
 # Cada servidor comprueba con OIDC que el pedido viene de ESTE workflow en main.
 name: Configurar avisos de Telegram (La Guarida)
 on:
@@ -8,7 +9,7 @@ on:
       destino:
         description: 'A qué servidor'
         type: choice
-        options: [olfato, barreras, ambos, vigia]
+        options: [olfato, barreras, ambos, vigia, claude]
         default: olfato
 permissions:
   id-token: write
@@ -22,6 +23,7 @@ jobs:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          CLAUDE_DESPIERTA_TOKEN: ${{ secrets.CLAUDE_DESPIERTA_TOKEN }}
           DESTINO: ${{ inputs.destino || 'olfato' }}
         run: |
           python3 - <<'PY'
@@ -33,14 +35,16 @@ jobs:
           if not rows: sys.exit('Juan no tiene Telegram vinculado en user_telegram_links')
           chat = str(rows[0]['chat_id']); print('::add-mask::' + chat)
           d = os.environ['DESTINO']
-          names = ['olfato', 'barreras'] if d == 'ambos' else [d]
+          names = ['olfato', 'barreras'] if d == 'ambos' else ['vigia'] if d == 'claude' else [d]
+          clave = os.environ.get('CLAUDE_DESPIERTA_TOKEN', '').strip()
+          if d == 'claude' and not clave: sys.exit('Falta el secreto CLAUDE_DESPIERTA_TOKEN')
           fail = False
           for name in names:
               srv = 'skillcash-' + name
               u = os.environ['ACTIONS_ID_TOKEN_REQUEST_URL'] + '&audience=' + srv
               oidc = json.load(urllib.request.urlopen(urllib.request.Request(u, headers={'Authorization': 'Bearer ' + os.environ['ACTIONS_ID_TOKEN_REQUEST_TOKEN']})))['value']
-              body = json.dumps({'oidc': oidc, 'token': os.environ['TELEGRAM_BOT_TOKEN'], 'chat': chat}).encode()
-              req = urllib.request.Request('https://' + srv + '.juanchodigital86.workers.dev/tg-config', data=body,
+              body = json.dumps({'oidc': oidc, 'clave': clave} if d == 'claude' else {'oidc': oidc, 'token': os.environ['TELEGRAM_BOT_TOKEN'], 'chat': chat}).encode()
+              req = urllib.request.Request('https://' + srv + '.juanchodigital86.workers.dev/' + ('claude-config' if d == 'claude' else 'tg-config'), data=body,
                                            headers={'Content-Type': 'application/json', 'User-Agent': 'skillcash-actions'})
               try:
                   r = urllib.request.urlopen(req, timeout=60); print(srv + ':', r.status, r.read().decode()[:200])

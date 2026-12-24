@@ -15,6 +15,7 @@ on:
 
 permissions:
   contents: read
+  id-token: write  # para pedirle al vigía que despierte a Claude (docs/vigilante.md, "Arreglos automáticos")
   actions: read
 
 concurrency:
@@ -49,6 +50,7 @@ jobs:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          CLAUDE_DESPIERTA_TOKEN: ${{ secrets.CLAUDE_DESPIERTA_TOKEN }}
           GITHUB_TOKEN: ${{ github.token }}
           ESTADO: estado-robots.json
           MODO: ${{ inputs.prueba && '--prueba' || '' }}

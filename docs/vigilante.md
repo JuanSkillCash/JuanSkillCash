@@ -13,6 +13,24 @@ y avisan cuando se arregla.
 
 Quién vigila a quién: el Vigía avisa si los robots de GitHub se paran; los robots avisan si el Vigía se duerme.
 
+## Arreglos automáticos (24-dic-2026, pedido de Juan)
+
+Cuando hay una falla confirmada, el Vigía abre una sesión de Claude ("Arreglar fallas de SkillCash", en las tareas programadas de Claude), que
+la arregla, la publica y le escribe a Juan por Telegram qué falló y cómo quedó. El mensaje de la falla dice si Claude ya entró; si dice
+"cópiale este mensaje a Claude", no entró (sin conectar o tope del día).
+
+Reglas de Juan:
+
+- Un arreglo normal no se pregunta nunca: se arregla, se publica en main si pasa las pruebas, y se avisa.
+- Lo extremo (apagar algo, cambiar cómo se ve o lo que dice la página, cambiar de fuente, algo grande y riesgoso): en horario laboral de Colombia
+  se le pregunta por Telegram; después de las 4:30 p. m., fines de semana y festivos se hace lo más seguro que se pueda devolver y se le cuenta.
+  La hora la dice `scripts/horario_juan.py`.
+- A cualquier hora espera su sí: datos de los usuarios, cuentas, claves, permisos, dinero, escribirles a los usuarios y textos legales.
+
+Piezas: `despierta_claude()` en `scripts/vigila_robots.py` y el Vigía (privado) lo despiertan; `avisa-juan.yml` + `scripts/avisa_juan.py` le escriben a
+Juan (solo a él; nada privado, se lanza desde un repositorio público). Las instrucciones de esa sesión viven en la tarea. La clave está en el secreto
+`CLAUDE_DESPIERTA_TOKEN`; si se cambia, correr "Configurar avisos de Telegram" con destino = claude.
+
 ## Reglas para no llenar el chat
 
 - Nada se avisa a la primera: el Vigía confirma dos veces más (12 y 25 s) y el navegador robot vuelve a abrir la página dos veces.
