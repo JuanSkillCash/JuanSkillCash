@@ -40,7 +40,7 @@ pasó a una persona o a varias). Nunca la cuenta, el correo, montos ni direccion
 ## Probar
 
 - `python3 scripts/test_vigila_robots.py` (sin internet).
-- "X no se deja leer" no siempre es un bloqueo: también sale si el exchange cambió su formato. Mirar el registro de la corrida del radar.
+- "X no se deja leer" no siempre es un bloqueo: también sale si el exchange cambió su formato o si llegó vacío (0 avisos). Mirar el registro de la corrida del radar.
 - `node scripts/vigila_pagina.js --solo indicadores/vix-indice-del-miedo` (con `ESPEJO=http://localhost:8765` para la copia local).
 - En GitHub: "Vigilar la página" con *callado* mira sin avisar; "Vigilar los robots" con *prueba* manda siempre un mensaje.
 - Los navegadores automáticos no reportan. Para probar `chismoso.js` con uno: `localStorage['skc-chismoso-prueba'] = '1'`.

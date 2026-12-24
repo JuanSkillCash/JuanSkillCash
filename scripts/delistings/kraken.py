@@ -14,7 +14,7 @@ import requests
 from bs4 import BeautifulSoup
 
 from .common import (
-    Row, DEFAULT_HEADERS, extract_delist_date_from_body, extract_tickers, detect_market,
+    Row, ExchangeBlocked, DEFAULT_HEADERS, extract_delist_date_from_body, extract_tickers, detect_market,
     is_noise, html_to_text,
     classify_asset_class, fetch_known_delist_dates,
 )
@@ -123,11 +123,13 @@ def fetch(max_articles: int = 15) -> list[Row]:
     if not section_url:
         log.warning("[kraken] ninguna URL candidata respondio 200 - probando si el soporte corre sobre Zendesk")
         _probe_zendesk()
-        return []
+        raise ExchangeBlocked("[kraken] ninguna direccion de su seccion de retiros respondio")
 
     log.info(f"[kraken] usando {section_url}")
     links = _fetch_article_links(section_url)
     log.info(f"[kraken] {len(links)} articulos en la seccion actual")
+    if not links:
+        raise ExchangeBlocked(f"[kraken] {section_url} no trajo ningun aviso")
 
     # a diferencia de los demas exchanges, aca el ticker tambien sale del cuerpo del
     # articulo (no solo la fecha) - asi que un articulo ya resuelto antes (con fecha o sin
