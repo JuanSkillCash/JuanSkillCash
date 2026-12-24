@@ -17,6 +17,8 @@ Comunidad (menú lateral), página `/herramientas/portadas`. Es pública.
 ## Sumar una portada
 
 1. Juan manda la imagen. Comprobar que es la real (circulan portadas falsas hechas con IA) y buscar de qué trata la edición.
+   Una portada "mejorada" con ChatGPT u otra IA NO sirve: vuelve a dibujar todo y cambia datos. A la de 1988 le puso «2013» en la moneda (es 2018), «agosto de 2010» en la fecha y «Phoenek».
+   Es mejor la original aunque sea pequeña o borrosa.
 2. Carpeta `assets/portadas/AAAA-MM-DD/` (primer día de la edición; ese id es la fecha y ordena la lista, la más nueva primero).
    `portada.webp` al doble del tamaño original, calidad 80. Luego `python3 scripts/mini_portadas.py`, que hace la `mini.webp`.
    La anual ("The World Ahead") no es de ningún mes: su id es `AAAA-anual`, con el año del que habla.
@@ -32,12 +34,13 @@ Comunidad (menú lateral), página `/herramientas/portadas`. Es pública.
 Arriba de la portada: un montón de revistas por mes y uno por cada edición especial (Todas, Anual, Navidad y Cripto; Juan pidió quitar Verano: esas van solo en su mes). El montón abierto se levanta y se
 abre en abanico; debajo salen sus portadas. Se arma solo desde `indice.json`. Tocar un montón NO cambia la portada que se está leyendo.
 **Cripto (24-dic-2026, pedido de Juan)** es para portadas cuyo dibujo o título principal es de criptomonedas, no para las que solo las nombran en la lista de artículos. La primera es la del
-18-sep-2021 (Alicia y el conejo), la que hizo que Juan empezara a mirar la revista. También están 19-nov-2022 (los meteoritos, tras la caída de FTX) y 17-may-2025 (el pantano). Todas van
+18-sep-2021 (Alicia y el conejo), la que hizo que Juan empezara a mirar la revista. También están 31-oct-2015 (la cadena y el planeta), 8-may-2021 («Govcoins», la moneda con el ojo),
+19-nov-2022 (los meteoritos, tras la caída de FTX) y 17-may-2025 (el pantano). Todas van
 **a fondo como las de Navidad** (más de 20 pistas, hilos, `internet` y `otra_cara`).
 **Una portada especial sale en su montón y TAMBIÉN en el de su mes**, para que no parezca que falta (vale igual para las cripto que vengan). Las viejas, de meses que no tenemos,
 van solo en su montón: Juan no quiere un mes con una sola portada de 2021, 2022 o 2025. Ya lo hace solo `mesDe()` en `portadas.js`.
-Otras portadas de cripto o dinero digital que existen y no tenemos (falta que Juan mande la imagen): 9-ene-1988 (el ave fénix y la moneda «2018»), 31-oct-2015 («The trust machine») y
-8-may-2021 («Govcoins»). Menos directas: feb-2007 («The end of the cash era») y la anual 2022. Ojo: la de oct-2022 «Regime change» con el símbolo del Bitcoin no se pudo confirmar; revisar el archivo oficial antes de sumarla. No volver a poner píldoras.
+Falta la del 9-ene-1988 (el ave fénix y la moneda «2018», «Get ready for a world currency»): es real, pero el archivo oficial empieza en 1997. **No relacionarla con XRP, Stellar ni la ISO 20022**
+(pedido expreso de Juan, 24-dic-2026: "nada de esa porquería"), ni como teoría ni en la caja "Lo que dicen en internet". Menos directas: feb-2007 («The end of the cash era») y la anual 2022. Ojo: la de oct-2022 «Regime change» con el símbolo del Bitcoin no se pudo confirmar; revisar el archivo oficial antes de sumarla. No volver a poner píldoras.
 La tarjeta de una Navidad dice "Navidad · Vale por dos semanas" (pedido de Juan): es edición doble y por eso diciembre tiene una portada menos; no falta ninguna.
 
 ## Reglas de los textos

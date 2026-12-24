@@ -490,6 +490,15 @@
   "tipo": "cripto"
  },
  {
+  "id": "2021-05-08",
+  "titulo": "La moneda con ojo",
+  "edicion": "Edición semanal",
+  "fecha": "8 al 14 de mayo de 2021",
+  "imagen": "/assets/portadas/2021-05-08/portada.webp",
+  "pistas": 23,
+  "tipo": "cripto"
+ },
+ {
   "id": "2020-12-19",
   "titulo": "El escape",
   "edicion": "Edición doble de Navidad",
@@ -506,5 +515,14 @@
   "imagen": "/assets/portadas/2019-12-21/portada.webp",
   "pistas": 14,
   "tipo": "navidad"
+ },
+ {
+  "id": "2015-10-31",
+  "titulo": "La cadena y el planeta",
+  "edicion": "Edición semanal",
+  "fecha": "31 de octubre al 6 de noviembre de 2015",
+  "imagen": "/assets/portadas/2015-10-31/portada.webp",
+  "pistas": 26,
+  "tipo": "cripto"
  }
 ]

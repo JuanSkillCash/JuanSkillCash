@@ -1,0 +1,822 @@
+{
+ "id": "2015-10-31",
+ "titulo": "La cadena y el planeta",
+ "edicion": "Edición semanal",
+ "fecha": "31 de octubre al 6 de noviembre de 2015",
+ "imagen": "/assets/portadas/2015-10-31/portada.webp",
+ "ancho": 400,
+ "alto": 526,
+ "entrada": "El planeta convertido en engranaje, amarrado con una cadena a una moneda de Bitcoin. Salió el mismo día en que el Bitcoin cumplía siete años, cuando valía unos 330 dólares y casi nadie lo tomaba en serio.",
+ "pistas": [
+  {
+   "id": "fecha",
+   "nombre": "El cumpleaños del Bitcoin",
+   "zona": [
+    0.1825,
+    0.2224,
+    0.115,
+    0.0152
+   ],
+   "ve": "La edición empieza el 31 de octubre de 2015: «October 31st».",
+   "oficial": "No encontramos una explicación para este detalle.",
+   "fuente": "sin",
+   "teoria": "El 31 de octubre de 2008, alguien que firmaba como Satoshi Nakamoto presentó el Bitcoin. Siete años después, el mismo día, el Bitcoin sale en la portada. La revista sale los sábados y ese año el 31 cayó sábado, así que pudo ser casualidad. O pudo ser un regalo de cumpleaños.",
+   "mercado": "Un día antes de esta edición, el Bitcoin valía unos 330 dólares. El 4 de noviembre pasó de 490 y el 6, el último día de la edición, ya iba por 360. Subida y bajada en una sola semana.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.0325,
+    0.2224
+   ],
+   "recorte": [
+    0.1825,
+    0.2224,
+    0.105
+   ]
+  },
+  {
+   "id": "titulo",
+   "nombre": "La máquina de la confianza",
+   "zona": [
+    0.5,
+    0.2985,
+    0.46,
+    0.0418
+   ],
+   "ve": "El título dice «The trust machine»: la máquina de la confianza.",
+   "oficial": "El artículo explica que, con esta tecnología, gente que no se conoce ni se tiene confianza puede trabajar junta sin nadie en la mitad.",
+   "fuente": "titular",
+   "teoria": "El documento que presentó el Bitcoin decía otra cosa: pagar con pruebas matemáticas en vez de confianza. La revista le dio la vuelta y puso la confianza en el título. Algo que nació para no tener que confiar en nadie, vendido como una máquina para confiar.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.09,
+    0.3669
+   ],
+   "recorte": [
+    0.375,
+    0.2985,
+    0.15
+   ]
+  },
+  {
+   "id": "subtitulo",
+   "nombre": "Lo que hay detrás",
+   "zona": [
+    0.5,
+    0.3726,
+    0.255,
+    0.0342
+   ],
+   "ve": "Debajo dice: «Cómo la tecnología que hay detrás del Bitcoin podría cambiar el mundo».",
+   "oficial": "El artículo habla de la cadena de bloques («blockchain») y dice que sirve para mucho más que el Bitcoin.",
+   "fuente": "titular",
+   "teoria": "Lee despacio: lo que cambia el mundo no es el Bitcoin, es lo que hay detrás. Seis semanas antes, nueve bancos gigantes se habían juntado para usar esa tecnología. Para esta fecha ya eran 25. Querían la máquina, pero sin la moneda que la hizo famosa.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.1975,
+    0.3726
+   ],
+   "recorte": [
+    0.5,
+    0.3726,
+    0.15
+   ]
+  },
+  {
+   "id": "lema",
+   "nombre": "En la cadena confiamos",
+   "zona": [
+    0.7825,
+    0.6844,
+    0.12,
+    0.0456
+   ],
+   "ve": "En el borde de la moneda dice «In Blockchain We Trust»: en la cadena de bloques confiamos.",
+   "oficial": "Es un juego con «In God We Trust», en Dios confiamos, la frase de los billetes de dólar.",
+   "fuente": "probable",
+   "teoria": "Quitaron a Dios y pusieron la cadena de bloques. En las monedas de Bitcoin que la gente colecciona, la frase es otra: «Vires in numeris», la fuerza está en los números. Cinco años y medio después, la revista dibujó otra moneda con la misma frase cambiada: «In Tech We Trust». También está en el montón de Cripto.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.72,
+    0.6407
+   ],
+   "recorte": [
+    0.775,
+    0.6806,
+    0.09
+   ]
+  },
+  {
+   "id": "estrellas",
+   "nombre": "Nueve estrellas",
+   "zona": [
+    0.7825,
+    0.8137,
+    0.105,
+    0.0266
+   ],
+   "ve": "En la parte de abajo de la moneda hay nueve estrellas.",
+   "oficial": "No encontramos una explicación para este detalle.",
+   "fuente": "sin",
+   "teoria": "El documento que presentó el Bitcoin tenía nueve páginas. Los primeros bancos que se juntaron para usar su tecnología fueron nueve. Y en la película de James Bond que sale arriba, en el primer titular, el plan para vigilar al mundo se llama «Nueve Ojos». Mucho nueve para una sola portada.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.67,
+    0.8308
+   ],
+   "recorte": [
+    0.7825,
+    0.8061,
+    0.08
+   ]
+  },
+  {
+   "id": "bicicleta",
+   "nombre": "¿Quién pedalea?",
+   "zona": [
+    0.705,
+    0.5703,
+    0.135,
+    0.0798
+   ],
+   "ve": "El planeta es la rueda grande, la moneda es la chiquita y una cadena las une.",
+   "oficial": "No encontramos una explicación para este detalle.",
+   "fuente": "sin",
+   "teoria": "Es una bicicleta. Y en una bicicleta la rueda grande de la cadena es la de los pedales: la que hace la fuerza. La chiquita es la que la recibe. Si el dibujo se lee así, no es el Bitcoin el que mueve al mundo. El mundo pedalea y la moneda gira.",
+   "sospecha": 5,
+   "clave": true,
+   "recorte": [
+    0.705,
+    0.5703,
+    0.15
+   ]
+  },
+  {
+   "id": "moneda",
+   "nombre": "La rueda chiquita",
+   "zona": [
+    0.785,
+    0.7452,
+    0.1375,
+    0.1046
+   ],
+   "ve": "A la derecha hay una moneda de Bitcoin con dientes de engranaje. Es mucho más pequeña que el planeta.",
+   "oficial": "Una página de noticias de criptomonedas la leyó así esa semana: el Bitcoin y su cadena hacen girar el mundo.",
+   "fuente": "probable",
+   "teoria": "En 2015 casi nadie tomaba en serio al Bitcoin. Aquí ya es una pieza de la máquina. Es la más chiquita, pero está enganchada al planeta entero: si una de las dos ruedas se mueve, la otra también.",
+   "sospecha": 4,
+   "clave": true,
+   "punto": [
+    0.6375,
+    0.7281
+   ],
+   "recorte": [
+    0.785,
+    0.7452,
+    0.145
+   ]
+  },
+  {
+   "id": "cierra",
+   "nombre": "La cadena se cierra",
+   "zona": [
+    0.5375,
+    0.8517,
+    0.28,
+    0.0266
+   ],
+   "ve": "La cadena sale del planeta, le da la vuelta a la moneda y regresa al planeta. No tiene comienzo ni final.",
+   "oficial": "No encontramos una explicación para este detalle.",
+   "fuente": "sin",
+   "teoria": "Una cadena de bloques de verdad nunca se cierra: tiene un primer bloque y siempre le cabe otro. Esta da la vuelta completa y deja al mundo adentro. Es la forma de la cadena de una bicicleta. También es la forma de una cadena puesta.",
+   "sospecha": 5,
+   "clave": true,
+   "recorte": [
+    0.5375,
+    0.8479,
+    0.1375
+   ]
+  },
+  {
+   "id": "mundo",
+   "nombre": "El planeta en escalones",
+   "zona": [
+    0.355,
+    0.6407,
+    0.265,
+    0.2015
+   ],
+   "ve": "El planeta no es una bola. Son cuatro ruedas planas, una encima de la otra, cada vez más pequeñas.",
+   "oficial": "No encontramos una explicación para este detalle.",
+   "fuente": "sin",
+   "teoria": "Visto desde arriba es una pirámide de escalones, como las de México. Abajo está la rueda más grande, la única que toca la cadena. Arriba está la más chiquita, que no toca nada. Toda la fuerza entra por los de abajo.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.27,
+    0.5703
+   ],
+   "recorte": [
+    0.355,
+    0.6407,
+    0.26
+   ]
+  },
+  {
+   "id": "eje",
+   "nombre": "El centro del mundo",
+   "zona": [
+    0.355,
+    0.6407,
+    0.045,
+    0.0342
+   ],
+   "ve": "En el centro hay un tornillo grande rodeado de ocho más pequeños. Queda sobre el Mediterráneo, entre Europa y África.",
+   "oficial": "No encontramos una explicación para este detalle.",
+   "fuente": "sin",
+   "teoria": "Es el punto que no se mueve mientras todo lo demás gira. Europa y el norte de África quedaron en el escalón más alto, pegados al eje. Suramérica quedó abajo, en la orilla, al lado de la cadena. El que hace el mapa siempre se pone en el centro.",
+   "sospecha": 4,
+   "recorte": [
+    0.355,
+    0.6407,
+    0.07
+   ]
+  },
+  {
+   "id": "asia",
+   "nombre": "El lado que mira a la moneda",
+   "zona": [
+    0.555,
+    0.6654,
+    0.055,
+    0.0875
+   ],
+   "ve": "El lado del planeta que queda frente a la moneda es Asia.",
+   "oficial": "No encontramos una explicación para este detalle.",
+   "fuente": "sin",
+   "teoria": "En 2015, cuatro empresas de China juntaban más de la mitad de la fuerza de minería del Bitcoin. Y cuando el precio saltó esa semana, muchos miraron hacia China. El lado del mundo que está frente a la moneda en el dibujo era el que la estaba moviendo en la vida real.",
+   "sospecha": 5,
+   "clave": true,
+   "recorte": [
+    0.545,
+    0.6654,
+    0.11
+   ]
+  },
+  {
+   "id": "letraB",
+   "nombre": "El símbolo que no era letra",
+   "zona": [
+    0.805,
+    0.7338,
+    0.05,
+    0.0608
+   ],
+   "ve": "En el centro de la moneda está la B del Bitcoin, con dos rayitas arriba y dos abajo.",
+   "oficial": "Es el símbolo del Bitcoin.",
+   "fuente": "titular",
+   "teoria": "Cuando salió esta edición, ese símbolo no existía en los computadores: era un dibujo, no una letra. El 4 de noviembre, con la revista todavía en la calle, se supo que lo habían aceptado en la lista mundial de letras y signos, donde ya estaban el dólar y el euro. Esa semana el Bitcoin dejó de ser un dibujo.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.805,
+    0.7034
+   ],
+   "recorte": [
+    0.805,
+    0.7338,
+    0.09
+   ]
+  },
+  {
+   "id": "llave",
+   "nombre": "¿Un infinito o una llave?",
+   "zona": [
+    0.8575,
+    0.7529,
+    0.025,
+    0.0152
+   ],
+   "ve": "A la derecha de la B hay una figurita. Parece un ocho acostado, el signo del infinito, o una llavecita. La imagen no deja ver cuál de las dos es.",
+   "oficial": "No encontramos una explicación para este detalle.",
+   "fuente": "sin",
+   "teoria": "Si es una llave, es lo más importante de toda la moneda: en el Bitcoin, el que tiene la llave tiene la plata, y si la pierde nadie se la devuelve. Si es el infinito, sería una burla, porque del Bitcoin nunca va a haber más de 21 millones. Las dos lecturas sirven, y la escondieron donde casi nadie mira.",
+   "sospecha": 4,
+   "clave": true,
+   "punto": [
+    0.865,
+    0.7643
+   ],
+   "recorte": [
+    0.8575,
+    0.7529,
+    0.0425
+   ]
+  },
+  {
+   "id": "qr",
+   "nombre": "El cuadro de rayitas",
+   "zona": [
+    0.7275,
+    0.7376,
+    0.035,
+    0.0266
+   ],
+   "ve": "A la izquierda de la B hay un cuadro lleno de rayitas revueltas. Se parece a un código de los que se leen con el celular.",
+   "oficial": "No encontramos una explicación para este detalle.",
+   "fuente": "sin",
+   "teoria": "Si es un código, sería la dirección de una cuenta de Bitcoin: lo que uno le muestra a la gente para que le mande plata. Eso se puede enseñar sin miedo. Lo que no se muestra nunca es la llave. Y al otro lado de la B hay algo que podría ser una.",
+   "sospecha": 4,
+   "recorte": [
+    0.7275,
+    0.7376,
+    0.05
+   ]
+  },
+  {
+   "id": "colombia",
+   "nombre": "Colombia, arriba de todo",
+   "zona": [
+    0.495,
+    0.0304,
+    0.31,
+    0.019
+   ],
+   "ve": "En la franja amarilla dice: «Adentro: un informe especial de 12 páginas sobre Colombia».",
+   "oficial": "Cinco semanas antes, el presidente Santos y el jefe de las FARC se habían dado la mano en La Habana y le habían puesto fecha a la paz.",
+   "fuente": "probable",
+   "teoria": "El título grande habla de confiar en alguien sin conocerlo. Y encima de todo está un país donde dos enemigos de medio siglo trataban de confiar el uno en el otro. Ahí no había máquina que ayudara. Un año después el acuerdo se votó y ganó el No, por menos de 60.000 votos.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.14,
+    0.0304
+   ],
+   "recorte": [
+    0.675,
+    0.0304,
+    0.13
+   ]
+  },
+  {
+   "id": "contadores",
+   "nombre": "El libro que no se deja maquillar",
+   "zona": [
+    0.6825,
+    0.1426,
+    0.185,
+    0.0171
+   ],
+   "ve": "El tercer titular dice «Those ever-creative accountants»: esos contadores, siempre tan creativos.",
+   "oficial": "En inglés, «contabilidad creativa» es una forma amable de decir que maquillaron las cuentas.",
+   "fuente": "titular",
+   "teoria": "La cadena de bloques es un libro de cuentas donde no se puede borrar ni maquillar nada. En el titular se quejan de los que arreglan los libros. En el dibujo está el libro que no se deja. El problema y el remedio, en la misma página.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.9025,
+    0.1426
+   ],
+   "recorte": [
+    0.65,
+    0.1426,
+    0.145
+   ]
+  },
+  {
+   "id": "flechas",
+   "nombre": "Todas para el mismo lado",
+   "zona": [
+    0.0875,
+    0.6407,
+    0.0325,
+    0.0247
+   ],
+   "ve": "Entre bloque y bloque hay una flecha. Todas giran en el mismo sentido, el del reloj.",
+   "oficial": "No encontramos una explicación para este detalle.",
+   "fuente": "sin",
+   "teoria": "En la cadena de verdad, cada bloque señala al anterior, y por eso nadie puede cambiar lo que ya pasó. Aquí no hay anterior ni siguiente, porque todo es un círculo. Lo único claro es que ninguna flecha va en contra.",
+   "sospecha": 4,
+   "punto": [
+    0.0325,
+    0.6407
+   ],
+   "recorte": [
+    0.095,
+    0.6407,
+    0.06
+   ]
+  },
+  {
+   "id": "bloques",
+   "nombre": "Lo que nadie alcanza a leer",
+   "zona": [
+    0.3,
+    0.4449,
+    0.0375,
+    0.0209
+   ],
+   "ve": "Cada bloque es una placa negra con letras y números blancos. Hay 27 y no se alcanza a leer ninguno.",
+   "oficial": "No encontramos una explicación para este detalle.",
+   "fuente": "sin",
+   "teoria": "Así es la cadena de bloques: está a la vista de todo el mundo y casi nadie la entiende. Todos los pagos quedan escritos ahí, sin nombres, pero sin borrador. Parece un secreto y es un libro abierto.",
+   "sospecha": 4,
+   "recorte": [
+    0.3,
+    0.4449,
+    0.05
+   ]
+  },
+  {
+   "id": "dientes",
+   "nombre": "Veinte contra once",
+   "zona": [
+    0.51,
+    0.7852,
+    0.08,
+    0.0532
+   ],
+   "ve": "La rueda grande del planeta tiene 20 dientes. La moneda tiene 11.",
+   "oficial": "No encontramos una explicación para este detalle.",
+   "fuente": "sin",
+   "teoria": "Con esos números, por cada vuelta que da el mundo, el Bitcoin da casi dos. Siempre va más rápido. El que lo ha visto moverse entiende el dibujo: lo que en otros mercados se demora meses, ahí pasa en una semana. En esta misma semana pasó.",
+   "sospecha": 4,
+   "recorte": [
+    0.5,
+    0.7833,
+    0.09
+   ]
+  },
+  {
+   "id": "suramerica",
+   "nombre": "El filo sobre Suramérica",
+   "zona": [
+    0.1925,
+    0.7281,
+    0.05,
+    0.0532
+   ],
+   "ve": "El borde de una de las ruedas atraviesa a Suramérica de arriba a abajo.",
+   "oficial": "No encontramos una explicación para este detalle.",
+   "fuente": "sin",
+   "teoria": "En la franja de arriba está Colombia, con sus 12 páginas. En el mapa, a Suramérica le tocó la orilla y además un corte por la mitad: un pedazo quedó en un escalón y el resto en el de abajo. Ni en el centro, donde se decide, ni por fuera, donde no llega la cadena.",
+   "sospecha": 3,
+   "recorte": [
+    0.1925,
+    0.7243,
+    0.08
+   ]
+  },
+  {
+   "id": "bond",
+   "nombre": "Nueve Ojos",
+   "zona": [
+    0.705,
+    0.0665,
+    0.2,
+    0.0171
+   ],
+   "ve": "El primer titular dice «007 and the spectre of Britain’s past»: 007 y el fantasma del pasado británico.",
+   "oficial": "La película «Spectre» se acababa de estrenar en el Reino Unido. A Estados Unidos llegó el 6 de noviembre, el último día de esta edición.",
+   "fuente": "titular",
+   "teoria": "En la película, el malo quiere unir los servicios secretos de nueve países para verlo todo. Una red que le da la vuelta al mundo. Más abajo, en la misma portada, la revista dibuja otra red que le da la vuelta al mundo. A una le tienen miedo y a la otra le dicen máquina de la confianza.",
+   "sospecha": 4,
+   "punto": [
+    0.4775,
+    0.0665
+   ],
+   "recorte": [
+    0.6125,
+    0.0665,
+    0.1375
+   ]
+  },
+  {
+   "id": "turquia",
+   "nombre": "Las bombas y la lira",
+   "zona": [
+    0.7,
+    0.1046,
+    0.195,
+    0.0171
+   ],
+   "ve": "El segundo titular dice «Turkey votes to the sound of bombs»: Turquía vota al sonido de las bombas.",
+   "oficial": "Turquía votó el 1 de noviembre, tres semanas después de un atentado en Ankara que mató a 102 personas.",
+   "fuente": "titular",
+   "teoria": "En esos días, un dólar costaba menos de 3 liras turcas. A finales de 2026 cuesta unas 51. El que guardó sus ahorros en liras los vio deshacerse sin que nadie se los robara. Las bombas salieron en el titular. Lo otro no hizo ruido.",
+   "sospecha": 4,
+   "punto": [
+    0.4775,
+    0.1046
+   ],
+   "recorte": [
+    0.625,
+    0.1046,
+    0.1375
+   ]
+  },
+  {
+   "id": "siria",
+   "nombre": "Tres semanas de confianza",
+   "zona": [
+    0.66,
+    0.1806,
+    0.155,
+    0.0171
+   ],
+   "ve": "El cuarto titular dice «America takes the fight to IS»: Estados Unidos le lleva la pelea al Estado Islámico.",
+   "oficial": "El 30 de octubre, un día antes de esta fecha, la Casa Blanca anunció que mandaría menos de 50 soldados de fuerzas especiales a Siria.",
+   "fuente": "titular",
+   "teoria": "Dos semanas después fueron los atentados de París. El 20 de noviembre, los ministros de Europa pidieron más control sobre las monedas virtuales y los pagos anónimos. A la máquina de la confianza le duró tres semanas la confianza.",
+   "sospecha": 4,
+   "punto": [
+    0.85,
+    0.1806
+   ],
+   "recorte": [
+    0.6375,
+    0.1806,
+    0.1375
+   ]
+  },
+  {
+   "id": "coyolobos",
+   "nombre": "El animal cruzado",
+   "zona": [
+    0.6975,
+    0.2186,
+    0.195,
+    0.0171
+   ],
+   "ve": "El último titular dice «Coywolves: the new superpredator»: coyolobos, el nuevo superdepredador.",
+   "oficial": "Es un artículo de ciencia sobre un animal de Norteamérica que mezcla coyote, lobo y perro.",
+   "fuente": "titular",
+   "teoria": "Un animal salvaje se cruzó con uno de casa, y al cruce le fue muy bien en la ciudad. Los bancos querían hacer algo parecido: cruzar la tecnología del Bitcoin, que era salvaje, con el negocio de siempre. En el dibujo pusieron una máquina. El animal quedó en el último renglón.",
+   "sospecha": 4,
+   "punto": [
+    0.4775,
+    0.2186
+   ],
+   "recorte": [
+    0.625,
+    0.2186,
+    0.1375
+   ]
+  },
+  {
+   "id": "logo",
+   "nombre": "Esta vez no salió al revés",
+   "zona": [
+    0.2525,
+    0.1236,
+    0.205,
+    0.0837
+   ],
+   "ve": "El logo rojo de la revista.",
+   "oficial": "Es el logo de siempre.",
+   "fuente": "titular",
+   "teoria": "Dicen que lo que esta revista pone en la portada termina pasando al revés. Aquí no. El Bitcoin valía unos 330 dólares y a finales de 2026 vale unos 47.000, más de 140 veces. Y eso que la portada hablaba bien de la tecnología, no de la moneda.",
+   "sospecha": 4,
+   "punto": [
+    0.075,
+    0.1844
+   ],
+   "recorte": [
+    0.2525,
+    0.1236,
+    0.12
+   ]
+  },
+  {
+   "id": "nadie",
+   "nombre": "Nadie la maneja",
+   "zona": [
+    0.5,
+    0.9316,
+    0.3,
+    0.0418
+   ],
+   "ve": "Debajo de la máquina no hay nada. En toda la portada no se ve una mano, un botón ni una palanca.",
+   "oficial": "No encontramos una explicación para este detalle.",
+   "fuente": "sin",
+   "teoria": "Toda máquina tiene quien la prenda. En esta no aparece nadie. Esa es la idea del Bitcoin: que no tenga dueño. Y es también la pregunta que nadie ha podido contestar. Satoshi Nakamoto, el que lo inventó, nunca mostró la cara.",
+   "sospecha": 4,
+   "recorte": [
+    0.5,
+    0.9087,
+    0.125
+   ]
+  }
+ ],
+ "hilos": [
+  {
+   "id": "nueve",
+   "nombre": "Tres veces nueve",
+   "ids": [
+    "bond",
+    "estrellas",
+    "subtitulo"
+   ],
+   "texto": "Nueve Ojos en la película, nueve estrellas en la moneda y nueve bancos detrás de la tecnología."
+  },
+  {
+   "id": "confiar",
+   "nombre": "¿En quién confías?",
+   "ids": [
+    "colombia",
+    "contadores",
+    "titulo",
+    "lema"
+   ],
+   "texto": "Un país que quería confiar, unos contadores en los que no se puede confiar, una máquina de la confianza y una moneda que dice en qué confiar."
+  },
+  {
+   "id": "sinmoneda",
+   "nombre": "La máquina sin la moneda",
+   "ids": [
+    "coyolobos",
+    "subtitulo",
+    "moneda"
+   ],
+   "texto": "Querían lo que hay detrás del Bitcoin, cruzado con el banco de siempre."
+  },
+  {
+   "id": "mostrar",
+   "nombre": "Lo que se muestra y lo que no",
+   "ids": [
+    "bloques",
+    "qr",
+    "letraB",
+    "llave"
+   ],
+   "texto": "Los pagos y la dirección están a la vista. Al otro lado de la B hay una figurita que podría ser la llave."
+  },
+  {
+   "id": "vuelta",
+   "nombre": "La vuelta completa",
+   "ids": [
+    "bicicleta",
+    "asia",
+    "cierra",
+    "flechas"
+   ],
+   "texto": "Sigue las flechas. Sales del planeta, le das la vuelta a la moneda y terminas donde empezaste."
+  }
+ ],
+ "teoria": [
+  [
+   "La fecha",
+   "El Bitcoin se presentó un 31 de octubre. Esta portada salió otro 31 de octubre, siete años después."
+  ],
+  [
+   "La máquina",
+   "El mundo es la rueda de los pedales y la moneda es la que gira. La cadena los une y se cierra sobre sí misma."
+  ],
+  [
+   "Lo que callan",
+   "El título alaba la tecnología, no la moneda. Al mismo tiempo, 25 bancos trabajaban para quedarse con una y dejar por fuera a la otra."
+  ],
+  [
+   "El mensaje",
+   "La teoría sería esta: en 2015 ya sabían que la cadena iba a servir para mover el dinero del mundo. Lo que faltaba decidir era quién la iba a manejar. La respuesta la dibujaron en 2021, en la portada de la moneda con la G."
+  ]
+ ],
+ "internet": [
+  [
+   "«Quieren el corazón, no el alma»",
+   "Opinión",
+   "Una revista de tecnología lo escribió un mes antes de esta portada: los bancos abrazan el corazón del Bitcoin, pero no su alma. Mucha gente de cripto pensó lo mismo de esta portada: que alababa la cadena para no tener que alabar la moneda."
+  ],
+  [
+   "«Al Bitcoin lo inventó la NSA»",
+   "Sin pruebas",
+   "En 1996, tres investigadores de esa agencia de espías de Estados Unidos escribieron un documento sobre dinero electrónico anónimo. El documento es real. Pero lo que describe necesita un banco en la mitad, y el Bitcoin nació justo para no necesitarlo."
+  ],
+  [
+   "«Lo están entendiendo mal»",
+   "Opinión",
+   "También hubo quejas de los que saben del tema: decían que la cadena de bloques se hizo para que nadie gaste dos veces la misma moneda, no para servir de libro de cuentas para todo."
+  ],
+  [
+   "La película",
+   "Otra cosa",
+   "En 2018 salió un documental que se llama «Trust Machine», sobre la cadena de bloques. Se llama igual, pero no es de la revista."
+  ]
+ ],
+ "otra_cara": [
+  "De esta portada no encontramos teorías de conspiración en internet. En su momento la mayoría de la gente de cripto la recibió contenta. Las pistas de aquí son nuestras.",
+  "La revista sale los sábados y el 31 de octubre de 2015 cayó sábado. La fecha no la escogió nadie.",
+  "Si te piden dibujar una «cadena de bloques» que mueve el mundo, unos engranajes con una cadena es lo primero que se te ocurre.",
+  "El entusiasmo de los bancos también se enfrió. Goldman Sachs, uno de los nueve primeros, se salió del grupo al año siguiente."
+ ],
+ "fuentes": [
+  [
+   "De qué hablaba el artículo",
+   "https://cointelegraph.com/news/the-economist-asks-will-bitcoins-blockchain-change-the-world"
+  ],
+  [
+   "El Bitcoin en la portada, y a 330 dólares",
+   "https://www.coindesk.com/markets/2015/10/30/bitcoin-in-the-headlines-blockchain-scores-economist-cover"
+  ],
+  [
+   "Los siete años del Bitcoin y esta portada",
+   "https://bravenewcoin.com/?p=40664"
+  ],
+  [
+   "El 31 de octubre de 2008 y las nueve páginas",
+   "https://www.history.com/this-day-in-history/October-31/satoshi-nakamoto-publishes-a-paper-introducing-bitcoin"
+  ],
+  [
+   "«Pruebas en vez de confianza»",
+   "https://bitcoinmagazine.com/glossary/the-bitcoin-whitepaper"
+  ],
+  [
+   "Los primeros nueve bancos",
+   "https://www.financemagnates.com/cryptocurrency/innovation/9-major-banks-join-blockchain-development-consortium/"
+  ],
+  [
+   "Los 25 bancos",
+   "https://www.coindesk.com/meet-the-25-banks-working-with-distributed-ledger-startup-r3"
+  ],
+  [
+   "Goldman Sachs se sale",
+   "https://fortune.com/2016/11/21/goldman-sachs-r3-blockchain-consortium/"
+  ],
+  [
+   "Los bancos y el corazón del Bitcoin",
+   "https://www.technologyreview.com/2015/09/24/166111/banks-embrace-bitcoins-heart-but-not-its-soul/"
+  ],
+  [
+   "El Bitcoin pasa de 490 dólares",
+   "https://www.themoscowtimes.com/2015/11/05/russian-fraudsters-chinese-fund-fuels-bitcoin-rise-a50639/pdf"
+  ],
+  [
+   "Y baja a 360",
+   "https://siliconangle.com/2015/11/06/mmm-ponzi-scheme-may-be-main-reason-behind-bitcoin-price-fluctuations/"
+  ],
+  [
+   "Las cuatro empresas chinas",
+   "https://forklog.com/en/the-great-vaults-of-china-what-about-commies/"
+  ],
+  [
+   "Aceptan el símbolo del Bitcoin",
+   "https://coindesk-coindesk-prod.cdn.arcpublishing.com/markets/2015/11/04/bitcoin-b-approved-by-computer-text-standards-body/"
+  ],
+  [
+   "«Vires in numeris»",
+   "https://en.bitcoin.it/wiki/Casascius_coin"
+  ],
+  [
+   "El apretón de manos en La Habana",
+   "https://www.elcolombiano.com/un-apreton-de-manos-que-anuncia-el-final-del-conflicto-DY2771151"
+  ],
+  [
+   "El plebiscito en Colombia",
+   "https://cnnespanol.cnn.com/2016/10/03/colombia-dice-no-las-claves-del-plebiscito"
+  ],
+  [
+   "«Spectre» y los Nueve Ojos",
+   "https://jamesbond.fandom.com/wiki/Spectre_(film)"
+  ],
+  [
+   "Las elecciones en Turquía",
+   "https://www.wikipedia.org/wiki/November_2015_Turkish_general_election"
+  ],
+  [
+   "La lira turca en 2015",
+   "https://www.poundsterlinglive.com/data/currencies/usd-pairs/USDTRY-exchange-rate/history/2015"
+  ],
+  [
+   "La lira turca en 2026",
+   "https://moneyexchangerate.org/currencyexchange/usd/try/300"
+  ],
+  [
+   "Los soldados a Siria",
+   "https://www.npr.org/sections/thetwo-way/2015/10/30/453148699/u-s-will-send-special-forces-group-to-fight-isis-in-syria"
+  ],
+  [
+   "Europa y las monedas virtuales después de París",
+   "https://www.coindesk.com/european-union-to-crack-down-on-bitcoin-after-paris-attacks"
+  ],
+  [
+   "El coyolobo",
+   "https://newley.com/2015/11/04/rise-of-the-coyowolf-part-wolf-part-dog-part-coyote/"
+  ],
+  [
+   "Lo de la NSA",
+   "https://news.bitcoin.com/did-the-nsa-invent-bitcoin-a-1996-research-paper-reignites-the-debate"
+  ],
+  [
+   "«Lo están entendiendo mal»",
+   "https://lockstep.com.au/the-economists-take-on-blockchain/"
+  ],
+  [
+   "El Bitcoin el 23 de diciembre de 2026",
+   "https://fortune.com/article/price-of-bitcoin-12-23-2026/"
+  ]
+ ]
+}
