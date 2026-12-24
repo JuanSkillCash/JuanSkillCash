@@ -54,7 +54,7 @@ function alPintaCampanas(){
 const alAviso = t => '<div class="al-vacia"><p>' + t + '</p><a class="partner-cta" href="/herramientas/partners">Ver los aliados →</a></div>';
 // sin 3D (equipo lento, sin conexion) cada escena se queda con su foto quieta: la pagina funciona igual
 function alEncender3D(){
-  loadScriptOnce('/assets/js/aliados3d.js?v=b5024c07').then(() => { // ?v= lo pone build_pages.py
+  loadScriptOnce('/assets/js/aliados3d.js?v=a8506069').then(() => { // ?v= lo pone build_pages.py
     document.querySelectorAll('.al-escena').forEach(e => { if(e.offsetParent) window.SKCAliados3D.monta(e, e.parentElement); });
   }).catch(() => {});
 }

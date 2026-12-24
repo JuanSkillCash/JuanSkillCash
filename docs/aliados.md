@@ -44,6 +44,8 @@ Su "Volver" y el "atrás" del navegador van a Aliados: por eso el arranque (`30-
 - **El muñequito nunca se ve quieto ni dormido** (Juan: "aburrido, triste, con los ojos apagados, medio saluda"): ojos grandes encendidos y sonrisa, siempre. Su cara es un
   programita en `robot.js` (`CARA`, `OJO`, `BOCA`), así cambia de gesto suave. En Aliados repite un número de ~20 s: saluda, señala el texto, baila, salta girando con confeti y se
   asoma. Un acto nuevo es una función en `actuacion.js` sumada a `ACTOS`; la misma `t` da la misma pose, por eso la foto quieta también sale saludando.
+- **Que se note que es un exchange** (Juan: "velitas, criptomonedas volando… para que no parezca que es otra cosa"): detrás, velas verde agua y rojas con la línea del
+  precio; alrededor vuelan Bitcoin, Ethereum, USDT y Solana (`cripto()` en `escenas.js`), y con tres de ellas hace malabares. Otra moneda = su símbolo en `SIMBOLOS` y su color en `CRIPTO`.
 - La moneda de Bitunix y los muñequitos reaccionan al clic. Nada de tiburones aquí (pedido de Juan).
 
 ## El vinilo en La Guarida 3D

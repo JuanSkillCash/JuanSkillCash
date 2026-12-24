@@ -3,7 +3,7 @@
 import * as T from 'three';
 import { PI, V, lerp, lim, paso, sua, mat, luz, brillo, tubo, torno, une, malla, grupo, redondo, extruye, texto, textoAro, monedaGeo, btcGeo, planas, infinito } from './formas.js';
 import { crearRobot, FOSFO, AGUA } from './robot.js';
-import { actua, brincando, saltoYa, mezcla, vende, DURA, DESPEGA } from './actuacion.js';
+import { actua, brincando, malabareando, bailando, saltoYa, mezcla, vende, DURA, DESPEGA, TIRO } from './actuacion.js';
 import { Escena, estudio, fondo, piso, tarima, motas, vidrio } from './escenario.js';
 const envs = {}, luzDe = (ren, k, o) => envs[k] || (envs[k] = estudio(ren, o)), LIMA = 0xbffa2c;
 const ESTZ = { base: 0x0b2b2e, lados: [0xffffff, 0xb8fdf6] }, LUZZ = [0xffffff, 0x6ffff2, 0xc8fffa];
@@ -11,7 +11,16 @@ const MM = new T.Matrix4(), QQ = new T.Quaternion(), EE = new T.Euler(), UNO = V
 
 /* ---------- piezas ---------- */
 const moneda = (geo, mats) => { const g = grupo(); geo.forEach((q, i) => g.add(malla(q, mats[i]))); return g; };
-function monedaBTC(R = 1) { const g = R * .17, oro = mat(0xf79a1a, { rug: .30, met: .70, env: 1.15 }), oro2 = mat(0xffd27a, { rug: .26, met: .55, env: 1.3, emissive: 0xffa32e, emissiveIntensity: .28 }), osc = mat(0xb85c06, { rug: .38, met: .75, env: 1.1 }), b = btcGeo(R * 1.12, R * .06), cir = new T.CircleGeometry(R * .84, 60).translate(0, 0, g * .3 + .003); return moneda([monedaGeo(R, g, 70), cir, cir.clone().rotateY(PI), b.clone().translate(0, 0, g * .22), b.clone().rotateY(PI).translate(0, 0, -g * .22)], [oro, osc, osc, oro2, oro2]); }
+function monedaBTC(R = 1, est = 70) { const g = R * .17, oro = mat(0xf79a1a, { rug: .30, met: .70, env: 1.15 }), oro2 = mat(0xffd27a, { rug: .26, met: .55, env: 1.3, emissive: 0xffa32e, emissiveIntensity: .28 }), osc = mat(0xb85c06, { rug: .38, met: .75, env: 1.1 }), b = btcGeo(R * 1.12, R * .06), cir = new T.CircleGeometry(R * .84, 60).translate(0, 0, g * .3 + .003); return moneda([monedaGeo(R, g, est), cir, cir.clone().rotateY(PI), b.clone().translate(0, 0, g * .22), b.clone().rotateY(PI).translate(0, 0, -g * .22)], [oro, osc, osc, oro2, oro2]); }
+// las otras criptomonedas: cara lisa del color de cada una y su simbolo levantado por los dos lados
+const plano = (pts, d) => extruye(new T.Shape(pts.map(([x, y]) => new T.Vector2(x, y))), d, .012, 1);
+const SIMBOLOS = {
+  eth: () => [[plano([[0, 1], [-.6, .02], [0, -.33]], .10), plano([[-.6, -.16], [0, -.51], [0, -1]], .10)], [plano([[0, 1], [0, -.33], [.6, .02]], .06), plano([[.6, -.16], [0, -1], [0, -.51]], .06)]],
+  usdt: () => { const o = new T.Shape(new T.EllipseCurve(0, .10, .84, .23, 0, 2 * PI).getPoints(48)); o.holes.push(new T.Path(new T.EllipseCurve(0, .10, .72, .12, 0, 2 * PI).getPoints(48).reverse())); return [[plano([[-.64, .46], [.64, .46], [.64, .78], [-.64, .78]], .10), plano([[-.17, -.86], [.17, -.86], [.17, .5], [-.17, .5]], .10), extruye(o, .10, .01, 1, 24)], []]; },
+  sol: () => [[[.42, 1], [-.14, -1], [-.70, 1]].map(([y, s]) => plano([[-.72 - .14 * s, y], [.44 - .14 * s + .14, y], [.72 + .14 * s, y + .29], [-.44 + .14 * s - .14, y + .29]], .10)), []],
+};
+const CRIPTO = { eth: [0x5470e8, 0x3148b4, 0xffffff, 0xb9c6ff], usdt: [0x26a17b, 0x14795a, 0xffffff, 0xffffff], sol: [0x8a3df0, 0x2a0f55, 0x2ff5c8, 0x2ff5c8] };
+function cripto(k, R, est = 60) { if (k === 'btc') return monedaBTC(R, est); const g = R * .17, [c, f, a, b] = CRIPTO[k], cu = mat(c, { rug: .28, met: .55, env: 1.2 }), ca = mat(f, { rug: .40, met: .55, env: 1.1 }), ma = mat(a, { rug: .30, met: .1, emissive: a, emissiveIntensity: .30 }), mb = mat(b, { rug: .30, met: .1, emissive: b, emissiveIntensity: .16 }), cir = new T.CircleGeometry(R * .84, 48).translate(0, 0, g * .3 + .003), [s1, s2] = SIMBOLOS[k](), q = moneda([monedaGeo(R, g, est), cir, cir.clone().rotateY(PI)], [cu, ca, ca]); [[s1, ma], [s2, mb]].forEach(([l, m]) => { if (!l.length) return; const e = R * .60, z = une(l).scale(e, e, e).translate(0, 0, g * .28); q.add(malla(z, m), malla(z.clone().rotateY(PI), m)); }); return q; }
 // vela japonesa de vidrio con su mecha
 const vela = (w, h, m) => { const s = redondo(w, h, w * .22); return new T.Mesh(une([extruye(s, w * .8, .012, 2, 4).translate(0, h / 2, -w * .4), new T.CylinderGeometry(w * .06, w * .06, h + w * 1.8, 8).translate(0, h / 2, 0)]), m); };
 function paracaidas(R, M1, M2) { // 10 gajos inflados, con el borde ondulado y sus cuerdas
@@ -39,12 +48,12 @@ function bitunix(ren, liviana) {
   // velas de vidrio, subiendo
   const mv = vidrio(LIMA, .95), VE = []; [-2.9, -2.42, -1.94, -1.46, -.98, -.5, -.02, .46, .94, 1.42, 1.90, 2.38, 2.86].forEach((x, i) => { const base = .30 + i * .125 + .26 * Math.sin(i * 1.9), h = .55 + .42 * Math.abs(Math.sin(i * 2.3)), v = vela(.24, h, mv); v.position.set(x, base, -1.75 - .25 * Math.abs(x) * .3); v.renderOrder = 2; e.mundo.add(v); VE.push({ v, base, h, i }); });
   // moneditas que salen de las velas y vuelven a la moneda grande
-  const N = liviana ? 16 : 30, mini = new T.InstancedMesh(planas(new T.CylinderGeometry(.095, .095, .032, 26).rotateX(PI / 2), .6), lima, N); mini.frustumCulled = false; e.mundo.add(mini); const S = Array.from({ length: N }, (_, i) => ({ f: i / N, v: VE[(i * 5) % VE.length], r: Math.random(), s: Math.random() }));
+  const N = liviana ? 16 : 30, mini = new T.InstancedMesh(planas(new T.CylinderGeometry(.095, .095, .032, 26).rotateX(PI / 2), .6), lima, N); mini.frustumCulled = false; e.mundo.add(mini); const S = Array.from({ length: N }, (_, i) => ({ f: i / N, v: VE[2 + (i * 5) % (VE.length - 2)], r: Math.random(), s: Math.random() }));
   const P = V(), A = V(), B = V(), C = V(), E3 = V(); const m1 = motas(liviana ? 40 : 90, 0xdcff80, { tam: .042 }); e.motas.push(m1); e.es.add(m1); e.vista = { alto: 4.15, ancho: 4.0, y: 1.55, incl: .085 }; let vuelta = 0, imp = 0;
   e.toca = () => { imp = 1; }; // un toque la hace girar entera
   e.cuadro = (t, dt, mx, my) => { if (imp > 0) { vuelta += dt * 7.5; if (vuelta >= 2 * PI) { vuelta = 0; imp = 0; } } const ci = t % 15, f = paso(9.4, 12.6, ci); giro.position.y = 1.92 + .045 * Math.sin(t * .9); mon.rotation.set(-.05 + .05 * Math.sin(t * .7) - my * .12, .42 * Math.sin(t * .55) + mx * .42 + f * 2 * PI + vuelta, .03 * Math.sin(t * .5));
     for (const q of VE) { const k = 1 + .10 * Math.sin(t * .8 + q.i * 1.7); q.v.scale.y = k; q.v.position.y = q.base + .10 * Math.sin(t * .6 + q.i * .9); }
-    S.forEach((q, i) => { const k = (q.f + t * .055) % 1, v = q.v; A.set(v.v.position.x, v.v.position.y + v.h * .8, v.v.position.z); B.set(A.x * 1.35, 3.5 + q.s * .5, -.5); C.set((q.r - .5) * .9, 2.0 + (q.s - .5) * .9, -.45); P.set(0, 0, 0).addScaledVector(A, (1 - k) ** 2).addScaledVector(B, 2 * k * (1 - k)).addScaledVector(C, k * k); const esc = paso(0, .14, k) * paso(1, .84, k); mini.setMatrixAt(i, MM.compose(P, QQ.setFromEuler(EE.set(t * (1 + q.r) + i, t * 1.7 + i * 2, 0)), E3.setScalar(Math.max(.001, esc)))); }); mini.instanceMatrix.needsUpdate = true; };
+    S.forEach((q, i) => { const k = (q.f + t * .055) % 1, v = q.v; A.set(v.v.position.x, v.v.position.y + v.h * .8, v.v.position.z); B.set(A.x * 1.08, 3.5 + q.s * .5, -.5); C.set((q.r - .5) * .9, 2.0 + (q.s - .5) * .9, -.45); P.set(0, 0, 0).addScaledVector(A, (1 - k) ** 2).addScaledVector(B, 2 * k * (1 - k)).addScaledVector(C, k * k); const esc = paso(0, .14, k) * paso(1, .84, k); mini.setMatrixAt(i, MM.compose(P, QQ.setFromEuler(EE.set(t * (1 + q.r) + i, t * 1.7 + i * 2, 0)), E3.setScalar(Math.max(.001, esc)))); }); mini.instanceMatrix.needsUpdate = true; };
   return e;
 }
 
@@ -57,13 +66,26 @@ function infinitoLuz(esc, radio) { const c = infinito(80).map(([x, y], i, l) => 
   const g = grupo(malla(new T.TubeGeometry(new T.CatmullRomCurve3(c), 260, radio, 22), m)); for (const p of [c[0], c[c.length - 1]]) g.add(malla(new T.SphereGeometry(radio, 22, 16), mat(AGUA, { rug: .22, barniz: .8, emissive: FOSFO, emissiveIntensity: .25 }), p.x, p.y, p.z)); return { g, u }; }
 function zoomex(ren, liviana) {
   const e = new Escena(ren, { liviana, env: luzDe(ren, 'z', ESTZ), luces: LUZZ, fondo: fondo(0x021314, 0x075052, 0x12b8ac), piso: piso(0x021314, 0x0b7470, .34, 1.42) });
-  const r = crearRobot(), inf = infinitoLuz(2.35, .235); r.raiz.position.y = .20; r.raiz.scale.setScalar(.80); inf.g.position.set(0, 1.95, -1.9); e.mundo.add(r.raiz, inf.g, tarima(1.42, .20, 0xe9f1f1, FOSFO)); const halo = brillo(FOSFO, 7, .20); halo.position.set(0, 2, -2.6); e.mundo.add(halo);
-  const orb = mat(AGUA, { rug: .2, barniz: .8 }), bl = mat(0xf1f0ee, { rug: .35, barniz: .6 }), O = [[-1.75, .95, .5, .10, orb], [1.72, 2.75, .2, .13, bl], [1.85, 1.0, .6, .075, orb], [-1.95, 2.9, -.4, .085, bl], [-1.45, 3.45, -.6, .055, orb], [1.35, 3.5, -.8, .07, orb]].map(([x, y, z, q, m], i) => { const o = malla(new T.SphereGeometry(q, 26, 20), m, x, y, z); e.mundo.add(o); return { o, y, i }; });
+  const r = crearRobot(), inf = infinitoLuz(2.0, .20); r.raiz.position.y = .20; r.raiz.scale.setScalar(.80); inf.g.position.set(0, 1.95, -1.9); e.mundo.add(r.raiz, inf.g, tarima(1.42, .20, 0xe9f1f1, FOSFO)); const halo = brillo(FOSFO, 7, .20); halo.position.set(0, 2, -2.6); e.mundo.add(halo);
+  // el mercado detras: velas de vidrio que suben, bajan y laten cuando el baila
+  const N = liviana ? 13 : 17, sube = vidrio(FOSFO, 1.75), baja = vidrio(0xff1238, 2.3), VE = Array.from({ length: N }, (_, i) => { const h = .70 + .85 * Math.abs(Math.sin(i * 2.3 + .6)), v = vela(.30, h, i % 4 ? sube : baja); v.position.z = -2.9; v.renderOrder = -2; e.mundo.add(v); return { v, i, h, base: 0 }; });
+  const linea = new T.Mesh(new T.BufferGeometry(), luz(0xeafffd, .95)); linea.renderOrder = -1; e.mundo.add(linea); // la linea del precio
+  const enc = e.encuadra.bind(e); let ladoV = -1; e.encuadra = (w, h, lado) => { enc(w, h, lado); if (lado > .6 === ladoV) return; ladoV = lado > .6; const n = ladoV ? 11 : N, [x0, x1] = ladoV ? [-2.28, 2.95] : [-3.7, 3.7]; // con el texto al lado, las velas arrancan donde el texto acaba
+    VE.forEach((q, i) => { q.v.visible = i < n; q.base = .22 + 1.75 * i / (n - 1) + .30 * Math.sin(i * 1.7); q.v.position.x = lerp(x0, x1, i / (n - 1)); q.m = q.base + q.h / 2; }); const l = VE.slice(0, n); linea.geometry.dispose(); linea.geometry = new T.TubeGeometry(new T.CatmullRomCurve3(l.map((q, i) => V(q.v.position.x, ((l[i - 1] || q).m + q.m + (l[i + 1] || q).m) / 3 + .30, -2.7))), 150, .026, 8); };
+  // criptomonedas de verdad volando a su alrededor: pasan por delante a la altura de los pies y por detras por encima de la cabeza. Tres de ellas se las presta para los malabares
+  const est = liviana ? 18 : 28, molde = {}; for (const k of ['btc', 'eth', 'usdt', 'sol']) { molde[k] = cripto(k, 1, est); molde[k].children.forEach((h, i) => { h.castShadow = !i; }); } // chiquitas en pantalla: pocas estrias y solo el canto da sombra
+  const lista = liviana ? ['btc', 'eth', 'usdt', 'sol', 'btc', 'eth'] : ['btc', 'eth', 'usdt', 'sol', 'btc', 'usdt', 'eth', 'sol'];
+  const O = lista.map((k, i) => { const o = molde[k].clone(), R = [.31, .27, .24, .25, .22, .20, .21, .19][i]; o.scale.setScalar(R); e.mundo.add(o); return { o, i, a: i / lista.length * 2 * PI, rx: 1.56 + .10 * Math.sin(i * 2.4), dy: .22 * Math.sin(i * 1.9), gi: .9 + .5 * Math.abs(Math.sin(i * 3.1)), mal: i < 3 ? i : -1 }; }), md = V(), mi = V(), PO = V(), PM = V(); let wm = 0, gira = 0;
   const m1 = motas(liviana ? 40 : 90, 0x8ffff4, { tam: .042 }); e.motas.push(m1); e.es.add(m1); e.vista = { alto: 4.42, ancho: 4.5, y: 1.76, incl: .06 }; const co = confeti(liviana ? 34 : 64, [FOSFO, 0xffffff, AGUA, 0xbffcf6]); e.mundo.add(co.m);
   let ya = 99, arriba = false, bri = 0; e.inicio = .5; e.toca = () => { if (ya > DURA) ya = 0; }; // al tocarlo salta
   e.cuadro = (t, dt, mx, my) => { const u0 = ya; ya += dt; let p = actua(t); if (ya < DURA) { p = mezcla(p, saltoYa(ya), paso(0, .14, ya) * (1 - paso(DURA - .35, DURA, ya))); p.giro = saltoYa(ya).giro; }
     const ar = brincando(t) || (ya > DESPEGA && u0 <= DESPEGA); if (ar && !arriba) { co.suelta(); bri = 1; } arriba = brincando(t); co.mueve(dt); bri = Math.max(0, bri - dt * .9); r.pose(p); r.vive(t, dt, mx, my);
-    inf.u.t.value = t; inf.u.b.value = bri * bri; inf.g.rotation.y = .16 * Math.sin(t * .35) + mx * .08; inf.g.position.y = 1.95 + .05 * Math.sin(t * .6); inf.g.scale.setScalar(1 + .05 * Math.sin(bri * PI)); for (const q of O) q.o.position.y = q.y + .10 * Math.sin(t * .8 + q.i * 1.9) + .16 * Math.sin(bri * PI); };
+    inf.u.t.value = t; inf.u.b.value = bri * bri; inf.g.rotation.y = .16 * Math.sin(t * .35) + mx * .08; inf.g.position.y = 1.95 + .05 * Math.sin(t * .6); inf.g.scale.setScalar(1 + .05 * Math.sin(bri * PI));
+    const la = bailando(t) ? .22 * Math.abs(Math.sin(PI * t * 1.95)) : 0; for (const q of VE) { const k = 1 + .16 * Math.sin(t * .9 + q.i * 1.7) + la * (q.i % 2 ? 1 : .45) + .5 * Math.sin(bri * PI) * .5; q.v.scale.y = k; q.v.position.y = q.base + .12 * Math.sin(t * .7 + q.i * .9) + .20 * Math.sin(bri * PI); }
+    wm = sua(wm, malabareando(t) && ya > DURA ? 1 : 0, dt, 5.5); gira += dt * (.34 + 1.5 * bri * bri); r.brazos.d.m.updateWorldMatrix(true, false); r.brazos.i.m.updateWorldMatrix(true, false); r.brazos.d.m.localToWorld(md.set(0, -.40, .16)); r.brazos.i.m.localToWorld(mi.set(0, -.40, .16));
+    for (const q of O) { const a = q.a + gira, s = Math.sin(a), ab = 1 + .14 * Math.sin(bri * PI); PO.set(Math.cos(a) * q.rx * ab, 1.92 - s * 1.12 + q.dy + .06 * Math.sin(t * 1.3 + q.i), s * 1.25 - .15); let gy = .85 * Math.sin(t * q.gi + q.i) + bri * bri * 2 * PI, gx = .25 * Math.sin(t * .8 + q.i);
+      if (q.mal >= 0 && wm > .002) { const c = ((t / TIRO + q.mal * 2) / 6 + 1) % 1 * 2, ida = c < 1, u = c % 1, A = ida ? md : mi, B = ida ? mi : md, v = lim((u - .22) / .78); PM.copy(A).lerp(B, paso(.2, .8, v)); PM.x += (ida ? 1 : -1) * .70 * Math.sin(v * 2 * PI); PM.y += 4 * v * (1 - v) * 1.92 + .10; PO.lerp(PM, wm); gx = lerp(gx, v * 2 * PI, wm); }
+      q.o.position.copy(PO); q.o.rotation.set(gx, gy, .15 * Math.sin(t + q.i)); } };
   return e;
 }
 
