@@ -1,0 +1,298 @@
+{
+ "id": "2026-05-16",
+ "titulo": "El hueco del que no se vuelve",
+ "edicion": "Edición semanal",
+ "fecha": "16 al 22 de mayo de 2026",
+ "imagen": "/assets/portadas/2026-05-16/portada.webp",
+ "ancho": 600,
+ "alto": 801,
+ "entrada": "Gente de oficina cayendo por un hueco negro. Al más grande le ves la espalda: tú estás detrás.",
+ "pistas": [
+  {
+   "id": "hueco",
+   "nombre": "El hueco",
+   "zona": [
+    0.4917,
+    0.7491,
+    0.2,
+    0.0674
+   ],
+   "ve": "En el centro hay un hueco negro, y todas las líneas van hacia él.",
+   "oficial": "Es el desempleo que podría llegar con la inteligencia artificial.",
+   "fuente": "titular",
+   "teoria": "Es la forma con la que dibujan los agujeros negros: una malla que se hunde. De ahí no sale ni la luz. No escogieron una escalera ni una puerta. Escogieron el único hueco del que no se vuelve.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.4917,
+    0.7803
+   ],
+   "recorte": [
+    0.4917,
+    0.7366,
+    0.14
+   ]
+  },
+  {
+   "id": "grande",
+   "nombre": "El que cae de espaldas",
+   "zona": [
+    0.5633,
+    0.593,
+    0.2167,
+    0.1199
+   ],
+   "ve": "El hombre más grande cae con los brazos abiertos, mirando hacia el hueco.",
+   "oficial": "Es un trabajador de oficina.",
+   "fuente": "probable",
+   "teoria": "No le ves la cara porque cae en la misma dirección que tú miras. Estás detrás de él. En la fila sigues tú.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.5833,
+    0.5868
+   ],
+   "recorte": [
+    0.5633,
+    0.5868,
+    0.2
+   ]
+  },
+  {
+   "id": "maletin",
+   "nombre": "No suelta el maletín",
+   "zona": [
+    0.255,
+    0.5468,
+    0.0367,
+    0.025
+   ],
+   "ve": "Hay una mujer que cae agarrada de su maletín.",
+   "oficial": "Muestra que son empleados.",
+   "fuente": "probable",
+   "teoria": "Se está cayendo todo y no suelta el trabajo. Es el detalle más humano de la portada, y también el más triste.",
+   "sospecha": 4,
+   "recorte": [
+    0.2333,
+    0.5181,
+    0.08
+   ]
+  },
+  {
+   "id": "cuadricula",
+   "nombre": "La cuadrícula",
+   "zona": [
+    0.1333,
+    0.799,
+    0.12,
+    0.1124
+   ],
+   "ve": "El piso es una malla de cuadros rojos que brillan.",
+   "oficial": "Así se dibujaban los computadores en los años ochenta.",
+   "fuente": "probable",
+   "teoria": "La malla ya no es el piso, es la trampa. Es una red, como internet. Todos caminaban encima y un día alguien la dobló.",
+   "sospecha": 4
+  },
+  {
+   "id": "oficina",
+   "nombre": "Todos son de oficina",
+   "zona": [
+    0.8,
+    0.6242,
+    0.0867,
+    0.0824
+   ],
+   "ve": "Vestidos, tacones, trajes y maletines. No hay ni un albañil, ni un médico, ni un campesino.",
+   "oficial": "La inteligencia artificial afecta primero el trabajo de escritorio.",
+   "fuente": "probable",
+   "teoria": "Durante cien años a los de corbata les dijeron que las máquinas eran problema de los otros. Mira quiénes están cayendo.",
+   "sospecha": 5,
+   "clave": true,
+   "recorte": [
+    0.8,
+    0.6117,
+    0.1133
+   ]
+  },
+  {
+   "id": "pequenos",
+   "nombre": "Los que ya casi no se ven",
+   "zona": [
+    0.4367,
+    0.6991,
+    0.1333,
+    0.0424
+   ],
+   "ve": "Cerca del hueco hay tres personas muy pequeñas.",
+   "oficial": "Es la distancia: cayeron primero.",
+   "fuente": "probable",
+   "teoria": "Son los que empezaron antes, y ya nadie los distingue. Los de arriba todavía parecen personas. Los de abajo ya parecen puntos.",
+   "sospecha": 4,
+   "recorte": [
+    0.4367,
+    0.6991,
+    0.1167
+   ]
+  },
+  {
+   "id": "titular",
+   "nombre": "El apocalipsis del trabajo",
+   "zona": [
+    0.5,
+    0.2572,
+    0.29,
+    0.035
+   ],
+   "ve": "«The jobs apocalypse»: el apocalipsis de los empleos.",
+   "oficial": "Adentro reconocen que por ahora no hay datos que muestren despidos masivos.",
+   "fuente": "titular",
+   "teoria": "En la portada, apocalipsis. Adentro, que todavía no se ve. Es la misma revista y la misma semana. La portada la vio todo el mundo, y el artículo lo leyeron unos pocos.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.5,
+    0.2197
+   ],
+   "recorte": [
+    0.5,
+    0.2572,
+    0.2167
+   ]
+  },
+  {
+   "id": "bajada",
+   "nombre": "Espera lo mejor",
+   "zona": [
+    0.5,
+    0.3184,
+    0.21,
+    0.02
+   ],
+   "ve": "«Hope for the best, plan for the worst»: espera lo mejor y prepárate para lo peor.",
+   "oficial": "Le piden al gobierno que tenga listo un plan antes de que pase.",
+   "fuente": "titular",
+   "teoria": "Es lo que se dice antes de un huracán. Nadie le dice eso a la gente si cree que va a estar despejado.",
+   "sospecha": 3,
+   "punto": [
+    0.5,
+    0.3446
+   ],
+   "recorte": [
+    0.5,
+    0.3184,
+    0.1667
+   ]
+  },
+  {
+   "id": "manos",
+   "nombre": "La mano que nadie agarra",
+   "zona": [
+    0.675,
+    0.362,
+    0.0667,
+    0.0449
+   ],
+   "ve": "Hay brazos estirados por todos lados. Ninguno alcanza a otro.",
+   "oficial": "No encontré una explicación para este detalle.",
+   "fuente": "sin",
+   "teoria": "Caen al mismo tiempo y cada uno cae solo. En octubre la revista mostró los préstamos temblando. En diciembre, un mundo sin trabajo. Esta fue la primera de la serie.",
+   "sospecha": 4,
+   "recorte": [
+    0.7,
+    0.3496,
+    0.09
+   ]
+  },
+  {
+   "id": "ucrania",
+   "nombre": "Ucrania tiene las cartas",
+   "zona": [
+    0.6683,
+    0.0549,
+    0.1683,
+    0.0212
+   ],
+   "ve": "El primer titular: «At last, Ukraine holds the cards», por fin Ucrania tiene las cartas.",
+   "oficial": "Trump le había dicho a Zelenski en 2025 que no tenía las cartas.",
+   "fuente": "titular",
+   "teoria": "Le contestaron con sus mismas palabras. Los drones baratos cambiaron la mesa, y dos semanas después esa fue la portada.",
+   "sospecha": 3,
+   "punto": [
+    0.8533,
+    0.0549
+   ],
+   "recorte": [
+    0.6033,
+    0.0549,
+    0.09
+   ]
+  }
+ ],
+ "hilos": [
+  {
+   "id": "caida",
+   "nombre": "La caída",
+   "ids": [
+    "hueco",
+    "grande",
+    "pequenos",
+    "cuadricula"
+   ],
+   "texto": "Un hueco sin fondo, tú detrás del que cae y los primeros ya ni se ven."
+  },
+  {
+   "id": "corbata",
+   "nombre": "Los de corbata",
+   "ids": [
+    "oficina",
+    "maletin"
+   ],
+   "texto": "Los que se creían a salvo, agarrados del maletín."
+  },
+  {
+   "id": "letra",
+   "nombre": "Afuera y adentro",
+   "ids": [
+    "titular",
+    "bajada"
+   ],
+   "texto": "Por fuera, apocalipsis. Por dentro, todavía no hay datos."
+  }
+ ],
+ "teoria": [
+  [
+   "El hueco",
+   "Una malla que se dobla, como dibujan los agujeros negros. Nada sale de ahí."
+  ],
+  [
+   "La gente",
+   "Trajes, tacones y maletines. Son los que creían que esto no era con ellos."
+  ],
+  [
+   "El artículo",
+   "Por dentro reconocen que todavía no se ven los despidos en los números."
+  ],
+  [
+   "El mensaje",
+   "La teoría sería esta: la portada no describe lo que pasa, acostumbra a la gente a lo que viene. Si te lo muestran en mayo como dibujo, en diciembre ya no te sorprende como noticia."
+  ]
+ ],
+ "otra_cara": [
+  "Para ser justos: han anunciado el fin del trabajo con cada máquina nueva, y siempre aparecieron otros oficios. Esa semana el empleo en los países ricos estaba cerca de su mejor momento.",
+  "Un premio Nobel de Economía, Robert Shiller, avisó de otro peligro: que el miedo haga que la gente gaste menos y que el problema llegue por el susto."
+ ],
+ "fuentes": [
+  [
+   "La nota de la revista",
+   "https://stoweboyd.forestry.md/00%20journal/2026-05-16%20Prepare%20for%20an%20AI%20jobs%20apocalypse%20-%20The%20Economist/"
+  ],
+  [
+   "La advertencia del premio Nobel",
+   "https://fortune.com/2026/06/27/ai-job-apocalypse-backlash-robert-shiller-nobel/"
+  ],
+  [
+   "Una crítica",
+   "https://antonysisle.com/2026/06/21/an-ai-jobs-apocalypsea-critical-analysis-of-the-economists-stance/"
+  ]
+ ]
+}

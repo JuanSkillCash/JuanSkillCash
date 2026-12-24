@@ -1,0 +1,317 @@
+{
+ "id": "2026-04-18",
+ "titulo": "El nuevo Olimpo",
+ "edicion": "Edición semanal",
+ "fecha": "18 al 24 de abril de 2026",
+ "imagen": "/assets/portadas/2026-04-18/portada.webp",
+ "ancho": 600,
+ "alto": 801,
+ "entrada": "Cinco hombres de piedra, en lo alto de unas gradas. Y abajo, muy pequeño, alguien que los está mirando.",
+ "pistas": [
+  {
+   "id": "titular",
+   "nombre": "El momento Mythos",
+   "zona": [
+    0.7933,
+    0.839,
+    0.1667,
+    0.0474
+   ],
+   "ve": "«The Mythos moment»: el momento de Mythos. Es el nombre de un modelo de inteligencia artificial, y suena a mito.",
+   "oficial": "El 7 de abril la empresa Anthropic presentó Claude Mythos y solo lo prestó a un grupo de empresas, porque era demasiado bueno para encontrar fallas en los programas.",
+   "fuente": "titular",
+   "teoria": "Un mito es una historia de dioses que se cuenta para explicar lo que nadie entiende. El nombre ya venía con el disfraz puesto.",
+   "sospecha": 4,
+   "clave": true,
+   "punto": [
+    0.9333,
+    0.799
+   ],
+   "recorte": [
+    0.7933,
+    0.839,
+    0.1267
+   ]
+  },
+  {
+   "id": "pregunta",
+   "nombre": "La pregunta",
+   "zona": [
+    0.7933,
+    0.9151,
+    0.1667,
+    0.0162
+   ],
+   "ve": "Debajo dice: «Can five men be trusted with AI?». ¿Se puede confiar en cinco hombres con la inteligencia artificial?",
+   "oficial": "Es la pregunta de la edición: unas pocas personas deciden sobre algo que le toca a todo el mundo.",
+   "fuente": "titular",
+   "teoria": "Preguntan si se puede confiar en ellos, no si alguien los escogió. Esa segunda pregunta no la hicieron.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.9667,
+    0.9388
+   ],
+   "recorte": [
+    0.75,
+    0.9151,
+    0.0933
+   ]
+  },
+  {
+   "id": "estatuas",
+   "nombre": "Los cinco dioses",
+   "zona": [
+    0.5,
+    0.437,
+    0.3333,
+    0.1873
+   ],
+   "ve": "Cinco hombres convertidos en estatuas griegas, en lo alto de unas gradas.",
+   "oficial": "Son los jefes de las empresas grandes de inteligencia artificial. Las páginas que explican la portada nombran a Elon Musk, Sam Altman y Dario Amodei.",
+   "fuente": "probable",
+   "teoria": "A los dioses griegos nadie los elegía. Peleaban entre ellos y los que pagaban eran los de abajo. Los dibujaron igual: arriba, de piedra y sin mirarnos.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.55,
+    0.3745
+   ],
+   "recorte": [
+    0.5,
+    0.4744,
+    0.1833
+   ]
+  },
+  {
+   "id": "cabeza",
+   "nombre": "La cabeza en la mano",
+   "zona": [
+    0.2167,
+    0.4744,
+    0.0667,
+    0.0424
+   ],
+   "ve": "El que está acostado tiene en la mano una cabeza de robot. La mira de frente.",
+   "oficial": "No encontré una explicación para este detalle.",
+   "fuente": "sin",
+   "teoria": "Es la escena de Hamlet con la calavera: «ser o no ser». Pero esta calavera no es de un muerto. Es de alguien que todavía no ha nacido.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.2167,
+    0.4919
+   ]
+  },
+  {
+   "id": "selfie",
+   "nombre": "El palo de la selfi",
+   "zona": [
+    0.4367,
+    0.3346,
+    0.0667,
+    0.0699
+   ],
+   "ve": "El más pequeño tiene un palo para tomarse fotos.",
+   "oficial": "No encontré una explicación para este detalle.",
+   "fuente": "sin",
+   "teoria": "Zeus llevaba un rayo en la mano. Este lleva un palo de selfi. Son los primeros dioses que se toman la foto ellos mismos.",
+   "sospecha": 3,
+   "punto": [
+    0.4367,
+    0.3121
+   ]
+  },
+  {
+   "id": "servidor",
+   "nombre": "El altar",
+   "zona": [
+    0.675,
+    0.6392,
+    0.07,
+    0.0749
+   ],
+   "ve": "Uno de ellos se apoya en una torre llena de rejillas. Parece un servidor, los computadores donde vive la inteligencia artificial.",
+   "oficial": "Es la máquina donde corre todo esto.",
+   "fuente": "probable",
+   "teoria": "En los templos antiguos ahí iba el altar. Ahora hay una máquina. Uno se inclina ante lo que sostiene todo lo demás.",
+   "sospecha": 4,
+   "clave": true,
+   "punto": [
+    0.675,
+    0.6617
+   ]
+  },
+  {
+   "id": "portatil",
+   "nombre": "La estrellita",
+   "zona": [
+    0.6667,
+    0.3146,
+    0.0633,
+    0.0424
+   ],
+   "ve": "Otro tiene un portátil. En la tapa hay una estrellita de cuatro puntas. La cabeza de robot tiene la misma.",
+   "oficial": "Esa estrella es el símbolo que casi todas las empresas usan para la inteligencia artificial.",
+   "fuente": "probable",
+   "teoria": "Dos dioses distintos, de empresas que compiten, llevan la misma marca. Pelean en público, pero la estrella es la misma. Como los sellos de las casas antiguas: por fuera hay rivales, por dentro hay familia.",
+   "sospecha": 5,
+   "punto": [
+    0.6833,
+    0.3271
+   ]
+  },
+  {
+   "id": "robot",
+   "nombre": "El robot solo",
+   "zona": [
+    0.3533,
+    0.7491,
+    0.0367,
+    0.0624
+   ],
+   "ve": "Abajo, lejos de todos, un robot pequeño está de pie. Está de espaldas, con las manos cogidas atrás, y tiene una sombra larga.",
+   "oficial": "Es el que da sentido a la pregunta: de él es de quien se habla.",
+   "fuente": "probable",
+   "teoria": "Los cinco están arriba y no lo miran. Él sí los mira a ellos. Tiene las manos atrás, como quien mira un cuadro en un museo: algo viejo y quieto. Y su sombra es más larga que él. Preguntan si podemos confiar en los cinco. Tal vez el que se lo está preguntando es el robot.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.3533,
+    0.774
+   ],
+   "recorte": [
+    0.3533,
+    0.7428,
+    0.0667
+   ]
+  },
+  {
+   "id": "estrellas",
+   "nombre": "El cielo de noche",
+   "zona": [
+    0.8,
+    0.2122,
+    0.15,
+    0.0375
+   ],
+   "ve": "Detrás hay un cielo lleno de estrellas.",
+   "oficial": "Es el fondo de la escena de los dioses.",
+   "fuente": "probable",
+   "teoria": "Las constelaciones llevan nombres de dioses que ya nadie adora. Es bueno recordarlo cuando uno está en el pedestal.",
+   "sospecha": 2,
+   "punto": [
+    0.8333,
+    0.2122
+   ]
+  },
+  {
+   "id": "comida",
+   "nombre": "El golpe de la comida",
+   "zona": [
+    0.64,
+    0.0549,
+    0.14,
+    0.02
+   ],
+   "ve": "El primer titular: «The food shock from Iran», el golpe de la comida que llega de Irán.",
+   "oficial": "La guerra encareció los abonos y el transporte.",
+   "fuente": "titular",
+   "teoria": "Arriba hablan de lo que cuesta comer. Abajo, de lo que piensan cinco dioses. Las dos noticias son de la misma semana.",
+   "sospecha": 3,
+   "mercado": "Primero sube el petróleo, luego los abonos y meses después la comida. El último golpe es el que más se siente y el que menos se ve venir.",
+   "punto": [
+    0.79,
+    0.0549
+   ],
+   "recorte": [
+    0.61,
+    0.0549,
+    0.09
+   ]
+  },
+  {
+   "id": "venezuela",
+   "nombre": "Después de Maduro",
+   "zona": [
+    0.6317,
+    0.0874,
+    0.1317,
+    0.02
+   ],
+   "ve": "El segundo: «Venezuela after Maduro».",
+   "oficial": "Un artículo sobre el país tres meses después de la captura.",
+   "fuente": "titular",
+   "teoria": "En enero fue la portada completa. En abril ya era un renglón. Así de rápido se enfría una noticia de ese tamaño.",
+   "sospecha": 3,
+   "punto": [
+    0.7733,
+    0.0874
+   ],
+   "recorte": [
+    0.61,
+    0.0874,
+    0.09
+   ]
+  }
+ ],
+ "hilos": [
+  {
+   "id": "olimpo",
+   "nombre": "El nuevo Olimpo",
+   "ids": [
+    "estatuas",
+    "cabeza",
+    "selfie",
+    "servidor"
+   ],
+   "texto": "Cinco estatuas, una calavera de máquina, una selfi y un altar que es un computador."
+  },
+  {
+   "id": "abajo",
+   "nombre": "El que está abajo",
+   "ids": [
+    "robot",
+    "pregunta",
+    "titular"
+   ],
+   "texto": "El robot mira a los cinco como en un museo. La pregunta puede ser de él."
+  }
+ ],
+ "teoria": [
+  [
+   "Los dioses",
+   "Los jefes de la inteligencia artificial son estatuas griegas. Unos posan, otro se toma fotos y otro habla con una cabeza de robot."
+  ],
+  [
+   "El altar",
+   "No hay fuego ni ofrendas. Hay un servidor, y uno de los dioses se recuesta en él."
+  ],
+  [
+   "El de abajo",
+   "El robot es diminuto y está solo. Es el único que mira a los cinco."
+  ],
+  [
+   "El mensaje",
+   "La teoría sería esta: la portada pregunta si podemos confiar en ellos, pero el dibujo muestra algo peor. Los dioses están distraídos y la criatura ya se puso de pie."
+  ]
+ ],
+ "otra_cara": [
+  "Para ser justos: preguntar quién controla una tecnología tan fuerte es una discusión normal y necesaria. Presentarlos como dioses es la burla de la revista, no una descripción de lo que son.",
+  "La revista no puso el nombre de cada estatua. Decir quién es quién por la cara es adivinar, y por eso aquí no lo hacemos."
+ ],
+ "fuentes": [
+  [
+   "La edición y su tema",
+   "https://understandingai.iea.usp.br/wp-content/uploads/2026/04/The-Economist-UK_1804.pdf"
+  ],
+  [
+   "Un momento decisivo para la inteligencia artificial",
+   "https://evitable.com/posts/the-economist-a-pivotal-moment-for-ai"
+  ],
+  [
+   "Los nombres detrás de las estatuas",
+   "https://www.thatwastheweek.com/p/the-cult-of-personality"
+  ]
+ ]
+}

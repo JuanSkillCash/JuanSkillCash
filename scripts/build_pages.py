@@ -12,6 +12,7 @@ def ver(path):
 # archivos que se cargan BAJO DEMANDA desde un modulo (loadScriptOnce('/ruta?v=...')): su ?v= se
 # recalcula aqui, ANTES de calcular el ?v= de los modulos (cambia el contenido del modulo)
 LAZY = {'assets/js/progreso.js': 'assets/js/app/29d-core-06c-progreso.js', 'assets/js/nado.js': 'assets/js/app/29d-core-06c-progreso.js', 'assets/js/guarida3d.js': 'assets/js/app/29e-guarida3d.js',
+        'assets/js/portadas.js': 'assets/js/app/29f-portadas.js', 'assets/css/portadas.css': 'assets/js/app/29f-portadas.js',
         'assets/js/hero-progress.js': 'assets/js/app/01-core-01-base.js', 'assets/js/colmillos.js': 'assets/js/app/01-core-01-base.js'}
 for _lazy, _mod in LAZY.items():
     _txt = open(_mod).read()
@@ -86,6 +87,8 @@ BUNDLES = {
     'partners': {'categories': ['partners'], 'tools': [], 'modals': [], 'modules': []},
     # Tu Rango: su codigo pesado (assets/js/progreso.js) carga bajo demanda, no es un modulo
     'progreso': {'categories': ['progreso'], 'tools': [], 'modals': [], 'modules': []},
+    # Mensajes Ocultos: portadas de The Economist (docs/portadas.md)
+    'portadas': {'categories': ['portadas'], 'tools': [], 'modals': [], 'modules': ['portadas']},
     'eventos-youtube': {'categories': ['eventos-youtube'], 'tools': [], 'modals': [], 'modules': []},
     'eventos-calendario': {'categories': ['eventos-calendario'], 'tools': [], 'modals': [], 'modules': []},
     'eventos-noticias': {'categories': ['eventos-noticias'], 'tools': [], 'modals': [], 'modules': []},

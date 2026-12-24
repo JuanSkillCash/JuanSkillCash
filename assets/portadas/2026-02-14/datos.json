@@ -1,0 +1,305 @@
+{
+ "id": "2026-02-14",
+ "titulo": "El buzo que mira",
+ "edicion": "Edición semanal",
+ "fecha": "14 al 20 de febrero de 2026",
+ "imagen": "/assets/portadas/2026-02-14/portada.webp",
+ "ancho": 600,
+ "alto": 801,
+ "entrada": "Un joven sin ojos mira el celular. El que se espanta es el señor que lleva pintado en el buzo.",
+ "pistas": [
+  {
+   "id": "titular",
+   "nombre": "Por qué no va a funcionar",
+   "zona": [
+    0.5,
+    0.8427,
+    0.3633,
+    0.03
+   ],
+   "ve": "«Why social media bans won’t work»: por qué no van a funcionar las prohibiciones de redes sociales.",
+   "oficial": "Australia ya se las había prohibido a los menores de 16 y otros países querían copiarla.",
+   "fuente": "titular",
+   "teoria": "No preguntan si funciona. Dicen que no va a funcionar. Meses después las cuentas les dieron la razón: casi tres de cada cuatro jóvenes de 14 y 15 seguían adentro.",
+   "sospecha": 4,
+   "clave": true,
+   "punto": [
+    0.5,
+    0.8115
+   ],
+   "recorte": [
+    0.5,
+    0.8427,
+    0.1833
+   ]
+  },
+  {
+   "id": "sinojos",
+   "nombre": "La cara sin ojos",
+   "zona": [
+    0.5,
+    0.2684,
+    0.1,
+    0.0499
+   ],
+   "ve": "La sombra le tapa los ojos. Solo se ven la nariz y la boca.",
+   "oficial": "La única luz es la del celular, y viene de abajo.",
+   "fuente": "probable",
+   "teoria": "No sabemos quién es, ni qué edad tiene, ni qué está sintiendo. Es la misma información que tienen los papás.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.5,
+    0.2497
+   ]
+  },
+  {
+   "id": "dibujo",
+   "nombre": "El hombre asustado",
+   "zona": [
+    0.5,
+    0.5493,
+    0.1333,
+    0.1074
+   ],
+   "ve": "En el buzo hay un dibujo: un señor canoso se agarra la cara, espantado.",
+   "oficial": "Puede ser el adulto que se escandaliza por lo que ven los jóvenes.",
+   "fuente": "probable",
+   "teoria": "El joven no tiene ojos y el dibujo sí. El que ve lo que hay en la pantalla no es el muchacho. Es el viejo que lleva pintado en el pecho.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.5,
+    0.4994
+   ],
+   "recorte": [
+    0.5,
+    0.5493,
+    0.15
+   ]
+  },
+  {
+   "id": "mirada",
+   "nombre": "Para dónde miran",
+   "zona": [
+    0.5,
+    0.578,
+    0.0767,
+    0.02
+   ],
+   "ve": "Los ojos del dibujo miran hacia abajo, directo a la pantalla.",
+   "oficial": "Reacciona a lo que sale en el celular.",
+   "fuente": "probable",
+   "teoria": "Está viendo algo que a nosotros no nos muestran. El celular está de espaldas. La única pista de lo que hay ahí es la cara de horror.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.5467,
+    0.578
+   ]
+  },
+  {
+   "id": "celular",
+   "nombre": "El celular de espaldas",
+   "zona": [
+    0.4167,
+    0.6492,
+    0.0967,
+    0.0499
+   ],
+   "ve": "El celular está de espaldas a nosotros. Brilla y no se ve qué tiene.",
+   "oficial": "Es el aparato del que habla la edición.",
+   "fuente": "probable",
+   "teoria": "La portada entera habla de una pantalla y nadie te muestra la pantalla. Así es la discusión: todos opinan de lo que ven los jóvenes y casi nadie ha mirado.",
+   "sospecha": 4,
+   "clave": true,
+   "punto": [
+    0.4,
+    0.6679
+   ]
+  },
+  {
+   "id": "luz",
+   "nombre": "La luz de abajo",
+   "zona": [
+    0.5,
+    0.3745,
+    0.1067,
+    0.0449
+   ],
+   "ve": "La luz del celular le ilumina la barbilla desde abajo.",
+   "oficial": "Es la luz normal de una pantalla en un cuarto oscuro.",
+   "fuente": "probable",
+   "teoria": "Así se alumbra la cara con una linterna el que cuenta un cuento de miedo. Es la misma luz. Solo cambió quién cuenta el cuento.",
+   "sospecha": 4,
+   "punto": [
+    0.5,
+    0.387
+   ]
+  },
+  {
+   "id": "oscuro",
+   "nombre": "El cuarto oscuro",
+   "zona": [
+    0.8667,
+    0.3745,
+    0.1,
+    0.0999
+   ],
+   "ve": "Alrededor todo está negro.",
+   "oficial": "No encontré una explicación para este detalle.",
+   "fuente": "sin",
+   "teoria": "No hay cama, ni puerta, ni nadie. Afuera de la pantalla no existe nada. Prohibirle el celular es dejarlo a oscuras, y a lo mejor por eso no lo suelta.",
+   "sospecha": 4,
+   "punto": [
+    0.8833,
+    0.3745
+   ],
+   "recorte": [
+    0.75,
+    0.3371,
+    0.1167
+   ]
+  },
+  {
+   "id": "gorro",
+   "nombre": "El buzo azul",
+   "zona": [
+    0.5,
+    0.4557,
+    0.15,
+    0.0375
+   ],
+   "ve": "Lleva un buzo azul con capucha.",
+   "oficial": "Es la ropa de cualquier joven.",
+   "fuente": "probable",
+   "teoria": "Es un azul muy parecido al de las redes más grandes. Lo lleva puesto y ni se dio cuenta. Se viste de lo que consume.",
+   "sospecha": 2,
+   "punto": [
+    0.3833,
+    0.4557
+   ]
+  },
+  {
+   "id": "epstein",
+   "nombre": "Un millón cuatrocientos mil correos",
+   "zona": [
+    0.6992,
+    0.0549,
+    0.1992,
+    0.02
+   ],
+   "ve": "El primer titular: «Epstein’s web: we analyse 1.4m emails»: analizamos 1,4 millones de correos de Epstein.",
+   "oficial": "La revista revisó los correos que se hicieron públicos.",
+   "fuente": "titular",
+   "teoria": "Lo pusieron encima de una portada sobre cómo cuidar a los menores. Los adultos asustados por el celular de los muchachos están debajo del renglón de los adultos que les hicieron daño.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.9083,
+    0.0549
+   ],
+   "recorte": [
+    0.61,
+    0.0549,
+    0.09
+   ]
+  },
+  {
+   "id": "mujer",
+   "nombre": "La más poderosa",
+   "zona": [
+    0.7075,
+    0.0874,
+    0.2075,
+    0.02
+   ],
+   "ve": "El segundo: «The most powerful woman in the world»: la mujer más poderosa del mundo.",
+   "oficial": "La edición salió días después de que Sanae Takaichi ganara por mucho en Japón.",
+   "fuente": "titular",
+   "teoria": "No pusieron el nombre. Te dejan con la duda para que abras la revista. Es el mismo truco de las redes que la portada critica.",
+   "sospecha": 3,
+   "punto": [
+    0.9267,
+    0.0874
+   ],
+   "recorte": [
+    0.61,
+    0.0874,
+    0.09
+   ]
+  }
+ ],
+ "hilos": [
+  {
+   "id": "ver",
+   "nombre": "El que ve y el que no",
+   "ids": [
+    "sinojos",
+    "mirada",
+    "dibujo"
+   ],
+   "texto": "El joven no tiene ojos. El viejo del buzo lo ve todo y se espanta."
+  },
+  {
+   "id": "pantalla",
+   "nombre": "Lo que no te muestran",
+   "ids": [
+    "celular",
+    "luz",
+    "oscuro"
+   ],
+   "texto": "Una pantalla de espaldas, una luz de cuento de miedo y nada más alrededor."
+  },
+  {
+   "id": "adultos",
+   "nombre": "Los adultos",
+   "ids": [
+    "epstein",
+    "dibujo",
+    "titular"
+   ],
+   "texto": "Se asustan del celular. Arriba hay 1,4 millones de correos de otra clase de peligro."
+  }
+ ],
+ "teoria": [
+  [
+   "Los ojos",
+   "Al joven no se le ven. Al dibujo sí, y miran directo a la pantalla."
+  ],
+  [
+   "La pantalla",
+   "Está de espaldas. Nadie nos dice qué hay ahí."
+  ],
+  [
+   "El renglón de arriba",
+   "El primer titular habla de los correos de Epstein. Es otra historia de menores y de adultos."
+  ],
+  [
+   "El mensaje",
+   "La teoría sería esta: la prohibición es para calmar a los papás, no para cuidar a los muchachos. El peligro del que hablan está en la pantalla, y el que de verdad pasó estaba en otra parte."
+  ]
+ ],
+ "otra_cara": [
+  "Para ser justos: hay médicos y papás que ven un daño real en las redes, y prohibir es una forma honesta de intentar algo. Que no funcione del todo no quiere decir que haya un plan escondido.",
+  "El titular de Epstein está ahí porque fue noticia esa semana. No tiene que ver con las redes. Unirlos fue idea nuestra."
+ ],
+ "fuentes": [
+  [
+   "La mujer más poderosa del mundo",
+   "https://www.nippon.com/en/news/yjj2026021400169"
+  ],
+  [
+   "Los jóvenes de Australia siguen en las redes",
+   "https://www.technology.org/2026/12/09/australia-social-media-ban-one-year-teens-still-online-compliance/"
+  ],
+  [
+   "La mayoría admite que sigue adentro",
+   "https://www.yahoo.com/news/articles/most-australian-teens-admit-social-111400429.html"
+  ],
+  [
+   "Un estudio sobre por qué fallan las prohibiciones",
+   "https://bfi.uchicago.edu/wp-content/uploads/2026/05/Why-Bans-Fail.pdf"
+  ]
+ ]
+}

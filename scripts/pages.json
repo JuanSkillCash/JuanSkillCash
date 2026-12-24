@@ -492,5 +492,11 @@
   "bundle": "progreso",
   "title": "Tu Rango – SkillCash Tools",
   "description": "Tu tiburón crece con tu volumen del mes: rango, racha de días seguidos y Cicatrices de Batalla en SkillCash."
+ },
+ {
+  "route": "herramientas/portadas",
+  "bundle": "portadas",
+  "title": "Mensajes Ocultos – SkillCash Tools",
+  "description": "Las portadas de The Economist analizadas pista por pista: lo que se ve, la explicación oficial y la teoría detrás de cada símbolo."
  }
 ]

@@ -1,0 +1,315 @@
+{
+ "id": "2026-07-11",
+ "titulo": "El hombre que cambiaría a Rusia",
+ "edicion": "Edición semanal",
+ "fecha": "11 al 17 de julio de 2026",
+ "imagen": "/assets/portadas/2026-07-11/portada.webp",
+ "ancho": 600,
+ "alto": 801,
+ "entrada": "Media cara iluminada y media en sombra. Habla de cambiar un país, pero lee bien el verbo.",
+ "pistas": [
+  {
+   "id": "titular",
+   "nombre": "El que cambiaría a Rusia",
+   "zona": [
+    0.195,
+    0.4095,
+    0.1567,
+    0.1273
+   ],
+   "ve": "«The man who would change Russia»: el hombre que cambiaría a Rusia.",
+   "oficial": "Es Andréi Melnichenko, dueño de empresas de abonos y carbón. Es raro que un millonario ruso hable tanto y tan claro.",
+   "fuente": "titular",
+   "teoria": "Dice «would», cambiaría. No dice que va a cambiarla. Es una frase con una condición escondida: si lo dejan, si le pasa algo a otro, o si alguien lo ayuda.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.3567,
+    0.4994
+   ],
+   "recorte": [
+    0.195,
+    0.4095,
+    0.16
+   ]
+  },
+  {
+   "id": "mirada",
+   "nombre": "No mira a la cámara",
+   "zona": [
+    0.6383,
+    0.372,
+    0.09,
+    0.03
+   ],
+   "ve": "Mira hacia un lado, hacia la derecha de la página.",
+   "oficial": "Es una pose común en los retratos.",
+   "fuente": "probable",
+   "teoria": "El hombre de la portada de Rusia de diciembre, Putin, miraba desde una pantalla. Este mira para otro lado, como quien busca a alguien detrás del fotógrafo. ¿A quién le está pidiendo permiso?",
+   "sospecha": 4,
+   "punto": [
+    0.64,
+    0.3371
+   ],
+   "recorte": [
+    0.6383,
+    0.372,
+    0.0933
+   ]
+  },
+  {
+   "id": "sombra",
+   "nombre": "Media cara apagada",
+   "zona": [
+    0.53,
+    0.412,
+    0.0667,
+    0.1124
+   ],
+   "ve": "La mitad de la cara está en sombra y la otra mitad, iluminada.",
+   "oficial": "Es la luz del retrato.",
+   "fuente": "probable",
+   "teoria": "Una mitad se muestra y la otra se guarda. Dijo que no quiere que mande un solo hombre. No dijo que ese hombre se tuviera que ir. La frase también tiene un lado oscuro.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.5367,
+    0.4619
+   ],
+   "recorte": [
+    0.5333,
+    0.412,
+    0.1167
+   ]
+  },
+  {
+   "id": "camisa",
+   "nombre": "Abotonada hasta arriba",
+   "zona": [
+    0.575,
+    0.7491,
+    0.0667,
+    0.1498
+   ],
+   "ve": "Una camisa gris, sin corbata, cerrada hasta el último botón.",
+   "oficial": "Es una forma sencilla de vestir.",
+   "fuente": "probable",
+   "teoria": "Parece un uniforme. Es uno de los hombres más ricos de su país y se vistió como un empleado. Cuando alguien con yates se viste así, el mensaje es la ropa.",
+   "sospecha": 4,
+   "punto": [
+    0.575,
+    0.799
+   ],
+   "recorte": [
+    0.5833,
+    0.7491,
+    0.1333
+   ]
+  },
+  {
+   "id": "oreja",
+   "nombre": "La oreja",
+   "zona": [
+    0.4783,
+    0.412,
+    0.04,
+    0.0424
+   ],
+   "ve": "Una oreja queda justo en la línea donde se junta la luz con la sombra.",
+   "oficial": "Es parte de la foto.",
+   "fuente": "probable",
+   "teoria": "En Rusia el que habla mucho es porque alguien se lo permitió, o porque ya no le importa. Los críticos dicen que tal vez tuvo permiso. Él lo que hace es escuchar.",
+   "sospecha": 2
+  },
+  {
+   "id": "bajada",
+   "nombre": "Un oligarca habla",
+   "zona": [
+    0.1267,
+    0.5818,
+    0.09,
+    0.03
+   ],
+   "ve": "La bajada dice: «A top oligarch speaks out», un gran oligarca rompe el silencio.",
+   "oficial": "Es la frase que presenta la entrevista.",
+   "fuente": "titular",
+   "teoria": "Rompe el silencio, pero ¿en qué idioma? No habló en un canal ruso. Habló en una revista inglesa que leen los ricos de Occidente. A ellos les estaba hablando.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.2267,
+    0.6017
+   ],
+   "recorte": [
+    0.1267,
+    0.5818,
+    0.09
+   ]
+  },
+  {
+   "id": "fondo",
+   "nombre": "La sombra más grande que él",
+   "zona": [
+    0.15,
+    0.774,
+    0.1333,
+    0.1248
+   ],
+   "ve": "El fondo es rojo y detrás tiene una mancha negra enorme.",
+   "oficial": "Es la sombra del retrato sobre una pared roja.",
+   "fuente": "probable",
+   "teoria": "Rojo ruso, rojo de la revista y rojo de alarma. La sombra es más grande que el hombre. En los cuentos eso quiere decir que hay alguien más en el cuarto.",
+   "sospecha": 4,
+   "recorte": [
+    0.15,
+    0.774,
+    0.1333
+   ]
+  },
+  {
+   "id": "entierro",
+   "nombre": "Bombas y un entierro",
+   "zona": [
+    0.64,
+    0.0549,
+    0.14,
+    0.0212
+   ],
+   "ve": "El primer titular: «Iran: bombs and a burial», bombas y un entierro.",
+   "oficial": "Esa semana enterraron al ayatolá Jamenei y se rompió el alto el fuego.",
+   "fuente": "titular",
+   "teoria": "Un líder que mandó 37 años estaba bajo tierra. Y al lado, la foto de alguien que habla de cambiar a otro líder que lleva más de 25. No creo que los pusieran juntos sin pensarlo.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.7833,
+    0.0549
+   ],
+   "recorte": [
+    0.6033,
+    0.0549,
+    0.09
+   ]
+  },
+  {
+   "id": "litografia",
+   "nombre": "El maestro holandés",
+   "zona": [
+    0.7117,
+    0.1199,
+    0.2067,
+    0.0212
+   ],
+   "ve": "El tercer titular: «China, lithography and a Dutch master».",
+   "oficial": "Suena a cuadros, pero habla de ASML, la empresa holandesa que hace las máquinas para fabricar chips.",
+   "fuente": "titular",
+   "teoria": "Un chiste de museo para esconder la noticia más pesada: quién va a poder fabricar los chips. El que no sabe, pasa la página.",
+   "sospecha": 4,
+   "mercado": "ASML es la única empresa que hace las máquinas más avanzadas. Por eso su acción se mueve con cada pelea entre China y Estados Unidos.",
+   "punto": [
+    0.92,
+    0.1398
+   ],
+   "recorte": [
+    0.6067,
+    0.1199,
+    0.0933
+   ]
+  },
+  {
+   "id": "vacuna",
+   "nombre": "La vacuna que protege la memoria",
+   "zona": [
+    0.68,
+    0.0874,
+    0.17,
+    0.0212
+   ],
+   "ve": "El segundo titular: «A jab that reduces dementia risk», una vacuna que baja el riesgo de demencia.",
+   "oficial": "Varios estudios ven menos demencia en personas vacunadas contra el herpes zóster.",
+   "fuente": "titular",
+   "teoria": "Es una buena noticia escondida entre bombas y entierros. Así pasan las buenas.",
+   "sospecha": 2,
+   "punto": [
+    0.86,
+    0.0874
+   ],
+   "recorte": [
+    0.6033,
+    0.0874,
+    0.09
+   ]
+  }
+ ],
+ "hilos": [
+  {
+   "id": "frase",
+   "nombre": "La frase con condición",
+   "ids": [
+    "titular",
+    "sombra",
+    "bajada"
+   ],
+   "texto": "Cambiaría, media cara oscura y una revista extranjera. Todo lo que dice tiene un «pero»."
+  },
+  {
+   "id": "relevo",
+   "nombre": "El relevo",
+   "ids": [
+    "entierro",
+    "mirada",
+    "fondo"
+   ],
+   "texto": "Un entierro arriba, una mirada hacia un lado y una sombra más grande que él."
+  },
+  {
+   "id": "disfraz",
+   "nombre": "El disfraz",
+   "ids": [
+    "camisa",
+    "litografia"
+   ],
+   "texto": "Un millonario vestido de obrero y una noticia de chips vestida de museo."
+  }
+ ],
+ "teoria": [
+  [
+   "El retrato",
+   "Un hombre muy rico, vestido con sencillez, delante de una sombra enorme."
+  ],
+  [
+   "El verbo",
+   "El título no dice «va a cambiar». Dice «cambiaría». Falta la condición, y la revista no la escribe."
+  ],
+  [
+   "El momento",
+   "La misma semana enterraron en Irán a un líder que mandó casi cuarenta años."
+  ],
+  [
+   "El mensaje",
+   "La teoría sería esta: le están presentando al mundo una cara nueva para el día en que falte la vieja. No es una entrevista, es una hoja de vida."
+  ]
+ ],
+ "otra_cara": [
+  "Para ser justos: él no dijo que quiera mandar, y pidió que no mande un solo hombre. Decir eso siendo ruso tiene riesgo, con permiso o sin él.",
+  "También hay analistas que piensan que repite lo que le conviene al gobierno ruso. La revista publicó la entrevista y dejó que cada quien juzgue."
+ ],
+ "fuentes": [
+  [
+   "La revista sobre la entrevista",
+   "https://x.com/TheEconomist/status/2075346794070888505"
+  ],
+  [
+   "Una crítica",
+   "https://nationalinterest.org/feature/why-did-the-economist-platform-a-russian-oligarch"
+  ],
+  [
+   "Otra crítica, de un exdiplomático ruso",
+   "https://borisbondarev.substack.com/p/the-man-who-wants-nothing-to-change"
+  ],
+  [
+   "Irán esa semana",
+   "https://www.cbsnews.com/live-updates/iran-us-war-trump-ceasefire-over-strait-of-hormuz-attacks/"
+  ]
+ ]
+}

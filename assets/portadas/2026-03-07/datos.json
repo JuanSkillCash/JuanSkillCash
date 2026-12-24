@@ -1,0 +1,252 @@
+{
+ "id": "2026-03-07",
+ "titulo": "La barrera abierta",
+ "edicion": "Edición semanal",
+ "fecha": "7 al 13 de marzo de 2026",
+ "imagen": "/assets/portadas/2026-03-07/portada.webp",
+ "ancho": 600,
+ "alto": 801,
+ "entrada": "Humo por todas partes y una barrera que ya no cierra. Y arriba, muy chiquita, una máquina detrás de unos barrotes.",
+ "pistas": [
+  {
+   "id": "titular",
+   "nombre": "Una guerra sin plan",
+   "zona": [
+    0.5,
+    0.4806,
+    0.26,
+    0.0574
+   ],
+   "ve": "«A war without a strategy»: una guerra sin estrategia.",
+   "oficial": "La guerra con Irán había empezado el 28 de febrero. La revista decía que nadie explicaba cómo se iba a terminar.",
+   "fuente": "titular",
+   "teoria": "Una semana de guerra y ya sabían que no había plan. ¿O sí había uno y era ese: que nadie lo pudiera ver?",
+   "sospecha": 4,
+   "clave": true,
+   "punto": [
+    0.5,
+    0.5144
+   ],
+   "recorte": [
+    0.5,
+    0.4806,
+    0.15
+   ]
+  },
+  {
+   "id": "presa",
+   "nombre": "La máquina presa",
+   "zona": [
+    0.8867,
+    0.1036,
+    0.0667,
+    0.0499
+   ],
+   "ve": "En una foto pequeña hay dos manos de metal agarradas a unos barrotes. Al fondo brillan dos ojos rojos.",
+   "oficial": "Va con el titular de al lado, sobre la inteligencia artificial.",
+   "fuente": "probable",
+   "teoria": "Mira las manos: los barrotes los agarra desde adentro. Pero también se agarra así al que quiere salir a la fuerza. No está claro si lo encerraron o si apenas lo están aguantando.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.9133,
+    0.1199
+   ]
+  },
+  {
+   "id": "riesgo",
+   "nombre": "El riesgo de la inteligencia artificial",
+   "zona": [
+    0.6417,
+    0.1036,
+    0.14,
+    0.03
+   ],
+   "ve": "Al lado dice: «Anthropic and the real risk of AI»: Anthropic y el riesgo real de la inteligencia artificial.",
+   "oficial": "El ejército quería usar la tecnología de esa empresa para todo lo que fuera legal. La empresa pidió límites. El gobierno dijo que eso no lo decide una empresa y la marcó como un riesgo. Una jueza frenó la medida en marzo, y en agosto dijo que era ilegal.",
+   "fuente": "titular",
+   "teoria": "Ninguno de los dos habló de apagar la máquina. La pelea era por quién se queda con la llave.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.55,
+    0.1298
+   ],
+   "recorte": [
+    0.6417,
+    0.1036,
+    0.1
+   ]
+  },
+  {
+   "id": "humo",
+   "nombre": "La columna de humo",
+   "zona": [
+    0.5,
+    0.6991,
+    0.25,
+    0.0874
+   ],
+   "ve": "Una nube de humo gris y café llena casi toda la portada.",
+   "oficial": "Es una foto de un bombardeo.",
+   "fuente": "probable",
+   "teoria": "No deja ver ni qué había ni qué quedó. El humo no está detrás de la noticia. El humo es la noticia: no se ve nada.",
+   "sospecha": 3,
+   "punto": [
+    0.45,
+    0.6991
+   ],
+   "recorte": [
+    0.5,
+    0.6617,
+    0.15
+   ]
+  },
+  {
+   "id": "barrera",
+   "nombre": "El palo de la barrera",
+   "zona": [
+    0.7333,
+    0.1873,
+    0.03,
+    0.0499
+   ],
+   "ve": "Un palo pintado, oxidado y quemado en la punta cruza la foto de abajo hasta arriba. Parece la barrera de un paso de carros.",
+   "oficial": "No encontré una explicación para este detalle.",
+   "fuente": "sin",
+   "teoria": "Una barrera es para decidir quién entra y quién no. Esta quedó abierta, apuntando al cielo, y ya no hay nadie que la baje.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.7333,
+    0.1873
+   ]
+  },
+  {
+   "id": "base",
+   "nombre": "La base de la barrera",
+   "zona": [
+    0.5667,
+    0.8739,
+    0.0667,
+    0.0749
+   ],
+   "ve": "Abajo se ve la caja de donde sale el palo, entre los escombros.",
+   "oficial": "Es lo que quedó de una entrada.",
+   "fuente": "probable",
+   "teoria": "Aguantó el palo y se cayó todo lo demás. Quedó el control, sin nada que controlar.",
+   "sospecha": 3,
+   "punto": [
+    0.5667,
+    0.8939
+   ]
+  },
+  {
+   "id": "edificio",
+   "nombre": "El edificio",
+   "zona": [
+    0.9083,
+    0.5993,
+    0.0767,
+    0.1124
+   ],
+   "ve": "A la derecha queda un edificio en pie, con los aires acondicionados en las ventanas.",
+   "oficial": "Es un edificio normal, donde vive o trabaja gente.",
+   "fuente": "probable",
+   "teoria": "Alguien puso esos aparatos porque tenía calor. Es el único rastro de que ahí vivía alguien.",
+   "sospecha": 4,
+   "clave": true
+  },
+  {
+   "id": "escombros",
+   "nombre": "Los escombros",
+   "zona": [
+    0.8333,
+    0.9238,
+    0.15,
+    0.0499
+   ],
+   "ve": "El piso está lleno de pedazos de techos y de hierros.",
+   "oficial": "Son los restos del bombardeo.",
+   "fuente": "probable",
+   "teoria": "No se ve ni una persona. En casi todas las fotos de guerra hay alguien. Aquí quitaron a la gente, o ya no estaba.",
+   "sospecha": 4,
+   "recorte": [
+    0.8333,
+    0.9114,
+    0.0933
+   ]
+  }
+ ],
+ "hilos": [
+  {
+   "id": "control",
+   "nombre": "Nadie controla",
+   "ids": [
+    "barrera",
+    "base",
+    "titular"
+   ],
+   "texto": "Una barrera abierta, una caja sola y una guerra sin plan."
+  },
+  {
+   "id": "maquina",
+   "nombre": "La otra guerra",
+   "ids": [
+    "presa",
+    "riesgo"
+   ],
+   "texto": "Arriba, chiquita, hay una máquina con ojos rojos. Fue la misma semana."
+  },
+  {
+   "id": "gente",
+   "nombre": "Los que faltan",
+   "ids": [
+    "edificio",
+    "escombros",
+    "humo"
+   ],
+   "texto": "Hay ventanas y hay techos rotos. No hay personas."
+  }
+ ],
+ "teoria": [
+  [
+   "Lo grande",
+   "El humo tapa todo y el título dice que no hay plan."
+  ],
+  [
+   "Lo chiquito",
+   "En la esquina unas manos de metal agarran unos barrotes. Los ojos son rojos."
+  ],
+  [
+   "La coincidencia",
+   "El pleito por darle o no la inteligencia artificial al ejército salió la misma semana en que empezó la guerra."
+  ],
+  [
+   "El mensaje",
+   "La teoría sería esta: la noticia grande de la portada no era la guerra. Era la foto pequeña. Mientras todos miraban el humo, se estaba decidiendo quién le abre la jaula a la máquina."
+  ]
+ ],
+ "otra_cara": [
+  "Para ser justos: son dos noticias distintas que cayeron en la misma semana. Las revistas siempre ponen una noticia grande y otra pequeña arriba.",
+  "El robot con ojos rojos es una imagen de película para llamar la atención. No muestra nada real de ninguna empresa."
+ ],
+ "fuentes": [
+  [
+   "La jueza frena la medida, en marzo",
+   "https://www.npr.org/2026/03/26/nx-s1-5762971/judge-temporarily-blocks-trump-administrations-anthropic-ban"
+  ],
+  [
+   "La decisión de agosto",
+   "https://www.aljazeera.com/news/2026/8/28/us-judge-blocks-pentagon-blacklisting-of-ai-firm-anthropic"
+  ],
+  [
+   "Cómo empezó la guerra",
+   "https://www.aljazeera.com/news/2026/3/1/us-israel-attacks-on-iran-day-2-khamenei-is-killed-iran-retaliates"
+  ],
+  [
+   "El conflicto, explicado",
+   "https://cfr.org/global-conflict-tracker/conflict/confrontation-between-united-states-and-iran"
+  ]
+ ]
+}

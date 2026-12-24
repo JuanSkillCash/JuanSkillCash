@@ -101,7 +101,7 @@
      la ventaja (y el navegador baja el archivo dos veces). supabase-js ya tiene su propio
      preload mas arriba. -->
 <!-- app-modules:preload:start -->
-<link rel="preload" as="script" href="/assets/js/app/01-core-01-base.js?v=dd53a84d" fetchpriority="low">
+<link rel="preload" as="script" href="/assets/js/app/01-core-01-base.js?v=678ad5e1" fetchpriority="low">
 <link rel="preload" as="script" href="/assets/js/app/01b-core-utils.js?v=bf5d4f11" fetchpriority="low">
 <link rel="preload" as="script" href="/assets/js/app/02-calculadora.js?v=43eac1ae" fetchpriority="low">
 <link rel="preload" as="script" href="/assets/js/app/03-rentabilidad-ventana.js?v=3a1b72a5" fetchpriority="low">
@@ -569,6 +569,9 @@
            truco ya usado para #colmillosWalletBtn, línea ~1111). -->
       <button class="sb-item sb-item-section sb-item-noicon" type="button" id="sbSkinsLink">
         <span class="sb-item-label">Skins del Tiburón</span>
+      </button>
+      <button class="sb-item sb-item-section sb-item-noicon" type="button" data-sb-open-category="portadas" data-cat-home="portadas">
+        <span class="sb-line-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12c4.6-7 14.4-7 19 0-4.6 7-14.4 7-19 0z"/><circle cx="12" cy="12" r="3"/></svg></span><span class="sb-item-label">Mensajes Ocultos</span>
       </button>
       <button class="sb-item sb-item-section sb-item-noicon" data-sb-open-category="partners" data-cat-home="partners">
         <span class="sb-line-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.8c1.9.7 3.1 2.4 3.5 5.2"/></svg></span><span class="sb-item-label">Aliados</span>
@@ -2585,6 +2588,11 @@
          29d-core-06c-progreso.js y docs/rangos-tiburones-cicatrices.md -->
     
 
+    <!-- "Mensajes Ocultos" (23-dic-2026, pedido de Juan): analisis de las portadas de The Economist, pista por pista. Pagina propia
+         /herramientas/portadas. #skcPortadas lo pinta assets/js/portadas.js (bajo demanda, 29f-portadas.js) con los textos de
+         assets/portadas/<fecha>/datos.json - ver docs/portadas.md -->
+    
+
     
 
     <!-- Guías - primera guía (22-nov-2026, pedido de Juan): "Cómo abrir cuenta en Bitunix",
@@ -4171,7 +4179,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2"></script>
 <script>window.SKC_PAGE = {"tools": ["calculadora", "rentabilidad", "dca"], "categories": ["trading"], "indicadores": false, "home": false};</script>
 <!-- app-modules:script:start -->
-<script src="/assets/js/app/01-core-01-base.js?v=dd53a84d"></script>
+<script src="/assets/js/app/01-core-01-base.js?v=678ad5e1"></script>
 <script src="/assets/js/app/01b-core-utils.js?v=bf5d4f11"></script>
 <script src="/assets/js/app/02-calculadora.js?v=43eac1ae"></script>
 <script src="/assets/js/app/03-rentabilidad-ventana.js?v=3a1b72a5"></script>

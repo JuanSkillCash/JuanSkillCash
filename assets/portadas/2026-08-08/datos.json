@@ -1,0 +1,354 @@
+{
+ "id": "2026-08-08",
+ "titulo": "El robot del librito rojo",
+ "edicion": "Edición semanal",
+ "fecha": "8 al 14 de agosto de 2026",
+ "imagen": "/assets/portadas/2026-08-08/portada.webp",
+ "ancho": 600,
+ "alto": 801,
+ "entrada": "Un robot sonríe en un tractor y levanta un celular rojo. Es un afiche de hace sesenta años, y falta alguien.",
+ "pistas": [
+  {
+   "id": "titular",
+   "nombre": "Lecciones",
+   "zona": [
+    0.1783,
+    0.6155,
+    0.1533,
+    0.1124
+   ],
+   "ve": "«Lessons from Chinese AI»: lecciones de la inteligencia artificial china.",
+   "oficial": "La revista dice que la inteligencia artificial va a poner a prueba a todas las sociedades, y que a la China comunista tampoco le va a quedar fácil.",
+   "fuente": "titular",
+   "teoria": "La palabra es «lecciones». El que da lecciones es el maestro. Al otro lado del campo quedaría sentado el resto del mundo, tomando nota.",
+   "sospecha": 4,
+   "clave": true,
+   "punto": [
+    0.1567,
+    0.6966
+   ],
+   "recorte": [
+    0.1783,
+    0.6155,
+    0.15
+   ]
+  },
+  {
+   "id": "librito",
+   "nombre": "El celular que es un libro",
+   "zona": [
+    0.395,
+    0.2559,
+    0.0733,
+    0.0874
+   ],
+   "ve": "El celular es rojo, con una estrella amarilla. Lo levanta con el brazo estirado.",
+   "oficial": "Tiene los colores de la bandera china.",
+   "fuente": "probable",
+   "teoria": "En los afiches de la época de Mao los obreros y los campesinos levantaban así, con esa misma mano y esa misma sonrisa, un librito rojo con las frases del líder. Cambiaron el libro por un teléfono. El gesto es idéntico.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.3867,
+    0.2996
+   ]
+  },
+  {
+   "id": "estrella",
+   "nombre": "Una sola estrella",
+   "zona": [
+    0.4067,
+    0.2035,
+    0.0317,
+    0.0225
+   ],
+   "ve": "En el celular hay una estrella. La bandera china tiene cinco: una grande y cuatro pequeñas.",
+   "oficial": "Es una forma simple de recordar la bandera.",
+   "fuente": "probable",
+   "teoria": "La estrella grande es el Partido y las cuatro pequeñas representan al pueblo. Dejaron la grande. En el futuro que pinta la portada, las otras cuatro ya no hacen falta.",
+   "sospecha": 5,
+   "clave": true,
+   "recorte": [
+    0.4067,
+    0.2035,
+    0.0367
+   ]
+  },
+  {
+   "id": "volante",
+   "nombre": "Nadie mira el camino",
+   "zona": [
+    0.5767,
+    0.7366,
+    0.0767,
+    0.0449
+   ],
+   "ve": "El robot maneja un tractor con una mano y se toma una foto con la otra. Mira al celular.",
+   "oficial": "Es una selfie, para que el dibujo sea simpático.",
+   "fuente": "probable",
+   "teoria": "Va en un tractor andando y no mira para adelante. Está contento con su cara. Es el conductor de la economía más grande de Asia, y está pendiente de cómo se ve.",
+   "sospecha": 4,
+   "punto": [
+    0.5767,
+    0.7491
+   ]
+  },
+  {
+   "id": "numero",
+   "nombre": "El 6657",
+   "zona": [
+    0.6867,
+    0.638,
+    0.03,
+    0.0137
+   ],
+   "ve": "Debajo de las letras del pecho hay un número muy pequeño: 6657.",
+   "oficial": "No encontré una explicación para este detalle.",
+   "fuente": "sin",
+   "teoria": "Un robot único no necesita número. Este tiene uno, como los presos o los soldados. Quiere decir que antes hubo 6.656 y que después vienen más. Es el detalle más chiquito de la portada y lo cambia todo.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.7267,
+    0.6467
+   ],
+   "recorte": [
+    0.6733,
+    0.6342,
+    0.04
+   ]
+  },
+  {
+   "id": "letras",
+   "nombre": "Las letras del pecho",
+   "zona": [
+    0.65,
+    0.6155,
+    0.0733,
+    0.0212
+   ],
+   "ve": "En el pecho dice «人工智能», que en chino es inteligencia artificial.",
+   "oficial": "Es para que se entienda quién es.",
+   "fuente": "probable",
+   "teoria": "La primera letra significa persona y la segunda trabajo. Juntas, en chino, quieren decir artificial: lo que hace una persona con su trabajo. Van escritas en el pecho del que vino a hacer ese trabajo.",
+   "sospecha": 4,
+   "punto": [
+    0.6133,
+    0.5918
+   ],
+   "recorte": [
+    0.65,
+    0.6155,
+    0.0767
+   ]
+  },
+  {
+   "id": "vacio",
+   "nombre": "El campo sin gente",
+   "zona": [
+    0.175,
+    0.437,
+    0.1533,
+    0.0549
+   ],
+   "ve": "El campo es enorme y está listo para cosechar. No hay ningún campesino.",
+   "oficial": "Es el fondo del afiche.",
+   "fuente": "probable",
+   "teoria": "En los afiches viejos había siempre una multitud feliz detrás del tractor. Aquí hay un robot, un tractor y nadie más. El afiche sigue siendo el mismo, y al pueblo ya lo sacaron.",
+   "sospecha": 5,
+   "clave": true,
+   "recorte": [
+    0.1667,
+    0.437,
+    0.1
+   ]
+  },
+  {
+   "id": "edificio",
+   "nombre": "La caja sin ventanas",
+   "zona": [
+    0.6183,
+    0.3508,
+    0.0533,
+    0.0162
+   ],
+   "ve": "A lo lejos, junto a las torres de luz, hay un edificio azul, largo y sin ventanas.",
+   "oficial": "Parece un centro de datos.",
+   "fuente": "probable",
+   "teoria": "Está lejos, es pequeño y todos los cables van hacia allá. Ese es el dueño de la escena. El robot es el que sale en la foto.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.6183,
+    0.3695
+   ],
+   "recorte": [
+    0.6083,
+    0.3483,
+    0.0567
+   ]
+  },
+  {
+   "id": "torres",
+   "nombre": "Los cables",
+   "zona": [
+    0.51,
+    0.3346,
+    0.08,
+    0.025
+   ],
+   "ve": "Una fila de torres eléctricas cruza el fondo, hasta el edificio y la ciudad.",
+   "oficial": "China produce muchísima electricidad y eso le ayuda con la inteligencia artificial.",
+   "fuente": "probable",
+   "teoria": "La carrera no la gana el más inteligente sino el que tiene más enchufes. Un mes después otro titular se burlaba del miedo a los centros de datos.",
+   "sospecha": 4,
+   "mercado": "La energía es el cuello de botella de este negocio. Por eso las eléctricas y el uranio se han movido junto con los chips.",
+   "punto": [
+    0.4833,
+    0.3121
+   ],
+   "recorte": [
+    0.51,
+    0.3346,
+    0.07
+   ]
+  },
+  {
+   "id": "gorra",
+   "nombre": "La gorra de obrero",
+   "zona": [
+    0.7433,
+    0.4182,
+    0.1033,
+    0.0449
+   ],
+   "ve": "Lleva una gorra azul, como las de los trabajadores de los años sesenta.",
+   "oficial": "Es parte del estilo del afiche.",
+   "fuente": "probable",
+   "teoria": "Le pusieron el uniforme del que va a reemplazar. Y le dibujaron en la pantalla una sonrisa que no se apaga nunca.",
+   "sospecha": 4,
+   "punto": [
+    0.7833,
+    0.4307
+   ]
+  },
+  {
+   "id": "ormuz",
+   "nombre": "La llave del petróleo",
+   "zona": [
+    0.7067,
+    0.0549,
+    0.1967,
+    0.0212
+   ],
+   "ve": "El primer titular pregunta cuánto tiempo puede Irán usar Ormuz como arma.",
+   "oficial": "Por ese paso de mar salía cerca de una quinta parte del petróleo del mundo. El tráfico cayó un 95 % con la guerra.",
+   "fuente": "titular",
+   "teoria": "Mientras un lado del mundo se pelea por el petróleo, el otro anda en tractor con cables. La portada puso el arma vieja en letra pequeña y la nueva en grande.",
+   "sospecha": 4,
+   "mercado": "El petróleo llegó a pasar de 130 dólares en abril.",
+   "punto": [
+    0.9267,
+    0.0549
+   ],
+   "recorte": [
+    0.6067,
+    0.0549,
+    0.09
+   ]
+  },
+  {
+   "id": "animales",
+   "nombre": "Los conejillos",
+   "zona": [
+    0.6517,
+    0.1523,
+    0.1433,
+    0.0212
+   ],
+   "ve": "El cuarto titular: «In defence of animal testing», en defensa de las pruebas con animales.",
+   "oficial": "Un artículo a favor de esas pruebas en la ciencia.",
+   "fuente": "titular",
+   "teoria": "Una portada sobre lecciones, y en la última línea una defensa de los experimentos. La pregunta que queda es quién está siendo el animal de prueba.",
+   "sospecha": 3,
+   "punto": [
+    0.8133,
+    0.1523
+   ],
+   "recorte": [
+    0.6,
+    0.1523,
+    0.0867
+   ]
+  }
+ ],
+ "hilos": [
+  {
+   "id": "afiche",
+   "nombre": "El afiche viejo",
+   "ids": [
+    "librito",
+    "gorra",
+    "vacio",
+    "volante"
+   ],
+   "texto": "La misma sonrisa, el mismo brazo y el mismo tractor. Lo único que falta es la gente."
+  },
+  {
+   "id": "numeros",
+   "nombre": "Contar estrellas y robots",
+   "ids": [
+    "estrella",
+    "numero",
+    "letras"
+   ],
+   "texto": "Una estrella donde iban cinco y un número que dice que él no es el primero."
+  },
+  {
+   "id": "fondo",
+   "nombre": "Lo que está al fondo",
+   "ids": [
+    "edificio",
+    "torres",
+    "ormuz"
+   ],
+   "texto": "La energía, los cables y la caja sin ventanas. Lo importante es lo más pequeño."
+  }
+ ],
+ "teoria": [
+  [
+   "El afiche",
+   "La imagen copia la propaganda china de los años sesenta: el campo dorado, el tractor rojo, la gorra y el brazo en alto."
+  ],
+  [
+   "El cambio",
+   "El librito rojo ahora es un celular. La estrella grande se quedó y las cuatro del pueblo desaparecieron. En el campo no hay nadie."
+  ],
+  [
+   "El número",
+   "El robot es el 6657. No es un héroe, es una pieza. Y detrás está el edificio sin ventanas que los mueve a todos."
+  ],
+  [
+   "El mensaje",
+   "La teoría sería esta: la lección no es de tecnología, es de obediencia. La máquina perfecta es el ciudadano que siempre quisieron: trabaja, sonríe y no pregunta."
+  ]
+ ],
+ "otra_cara": [
+  "Para ser justos: usar el estilo de los afiches de Mao para hablar de China es un recurso muy gastado, y muchos chinos lo encuentran injusto. El número puede ser solo un adorno del dibujante.",
+  "China no es el único país metiendo robots en el campo ni poniendo inteligencia artificial en todo. La misma escena se podría dibujar con un sombrero vaquero."
+ ],
+ "fuentes": [
+  [
+   "La edición",
+   "https://institutiones.com/download/journal/4612-the-economist-08-08-2026.html"
+  ],
+  [
+   "Ormuz en agosto",
+   "https://www.aljazeera.com/news/2026/8/27/how-a-95-percent-drop-in-hormuz-traffic-changed-global-shipping"
+  ],
+  [
+   "El precio del petróleo",
+   "https://www.thenationalnews.com/business/energy/2026/12/23/how-iran-war-redrew-worlds-energy-map-in-2026/"
+  ]
+ ]
+}

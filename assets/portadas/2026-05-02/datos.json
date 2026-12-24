@@ -1,0 +1,331 @@
+{
+ "id": "2026-05-02",
+ "titulo": "El barco que llora",
+ "edicion": "Edición semanal",
+ "fecha": "2 al 8 de mayo de 2026",
+ "imagen": "/assets/portadas/2026-05-02/portada.webp",
+ "ancho": 600,
+ "alto": 801,
+ "entrada": "Un petrolero navega entre nubes rosadas. Aléjate un poco y mírale la punta: tiene cara.",
+ "pistas": [
+  {
+   "id": "cara",
+   "nombre": "La cara del barco",
+   "zona": [
+    0.7167,
+    0.6242,
+    0.15,
+    0.0874
+   ],
+   "ve": "La punta del barco tiene dos huecos redondos, uno a cada lado, y de cada uno cuelga una cadena.",
+   "oficial": "Por esos huecos sale la cadena del ancla.",
+   "fuente": "probable",
+   "teoria": "Aléjate un poco de la pantalla. Son dos ojos, y las cadenas son lágrimas. El barco que lleva el petróleo del mundo está llorando mientras flota entre nubes de colores.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.7167,
+    0.5743
+   ],
+   "recorte": [
+    0.7167,
+    0.6242,
+    0.1667
+   ]
+  },
+  {
+   "id": "ancla",
+   "nombre": "El ancla en el aire",
+   "zona": [
+    0.81,
+    0.8614,
+    0.0567,
+    0.0649
+   ],
+   "ve": "El ancla cuelga entre las nubes. No hay mar.",
+   "oficial": "Es un barco que va por el cielo.",
+   "fuente": "probable",
+   "teoria": "El ancla sirve para agarrarse de algo firme. Aquí no hay piso. El precio de ese día no estaba agarrado de nada.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.81,
+    0.8739
+   ],
+   "recorte": [
+    0.81,
+    0.8489,
+    0.0933
+   ]
+  },
+  {
+   "id": "cadena",
+   "nombre": "La otra cadena",
+   "zona": [
+    0.6183,
+    0.7491,
+    0.04,
+    0.0999
+   ],
+   "ve": "La segunda cadena se pierde en las nubes. No se le ve el ancla.",
+   "oficial": "No encontré una explicación para este detalle.",
+   "fuente": "sin",
+   "teoria": "Puede que el ancla esté detrás de la nube. O puede que ya se haya soltado. Faltaba una y nadie la reportó.",
+   "sospecha": 4,
+   "punto": [
+    0.6,
+    0.774
+   ],
+   "recorte": [
+    0.6183,
+    0.7491,
+    0.1167
+   ]
+  },
+  {
+   "id": "arcoiris",
+   "nombre": "El arcoíris",
+   "zona": [
+    0.4667,
+    0.2497,
+    0.25,
+    0.0549
+   ],
+   "ve": "Sobre el barco hay un arcoíris.",
+   "oficial": "Es parte del mundo de fantasía.",
+   "fuente": "probable",
+   "teoria": "Al final del arcoíris siempre hay una olla de oro. Síguelo con el dedo: baja justo detrás del barco lleno de petróleo.",
+   "sospecha": 3,
+   "punto": [
+    0.5333,
+    0.2622
+   ],
+   "recorte": [
+    0.5167,
+    0.2684,
+    0.1333
+   ]
+  },
+  {
+   "id": "titular",
+   "nombre": "En la luna",
+   "zona": [
+    0.1267,
+    0.6242,
+    0.0967,
+    0.0999
+   ],
+   "ve": "«Still in la la land»: todavía en el país de la fantasía.",
+   "oficial": "La revista dice que el mercado estaba demasiado tranquilo para lo que pasaba en Irán.",
+   "fuente": "titular",
+   "teoria": "«LA LA Land» también es una película: dos personas que viven un sueño y al final despiertan. En la portada nadie ha despertado todavía.",
+   "sospecha": 4,
+   "punto": [
+    0.1267,
+    0.5069
+   ],
+   "recorte": [
+    0.1267,
+    0.6242,
+    0.1233
+   ]
+  },
+  {
+   "id": "bajada",
+   "nombre": "Todavía no están altos",
+   "zona": [
+    0.17,
+    0.7665,
+    0.1333,
+    0.03
+   ],
+   "ve": "«Why oil prices are not yet high enough»: por qué el petróleo todavía no está lo bastante caro.",
+   "oficial": "Creían que el precio no mostraba lo que faltaba de petróleo en el mundo.",
+   "fuente": "titular",
+   "teoria": "Esa semana el barril había pasado de 125 dólares, lo más alto desde 2022. Y la revista dice: falta. Cuando alguien tan leído dice «todavía no», muchos compran. ¿Avisó de la subida o la empujó?",
+   "sospecha": 5,
+   "mercado": "Es el tipo de portada que hay que mirar con calma: cuando todos ya leyeron que va a subir, muchos ya compraron. En junio llegó el acuerdo con Irán.",
+   "clave": true,
+   "punto": [
+    0.17,
+    0.8115
+   ],
+   "recorte": [
+    0.17,
+    0.7665,
+    0.1333
+   ]
+  },
+  {
+   "id": "barcos",
+   "nombre": "Los tres de atrás",
+   "zona": [
+    0.2583,
+    0.4307,
+    0.07,
+    0.04
+   ],
+   "ve": "Detrás hay tres barcos más, casi borrados por la luz.",
+   "oficial": "Son otros petroleros.",
+   "fuente": "probable",
+   "teoria": "No se están moviendo. Son la fila de los que no podían pasar por Ormuz. El de adelante sueña y los otros esperan.",
+   "sospecha": 4,
+   "clave": true,
+   "recorte": [
+    0.2583,
+    0.4307,
+    0.0767
+   ]
+  },
+  {
+   "id": "antena",
+   "nombre": "La cruz de arriba",
+   "zona": [
+    0.405,
+    0.362,
+    0.04,
+    0.0499
+   ],
+   "ve": "La antena más alta tiene forma de cruz.",
+   "oficial": "Es el palo de los radares.",
+   "fuente": "probable",
+   "teoria": "Una cruz en la punta y el sol por detrás. Desde lejos el barco parece una iglesia. Hay gente que le reza al petróleo.",
+   "sospecha": 2,
+   "punto": [
+    0.405,
+    0.3271
+   ]
+  },
+  {
+   "id": "nubes",
+   "nombre": "El mar que no está",
+   "zona": [
+    0.2,
+    0.9114,
+    0.1667,
+    0.0699
+   ],
+   "ve": "Donde tendría que haber agua hay nubes rosadas.",
+   "oficial": "Es la burla: el mercado vive en las nubes.",
+   "fuente": "titular",
+   "teoria": "Rosado, naranja y morado: los colores de un atardecer o de un incendio visto de lejos.",
+   "sospecha": 3
+  },
+  {
+   "id": "fed",
+   "nombre": "El hombre que salvaría la Fed",
+   "zona": [
+    0.695,
+    0.1199,
+    0.195,
+    0.0212
+   ],
+   "ve": "El tercer titular: «How Kevin Warsh could save the Fed», cómo Kevin Warsh podría salvar la Fed.",
+   "oficial": "Era el escogido por Trump para dirigir el banco central.",
+   "fuente": "titular",
+   "teoria": "«Podría salvar». En julio dijeron «el hombre que cambiaría a Rusia». Es la misma forma de presentar a alguien antes de que mande.",
+   "sospecha": 4,
+   "punto": [
+    0.9033,
+    0.1199
+   ],
+   "recorte": [
+    0.6033,
+    0.1199,
+    0.09
+   ]
+  },
+  {
+   "id": "chips",
+   "nombre": "No alcanzan los chips",
+   "zona": [
+    0.62,
+    0.0549,
+    0.12,
+    0.0212
+   ],
+   "ve": "El primer titular: «The AI supply crunch», la inteligencia artificial se queda sin insumos.",
+   "oficial": "Faltaban chips, energía y máquinas.",
+   "fuente": "titular",
+   "teoria": "Petróleo grande y chips pequeños. Son las dos cosas que mueven el mundo, y ese día faltaban las dos.",
+   "sospecha": 3,
+   "punto": [
+    0.75,
+    0.0549
+   ],
+   "recorte": [
+    0.6033,
+    0.0549,
+    0.09
+   ]
+  }
+ ],
+ "hilos": [
+  {
+   "id": "llora",
+   "nombre": "El barco que llora",
+   "ids": [
+    "cara",
+    "cadena",
+    "ancla"
+   ],
+   "texto": "Dos ojos, dos cadenas y un ancla que no toca nada."
+  },
+  {
+   "id": "sueno",
+   "nombre": "El sueño",
+   "ids": [
+    "titular",
+    "nubes",
+    "arcoiris"
+   ],
+   "texto": "Nubes rosadas, un arcoíris y un título de película."
+  },
+  {
+   "id": "precio",
+   "nombre": "El precio",
+   "ids": [
+    "bajada",
+    "barcos",
+    "fed"
+   ],
+   "texto": "Tres barcos esperando y una revista diciendo que falta para estar caro."
+  }
+ ],
+ "teoria": [
+  [
+   "El sueño",
+   "Nubes de colores, un arcoíris y un barco que flota. Todo el mundo tranquilo."
+  ],
+  [
+   "La cara",
+   "La punta del barco tiene dos ojos de los que cuelgan cadenas. Parece que llora."
+  ],
+  [
+   "El precio",
+   "El petróleo estaba en lo más alto en cuatro años y la revista dijo que todavía faltaba."
+  ],
+  [
+   "El mensaje",
+   "La teoría sería esta: los que saben ya estaban llorando y el mercado seguía soñando. O al revés: publicaron el susto cuando los que compraron barato necesitaban a quién venderle."
+  ]
+ ],
+ "otra_cara": [
+  "Para ser justos: la revista mostró sus razones. Ormuz estaba cerrado, faltaba petróleo de verdad y los mercados casi siempre calculan mal las guerras.",
+  "Y las «lágrimas» son la forma de cualquier barco. Todos tienen dos huecos y dos cadenas. El ilustrador puso el resto, o lo pusimos nosotros."
+ ],
+ "fuentes": [
+  [
+   "La revista sobre el petróleo",
+   "https://x.com/TheEconomist/status/2050565981345382647"
+  ],
+  [
+   "Lo que tendría que pasar para que baje",
+   "https://www.threads.com/@theeconomist/post/DXwwFkklD2h/if-the-oil-supply-shock-is-to-be-reversed-traders-must-believe-three-things-are"
+  ],
+  [
+   "La portada vista desde Rusia",
+   "https://www.mn.ru/smart/neftyanoj-tanker-v-la-la-lende-chto-budet-s-czenami-na-neft-po-prognozam-the-economist"
+  ]
+ ]
+}

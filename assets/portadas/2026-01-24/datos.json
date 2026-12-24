@@ -1,0 +1,339 @@
+{
+ "id": "2026-01-24",
+ "titulo": "El que se montó en el oso",
+ "edicion": "Edición semanal",
+ "fecha": "24 al 30 de enero de 2026",
+ "imagen": "/assets/portadas/2026-01-24/portada.webp",
+ "ancho": 600,
+ "alto": 801,
+ "entrada": "Un hombre sin camisa, montado en un oso polar. La revista no le puso título.",
+ "pistas": [
+  {
+   "id": "jinete",
+   "nombre": "El hombre sin camisa",
+   "zona": [
+    0.4967,
+    0.3496,
+    0.1067,
+    0.0949
+   ],
+   "ve": "Trump va sin camisa, montado encima de un oso polar.",
+   "oficial": "Copia un chiste de internet, donde Putin sale sin camisa montado en un oso.",
+   "fuente": "probable",
+   "teoria": "Le pusieron el cuerpo del chiste de otro. A Putin lo dibujan así para burlarse de su fuerza. Este va igualito, solo cambió el color del oso.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.55,
+    0.3745
+   ],
+   "recorte": [
+    0.4967,
+    0.3496,
+    0.1267
+   ]
+  },
+  {
+   "id": "oso",
+   "nombre": "El oso polar",
+   "zona": [
+    0.5167,
+    0.6492,
+    0.1833,
+    0.1498
+   ],
+   "ve": "El oso es enorme y blanco. Es el animal del Ártico.",
+   "oficial": "Representa a Groenlandia. En esos días Trump insistía en quedarse con ella.",
+   "fuente": "probable",
+   "teoria": "El oso polar está en el escudo de Groenlandia. No va montado en un animal cualquiera: va sentado encima de un país.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.5167,
+    0.6991
+   ],
+   "recorte": [
+    0.5,
+    0.5868,
+    0.1833
+   ]
+  },
+  {
+   "id": "boca",
+   "nombre": "Los dientes",
+   "zona": [
+    0.4367,
+    0.5119,
+    0.0533,
+    0.0325
+   ],
+   "ve": "El oso tiene la boca abierta y muestra los dientes.",
+   "oficial": "Es un animal salvaje.",
+   "fuente": "probable",
+   "teoria": "Los dientes están abajo y él va arriba, donde no los ve. Está tranquilo porque cree que manda. Nadie doma un oso polar. Uno se baja cuando el oso quiere.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.43,
+    0.5218
+   ]
+  },
+  {
+   "id": "manos",
+   "nombre": "Las manos escondidas",
+   "zona": [
+    0.4967,
+    0.4644,
+    0.1,
+    0.03
+   ],
+   "ve": "Las manos no se le ven. Le quedan detrás de la cabeza del oso.",
+   "oficial": "El oso las tapa.",
+   "fuente": "probable",
+   "teoria": "No hay riendas, ni silla, ni cuerda. No tiene de dónde agarrarse, y te lo escondieron.",
+   "sospecha": 4,
+   "clave": true,
+   "punto": [
+    0.6033,
+    0.4569
+   ]
+  },
+  {
+   "id": "zapatos",
+   "nombre": "Los zapatos de oficina",
+   "zona": [
+    0.305,
+    0.6392,
+    0.0433,
+    0.025
+   ],
+   "ve": "Va sin camisa, pero lleva pantalón de traje y zapatos negros brillantes.",
+   "oficial": "Es la mitad del uniforme de un presidente.",
+   "fuente": "probable",
+   "teoria": "La mitad de arriba es un vaquero. La mitad de abajo sigue en la oficina. Eso no es un guerrero, es un señor jugando a serlo.",
+   "sospecha": 4,
+   "punto": [
+    0.2933,
+    0.6442
+   ],
+   "recorte": [
+    0.31,
+    0.6342,
+    0.0567
+   ]
+  },
+  {
+   "id": "cara",
+   "nombre": "La cara seria",
+   "zona": [
+    0.4967,
+    0.2971,
+    0.0467,
+    0.03
+   ],
+   "ve": "Mira fijo a la cámara, muy serio.",
+   "oficial": "No encontré una explicación para este detalle.",
+   "fuente": "sin",
+   "teoria": "La escena es de risa y él no se ríe. Los que salen en un meme casi nunca saben que están en un meme.",
+   "sospecha": 3,
+   "punto": [
+    0.4967,
+    0.2772
+   ]
+  },
+  {
+   "id": "rojo",
+   "nombre": "Todo rojo",
+   "zona": [
+    0.15,
+    0.437,
+    0.1067,
+    0.1498
+   ],
+   "ve": "El fondo es rojo de lado a lado, igual que el cuadro con el nombre de la revista.",
+   "oficial": "No encontré una explicación para este detalle.",
+   "fuente": "sin",
+   "teoria": "No hay hielo, ni nieve, ni mar. Quitaron el lugar. Se están peleando por una tierra y en la portada no aparece la tierra, solo el color de una alarma.",
+   "sospecha": 4,
+   "clave": true,
+   "punto": [
+    0.1333,
+    0.437
+   ],
+   "recorte": [
+    0.1333,
+    0.437,
+    0.1
+   ]
+  },
+  {
+   "id": "sinletras",
+   "nombre": "Sin título",
+   "zona": [
+    0.5,
+    0.9176,
+    0.2167,
+    0.0375
+   ],
+   "ve": "No hay ni una palabra al lado del dibujo.",
+   "oficial": "A veces la revista deja que la imagen hable sola.",
+   "fuente": "probable",
+   "teoria": "Casi todas las portadas de este año traen su frase. Esta no. Cuando los que viven de escribir se quedan callados, algo quieren que digas tú.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.5,
+    0.9301
+   ],
+   "recorte": [
+    0.5,
+    0.9238,
+    0.1
+   ]
+  },
+  {
+   "id": "sombra",
+   "nombre": "La sombra",
+   "zona": [
+    0.7833,
+    0.8677,
+    0.1333,
+    0.0225
+   ],
+   "ve": "La sombra se estira hacia la derecha.",
+   "oficial": "Es la luz de la foto.",
+   "fuente": "probable",
+   "teoria": "En la sombra no se distingue al jinete. Queda solo la mancha del oso. Cuando esto pase, lo que va a quedar es el animal.",
+   "sospecha": 2,
+   "punto": [
+    0.8333,
+    0.8677
+   ],
+   "recorte": [
+    0.7333,
+    0.8614,
+    0.1
+   ]
+  },
+  {
+   "id": "minneapolis",
+   "nombre": "Lo que pasó en Minneapolis",
+   "zona": [
+    0.6558,
+    0.0549,
+    0.1558,
+    0.02
+   ],
+   "ve": "El primer titular: «The meaning of Minneapolis»: lo que significa Minneapolis.",
+   "oficial": "Habla de las muertes en los operativos de inmigración.",
+   "fuente": "titular",
+   "teoria": "Una semana después ese renglón se volvió la portada completa. Cuando algo sube de renglón a portada, es que afuera también subió.",
+   "sospecha": 4,
+   "punto": [
+    0.8217,
+    0.0549
+   ],
+   "recorte": [
+    0.61,
+    0.0549,
+    0.09
+   ]
+  },
+  {
+   "id": "india",
+   "nombre": "La India se anima",
+   "zona": [
+    0.6083,
+    0.0874,
+    0.1083,
+    0.02
+   ],
+   "ve": "El segundo: «India finds its mojo»: la India encuentra su chispa.",
+   "oficial": "Un artículo sobre la economía de la India.",
+   "fuente": "titular",
+   "teoria": "Unos juegan con osos y otros se ponen a trabajar.",
+   "sospecha": 2,
+   "punto": [
+    0.7267,
+    0.0874
+   ],
+   "recorte": [
+    0.6083,
+    0.0874,
+    0.09
+   ]
+  }
+ ],
+ "hilos": [
+  {
+   "id": "disfraz",
+   "nombre": "El disfraz",
+   "ids": [
+    "jinete",
+    "zapatos",
+    "cara"
+   ],
+   "texto": "Arriba un vaquero, abajo un oficinista y una cara que no se ríe."
+  },
+  {
+   "id": "peligro",
+   "nombre": "El que manda es el de abajo",
+   "ids": [
+    "oso",
+    "boca",
+    "manos"
+   ],
+   "texto": "Un país con dientes y un jinete sin riendas."
+  },
+  {
+   "id": "falta",
+   "nombre": "Lo que quitaron",
+   "ids": [
+    "rojo",
+    "sinletras",
+    "sombra"
+   ],
+   "texto": "No hay hielo ni hay título. Solo un color de alarma."
+  }
+ ],
+ "teoria": [
+  [
+   "El chiste",
+   "Es la misma foto que internet le inventó a Putin. Le cambiaron la cabeza y el oso."
+  ],
+  [
+   "El animal",
+   "El oso polar está en el escudo de Groenlandia. Está debajo, y muestra los dientes."
+  ],
+  [
+   "El silencio",
+   "No hay título. Solo el color rojo."
+  ],
+  [
+   "El mensaje",
+   "La teoría sería esta: la revista cree que los dos hombres del oso son el mismo personaje. No lo escribió. Lo dibujó y te dejó llegar solo."
+  ]
+ ],
+ "otra_cara": [
+  "Para ser justos: esos días, en Davos, Trump dijo que no iba a usar la fuerza ni los aranceles para quedarse con Groenlandia. La portada es una burla, no una noticia.",
+  "Parecerse a Putin en un chiste no demuestra nada entre los dos. La revista quería que los países amigos se prepararan para estar solos, y lo dijo adentro con todas las letras."
+ ],
+ "fuentes": [
+  [
+   "La portada explicada",
+   "https://www.thestandard.com.hk/world/article/322406/Economist-cover-depicts-Trump-riding-polar-bear-warns-allies-to-prepare-for-isolation"
+  ],
+  [
+   "Lo que se dijo de la portada",
+   "https://www.thelondoneconomic.com/news/the-economist-roasts-trump-with-latest-front-cover-402577/"
+  ],
+  [
+   "El meme de Putin",
+   "https://charter97.org/en/news/2026/1/22/670898/"
+  ],
+  [
+   "El escudo de Groenlandia",
+   "https://en.wikipedia.org/wiki/Coat_of_arms_of_Greenland"
+  ]
+ ]
+}

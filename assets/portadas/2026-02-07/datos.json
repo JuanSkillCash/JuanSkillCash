@@ -1,0 +1,322 @@
+{
+ "id": "2026-02-07",
+ "titulo": "La serpiente verde",
+ "edicion": "Edición semanal",
+ "fecha": "7 al 13 de febrero de 2026",
+ "imagen": "/assets/portadas/2026-02-07/portada.webp",
+ "ancho": 600,
+ "alto": 801,
+ "entrada": "El dólar es una serpiente y no se le ve la cola. Mira bien la forma que hace con el cuerpo.",
+ "pistas": [
+  {
+   "id": "titular",
+   "nombre": "El dólar peligroso",
+   "zona": [
+    0.2017,
+    0.5056,
+    0.1633,
+    0.0674
+   ],
+   "ve": "«The dangerous dollar»: el dólar peligroso.",
+   "oficial": "Desde enero de 2025 el dólar había perdido cerca de una décima parte de su valor. La revista advierte que podía seguir.",
+   "fuente": "titular",
+   "teoria": "Siempre nos dijeron que el dólar era el lugar seguro. Aquí no escribieron «débil» ni «barato». Escribieron «peligroso».",
+   "sospecha": 5,
+   "mercado": "Cuando el dólar baja, lo que se compra con dólares sube: oro, materias primas y muchas veces Bitcoin. A veces no sube la cosa, baja la regla con la que la mides.",
+   "clave": true,
+   "punto": [
+    0.3167,
+    0.4794
+   ]
+  },
+  {
+   "id": "lengua",
+   "nombre": "La lengua",
+   "zona": [
+    0.5067,
+    0.2684,
+    0.05,
+    0.0375
+   ],
+   "ve": "La serpiente saca una lengua negra partida en dos.",
+   "oficial": "Es un gesto normal de las serpientes.",
+   "fuente": "probable",
+   "teoria": "Hablar con lengua de serpiente es decir dos cosas a la vez. Unos dicen que quieren un dólar fuerte y hacen todo para que baje.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.5067,
+    0.2572
+   ]
+  },
+  {
+   "id": "ojos",
+   "nombre": "Los ojos a los lados",
+   "zona": [
+    0.4983,
+    0.3558,
+    0.0733,
+    0.0275
+   ],
+   "ve": "Tiene los ojos a los lados de la cabeza, no al frente.",
+   "oficial": "Así son las serpientes vistas desde arriba.",
+   "fuente": "probable",
+   "teoria": "Mira para todas partes al mismo tiempo. Nadie se le puede acercar sin que lo vea. El que manda en la plata del mundo también ve por dónde va cada peso.",
+   "sospecha": 3,
+   "punto": [
+    0.4467,
+    0.362
+   ],
+   "recorte": [
+    0.4983,
+    0.3558,
+    0.0667
+   ]
+  },
+  {
+   "id": "signo",
+   "nombre": "El signo en la cabeza",
+   "zona": [
+    0.4983,
+    0.4057,
+    0.06,
+    0.0375
+   ],
+   "ve": "En la cabeza tiene marcado el signo del dólar.",
+   "oficial": "La serpiente es el dólar.",
+   "fuente": "probable",
+   "teoria": "Lo lleva en la frente, como una corona. La cobra de los faraones también iba en la frente: era la marca del que mandaba.",
+   "sospecha": 4,
+   "clave": true,
+   "punto": [
+    0.52,
+    0.4245
+   ]
+  },
+  {
+   "id": "escamas",
+   "nombre": "Las manchas",
+   "zona": [
+    0.3583,
+    0.6367,
+    0.1,
+    0.0624
+   ],
+   "ve": "Las manchas de la piel son signos de dólar, uno detrás del otro.",
+   "oficial": "El dibujo juega con los dibujos de la piel de una serpiente.",
+   "fuente": "probable",
+   "teoria": "Los colores fuertes en la piel son un aviso: «no me toques, tengo veneno». El aviso estuvo siempre a la vista. Lo confundimos con adorno.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.3417,
+    0.6492
+   ]
+  },
+  {
+   "id": "verde",
+   "nombre": "El verde",
+   "zona": [
+    0.5,
+    0.5368,
+    0.0667,
+    0.0624
+   ],
+   "ve": "La serpiente es del verde de los billetes.",
+   "oficial": "Es el color de los dólares.",
+   "fuente": "probable",
+   "teoria": "Verde como el pasto. Así cazan las serpientes: uno cree que está pisando el prado y está pisando otra cosa.",
+   "sospecha": 3,
+   "punto": [
+    0.5,
+    0.5368
+   ]
+  },
+  {
+   "id": "curva",
+   "nombre": "La vuelta",
+   "zona": [
+    0.8,
+    0.8365,
+    0.1333,
+    0.1124
+   ],
+   "ve": "El cuerpo da una curva grande y vuelve sobre sí mismo.",
+   "oficial": "Es la forma del animal.",
+   "fuente": "probable",
+   "teoria": "Mira la forma completa: va y vuelve, como una letra S. Es la misma del signo del dólar. La serpiente entera es el símbolo. Solo falta la raya.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.8833,
+    0.8614
+   ],
+   "recorte": [
+    0.8,
+    0.8365,
+    0.14
+   ]
+  },
+  {
+   "id": "cola",
+   "nombre": "La cola que no se ve",
+   "zona": [
+    0.4,
+    0.9613,
+    0.15,
+    0.035
+   ],
+   "ve": "El cuerpo se sale por debajo de la página. No se ve dónde termina.",
+   "oficial": "No encontré una explicación para este detalle.",
+   "fuente": "sin",
+   "teoria": "Nadie sabe qué tan larga es. Tampoco se sabe con exactitud cuántos dólares hay regados por el mundo. La parte que no muestran es la más grande.",
+   "sospecha": 4,
+   "clave": true,
+   "punto": [
+    0.4,
+    0.9638
+   ],
+   "recorte": [
+    0.4,
+    0.9363,
+    0.0833
+   ]
+  },
+  {
+   "id": "sombra",
+   "nombre": "El fondo vacío",
+   "zona": [
+    0.2167,
+    0.774,
+    0.0667,
+    0.0749
+   ],
+   "ve": "Está sola, sobre un fondo claro y limpio.",
+   "oficial": "No encontré una explicación para este detalle.",
+   "fuente": "sin",
+   "teoria": "No hay presa ni hay víctima. Está mirando hacia arriba, hacia los titulares. O la presa está del otro lado, sosteniendo la revista.",
+   "sospecha": 4,
+   "punto": [
+    0.1667,
+    0.799
+   ],
+   "recorte": [
+    0.1833,
+    0.774,
+    0.09
+   ]
+  },
+  {
+   "id": "musk",
+   "nombre": "Inteligencia en el cielo",
+   "zona": [
+    0.6117,
+    0.0549,
+    0.1117,
+    0.02
+   ],
+   "ve": "El primer titular: «Musk’s AI in the sky»: la inteligencia artificial de Musk en el cielo.",
+   "oficial": "Musk quería poner en el espacio los computadores de la inteligencia artificial.",
+   "fuente": "titular",
+   "teoria": "Allá arriba no hay vecinos, ni policía, ni alcalde que apague la luz. Se dice como una idea de ahorro de energía.",
+   "sospecha": 4,
+   "punto": [
+    0.7333,
+    0.0549
+   ],
+   "recorte": [
+    0.6117,
+    0.0549,
+    0.09
+   ]
+  },
+  {
+   "id": "nuclear",
+   "nombre": "Otra realidad nuclear",
+   "zona": [
+    0.6175,
+    0.1199,
+    0.1175,
+    0.02
+   ],
+   "ve": "El tercero: «A new nuclear reality»: una nueva realidad nuclear.",
+   "oficial": "El 5 de febrero se acabó el último acuerdo entre Estados Unidos y Rusia que ponía un límite a esas bombas.",
+   "fuente": "titular",
+   "teoria": "Se acabó el último papel que ponía un tope y ocupó un renglón. La portada se la dieron al dólar.",
+   "sospecha": 5,
+   "punto": [
+    0.745,
+    0.1199
+   ],
+   "recorte": [
+    0.61,
+    0.1199,
+    0.09
+   ]
+  }
+ ],
+ "hilos": [
+  {
+   "id": "veneno",
+   "nombre": "El aviso en la piel",
+   "ids": [
+    "escamas",
+    "titular",
+    "signo"
+   ],
+   "texto": "Las manchas eran una advertencia y estuvieron siempre a la vista."
+  },
+  {
+   "id": "forma",
+   "nombre": "El símbolo completo",
+   "ids": [
+    "curva",
+    "cola",
+    "signo"
+   ],
+   "texto": "El cuerpo hace la S del dólar y no se ve dónde termina."
+  },
+  {
+   "id": "presa",
+   "nombre": "¿Y la presa?",
+   "ids": [
+    "sombra",
+    "ojos",
+    "lengua"
+   ],
+   "texto": "Está sola, mira para todos lados y tiene la lengua afuera."
+  }
+ ],
+ "teoria": [
+  [
+   "La piel",
+   "Las manchas son signos de dólar. En la naturaleza una piel así quiere decir veneno."
+  ],
+  [
+   "La forma",
+   "El cuerpo se dobla como una S. Es el símbolo del dólar sin la raya."
+  ],
+  [
+   "Lo que no se ve",
+   "La cola se sale de la página. No sabemos qué tan larga es."
+  ],
+  [
+   "El mensaje",
+   "La teoría sería esta: el refugio era la trampa. El mundo entero guardó sus ahorros dentro de una serpiente y ahora la serpiente está despertando."
+  ]
+ ],
+ "otra_cara": [
+  "Para ser justos: que el dólar baje un 10 % ya ha pasado muchas veces y después ha vuelto a subir. Sigue siendo la moneda que más se usa en el mundo.",
+  "La piel con signos de dólar es un juego de dibujo. Que el cuerpo haga una S puede ser simplemente porque las serpientes se doblan así."
+ ],
+ "fuentes": [
+  [
+   "Lo que traía la edición",
+   "https://boomers-daily.com/2026/02/05/the-economist-magazine-february-7-2026-preview/"
+  ],
+  [
+   "El fin del acuerdo nuclear",
+   "https://www.nti.org/analysis/articles/the-end-of-new-start-from-limits-to-looming-risks/"
+  ]
+ ]
+}

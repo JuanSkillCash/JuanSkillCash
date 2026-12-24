@@ -1,0 +1,290 @@
+{
+ "id": "2026-03-28",
+ "titulo": "El mundo en un puño",
+ "edicion": "Edición semanal",
+ "fecha": "28 de marzo al 3 de abril de 2026",
+ "imagen": "/assets/portadas/2026-03-28/portada.webp",
+ "ancho": 600,
+ "alto": 801,
+ "entrada": "Una mano exprime el mapa del mundo como un trapo. Tiene anillo, pero no tiene dueño.",
+ "pistas": [
+  {
+   "id": "titular",
+   "nombre": "Ventaja para Irán",
+   "zona": [
+    0.1717,
+    0.4994,
+    0.1333,
+    0.0499
+   ],
+   "ve": "«Advantage Iran»: ventaja para Irán. Así cantan los puntos en el tenis.",
+   "oficial": "Tras un mes de bombardeos, la revista creía que Irán estaba saliendo mejor de lo esperado, porque controlaba el paso del petróleo por Ormuz.",
+   "fuente": "titular",
+   "teoria": "En el tenis «ventaja» no es ganar. Es estar a un punto. La revista lo puso como si la guerra fuera un partido y ella llevara el marcador.",
+   "sospecha": 4,
+   "clave": true,
+   "punto": [
+    0.2933,
+    0.4794
+   ]
+  },
+  {
+   "id": "punio",
+   "nombre": "El puño",
+   "zona": [
+    0.4833,
+    0.4869,
+    0.1533,
+    0.1248
+   ],
+   "ve": "Una mano cerrada aprieta un mapa del mundo como si fuera un trapo.",
+   "oficial": "El que controla Ormuz le aprieta el cuello a la economía de todos.",
+   "fuente": "probable",
+   "teoria": "No está golpeando a nadie, está apretando. Así se ahorca y así se exprime. La cintura del mapa es delgadita, igual que el estrecho en un mapa de verdad.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.55,
+    0.4245
+   ]
+  },
+  {
+   "id": "anillo",
+   "nombre": "El anillo",
+   "zona": [
+    0.4983,
+    0.5368,
+    0.0367,
+    0.0375
+   ],
+   "ve": "Lleva un anillo de plata con la bandera de Irán.",
+   "oficial": "Sirve para saber de quién es la mano.",
+   "fuente": "probable",
+   "teoria": "Los anillos con sello eran la firma de los reyes. Lo que se cerraba con ese anillo no lo abría nadie más. El mundo quedó sellado.",
+   "sospecha": 4,
+   "clave": true,
+   "punto": [
+    0.52,
+    0.5593
+   ]
+  },
+  {
+   "id": "mapa",
+   "nombre": "El mapa arrugado",
+   "zona": [
+    0.5,
+    0.824,
+    0.3167,
+    0.1248
+   ],
+   "ve": "Abajo cae el resto del mapa: mares, islas y costas, todos doblados.",
+   "oficial": "Es el mundo entero sufriendo por un solo punto.",
+   "fuente": "probable",
+   "teoria": "Las fronteras quedaron unas encima de otras. Los países que no pelean también están arrugados. Nadie salió liso.",
+   "sospecha": 4,
+   "clave": true,
+   "punto": [
+    0.5,
+    0.8614
+   ],
+   "recorte": [
+    0.5,
+    0.824,
+    0.15
+   ]
+  },
+  {
+   "id": "arriba",
+   "nombre": "La parte de arriba",
+   "zona": [
+    0.5333,
+    0.2934,
+    0.2,
+    0.0549
+   ],
+   "ve": "Por encima del puño también sale mapa.",
+   "oficial": "Es el mismo mapa, apretado en la mitad.",
+   "fuente": "probable",
+   "teoria": "El mundo quedó partido en dos: los de arriba y los de abajo, y en la mitad una mano. Para pasar de un lado al otro hay que pedirle permiso.",
+   "sospecha": 4
+  },
+  {
+   "id": "grados",
+   "nombre": "Los numeritos del borde",
+   "zona": [
+    0.7967,
+    0.6742,
+    0.1,
+    0.0325
+   ],
+   "ve": "En el borde del mapa se leen números: son los grados que se usan para ubicarse en el mar.",
+   "oficial": "Los mapas viejos los traen en la orilla.",
+   "fuente": "probable",
+   "teoria": "Son las coordenadas para que un barco no se pierda. Quedaron dobladas. Ese mes los barcos sabían el camino y no podían pasar.",
+   "sospecha": 3,
+   "punto": [
+    0.81,
+    0.6891
+   ]
+  },
+  {
+   "id": "negro",
+   "nombre": "El fondo negro",
+   "zona": [
+    0.8167,
+    0.4994,
+    0.1333,
+    0.0874
+   ],
+   "ve": "Detrás de la mano no hay nada, todo es negro.",
+   "oficial": "No encontré una explicación para este detalle.",
+   "fuente": "sin",
+   "teoria": "No hay cuerpo ni cara. Ese mes Irán estrenaba líder supremo y no había salido en público ni una vez. Una mano que manda y un dueño que no se deja ver.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.8333,
+    0.4994
+   ],
+   "recorte": [
+    0.6833,
+    0.4994,
+    0.1167
+   ]
+  },
+  {
+   "id": "energia",
+   "nombre": "Regalar plata para la luz",
+   "zona": [
+    0.6908,
+    0.0549,
+    0.1908,
+    0.02
+   ],
+   "ve": "El primer titular: «Why energy bail-outs are a bad idea»: por qué es mala idea que el gobierno pague la energía.",
+   "oficial": "Varios países querían ayudar a la gente con las cuentas.",
+   "fuente": "titular",
+   "teoria": "Primero te cuentan que una mano aprieta el mundo. Luego, que mejor no te ayuden a pagar la cuenta. Las dos cosas en la misma página.",
+   "sospecha": 4,
+   "punto": [
+    0.8917,
+    0.0549
+   ],
+   "recorte": [
+    0.61,
+    0.0549,
+    0.09
+   ]
+  },
+  {
+   "id": "china",
+   "nombre": "El que estaba ocupado en otra cosa",
+   "zona": [
+    0.6492,
+    0.0874,
+    0.1492,
+    0.02
+   ],
+   "ve": "El segundo: «China’s winning AI strategy», la estrategia ganadora de China en inteligencia artificial.",
+   "oficial": "Un artículo sobre cómo China usa la inteligencia artificial.",
+   "fuente": "titular",
+   "teoria": "Unos estaban metidos en la guerra y otro estaba ganando la carrera. Escribieron «ganadora», no «posible».",
+   "sospecha": 4,
+   "punto": [
+    0.8083,
+    0.0874
+   ],
+   "recorte": [
+    0.61,
+    0.0874,
+    0.09
+   ]
+  },
+  {
+   "id": "musica",
+   "nombre": "La música y el cerebro",
+   "zona": [
+    0.6908,
+    0.1523,
+    0.1908,
+    0.02
+   ],
+   "ve": "El último: «How playing music boosts the brain»: cómo tocar música le ayuda al cerebro.",
+   "oficial": "Un artículo de ciencia.",
+   "fuente": "titular",
+   "teoria": "Siempre ponen uno amable al final. Es el dulce después del jarabe.",
+   "sospecha": 2,
+   "punto": [
+    0.8917,
+    0.1523
+   ],
+   "recorte": [
+    0.61,
+    0.1523,
+    0.09
+   ]
+  }
+ ],
+ "hilos": [
+  {
+   "id": "cuello",
+   "nombre": "El cuello del mundo",
+   "ids": [
+    "punio",
+    "arriba",
+    "mapa"
+   ],
+   "texto": "Un estrecho delgadito en la mitad y el mundo colgando de los dos lados."
+  },
+  {
+   "id": "duenio",
+   "nombre": "¿De quién es la mano?",
+   "ids": [
+    "anillo",
+    "negro",
+    "titular"
+   ],
+   "texto": "Se ve un sello y no se ve una cara."
+  }
+ ],
+ "teoria": [
+  [
+   "La mano",
+   "Aprieta el mapa por la mitad. En el mundo de verdad ese punto es Ormuz, por donde pasaba una quinta parte del petróleo y el gas."
+  ],
+  [
+   "El sello",
+   "El anillo dice de qué país es. No dice de quién."
+  ],
+  [
+   "El fondo",
+   "No hay cuerpo ni cara, solo negro. El líder nuevo llevaba tres semanas en el cargo y nadie lo había visto en público."
+  ],
+  [
+   "El mensaje",
+   "La teoría sería esta: la revista contó que se puede perder una guerra a bombazos y ganarla apretando un solo punto. Y que el que tiene la mano ahí no necesita mostrarse."
+  ]
+ ],
+ "otra_cara": [
+  "Para ser justos: Ormuz se veía desde el primer día. Era lo primero que decía cualquier analista de petróleo, no un secreto.",
+  "El fondo negro es para que la mano resalte. Es lo más común en una foto de estudio. Lo del dueño escondido lo pusimos nosotros."
+ ],
+ "fuentes": [
+  [
+   "«Ventaja para Irán», según la revista",
+   "https://en.yenisafak.com/world/the-economist-declares-advantage-iran-as-us-israel-war-enters-fifth-week-3716357"
+  ],
+  [
+   "¿Sigue siendo válida esta portada?",
+   "https://www.milligazette.com/news/8-international/34231-is-the-economist-cover-still-valid-advantage-iran/"
+  ],
+  [
+   "El líder que nadie ve",
+   "https://www.businesstoday.in/amp/world/story/no-public-appearance-yet-doubts-grow-over-irans-supreme-leader-mojtaba-khamenei-who-is-really-running-iran-521739-2026-03-22"
+  ],
+  [
+   "Ormuz y el precio del petróleo",
+   "https://www.bnnbloomberg.ca/markets/oil/2026/03/19/brent-crude-briefly-tops-us119-per-barrel-before-pulling-back-and-stocks-sink-worldwide/"
+  ]
+ ]
+}

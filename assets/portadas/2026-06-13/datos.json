@@ -1,0 +1,336 @@
+{
+ "id": "2026-06-13",
+ "titulo": "La final escondida",
+ "edicion": "Edición semanal",
+ "fecha": "13 al 19 de junio de 2026",
+ "imagen": "/assets/portadas/2026-06-13/portada.webp",
+ "ancho": 600,
+ "alto": 801,
+ "entrada": "Cinco hinchas, un balón olvidado y una camiseta roja sin escudo. Esta salió cinco semanas antes de la final.",
+ "pistas": [
+  {
+   "id": "sinescudo",
+   "nombre": "El de rojo, sin escudo",
+   "zona": [
+    0.2083,
+    0.2684,
+    0.1133,
+    0.1024
+   ],
+   "ve": "El de arriba a la izquierda tiene una camiseta roja. Es el único sin escudo: no se sabe de qué país es.",
+   "oficial": "No encontré una explicación para este detalle.",
+   "fuente": "sin",
+   "teoria": "España juega de rojo. Y España ganó el Mundial cinco semanas después. Es el único al que le borraron el escudo. A los demás no hizo falta taparlos.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.2,
+    0.2772
+   ],
+   "recorte": [
+    0.2083,
+    0.2684,
+    0.1167
+   ]
+  },
+  {
+   "id": "argentina",
+   "nombre": "Argentina, a la misma altura",
+   "zona": [
+    0.8167,
+    0.2684,
+    0.1133,
+    0.1049
+   ],
+   "ve": "Arriba a la derecha hay uno con la camiseta de Argentina.",
+   "oficial": "Era la campeona del mundo.",
+   "fuente": "probable",
+   "teoria": "Los dos de arriba son el rojo y Argentina. La final del 19 de julio fue España contra Argentina. Los pusieron en la misma fila, uno en cada lado, como en una final.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.8067,
+    0.2672
+   ],
+   "recorte": [
+    0.8167,
+    0.2684,
+    0.1167
+   ]
+  },
+  {
+   "id": "estados",
+   "nombre": "El de la mitad",
+   "zona": [
+    0.495,
+    0.5368,
+    0.1267,
+    0.0949
+   ],
+   "ve": "En el centro está el de Estados Unidos. Se tapa la cara con el celular.",
+   "oficial": "Era uno de los tres países donde se jugó el Mundial.",
+   "fuente": "probable",
+   "teoria": "Todos los demás muestran la cara. El dueño de la casa se la tapó. Es el que está en el centro y es el que menos se deja ver.",
+   "sospecha": 4,
+   "clave": true,
+   "punto": [
+    0.495,
+    0.5493
+   ],
+   "recorte": [
+    0.495,
+    0.5368,
+    0.12
+   ]
+  },
+  {
+   "id": "brasil",
+   "nombre": "Brasil, abajo",
+   "zona": [
+    0.1667,
+    0.7116,
+    0.11,
+    0.0949
+   ],
+   "ve": "Abajo a la izquierda está Brasil.",
+   "oficial": "Es uno de los favoritos de siempre.",
+   "fuente": "probable",
+   "teoria": "A Brasil y a Alemania los pusieron abajo. Entre los dos tienen nueve copas. Ninguno llegó a la final.",
+   "sospecha": 4,
+   "recorte": [
+    0.1667,
+    0.7116,
+    0.12
+   ]
+  },
+  {
+   "id": "alemania",
+   "nombre": "Alemania, abajo",
+   "zona": [
+    0.8667,
+    0.6991,
+    0.11,
+    0.1049
+   ],
+   "ve": "Abajo a la derecha está Alemania.",
+   "oficial": "Es otra de las grandes.",
+   "fuente": "probable",
+   "teoria": "La camiseta blanca quedó en la esquina de abajo. En la portada, el que está abajo se fue temprano.",
+   "sospecha": 3,
+   "recorte": [
+    0.8667,
+    0.6991,
+    0.12
+   ]
+  },
+  {
+   "id": "balon",
+   "nombre": "El balón olvidado",
+   "zona": [
+    0.6617,
+    0.774,
+    0.0767,
+    0.0574
+   ],
+   "ve": "El balón está quieto en el pasto. Nadie lo mira.",
+   "oficial": "La revista dice que la diversión del mundo se está partiendo: cada quien ve lo suyo.",
+   "fuente": "titular",
+   "teoria": "Es un Mundial donde nadie está jugando. El balón quedó cerca del centro y ni una mano se estira. Ya no es un juego, es algo que se ve en una pantalla.",
+   "sospecha": 4,
+   "clave": true,
+   "punto": [
+    0.6617,
+    0.7865
+   ]
+  },
+  {
+   "id": "celulares",
+   "nombre": "Cinco pantallas",
+   "zona": [
+    0.5,
+    0.4644,
+    0.0833,
+    0.0424
+   ],
+   "ve": "Los cinco están acostados, con audífonos, mirando su celular.",
+   "oficial": "Es la idea de la portada: juntos, pero cada uno en su mundo.",
+   "fuente": "titular",
+   "teoria": "Están tan cerca que se podrían tocar. Ninguno sabe qué está viendo el otro. Tal vez cada uno está viendo un Mundial distinto.",
+   "sospecha": 4,
+   "punto": [
+    0.5,
+    0.4544
+   ],
+   "recorte": [
+    0.5,
+    0.4869,
+    0.1
+   ]
+  },
+  {
+   "id": "titular",
+   "nombre": "La paradoja",
+   "zona": [
+    0.5,
+    0.3096,
+    0.18,
+    0.0699
+   ],
+   "ve": "«A World Cup paradox»: la paradoja del Mundial.",
+   "oficial": "El fútbol une a todo el mundo, mientras la música, las series y las redes nos separan.",
+   "fuente": "titular",
+   "teoria": "La palabra que escogieron es «paradoja», no «fiesta». Una paradoja es algo que parece mentira y es verdad. Es la palabra perfecta para esconder un resultado.",
+   "sospecha": 4,
+   "punto": [
+    0.6567,
+    0.3446
+   ],
+   "recorte": [
+    0.5,
+    0.3096,
+    0.1733
+   ]
+  },
+  {
+   "id": "cable",
+   "nombre": "Los audífonos de cable",
+   "zona": [
+    0.8667,
+    0.3745,
+    0.0667,
+    0.0624
+   ],
+   "ve": "El de Argentina usa audífonos viejos, de cable.",
+   "oficial": "No encontré una explicación para este detalle.",
+   "fuente": "sin",
+   "teoria": "Es un detalle raro en una foto de jóvenes. Puede ser moda. También puede decir que él todavía está conectado a algo.",
+   "sospecha": 2,
+   "punto": [
+    0.8833,
+    0.397
+   ],
+   "recorte": [
+    0.8667,
+    0.3745,
+    0.08
+   ]
+  },
+  {
+   "id": "ia",
+   "nombre": "Cuando la IA se mejora sola",
+   "zona": [
+    0.645,
+    0.1199,
+    0.145,
+    0.0212
+   ],
+   "ve": "El tercer titular: «When AI can improve itself», cuando la inteligencia artificial pueda mejorarse a sí misma.",
+   "oficial": "Un artículo sobre máquinas que ayudan a hacer mejores máquinas.",
+   "fuente": "titular",
+   "teoria": "La noticia más importante de la semana quedó en letra pequeña, mientras todos miraban el fútbol. Pan y circo, en la misma página.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.8067,
+    0.1199
+   ],
+   "recorte": [
+    0.6033,
+    0.1199,
+    0.09
+   ]
+  },
+  {
+   "id": "iran",
+   "nombre": "La menos mala",
+   "zona": [
+    0.71,
+    0.0549,
+    0.2033,
+    0.0212
+   ],
+   "ve": "El primer titular: «Donald Trump’s least bad option in Iran», la opción menos mala.",
+   "oficial": "El acuerdo con Irán se anunció por esos mismos días.",
+   "fuente": "titular",
+   "teoria": "No dice la mejor, dice la menos mala. El acuerdo duró hasta el 8 de julio.",
+   "sospecha": 3,
+   "punto": [
+    0.9267,
+    0.0549
+   ],
+   "recorte": [
+    0.6067,
+    0.0549,
+    0.09
+   ]
+  }
+ ],
+ "hilos": [
+  {
+   "id": "final",
+   "nombre": "La final escondida",
+   "ids": [
+    "sinescudo",
+    "argentina",
+    "titular"
+   ],
+   "texto": "El de rojo sin escudo y Argentina, uno frente al otro, en la fila de arriba. Cinco semanas antes de la final."
+  },
+  {
+   "id": "abajo",
+   "nombre": "Los que se fueron",
+   "ids": [
+    "brasil",
+    "alemania"
+   ],
+   "texto": "Nueve copas entre los dos, y los dos en la fila de abajo."
+  },
+  {
+   "id": "circo",
+   "nombre": "Mientras miras el partido",
+   "ids": [
+    "ia",
+    "iran",
+    "celulares",
+    "balon"
+   ],
+   "texto": "Dos noticias enormes en letra pequeña, cinco pantallas y un balón quieto."
+  }
+ ],
+ "teoria": [
+  [
+   "La foto",
+   "Cinco jóvenes en una cancha, cada uno en su celular. Cuatro tienen el escudo de su país. Uno no."
+  ],
+  [
+   "La fila de arriba",
+   "El de rojo sin escudo y el de Argentina. La final fue España contra Argentina."
+  ],
+  [
+   "La fila de abajo",
+   "Brasil y Alemania, los dos gigantes que no llegaron."
+  ],
+  [
+   "El mensaje",
+   "La teoría sería esta: escondieron la final en la foto. No pusieron el escudo de España porque habría sido demasiado. Le quitaron el escudo al único que no podían mostrar."
+  ]
+ ],
+ "otra_cara": [
+  "Para ser justos: antes del Mundial, España y Argentina ya estaban entre las favoritas de todo el mundo. Escoger a los favoritos no es adivinar.",
+  "Además el de rojo podría ser de Portugal, Marruecos, Suiza o muchos más. Un medio de Perú escribió sobre esto antes de la final, así que la sospecha no la inventamos después."
+ ],
+ "fuentes": [
+  [
+   "La final",
+   "https://en.wikipedia.org/wiki/2026_FIFA_World_Cup_final"
+  ],
+  [
+   "El medio que lo notó antes de la final",
+   "https://www.notiperu.com.pe/economia/noticia-peru-the-economist-portada-mundialista-especula-equipo-podria-ser-campeon-20260619174907.html"
+  ],
+  [
+   "La paradoja del Mundial",
+   "https://www.sportspro.com/opinions/decision-makers/politics-and-governance/world-cup-paradox-why-sport-thrives-in-an-age-of-cultural-fragmentation/"
+  ]
+ ]
+}

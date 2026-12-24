@@ -1,0 +1,361 @@
+{
+ "id": "2026-08-15",
+ "titulo": "La rendija",
+ "edicion": "Edición semanal",
+ "fecha": "15 al 21 de agosto de 2026",
+ "imagen": "/assets/portadas/2026-08-15/portada.webp",
+ "ancho": 600,
+ "alto": 801,
+ "entrada": "Una mujer aparta la cortina para ver la luz. Mira la tela que tiene en la mano: el bordado tiene una forma conocida.",
+ "pistas": [
+  {
+   "id": "titular",
+   "nombre": "Adentro",
+   "zona": [
+    0.73,
+    0.7154,
+    0.1867,
+    0.0599
+   ],
+   "ve": "«Inside Afghanistan»: dentro de Afganistán. En rojo sobre la ropa negra.",
+   "oficial": "Un informe sobre los cinco años de gobierno talibán. Un periodista recorrió unos 1.000 kilómetros por el país.",
+   "fuente": "titular",
+   "teoria": "Dice «adentro», y la mujer está adentro mirando hacia afuera. Las letras rojas están escritas sobre su cuerpo. El título del país lo lleva puesto ella.",
+   "sospecha": 4,
+   "clave": true,
+   "punto": [
+    0.9333,
+    0.6991
+   ],
+   "recorte": [
+    0.73,
+    0.7154,
+    0.1867
+   ]
+  },
+  {
+   "id": "ojo",
+   "nombre": "El único pedazo de cara",
+   "zona": [
+    0.5433,
+    0.4082,
+    0.0667,
+    0.025
+   ],
+   "ve": "Todo está tapado menos una rendija. Por ahí se ve un ojo muy claro.",
+   "oficial": "Es la forma de vestir que se le exige a muchas mujeres en Afganistán.",
+   "fuente": "probable",
+   "teoria": "De toda la portada es el único punto donde alguien está vivo y mirando. Y no te mira a ti, mira la luz. En otras portadas los ojos nos buscan. Los de ella buscan la ventana.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.5867,
+    0.4295
+   ],
+   "recorte": [
+    0.5433,
+    0.4082,
+    0.0667
+   ]
+  },
+  {
+   "id": "mano",
+   "nombre": "La mano en la cortina",
+   "zona": [
+    0.41,
+    0.5568,
+    0.0733,
+    0.0599
+   ],
+   "ve": "Con la mano corre la cortina apenas lo necesario para ver.",
+   "oficial": "Está mirando por la ventana.",
+   "fuente": "probable",
+   "teoria": "No la abre, la aparta. Es el gesto del que quiere ver sin que lo vean. Unos centímetros de tela es todo el mundo que le queda.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.4367,
+    0.5868
+   ]
+  },
+  {
+   "id": "luz",
+   "nombre": "La luz está afuera",
+   "zona": [
+    0.1,
+    0.437,
+    0.0967,
+    0.2247
+   ],
+   "ve": "Toda la luz entra por la ventana. El cuarto y la ropa se hunden en lo negro.",
+   "oficial": "Es una foto con la luz de un solo lado.",
+   "fuente": "probable",
+   "teoria": "La portada está partida: a la izquierda blanco, a la derecha negro. La revista puso su nombre en rojo justo encima de la línea que los separa.",
+   "sospecha": 3
+  },
+  {
+   "id": "trato",
+   "nombre": "Lo que pide la revista",
+   "zona": [
+    0.7317,
+    0.8265,
+    0.1167,
+    0.0375
+   ],
+   "ve": "Abajo dice «un informe sobre cinco años de gobierno talibán».",
+   "oficial": "La revista llama horrible al régimen, pero dice que no se va a ir y que hay que hablar con él, porque ayudaría más de lo que daña.",
+   "fuente": "titular",
+   "teoria": "La foto te hace sentir dolor y el artículo te propone conversar con los que lo causan. Primero la emoción y después la petición. Es el orden que usa cualquiera que quiere convencer.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.8667,
+    0.829
+   ],
+   "recorte": [
+    0.7317,
+    0.8265,
+    0.1167
+   ]
+  },
+  {
+   "id": "fecha",
+   "nombre": "El día exacto",
+   "zona": [
+    0.5867,
+    0.1848,
+    0.08,
+    0.015
+   ],
+   "ve": "La edición empieza el 15 de agosto.",
+   "oficial": "Es el día en que los talibanes entraron a Kabul, en 2021.",
+   "fuente": "titular",
+   "teoria": "Cinco años justos. Los aniversarios sirven para recordar y también para pasar la página. ¿Cuál de las dos cosas están haciendo?",
+   "sospecha": 4,
+   "punto": [
+    0.6833,
+    0.1848
+   ],
+   "recorte": [
+    0.5867,
+    0.1848,
+    0.0833
+   ]
+  },
+  {
+   "id": "helice",
+   "nombre": "La cinta retorcida",
+   "zona": [
+    0.14,
+    0.8614,
+    0.14,
+    0.1199
+   ],
+   "ve": "El bordado de la cortina son cintas que se cruzan y se retuercen, una detrás de otra.",
+   "oficial": "Es el dibujo de la tela.",
+   "fuente": "probable",
+   "teoria": "Dos cintas que giran una sobre otra: así se dibuja el ADN. Y arriba, en la lista, el último titular habla de bebés diseñados. Están en la misma página y cuentan lo mismo: quién decide cómo va a ser una vida.",
+   "sospecha": 5,
+   "clave": true
+  },
+  {
+   "id": "bebes",
+   "nombre": "Bebés a la medida",
+   "zona": [
+    0.6733,
+    0.1523,
+    0.1667,
+    0.0212
+   ],
+   "ve": "El cuarto titular: «In praise of designer(-ish) babies», elogio de los bebés casi diseñados.",
+   "oficial": "La revista está a favor de escoger embriones más sanos.",
+   "fuente": "titular",
+   "teoria": "Lo llaman elogio. Dos meses después fue «nueva tecnología para tener hijos» y luego «la recesión del sexo». Tres titulares pequeños que casi nadie juntó.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.86,
+    0.1523
+   ],
+   "recorte": [
+    0.6033,
+    0.1523,
+    0.09
+   ]
+  },
+  {
+   "id": "venezuela",
+   "nombre": "La negociación de Venezuela",
+   "zona": [
+    0.6683,
+    0.0549,
+    0.1617,
+    0.0212
+   ],
+   "ve": "El primer titular: «Inside Venezuela’s negotiations», las negociaciones de Venezuela por dentro.",
+   "oficial": "Tras la captura de Maduro en enero, el gobierno interino y la oposición empezaron a negociar el regreso a la democracia.",
+   "fuente": "titular",
+   "teoria": "Usan la misma palabra que en el título grande: «inside». Adentro de Afganistán y adentro de Venezuela. En los dos casos, la pregunta es con quién se sienta uno a hablar.",
+   "sospecha": 4,
+   "mercado": "Venezuela tiene las reservas de petróleo más grandes del mundo. Un acuerdo ahí mueve el precio.",
+   "punto": [
+    0.8467,
+    0.0549
+   ],
+   "recorte": [
+    0.6,
+    0.0549,
+    0.09
+   ]
+  },
+  {
+   "id": "opep",
+   "nombre": "El nuevo cartel",
+   "zona": [
+    0.6567,
+    0.0874,
+    0.15,
+    0.0212
+   ],
+   "ve": "El segundo titular: «Why China is the new OPEC», por qué China es la nueva OPEP.",
+   "oficial": "La OPEP es el grupo de países que controla buena parte del petróleo.",
+   "fuente": "titular",
+   "teoria": "Antes mandaba el que tenía el petróleo. Ahora mandaría el que fabrica lo que lo reemplaza. Cambió el dueño de la llave, no la costumbre de tener una.",
+   "sospecha": 4,
+   "punto": [
+    0.8233,
+    0.0874
+   ],
+   "recorte": [
+    0.6,
+    0.0874,
+    0.0867
+   ]
+  },
+  {
+   "id": "bordado",
+   "nombre": "La flor que casi no se ve",
+   "zona": [
+    0.8983,
+    0.6841,
+    0.05,
+    0.0624
+   ],
+   "ve": "En la manga negra hay una flor bordada con punticos brillantes.",
+   "oficial": "Es un adorno de la ropa.",
+   "fuente": "probable",
+   "teoria": "Negro sobre negro, para que nadie la note. Alguien la cosió igual. Es la parte más pequeña de la foto y la más terca.",
+   "sospecha": 4,
+   "punto": [
+    0.9267,
+    0.6492
+   ],
+   "recorte": [
+    0.8983,
+    0.6742,
+    0.0733
+   ]
+  },
+  {
+   "id": "caridad",
+   "nombre": "Los generosos",
+   "zona": [
+    0.6533,
+    0.1199,
+    0.1467,
+    0.0212
+   ],
+   "ve": "El tercer titular: «Silicon Valley’s philanthropy», la caridad de los ricos de la tecnología.",
+   "oficial": "Un artículo sobre cómo regalan su dinero.",
+   "fuente": "titular",
+   "teoria": "Siete semanas después la portada fue el altruismo eficaz, y dos después la fundación de Musk. Este era el primer aviso.",
+   "sospecha": 3,
+   "punto": [
+    0.8167,
+    0.1199
+   ],
+   "recorte": [
+    0.5967,
+    0.1199,
+    0.0833
+   ]
+  }
+ ],
+ "hilos": [
+  {
+   "id": "rendija",
+   "nombre": "La rendija",
+   "ids": [
+    "mano",
+    "ojo",
+    "luz"
+   ],
+   "texto": "Una mano, un ojo y una franja de luz. Todo lo demás es tela."
+  },
+  {
+   "id": "vida",
+   "nombre": "¿Quién decide una vida?",
+   "ids": [
+    "helice",
+    "bebes",
+    "bordado"
+   ],
+   "texto": "Una cinta retorcida, un bebé a la medida y una flor que alguien cosió donde no se ve."
+  },
+  {
+   "id": "sentarse",
+   "nombre": "Con quién se habla",
+   "ids": [
+    "trato",
+    "venezuela",
+    "fecha"
+   ],
+   "texto": "Dos países, dos mesas y un aniversario."
+  },
+  {
+   "id": "llaves",
+   "nombre": "Los que tienen la llave",
+   "ids": [
+    "opep",
+    "caridad"
+   ],
+   "texto": "El que fabrica y el que regala. Los dos ponen condiciones."
+  }
+ ],
+ "teoria": [
+  [
+   "La foto",
+   "Una mano, una rendija y un ojo claro. Es una de las portadas más tristes del año, y no tiene ni una gota de sangre."
+  ],
+  [
+   "El aviso",
+   "Sale el día exacto en que se cumplen cinco años. El artículo pide sentarse a hablar con el gobierno que la encerró."
+  ],
+  [
+   "La cortina",
+   "El bordado parece una cadena de ADN y la lista de arriba celebra los bebés diseñados. En los dos lados del mundo alguien decide por el que no puede hablar."
+  ],
+  [
+   "El mensaje",
+   "La teoría sería esta: es una foto para despedirse. El mundo se está preparando para tratar con los talibanes como un gobierno más, y antes quiso mirar a la ventana una última vez."
+  ]
+ ],
+ "otra_cara": [
+  "Para ser justos: hablar con un gobierno no es aplaudirlo. Los que lo defienden dicen que aislarlo castiga sobre todo a la gente, y que esas mujeres necesitan escuelas y comida, no solo portadas.",
+  "El bordado de la cortina es un diseño común en muchas casas. Y la mujer es una persona real, no un símbolo. Lo que está mirando solo lo sabe ella."
+ ],
+ "fuentes": [
+  [
+   "Lo que propone la revista",
+   "https://shows.acast.com/theeconomisteditorspicks/episodes/democracies-must-engage-with-the-taliban"
+  ],
+  [
+   "El viaje por Afganistán",
+   "https://www.youtube.com/shorts/kT5CnPcdcs8"
+  ],
+  [
+   "La negociación en Venezuela",
+   "https://www.atlanticcouncil.org/dispatches/with-us-backing-a-democratic-breakthrough-in-venezuela-may-be-within-reach/"
+  ]
+ ]
+}

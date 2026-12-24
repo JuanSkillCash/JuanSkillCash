@@ -1,0 +1,326 @@
+{
+ "id": "2026-05-09",
+ "titulo": "Dos hombres y un precipicio",
+ "edicion": "Edición semanal",
+ "fecha": "9 al 15 de mayo de 2026",
+ "imagen": "/assets/portadas/2026-05-09/portada.webp",
+ "ancho": 600,
+ "alto": 801,
+ "entrada": "Trump y Xi se ofrecen la mano. Mira en qué están parados.",
+ "pistas": [
+  {
+   "id": "manos",
+   "nombre": "Las manos que no se tocan",
+   "zona": [
+    0.5,
+    0.3546,
+    0.0933,
+    0.03
+   ],
+   "ve": "Trump y Xi estiran la mano, pero no llegan a tocarse.",
+   "oficial": "Es por la reunión de los dos en Pekín, que fue el 14 y el 15 de mayo.",
+   "fuente": "titular",
+   "teoria": "Es la forma del cuadro más famoso del Vaticano, donde dos dedos casi se tocan. Ahí se estaba creando al hombre. Aquí no se sabe qué están creando.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.5,
+    0.3271
+   ],
+   "recorte": [
+    0.5,
+    0.3546,
+    0.09
+   ]
+  },
+  {
+   "id": "vacio",
+   "nombre": "El precipicio",
+   "zona": [
+    0.5,
+    0.5868,
+    0.0667,
+    0.0499
+   ],
+   "ve": "Entre los dos no hay piso.",
+   "oficial": "Es el espacio que los separa.",
+   "fuente": "probable",
+   "teoria": "Para darse la mano, uno de los dos tiene que dar un paso. Y el que dé el paso se cae.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.5,
+    0.6117
+   ],
+   "recorte": [
+    0.5,
+    0.5868,
+    0.1167
+   ]
+  },
+  {
+   "id": "trump",
+   "nombre": "Trump, sin cara",
+   "zona": [
+    0.33,
+    0.387,
+    0.1,
+    0.1498
+   ],
+   "ve": "Una silueta negra, sin ojos ni boca.",
+   "oficial": "Lo reconoces por el pelo y la corbata larga.",
+   "fuente": "probable",
+   "teoria": "Le quitaron todo y todavía sabes quién es. Eso ya no es una persona, es un logo.",
+   "sospecha": 2,
+   "punto": [
+    0.3267,
+    0.3121
+   ],
+   "recorte": [
+    0.33,
+    0.3121,
+    0.1333
+   ]
+  },
+  {
+   "id": "xi",
+   "nombre": "Xi, igual de negro",
+   "zona": [
+    0.67,
+    0.387,
+    0.1,
+    0.1498
+   ],
+   "ve": "El otro es Xi Jinping, también una sombra negra.",
+   "oficial": "Es la misma figura del otro lado.",
+   "fuente": "probable",
+   "teoria": "Tápales la cabeza. Son iguales: el mismo traje, el mismo color y el mismo gesto. La portada dice que se tienen desconfianza, y los dibujó con la misma tinta.",
+   "sospecha": 4,
+   "punto": [
+    0.6767,
+    0.3121
+   ],
+   "recorte": [
+    0.67,
+    0.3121,
+    0.1333
+   ]
+  },
+  {
+   "id": "aguila",
+   "nombre": "El águila",
+   "zona": [
+    0.1833,
+    0.6429,
+    0.1867,
+    0.1124
+   ],
+   "ve": "Trump está parado sobre la cabeza de un águila con el pico abierto.",
+   "oficial": "Es el símbolo de Estados Unidos.",
+   "fuente": "titular",
+   "teoria": "No va montado en ella, está parado en la punta del pico. Si el águila cierra la boca o voltea, se cae.",
+   "sospecha": 4,
+   "punto": [
+    0.1833,
+    0.6991
+   ]
+  },
+  {
+   "id": "ojoa",
+   "nombre": "El ojo del águila",
+   "zona": [
+    0.1583,
+    0.5868,
+    0.0767,
+    0.03
+   ],
+   "ve": "El ojo mira hacia el otro lado, con la ceja abajo.",
+   "oficial": "Es una cara de enojo.",
+   "fuente": "probable",
+   "teoria": "Arriba se ofrecen la mano. Abajo los animales se están gruñendo. ¿A cuál de los dos pisos le crees?",
+   "sospecha": 5,
+   "clave": true
+  },
+  {
+   "id": "dragon",
+   "nombre": "El dragón",
+   "zona": [
+    0.8,
+    0.6242,
+    0.1867,
+    0.1199
+   ],
+   "ve": "Xi está parado sobre la cabeza de un dragón que muestra los dientes.",
+   "oficial": "Es el símbolo de China.",
+   "fuente": "titular",
+   "teoria": "En Asia el dragón es de buena suerte. En Europa es el malo del cuento. Esta es una revista europea, y le puso colmillos.",
+   "sospecha": 4,
+   "punto": [
+    0.8333,
+    0.6991
+   ]
+  },
+  {
+   "id": "garras",
+   "nombre": "Los dedos del dragón",
+   "zona": [
+    0.6333,
+    0.8177,
+    0.09,
+    0.0499
+   ],
+   "ve": "De la quijada del dragón salen unas puntas que parecen dedos o llamas.",
+   "oficial": "No encontré una explicación para este detalle.",
+   "fuente": "sin",
+   "teoria": "Arriba hay una mano abierta que no llega. Abajo, otra que también se está abriendo. La primera es para saludar. La segunda, para agarrar.",
+   "sospecha": 4,
+   "clave": true,
+   "recorte": [
+    0.6333,
+    0.8177,
+    0.0933
+   ]
+  },
+  {
+   "id": "titular",
+   "nombre": "La cumbre de la sospecha",
+   "zona": [
+    0.4983,
+    0.4569,
+    0.1133,
+    0.0849
+   ],
+   "ve": "«The summit of suspicion»: la cumbre de la sospecha.",
+   "oficial": "La revista dice que tenerse miedo no es lo mismo que ponerse de acuerdo.",
+   "fuente": "titular",
+   "teoria": "«Summit» es reunión de presidentes y también la punta de una montaña. Los dos están en la punta. Y las letras quedaron justo encima del vacío.",
+   "sospecha": 4,
+   "punto": [
+    0.3867,
+    0.4644
+   ],
+   "recorte": [
+    0.4983,
+    0.4569,
+    0.1067
+   ]
+  },
+  {
+   "id": "bio",
+   "nombre": "La IA y las armas",
+   "zona": [
+    0.64,
+    0.1199,
+    0.14,
+    0.0212
+   ],
+   "ve": "El tercer titular: «Will AI arm bioterrorists?», ¿la IA va a armar a los bioterroristas?",
+   "oficial": "Habla de los riesgos de enseñarle demasiado a una máquina.",
+   "fuente": "titular",
+   "teoria": "Es una pregunta enorme en un renglón. En agosto preguntaron si las máquinas sienten. Aquí preguntaron si ayudan a matar. Primero el susto y después la lástima.",
+   "sospecha": 4,
+   "punto": [
+    0.7967,
+    0.1199
+   ],
+   "recorte": [
+    0.6033,
+    0.1199,
+    0.09
+   ]
+  },
+  {
+   "id": "carros",
+   "nombre": "Carros más chinos",
+   "zona": [
+    0.6817,
+    0.0874,
+    0.1817,
+    0.0212
+   ],
+   "ve": "El segundo titular: «Carmakers try to be more Chinese», las marcas de carros tratan de ser más chinas.",
+   "oficial": "Las marcas de siempre copian a las chinas.",
+   "fuente": "titular",
+   "teoria": "Arriba dos países que no se dan la mano. En letra pequeña, uno copiando al otro.",
+   "sospecha": 3,
+   "mercado": "Cuando estos dos se sientan a hablar, el dólar, el cobre y las empresas de chips se mueven con cada foto.",
+   "punto": [
+    0.8733,
+    0.0874
+   ],
+   "recorte": [
+    0.6033,
+    0.0874,
+    0.09
+   ]
+  }
+ ],
+ "hilos": [
+  {
+   "id": "dospisos",
+   "nombre": "Los dos pisos",
+   "ids": [
+    "manos",
+    "ojoa",
+    "aguila",
+    "dragon"
+   ],
+   "texto": "Arriba, la mano estirada. Abajo, los dientes. Es la misma escena."
+  },
+  {
+   "id": "caer",
+   "nombre": "El que dé el paso se cae",
+   "ids": [
+    "vacio",
+    "titular"
+   ],
+   "texto": "El título está escrito justo encima del precipicio."
+  },
+  {
+   "id": "iguales",
+   "nombre": "La misma tinta",
+   "ids": [
+    "trump",
+    "xi",
+    "carros"
+   ],
+   "texto": "Los dibujaron iguales, y las empresas ya se están copiando."
+  }
+ ],
+ "teoria": [
+  [
+   "Arriba",
+   "Dos hombres de traje, muy educados, con la mano estirada."
+  ],
+  [
+   "Abajo",
+   "Un águila y un dragón con la boca abierta. Son los que cargan a los dos hombres."
+  ],
+  [
+   "En el medio",
+   "Un vacío. El que se acerque, se cae."
+  ],
+  [
+   "El mensaje",
+   "La teoría sería esta: los presidentes posan y los países pelean. La foto de la mano es para la gente. Lo que de verdad se está decidiendo lo deciden los de abajo."
+  ]
+ ],
+ "otra_cara": [
+  "Para ser justos: se reunieron, hablaron y quedaron en volver a verse. Dos países con tantas armas hablando siempre es mejor que dos que no hablan.",
+  "Las siluetas negras también son un recurso normal: se imprimen bien y se entienden de lejos."
+ ],
+ "fuentes": [
+  [
+   "La portada y su resumen",
+   "https://x.com/ukpapers/status/2052632590109278458"
+  ],
+  [
+   "La fecha de la reunión",
+   "https://brp-prod-bcc.bloomberg.com/news/videos/2026-03-26/trump-xi-to-hold-mid-may-summit-video"
+  ],
+  [
+   "Un análisis",
+   "https://analisis.republika.co.id/berita/tf2g4x393/summit-xi-dan-trump-di-tengah-sikap-saling-curiga"
+  ]
+ ]
+}

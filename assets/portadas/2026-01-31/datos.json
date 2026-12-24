@@ -1,0 +1,319 @@
+{
+ "id": "2026-01-31",
+ "titulo": "La mano que no quería la foto",
+ "edicion": "Edición semanal",
+ "fecha": "31 de enero al 6 de febrero de 2026",
+ "imagen": "/assets/portadas/2026-01-31/portada.webp",
+ "ancho": 600,
+ "alto": 801,
+ "entrada": "Es una foto real y es dura. Alguien trató de taparla con la mano, y esa fue la que salió en la portada.",
+ "pistas": [
+  {
+   "id": "titular",
+   "nombre": "La prueba de hielo",
+   "zona": [
+    0.145,
+    0.3271,
+    0.1033,
+    0.0999
+   ],
+   "ve": "«The ICE test»: la prueba de ICE. ICE es la policía de inmigración de Estados Unidos, y en inglés «ice» también es hielo.",
+   "oficial": "La edición dice que la forma en que actúan esos agentes es una prueba para el país entero.",
+   "fuente": "titular",
+   "teoria": "En una prueba alguien observa y pone la nota. Si esto es un examen, ¿quién lo está calificando? ¿Y qué viene para el que lo pase?",
+   "sospecha": 4,
+   "clave": true,
+   "punto": [
+    0.1667,
+    0.2647
+   ]
+  },
+  {
+   "id": "paramilitar",
+   "nombre": "La palabra fuerte",
+   "zona": [
+    0.1333,
+    0.4844,
+    0.0933,
+    0.04
+   ],
+   "ve": "Debajo dice: «America’s paramilitary peril», el peligro paramilitar de Estados Unidos.",
+   "oficial": "La revista advierte de una fuerza armada que casi no le responde a nadie.",
+   "fuente": "titular",
+   "teoria": "Es una palabra que uno oye cuando hablan de países como los nuestros. Ahora la usaron para Estados Unidos.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.1333,
+    0.5144
+   ]
+  },
+  {
+   "id": "mirada",
+   "nombre": "La mirada",
+   "zona": [
+    0.5583,
+    0.6092,
+    0.0533,
+    0.0474
+   ],
+   "ve": "Una mujer está doblada entre los agentes, con el pelo en la cara. Mira hacia un lado.",
+   "oficial": "Es una foto real de una detención.",
+   "fuente": "probable",
+   "teoria": "Es la única cara completa de toda la foto. A ella se le ve el miedo. A los que la agarran no se les ve ni el nombre.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.5583,
+    0.6367
+   ]
+  },
+  {
+   "id": "mano",
+   "nombre": "La mano que tapa",
+   "zona": [
+    0.7083,
+    0.2559,
+    0.1333,
+    0.0724
+   ],
+   "ve": "Una mano grande y oscura se atraviesa delante de la cámara.",
+   "oficial": "Parece un agente que quiere que no tomen la foto.",
+   "fuente": "probable",
+   "teoria": "Es lo más grande de la portada, más que la mujer. La revista pudo escoger una foto limpia y escogió la que alguien trató de tapar.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.75,
+    0.2559
+   ],
+   "recorte": [
+    0.7083,
+    0.2622,
+    0.1
+   ]
+  },
+  {
+   "id": "letras",
+   "nombre": "Los letreros del pecho",
+   "zona": [
+    0.4767,
+    0.3845,
+    0.15,
+    0.025
+   ],
+   "ve": "En los chalecos se alcanza a leer «ICE».",
+   "oficial": "Es la marca de su uniforme.",
+   "fuente": "probable",
+   "teoria": "Se ve la sigla, no se ve quién es. Si algo sale mal, ¿a quién le preguntas?",
+   "sospecha": 4,
+   "punto": [
+    0.4,
+    0.3895
+   ]
+  },
+  {
+   "id": "hsi",
+   "nombre": "La otra sigla",
+   "zona": [
+    0.0133,
+    0.4307,
+    0.0267,
+    0.0499
+   ],
+   "ve": "En el borde izquierdo hay otro chaleco con tres letras: H, S, I.",
+   "oficial": "Es otra oficina de la misma agencia, la que investiga delitos.",
+   "fuente": "probable",
+   "teoria": "Hay más de una oficina en la misma escena, y varios hombres para una sola persona. Mandaron el equipo completo.",
+   "sospecha": 3,
+   "punto": [
+    0.0233,
+    0.4494
+   ],
+   "recorte": [
+    0.05,
+    0.4307,
+    0.05
+   ]
+  },
+  {
+   "id": "placa",
+   "nombre": "La placa",
+   "zona": [
+    0.6167,
+    0.3808,
+    0.03,
+    0.025
+   ],
+   "ve": "Un agente lleva una insignia de metal en el pecho.",
+   "oficial": "Muestra que es autoridad.",
+   "fuente": "probable",
+   "teoria": "Está justo debajo de la mano que tapa. La placa dice «mírame» y la mano dice «no mires».",
+   "sospecha": 4,
+   "punto": [
+    0.64,
+    0.3745
+   ]
+  },
+  {
+   "id": "arma",
+   "nombre": "El arma",
+   "zona": [
+    0.7333,
+    0.5868,
+    0.0467,
+    0.0699
+   ],
+   "ve": "Uno de ellos lleva una pistola en la pierna.",
+   "oficial": "Es parte del equipo de los agentes.",
+   "fuente": "probable",
+   "teoria": "Queda a la misma altura de la cara de ella. Ese mes murieron dos personas en Minneapolis por disparos de agentes federales.",
+   "sospecha": 4,
+   "punto": [
+    0.7467,
+    0.6117
+   ]
+  },
+  {
+   "id": "grises",
+   "nombre": "Sin colores",
+   "zona": [
+    0.5,
+    0.8989,
+    0.2,
+    0.0624
+   ],
+   "ve": "La foto está en blanco y negro. Lo único de color es el cuadro rojo de la revista.",
+   "oficial": "El blanco y negro le da seriedad a la foto.",
+   "fuente": "probable",
+   "teoria": "Así se ven las fotos de los libros de historia. Le quitaron el color para que parezca vieja. Como si ya la estuvieran guardando para el capítulo.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.5,
+    0.9238
+   ],
+   "recorte": [
+    0.5,
+    0.8739,
+    0.1167
+   ]
+  },
+  {
+   "id": "china",
+   "nombre": "La purga",
+   "zona": [
+    0.5883,
+    0.0874,
+    0.0883,
+    0.02
+   ],
+   "ve": "El segundo titular: «Xi’s risky purge»: la purga arriesgada de Xi.",
+   "oficial": "El 24 de enero China anunció que investigaba a su general más importante.",
+   "fuente": "titular",
+   "teoria": "Uno saca gente del país y el otro saca generales. Dos limpiezas en la misma página. A una le dicen purga y a la otra le dicen prueba.",
+   "sospecha": 4,
+   "punto": [
+    0.6867,
+    0.0874
+   ],
+   "recorte": [
+    0.5883,
+    0.0874,
+    0.09
+   ]
+  },
+  {
+   "id": "empleo",
+   "nombre": "La inteligencia artificial y el trabajo",
+   "zona": [
+    0.6517,
+    0.1199,
+    0.1517,
+    0.02
+   ],
+   "ve": "El tercero: «A deep dive into AI and jobs»: a fondo en la inteligencia artificial y los empleos.",
+   "oficial": "Un artículo sobre si las máquinas van a quitar trabajos.",
+   "fuente": "titular",
+   "teoria": "Abajo están sacando a los que trabajan. Arriba se preguntan si las máquinas van a ocupar esos puestos. Léelos juntos.",
+   "sospecha": 5,
+   "punto": [
+    0.8133,
+    0.1199
+   ],
+   "recorte": [
+    0.61,
+    0.1199,
+    0.09
+   ]
+  }
+ ],
+ "hilos": [
+  {
+   "id": "cara",
+   "nombre": "Quién tiene cara",
+   "ids": [
+    "mirada",
+    "mano",
+    "letras",
+    "placa"
+   ],
+   "texto": "Ella tiene cara. Ellos tienen siglas, una placa y una mano que tapa."
+  },
+  {
+   "id": "historia",
+   "nombre": "Una foto para la historia",
+   "ids": [
+    "grises",
+    "titular",
+    "paramilitar"
+   ],
+   "texto": "Blanco y negro, un examen y una palabra que antes era para otros países."
+  },
+  {
+   "id": "puestos",
+   "nombre": "Los puestos vacíos",
+   "ids": [
+    "empleo",
+    "china"
+   ],
+   "texto": "Unos se van, otros caen y las máquinas esperan."
+  }
+ ],
+ "teoria": [
+  [
+   "La foto",
+   "En el centro hay una mujer asustada. Encima de todo hay una mano que quiere tapar la cámara."
+  ],
+  [
+   "Las caras",
+   "La de ella se ve. De los agentes se ven las siglas."
+  ],
+  [
+   "El color",
+   "No tiene. Parece sacada de un libro de historia, y pasó ese mismo mes."
+  ],
+  [
+   "El mensaje",
+   "La teoría sería esta: la prueba no es para los agentes, es para los que miran. Quieren saber cuánto aguanta la gente antes de decir que ya no más."
+  ]
+ ],
+ "otra_cara": [
+  "Para ser justos: hay mucha gente que apoya que se cumplan las leyes de inmigración, y esos agentes tienen un trabajo legal. La revista escogió la foto más dura para dar su opinión.",
+  "No ponemos el nombre de la mujer porque no pudimos confirmarlo. Aquí hay una persona de verdad, no un símbolo."
+ ],
+ "fuentes": [
+  [
+   "La portada y las muertes en Minneapolis",
+   "https://www.forbes.com/sites/devpatnaik/2026/01/27/leadership-the-ice-test/"
+  ],
+  [
+   "Lo que cuentan los detenidos en Minnesota",
+   "https://www.npr.org/2026/02/01/nx-s1-5689031/minnesota-citizens-detained-ice"
+  ],
+  [
+   "La investigación al general chino",
+   "https://www.opb.org/article/2026/01/24/china-s-top-general-under-investigation-in-latest-military-purge/"
+  ]
+ ]
+}

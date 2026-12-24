@@ -1,0 +1,323 @@
+{
+ "id": "2026-09-12",
+ "titulo": "Lo que tapa el muro",
+ "edicion": "Edición semanal",
+ "fecha": "12 al 18 de septiembre de 2026",
+ "imagen": "/assets/portadas/2026-09-12/portada.webp",
+ "ancho": 600,
+ "alto": 801,
+ "entrada": "Media portada es una pared. Del otro lado hay una calle, un templo y ninguna persona.",
+ "pistas": [
+  {
+   "id": "titular",
+   "nombre": "El tema más delicado",
+   "zona": [
+    0.5,
+    0.7753,
+    0.33,
+    0.0474
+   ],
+   "ve": "«Islam in Europe»: el islam en Europa. Las letras blancas están puestas sobre el muro.",
+   "oficial": "La revista dice que el islam no es un peligro serio para Europa, pero que el extremismo y el miedo al islam sí lo son.",
+   "fuente": "titular",
+   "teoria": "Podían escribirlo en el cielo, que está vacío. Lo escribieron sobre la piedra. En esta portada el tema no es lo que está detrás del muro, es el muro.",
+   "sospecha": 4,
+   "clave": true,
+   "punto": [
+    0.8467,
+    0.7753
+   ],
+   "recorte": [
+    0.5,
+    0.7753,
+    0.1833
+   ]
+  },
+  {
+   "id": "muro",
+   "nombre": "El muro",
+   "zona": [
+    0.35,
+    0.608,
+    0.3267,
+    0.0599
+   ],
+   "ve": "Una pared de piedra tapa la mitad de la foto. Arriba tiene piedras paradas de punta, como dientes.",
+   "oficial": "Es una forma muy común de rematar los muros en el norte de Inglaterra.",
+   "fuente": "probable",
+   "teoria": "Nosotros estamos de este lado. No podemos ver la calle, ni a la gente, ni la puerta de la mezquita. Solo asoman los techos. Así llega casi todo lo que nos cuentan de los demás: por encima de una pared que otro construyó.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.3417,
+    0.6117
+   ],
+   "recorte": [
+    0.5,
+    0.6117,
+    0.15
+   ]
+  },
+  {
+   "id": "mentiras",
+   "nombre": "La verdad y las mentiras",
+   "zona": [
+    0.5,
+    0.8452,
+    0.1733,
+    0.0212
+   ],
+   "ve": "La bajada dice «The truth and the lies», la verdad y las mentiras.",
+   "oficial": "La edición revisa qué es cierto y qué no de lo que se dice sobre los musulmanes en Europa.",
+   "fuente": "titular",
+   "teoria": "Prometen separar una cosa de la otra, pero no dicen quién dijo las mentiras. Los políticos ganan votos con el miedo y los extremistas ganan seguidores con el mismo miedo. Los dos necesitan que el muro siga ahí.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.69,
+    0.8452
+   ],
+   "recorte": [
+    0.5,
+    0.8452,
+    0.1167
+   ]
+  },
+  {
+   "id": "fecha",
+   "nombre": "La fecha",
+   "zona": [
+    0.6017,
+    0.1848,
+    0.0933,
+    0.015
+   ],
+   "ve": "La edición es del 12 al 18 de septiembre. En internet salió el 10.",
+   "oficial": "Es la fecha normal de la semana.",
+   "fuente": "probable",
+   "teoria": "Salió un día antes de cumplirse 25 años del 11 de septiembre de 2001. No lo escriben en la portada. Quien escoge ese tema para esa semana sabe muy bien qué recuerdo va a despertar.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.72,
+    0.1848
+   ],
+   "recorte": [
+    0.6017,
+    0.1848,
+    0.09
+   ]
+  },
+  {
+   "id": "cupula",
+   "nombre": "Lo único verde",
+   "zona": [
+    0.5367,
+    0.5106,
+    0.08,
+    0.0375
+   ],
+   "ve": "La cúpula de la mezquita es verde brillante. Lo demás es gris, café y azul claro.",
+   "oficial": "El verde es un color tradicional del islam.",
+   "fuente": "probable",
+   "teoria": "El ojo va directo ahí. Si la foto fuera en blanco y negro sería una calle cualquiera, con un edificio más al fondo. El color hace todo el trabajo y nadie tiene que decir una palabra.",
+   "sospecha": 4,
+   "clave": true
+  },
+  {
+   "id": "vacio",
+   "nombre": "No hay nadie",
+   "zona": [
+    0.5,
+    0.5393,
+    0.15,
+    0.03
+   ],
+   "ve": "Hay casas, carros, un templo y antenas. No se ve ni una persona.",
+   "oficial": "No encontré una explicación para este detalle.",
+   "fuente": "sin",
+   "teoria": "Es una portada sobre millones de personas y no sale ninguna. Hablar de un edificio es más fácil que hablar de un vecino. A un edificio no se le puede preguntar nada.",
+   "sospecha": 5,
+   "clave": true,
+   "recorte": [
+    0.5,
+    0.5393,
+    0.1067
+   ]
+  },
+  {
+   "id": "filas",
+   "nombre": "Dos filas iguales",
+   "zona": [
+    0.18,
+    0.4307,
+    0.1733,
+    0.1398
+   ],
+   "ve": "Las casas forman dos filas que se van cerrando hacia el fondo, justo hasta la mezquita.",
+   "oficial": "Es una calle vista de frente.",
+   "fuente": "probable",
+   "teoria": "Las dos filas funcionan como flechas. Toda la foto te empuja hacia el mismo punto y tú crees que miraste ahí porque quisiste.",
+   "sospecha": 4,
+   "punto": [
+    0.1,
+    0.412
+   ]
+  },
+  {
+   "id": "antenas",
+   "nombre": "Las antenas",
+   "zona": [
+    0.175,
+    0.4806,
+    0.0633,
+    0.0275
+   ],
+   "ve": "En la fachada de la izquierda hay varias antenas de televisión.",
+   "oficial": "Es una calle normal con televisión por satélite.",
+   "fuente": "probable",
+   "teoria": "Detrás de cada ventana hay alguien recibiendo una versión distinta de la misma historia. Todas apuntan al cielo y ninguna a la casa de enfrente.",
+   "sospecha": 3
+  },
+  {
+   "id": "empleos",
+   "nombre": "La frase que se dañó",
+   "zona": [
+    0.6283,
+    0.0874,
+    0.1233,
+    0.0212
+   ],
+   "ve": "El segundo titular: «How AI is creating jobs», cómo la inteligencia artificial está creando empleos.",
+   "oficial": "Un artículo optimista sobre el trabajo.",
+   "fuente": "titular",
+   "teoria": "Guárdala. En diciembre la misma revista escribió «la crisis de trabajo de los recién graduados» y dos semanas después «un mundo sin trabajo». En tres meses pasaron de crear empleos a acabarlos.",
+   "sospecha": 5,
+   "punto": [
+    0.7633,
+    0.0874
+   ],
+   "recorte": [
+    0.6033,
+    0.0874,
+    0.09
+   ]
+  },
+  {
+   "id": "escuela",
+   "nombre": "Niños menos listos",
+   "zona": [
+    0.7117,
+    0.1199,
+    0.2067,
+    0.0212
+   ],
+   "ve": "El tercer titular: «Why schoolchildren are getting dimmer», por qué los niños están aprendiendo menos.",
+   "oficial": "Un artículo sobre los malos resultados en los colegios.",
+   "fuente": "titular",
+   "teoria": "Máquinas cada vez más inteligentes y niños cada vez menos. Los dos titulares están pegados, uno encima del otro.",
+   "sospecha": 4,
+   "punto": [
+    0.9333,
+    0.1199
+   ],
+   "recorte": [
+    0.61,
+    0.1199,
+    0.0933
+   ]
+  },
+  {
+   "id": "orador",
+   "nombre": "El que habla bonito",
+   "zona": [
+    0.6183,
+    0.1523,
+    0.1133,
+    0.0212
+   ],
+   "ve": "El cuarto titular: «The age of the orator», la época del orador.",
+   "oficial": "Un artículo sobre el poder de los discursos.",
+   "fuente": "titular",
+   "teoria": "Con gente que lee menos y teme más, el que habla bien lo tiene todo. Puesto encima de un muro, suena a advertencia.",
+   "sospecha": 4,
+   "punto": [
+    0.7433,
+    0.1523
+   ],
+   "recorte": [
+    0.6133,
+    0.1523,
+    0.1
+   ]
+  }
+ ],
+ "hilos": [
+  {
+   "id": "miedo",
+   "nombre": "El negocio del miedo",
+   "ids": [
+    "muro",
+    "mentiras",
+    "fecha"
+   ],
+   "texto": "Una pared, dos versiones y un aniversario que nadie nombra."
+  },
+  {
+   "id": "mirada",
+   "nombre": "Te dirigen la mirada",
+   "ids": [
+    "filas",
+    "cupula",
+    "vacio"
+   ],
+   "texto": "Las casas señalan, el verde llama y no hay una sola persona a quien preguntarle."
+  },
+  {
+   "id": "letra",
+   "nombre": "La historia que se dañó",
+   "ids": [
+    "empleos",
+    "escuela",
+    "orador"
+   ],
+   "texto": "Menos empleos, menos lectura y más discursos."
+  }
+ ],
+ "teoria": [
+  [
+   "La pared",
+   "Lo primero que ves es piedra. La portada te puso del lado de afuera y te dejó asomarte apenas."
+  ],
+  [
+   "El truco",
+   "Las casas apuntan al fondo y el único color fuerte está allá. Sin decir nada, la foto ya te hizo mirar donde quería."
+  ],
+  [
+   "Los que ganan",
+   "La revista habla de verdades y mentiras. Hay políticos que viven del miedo a los musulmanes y extremistas que viven de ese mismo miedo. Se odian, pero se necesitan."
+  ],
+  [
+   "El mensaje",
+   "La teoría sería esta: el muro no lo puso ninguno de los que viven en esa calle. Lo mantienen los que cobran por él, y mientras los vecinos se miran con desconfianza, nadie mira a los de arriba."
+  ]
+ ],
+ "otra_cara": [
+  "Para ser justos: es la foto de una calle inglesa que existe, con un muro como hay miles. El fotógrafo pudo pararse ahí solo porque se veía bien.",
+  "El artículo recibió críticas de los dos lados. Unos dicen que le quita importancia al extremismo y otros que igual pone a los musulmanes como un problema. La gran mayoría de esos vecinos solo quiere vivir tranquila."
+ ],
+ "fuentes": [
+  [
+   "El artículo de la edición",
+   "https://www.derstandard.at/story/3000000339295/the-truth-and-the-lies-about-islam-in-europe"
+  ],
+  [
+   "Resumen del informe",
+   "https://www.greaterkashmir.com/world/islam-poses-no-serious-danger-to-europe-but-islamism-and-anti-muslim-fear-do-report-12518798"
+  ],
+  [
+   "Una crítica de Ayaan Hirsi Ali",
+   "https://www.thefp.com/p/ayaan-hirsi-ali-the-lie-about-islam"
+  ]
+ ]
+}

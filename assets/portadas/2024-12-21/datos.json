@@ -1,0 +1,492 @@
+{
+ "id": "2024-12-21",
+ "titulo": "El mercado que lo vende todo",
+ "edicion": "Edición doble de Navidad",
+ "fecha": "21 de diciembre de 2024 al 3 de enero de 2025",
+ "imagen": "/assets/portadas/2024-12-21/portada.webp",
+ "ancho": 600,
+ "alto": 801,
+ "entrada": "Un mercado de pescado en Tokio, en Navidad. Entre el hielo hay cosas que no son pescado. Y en la pared hay un mapa muy raro.",
+ "pistas": [
+  {
+   "id": "mapa",
+   "nombre": "El mapa con Groenlandia en el centro",
+   "zona": [
+    0.3767,
+    0.3745,
+    0.0767,
+    0.0549
+   ],
+   "ve": "Colgado en la pared hay un mapa del mundo visto desde el Polo Norte. Un círculo de puntos rojos encierra el hielo y a Groenlandia.",
+   "oficial": "La revista no lo explica. El círculo parece el Círculo Polar Ártico.",
+   "fuente": "probable",
+   "teoria": "Casi nadie cuelga el mapa del mundo así. La edición lleva fecha del 21 de diciembre de 2024. Al día siguiente, el 22, Trump escribió que tener Groenlandia era «una necesidad absoluta». El mapa ya estaba en la pared.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.42,
+    0.402
+   ],
+   "recorte": [
+    0.3767,
+    0.3745,
+    0.07
+   ]
+  },
+  {
+   "id": "perro",
+   "nombre": "El perro enredado en luces",
+   "zona": [
+    0.2467,
+    0.8964,
+    0.0767,
+    0.0574
+   ],
+   "ve": "Un perro japonés Shiba está enredado en luces de Navidad. Se le ve contento.",
+   "oficial": "Va con la escena, que es un mercado de Tokio.",
+   "fuente": "probable",
+   "teoria": "Es la misma raza de la cara del Dogecoin. Ese diciembre la moneda estaba en 48 centavos de dólar, encendida como un árbol. Para marzo ya había perdido más del 60 %. Enredado en luces, contento, sin saber lo que venía.",
+   "sospecha": 5,
+   "mercado": "Cuando la cripto que empezó como un chiste llega a las portadas y a las cenas de Navidad, la fiesta suele ir por el final.",
+   "clave": true,
+   "punto": [
+    0.25,
+    0.9238
+   ],
+   "recorte": [
+    0.2467,
+    0.8889,
+    0.0733
+   ]
+  },
+  {
+   "id": "busto",
+   "nombre": "La estatua en el agua",
+   "zona": [
+    0.8883,
+    0.8777,
+    0.0633,
+    0.0549
+   ],
+   "ve": "En el fondo de la pecera hay un busto gris, hundido.",
+   "oficial": "Parece el poeta ruso Pushkin. La edición trae «Una historia de Odesa», y en esa ciudad de Ucrania pelean por quitar su monumento.",
+   "fuente": "probable",
+   "teoria": "Lo bajaron del pedestal y lo pusieron en una pecera. Los peces le pasan por encima. Así terminan las estatuas cuando cambia el que manda.",
+   "sospecha": 4,
+   "clave": true,
+   "punto": [
+    0.9267,
+    0.9014
+   ],
+   "redes": "La página De Dinero dice que la estatua bajo el agua es el arte y la historia, hundidos y con precio, como todo lo demás en este mercado."
+  },
+  {
+   "id": "barril",
+   "nombre": "El barril que gotea",
+   "zona": [
+    0.35,
+    0.8739,
+    0.0633,
+    0.0749
+   ],
+   "ve": "Un barril naranja con el símbolo de inflamable. Por fuera le escurre algo.",
+   "oficial": "No encontré una explicación para este detalle.",
+   "fuente": "sin",
+   "teoria": "Está pegado al perro con luces. Combustible, un escape y cables prendidos, todo en el mismo rincón. Y la gente mirando el pescado.",
+   "sospecha": 5,
+   "clave": true,
+   "recorte": [
+    0.35,
+    0.8614,
+    0.0667
+   ]
+  },
+  {
+   "id": "billetes",
+   "nombre": "El que cuenta la plata",
+   "zona": [
+    0.8817,
+    0.5593,
+    0.07,
+    0.0499
+   ],
+   "ve": "Un vendedor, con un trapo en la cabeza, cuenta billetes. Está solo en su esquina.",
+   "oficial": "«¿El dinero compra la felicidad?» es uno de los artículos.",
+   "fuente": "titular",
+   "teoria": "Todos están comprando, besándose o tomando fotos. Él es el único que no levanta la cabeza. La pregunta del artículo se contesta mirándole la cara.",
+   "sospecha": 3,
+   "punto": [
+    0.8933,
+    0.5693
+   ]
+  },
+  {
+   "id": "beso",
+   "nombre": "El beso",
+   "zona": [
+    0.2867,
+    0.422,
+    0.0467,
+    0.035
+   ],
+   "ve": "Una pareja de pelo blanco se da un beso en medio del mercado.",
+   "oficial": "Encaja con «Los misterios del sexo», otro artículo.",
+   "fuente": "probable",
+   "teoria": "Están debajo del mapa. Todo el mundo cambia de dueño y ellos ni se enteran.",
+   "sospecha": 2,
+   "punto": [
+    0.2867,
+    0.412
+   ]
+  },
+  {
+   "id": "silla",
+   "nombre": "El asiento de avión",
+   "zona": [
+    0.1667,
+    0.5144,
+    0.0933,
+    0.0599
+   ],
+   "ve": "Un hombre con gorro de Navidad está recostado en una silla de avión, dentro del mercado.",
+   "oficial": "«La segunda vida de los aviones retirados» es uno de los artículos.",
+   "fuente": "titular",
+   "teoria": "Ya no hay avión y él sigue sentado, como si fuera a despegar. A veces la gente se queda en la silla de algo que ya se acabó.",
+   "sospecha": 3,
+   "clave": true,
+   "punto": [
+    0.1633,
+    0.5243
+   ]
+  },
+  {
+   "id": "harvard",
+   "nombre": "El banderín de Harvard",
+   "zona": [
+    0.29,
+    0.7715,
+    0.0833,
+    0.025
+   ],
+   "ve": "Un banderín rojo de Harvard cuelga entre los pescados, junto al precio.",
+   "oficial": "«La carrera de ratas de las grandes universidades» es uno de los artículos.",
+   "fuente": "titular",
+   "teoria": "Lo pusieron en el puesto de venta, como un producto más. En abril de 2025 el gobierno de Trump le congeló más de 2.000 millones de dólares. Ya tenía precio en la vitrina.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.3333,
+    0.7765
+   ],
+   "recorte": [
+    0.29,
+    0.7715,
+    0.0667
+   ]
+  },
+  {
+   "id": "criquet",
+   "nombre": "Las bolas rojas",
+   "zona": [
+    0.2533,
+    0.6067,
+    0.0767,
+    0.035
+   ],
+   "ve": "Entre los pescados hay una bandeja llena de bolas de críquet. Otra está tirada en el piso, abajo.",
+   "oficial": "No encontré una explicación para este detalle.",
+   "fuente": "sin",
+   "teoria": "No son comida, y las venden como si lo fueran. En esta portada todo está en hielo y todo tiene precio: la universidad, el poeta y hasta el juego.",
+   "sospecha": 3
+  },
+  {
+   "id": "triasico",
+   "nombre": "El animal que no debería estar",
+   "zona": [
+    0.3467,
+    0.6367,
+    0.05,
+    0.0699
+   ],
+   "ve": "Un animal gris, de hocico muy largo, sale parado entre el hielo.",
+   "oficial": "«El fabuloso Triásico» es uno de los artículos. Parece un reptil marino de hace más de 200 millones de años.",
+   "fuente": "probable",
+   "teoria": "Está en la bandeja de lo fresco. Lleva millones de años extinguido y lo están vendiendo hoy. Al fotógrafo le parece lo más normal.",
+   "sospecha": 4,
+   "clave": true,
+   "recorte": [
+    0.3467,
+    0.6242,
+    0.0667
+   ]
+  },
+  {
+   "id": "ajolote",
+   "nombre": "El ajolote",
+   "zona": [
+    0.7433,
+    0.9189,
+    0.09,
+    0.0424
+   ],
+   "ve": "Un ajolote rosado sonríe dentro de la pecera.",
+   "oficial": "«El ascenso del ajolote» es uno de los artículos.",
+   "fuente": "titular",
+   "teoria": "Es un animal mexicano que puede volver a formar una pata que perdió. Lo pusieron al lado de la estatua hundida: uno se rehace y el otro se queda como está.",
+   "sospecha": 3,
+   "punto": [
+    0.7433,
+    0.9213
+   ],
+   "redes": "Una página mexicana dijo que es un aviso: crecer está bien, pero sin acabar con la naturaleza. El ajolote casi no queda en libertad y aquí vive en una pecera."
+  },
+  {
+   "id": "saturno",
+   "nombre": "El planeta en la fila de luces",
+   "zona": [
+    0.815,
+    0.2959,
+    0.06,
+    0.03
+   ],
+   "ve": "Uno de los bombillos de la guirnalda es Saturno.",
+   "oficial": "No encontré una explicación para este detalle.",
+   "fuente": "sin",
+   "teoria": "En la mitología romana, Saturno es el dios del tiempo, y en Roma le hacían una fiesta en diciembre. Hay quien dice que de ahí viene la Navidad. Es el único bombillo que no es un bombillo.",
+   "sospecha": 4,
+   "clave": true,
+   "punto": [
+    0.84,
+    0.3096
+   ],
+   "redes": "Un mes antes, la portada anual de 2025 también traía a Saturno. En internet lo leyeron como «el fin de los tiempos». Aquí volvió a salir, colgado como un bombillo."
+  },
+  {
+   "id": "escamas",
+   "nombre": "La tela con escamas",
+   "zona": [
+    0.9417,
+    0.397,
+    0.0567,
+    0.0674
+   ],
+   "ve": "A la derecha cuelga una tela con escamas rojas, como la piel de un pez gigante.",
+   "oficial": "Es la decoración de un mercado de pescado.",
+   "fuente": "probable",
+   "teoria": "Todos están mirando los pescados chiquitos. Sobre la cabeza les cuelga la piel de uno enorme, tan grande que no cabe en el dibujo.",
+   "sospecha": 4,
+   "redes": "En una página mexicana cuentan que hubo gente que vio en esta portada la garra de un monstruo de mar, como Godzilla, abajo a la izquierda. Ahí nosotros solo vemos al fotógrafo. Lo que más se parece a un monstruo es esta tela.",
+   "punto": [
+    0.9533,
+    0.412
+   ]
+  },
+  {
+   "id": "gato",
+   "nombre": "El gato escondido",
+   "zona": [
+    0.065,
+    0.5643,
+    0.025,
+    0.0162
+   ],
+   "ve": "Un gato gris se asoma por detrás de un puesto, con las patas sobre el borde.",
+   "oficial": "Es un gato en un mercado de pescado. Va con la escena.",
+   "fuente": "probable",
+   "teoria": "Tiene el pescado y el precio al frente, y no piensa pagar. Está quieto, esperando a que alguien se distraiga.",
+   "sospecha": 3,
+   "mercado": "En todo mercado hay uno así. No hace ruido, no compra y no vende. Solo espera el momento en que los demás miran para otro lado."
+  },
+  {
+   "id": "botella",
+   "nombre": "El de la botella",
+   "zona": [
+    0.66,
+    0.412,
+    0.0367,
+    0.0499
+   ],
+   "ve": "Un señor de gafas y traje negro saca una botella del hielo y se la muestra a un hombre de chaqueta amarilla.",
+   "oficial": "No encontré una explicación para este detalle.",
+   "fuente": "sin",
+   "teoria": "Es el mejor vestido del mercado y es el que está vendiendo. No ofrece pescado. Ofrece una botella, y por ningún lado dice qué tiene.",
+   "sospecha": 3,
+   "punto": [
+    0.69,
+    0.4469
+   ]
+  },
+  {
+   "id": "ninos",
+   "nombre": "Los niños",
+   "zona": [
+    0.5367,
+    0.6542,
+    0.08,
+    0.0874
+   ],
+   "ve": "Dos niños miran con la boca abierta hacia el mismo lado. El de arriba levanta la mano.",
+   "oficial": "Algo del mercado les llamó la atención.",
+   "fuente": "probable",
+   "teoria": "Los grandes miran el celular, la cámara y el pescado. Los niños miran para arriba, hacia donde está el que cuenta los billetes. A veces el que ve primero es el que todavía no compra.",
+   "sospecha": 3,
+   "punto": [
+    0.5767,
+    0.6941
+   ]
+  },
+  {
+   "id": "letras",
+   "nombre": "Los letreros del fondo",
+   "zona": [
+    0.1133,
+    0.3546,
+    0.11,
+    0.0499
+   ],
+   "ve": "Unas letras grandes y negras cuelgan arriba, a la izquierda. Son nombres de peces.",
+   "oficial": "«La caligrafía china» es uno de los artículos.",
+   "fuente": "probable",
+   "teoria": "La respuesta de lo que venden está escrita arriba, gigante. El que no sabe leerla pasa de largo.",
+   "sospecha": 2,
+   "punto": [
+    0.05,
+    0.3446
+   ],
+   "recorte": [
+    0.1133,
+    0.3546,
+    0.08
+   ]
+  }
+ ],
+ "hilos": [
+  {
+   "id": "manana",
+   "nombre": "Lo que pasó después",
+   "ids": [
+    "mapa",
+    "perro",
+    "harvard"
+   ],
+   "texto": "Un mapa, un perro y un banderín. Los tres fueron noticia en las semanas y meses que siguieron."
+  },
+  {
+   "id": "precio",
+   "nombre": "Todo tiene precio",
+   "ids": [
+    "harvard",
+    "criquet",
+    "triasico",
+    "billetes"
+   ],
+   "texto": "Una universidad, un juego y un animal extinguido, entre el hielo. Y un hombre contando billetes."
+  },
+  {
+   "id": "chispa",
+   "nombre": "El rincón peligroso",
+   "ids": [
+    "barril",
+    "perro",
+    "saturno"
+   ],
+   "texto": "Combustible que gotea, un perro lleno de cables y una guirnalda que cruza toda la portada."
+  },
+  {
+   "id": "callados",
+   "nombre": "Los que miran callados",
+   "ids": [
+    "gato",
+    "ninos",
+    "escamas"
+   ],
+   "texto": "Un gato escondido, dos niños con la boca abierta y un pez gigante colgado encima de todos."
+  }
+ ],
+ "teoria": [
+  [
+   "La escena",
+   "Un mercado lleno de gente. La revista escondió una pista por cada artículo, y casi todas están mezcladas con los pescados."
+  ],
+  [
+   "El mapa",
+   "El mundo está visto desde el Polo Norte, con un círculo rojo alrededor del hielo. Groenlandia queda adentro. Un día después de la fecha de la edición, Trump dijo que la necesitaba."
+  ],
+  [
+   "El perro y el banderín",
+   "El perro del Dogecoin brilla lleno de luces, justo antes de la caída. Harvard aparece en venta, meses antes de su pelea con el gobierno."
+  ],
+  [
+   "El mensaje",
+   "La teoría sería esta: en esta portada todo está en hielo y todo tiene precio. Las universidades, los poetas y hasta las islas. Solo había que mirar la pared para saber qué era lo próximo en venta."
+  ]
+ ],
+ "otra_cara": [
+  "Para ser justos: Trump ya había hablado de comprar Groenlandia en 2019, y un mapa del Ártico es algo normal cuando se habla de barcos y de pesca. La revista se imprime antes de la fecha que lleva, así que no pudo copiar lo que él escribió.",
+  "El perro puede ser solo un perro japonés en un mercado japonés. La ilustradora es Xinmei Liu, y el juego de la portada es encontrar los artículos, no adivinar el futuro."
+ ],
+ "fuentes": [
+  [
+   "Trump y Groenlandia, 22 de diciembre de 2024",
+   "https://www.axios.com/2024/12/23/trump-buying-greenland-us-ownership-plan"
+  ],
+  [
+   "La caída del Dogecoin",
+   "https://markets.financialcontent.com/stocks/article/marketminute-2025-3-21-dogecoins-recent-price-drop-whats-behind-the-decline"
+  ],
+  [
+   "La pelea por Pushkin en Odesa",
+   "https://news.err.ee/1609581019/err-in-odesa-locals-divided-over-the-removal-of-russian-monuments"
+  ],
+  [
+   "Los fondos congelados de Harvard",
+   "https://www.npr.org/2025/04/14/nx-s1-5364829/harvard-rejects-trump-demands-on-dei-and-admissions"
+  ],
+  [
+   "La portada y su ilustradora",
+   "https://catmoverart.net/The-Economist-Christmas-Double-Issue-cover"
+  ],
+  [
+   "Cada dibujo es una pista de un artículo",
+   "https://x.com/TheEconomist/status/1869786301051900176"
+  ],
+  [
+   "El terremoto y el monstruo",
+   "https://re-evolucion.mx/sabias-que-las-portadas-de-the-economist-provocan-teorias-de-la-conspiracion/"
+  ],
+  [
+   "Saturno y el fin de los tiempos",
+   "https://alponiente.com/the-economist-saturno-y-el-fin-de-los-tiempos/"
+  ],
+  [
+   "El ajolote y las luces",
+   "https://www.dedinero.com.mx/todo-es-dinero/portada-navidena-de-the-economist-es-tendencia-analizamos-su-significado-y-el-ajolote-en-la-pecera/"
+  ],
+  [
+   "El mercado como el mundo",
+   "https://x.com/JoseMarioMX/status/1870936559022911688"
+  ]
+ ],
+ "internet": [
+  [
+   "El terremoto que hunde a Japón",
+   "No pasó",
+   "Cuando salió, hubo gente que dijo que avisaba de un terremoto que iba a hundir a Japón. Han pasado dos años y Japón sigue ahí."
+  ],
+  [
+   "El monstruo del mar",
+   "Teoría",
+   "Otros vieron una garra parecida a la de Godzilla y dijeron que iban a salir criaturas del fondo del mar."
+  ],
+  [
+   "El mundo es un mercado",
+   "Teoría",
+   "Un comentarista escribió en X que el mercado de Tokio es el mundo entero: las costumbres viejas y la gente de todas partes chocan en un desorden organizado."
+  ],
+  [
+   "Comprar y comprar",
+   "Teoría",
+   "La página De Dinero la leyó como una crítica: compramos de más, unos tienen mucho y otros poco, y las luces de la guirnalda son los países, todos conectados con el mismo cable."
+  ]
+ ]
+}

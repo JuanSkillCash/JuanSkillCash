@@ -1,0 +1,353 @@
+{
+ "id": "2026-10-17",
+ "titulo": "La sonrisa del banquero",
+ "edicion": "Edición semanal",
+ "fecha": "17 al 23 de octubre de 2026",
+ "imagen": "/assets/portadas/2026-10-17/portada.webp",
+ "ancho": 600,
+ "alto": 801,
+ "entrada": "Un ojo medio tapado, el símbolo de un país entre los dientes y una frase que no dice de qué no se arrepiente.",
+ "pistas": [
+  {
+   "id": "titular",
+   "nombre": "No lo siente",
+   "zona": [
+    0.1767,
+    0.2971,
+    0.1467,
+    0.0699
+   ],
+   "ve": "«Not sorry»: no lo siento. En letras negras muy grandes.",
+   "oficial": "A los canadienses se les hace la broma de que piden perdón por todo. La edición dice que Canadá salió fortalecida de la pelea comercial con Trump.",
+   "fuente": "titular",
+   "teoria": "Un político que sonríe con todos los dientes y dice «no me arrepiento». ¿De qué? La portada no lo aclara. El chiste explica el tono, pero la frase quedó sola, sin decir qué fue lo que hizo.",
+   "sospecha": 4,
+   "clave": true,
+   "punto": [
+    0.3333,
+    0.3396
+   ],
+   "recorte": [
+    0.1767,
+    0.2971,
+    0.1533
+   ]
+  },
+  {
+   "id": "ojo",
+   "nombre": "El ojo medio tapado",
+   "zona": [
+    0.6667,
+    0.5556,
+    0.06,
+    0.0325
+   ],
+   "ve": "La punta de la hoja le tapa la mitad de un ojo. El otro está descubierto.",
+   "oficial": "La hoja es grande y le cubre un lado de la cara.",
+   "fuente": "probable",
+   "teoria": "Un ojo tapado y otro a la vista: es la pose que más persiguen los que buscan señales de sociedades secretas, la misma que ven en cantantes y actores. Podían mover la hoja un dedo a la izquierda. La dejaron justo ahí.",
+   "sospecha": 5,
+   "clave": true
+  },
+  {
+   "id": "dientes",
+   "nombre": "La hoja entre los dientes",
+   "zona": [
+    0.7333,
+    0.7191,
+    0.11,
+    0.0325
+   ],
+   "ve": "Mark Carney muerde el tallo de la hoja de arce, que es el símbolo de Canadá.",
+   "oficial": "Es una forma divertida de decir que Canadá muestra los dientes.",
+   "fuente": "probable",
+   "teoria": "Lo que uno lleva en la boca es la comida o la presa. El símbolo del país no está en su pecho ni en su mano, está entre sus dientes. ¿La está cuidando o se la está comiendo?",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.76,
+    0.7391
+   ]
+  },
+  {
+   "id": "banquero",
+   "nombre": "El hombre de los bancos",
+   "zona": [
+    0.5767,
+    0.3121,
+    0.2,
+    0.0649
+   ],
+   "ve": "Es Mark Carney, primer ministro de Canadá. Antes manejó el banco central de Canadá y el de Inglaterra.",
+   "oficial": "La revista lo pone como ejemplo de cómo tratar con Trump.",
+   "fuente": "probable",
+   "teoria": "Ha manejado el dinero de dos países distintos y ahora gobierna uno. «Lo que Carney le puede enseñar al mundo» suena a elogio, pero también a presentación. A alguien lo estarían preparando para un puesto más grande que Canadá.",
+   "sospecha": 5,
+   "mercado": "Cuando un banquero central llega al gobierno, conoce por dentro la herramienta que mueve todo lo demás: la tasa de interés.",
+   "clave": true,
+   "punto": [
+    0.5767,
+    0.2996
+   ],
+   "recorte": [
+    0.6667,
+    0.3745,
+    0.2
+   ]
+  },
+  {
+   "id": "venas",
+   "nombre": "Las líneas de la hoja",
+   "zona": [
+    0.3933,
+    0.6492,
+    0.1433,
+    0.0874
+   ],
+   "ve": "La hoja es roja, tiene las venas muy marcadas y todas salen de su boca.",
+   "oficial": "Así son las hojas de arce en otoño.",
+   "fuente": "probable",
+   "teoria": "Tapa la cara y mira solo la hoja: parece un mapa de carreteras, o de venas, con un solo punto de salida. Todos los caminos terminan entre sus dientes.",
+   "sospecha": 4,
+   "clave": true,
+   "punto": [
+    0.2833,
+    0.6991
+   ],
+   "recorte": [
+    0.3833,
+    0.6617,
+    0.1667
+   ]
+  },
+  {
+   "id": "musk",
+   "nombre": "Los misterios de Musk",
+   "zona": [
+    0.6833,
+    0.0874,
+    0.1767,
+    0.0212
+   ],
+   "ve": "El segundo titular: «Mysteries of the Musk Foundation», los misterios de la fundación de Elon Musk.",
+   "oficial": "La revista revisó sus impuestos y dice que la fundación es poco clara. Más del 58 % de lo que dio fue a otra entidad que tiene la misma dirección.",
+   "fuente": "titular",
+   "teoria": "Este misterio no hay que imaginarlo, lo escribieron ellos: dinero de caridad que sale por una puerta y entra por la de al lado. Es la denuncia más seria de la edición y la pusieron en letra pequeña.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.8733,
+    0.0874
+   ],
+   "recorte": [
+    0.6833,
+    0.0874,
+    0.09
+   ]
+  },
+  {
+   "id": "tallo",
+   "nombre": "La punta quemada",
+   "zona": [
+    0.88,
+    0.7029,
+    0.07,
+    0.025
+   ],
+   "ve": "El tallo le sale por el otro lado de la boca. La punta es negra, como si estuviera quemada.",
+   "oficial": "Es el corte natural del tallo.",
+   "fuente": "probable",
+   "teoria": "Parece un fósforo ya usado, o una mecha. Muerde algo que se prendió por la punta y sigue sonriendo.",
+   "sospecha": 3
+  },
+  {
+   "id": "oreja",
+   "nombre": "La oreja que asoma",
+   "zona": [
+    0.355,
+    0.5493,
+    0.0433,
+    0.0524
+   ],
+   "ve": "La hoja le cubre casi toda la oreja. Solo se ve un pedazo.",
+   "oficial": "Quedó así al poner la hoja encima.",
+   "fuente": "probable",
+   "teoria": "Un ojo a medias, una oreja a medias y la boca ocupada. Ve poco, oye poco y no puede hablar. Lo único que le dejaron completo es la sonrisa.",
+   "sospecha": 3
+  },
+  {
+   "id": "alicia",
+   "nombre": "La otra invitada",
+   "zona": [
+    0.72,
+    0.1199,
+    0.2133,
+    0.0212
+   ],
+   "ve": "El tercer titular: «Our interview with the AfD’s Alice Weidel», una entrevista con la líder de la extrema derecha alemana.",
+   "oficial": "Una entrevista con la jefa de Alternativa para Alemania.",
+   "fuente": "titular",
+   "teoria": "En la misma portada, el banquero que les gusta sale a toda página y la política que les preocupa sale en una línea. Una semana después el título fue «la agonía de la Europa liberal».",
+   "sospecha": 4,
+   "punto": [
+    0.9567,
+    0.1199
+   ],
+   "recorte": [
+    0.5867,
+    0.1199,
+    0.0733
+   ]
+  },
+  {
+   "id": "ciencia",
+   "nombre": "¿Quién inventa ahora?",
+   "zona": [
+    0.64,
+    0.0549,
+    0.1333,
+    0.0212
+   ],
+   "ve": "El primer titular: «Will AI take over science?», ¿la inteligencia artificial se va a quedar con la ciencia?",
+   "oficial": "Un artículo sobre las máquinas que ya hacen investigación.",
+   "fuente": "titular",
+   "teoria": "La palabra que usan es «take over», que también significa tomar el control. Cuando los descubrimientos los hace una máquina, el dueño del descubrimiento es el dueño de la máquina.",
+   "sospecha": 4,
+   "punto": [
+    0.7867,
+    0.0549
+   ],
+   "recorte": [
+    0.5867,
+    0.0549,
+    0.0733
+   ]
+  },
+  {
+   "id": "corbata",
+   "nombre": "Los puntos de la corbata",
+   "zona": [
+    0.7433,
+    0.9588,
+    0.0667,
+    0.04
+   ],
+   "ve": "La corbata es azul oscuro con cientos de punticos blancos.",
+   "oficial": "Es una corbata clásica.",
+   "fuente": "probable",
+   "teoria": "Azul de banquero. Debajo de la hoja salvaje y la sonrisa de pirata sigue estando el traje de siempre.",
+   "sospecha": 2,
+   "punto": [
+    0.7433,
+    0.9588
+   ],
+   "recorte": [
+    0.7433,
+    0.9538,
+    0.06
+   ]
+  },
+  {
+   "id": "jovenes",
+   "nombre": "Por fin les tocó",
+   "zona": [
+    0.69,
+    0.1523,
+    0.1867,
+    0.0212
+   ],
+   "ve": "El cuarto titular: «Millennials are on Easy Street at last», a los millennials por fin les va bien.",
+   "oficial": "Un artículo sobre la plata de esa generación.",
+   "fuente": "titular",
+   "teoria": "Siete semanas después el titular fue la crisis de trabajo de los recién graduados. Cuando la revista te dice que por fin te tocó, revisa la billetera.",
+   "sospecha": 3,
+   "punto": [
+    0.8967,
+    0.1523
+   ],
+   "recorte": [
+    0.5933,
+    0.1523,
+    0.0767
+   ]
+  }
+ ],
+ "hilos": [
+  {
+   "id": "sentidos",
+   "nombre": "Ver, oír y callar",
+   "ids": [
+    "ojo",
+    "oreja",
+    "dientes"
+   ],
+   "texto": "Un ojo a medias, una oreja a medias y la boca ocupada."
+  },
+  {
+   "id": "dueno",
+   "nombre": "¿De quién es la hoja?",
+   "ids": [
+    "venas",
+    "dientes",
+    "tallo"
+   ],
+   "texto": "Todas las líneas del símbolo de un país salen de una sola boca y terminan en una punta negra."
+  },
+  {
+   "id": "ascenso",
+   "nombre": "La presentación",
+   "ids": [
+    "titular",
+    "banquero",
+    "corbata"
+   ],
+   "texto": "Dos bancos centrales, un país y una portada que dice que el mundo debería aprender de él."
+  },
+  {
+   "id": "chiquita",
+   "nombre": "La letra pequeña",
+   "ids": [
+    "musk",
+    "ciencia",
+    "alicia"
+   ],
+   "texto": "Caridad que se queda en casa, ciencia sin científicos y una política que les preocupa."
+  }
+ ],
+ "teoria": [
+  [
+   "El personaje",
+   "No es un político cualquiera. Manejó el banco central de Canadá, después el de Inglaterra, y ahora gobierna."
+  ],
+  [
+   "La pose",
+   "Le taparon medio ojo y le pusieron en la boca el símbolo del país. Se ve simpático. También se ve como alguien que ya mordió."
+  ],
+  [
+   "La lección",
+   "La bajada dice que él y Canadá le pueden enseñar al mundo. Las portadas de elogio también sirven para que un nombre empiece a sonar."
+  ],
+  [
+   "El mensaje",
+   "La teoría sería esta: es una presentación en sociedad. El modelo que proponen para plantarle cara a Trump no es un general ni un líder de la calle. Es un banquero que sonríe."
+  ]
+ ],
+ "otra_cara": [
+  "Para ser justos: la hoja en la boca también es un chiste viejo, el del bailarín de tango con la rosa entre los dientes. Y a Carney se le ven los dos ojos si uno se fija bien.",
+  "Tampoco todo le salió redondo. Su aprobación bajó a 56 % en diciembre, desde 62 % en septiembre, porque la pelea comercial y el costo de vida ya se sienten en Canadá."
+ ],
+ "fuentes": [
+  [
+   "La portada, vista desde Canadá",
+   "https://ca.finance.yahoo.com/news/william-watson-economist-cover-peak-100004892.html"
+  ],
+  [
+   "La fundación de Elon Musk",
+   "https://theprint.in/feature/economist-looking-musks-charitable-avatar-what-found/3072779/"
+  ],
+  [
+   "La aprobación de Carney",
+   "https://www.yahoo.com/news/politics/articles/mark-carney-suffers-end-polling-164556050.html"
+  ]
+ ]
+}

@@ -164,7 +164,7 @@ function renderCatPillTabs(cat){
       indicJump: btn.dataset.indicJump,
       onClick: () => jumpToIndicator(btn.dataset.indicJump),
     }));
-  } else if(cat && cat !== 'partners' && cat !== 'rangos' && cat !== 'guias' && cat !== 'progreso'){
+  } else if(cat && cat !== 'partners' && cat !== 'rangos' && cat !== 'guias' && cat !== 'progreso' && cat !== 'portadas'){
     items = [{ label: 'Panorama', catHome: cat, onClick: () => showCategoryGrid(cat) }].concat(
       [...document.querySelectorAll('.tool-section[data-category="' + cat + '"] .tool-card[data-tool]')].map(card => ({
         label: card.querySelector('h3').textContent,
@@ -327,6 +327,7 @@ function showCategoryDetail(cat){
   // si la seccion viene "dormida" (ver hydrateLazySection), se despierta antes de mostrarla
   hydrateLazySection(document.querySelector('.tool-section[data-category="' + cat + '"]'));
   if(cat === 'progreso' && typeof skcShowProgressPage === 'function') skcShowProgressPage(); // Tu Rango (29d-core-06c-progreso.js)
+  if(cat === 'portadas' && typeof skcShowPortadas === 'function') skcShowPortadas(); // Mensajes Ocultos (29f-portadas.js)
   if(typeof closeJournalPage === 'function') closeJournalPage();
   if(typeof closeAdminPage === 'function') closeAdminPage();
   if(typeof closeLiveChartPage === 'function') closeLiveChartPage();
@@ -720,6 +721,7 @@ CATEGORY_LABELS['eventos-calendario'] = 'Calendario Económico';
 CATEGORY_LABELS['eventos-noticias'] = 'Noticias';
 CATEGORY_LABELS['guias'] = 'Guías';
 CATEGORY_LABELS['progreso'] = 'Tu Rango';
+CATEGORY_LABELS['portadas'] = 'Mensajes Ocultos';
 const TOOL_LABELS = {};
 document.querySelectorAll('.tool-card[data-tool] h3').forEach(h3 => {
   TOOL_LABELS[h3.closest('.tool-card').dataset.tool] = safeText(h3);

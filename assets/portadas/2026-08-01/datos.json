@@ -1,0 +1,311 @@
+{
+ "id": "2026-08-01",
+ "titulo": "La hamburguesa de monedas",
+ "edicion": "Edición semanal",
+ "fecha": "1 al 7 de agosto de 2026",
+ "imagen": "/assets/portadas/2026-08-01/portada.webp",
+ "ancho": 600,
+ "alto": 801,
+ "entrada": "La carne es el dólar, el queso es el euro y las semillas del pan son las monedas de todos los demás.",
+ "pistas": [
+  {
+   "id": "titular",
+   "nombre": "La carne y la pelea",
+   "zona": [
+    0.1717,
+    0.3933,
+    0.1433,
+    0.1024
+   ],
+   "ve": "«The global currency beef». «Beef» es carne de res, y en la calle también quiere decir pelea.",
+   "oficial": "La edición celebra 40 años del índice Big Mac, que compara monedas con el precio de una hamburguesa.",
+   "fuente": "titular",
+   "teoria": "Lo pusieron como chiste para que no asuste. Pero lo que dice es «la pelea mundial de las monedas». Las guerras de monedas empobrecen a la gente sin que suene un solo tiro.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.2033,
+    0.4694
+   ],
+   "recorte": [
+    0.1717,
+    0.3933,
+    0.1433
+   ]
+  },
+  {
+   "id": "dolar",
+   "nombre": "La carne es el dólar",
+   "zona": [
+    0.5217,
+    0.6904,
+    0.17,
+    0.0849
+   ],
+   "ve": "Las dos carnes tienen forma de signo de dólar.",
+   "oficial": "Cada ingrediente es una moneda.",
+   "fuente": "probable",
+   "teoria": "Es lo más pesado de la hamburguesa y sale dos veces. Las otras monedas son la salsa y la lechuga: acompañan. Si le quitas la carne, ya no hay hamburguesa. Ese es el mensaje que le conviene a quien vende la carne.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.55,
+    0.6991
+   ],
+   "recorte": [
+    0.5217,
+    0.6904,
+    0.16
+   ]
+  },
+  {
+   "id": "euro",
+   "nombre": "El euro se derrite",
+   "zona": [
+    0.41,
+    0.7765,
+    0.1267,
+    0.0674
+   ],
+   "ve": "El queso tiene forma de euro. Es amarillo y se está doblando.",
+   "oficial": "El queso derretido es parte de la hamburguesa.",
+   "fuente": "probable",
+   "teoria": "De todas las monedas, es la única que se está derritiendo. Y tiene un dólar encima, aplastándola.",
+   "sospecha": 4,
+   "recorte": [
+    0.4167,
+    0.7765,
+    0.1233
+   ]
+  },
+  {
+   "id": "yen",
+   "nombre": "La salsa de siete puntas",
+   "zona": [
+    0.595,
+    0.5231,
+    0.1567,
+    0.0649
+   ],
+   "ve": "La salsa blanca tiene siete puntas. Parece el signo ¥, que usan el yen japonés y el yuan chino.",
+   "oficial": "Es otra de las monedas del dibujo.",
+   "fuente": "probable",
+   "teoria": "Dos países distintos con el mismo signo. En la portada no aclaran cuál es. Es la que más se estira hacia afuera, como buscando salirse del pan.",
+   "sospecha": 5,
+   "mercado": "Un economista muy seguido, Brad Setser, dijo que el índice coincide con sus cuentas: el yuan estaría cerca de 30 % más barato de lo que debería. Una moneda barata ayuda a vender más afuera.",
+   "clave": true,
+   "punto": [
+    0.575,
+    0.5306
+   ]
+  },
+  {
+   "id": "semillas",
+   "nombre": "Las semillas",
+   "zona": [
+    0.49,
+    0.2272,
+    0.1867,
+    0.0524
+   ],
+   "ve": "Las semillas del pan no son semillas. Son signos de monedas: dólares, wones, libras y muchos más.",
+   "oficial": "Son las monedas de los países pequeños.",
+   "fuente": "probable",
+   "teoria": "Las monedas grandes son la comida. Las demás son semillitas que se caen cuando uno muerde. ¿Dónde está el peso colombiano? Usa el mismo signo del dólar, así que nadie se dio cuenta de que falta.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.49,
+    0.2197
+   ],
+   "recorte": [
+    0.4333,
+    0.2434,
+    0.0767
+   ]
+  },
+  {
+   "id": "monedas",
+   "nombre": "Los pepinillos son monedas",
+   "zona": [
+    0.5833,
+    0.4307,
+    0.1267,
+    0.0549
+   ],
+   "ve": "Los pepinillos tienen el borde rayado y un dibujo en relieve, como una moneda de verdad.",
+   "oficial": "Completan la idea del dinero.",
+   "fuente": "probable",
+   "teoria": "El borde rayado de las monedas se inventó para que nadie les raspara el oro y la plata. Aquí las únicas monedas de verdad son de pepino. Es el ingrediente que mucha gente saca y deja en el plato.",
+   "sospecha": 4,
+   "punto": [
+    0.62,
+    0.412
+   ],
+   "recorte": [
+    0.5833,
+    0.427,
+    0.1
+   ]
+  },
+  {
+   "id": "aire",
+   "nombre": "Todo está en el aire",
+   "zona": [
+    0.5,
+    0.5993,
+    0.2033,
+    0.03
+   ],
+   "ve": "Los ingredientes flotan. Nada toca a nada.",
+   "oficial": "Así se ve cada parte por separado.",
+   "fuente": "probable",
+   "teoria": "Desde 1971 el dinero no está amarrado al oro. Cada moneda vale lo que vale porque las otras también flotan. Dibujaron el sistema tal como es: una torre donde nadie está apoyado.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.6833,
+    0.5868
+   ],
+   "recorte": [
+    0.52,
+    0.5768,
+    0.1333
+   ]
+  },
+  {
+   "id": "libra",
+   "nombre": "La libra es de lechuga",
+   "zona": [
+    0.3933,
+    0.4956,
+    0.0933,
+    0.0674
+   ],
+   "ve": "La lechuga tiene forma de libra, la moneda inglesa. Aparece arriba y otra vez abajo.",
+   "oficial": "La revista es inglesa.",
+   "fuente": "probable",
+   "teoria": "Se pusieron ellos mismos de lechuga: adorno verde, liviano y con los bordes arrugados. Fue la moneda del mundo antes que el dólar. Es la única que sabe cómo se siente dejar de serlo.",
+   "sospecha": 4,
+   "punto": [
+    0.37,
+    0.4869
+   ]
+  },
+  {
+   "id": "base",
+   "nombre": "La sombra que no hay",
+   "zona": [
+    0.5133,
+    0.8889,
+    0.1967,
+    0.0499
+   ],
+   "ve": "El pan de abajo está en el suelo, y casi no tiene sombra debajo.",
+   "oficial": "Es una foto de estudio.",
+   "fuente": "probable",
+   "teoria": "Una torre de dinero sobre un pan. La última capa, la que sostiene todo, es la más simple: comida. Al final toda moneda se mide por lo mismo, cuánto pan te da.",
+   "sospecha": 3,
+   "recorte": [
+    0.5133,
+    0.8801,
+    0.1667
+   ]
+  },
+  {
+   "id": "cuarenta",
+   "nombre": "Cuarenta años",
+   "zona": [
+    0.845,
+    0.6779,
+    0.1133,
+    0.0499
+   ],
+   "ve": "La bajada dice «lecciones de 40 años del índice Big Mac».",
+   "oficial": "El índice nació en 1986 como una broma para explicar el valor de las monedas.",
+   "fuente": "titular",
+   "teoria": "En 1986 el oro valía en promedio 368 dólares. La hamburguesa es la misma: el mismo pan y la misma carne. Lo que cambió fue el papel con el que la pagas. La broma terminó siendo la mejor prueba de que el dinero encoge.",
+   "sospecha": 5,
+   "mercado": "La cuenta se puede hacer con cualquier cosa: ¿cuántas hamburguesas compraba tu sueldo hace diez años y cuántas compra hoy?",
+   "clave": true,
+   "punto": [
+    0.7133,
+    0.6991
+   ],
+   "recorte": [
+    0.845,
+    0.6779,
+    0.12
+   ]
+  }
+ ],
+ "hilos": [
+  {
+   "id": "orden",
+   "nombre": "El orden de la torre",
+   "ids": [
+    "dolar",
+    "euro",
+    "yen",
+    "libra"
+   ],
+   "texto": "El dólar es la carne, el euro se derrite, la salsa se estira y la libra es el adorno."
+  },
+  {
+   "id": "flota",
+   "nombre": "Nada lo sostiene",
+   "ids": [
+    "aire",
+    "base",
+    "monedas"
+   ],
+   "texto": "Una torre en el aire, un pan en el suelo y unas monedas que nadie se come."
+  },
+  {
+   "id": "chiquitos",
+   "nombre": "Los que no salen",
+   "ids": [
+    "semillas",
+    "cuarenta",
+    "titular"
+   ],
+   "texto": "Los países pequeños son semillas. Y cuando los grandes pelean, a ellos se les encarece la comida."
+  }
+ ],
+ "teoria": [
+  [
+   "El chiste",
+   "Una hamburguesa donde cada ingrediente es una moneda. Hace gracia, y por eso uno no se asusta."
+  ],
+  [
+   "El orden",
+   "El dólar es la carne y sale dos veces. El euro se derrite. La libra es lechuga. Los países pequeños son semillas."
+  ],
+  [
+   "El vacío",
+   "Nada toca a nada. Es el dinero de hoy: no está amarrado al oro ni a nada, y se sostiene mientras todos crean."
+  ],
+  [
+   "El mensaje",
+   "La teoría sería esta: están avisando un reacomodo de las monedas. Cuando vuelvan a armar la hamburguesa, alguien va a quedar por fuera, y las semillas se caen primero."
+  ]
+ ],
+ "otra_cara": [
+  "Para ser justos: el índice lo inventaron como broma y ellos mismos dicen que no es exacto. En los países pobres la hamburguesa sale más barata porque los sueldos y los arriendos son más bajos, no por un complot.",
+  "Y llevan décadas anunciando el fin del dólar. Sigue siendo la moneda más usada del mundo, y tal vez por eso es la carne."
+ ],
+ "fuentes": [
+  [
+   "La revista sobre el índice",
+   "https://x.com/TheEconomist/status/2082989635098059151"
+  ],
+  [
+   "El yuan barato, según Brad Setser",
+   "https://x.com/Brad_Setser/status/2083323211739996461"
+  ],
+  [
+   "La hamburguesa contra el dólar",
+   "https://www.ronperrier.net/2026/07/31/big-mac-index-2026/"
+  ]
+ ]
+}

@@ -1,0 +1,55 @@
+# Mensajes Ocultos (portadas de The Economist)
+
+Pedido de Juan (23-dic-2026): analizar la portada semanal y la anual con teoría de conspiración, pista por pista, de forma dinámica. Vive en
+Comunidad (menú lateral), página `/herramientas/portadas`. Es pública.
+
+| Qué | Dónde |
+|---|---|
+| Abrir la página y bajar lo pesado | `assets/js/app/29f-portadas.js` |
+| Portada interactiva, recorrido, hilo rojo, veredicto | `assets/js/portadas.js` + `assets/css/portadas.css` (bajo demanda; sus `?v=` los pone `build_pages.py`, lista `LAZY`) |
+| Lista de portadas (de aquí salen el estante y la fila de portadas) | `assets/portadas/indice.json` |
+| Textos y zonas de cada portada | `assets/portadas/<fecha>/datos.json` + `portada.webp` |
+
+## Sumar una portada
+
+1. Juan manda la imagen. Comprobar que es la real (circulan portadas falsas hechas con IA) y buscar de qué trata la edición.
+2. Carpeta `assets/portadas/AAAA-MM-DD/` (primer día de la edición; ese id es la fecha y ordena la lista, la más nueva primero).
+   `portada.webp` al doble del tamaño original, calidad 80. Luego `python3 scripts/mini_portadas.py`, que hace la `mini.webp`.
+   La anual ("The World Ahead") no es de ningún mes: su id es `AAAA-anual`, con el año del que habla.
+3. `datos.json`, copiando la forma de una existente. `zona` = `[centro x, centro y, radio x, radio y]` como fracción de la imagen (0 a 1).
+   Opcionales: `punto` (dónde va el botón si el centro tapa letras), `recorte` = `[x, y, radio]` (la miniatura), `mercado` (Ojo de trader),
+   `clave` (las del recorrido; el orden de la lista es el del recorrido).
+   `redes` = caja "Lo que dicen en internet", y para la portada entera `internet` = lista de `[título, estado, texto]` ("Teoría", "Falso" en rojo, o algo corto como "Ya no", "No pasó", "Otra portada").
+4. Sumarla a `indice.json` (si es especial, con `"tipo"`: `anual` o `navidad`; un tipo nuevo se agrega en `ESPECIAL` de `portadas.js`). No hay que tocar código ni correr `build_pages.py`.
+5. Probar en 1400 y 390 px, abriendo cada pista: que el círculo encierre lo que dice el texto. Mirar cada objeto AMPLIADO antes de ponerle nombre: una "bota" de la primera portada era un celular viejo de tapita y lo notó Juan.
+
+## El estante (23-dic-2026, pedido de Juan: "filtros, pero no las píldoras de siempre")
+
+Arriba de la portada: un montón de revistas por mes y uno por cada edición especial (Todas, Anual y Navidad; Juan pidió quitar Verano: esas van solo en su mes). El montón abierto se levanta y se
+abre en abanico; debajo salen sus portadas. Se arma solo desde `indice.json`. Tocar un montón NO cambia la portada que se está leyendo.
+Una portada especial sale en su montón y en el de su mes. No volver a poner píldoras.
+
+## Reglas de los textos
+
+- Tres capas SIEMPRE separadas: lo que se ve (solo hechos), la explicación oficial y la teoría. `fuente`: `titular` = lo dice la portada;
+  `probable` = hay un artículo de esa edición que encaja; `sin` = no se encontró (y se dice así, no se inventa).
+- **Fuentes que no se enlazan**: páginas que terminan culpando a los judíos ("los Rothschild") o a otra religión. La teoría se puede contar ("una autora de Nueva Zelanda dice…"), sin enlace, y la caja "¿Es de los Rothschild?" aclara de quién es la revista de verdad.
+- **Navidad también va a fondo** (23-dic-2026, pedido de Juan): las 8 llevan `redes` / `internet` cuando en internet se habló de ellas. De 2019, 2021 y 2023 no se encontraron teorías: se dice en `otra_cara`, no se inventan.
+- **La anual va a fondo** (23-dic-2026, pedido de Juan): además de las tres capas lleva las teorías que ya circulan en internet, de TODA la portada y no solo de los personajes.
+  Van en su propia caja, diciendo quién las cuenta y con enlace en `fuentes`; si una es falsa, se dice. Los nombres de los líderes los puso la gente, no la revista. Si no se encontró a nadie que hablara de un dibujo, se dice así.
+- La teoría va en condicional o como pregunta cuando habla de personas o empresas reales: nunca acusar de un delito ni inventar un hecho.
+- **Sin predicciones** (23-dic-2026, pedido de Juan): había una sección "¿Se va a cumplir?" con pronósticos escritos por nosotros y no le gustó, porque no
+  salen de ninguna revista. Se quitó de todas las portadas; no volver a ponerla.
+- Los datos (cifras, fechas) llevan su fuente en `fuentes`. No enlazar sitios que regalan la revista.
+- El crédito a la revista y "no son hechos comprobados ni consejos de inversión" (pie de la página) no se quitan.
+- El rojo aquí significa "pista" (círculo e hilo). El voto de cada quien se guarda solo en su navegador (`skc-portada-<fecha>`).
+
+## Comentarios (23-dic-2026, pedido de Juan)
+
+Tabla `portada_comentarios` (`scripts/sql/create_portada_comentarios.sql`; Juan la corre una vez en Supabase). Mientras no exista, la página no
+muestra nada de comentarios. Se comenta una pista (dentro de su panel) o la portada (abajo, "Lo que dice la gente"); el número azul en cada recorte
+es cuántos tiene. Leer es libre, escribir pide cuenta. La página lee con `portada_comentarios_lista()`, que nunca dice de qué cuenta es cada uno.
+Las reglas las pone la base, no la página: sin enlaces, uno cada 15 s y 30 al día. Con insultos, odio,
+teléfonos o "escríbeme a mi grupo" queda oculto "en revisión" (listas de palabras en el SQL). Se probó el filtro de IA del Worker de noticias
+(`?action=moderate`) y NO sirve para esto: acertó 5 de 10, dejó pasar insultos racistas y escondía comentarios normales. El dueño ve los ocultos con borde punteado y puede mostrar, ocultar o borrar.
+Los comentarios se guardan por `id` de pista: si se cambia el `id` de una pista ya publicada, los suyos pierden la etiqueta.

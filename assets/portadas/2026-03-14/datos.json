@@ -1,0 +1,290 @@
+{
+ "id": "2026-03-14",
+ "titulo": "La bomba en la gráfica",
+ "edicion": "Edición semanal",
+ "fecha": "14 al 20 de marzo de 2026",
+ "imagen": "/assets/portadas/2026-03-14/portada.webp",
+ "ancho": 600,
+ "alto": 801,
+ "entrada": "Una línea subía tranquila. Le cayó una bomba. Acércate a las puntas del humo: ahí hay algo escondido.",
+ "pistas": [
+  {
+   "id": "titular",
+   "nombre": "Un ataque a la economía",
+   "zona": [
+    0.5,
+    0.8115,
+    0.2233,
+    0.0774
+   ],
+   "ve": "«An attack on the world economy»: un ataque a la economía del mundo.",
+   "oficial": "La edición explica cómo la guerra de Irán le pega al petróleo, al comercio y a los precios.",
+   "fuente": "titular",
+   "teoria": "No escribieron «crisis» ni «golpe». Escribieron «ataque». Una crisis le pasa a uno. Un ataque lo hace alguien.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.5,
+    0.8677
+   ],
+   "recorte": [
+    0.5,
+    0.8115,
+    0.15
+   ]
+  },
+  {
+   "id": "monedas",
+   "nombre": "Las puntas de la explosión",
+   "zona": [
+    0.23,
+    0.3271,
+    0.0867,
+    0.0749
+   ],
+   "ve": "Acércate a las puntas del humo. No terminan en humo: terminan en signos de monedas. Se ven el dólar, la libra, el euro y el del yen y el yuan.",
+   "oficial": "El dibujo dice que la bomba les pega a todas las monedas.",
+   "fuente": "probable",
+   "teoria": "Los dejaron tan chiquitos que casi nadie los ve. Son la plata de los países más ricos, volando por el aire. O mirándolo al revés: son los brazos de la bomba. Cada brazo tiene su moneda.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.285,
+    0.2747
+   ],
+   "recorte": [
+    0.2367,
+    0.3221,
+    0.0833
+   ]
+  },
+  {
+   "id": "explosion",
+   "nombre": "La explosión",
+   "zona": [
+    0.5333,
+    0.387,
+    0.2,
+    0.1373
+   ],
+   "ve": "Una bomba negra y gris estalla en medio de la línea.",
+   "oficial": "Es la guerra cayendo encima de la economía.",
+   "fuente": "probable",
+   "teoria": "Mírala como mancha: tiene brazos y puntas que se estiran. No parece fuego, parece un animal. Está sentado encima del dinero de todos.",
+   "sospecha": 4,
+   "clave": true,
+   "punto": [
+    0.5333,
+    0.362
+   ],
+   "recorte": [
+    0.5333,
+    0.387,
+    0.1833
+   ]
+  },
+  {
+   "id": "sube",
+   "nombre": "La línea que subía",
+   "zona": [
+    0.2833,
+    0.6492,
+    0.2,
+    0.1373
+   ],
+   "ve": "Una línea roja sube en zigzag, como la gráfica de una acción.",
+   "oficial": "Es la economía antes de la guerra.",
+   "fuente": "probable",
+   "teoria": "La línea iba bien. Tenía sus bajones y volvía a subir. No se cayó sola, le pusieron una bomba en el camino.",
+   "sospecha": 4,
+   "punto": [
+    0.2667,
+    0.6991
+   ],
+   "recorte": [
+    0.2667,
+    0.6742,
+    0.1167
+   ]
+  },
+  {
+   "id": "flecha",
+   "nombre": "La flecha que cae",
+   "zona": [
+    0.7917,
+    0.6804,
+    0.0933,
+    0.1373
+   ],
+   "ve": "Después de la explosión la línea baja derecho y termina en una flecha.",
+   "oficial": "Es la caída de los mercados y del crecimiento.",
+   "fuente": "probable",
+   "teoria": "Antes de la bomba era una línea que daba vueltas. Después es una flecha. Una línea cuenta lo que pasó, una flecha dice para dónde va.",
+   "sospecha": 5,
+   "mercado": "Ese mes el petróleo pasó de unos 70 a casi 120 dólares y las bolsas cayeron. Los que vendieron por miedo en la mitad de la bomba casi siempre venden en el peor punto.",
+   "clave": true,
+   "punto": [
+    0.8167,
+    0.7366
+   ],
+   "recorte": [
+    0.8,
+    0.7116,
+    0.1167
+   ]
+  },
+  {
+   "id": "gotas",
+   "nombre": "Lo que gotea",
+   "zona": [
+    0.55,
+    0.5805,
+    0.1,
+    0.0499
+   ],
+   "ve": "Debajo de la explosión hay hilos negros que chorrean.",
+   "oficial": "Podría ser humo o petróleo.",
+   "fuente": "probable",
+   "teoria": "El humo sube, esto cae. Chorrea como petróleo o como tinta. Con las dos cosas se pagan las guerras.",
+   "sospecha": 4,
+   "punto": [
+    0.5,
+    0.5993
+   ]
+  },
+  {
+   "id": "rojo",
+   "nombre": "La que toca el nombre",
+   "zona": [
+    0.3583,
+    0.1873,
+    0.0933,
+    0.03
+   ],
+   "ve": "Una de las puntas se mete en el cuadro rojo de la revista. Termina en ¥, el signo del yen de Japón y del yuan de China.",
+   "oficial": "No encontré una explicación para este detalle.",
+   "fuente": "sin",
+   "teoria": "De todas las monedas, la única que toca el nombre es esa. Al lado, en la otra esquina, el titular habla de las fortunas de China.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.3333,
+    0.1873
+   ],
+   "recorte": [
+    0.375,
+    0.1935,
+    0.0733
+   ]
+  },
+  {
+   "id": "dinastias",
+   "nombre": "Las nuevas dinastías",
+   "zona": [
+    0.8133,
+    0.0811,
+    0.1467,
+    0.0524
+   ],
+   "ve": "Arriba dice: «China’s new dynasties», las nuevas dinastías de China.",
+   "oficial": "Los empresarios que se hicieron ricos en China les están pasando la plata a los hijos.",
+   "fuente": "titular",
+   "teoria": "A la izquierda se quema la plata del mundo. A la derecha hay unas familias heredando tranquilas. Las dos cosas, la misma semana.",
+   "sospecha": 4,
+   "punto": [
+    0.7267,
+    0.0499
+   ],
+   "recorte": [
+    0.8133,
+    0.0811,
+    0.1
+   ]
+  },
+  {
+   "id": "traspaso",
+   "nombre": "Un traspaso enorme",
+   "zona": [
+    0.8533,
+    0.1748,
+    0.1067,
+    0.035
+   ],
+   "ve": "Debajo dice: «A vast transfer of wealth is under way»: está en marcha un traspaso enorme de riqueza. Página 10.",
+   "oficial": "Habla de las herencias en China.",
+   "fuente": "titular",
+   "teoria": "Lee esa frase sola, al lado de una bomba que cae sobre la economía. Después de cada susto la plata no desaparece. Cambia de bolsillo.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.9333,
+    0.1898
+   ],
+   "recorte": [
+    0.8533,
+    0.1748,
+    0.0733
+   ]
+  }
+ ],
+ "hilos": [
+  {
+   "id": "mano",
+   "nombre": "No fue un accidente",
+   "ids": [
+    "titular",
+    "explosion",
+    "flecha",
+    "monedas"
+   ],
+   "texto": "Dice ataque, se ve una bomba y la línea se volvió flecha."
+  },
+  {
+   "id": "bolsillo",
+   "nombre": "Cambia de bolsillo",
+   "ids": [
+    "traspaso",
+    "dinastias",
+    "rojo",
+    "monedas"
+   ],
+   "texto": "Unos pierden lo que venía subiendo y otros reciben la herencia."
+  }
+ ],
+ "teoria": [
+  [
+   "La palabra",
+   "Pudieron escribir «crisis». Escribieron «ataque»."
+  ],
+  [
+   "Lo escondido",
+   "En las puntas de la explosión hay signos de dólar, libra, euro y yen. Hay que acercarse mucho para verlos."
+  ],
+  [
+   "La esquina",
+   "Arriba, en letra tranquila, dice que hay un traspaso enorme de riqueza en marcha."
+  ],
+  [
+   "El mensaje",
+   "La teoría sería esta: hay que leer la portada en diagonal, desde la bomba hasta la esquina. Mientras todos miran la explosión, la plata está cambiando de dueño."
+  ]
+ ],
+ "otra_cara": [
+  "Para ser justos: el artículo del traspaso habla de familias chinas que heredan. No tiene nada que ver con la guerra. Juntar las dos cosas es idea nuestra.",
+  "La gráfica con una bomba es una manera muy directa de decir que la guerra sale cara. Ese mes lo decían todos los periódicos."
+ ],
+ "fuentes": [
+  [
+   "Lo que traía la edición",
+   "https://boomers-daily.com/2026/03/12/the-economist-magazine-march-14-2026-preview/"
+  ],
+  [
+   "El golpe económico de la guerra",
+   "https://en.wikipedia.org/wiki/Economic_impact_of_the_2026_Iran_war"
+  ],
+  [
+   "El petróleo a 119 dólares",
+   "https://www.boston.com/news/business/2026/03/20/brent-crude-briefly-tops-119-per-barrel-before-receding-and-shakes-stock-markets-worldwide"
+  ]
+ ]
+}

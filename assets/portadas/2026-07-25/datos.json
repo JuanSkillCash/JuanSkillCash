@@ -1,0 +1,310 @@
+{
+ "id": "2026-07-25",
+ "titulo": "El hombre de la página 42",
+ "edicion": "Edición doble de verano",
+ "fecha": "25 de julio al 7 de agosto de 2026",
+ "imagen": "/assets/portadas/2026-07-25/portada.webp",
+ "ancho": 600,
+ "alto": 801,
+ "entrada": "Un retrato sin color y una pregunta en rojo. El detalle más raro está arriba, en un número de página.",
+ "pistas": [
+  {
+   "id": "titular",
+   "nombre": "¿Le tienes miedo?",
+   "zona": [
+    0.8517,
+    0.6117,
+    0.1067,
+    0.0999
+   ],
+   "ve": "«Should you be afraid of Elon Musk?»: ¿deberías tenerle miedo a Elon Musk? En rojo.",
+   "oficial": "La revista lo entrevistó casi hora y media en su fábrica de Texas. Lo llama genio, pero también le preocupa que vea el futuro como algo que nadie puede parar.",
+   "fuente": "titular",
+   "teoria": "Fíjate en cómo está hecha la pregunta. No dice «¿es peligroso?». Dice «¿deberías tener miedo?». El miedo ya te lo pusieron, y ahora te preguntan qué vas a hacer con él.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.7267,
+    0.5868
+   ],
+   "recorte": [
+    0.8517,
+    0.6117,
+    0.13
+   ]
+  },
+  {
+   "id": "mirada",
+   "nombre": "Los ojos hacia arriba",
+   "zona": [
+    0.3333,
+    0.4594,
+    0.12,
+    0.035
+   ],
+   "ve": "Mira directo a la cámara, con los ojos un poco cerrados.",
+   "oficial": "Es un retrato hecho para la entrevista.",
+   "fuente": "probable",
+   "teoria": "La foto está tomada desde arriba. En las fotos de poder casi siempre se mira al poderoso desde abajo. Aquí lo pusieron más bajito que tú, y aun así el que intimida es él.",
+   "sospecha": 4,
+   "clave": true,
+   "punto": [
+    0.3267,
+    0.4245
+   ],
+   "recorte": [
+    0.3333,
+    0.4519,
+    0.11
+   ]
+  },
+  {
+   "id": "logo",
+   "nombre": "El pelo encima del nombre",
+   "zona": [
+    0.425,
+    0.1748,
+    0.11,
+    0.0375
+   ],
+   "ve": "El pelo le tapa la parte de abajo al cuadro rojo de la revista.",
+   "oficial": "Es un recurso común: el personaje va por encima del nombre.",
+   "fuente": "probable",
+   "teoria": "Aquí el que tapa es el dueño de una red social. El que maneja su propio megáfono le queda encima al periódico. Hace falta poco para entender quién necesita a quién.",
+   "sospecha": 4,
+   "clave": true,
+   "punto": [
+    0.425,
+    0.2097
+   ],
+   "recorte": [
+    0.425,
+    0.1873,
+    0.0833
+   ]
+  },
+  {
+   "id": "boca",
+   "nombre": "La boca torcida",
+   "zona": [
+    0.345,
+    0.6117,
+    0.0967,
+    0.03
+   ],
+   "ve": "No sonríe y tampoco está serio. Un lado de la boca queda más alto que el otro.",
+   "oficial": "Es su gesto.",
+   "fuente": "probable",
+   "teoria": "Tápale media cara con la mano y mira cada mitad. De un lado parece burlarse y del otro parece preocupado. La portada escogió la foto donde no se sabe.",
+   "sospecha": 3,
+   "punto": [
+    0.345,
+    0.6442
+   ]
+  },
+  {
+   "id": "sincolor",
+   "nombre": "Todo gris menos las letras",
+   "zona": [
+    0.55,
+    0.774,
+    0.2,
+    0.0749
+   ],
+   "ve": "La foto es en blanco y negro. Lo único rojo es el cuadro de la revista y la pregunta.",
+   "oficial": "El rojo resalta sobre el gris.",
+   "fuente": "probable",
+   "teoria": "Son los mismos tres colores de la portada anual que sacaron cuatro meses después: negro, blanco y rojo. En ese lenguaje el rojo siempre marca el peligro.",
+   "sospecha": 3,
+   "recorte": [
+    0.5,
+    0.7615,
+    0.1167
+   ]
+  },
+  {
+   "id": "chaqueta",
+   "nombre": "La chaqueta de cuero",
+   "zona": [
+    0.2,
+    0.9114,
+    0.1667,
+    0.0699
+   ],
+   "ve": "Lleva una chaqueta negra de cuero, abierta, con una camiseta debajo.",
+   "oficial": "Es la ropa que usa casi siempre.",
+   "fuente": "probable",
+   "teoria": "En la portada anual hay cuatro hombres sin corbata, con chaqueta, al lado de un cohete y unos chips. Aquí está el modelo.",
+   "sospecha": 4,
+   "recorte": [
+    0.1833,
+    0.9114,
+    0.11
+   ]
+  },
+  {
+   "id": "camiseta",
+   "nombre": "Sin letrero",
+   "zona": [
+    0.5,
+    0.9176,
+    0.1233,
+    0.0624
+   ],
+   "ve": "La camiseta es negra, lisa, sin una sola palabra.",
+   "oficial": "No encontré una explicación para este detalle.",
+   "fuente": "sin",
+   "teoria": "Es un hombre famoso por ponerse camisetas con mensajes. El día de la portada más seria se puso una vacía. También callar es un mensaje.",
+   "sospecha": 2,
+   "recorte": [
+    0.5,
+    0.9114,
+    0.0933
+   ]
+  },
+  {
+   "id": "verano",
+   "nombre": "Lecturas de verano",
+   "zona": [
+    0.86,
+    0.0849,
+    0.1033,
+    0.0549
+   ],
+   "ve": "Arriba dice que es un número especial con lecturas de verano.",
+   "oficial": "Es la edición doble de verano: dura dos semanas.",
+   "fuente": "titular",
+   "teoria": "Vacaciones, playa y la pregunta más pesada del año. Las cosas serias salen mejor cuando la gente está distraída.",
+   "sospecha": 3,
+   "punto": [
+    0.7433,
+    0.0849
+   ],
+   "recorte": [
+    0.86,
+    0.0849,
+    0.0967
+   ]
+  },
+  {
+   "id": "pagina42",
+   "nombre": "La página 42",
+   "zona": [
+    0.9017,
+    0.1561,
+    0.0633,
+    0.0175
+   ],
+   "ve": "Debajo dice que las lecturas empiezan después de la página 42.",
+   "oficial": "No encontré una explicación para este detalle.",
+   "fuente": "sin",
+   "teoria": "El 42 es famoso: en la «Guía del autoestopista galáctico» es la respuesta a la vida, el universo y todo lo demás. Musk ha dicho muchas veces que ese libro lo marcó. Podía ser cualquier página y cayó justo en esa. Puede ser suerte. Puede ser un guiño.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.8233,
+    0.1561
+   ],
+   "recorte": [
+    0.9017,
+    0.1561,
+    0.05
+   ]
+  },
+  {
+   "id": "fechas",
+   "nombre": "Dos semanas en una",
+   "zona": [
+    0.1017,
+    0.2135,
+    0.0567,
+    0.0125
+   ],
+   "ve": "La fecha va del 25 de julio al 7 de agosto.",
+   "oficial": "Es una edición doble.",
+   "fuente": "titular",
+   "teoria": "Es la cara que estuvo más tiempo en los quioscos en todo el verano. A nadie más le dieron catorce días.",
+   "sospecha": 3,
+   "punto": [
+    0.18,
+    0.2135
+   ],
+   "recorte": [
+    0.1167,
+    0.2147,
+    0.0567
+   ]
+  }
+ ],
+ "hilos": [
+  {
+   "id": "poder",
+   "nombre": "Quién le queda encima a quién",
+   "ids": [
+    "logo",
+    "mirada",
+    "titular"
+   ],
+   "texto": "Le tapa el nombre a la revista y te mira desde abajo sin bajar la vista."
+  },
+  {
+   "id": "guinos",
+   "nombre": "Los guiños",
+   "ids": [
+    "pagina42",
+    "camiseta",
+    "verano"
+   ],
+   "texto": "Un número de su libro favorito, una camiseta sin mensaje y una pregunta seria en plenas vacaciones."
+  },
+  {
+   "id": "anual",
+   "nombre": "La pista de la anual",
+   "ids": [
+    "chaqueta",
+    "sincolor"
+   ],
+   "texto": "La chaqueta y los tres colores. En noviembre volvieron a salir las dos cosas."
+  }
+ ],
+ "teoria": [
+  [
+   "La cara",
+   "Es una foto sencilla. No hay cohetes, ni carros, ni robots. Les bastó con la cara."
+  ],
+  [
+   "La pregunta",
+   "No preguntan si es peligroso. Preguntan si deberías tener miedo. El miedo ya viene incluido."
+  ],
+  [
+   "El número",
+   "En la esquina, la página 42. Es el número más famoso de su libro favorito."
+  ],
+  [
+   "El mensaje",
+   "La teoría sería esta: no es una portada contra él, es una presentación. Meses después la revista habló de un mundo sin trabajo y puso los cohetes y los chips en la anual. Aquí le mostraron a la gente quién iba a estar detrás de todo eso."
+  ]
+ ],
+ "otra_cara": [
+  "Para ser justos: Musk aceptó una entrevista larga y la revista publicó lo que respondió. También reconoce lo que ha logrado con los cohetes y los carros eléctricos.",
+  "Y el 42 puede ser solo la página donde empezaba esa sección. En alguna tenía que empezar."
+ ],
+ "fuentes": [
+  [
+   "La entrevista",
+   "https://www.advanced-television.com/2026/07/24/musk-ai-is-inevitable/"
+  ],
+  [
+   "Los cheques para la gente",
+   "https://finance.yahoo.com/economy/policy/articles/elon-musk-says-treasury-just-193300291.html"
+  ],
+  [
+   "La revista sobre Musk",
+   "https://x.com/TheEconomist/status/2081660878986817776"
+  ],
+  [
+   "El número 42",
+   "https://en.wikipedia.org/wiki/Phrases_from_The_Hitchhiker%27s_Guide_to_the_Galaxy"
+  ]
+ ]
+}

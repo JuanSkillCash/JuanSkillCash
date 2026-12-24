@@ -1,0 +1,301 @@
+{
+ "id": "2026-01-17",
+ "titulo": "El retrato sin manchas",
+ "edicion": "Edición semanal",
+ "fecha": "17 al 23 de enero de 2026",
+ "imagen": "/assets/portadas/2026-01-17/portada.webp",
+ "ancho": 600,
+ "alto": 801,
+ "entrada": "Mira primero el retrato. Después mira bien lo que hay detrás. Es una portada sobre personas que murieron.",
+ "pistas": [
+  {
+   "id": "titular",
+   "nombre": "Horror en Irán",
+   "zona": [
+    0.8333,
+    0.8115,
+    0.13,
+    0.0624
+   ],
+   "ve": "«Horror in Iran»: horror en Irán.",
+   "oficial": "El gobierno de Irán mató a miles de personas que protestaban. Una organización verificó más de 3.900 muertos y 24.000 detenidos.",
+   "fuente": "titular",
+   "teoria": "Una sola palabra, sin adornos. Seis semanas después empezó la guerra. Primero te muestran por qué, y después lo que viene.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.8333,
+    0.8614
+   ]
+  },
+  {
+   "id": "retrato",
+   "nombre": "El retrato",
+   "zona": [
+    0.5017,
+    0.4994,
+    0.2167,
+    0.1623
+   ],
+   "ve": "En el centro hay una foto cuadrada, en blanco y negro, del líder supremo Alí Jamenei.",
+   "oficial": "Era el que mandaba en Irán.",
+   "fuente": "probable",
+   "teoria": "Está puesto como una foto carnet, o como la foto de los que buscan. Jamenei murió el 28 de febrero, el primer día de la guerra, 42 días después de esta portada.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.55,
+    0.3745
+   ]
+  },
+  {
+   "id": "ojos",
+   "nombre": "La mirada",
+   "zona": [
+    0.4367,
+    0.4557,
+    0.1333,
+    0.03
+   ],
+   "ve": "Mira a la cámara por encima de las gafas, tranquilo.",
+   "oficial": "No encontré una explicación para este detalle.",
+   "fuente": "sin",
+   "teoria": "Detrás de él está todo lo que pasó, y él te mira a ti. No se voltea. La pregunta es si no lo sabe o si no le importa.",
+   "sospecha": 4,
+   "punto": [
+    0.4367,
+    0.4644
+   ]
+  },
+  {
+   "id": "fondo",
+   "nombre": "Lo que hay detrás",
+   "zona": [
+    0.2167,
+    0.8115,
+    0.2,
+    0.1124
+   ],
+   "ve": "El fondo es una foto teñida de rojo. Son bolsas donde ponen a los muertos.",
+   "oficial": "Es una foto de las víctimas de la represión.",
+   "fuente": "probable",
+   "teoria": "La pintaron de rojo y mucha gente pasa por encima sin darse cuenta de qué es. A lo mejor era eso: que tuvieras que mirar dos veces.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.2,
+    0.824
+   ],
+   "recorte": [
+    0.2167,
+    0.8115,
+    0.1333
+   ]
+  },
+  {
+   "id": "gente",
+   "nombre": "Los que están de pie",
+   "zona": [
+    0.2167,
+    0.3121,
+    0.1433,
+    0.0824
+   ],
+   "ve": "Arriba a la izquierda se ven las piernas de unas personas de pie entre las bolsas.",
+   "oficial": "Podrían ser familiares que buscan a los suyos.",
+   "fuente": "probable",
+   "teoria": "No se les ve la cara. En una foto sobre ellos, los que buscan quedaron cortados. El único que tiene cara es el que mandaba.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.2167,
+    0.2996
+   ]
+  },
+  {
+   "id": "color",
+   "nombre": "El rojo",
+   "zona": [
+    0.8333,
+    0.3745,
+    0.1167,
+    0.0999
+   ],
+   "ve": "Todo lo de atrás es rojo, el mismo color del cuadro de la revista.",
+   "oficial": "Es el color de la sangre.",
+   "fuente": "probable",
+   "teoria": "El retrato no se manchó. Está limpio, en blanco y negro, encima de todo el rojo. Es una manera de decir que hizo todo eso sin ensuciarse.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.8667,
+    0.3745
+   ],
+   "recorte": [
+    0.8167,
+    0.3745,
+    0.1167
+   ]
+  },
+  {
+   "id": "panuelo",
+   "nombre": "El pañuelo",
+   "zona": [
+    0.6633,
+    0.568,
+    0.0467,
+    0.0749
+   ],
+   "ve": "Lleva un pañuelo de cuadros en el cuello.",
+   "oficial": "Es un pañuelo tradicional, que él usaba en público.",
+   "fuente": "probable",
+   "teoria": "Las líneas del pañuelo parecen una reja. Es lo único con líneas en su foto.",
+   "sospecha": 2,
+   "punto": [
+    0.67,
+    0.5493
+   ]
+  },
+  {
+   "id": "marco",
+   "nombre": "El borde de la foto",
+   "zona": [
+    0.7,
+    0.6492,
+    0.04,
+    0.025
+   ],
+   "ve": "La foto está pegada encima, como un recorte. Los bordes son rectos.",
+   "oficial": "Es una forma de juntar dos fotos.",
+   "fuente": "probable",
+   "teoria": "Un recorte se pega y se despega. Está puesto encima, no hace parte del fondo. Como si dijeran que esa cara se puede quitar.",
+   "sospecha": 4,
+   "clave": true,
+   "punto": [
+    0.7067,
+    0.6517
+   ]
+  },
+  {
+   "id": "bancos",
+   "nombre": "Los bancos centrales",
+   "zona": [
+    0.6467,
+    0.1199,
+    0.1467,
+    0.02
+   ],
+   "ve": "El tercer titular: «Central banks under attack»: los bancos centrales, bajo ataque.",
+   "oficial": "Esa semana el jefe del banco central de Estados Unidos contó que el gobierno lo investigaba.",
+   "fuente": "titular",
+   "teoria": "La noticia más importante para tu bolsillo de todo el mes quedó en un renglón, encima de una masacre. Casi nadie la leyó.",
+   "sospecha": 4,
+   "mercado": "Si el que decide los intereses pierde libertad, el mercado empieza a dudar del dólar. Tres semanas después la portada fue «El dólar peligroso».",
+   "punto": [
+    0.8033,
+    0.1199
+   ],
+   "recorte": [
+    0.61,
+    0.1199,
+    0.09
+   ]
+  },
+  {
+   "id": "migra",
+   "nombre": "Menos inmigración legal",
+   "zona": [
+    0.645,
+    0.0874,
+    0.145,
+    0.02
+   ],
+   "ve": "El segundo: «Curbing legal immigration»: ponerle freno a la inmigración legal.",
+   "oficial": "Un artículo sobre las nuevas trabas en Estados Unidos.",
+   "fuente": "titular",
+   "teoria": "Miles de personas querían huir de lo que se ve abajo. Arriba cuentan que las puertas se estaban cerrando.",
+   "sospecha": 4,
+   "punto": [
+    0.8,
+    0.0874
+   ],
+   "recorte": [
+    0.61,
+    0.0874,
+    0.09
+   ]
+  }
+ ],
+ "hilos": [
+  {
+   "id": "limpio",
+   "nombre": "Las manos limpias",
+   "ids": [
+    "retrato",
+    "color",
+    "ojos"
+   ],
+   "texto": "El retrato no tiene ni una mancha. Todo lo demás está rojo."
+  },
+  {
+   "id": "despues",
+   "nombre": "Lo que vino después",
+   "ids": [
+    "titular",
+    "marco",
+    "retrato"
+   ],
+   "texto": "Un recorte que se puede quitar. Pasaron 42 días."
+  },
+  {
+   "id": "caras",
+   "nombre": "Los que no tienen cara",
+   "ids": [
+    "gente",
+    "fondo",
+    "migra"
+   ],
+   "texto": "Los que buscan salen cortados, y las puertas de afuera se cierran."
+  }
+ ],
+ "teoria": [
+  [
+   "El fondo",
+   "Son las víctimas. Están teñidas de rojo, y a primera vista parecen solo telas."
+  ],
+  [
+   "El retrato",
+   "Está limpio y en blanco y negro. No se manchó."
+  ],
+  [
+   "La fecha",
+   "Era el 17 de enero. El 28 de febrero empezó la guerra, y ese día murió el hombre de la foto."
+  ],
+  [
+   "El mensaje",
+   "La teoría sería esta: la portada fue el primer paso. Antes de una guerra siempre hay una imagen que la explica. Esta puso la cara, el color y el motivo."
+  ]
+ ],
+ "otra_cara": [
+  "Para ser justos: la matanza fue real y la contaron muchas organizaciones. Ponerla en la portada era lo que tocaba, con guerra o sin guerra. Que después pasara otra cosa no convierte esto en un plan.",
+  "Lo más importante aquí no es ninguna teoría. Son las personas que murieron."
+ ],
+ "fuentes": [
+  [
+   "Las cifras de la matanza",
+   "https://www.biznews.com/global-citizen/economist-irans-massacres-tensions-regime"
+  ],
+  [
+   "Lo que se sabía esa semana",
+   "https://www.iranintl.com/en/202601150064"
+  ],
+  [
+   "La muerte de Jamenei, 28 de febrero",
+   "https://www.aljazeera.com/news/2026/3/1/us-israel-attacks-on-iran-day-2-khamenei-is-killed-iran-retaliates"
+  ],
+  [
+   "La investigación al jefe de la Reserva Federal",
+   "https://www.opb.org/article/2026/01/12/federal-reserve-receives-doj-subpoena-in-escalating-pressure-campaign"
+  ]
+ ]
+}

@@ -1,0 +1,483 @@
+[
+ {
+  "id": "2027-anual",
+  "titulo": "El mundo en una bola",
+  "edicion": "Edición anual 2027",
+  "fecha": "Noviembre de 2026",
+  "imagen": "/assets/portadas/2027-anual/portada.webp",
+  "pistas": 58,
+  "tipo": "anual"
+ },
+ {
+  "id": "2026-12-19",
+  "titulo": "La fiesta con el freno pisado",
+  "edicion": "Edición doble de Navidad",
+  "fecha": "19 de diciembre de 2026 al 1 de enero de 2027",
+  "imagen": "/assets/portadas/2026-12-19/portada.webp",
+  "pistas": 33,
+  "tipo": "navidad"
+ },
+ {
+  "id": "2026-12-12",
+  "titulo": "El hombre en la pantalla",
+  "edicion": "Edición semanal",
+  "fecha": "12 al 18 de diciembre de 2026",
+  "imagen": "/assets/portadas/2026-12-12/portada.webp",
+  "pistas": 16
+ },
+ {
+  "id": "2026-12-05",
+  "titulo": "El barco que no ve",
+  "edicion": "Edición semanal",
+  "fecha": "5 al 11 de diciembre de 2026",
+  "imagen": "/assets/portadas/2026-12-05/portada.webp",
+  "pistas": 19
+ },
+ {
+  "id": "2026-11-28",
+  "titulo": "La mano que lava los platos",
+  "edicion": "Edición semanal",
+  "fecha": "28 de noviembre al 4 de diciembre de 2026",
+  "imagen": "/assets/portadas/2026-11-28/portada.webp",
+  "pistas": 12
+ },
+ {
+  "id": "2026-11-21",
+  "titulo": "Cuatro drones y un solo molde",
+  "edicion": "Edición semanal",
+  "fecha": "21 al 27 de noviembre de 2026",
+  "imagen": "/assets/portadas/2026-11-21/portada.webp",
+  "pistas": 12
+ },
+ {
+  "id": "2026-11-14",
+  "titulo": "El gigante hueco",
+  "edicion": "Edición semanal",
+  "fecha": "14 al 20 de noviembre de 2026",
+  "imagen": "/assets/portadas/2026-11-14/portada.webp",
+  "pistas": 12
+ },
+ {
+  "id": "2026-11-07",
+  "titulo": "El surfista debajo del agua",
+  "edicion": "Edición semanal",
+  "fecha": "7 al 13 de noviembre de 2026",
+  "imagen": "/assets/portadas/2026-11-07/portada.webp",
+  "pistas": 11
+ },
+ {
+  "id": "2026-10-31",
+  "titulo": "Tres votos sin cara",
+  "edicion": "Edición semanal",
+  "fecha": "31 de octubre al 6 de noviembre de 2026",
+  "imagen": "/assets/portadas/2026-10-31/portada.webp",
+  "pistas": 11
+ },
+ {
+  "id": "2026-10-24",
+  "titulo": "La bengala y la estatua",
+  "edicion": "Edición semanal",
+  "fecha": "24 al 30 de octubre de 2026",
+  "imagen": "/assets/portadas/2026-10-24/portada.webp",
+  "pistas": 12
+ },
+ {
+  "id": "2026-10-17",
+  "titulo": "La sonrisa del banquero",
+  "edicion": "Edición semanal",
+  "fecha": "17 al 23 de octubre de 2026",
+  "imagen": "/assets/portadas/2026-10-17/portada.webp",
+  "pistas": 12
+ },
+ {
+  "id": "2026-10-10",
+  "titulo": "La caldera de la deuda",
+  "edicion": "Edición semanal",
+  "fecha": "10 al 16 de octubre de 2026",
+  "imagen": "/assets/portadas/2026-10-10/portada.webp",
+  "pistas": 11
+ },
+ {
+  "id": "2026-10-03",
+  "titulo": "El filósofo sin pupilas",
+  "edicion": "Edición semanal",
+  "fecha": "3 al 9 de octubre de 2026",
+  "imagen": "/assets/portadas/2026-10-03/portada.webp",
+  "pistas": 12
+ },
+ {
+  "id": "2026-09-26",
+  "titulo": "El soldado de las maletas",
+  "edicion": "Edición semanal",
+  "fecha": "26 de septiembre al 2 de octubre de 2026",
+  "imagen": "/assets/portadas/2026-09-26/portada.webp",
+  "pistas": 11
+ },
+ {
+  "id": "2026-09-19",
+  "titulo": "La bomba hecha de letras",
+  "edicion": "Edición semanal",
+  "fecha": "19 al 25 de septiembre de 2026",
+  "imagen": "/assets/portadas/2026-09-19/portada.webp",
+  "pistas": 11
+ },
+ {
+  "id": "2026-09-12",
+  "titulo": "Lo que tapa el muro",
+  "edicion": "Edición semanal",
+  "fecha": "12 al 18 de septiembre de 2026",
+  "imagen": "/assets/portadas/2026-09-12/portada.webp",
+  "pistas": 11
+ },
+ {
+  "id": "2026-09-05",
+  "titulo": "El hechicero y la bola de cristal",
+  "edicion": "Edición semanal",
+  "fecha": "5 al 11 de septiembre de 2026",
+  "imagen": "/assets/portadas/2026-09-05/portada.webp",
+  "pistas": 12
+ },
+ {
+  "id": "2026-08-29",
+  "titulo": "La bandera de alambre",
+  "edicion": "Edición semanal",
+  "fecha": "29 de agosto al 4 de septiembre de 2026",
+  "imagen": "/assets/portadas/2026-08-29/portada.webp",
+  "pistas": 10
+ },
+ {
+  "id": "2026-08-22",
+  "titulo": "La cabeza que está despertando",
+  "edicion": "Edición semanal",
+  "fecha": "22 al 28 de agosto de 2026",
+  "imagen": "/assets/portadas/2026-08-22/portada.webp",
+  "pistas": 10
+ },
+ {
+  "id": "2026-08-15",
+  "titulo": "La rendija",
+  "edicion": "Edición semanal",
+  "fecha": "15 al 21 de agosto de 2026",
+  "imagen": "/assets/portadas/2026-08-15/portada.webp",
+  "pistas": 12
+ },
+ {
+  "id": "2026-08-08",
+  "titulo": "El robot del librito rojo",
+  "edicion": "Edición semanal",
+  "fecha": "8 al 14 de agosto de 2026",
+  "imagen": "/assets/portadas/2026-08-08/portada.webp",
+  "pistas": 12
+ },
+ {
+  "id": "2026-08-01",
+  "titulo": "La hamburguesa de monedas",
+  "edicion": "Edición semanal",
+  "fecha": "1 al 7 de agosto de 2026",
+  "imagen": "/assets/portadas/2026-08-01/portada.webp",
+  "pistas": 10
+ },
+ {
+  "id": "2026-07-25",
+  "titulo": "El hombre de la página 42",
+  "edicion": "Edición doble de verano",
+  "fecha": "25 de julio al 7 de agosto de 2026",
+  "imagen": "/assets/portadas/2026-07-25/portada.webp",
+  "pistas": 10
+ },
+ {
+  "id": "2026-07-18",
+  "titulo": "Las tres letras doradas",
+  "edicion": "Edición semanal",
+  "fecha": "18 al 24 de julio de 2026",
+  "imagen": "/assets/portadas/2026-07-18/portada.webp",
+  "pistas": 12
+ },
+ {
+  "id": "2026-07-11",
+  "titulo": "El hombre que cambiaría a Rusia",
+  "edicion": "Edición semanal",
+  "fecha": "11 al 17 de julio de 2026",
+  "imagen": "/assets/portadas/2026-07-11/portada.webp",
+  "pistas": 10
+ },
+ {
+  "id": "2026-07-04",
+  "titulo": "El fósforo con cara",
+  "edicion": "Edición semanal",
+  "fecha": "4 al 10 de julio de 2026",
+  "imagen": "/assets/portadas/2026-07-04/portada.webp",
+  "pistas": 11
+ },
+ {
+  "id": "2026-06-27",
+  "titulo": "La cabeza que sigue prendida",
+  "edicion": "Edición semanal",
+  "fecha": "27 de junio al 3 de julio de 2026",
+  "imagen": "/assets/portadas/2026-06-27/portada.webp",
+  "pistas": 11
+ },
+ {
+  "id": "2026-06-20",
+  "titulo": "El águila que cazó un ratón",
+  "edicion": "Edición semanal",
+  "fecha": "20 al 26 de junio de 2026",
+  "imagen": "/assets/portadas/2026-06-20/portada.webp",
+  "pistas": 11
+ },
+ {
+  "id": "2026-06-13",
+  "titulo": "La final escondida",
+  "edicion": "Edición semanal",
+  "fecha": "13 al 19 de junio de 2026",
+  "imagen": "/assets/portadas/2026-06-13/portada.webp",
+  "pistas": 11
+ },
+ {
+  "id": "2026-06-06",
+  "titulo": "La revolución en calcomanías",
+  "edicion": "Edición semanal",
+  "fecha": "6 al 12 de junio de 2026",
+  "imagen": "/assets/portadas/2026-06-06/portada.webp",
+  "pistas": 11
+ },
+ {
+  "id": "2026-05-30",
+  "titulo": "Las letras que vuelan",
+  "edicion": "Edición semanal",
+  "fecha": "30 de mayo al 5 de junio de 2026",
+  "imagen": "/assets/portadas/2026-05-30/portada.webp",
+  "pistas": 9
+ },
+ {
+  "id": "2026-05-23",
+  "titulo": "El cohete que salió de Wall Street",
+  "edicion": "Edición semanal",
+  "fecha": "23 al 29 de mayo de 2026",
+  "imagen": "/assets/portadas/2026-05-23/portada.webp",
+  "pistas": 10
+ },
+ {
+  "id": "2026-05-16",
+  "titulo": "El hueco del que no se vuelve",
+  "edicion": "Edición semanal",
+  "fecha": "16 al 22 de mayo de 2026",
+  "imagen": "/assets/portadas/2026-05-16/portada.webp",
+  "pistas": 10
+ },
+ {
+  "id": "2026-05-09",
+  "titulo": "Dos hombres y un precipicio",
+  "edicion": "Edición semanal",
+  "fecha": "9 al 15 de mayo de 2026",
+  "imagen": "/assets/portadas/2026-05-09/portada.webp",
+  "pistas": 11
+ },
+ {
+  "id": "2026-05-02",
+  "titulo": "El barco que llora",
+  "edicion": "Edición semanal",
+  "fecha": "2 al 8 de mayo de 2026",
+  "imagen": "/assets/portadas/2026-05-02/portada.webp",
+  "pistas": 11
+ },
+ {
+  "id": "2026-04-25",
+  "titulo": "El que se sentó en los votos",
+  "edicion": "Edición semanal",
+  "fecha": "25 de abril al 1 de mayo de 2026",
+  "imagen": "/assets/portadas/2026-04-25/portada.webp",
+  "pistas": 10
+ },
+ {
+  "id": "2026-04-18",
+  "titulo": "El nuevo Olimpo",
+  "edicion": "Edición semanal",
+  "fecha": "18 al 24 de abril de 2026",
+  "imagen": "/assets/portadas/2026-04-18/portada.webp",
+  "pistas": 11
+ },
+ {
+  "id": "2026-04-11",
+  "titulo": "La pancarta en la cara",
+  "edicion": "Edición semanal",
+  "fecha": "11 al 17 de abril de 2026",
+  "imagen": "/assets/portadas/2026-04-11/portada.webp",
+  "pistas": 10
+ },
+ {
+  "id": "2026-04-04",
+  "titulo": "El que no interrumpe",
+  "edicion": "Edición semanal",
+  "fecha": "4 al 10 de abril de 2026",
+  "imagen": "/assets/portadas/2026-04-04/portada.webp",
+  "pistas": 9
+ },
+ {
+  "id": "2026-03-28",
+  "titulo": "El mundo en un puño",
+  "edicion": "Edición semanal",
+  "fecha": "28 de marzo al 3 de abril de 2026",
+  "imagen": "/assets/portadas/2026-03-28/portada.webp",
+  "pistas": 10
+ },
+ {
+  "id": "2026-03-21",
+  "titulo": "El casco en los ojos",
+  "edicion": "Edición semanal",
+  "fecha": "21 al 27 de marzo de 2026",
+  "imagen": "/assets/portadas/2026-03-21/portada.webp",
+  "pistas": 10
+ },
+ {
+  "id": "2026-03-14",
+  "titulo": "La bomba en la gráfica",
+  "edicion": "Edición semanal",
+  "fecha": "14 al 20 de marzo de 2026",
+  "imagen": "/assets/portadas/2026-03-14/portada.webp",
+  "pistas": 9
+ },
+ {
+  "id": "2026-03-07",
+  "titulo": "La barrera abierta",
+  "edicion": "Edición semanal",
+  "fecha": "7 al 13 de marzo de 2026",
+  "imagen": "/assets/portadas/2026-03-07/portada.webp",
+  "pistas": 8
+ },
+ {
+  "id": "2026-02-28",
+  "titulo": "La bandera sobre las piedras",
+  "edicion": "Edición semanal",
+  "fecha": "28 de febrero al 6 de marzo de 2026",
+  "imagen": "/assets/portadas/2026-02-28/portada.webp",
+  "pistas": 10
+ },
+ {
+  "id": "2026-02-21",
+  "titulo": "Ocho flechas en la billetera",
+  "edicion": "Edición semanal",
+  "fecha": "21 al 27 de febrero de 2026",
+  "imagen": "/assets/portadas/2026-02-21/portada.webp",
+  "pistas": 11
+ },
+ {
+  "id": "2026-02-14",
+  "titulo": "El buzo que mira",
+  "edicion": "Edición semanal",
+  "fecha": "14 al 20 de febrero de 2026",
+  "imagen": "/assets/portadas/2026-02-14/portada.webp",
+  "pistas": 10
+ },
+ {
+  "id": "2026-02-07",
+  "titulo": "La serpiente verde",
+  "edicion": "Edición semanal",
+  "fecha": "7 al 13 de febrero de 2026",
+  "imagen": "/assets/portadas/2026-02-07/portada.webp",
+  "pistas": 11
+ },
+ {
+  "id": "2026-01-31",
+  "titulo": "La mano que no quería la foto",
+  "edicion": "Edición semanal",
+  "fecha": "31 de enero al 6 de febrero de 2026",
+  "imagen": "/assets/portadas/2026-01-31/portada.webp",
+  "pistas": 11
+ },
+ {
+  "id": "2026-01-24",
+  "titulo": "El que se montó en el oso",
+  "edicion": "Edición semanal",
+  "fecha": "24 al 30 de enero de 2026",
+  "imagen": "/assets/portadas/2026-01-24/portada.webp",
+  "pistas": 11
+ },
+ {
+  "id": "2026-01-17",
+  "titulo": "El retrato sin manchas",
+  "edicion": "Edición semanal",
+  "fecha": "17 al 23 de enero de 2026",
+  "imagen": "/assets/portadas/2026-01-17/portada.webp",
+  "pistas": 10
+ },
+ {
+  "id": "2026-01-10",
+  "titulo": "El mundo de carga",
+  "edicion": "Edición semanal",
+  "fecha": "10 al 16 de enero de 2026",
+  "imagen": "/assets/portadas/2026-01-10/portada.webp",
+  "pistas": 10
+ },
+ {
+  "id": "2026-01-03",
+  "titulo": "La bolsa triste",
+  "edicion": "Edición semanal",
+  "fecha": "3 al 9 de enero de 2026",
+  "imagen": "/assets/portadas/2026-01-03/portada.webp",
+  "pistas": 11
+ },
+ {
+  "id": "2025-12-20",
+  "titulo": "El crucero y el buque",
+  "edicion": "Edición doble de Navidad",
+  "fecha": "20 de diciembre de 2025 al 2 de enero de 2026",
+  "imagen": "/assets/portadas/2025-12-20/portada.webp",
+  "pistas": 18,
+  "tipo": "navidad"
+ },
+ {
+  "id": "2024-12-21",
+  "titulo": "El mercado que lo vende todo",
+  "edicion": "Edición doble de Navidad",
+  "fecha": "21 de diciembre de 2024 al 3 de enero de 2025",
+  "imagen": "/assets/portadas/2024-12-21/portada.webp",
+  "pistas": 17,
+  "tipo": "navidad"
+ },
+ {
+  "id": "2023-12-23",
+  "titulo": "La cabaña y el que mira",
+  "edicion": "Edición doble de Navidad",
+  "fecha": "23 de diciembre de 2023 al 5 de enero de 2024",
+  "imagen": "/assets/portadas/2023-12-23/portada.webp",
+  "pistas": 18,
+  "tipo": "navidad"
+ },
+ {
+  "id": "2022-12-24",
+  "titulo": "El árbol del átomo",
+  "edicion": "Edición doble de Navidad",
+  "fecha": "24 de diciembre de 2022 al 6 de enero de 2023",
+  "imagen": "/assets/portadas/2022-12-24/portada.webp",
+  "pistas": 18,
+  "tipo": "navidad"
+ },
+ {
+  "id": "2021-12-18",
+  "titulo": "La postal de Kiev",
+  "edicion": "Edición doble de Navidad",
+  "fecha": "18 al 31 de diciembre de 2021",
+  "imagen": "/assets/portadas/2021-12-18/portada.webp",
+  "pistas": 13,
+  "tipo": "navidad"
+ },
+ {
+  "id": "2020-12-19",
+  "titulo": "El escape",
+  "edicion": "Edición doble de Navidad",
+  "fecha": "19 de diciembre de 2020 al 1 de enero de 2021",
+  "imagen": "/assets/portadas/2020-12-19/portada.webp",
+  "pistas": 15,
+  "tipo": "navidad"
+ },
+ {
+  "id": "2019-12-21",
+  "titulo": "La última Navidad de antes",
+  "edicion": "Edición doble de Navidad",
+  "fecha": "21 de diciembre de 2019 al 3 de enero de 2020",
+  "imagen": "/assets/portadas/2019-12-21/portada.webp",
+  "pistas": 14,
+  "tipo": "navidad"
+ }
+]

@@ -1,0 +1,337 @@
+{
+ "id": "2026-10-10",
+ "titulo": "La caldera de la deuda",
+ "edicion": "Edición semanal",
+ "fecha": "10 al 16 de octubre de 2026",
+ "imagen": "/assets/portadas/2026-10-10/portada.webp",
+ "ancho": 600,
+ "alto": 801,
+ "entrada": "Una aguja a punto de tocar lo rojo, tres tornillos en el aire y una llave que nadie está cerrando.",
+ "pistas": [
+  {
+   "id": "titular",
+   "nombre": "¿Van a explotar?",
+   "zona": [
+    0.5,
+    0.2672,
+    0.3133,
+    0.0375
+   ],
+   "ve": "«Will bonds blow up?»: ¿van a explotar los bonos?",
+   "oficial": "Los bonos son préstamos que la gente le hace a los gobiernos. La revista avisa que si los bancos centrales imprimen dinero para pagar deudas, van a caer más.",
+   "fuente": "titular",
+   "teoria": "Lo escribieron como pregunta y lo dibujaron como respuesta: los tornillos ya van volando. Si fuera una duda de verdad, la caldera estaría cerrada.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.83,
+    0.2772
+   ],
+   "recorte": [
+    0.5,
+    0.2672,
+    0.2167
+   ]
+  },
+  {
+   "id": "aguja",
+   "nombre": "La aguja es el interés",
+   "zona": [
+    0.5067,
+    0.5044,
+    0.0967,
+    0.0749
+   ],
+   "ve": "El signo de porcentaje está hecho con la aguja. La raya del medio es una flecha que apunta hacia arriba.",
+   "oficial": "El porcentaje es la tasa de interés, que venía subiendo.",
+   "fuente": "probable",
+   "teoria": "Escondieron el arma a la vista. Lo que aprieta la caldera no es la guerra ni el petróleo, es el interés. Y la flecha todavía no toca lo rojo: le falta un pelo. Dibujaron el momento exacto antes.",
+   "sospecha": 5,
+   "mercado": "El 5 de octubre el bono de Estados Unidos a 10 años llegó a 5,31 %, lo más alto en más de 20 años. El 22 de diciembre seguía en 5,02 %. Cuando un bono seguro paga 5 %, mucha gente prefiere eso y no arriesgarse en cripto.",
+   "clave": true,
+   "punto": [
+    0.55,
+    0.5493
+   ],
+   "recorte": [
+    0.5067,
+    0.5044,
+    0.1167
+   ]
+  },
+  {
+   "id": "roja",
+   "nombre": "La zona roja",
+   "zona": [
+    0.5567,
+    0.4132,
+    0.0733,
+    0.0325
+   ],
+   "ve": "El reloj tiene cuatro partes: una negra, dos grises y una roja al final.",
+   "oficial": "Es el aviso de peligro que tienen los medidores de presión.",
+   "fuente": "probable",
+   "teoria": "Después de lo rojo ya no hay nada marcado. La escala se acaba ahí. El que hizo el medidor nunca pensó que se pudiera pasar de ese punto.",
+   "sospecha": 4,
+   "clave": true,
+   "punto": [
+    0.5867,
+    0.402
+   ],
+   "recorte": [
+    0.5567,
+    0.4182,
+    0.0767
+   ]
+  },
+  {
+   "id": "perno",
+   "nombre": "El tornillo más grande",
+   "zona": [
+    0.7767,
+    0.8514,
+    0.08,
+    0.0549
+   ],
+   "ve": "Un tornillo enorme sale disparado hacia el que mira la portada.",
+   "oficial": "Muestra que la presión ya está rompiendo la máquina.",
+   "fuente": "probable",
+   "teoria": "Hay tres tornillos en el aire: uno pequeño, uno mediano y uno grande. Van en orden de tamaño, y el más grande viene hacia ti. En las crisis pasa igual: primero cae un banco chiquito que nadie conoce.",
+   "sospecha": 5,
+   "clave": true
+  },
+  {
+   "id": "ojos",
+   "nombre": "Los dos ojos",
+   "zona": [
+    0.4983,
+    0.6205,
+    0.0567,
+    0.0212
+   ],
+   "ve": "Debajo del porcentaje hay dos punticos redondos, uno al lado del otro.",
+   "oficial": "Son los tornillos que sostienen la placa del medidor.",
+   "fuente": "probable",
+   "teoria": "Mira el reloj como si fuera una cara: los dos puntos son los ojos y todo lo de arriba es una frente que piensa. O voltéalo: los ojos quedan arriba y la aguja es la boca. La máquina te estaría mirando a ti.",
+   "sospecha": 4,
+   "clave": true,
+   "punto": [
+    0.4983,
+    0.6392
+   ],
+   "recorte": [
+    0.4983,
+    0.6205,
+    0.0567
+   ]
+  },
+  {
+   "id": "llave",
+   "nombre": "La llave que nadie cierra",
+   "zona": [
+    0.9083,
+    0.819,
+    0.04,
+    0.0649
+   ],
+   "ve": "A la derecha y a la izquierda hay llaves de paso de color naranja.",
+   "oficial": "No encontré una explicación para este detalle.",
+   "fuente": "sin",
+   "teoria": "Las llaves para bajar la presión están ahí, pintadas de otro color para que se vean. Pero no hay una sola mano en la portada. Se podría evitar, y nadie está en el cuarto de máquinas.",
+   "sospecha": 5,
+   "clave": true
+  },
+  {
+   "id": "china",
+   "nombre": "La otra pelea",
+   "zona": [
+    0.695,
+    0.1199,
+    0.1867,
+    0.0212
+   ],
+   "ve": "El tercer titular: «The China-EU trade fight, round two», segundo asalto de la pelea comercial entre China y Europa.",
+   "oficial": "Un artículo sobre el choque comercial entre los dos.",
+   "fuente": "titular",
+   "teoria": "China es de los países que más dinero le ha prestado a otros comprando sus bonos. Si hay pelea, tiene un arma que no hace ruido: vender. Dos titulares separados que pueden ser la misma historia.",
+   "sospecha": 4,
+   "punto": [
+    0.9,
+    0.1199
+   ],
+   "recorte": [
+    0.5933,
+    0.1199,
+    0.08
+   ]
+  },
+  {
+   "id": "vapor",
+   "nombre": "El suelo que no se ve",
+   "zona": [
+    0.2167,
+    0.9551,
+    0.2,
+    0.04
+   ],
+   "ve": "Toda la parte de abajo está tapada por una nube blanca.",
+   "oficial": "Es el vapor que se escapa.",
+   "fuente": "probable",
+   "teoria": "El escape grande está abajo, donde nadie mira, porque todos miran la aguja. No se ve la base ni de dónde vienen los tubos. Cuando el medidor marca rojo, la fuga lleva rato.",
+   "sospecha": 4,
+   "recorte": [
+    0.1833,
+    0.9238,
+    0.1
+   ]
+  },
+  {
+   "id": "grieta",
+   "nombre": "La luz por la rendija",
+   "zona": [
+    0.3967,
+    0.7615,
+    0.05,
+    0.0375
+   ],
+   "ve": "De la base salen dos rayos de luz naranja, uno para cada lado.",
+   "oficial": "Es el calor que se sale por donde saltaron los tornillos.",
+   "fuente": "probable",
+   "teoria": "Adentro hay fuego. La máquina no guarda agua, guarda algo que brilla. Los rayos forman una V con el reloj encima, como los de un escenario. Es una explosión con público.",
+   "sospecha": 3,
+   "punto": [
+    0.3933,
+    0.7541
+   ]
+  },
+  {
+   "id": "gop",
+   "nombre": "La trampa",
+   "zona": [
+    0.6933,
+    0.0549,
+    0.1867,
+    0.0212
+   ],
+   "ve": "El primer titular: «How AI has trapped the Republicans», cómo la inteligencia artificial atrapó a los republicanos.",
+   "oficial": "La revista dice que no querer poner reglas a la inteligencia artificial es mala política.",
+   "fuente": "titular",
+   "teoria": "Un mes después perdieron las dos cámaras. De los titulares de esta edición, este fue el que mejor adivinó.",
+   "sospecha": 4,
+   "punto": [
+    0.8967,
+    0.0549
+   ],
+   "recorte": [
+    0.5933,
+    0.0549,
+    0.08
+   ]
+  },
+  {
+   "id": "brasil",
+   "nombre": "Los que volvían",
+   "zona": [
+    0.635,
+    0.0874,
+    0.1267,
+    0.0212
+   ],
+   "ve": "El segundo titular: «The Bolsonaros are back», los Bolsonaro están de vuelta.",
+   "oficial": "Flávio Bolsonaro había ganado la primera vuelta con 47 %, contra 45 % de Lula.",
+   "fuente": "titular",
+   "teoria": "Dos semanas después ganó Lula. Al lado de una pregunta sobre si explotan los bonos, una afirmación que explotó sola.",
+   "sospecha": 3,
+   "punto": [
+    0.7767,
+    0.0874
+   ],
+   "recorte": [
+    0.6167,
+    0.0874,
+    0.0833
+   ]
+  }
+ ],
+ "hilos": [
+  {
+   "id": "orden",
+   "nombre": "De menor a mayor",
+   "ids": [
+    "grieta",
+    "perno",
+    "titular"
+   ],
+   "texto": "Primero una luz en la rendija, después un tornillo pequeño, uno mediano y uno grande que viene hacia ti."
+  },
+  {
+   "id": "medidor",
+   "nombre": "La máquina que mira",
+   "ids": [
+    "aguja",
+    "roja",
+    "ojos"
+   ],
+   "texto": "Un porcentaje que es una flecha, una escala que se acaba y dos puntos que parecen ojos."
+  },
+  {
+   "id": "vacio",
+   "nombre": "El cuarto vacío",
+   "ids": [
+    "llave",
+    "vapor",
+    "aguja"
+   ],
+   "texto": "Hay llaves, hay fuga y hay presión. Lo que no hay es alguien."
+  },
+  {
+   "id": "vendedor",
+   "nombre": "El arma callada",
+   "ids": [
+    "china",
+    "titular"
+   ],
+   "texto": "Una pelea comercial y un mercado de deuda a punto de reventar."
+  }
+ ],
+ "teoria": [
+  [
+   "La máquina",
+   "Los gobiernos deben más que nunca, y la caldera es esa deuda. El interés es lo que le mete presión."
+  ],
+  [
+   "El segundo antes",
+   "La aguja no ha llegado al rojo, pero los tornillos ya salieron. La máquina se rompe antes de lo que marca el reloj."
+  ],
+  [
+   "Nadie en el cuarto",
+   "Las llaves de paso están a la vista, pintadas de naranja. Nadie las está girando."
+  ],
+  [
+   "El mensaje",
+   "La teoría sería esta: no están avisando de un accidente, están contando un plan. A un gobierno que debe demasiado le conviene que todo se dañe un poco: así puede imprimir dinero, y la deuda se paga sola con billetes que valen menos."
+  ]
+ ],
+ "otra_cara": [
+  "Para ser justos: que una deuda grande con intereses altos es peligrosa lo dicen casi todos los economistas. No necesitan un plan para estar preocupados.",
+  "Y por ahora no explotó. Varios inversionistas tomaron la portada como señal de que lo peor había pasado, y el interés bajó de 5,31 % a cerca de 5 %. Las portadas de miedo a veces salen cuando el susto ya va de salida."
+ ],
+ "fuentes": [
+  [
+   "La edición",
+   "https://institutiones.com/download/journal/4641-the-economist-10-10-2026.html"
+  ],
+  [
+   "El interés más alto en 20 años",
+   "https://yardeni.com/research/quicktakes/2026/10/10/us-markets-call-is-the-10-year-bond-yield-back-to-the-old-normal"
+  ],
+  [
+   "El interés en diciembre",
+   "https://www.cnbc.com/2026/12/23/treasury-yields-bonds-fed.html"
+  ],
+  [
+   "El resultado en Brasil",
+   "https://www.riotimesonline.com/brazil-runoff-results-start-time-where-to-follow-october-25-2026/"
+  ]
+ ]
+}

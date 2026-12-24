@@ -1,0 +1,730 @@
+{
+ "id": "2026-12-19",
+ "titulo": "La fiesta con el freno pisado",
+ "edicion": "Edición doble de Navidad",
+ "fecha": "19 de diciembre de 2026 al 1 de enero de 2027",
+ "imagen": "/assets/portadas/2026-12-19/portada.webp",
+ "ancho": 600,
+ "alto": 800,
+ "entrada": "Una calle de Hong Kong llena de neones, un taxi rojo con un árbol amarrado y más de treinta pistas escondidas en los letreros.",
+ "pistas": [
+  {
+   "id": "letrero",
+   "nombre": "El letrero con dos versiones",
+   "zona": [
+    0.7433,
+    0.1325,
+    0.2233,
+    0.0712
+   ],
+   "ve": "Un letrero verde con la fecha: del 19 de diciembre de 2026 al 1 de enero de 2027. De esta portada circulan dos versiones: una dice «HOLIDAY» y la otra dice «CHRISTMAS».",
+   "oficial": "Sería por el público: «Holiday» (fiestas) para Estados Unidos y «Christmas» (Navidad) para el Reino Unido.",
+   "fuente": "probable",
+   "teoria": "La misma calle, la misma fecha y una sola palabra distinta según quién la mire. Es la primera lección de la portada: el mensaje cambia dependiendo de a quién le hablan. Si cambian la palabra más grande del letrero y casi nadie lo nota, ¿qué más cambia sin que nadie lo compare?",
+   "sospecha": 4,
+   "clave": true,
+   "punto": [
+    0.5467,
+    0.16
+   ]
+  },
+  {
+   "id": "titulares",
+   "nombre": "Lo importante, en lo oscuro",
+   "zona": [
+    0.5,
+    0.34,
+    0.15,
+    0.1175
+   ],
+   "ve": "El centro de la portada está a oscuras. Ahí, en letra pequeña, va la lista de temas. El primero: «A world without work», un mundo sin trabajo.",
+   "oficial": "Es el tema principal de la edición: qué hará la gente cuando la inteligencia artificial ya no nos necesite para trabajar.",
+   "fuente": "titular",
+   "teoria": "Los neones gritan a los lados y lo importante se susurra en lo oscuro. Mira la calle con esa frase en la cabeza: golf, playa, vuelos, carpa, sauna, vino. Todo es tiempo libre y no hay un solo aviso de empleo. No están preguntando si el trabajo se acaba: están mostrando cómo se vería.",
+   "sospecha": 5,
+   "mercado": "Si las máquinas hacen el trabajo, la ganancia se queda con el dueño de las máquinas. La pregunta de esta portada es de qué lado vas a estar.",
+   "clave": true,
+   "punto": [
+    0.5,
+    0.215
+   ],
+   "recorte": [
+    0.5,
+    0.3275,
+    0.13
+   ]
+  },
+  {
+   "id": "taxi",
+   "nombre": "El taxi que se va",
+   "zona": [
+    0.4967,
+    0.8675,
+    0.2633,
+    0.12
+   ],
+   "ve": "Un taxi rojo, el clásico de Hong Kong, visto por detrás. Ocupa toda la parte de abajo.",
+   "oficial": "El titular «A farewell to Hong Kong»: un adiós a Hong Kong.",
+   "fuente": "titular",
+   "teoria": "Si el tema es un mundo sin trabajo, busca quién está trabajando en esta calle. Solo aparece uno: el taxista. Y es justo uno de los oficios que los carros sin conductor ya empezaron a reemplazar. No le vemos la cara, solo la espalda. El adiós no sería solo para Hong Kong.",
+   "sospecha": 4,
+   "clave": true,
+   "punto": [
+    0.4967,
+    0.9475
+   ],
+   "recorte": [
+    0.4967,
+    0.84,
+    0.2133
+   ]
+  },
+  {
+   "id": "freno",
+   "nombre": "La luz roja en el centro",
+   "zona": [
+    0.4967,
+    0.8712,
+    0.08,
+    0.04
+   ],
+   "ve": "La luz de freno está encendida: el taxi está parado, o está parando.",
+   "oficial": "No encontré ninguna. Puede ser, simplemente, un taxi en un trancón.",
+   "fuente": "sin",
+   "teoria": "Alrededor todo es fiesta, colores y ofertas, pero el carro que lleva la Navidad está frenado. La luz roja quedó en la línea del medio de la imagen, justo debajo del árbol. Cierran 2026 con la calle encendida y el motor detenido.",
+   "sospecha": 4,
+   "mercado": "Leído como mercado: euforia afuera y el freno ya pisado adentro. Los techos suelen verse así, con todas las luces prendidas.",
+   "clave": true
+  },
+  {
+   "id": "esqueleto",
+   "nombre": "El muerto que cuelga de 2027",
+   "zona": [
+    0.9267,
+    0.2975,
+    0.0633,
+    0.14
+   ],
+   "ve": "Un esqueleto de neón azul cuelga de una cuerda amarilla. La cuerda baja del letrero de la fecha, justo al lado de donde dice «January 1st 2027».",
+   "oficial": "No encontré qué artículo está detrás de este letrero.",
+   "fuente": "sin",
+   "teoria": "Los demás letreros salen de los edificios; este es el único que cuelga de la fecha. Algo llega muerto al primer día de 2027. ¿Qué es? La lista del centro da dos candidatos, el primero y el último: el trabajo («A world without work») y Hong Kong («A farewell to Hong Kong»).",
+   "sospecha": 5,
+   "clave": true,
+   "recorte": [
+    0.9267,
+    0.26,
+    0.1067
+   ]
+  },
+  {
+   "id": "vanguard",
+   "nombre": "El gigante medio tapado",
+   "zona": [
+    0.2583,
+    0.645,
+    0.095,
+    0.0312
+   ],
+   "ve": "Un letrero morado que dice «Vanguard». El árbol le tapa el final.",
+   "oficial": "La edición trae un artículo llamado «Index funds» (fondos indexados), el tipo de inversión que hizo famosa a Vanguard.",
+   "fuente": "probable",
+   "teoria": "Es la única empresa financiera con nombre propio en toda la calle. Maneja cerca de 11 billones de dólares, o sea que tiene un pedacito de casi todas las empresas grandes del mundo. Y aun así la pusieron abajo, pequeña y medio tapada. El que más tiene es el que menos se nota.",
+   "sospecha": 4,
+   "mercado": "En diciembre de 2025 Vanguard dejó de bloquear los ETF de Bitcoin para sus más de 50 millones de clientes. Un año después, su nombre sale en la portada.",
+   "clave": true,
+   "punto": [
+    0.18,
+    0.6625
+   ]
+  },
+  {
+   "id": "pez",
+   "nombre": "El pez que caza con luz",
+   "zona": [
+    0.8833,
+    0.4375,
+    0.0967,
+    0.07
+   ],
+   "ve": "Un pez abisal: vive en lo más hondo del mar y lleva una lucecita colgando frente a la boca.",
+   "oficial": "No encontré qué artículo está detrás de este letrero.",
+   "fuente": "sin",
+   "teoria": "Ese pez no persigue a nadie. Prende una luz y espera a que la presa se acerque sola. Ahora mira la calle completa: pura oscuridad llena de luces que te invitan a entrar. El pez sería la explicación de la portada, escondida dentro de la portada.",
+   "sospecha": 5,
+   "mercado": "Lo mismo hace una vela verde enorme en una moneda que nadie conoce: brilla para que entres.",
+   "clave": true
+  },
+  {
+   "id": "mono",
+   "nombre": "La cabeza en llamas",
+   "zona": [
+    0.1167,
+    0.4825,
+    0.1183,
+    0.1025
+   ],
+   "ve": "La cara de un chimpancé furioso con la cabeza en llamas. Es la cara más grande de la portada.",
+   "oficial": "El titular «Chimp wars»: una guerra entre bandos de chimpancés, tan tribales como los humanos.",
+   "fuente": "titular",
+   "teoria": "Hablan de monos para no decir de quién hablan. El fuego no está en la calle ni en los edificios: está en la cabeza, en la forma de pensar. Sería el retrato del año que viene: bandos, rabia y nadie cediendo. Y mira qué quedó pegado a las llamas: el letrero de los libros.",
+   "sospecha": 4,
+   "clave": true,
+   "punto": [
+    0.1167,
+    0.4125
+   ]
+  },
+  {
+   "id": "correo",
+   "nombre": "La estafa de siempre",
+   "zona": [
+    0.2233,
+    0.5975,
+    0.0717,
+    0.04
+   ],
+   "ve": "Un letrero de «Post Office», la oficina de correos.",
+   "oficial": "El titular «Victorian postal scams»: las estafas por correo de hace más de un siglo.",
+   "fuente": "titular",
+   "teoria": "Cuentan una estafa vieja para que pienses en la nueva. El truco no ha cambiado: un desconocido, una urgencia y una promesa. Antes llegaba en un sobre y hoy llega por chat. Mira al otro lado de la calle, casi a la misma altura: ahí pusieron dos burbujas de chat.",
+   "sospecha": 4,
+   "mercado": "Si un desconocido te escribe con una ganancia segura, es la misma carta en otro sobre.",
+   "clave": true,
+   "punto": [
+    0.1667,
+    0.5725
+   ]
+  },
+  {
+   "id": "bebe",
+   "nombre": "El biberón y el chupete",
+   "zona": [
+    0.9167,
+    0.54,
+    0.0967,
+    0.0675
+   ],
+   "ve": "Un biberón y un chupete enormes, pegados al letrero «XXX» y debajo del esqueleto.",
+   "oficial": "La edición trae un artículo llamado «The baby maybes», sobre la duda de tener hijos.",
+   "fuente": "probable",
+   "teoria": "En una sola esquina pusieron el deseo, el nacimiento y la muerte. Los países ricos se preocupan porque nacen menos bebés, o sea menos trabajadores. Y en la misma portada anuncian un mundo donde los trabajadores no harían falta. Una de las dos preocupaciones sobra.",
+   "sospecha": 4,
+   "clave": true
+  },
+  {
+   "id": "xxx",
+   "nombre": "Las tres equis",
+   "zona": [
+    0.9333,
+    0.62,
+    0.08,
+    0.0312
+   ],
+   "ve": "Un letrero rojo con tres equis, cortado por el borde.",
+   "oficial": "La edición trae un artículo llamado «Sex and society» (sexo y sociedad).",
+   "fuente": "probable",
+   "teoria": "En números romanos, XXX es 30. Quien busca fechas escondidas lee ahí 2030. ¿Forzado? Tal vez. Pero más arriba, en la misma columna de letreros, hay un casco romano.",
+   "sospecha": 5,
+   "punto": [
+    0.8767,
+    0.64
+   ]
+  },
+  {
+   "id": "casco",
+   "nombre": "El casco romano caído",
+   "zona": [
+    0.82,
+    0.2188,
+    0.0617,
+    0.0413
+   ],
+   "ve": "Un casco de soldado romano, volcado y vacío.",
+   "oficial": "La edición trae un artículo sobre el concreto romano.",
+   "fuente": "probable",
+   "teoria": "El imperio que construyó cosas que siguen en pie también se cayó. El casco no lo lleva nadie: está tirado justo debajo de la fecha de 2027. ¿Cuál imperio es el que se está quedando sin soldado?",
+   "sospecha": 4
+  },
+  {
+   "id": "salero",
+   "nombre": "La sal boca abajo",
+   "zona": [
+    0.7467,
+    0.305,
+    0.0883,
+    0.0663
+   ],
+   "ve": "Un salero volteado, con la tapa hacia abajo.",
+   "oficial": "No encontré qué artículo está detrás de este letrero.",
+   "fuente": "sin",
+   "teoria": "Regar la sal es señal de mala suerte desde hace siglos. En «La última cena» de Da Vinci, el salero volcado está junto a Judas. Mala suerte o traición: en las dos lecturas, alguien en la mesa ya sabe algo.",
+   "sospecha": 4
+  },
+  {
+   "id": "arbol",
+   "nombre": "La Navidad amarrada",
+   "zona": [
+    0.5,
+    0.675,
+    0.19,
+    0.0875
+   ],
+   "ve": "Un árbol de Navidad acostado y amarrado al techo del taxi, con una estrella plateada.",
+   "oficial": "No encontré ninguna. Es la Navidad camino a casa.",
+   "fuente": "sin",
+   "teoria": "La estrella debería ir en la punta, señalando al cielo. Aquí el árbol va acostado, amarrado, y la estrella te apunta a ti. De paso, tapa el nombre de Vanguard.",
+   "sospecha": 3
+  },
+  {
+   "id": "gorro",
+   "nombre": "El conductor sin cara",
+   "zona": [
+    0.6683,
+    0.82,
+    0.0467,
+    0.065
+   ],
+   "ve": "Dentro del taxi, al lado derecho, se alcanza a ver un gorro de Navidad.",
+   "oficial": "No encontré ninguna. Es un detalle fácil de pasar por alto.",
+   "fuente": "sin",
+   "teoria": "En Hong Kong el timón va a la derecha, así que el del gorro es el que maneja. La fiesta la conduce alguien que no muestra la cara.",
+   "sospecha": 4,
+   "recorte": [
+    0.6683,
+    0.82,
+    0.0833
+   ]
+  },
+  {
+   "id": "van",
+   "nombre": "El que está mirando",
+   "zona": [
+    0.9783,
+    0.7662,
+    0.0283,
+    0.035
+   ],
+   "ve": "En la ventana de la camioneta de la derecha, casi en el borde, se ve la cara de un hombre. Mira hacia afuera.",
+   "oficial": "Lo más probable es que sea alguien que iba pasando, o un reflejo.",
+   "fuente": "sin",
+   "teoria": "Sería la única persona de verdad que se deja ver en toda la portada, y está casi por fuera de la imagen. Alguien observa la escena y casi nadie lo nota.",
+   "sospecha": 5,
+   "recorte": [
+    0.9533,
+    0.7662,
+    0.0467
+   ]
+  },
+  {
+   "id": "comfort",
+   "nombre": "Lo que dice el taxi",
+   "zona": [
+    0.7767,
+    0.9587,
+    0.0867,
+    0.0125
+   ],
+   "ve": "Atrás, en el baúl, se alcanza a leer «LPG COMFORT».",
+   "oficial": "Es el nombre del carro: un Toyota Comfort que anda con gas. Es el taxi clásico de Hong Kong.",
+   "fuente": "probable",
+   "teoria": "«Comfort» quiere decir comodidad, y también consuelo. Los letreros venden lo mismo: playa, sauna, vino, golf. Y el que se llama «comodidad» está parado en medio de la calle, con el freno puesto.",
+   "sospecha": 4
+  },
+  {
+   "id": "chinos",
+   "nombre": "Los letreros de verdad",
+   "zona": [
+    0.04,
+    0.35,
+    0.05,
+    0.1
+   ],
+   "ve": "Al fondo, cortados por el borde, hay letreros en chino. Se lee «sauna» (桑拿) y parte de «club nocturno» (總會).",
+   "oficial": "El titular «A farewell to Hong Kong». Los neones de esa ciudad están desapareciendo: los retiran por seguridad y quedan muy pocos.",
+   "fuente": "titular",
+   "teoria": "Los letreros reales quedaron atrás y cortados. Encima pusieron neones inventados, casi todos en inglés. La portada hace lo mismo que cuenta: tapa una ciudad y la reemplaza por otra.",
+   "sospecha": 4,
+   "recorte": [
+    0.0633,
+    0.3275,
+    0.0633
+   ]
+  },
+  {
+   "id": "sauna",
+   "nombre": "El calor que no se nota",
+   "zona": [
+    0.78,
+    0.4625,
+    0.0467,
+    0.11
+   ],
+   "ve": "Un letrero vertical y rojo que dice «SAUNA».",
+   "oficial": "La edición trae un artículo llamado «The church of heat» (la iglesia del calor).",
+   "fuente": "probable",
+   "teoria": "«Sauna» está en los dos lados de la calle: aquí en inglés y al fondo en chino. En un sauna la temperatura sube de a poquito y nadie se sale, porque se siente rico. Hasta que ya es demasiado.",
+   "sospecha": 3,
+   "mercado": "Así se siente estar muy apalancado mientras el precio sube.",
+   "recorte": [
+    0.7833,
+    0.4375,
+    0.0933
+   ]
+  },
+  {
+   "id": "finlandes",
+   "nombre": "El tercer sauna",
+   "zona": [
+    0.04,
+    0.0175,
+    0.04,
+    0.0175
+   ],
+   "ve": "En la esquina de arriba hay un letrero azul, cortado. Se leen dos letras, 蘭浴. Completo diría «baño finlandés», que es un sauna.",
+   "oficial": "Es un letrero de la calle. Encaja con «La iglesia del calor», un artículo de la edición.",
+   "fuente": "probable",
+   "teoria": "Con este ya van tres saunas en la misma calle: este, el de atrás en chino y el grande en inglés. Uno puede ser casualidad. Tres ya es una calle entera diciéndote que hace calor.",
+   "sospecha": 3,
+   "recorte": [
+    0.0567,
+    0.0375,
+    0.0567
+   ]
+  },
+  {
+   "id": "lupa",
+   "nombre": "La mano con la lupa",
+   "zona": [
+    0.2667,
+    0.3625,
+    0.07,
+    0.0575
+   ],
+   "ve": "Una mano sostiene una lupa vacía.",
+   "oficial": "La edición trae un artículo sobre la desaparición de Agatha Christie, la escritora de misterios.",
+   "fuente": "probable",
+   "teoria": "Es una orden: mira de cerca. En el vidrio no hay nada, y del otro lado queda justo lo oscuro, donde están los titulares.",
+   "sospecha": 4
+  },
+  {
+   "id": "books",
+   "nombre": "Los libros junto al fuego",
+   "zona": [
+    0.245,
+    0.45,
+    0.0383,
+    0.08
+   ],
+   "ve": "Un letrero verde que dice «BOOKS» (libros).",
+   "oficial": "Encaja con el titular «Kafka in Kabul»: leer a Kafka en la capital de Afganistán.",
+   "fuente": "probable",
+   "teoria": "Lo pusieron pegado a las llamas del chimpancé. En la historia, cuando los libros y el fuego quedan juntos, nunca es buena señal.",
+   "sospecha": 4,
+   "recorte": [
+    0.245,
+    0.45,
+    0.08
+   ]
+  },
+  {
+   "id": "basket",
+   "nombre": "El salto",
+   "zona": [
+    0.1533,
+    0.295,
+    0.105,
+    0.1
+   ],
+   "ve": "Un jugador de baloncesto en el aire, delante de un balón rojo gigante.",
+   "oficial": "La edición trae un artículo llamado «Basketball victories» (victorias en baloncesto).",
+   "fuente": "probable",
+   "teoria": "Baloncesto, béisbol y golf: tres deportes en la misma acera. Pan y circo, dirían los romanos, los del casco de enfrente. Y al jugador no se le ve la cara.",
+   "sospecha": 2
+  },
+  {
+   "id": "beisbol",
+   "nombre": "La pelota escondida",
+   "zona": [
+    0.2633,
+    0.2988,
+    0.0333,
+    0.025
+   ],
+   "ve": "Una pelota de béisbol muy pequeña, con la palabra «béisbol» en coreano (야구).",
+   "oficial": "No encontré qué artículo está detrás de este letrero.",
+   "fuente": "sin",
+   "teoria": "Es uno de los letreros más pequeños de la portada, y está en coreano en plena calle de Hong Kong. Lo más escondido suele ser lo que alguien quiso que solo unos pocos encontraran.",
+   "sospecha": 3,
+   "recorte": [
+    0.2633,
+    0.2988,
+    0.04
+   ]
+  },
+  {
+   "id": "guitarra",
+   "nombre": "El guitarrista",
+   "zona": [
+    0.3333,
+    0.455,
+    0.0717,
+    0.06
+   ],
+   "ve": "Un guitarrista de neón azul, medio tapado por el letrero de los libros.",
+   "oficial": "La edición trae un artículo llamado «Pop music».",
+   "fuente": "probable",
+   "teoria": "Cuenta las personas de neón: el que salta, el de la guitarra y el del golf. A ninguna se le distingue la cara. Las únicas caras son de animales y de un muerto.",
+   "sospecha": 4
+  },
+  {
+   "id": "vuelos",
+   "nombre": "Vuelos baratos y una carpa",
+   "zona": [
+    0.3117,
+    0.55,
+    0.0867,
+    0.0575
+   ],
+   "ve": "Un letrero de «Cheap flights» (vuelos baratos) y, encima, una carpa de acampar.",
+   "oficial": "No encontré qué artículo está detrás de este letrero.",
+   "fuente": "sin",
+   "teoria": "Irse lejos o dormir en una carpa. ¿Son vacaciones, o es que no alcanzó para la casa? En un mundo sin trabajo, el mismo dibujo sirve para las dos cosas.",
+   "sospecha": 3
+  },
+  {
+   "id": "golf",
+   "nombre": "El que ya no trabaja",
+   "zona": [
+    0.0867,
+    0.6312,
+    0.0867,
+    0.0688
+   ],
+   "ve": "Un golfista termina su golpe, con la bandera del hoyo al lado.",
+   "oficial": "No encontré qué artículo está detrás de este letrero.",
+   "fuente": "sin",
+   "teoria": "El golf es el deporte del que ya no tiene afán. Un mundo sin trabajo se ve así para unos pocos. La portada no muestra cómo se ve para los demás.",
+   "sospecha": 3
+  },
+  {
+   "id": "celular",
+   "nombre": "El celular viejo",
+   "zona": [
+    0.2283,
+    0.6913,
+    0.045,
+    0.0338
+   ],
+   "ve": "Un celular antiguo, de los de tapita, abierto y rojo. Está casi escondido debajo de «Vanguard».",
+   "oficial": "No encontré ninguna. Es como los celulares de los años noventa.",
+   "fuente": "sin",
+   "teoria": "Es el único teléfono de toda la calle, y es de los que ya nadie usa. Cuelga justo debajo del letrero de un fondo que tiene un pedazo de casi todas las empresas grandes. El aparato pasó de moda; los que pusieron el dinero siguen ahí. Y completa una lista: la carta, la llamada y el chat, las tres formas que ha tenido la misma estafa.",
+   "sospecha": 3
+  },
+  {
+   "id": "palmeras",
+   "nombre": "El paraíso rojo",
+   "zona": [
+    0.8183,
+    0.335,
+    0.0667,
+    0.05
+   ],
+   "ve": "Dos palmeras sobre un círculo rojo.",
+   "oficial": "No encontré qué artículo está detrás de este letrero.",
+   "fuente": "sin",
+   "teoria": "¿Es un atardecer o es un incendio? Lo pusieron al lado del esqueleto. Y cuando se habla de dinero, «paraíso» también quiere decir otra cosa: un sitio para no pagar impuestos.",
+   "sospecha": 3
+  },
+  {
+   "id": "vino",
+   "nombre": "La botella que se sirve sola",
+   "zona": [
+    0.6883,
+    0.4325,
+    0.0717,
+    0.0575
+   ],
+   "ve": "Una botella llena una copa. No hay ninguna mano.",
+   "oficial": "No encontré qué artículo está detrás de este letrero.",
+   "fuente": "sin",
+   "teoria": "Nadie sirve, pero la copa se llena. Es la imagen perfecta de un mundo sin trabajadores. Falta saber quién paga la botella.",
+   "sospecha": 3
+  },
+  {
+   "id": "telescopio",
+   "nombre": "El telescopio",
+   "zona": [
+    0.6717,
+    0.5225,
+    0.07,
+    0.0462
+   ],
+   "ve": "Un telescopio apunta a la luna y a las estrellas.",
+   "oficial": "No encontré qué artículo está detrás de este letrero.",
+   "fuente": "sin",
+   "teoria": "De un lado de la calle hay una lupa y del otro un telescopio: uno para ver lo que está muy cerca y otro para ver lo que está muy lejos. Nadie mira lo que está al frente, el taxi frenado.",
+   "sospecha": 3
+  },
+  {
+   "id": "chats",
+   "nombre": "Las burbujas que hablan solas",
+   "zona": [
+    0.6767,
+    0.5825,
+    0.07,
+    0.0387
+   ],
+   "ve": "Dos burbujas de chat, una verde y una amarilla.",
+   "oficial": "El titular «AI agony aunts»: la gente le cuenta sus problemas a una inteligencia artificial.",
+   "fuente": "titular",
+   "teoria": "Dos burbujas conversando y ninguna persona. Lo que antes se le contaba a un amigo ahora se lo contamos a una máquina, y la máquina lo guarda. Están casi a la misma altura que el correo, el letrero de las estafas.",
+   "sospecha": 4
+  },
+  {
+   "id": "reno",
+   "nombre": "El reno asustado",
+   "zona": [
+    0.7867,
+    0.61,
+    0.0783,
+    0.0537
+   ],
+   "ve": "La cara de un reno de nariz roja, con los ojos muy abiertos.",
+   "oficial": "El titular «Why you should eat Rudolph»: por qué deberías comerte a Rodolfo, el reno.",
+   "fuente": "titular",
+   "teoria": "Primero te enseñan a querer al personaje y después te explican por qué te lo debes comer. Así se acostumbra a la gente a lo impensable: con una caricatura y una sonrisa.",
+   "sospecha": 3
+  }
+ ],
+ "hilos": [
+  {
+   "id": "nadie-trabaja",
+   "nombre": "Nadie trabaja",
+   "ids": [
+    "titulares",
+    "golf",
+    "vuelos",
+    "vino",
+    "palmeras",
+    "sauna",
+    "gorro"
+   ],
+   "texto": "El primer titular dice «un mundo sin trabajo». Une los letreros: golf, viajes, vino, playa, sauna. Todo lo que harías si no tuvieras que trabajar. El hilo termina en el único que sí está trabajando: el conductor del taxi."
+  },
+  {
+   "id": "la-carnada",
+   "nombre": "La carnada",
+   "ids": [
+    "correo",
+    "celular",
+    "chats",
+    "pez"
+   ],
+   "texto": "Una carta, una llamada, un chat y un pez que caza con una luz. Son tres épocas del mismo truco: te muestran algo que brilla y esperan a que te acerques solo."
+  },
+  {
+   "id": "vida-completa",
+   "nombre": "Nacer y morir",
+   "ids": [
+    "xxx",
+    "bebe",
+    "esqueleto",
+    "letrero"
+   ],
+   "texto": "El deseo, el nacimiento y la muerte van subiendo por la misma esquina. Arriba del todo está la fecha: 1 de enero de 2027."
+  },
+  {
+   "id": "sin-cara",
+   "nombre": "Sin cara",
+   "ids": [
+    "basket",
+    "guitarra",
+    "golf",
+    "gorro"
+   ],
+   "texto": "El jugador, el guitarrista, el golfista y el conductor. Son las personas de la portada y a ninguna se le distingue la cara. En cambio, el chimpancé, el reno, el pez y el esqueleto sí la tienen."
+  },
+  {
+   "id": "el-adios",
+   "nombre": "El adiós",
+   "ids": [
+    "chinos",
+    "titulares",
+    "taxi",
+    "freno"
+   ],
+   "texto": "Los letreros de verdad tapados, el titular de despedida, el taxi de espaldas y la luz roja. Es la despedida de una ciudad que fue la puerta entre dos mundos."
+  }
+ ],
+ "teoria": [
+  [
+   "La fiesta",
+   "A primera vista es una postal navideña. Pero mira qué venden los letreros: golf, viajes baratos, vino, playa, sauna, juegos. La calle entera es tiempo libre. Y el primer titular, en letra pequeña y en la parte más oscura, dice «un mundo sin trabajo»."
+  ],
+  [
+   "La trampa",
+   "El pez abisal es la clave. Caza prendiendo una luz en la oscuridad, que es exactamente lo que hace esta calle. Lo acompañan el correo de las estafas y las burbujas de chat: la carnada cambia de forma, pero el truco es el mismo."
+  ],
+  [
+   "La fecha",
+   "De todos los letreros, solo uno cuelga de la fecha: el esqueleto. Debajo hay un casco de un imperio que ya no existe. Y abajo, en todo el centro, una luz roja de freno."
+  ],
+  [
+   "El mensaje",
+   "Leída completa, la teoría sería esta: 2027 empieza con las luces prendidas y el freno pisado. Se despide una forma de vivir, la de trabajar para ganarse la vida, y la despedida viene disfrazada de fiesta. Los que ya son dueños de casi todo aparecen abajo, medio tapados, donde pocos miran."
+  ]
+ ],
+ "otra_cara": [
+  "Para ser justos: en Navidad la revista juega a esconder en la portada los artículos de la edición. En 2024 ella misma retó a sus lectores a encontrarlos todos. Por eso aquí siempre ves la explicación oficial antes de la teoría.",
+  "Un detalle que no pudimos dejar pasar: diez días antes de esta edición publicó un artículo llamado «Por qué esta es la edad de oro de las teorías de conspiración»."
+ ],
+ "fuentes": [
+  [
+   "Resumen de la edición",
+   "https://intellicurious.com/2026/12/17/the-economist-magazine-december-19-2026/"
+  ],
+  [
+   "El reto de la portada de 2024",
+   "https://x.com/TheEconomist/status/1869786301051900176"
+  ],
+  [
+   "El artículo sobre las conspiraciones",
+   "https://x.com/TheEconomist/status/2130754379758088315"
+  ],
+  [
+   "Vanguard y los ETF de Bitcoin",
+   "https://fortune.com/2025/12/02/vanguard-has-a-change-of-heart-on-crypto-lists-bitcoin-and-other-etfs/"
+  ],
+  [
+   "Los neones de Hong Kong",
+   "https://www.nbcnews.com/news/world/lights-are-going-hong-kongs-iconic-neon-signs-rcna134656"
+  ],
+  [
+   "Uno de los análisis en YouTube",
+   "https://www.youtube.com/watch?v=CEwgFPgbaGY"
+  ],
+  [
+   "Quién compró la parte de los Rothschild",
+   "https://www.axios.com/2026/03/17/economist-sale-rothschild-stephen-smith"
+  ]
+ ],
+ "internet": [
+  [
+   "La que completa la anual",
+   "Teoría",
+   "En YouTube ya hay varios análisis de esta portada. Uno de ellos la conecta con la portada anual de 2027 y con la inteligencia artificial, como si las dos contaran la misma historia."
+  ],
+  [
+   "La guerra contra la Navidad",
+   "Teoría",
+   "En Estados Unidos hay gente que dice que cambiar «Christmas» por «Holiday» es una forma de borrar la Navidad. La revista imprime las dos: una palabra para allá y la otra para el Reino Unido."
+  ],
+  [
+   "¿Es de los Rothschild?",
+   "Ya no",
+   "Es la teoría más repetida sobre esta revista. Esa familia sí tenía una parte, cerca del 27 %, y en marzo de 2026 se la vendió a un empresario de Canadá, Stephen Smith. El dueño más grande es Exor, la empresa de la familia italiana Agnelli. Muchas de esas teorías terminan culpando a los judíos de todo. Eso es odio viejo y aquí no lo ponemos."
+  ]
+ ]
+}

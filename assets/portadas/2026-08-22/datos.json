@@ -1,0 +1,316 @@
+{
+ "id": "2026-08-22",
+ "titulo": "La cabeza que está despertando",
+ "edicion": "Edición semanal",
+ "fecha": "22 al 28 de agosto de 2026",
+ "imagen": "/assets/portadas/2026-08-22/portada.webp",
+ "ancho": 600,
+ "alto": 801,
+ "entrada": "La pregunta está escrita donde iría el cerebro. Y en el ojo hay una luz pequeña, como una puerta que se abre.",
+ "pistas": [
+  {
+   "id": "titular",
+   "nombre": "¿Podría despertar?",
+   "zona": [
+    0.5,
+    0.5019,
+    0.1933,
+    0.0849
+   ],
+   "ve": "«Could AIs become conscious?»: ¿podrían las inteligencias artificiales volverse conscientes?",
+   "oficial": "La revista dice que tal vez nunca lo sean, pero que igual podríamos tratarlas como si lo fueran, y eso le saldría muy caro a la humanidad.",
+   "fuente": "titular",
+   "teoria": "La pregunta está escrita dentro de la cabeza, donde iría el cerebro. Entonces, ¿quién la está haciendo? Nosotros la leemos como una duda nuestra. También podría ser lo que la máquina está pensando.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.5,
+    0.4195
+   ],
+   "recorte": [
+    0.5,
+    0.5019,
+    0.1667
+   ]
+  },
+  {
+   "id": "ojo",
+   "nombre": "La luna en el ojo",
+   "zona": [
+    0.7867,
+    0.4806,
+    0.0333,
+    0.03
+   ],
+   "ve": "El único detalle de la cara es una rayita curva y amarilla, donde va el ojo.",
+   "oficial": "Es la luz que entra por el borde del ojo.",
+   "fuente": "probable",
+   "teoria": "Parece una luna creciente, o una puerta que se empieza a abrir. No está abierto ni cerrado. Es el instante en que alguien despierta, y lo pintaron del color de la luz de afuera.",
+   "sospecha": 5,
+   "clave": true,
+   "recorte": [
+    0.8,
+    0.4844,
+    0.07
+   ]
+  },
+  {
+   "id": "nuca",
+   "nombre": "La cabeza sin borde",
+   "zona": [
+    0.2,
+    0.5243,
+    0.1167,
+    0.2372
+   ],
+   "ve": "La cara está dibujada con una línea perfecta. La parte de atrás se deshace, sin borde.",
+   "oficial": "Es un efecto del dibujo.",
+   "fuente": "probable",
+   "teoria": "Por delante parece una persona. Por detrás no se sabe dónde termina. Así es una máquina de estas: nos muestra una cara, y lo que hay detrás es tan grande que nadie lo ve completo.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.1833,
+    0.5243
+   ],
+   "recorte": [
+    0.2167,
+    0.4744,
+    0.2
+   ]
+  },
+  {
+   "id": "oreja",
+   "nombre": "No tiene oreja",
+   "zona": [
+    0.575,
+    0.3745,
+    0.0833,
+    0.0499
+   ],
+   "ve": "Tiene nariz, boca y ojo. No tiene oreja.",
+   "oficial": "No encontré una explicación para este detalle.",
+   "fuente": "sin",
+   "teoria": "La dibujaron para hablar, no para escuchar. La revista pregunta si las máquinas sienten. El dibujo contesta otra cosa: si sienten o no, no nos van a oír.",
+   "sospecha": 4,
+   "clave": true,
+   "punto": [
+    0.575,
+    0.3745
+   ]
+  },
+  {
+   "id": "boca",
+   "nombre": "La boca entreabierta",
+   "zona": [
+    0.8683,
+    0.628,
+    0.0367,
+    0.0524
+   ],
+   "ve": "Los labios están un poco abiertos, como quien está a punto de decir algo.",
+   "oficial": "Es un perfil humano normal.",
+   "fuente": "probable",
+   "teoria": "Tiene una pregunta en la cabeza y la boca lista. Falta un segundo para que hable. Todas estas portadas escogen el segundo anterior.",
+   "sospecha": 3,
+   "recorte": [
+    0.8583,
+    0.6117,
+    0.0933
+   ]
+  },
+  {
+   "id": "color",
+   "nombre": "El rojo de la casa",
+   "zona": [
+    0.6333,
+    0.8115,
+    0.15,
+    0.0874
+   ],
+   "ve": "La cabeza es del mismo rojo que el cuadro con el nombre de la revista.",
+   "oficial": "Rojo y naranja combinan bien y llaman la atención.",
+   "fuente": "probable",
+   "teoria": "La cabeza que piensa tiene el color de la que publica. Podría ser que la mente que nos hace la pregunta fuera la de ellos.",
+   "sospecha": 3,
+   "punto": [
+    0.6333,
+    0.8115
+   ],
+   "recorte": [
+    0.6667,
+    0.8115,
+    0.1
+   ]
+  },
+  {
+   "id": "estelas",
+   "nombre": "La verdad sobre las estelas",
+   "zona": [
+    0.6367,
+    0.1523,
+    0.13,
+    0.0212
+   ],
+   "ve": "El último titular: «The truth about contrails», la verdad sobre las estelas de los aviones.",
+   "oficial": "Las estelas son hielo y ayudan a calentar el planeta. Ese es el problema que estudian los científicos.",
+   "fuente": "titular",
+   "teoria": "Aquí se metieron en nuestro terreno. Durante años mucha gente ha dicho que los aviones echan químicos. No hay pruebas de eso. Lo curioso es que las rayas del cielo sí tenían algo escondido, y era otra cosa: calor.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.7867,
+    0.1523
+   ],
+   "recorte": [
+    0.6033,
+    0.1523,
+    0.09
+   ]
+  },
+  {
+   "id": "patriot",
+   "nombre": "Se acaban los escudos",
+   "zona": [
+    0.6533,
+    0.0549,
+    0.1433,
+    0.0212
+   ],
+   "ve": "El primer titular: «The Patriot-missile shortage», faltan misiles Patriot.",
+   "oficial": "Un centro de estudios calcula que Estados Unidos pasó de unos 2.330 a cerca de 800 por la guerra con Irán. El gobierno no confirmó esas cifras.",
+   "fuente": "titular",
+   "teoria": "Es el escudo con el que protegen a sus aliados. Un mes después la portada fue el soldado que se va del desierto. Primero contaron que se acababan los escudos y luego que se iban.",
+   "sospecha": 5,
+   "punto": [
+    0.8167,
+    0.0549
+   ],
+   "recorte": [
+    0.5967,
+    0.0549,
+    0.0833
+   ]
+  },
+  {
+   "id": "estafa",
+   "nombre": "La estafa de la estafa",
+   "zona": [
+    0.6717,
+    0.0874,
+    0.1633,
+    0.0212
+   ],
+   "ve": "El segundo titular: «The “transshipment scam” scam», la estafa de la estafa de los envíos.",
+   "oficial": "Habla de los productos chinos que pasan por otro país para no pagar aranceles.",
+   "fuente": "titular",
+   "teoria": "Hay una trampa, y hay otra trampa montada encima para asustar con la primera. Es la mejor definición de cómo funciona una mentira útil.",
+   "sospecha": 4,
+   "punto": [
+    0.8567,
+    0.0874
+   ],
+   "recorte": [
+    0.6033,
+    0.0874,
+    0.09
+   ]
+  },
+  {
+   "id": "bajada",
+   "nombre": "La pregunta que nos toca",
+   "zona": [
+    0.5,
+    0.6529,
+    0.1133,
+    0.04
+   ],
+   "ve": "La bajada dice que es una pregunta retorcida que la humanidad tiene que enfrentar.",
+   "oficial": "Es la frase que presenta el tema.",
+   "fuente": "titular",
+   "teoria": "No dice los gobiernos ni las empresas, dice la humanidad. Cuando la culpa se reparte entre todos, no le toca a nadie.",
+   "sospecha": 3,
+   "punto": [
+    0.5,
+    0.6941
+   ],
+   "recorte": [
+    0.5,
+    0.6529,
+    0.1167
+   ]
+  }
+ ],
+ "hilos": [
+  {
+   "id": "despertar",
+   "nombre": "Un segundo antes",
+   "ids": [
+    "ojo",
+    "boca",
+    "titular"
+   ],
+   "texto": "Un ojo que se abre, unos labios que se separan y una pregunta donde va el cerebro."
+  },
+  {
+   "id": "fachada",
+   "nombre": "La fachada",
+   "ids": [
+    "nuca",
+    "oreja",
+    "color"
+   ],
+   "texto": "Por delante una cara, por detrás nada. Y donde debería oír, no hay oreja."
+  },
+  {
+   "id": "verdades",
+   "nombre": "Verdades a medias",
+   "ids": [
+    "estelas",
+    "estafa",
+    "patriot"
+   ],
+   "texto": "Una raya en el cielo, una trampa dentro de otra y un escudo que se gasta."
+  }
+ ],
+ "teoria": [
+  [
+   "La cara",
+   "De frente es una persona. Nariz, boca y un ojo a medio abrir. Nos resulta conocida, y para eso la hicieron así."
+  ],
+  [
+   "Lo de atrás",
+   "La nuca no tiene límite. Lo que hay detrás de la cara no cabe en el dibujo."
+  ],
+  [
+   "La voz",
+   "La pregunta está adentro de la cabeza. Puede que no la estemos haciendo nosotros."
+  ],
+  [
+   "El mensaje",
+   "La teoría sería esta: la discusión sobre si la máquina siente sirve para no hablar de quién la maneja. Mientras le buscamos el alma al muñeco, nadie mira al ventrílocuo."
+  ]
+ ],
+ "otra_cara": [
+  "Para ser justos: los científicos no se ponen de acuerdo ni en qué es la conciencia. La pregunta es seria y no hay una respuesta escondida.",
+  "Hubo expertos que criticaron el artículo por mezclar estar vivo con ser consciente. Y sobre las estelas: la explicación de los químicos se ha revisado muchas veces y no se sostiene."
+ ],
+ "fuentes": [
+  [
+   "La edición",
+   "https://boomers-daily.com/2026/08/20/the-economist-magazine-august-22-2026-preview/"
+  ],
+  [
+   "Una crítica del artículo",
+   "https://jgellers.substack.com/p/what-the-economist-gets-wrong-about"
+  ],
+  [
+   "Los misiles que quedan",
+   "https://www.visualcapitalist.com/america-shrinking-patriot-thaad-missile-inventories/"
+  ],
+  [
+   "Las estelas de los aviones",
+   "https://carnegiescience.edu/news/%E2%80%9Cchemtrails%E2%80%9D-not-real-say-leading-atmospheric-science-experts"
+  ]
+ ]
+}

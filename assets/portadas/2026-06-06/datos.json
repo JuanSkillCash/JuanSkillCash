@@ -1,0 +1,332 @@
+{
+ "id": "2026-06-06",
+ "titulo": "La revolución en calcomanías",
+ "edicion": "Edición semanal",
+ "fecha": "6 al 12 de junio de 2026",
+ "imagen": "/assets/portadas/2026-06-06/portada.webp",
+ "ancho": 600,
+ "alto": 801,
+ "entrada": "Cómete a los ricos, escrito en una pulsera de colores y pegado a un celular de mil dólares.",
+ "pistas": [
+  {
+   "id": "pulsera",
+   "nombre": "La pulsera",
+   "zona": [
+    0.25,
+    0.5119,
+    0.2033,
+    0.1398
+   ],
+   "ve": "Una pulsera de colores, como las que se cambian los amigos. Dice «Eat the rich»: cómete a los ricos.",
+   "oficial": "Es una frase vieja de protesta contra los ricos.",
+   "fuente": "titular",
+   "teoria": "La frase viene de los tiempos de la Revolución Francesa. Ahora está escrita en cuentas de colores, con estrellitas. Cuando una amenaza se vuelve juguete, ya nadie se asusta. O ya nadie la toma en serio.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.2,
+    0.5493
+   ],
+   "recorte": [
+    0.25,
+    0.5119,
+    0.1833
+   ]
+  },
+  {
+   "id": "celular",
+   "nombre": "El celular de mil dólares",
+   "zona": [
+    0.5,
+    0.5368,
+    0.25,
+    0.3121
+   ],
+   "ve": "Todo está pegado en un celular caro, parecido a un iPhone.",
+   "oficial": "Es una burla de la revista: la queja contra el capitalismo pegada en su mejor producto.",
+   "fuente": "probable",
+   "teoria": "La protesta no está en una pared ni en la calle. Está en la parte de atrás del aparato que venden los ricos. Lo que ellos ven es la pantalla. Lo que tú ves es la calcomanía.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.37,
+    0.6991
+   ],
+   "recorte": [
+    0.5,
+    0.5368,
+    0.3333
+   ]
+  },
+  {
+   "id": "cocinado",
+   "nombre": "El capitalismo está frito",
+   "zona": [
+    0.5433,
+    0.789,
+    0.1233,
+    0.0375
+   ],
+   "ve": "Una calcomanía dice «Capitalism is cooked!».",
+   "oficial": "«Cooked» quiere decir cocinado y, entre los jóvenes, acabado.",
+   "fuente": "titular",
+   "teoria": "Junta la pulsera y la calcomanía: cómete a los ricos, y el plato ya está cocinado. Es una mesa servida.",
+   "sospecha": 4,
+   "punto": [
+    0.5433,
+    0.824
+   ],
+   "recorte": [
+    0.5433,
+    0.789,
+    0.12
+   ]
+  },
+  {
+   "id": "ia",
+   "nombre": "No a la IA",
+   "zona": [
+    0.55,
+    0.4557,
+    0.1067,
+    0.0749
+   ],
+   "ve": "Un letrero redondo, con las letras AI tachadas.",
+   "oficial": "Muchos jóvenes temen que la inteligencia artificial los deje sin trabajo.",
+   "fuente": "titular",
+   "teoria": "Tres semanas después la portada fue una cabeza de robot en una lanza. Aquí salió primero, en calcomanía.",
+   "sospecha": 4,
+   "punto": [
+    0.55,
+    0.4182
+   ]
+  },
+  {
+   "id": "arriendo",
+   "nombre": "Congelen el arriendo",
+   "zona": [
+    0.4433,
+    0.593,
+    0.12,
+    0.1074
+   ],
+   "ve": "Una calcomanía dice «Freeze the rent!»: congelen el arriendo.",
+   "oficial": "Fue una de las promesas de Zohran Mamdani, el alcalde de Nueva York.",
+   "fuente": "titular",
+   "teoria": "Es la única calcomanía que pide algo concreto. Las demás son enojo y esta es una cuenta por pagar. Si quieres saber de dónde sale todo lo otro, empieza por esta.",
+   "sospecha": 4,
+   "mercado": "La vivienda cara es de las cosas que más cambian una elección. Por eso el gobierno mira tanto los intereses.",
+   "punto": [
+    0.4167,
+    0.6117
+   ],
+   "recorte": [
+    0.4433,
+    0.5868,
+    0.12
+   ]
+  },
+  {
+   "id": "polanski",
+   "nombre": "El de los dientes",
+   "zona": [
+    0.505,
+    0.2971,
+    0.0967,
+    0.0899
+   ],
+   "ve": "Una cara sonriente recortada, pegada como calcomanía.",
+   "oficial": "Es Zack Polanski, líder de los Verdes en Gran Bretaña.",
+   "fuente": "titular",
+   "teoria": "Es un político convertido en calcomanía, como un cantante. Las calcomanías se pegan fácil. También se despegan.",
+   "sospecha": 3,
+   "punto": [
+    0.505,
+    0.2572
+   ],
+   "recorte": [
+    0.505,
+    0.2996,
+    0.11
+   ]
+  },
+  {
+   "id": "mamdani",
+   "nombre": "El de la sonrisa",
+   "zona": [
+    0.65,
+    0.6841,
+    0.1333,
+    0.0924
+   ],
+   "ve": "Otra cara recortada, un poco torcida y más grande.",
+   "oficial": "Es Zohran Mamdani, alcalde de Nueva York.",
+   "fuente": "titular",
+   "teoria": "Es la calcomanía que está encima de todas: tapa el arriendo, la sandía y el capitalismo. El que manda en la ciudad de Wall Street quedó por encima de la palabra capitalismo.",
+   "sospecha": 4,
+   "clave": true,
+   "punto": [
+    0.6633,
+    0.6941
+   ],
+   "recorte": [
+    0.65,
+    0.6841,
+    0.1267
+   ]
+  },
+  {
+   "id": "sandia",
+   "nombre": "La sandía",
+   "zona": [
+    0.4833,
+    0.6991,
+    0.0933,
+    0.0574
+   ],
+   "ve": "Una tajada de sandía.",
+   "oficial": "Se usa como símbolo de apoyo a Palestina: tiene los colores de su bandera.",
+   "fuente": "probable",
+   "teoria": "No tiene letrero. Quien sabe, sabe. Es la única calcomanía que hay que entender sin que te la expliquen.",
+   "sospecha": 3,
+   "punto": [
+    0.46,
+    0.7241
+   ]
+  },
+  {
+   "id": "titular",
+   "nombre": "El socialismo de la generación Z",
+   "zona": [
+    0.7967,
+    0.3184,
+    0.1533,
+    0.0849
+   ],
+   "ve": "«The rise of Gen-Z socialism»: el ascenso del socialismo entre los jóvenes.",
+   "oficial": "La revista está en contra: dice que es un socialismo de «primero yo» y que amenaza la prosperidad.",
+   "fuente": "titular",
+   "teoria": "Escriben «el ascenso» sobre un amarillo brillante lleno de estrellitas. Parece un anuncio de dulces. La crítica está adentro. Afuera les hicieron la mejor publicidad.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.6733,
+    0.3346
+   ],
+   "recorte": [
+    0.7967,
+    0.3184,
+    0.1533
+   ]
+  },
+  {
+   "id": "brillos",
+   "nombre": "Los brillos",
+   "zona": [
+    0.8767,
+    0.8614,
+    0.09,
+    0.0674
+   ],
+   "ve": "Hay destellos por toda la portada.",
+   "oficial": "Es un estilo de internet que les gusta a los jóvenes.",
+   "fuente": "probable",
+   "teoria": "Todo brilla y nada pesa. Así se ven las cosas en una foto con filtro.",
+   "sospecha": 2
+  },
+  {
+   "id": "bomba",
+   "nombre": "La bomba de 32 billones",
+   "zona": [
+    0.685,
+    0.0549,
+    0.185,
+    0.0212
+   ],
+   "ve": "El primer titular: «US Treasuries: a $32trn time bomb», una bomba de tiempo de 32 billones de dólares.",
+   "oficial": "Habla de la deuda de Estados Unidos.",
+   "fuente": "titular",
+   "teoria": "La portada son calcomanías y la bomba está en letra pequeña. En agosto fueron las desventuras, en septiembre la borrachera, en octubre la caldera. Este fue el primer tictac.",
+   "sospecha": 5,
+   "mercado": "El que leyó este renglón en junio tuvo cuatro meses de ventaja: en octubre el bono a 10 años llegó a 5,31 %.",
+   "clave": true,
+   "punto": [
+    0.8833,
+    0.0549
+   ],
+   "recorte": [
+    0.6033,
+    0.0549,
+    0.09
+   ]
+  }
+ ],
+ "hilos": [
+  {
+   "id": "mesa",
+   "nombre": "La mesa servida",
+   "ids": [
+    "pulsera",
+    "cocinado",
+    "celular"
+   ],
+   "texto": "Cómete a los ricos, el capitalismo está cocinado, y todo pegado en un celular carísimo."
+  },
+  {
+   "id": "caras",
+   "nombre": "Caras de calcomanía",
+   "ids": [
+    "polanski",
+    "mamdani",
+    "titular"
+   ],
+   "texto": "Dos políticos convertidos en adhesivos y un título que parece un anuncio."
+  },
+  {
+   "id": "cuentas",
+   "nombre": "Lo que de verdad aprieta",
+   "ids": [
+    "arriendo",
+    "ia",
+    "bomba"
+   ],
+   "texto": "El arriendo, el trabajo y la deuda. Quita los brillos y queda esto."
+  }
+ ],
+ "teoria": [
+  [
+   "Los adornos",
+   "Pulseras, estrellitas y calcomanías. Parece el celular de una adolescente."
+  ],
+  [
+   "Las frases",
+   "Cómete a los ricos. El capitalismo está frito. Congelen el arriendo. No a la IA."
+  ],
+  [
+   "El aparato",
+   "Todo está pegado en el producto más exitoso del capitalismo."
+  ],
+  [
+   "El mensaje",
+   "La teoría sería esta: a la rabia le pusieron brillo para poder venderla. Una protesta que cabe en una calcomanía no le quita el sueño a nadie. Y mientras tanto la bomba de verdad, la deuda, estaba escrita arriba en letra pequeña."
+  ]
+ ],
+ "otra_cara": [
+  "Para ser justos: del otro lado responden que la revista se burla y no contesta lo importante: por qué a un joven que trabaja no le alcanza para el arriendo.",
+  "Y la revista también da argumentos: dice que congelar arriendos termina con menos casas, y que lo que falta es construir más. En esta página no escogemos equipo."
+ ],
+ "fuentes": [
+  [
+   "El episodio de la revista",
+   "https://shows.acast.com/theeconomisteditorspicks/episodes/the-rise-of-gen-z-socialism"
+  ],
+  [
+   "Una opinión a favor de la revista",
+   "https://fee.org/in-liberty/newsletter/the-rise-of-gen-z-socialism/"
+  ],
+  [
+   "Una opinión en contra",
+   "https://morewretchthansage.substack.com/p/the-generation-game-debunking-the"
+  ]
+ ]
+}

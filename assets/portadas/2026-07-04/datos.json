@@ -1,0 +1,319 @@
+{
+ "id": "2026-07-04",
+ "titulo": "El fósforo con cara",
+ "edicion": "Edición semanal",
+ "fecha": "4 al 10 de julio de 2026",
+ "imagen": "/assets/portadas/2026-07-04/portada.webp",
+ "ancho": 600,
+ "alto": 801,
+ "entrada": "El pastel de los 250 años de Estados Unidos tiene fósforos en vez de velas. Acércate al que está prendido.",
+ "pistas": [
+  {
+   "id": "cara",
+   "nombre": "La cara en el fósforo",
+   "zona": [
+    0.5017,
+    0.3583,
+    0.0233,
+    0.0175
+   ],
+   "ve": "La cabeza quemada del fósforo tiene la forma de un perfil. Es el de Trump.",
+   "oficial": "Varios medios de diseño lo confirmaron: es un detalle puesto a propósito.",
+   "fuente": "probable",
+   "teoria": "Mide unos milímetros. Casi nadie la vio en el quiosco. La cara del presidente es lo primero que se quemó, y es la que prende todo lo demás. Es el mejor escondite de todo el año.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.5533,
+    0.3571
+   ],
+   "recorte": [
+    0.5017,
+    0.3583,
+    0.0367
+   ]
+  },
+  {
+   "id": "llama",
+   "nombre": "El único prendido",
+   "zona": [
+    0.5033,
+    0.3296,
+    0.0333,
+    0.025
+   ],
+   "ve": "De todos los fósforos solo hay uno encendido. Es el de adelante.",
+   "oficial": "La edición es por los 250 años de Estados Unidos.",
+   "fuente": "titular",
+   "teoria": "Uno prendido y muchos esperando. Un cumpleaños se acaba soplando. Aquí no hay nadie que sople.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.5033,
+    0.3121
+   ],
+   "recorte": [
+    0.5033,
+    0.3321,
+    0.06
+   ]
+  },
+  {
+   "id": "fosforos",
+   "nombre": "Fósforos, no velas",
+   "zona": [
+    0.51,
+    0.3745,
+    0.2133,
+    0.0649
+   ],
+   "ve": "En el pastel no hay velas. Hay fósforos, muy juntos.",
+   "oficial": "La revista describe a un país poderoso y nervioso al mismo tiempo.",
+   "fuente": "probable",
+   "teoria": "La vela dura horas y el fósforo dura segundos. Con velas se celebra. Con fósforos se incendia. Cambiaron una cosa pequeña y el pastel se volvió una bomba.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.35,
+    0.387
+   ],
+   "recorte": [
+    0.51,
+    0.3745,
+    0.1333
+   ]
+  },
+  {
+   "id": "vecinos",
+   "nombre": "Los de al lado ya se calientan",
+   "zona": [
+    0.4533,
+    0.3645,
+    0.0533,
+    0.025
+   ],
+   "ve": "Los fósforos que están más cerca de la llama se ven más naranjas.",
+   "oficial": "Es el reflejo de la luz.",
+   "fuente": "probable",
+   "teoria": "Todavía no se prenden, pero ya cambiaron de color. El dibujo no muestra un incendio: muestra el segundo antes.",
+   "sospecha": 4,
+   "punto": [
+    0.4367,
+    0.3645
+   ],
+   "recorte": [
+    0.4667,
+    0.362,
+    0.0567
+   ]
+  },
+  {
+   "id": "humo",
+   "nombre": "El humo",
+   "zona": [
+    0.6,
+    0.1748,
+    0.1033,
+    0.1199
+   ],
+   "ve": "El humo sube y se dobla hacia la derecha.",
+   "oficial": "Es el humo del fósforo.",
+   "fuente": "probable",
+   "teoria": "Míralo despacio: la curva de arriba y la cola de abajo hacen un signo de pregunta. ¿Llegará a los 300?",
+   "sospecha": 3
+  },
+  {
+   "id": "estrellas",
+   "nombre": "El piso de las estrellas",
+   "zona": [
+    0.5033,
+    0.4994,
+    0.2367,
+    0.0899
+   ],
+   "ve": "La capa de arriba es azul, con las estrellas de la bandera.",
+   "oficial": "El pastel es la bandera del país.",
+   "fuente": "probable",
+   "teoria": "Las estrellas son los estados, y son la capa que toca el fuego. Los fósforos están clavados en ellos.",
+   "sospecha": 4,
+   "punto": [
+    0.5033,
+    0.5119
+   ],
+   "recorte": [
+    0.5033,
+    0.4994,
+    0.15
+   ]
+  },
+  {
+   "id": "franjas",
+   "nombre": "El piso de las franjas",
+   "zona": [
+    0.5,
+    0.7366,
+    0.3033,
+    0.0774
+   ],
+   "ve": "La capa de abajo lleva las franjas rojas y blancas.",
+   "oficial": "Son las trece colonias con las que empezó el país.",
+   "fuente": "probable",
+   "teoria": "El principio del país es lo que sostiene todo. El problema no viene de la base, viene de arriba.",
+   "sospecha": 3,
+   "punto": [
+    0.5,
+    0.7491
+   ],
+   "recorte": [
+    0.5,
+    0.7366,
+    0.15
+   ]
+  },
+  {
+   "id": "silla",
+   "nombre": "La mesa vacía",
+   "zona": [
+    0.5,
+    0.9238,
+    0.2667,
+    0.0499
+   ],
+   "ve": "No hay plato, cuchillo, invitados ni manos.",
+   "oficial": "No encontré una explicación para este detalle.",
+   "fuente": "sin",
+   "teoria": "Es un cumpleaños sin nadie. Pusieron el pastel, prendieron el fuego y se fueron. Tú eres el único que está mirando.",
+   "sospecha": 4,
+   "recorte": [
+    0.5,
+    0.9238,
+    0.1167
+   ]
+  },
+  {
+   "id": "sombra",
+   "nombre": "La sombra larga",
+   "zona": [
+    0.8833,
+    0.7803,
+    0.0933,
+    0.0549
+   ],
+   "ve": "El pastel tira una sombra hacia la derecha.",
+   "oficial": "Es la luz de la escena.",
+   "fuente": "probable",
+   "teoria": "La luz viene de la izquierda y la sombra cae a la derecha. Sin meterse en política, es una forma elegante de decir hacia dónde quedó oscuro.",
+   "sospecha": 2
+  },
+  {
+   "id": "sinletras",
+   "nombre": "La portada que no habla",
+   "zona": [
+    0.7083,
+    0.1124,
+    0.2,
+    0.0674
+   ],
+   "ve": "No hay título ni lista de temas. Solo el nombre y la fecha.",
+   "oficial": "A veces dejan que la imagen hable sola.",
+   "fuente": "probable",
+   "teoria": "Todas las semanas te explican qué pensar. Esta vez no escribieron nada. Cuando ellos se callan es porque el dibujo dice algo que no quieren firmar.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.7083,
+    0.1124
+   ],
+   "recorte": [
+    0.7083,
+    0.1124,
+    0.11
+   ]
+  },
+  {
+   "id": "fecha",
+   "nombre": "El 4 de julio",
+   "zona": [
+    0.1117,
+    0.2172,
+    0.07,
+    0.0137
+   ],
+   "ve": "La edición empieza el 4 de julio.",
+   "oficial": "Es el día de la independencia de Estados Unidos. En 2026 cumplió 250 años.",
+   "fuente": "titular",
+   "teoria": "Salió el día exacto del cumpleaños. El regalo fue un pastel a punto de quemarse.",
+   "sospecha": 3,
+   "punto": [
+    0.2,
+    0.2172
+   ],
+   "recorte": [
+    0.1117,
+    0.2172,
+    0.0633
+   ]
+  }
+ ],
+ "hilos": [
+  {
+   "id": "mecha",
+   "nombre": "La mecha",
+   "ids": [
+    "cara",
+    "llama",
+    "vecinos",
+    "fosforos"
+   ],
+   "texto": "Una cara que se quema, una llama y los demás ya calientes. Falta un segundo."
+  },
+  {
+   "id": "fiesta",
+   "nombre": "La fiesta sin invitados",
+   "ids": [
+    "silla",
+    "fecha",
+    "sinletras"
+   ],
+   "texto": "El día exacto, el pastel servido y nadie que diga una palabra."
+  },
+  {
+   "id": "pisos",
+   "nombre": "Los pisos del pastel",
+   "ids": [
+    "estrellas",
+    "franjas",
+    "sombra"
+   ],
+   "texto": "Las franjas sostienen, las estrellas reciben el fuego y la sombra cae a un lado."
+  }
+ ],
+ "teoria": [
+  [
+   "El pastel",
+   "La bandera hecha torta, para el cumpleaños 250. Bonita, brillante y servida."
+  ],
+  [
+   "El cambio",
+   "No son velas, son fósforos. Una vela se sopla. Un fósforo prende al de al lado."
+  ],
+  [
+   "La cara",
+   "En la cabeza quemada del primero está el perfil del presidente. Es tan pequeña que casi nadie la vio."
+  ],
+  [
+   "El mensaje",
+   "La teoría sería esta: la portada no está felicitando, está avisando. Y no escribieron título porque escribirlo habría sido acusar a alguien. Lo escondieron en un fósforo para el que quisiera mirar."
+  ]
+ ],
+ "otra_cara": [
+  "Para ser justos: por dentro la revista también elogia. Dice que Estados Unidos está nervioso, pero que es poderosísimo y que ha salido de crisis peores.",
+  "En todas las épocas ha habido gente anunciando el final de ese país, y ya va por 250 años."
+ ],
+ "fuentes": [
+  [
+   "La cara escondida en el fósforo",
+   "https://www.creativebloq.com/art/illustration/the-economists-america-at-250-cover-art-has-a-tiny-trump-shaped-design-detail"
+  ]
+ ]
+}

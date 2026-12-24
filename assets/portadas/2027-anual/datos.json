@@ -1,0 +1,1650 @@
+{
+ "id": "2027-anual",
+ "titulo": "El mundo en una bola",
+ "edicion": "Edición anual 2027",
+ "fecha": "Noviembre de 2026",
+ "imagen": "/assets/portadas/2027-anual/portada.webp",
+ "ancho": 600,
+ "alto": 801,
+ "entrada": "La portada más esperada del año. Un círculo lleno de dibujos, y la revista nunca explicó qué significa cada uno. Internet lleva un mes tratando de adivinar. Aquí está cada dibujo, con lo que dice la gente.",
+ "pistas": [
+  {
+   "id": "renglones",
+   "nombre": "Seis escritos, cuatro callados",
+   "zona": [
+    0.5,
+    0.1946,
+    0.3125,
+    0.0258
+   ],
+   "ve": "Debajo del título hay seis temas: Trump, inteligencia artificial, Irán, clima, populismo y Hollywood.",
+   "oficial": "La edición habla de diez temas. En la portada solo escribieron seis.",
+   "fuente": "titular",
+   "teoria": "Los cuatro que no escribieron son la deuda de los gobiernos, Taiwán, las medicinas para adelgazar y los cohetes. Están dibujados, pero no escritos. Pusieron a Hollywood en letras y a Taiwán lo dejaron para el que mire bien.",
+   "sospecha": 5,
+   "redes": "Muchas páginas dicen lo mismo: esas seis frases son la única clave oficial. Todo lo demás toca adivinarlo.",
+   "clave": true,
+   "punto": [
+    0.8322,
+    0.1947
+   ],
+   "recorte": [
+    0.3454,
+    0.1947,
+    0.102
+   ]
+  },
+  {
+   "id": "lideres",
+   "nombre": "Seis en la tarima",
+   "zona": [
+    0.5033,
+    0.2895,
+    0.0922,
+    0.0345
+   ],
+   "ve": "Seis personas de pie sobre el mundo, en fila. La primera y la última parecen mujeres. El tercero es el más grande.",
+   "oficial": "La revista no dice quiénes son.",
+   "fuente": "sin",
+   "teoria": "Haz la prueba con los nombres de internet: cada uno de los seis tiene un dibujo suyo más abajo. Italia tiene la bota. Rusia, el jinete. Trump, la torre. China, la bandera. India, el arco. Japón, el monte Fuji. Arriba posan y abajo está lo que cada uno se juega.",
+   "sospecha": 5,
+   "redes": "Es lo más discutido de la portada. La lista que más se repite, de izquierda a derecha, es: Giorgia Meloni, Vladimir Putin, Donald Trump, Xi Jinping, Narendra Modi y Sanae Takaichi. En foros también dicen que son un gobierno mundial que nadie eligió.",
+   "clave": true,
+   "punto": [
+    0.3233,
+    0.2434
+   ]
+  },
+  {
+   "id": "lider1",
+   "nombre": "La primera: la mujer del pelo largo",
+   "zona": [
+    0.4343,
+    0.2884,
+    0.0142,
+    0.0262
+   ],
+   "ve": "Pelo rojizo y largo, saco negro y camisa blanca. Está en la punta izquierda.",
+   "oficial": "La revista no dice quién es.",
+   "fuente": "sin",
+   "teoria": "Si es Meloni, mira la bota que está abajo, al lado de la urna. A Italia le dicen «la bota» por su forma en el mapa, y también vota en 2027. La habrían dibujado dos veces.",
+   "sospecha": 4,
+   "redes": "La mayoría dice que es Giorgia Meloni, de Italia. Otros dicen que es Marine Le Pen, de Francia, porque uno de los temas de arriba lleva su apellido.",
+   "punto": [
+    0.38,
+    0.2372
+   ],
+   "recorte": [
+    0.4343,
+    0.2809,
+    0.025
+   ]
+  },
+  {
+   "id": "lider2",
+   "nombre": "El segundo: el del pelo corto",
+   "zona": [
+    0.4607,
+    0.2884,
+    0.0142,
+    0.0262
+   ],
+   "ve": "Un hombre casi calvo, todo de negro. Está pegado al más grande.",
+   "oficial": "La revista no dice quién es.",
+   "fuente": "sin",
+   "teoria": "Si es Putin, sale dos veces. Arriba está de traje, quieto, posando. Abajo va a caballo hacia el Kremlin. Uno es el de las fotos con otros presidentes. El otro es el de la guerra.",
+   "sospecha": 4,
+   "redes": "Casi todas las listas dicen Vladimir Putin, de Rusia.",
+   "punto": [
+    0.4267,
+    0.2372
+   ],
+   "recorte": [
+    0.4607,
+    0.2809,
+    0.025
+   ]
+  },
+  {
+   "id": "lider3",
+   "nombre": "El tercero: el más grande",
+   "zona": [
+    0.4905,
+    0.2859,
+    0.015,
+    0.0287
+   ],
+   "ve": "Es el más ancho y el que tiene la cabeza más arriba. El peinado lo reconoce cualquiera.",
+   "oficial": "La revista no lo nombra en el dibujo, pero el primer tema de la portada se llama «Trump: el capítulo final».",
+   "fuente": "probable",
+   "teoria": "Dicen que es su capítulo final y lo dibujaron más grande que a todos. Así no se dibuja a alguien que ya se va. Justo a sus pies, debajo de la tarima, está la antena.",
+   "sospecha": 4,
+   "redes": "Aquí nadie pelea: todos dicen Donald Trump. Es el más seguro de los seis.",
+   "punto": [
+    0.4733,
+    0.2372
+   ],
+   "recorte": [
+    0.4905,
+    0.2797,
+    0.0267
+   ]
+  },
+  {
+   "id": "lider4",
+   "nombre": "El cuarto: el de la corbata roja",
+   "zona": [
+    0.5183,
+    0.2871,
+    0.0142,
+    0.0275
+   ],
+   "ve": "Pelo negro, traje negro y una corbata roja que se ve clarita. Está al lado del más grande.",
+   "oficial": "La revista no dice quién es.",
+   "fuente": "sin",
+   "teoria": "La reunión de los tres ya estaba anunciada, así que cualquiera podía saberlo. Pero los dibujaron seguidos, sin nadie en la mitad. Los otros tres quedaron por fuera de esa foto.",
+   "sospecha": 5,
+   "redes": "Dicen que es Xi Jinping, de China. Y pasó algo curioso. La portada salió a mitad de noviembre, y el 19 de noviembre Putin, Trump y Xi posaron juntos en China. En la portada son el segundo, el tercero y el cuarto. Hay páginas que dicen que la portada lo «predijo».",
+   "punto": [
+    0.52,
+    0.2372
+   ],
+   "recorte": [
+    0.5183,
+    0.2797,
+    0.025
+   ]
+  },
+  {
+   "id": "lider5",
+   "nombre": "El quinto: el del chaleco",
+   "zona": [
+    0.5447,
+    0.2884,
+    0.0142,
+    0.0262
+   ],
+   "ve": "Chaleco negro, mangas rojas y pantalón rojo. Es el único que no va de traje oscuro.",
+   "oficial": "La revista no dice quién es.",
+   "fuente": "sin",
+   "teoria": "Si es Modi, su país está abajo: el arco de los soldados y, al lado, la jeringa. En marzo de 2026 se venció en India la patente de la medicina más famosa para adelgazar, y decenas de empresas salieron a vender copias baratas. Arriba posa y abajo está el negocio.",
+   "sospecha": 4,
+   "redes": "Las listas dicen Narendra Modi, de India, por la ropa: el chaleco y la camisa larga.",
+   "punto": [
+    0.5667,
+    0.2372
+   ],
+   "recorte": [
+    0.5447,
+    0.2834,
+    0.0267
+   ]
+  },
+  {
+   "id": "lider6",
+   "nombre": "La última: la más bajita",
+   "zona": [
+    0.572,
+    0.2896,
+    0.0142,
+    0.025
+   ],
+   "ve": "Pelo negro y corto, abrigo negro largo. Está en la punta derecha.",
+   "oficial": "La revista no dice quién es.",
+   "fuente": "sin",
+   "teoria": "Si es Takaichi, su país también está abajo, chiquito y en lo oscuro: la pagoda, el monte Fuji y el yen. Está al borde de la tarima, y Japón está al borde del dibujo.",
+   "sospecha": 4,
+   "redes": "La mayoría dice Sanae Takaichi, de Japón. Tienen un dato a favor: ella misma escribe un artículo en esta edición.",
+   "punto": [
+    0.6133,
+    0.2372
+   ],
+   "recorte": [
+    0.572,
+    0.2834,
+    0.025
+   ]
+  },
+  {
+   "id": "banderas",
+   "nombre": "Banderas sin país",
+   "zona": [
+    0.38,
+    0.2933,
+    0.0412,
+    0.0283
+   ],
+   "ve": "Hay ocho banderas, cuatro a cada lado. Todas están recogidas. Dos son rojas.",
+   "oficial": "No encontré una explicación para este detalle.",
+   "fuente": "sin",
+   "teoria": "Una bandera recogida no dice de quién es. Pusieron seis líderes y no quisieron decir de qué país. Por eso todo internet está adivinando. A lo mejor eso era lo que querían.",
+   "sospecha": 4,
+   "punto": [
+    0.352,
+    0.2908
+   ],
+   "redes": "En lo que busqué no encontré a nadie que hablara de este dibujo."
+  },
+  {
+   "id": "antena",
+   "nombre": "La antena",
+   "zona": [
+    0.5083,
+    0.3508,
+    0.0317,
+    0.0337
+   ],
+   "ve": "Una torre que manda señal para los dos lados. Está justo debajo de la tarima.",
+   "oficial": "No encontré una explicación para este detalle.",
+   "fuente": "sin",
+   "teoria": "Mira dónde la pusieron: entre los pies de los seis y todo lo demás. Nada baja de la tarima sin pasar por ahí. Primero hablan ellos y después el mundo se entera de lo que ellos dijeron.",
+   "sospecha": 5,
+   "redes": "En foros la leen como control de la información: los que mandan deciden lo que la gente ve y oye. Vigilant Citizen se pregunta si es la 6G, la señal de celular que viene después de la 5G.",
+   "punto": [
+    0.5083,
+    0.3658
+   ]
+  },
+  {
+   "id": "trato",
+   "nombre": "El trato debajo de la tarima",
+   "zona": [
+    0.4457,
+    0.3523,
+    0.028,
+    0.0308
+   ],
+   "ve": "Dos hombres de rojo se dan la mano, de noche. No tienen cara. Lo único blanco son las manos.",
+   "oficial": "No encontré una explicación para este detalle.",
+   "fuente": "sin",
+   "teoria": "Están exactamente debajo de los líderes. Arriba posan para la foto y abajo se cierra el negocio. En esta portada el trato de verdad se hace en lo oscuro.",
+   "sospecha": 5,
+   "redes": "Dicen que el destino del mundo se arregla en tratos privados. Un video lo resume en una pregunta: ¿quién hace el trato y quién lo paga?",
+   "punto": [
+    0.4408,
+    0.3708
+   ]
+  },
+  {
+   "id": "iceberg",
+   "nombre": "El hielo rojo",
+   "zona": [
+    0.3635,
+    0.3511,
+    0.056,
+    0.037
+   ],
+   "ve": "Una montaña de hielo pintada de rojo, con pedazos flotando alrededor.",
+   "oficial": "Uno de los seis temas es el clima: «el año más caliente, otra vez». También podría ser Groenlandia.",
+   "fuente": "probable",
+   "teoria": "Un hielo rojo es una contradicción. O se está derritiendo, o alguien se lo está peleando. Con Groenlandia pasan las dos cosas.",
+   "sospecha": 4,
+   "punto": [
+    0.3635,
+    0.3647
+   ],
+   "redes": "Hay dos versiones. Una autora de Nueva Zelanda dice que no es hielo, que es una montaña con refugios del gobierno por dentro. Otros dicen que es el glaciar que más preocupa a los científicos, al que le pusieron «el glaciar del fin del mundo»."
+  },
+  {
+   "id": "satelite",
+   "nombre": "El satélite",
+   "zona": [
+    0.2083,
+    0.3895,
+    0.04,
+    0.0387
+   ],
+   "ve": "Un satélite con paneles rojos. De ahí sale un cable que llega hasta un astronauta.",
+   "oficial": "Encaja con los vuelos al espacio cada vez más baratos, uno de los diez temas.",
+   "fuente": "probable",
+   "teoria": "Baja derecho con el dedo: debajo del satélite hay una cámara, y debajo de la cámara, una multitud. A esa gente la miran desde el poste y desde el cielo.",
+   "sospecha": 4,
+   "redes": "Una página japonesa, TOCANA, dice que el satélite, la cámara, el telescopio y la bola son lo mismo: la excusa para vigilar más a la gente.",
+   "punto": [
+    0.1967,
+    0.402
+   ]
+  },
+  {
+   "id": "astronauta",
+   "nombre": "El que ya se fue",
+   "zona": [
+    0.2717,
+    0.3396,
+    0.025,
+    0.015
+   ],
+   "ve": "Un astronauta chiquito flota al final de un cable. La otra punta está en el satélite.",
+   "oficial": "Los vuelos al espacio cada vez más baratos son uno de los diez temas.",
+   "fuente": "probable",
+   "teoria": "Es la única persona de toda la portada que ya no está en el mundo. Está arriba, a salvo de todo. Lo que lo mantiene vivo es un hilito rojo.",
+   "sospecha": 3,
+   "punto": [
+    0.2717,
+    0.3546
+   ]
+  },
+  {
+   "id": "cohete",
+   "nombre": "El cohete de dos caras",
+   "zona": [
+    0.2943,
+    0.4213,
+    0.028,
+    0.0714
+   ],
+   "ve": "Sube un cohete grande. Adentro del fuego, justo debajo, hay otro negro y puntudo.",
+   "oficial": "Encaja con el tema de los cohetes baratos.",
+   "fuente": "probable",
+   "teoria": "El de arriba lleva satélites. El de abajo tiene forma de misil. Usan el mismo fuego y la misma torre. La tecnología es una sola, y lo que cambia es lo que le pones en la punta.",
+   "sospecha": 5,
+   "redes": "En Japón hay quien dice que es un arma para dejar a un país sin comunicaciones desde el espacio.",
+   "punto": [
+    0.2944,
+    0.3918
+   ],
+   "recorte": [
+    0.2944,
+    0.4411,
+    0.0658
+   ]
+  },
+  {
+   "id": "jefes",
+   "nombre": "Los de chaqueta",
+   "zona": [
+    0.301,
+    0.5026,
+    0.0625,
+    0.0419
+   ],
+   "ve": "Cuatro hombres sin corbata, con chaqueta. A su lado, uno de traje levanta el brazo hacia el cohete. Alrededor hay chips.",
+   "oficial": "Parecen dueños de empresas de tecnología. La revista no lo dice.",
+   "fuente": "probable",
+   "teoria": "Los líderes están arriba y posan. Estos están abajo, al lado del cohete y de los chips. Los primeros salen en la foto. Los segundos tienen el botón.",
+   "sospecha": 5,
+   "punto": [
+    0.3125,
+    0.5076
+   ],
+   "recorte": [
+    0.3026,
+    0.5051,
+    0.0559
+   ],
+   "redes": "La página Vigilant Citizen dice que lo primero que se le viene a la cabeza al verlos son los dueños de las grandes empresas de tecnología. En otra página dicen que esa gente ya manda más que los gobiernos."
+  },
+  {
+   "id": "china",
+   "nombre": "La multitud y la cámara",
+   "zona": [
+    0.1447,
+    0.4978,
+    0.0723,
+    0.0493
+   ],
+   "ve": "Una multitud sin caras mira la bandera china. Desde un poste, una cámara roja los mira a ellos.",
+   "oficial": "Taiwán es uno de los diez temas. Según informes de inteligencia, 2027 es la fecha en que el ejército chino debería estar listo para tomarla.",
+   "fuente": "probable",
+   "teoria": "Todos miran la bandera y nadie mira la cámara. A los pies de la multitud empiezan los chips, y casi todos los chips buenos del mundo se hacen en Taiwán. Pusieron una cosa pegada a la otra y no lo escribieron.",
+   "sospecha": 5,
+   "redes": "Muchos hablan de una toma de Taiwán. Unos hasta le ponen fecha: el 1 de agosto de 2027, cuando el ejército chino cumple cien años. El cumpleaños es real. Los expertos dicen que es una meta para modernizar el ejército, no la fecha de un ataque.",
+   "clave": true,
+   "punto": [
+    0.1151,
+    0.515
+   ],
+   "recorte": [
+    0.1645,
+    0.4756,
+    0.0559
+   ]
+  },
+  {
+   "id": "banco",
+   "nombre": "Los cuatro que salen",
+   "zona": [
+    0.4227,
+    0.4633,
+    0.0625,
+    0.0321
+   ],
+   "ve": "Un edificio con columnas y cinco puertas. Por cuatro de ellas salen hombres iguales, con maletín.",
+   "oficial": "La revista no lo explica. Podría ser la deuda, otro de los diez temas que no escribieron.",
+   "fuente": "probable",
+   "teoria": "El edificio está perfecto, sin una grieta. Y ellos ya van bajando las escaleras. Los que saben salen antes de que se vea el daño. La quinta puerta está vacía: ¿ya salió, o todavía no se ha enterado?",
+   "sospecha": 5,
+   "mercado": "El que sale de primero no avisa. Lo que sí deja huella es el volumen: mucha venta con el precio todavía quieto.",
+   "redes": "Hay tres versiones. Que es la Casa Blanca y es el gobierno de Trump que se va. Que son oficinistas que perdieron el puesto por la inteligencia artificial. Y que están huyendo con dinero o con documentos.",
+   "clave": true,
+   "punto": [
+    0.3717,
+    0.4312
+   ],
+   "recorte": [
+    0.4243,
+    0.4682,
+    0.0493
+   ]
+  },
+  {
+   "id": "caida",
+   "nombre": "La flecha y los billetes",
+   "zona": [
+    0.5592,
+    0.4497,
+    0.0723,
+    0.0517
+   ],
+   "ve": "Una flecha roja se cae de un tablero de cuadritos. Debajo hay un arrume de billetes.",
+   "oficial": "La presión en el mercado de la deuda es uno de los diez temas.",
+   "fuente": "probable",
+   "teoria": "La flecha se salió del cuadro. No es que esté bajando, es que ya no cabe en el gráfico. En octubre dibujaron esto mismo como una caldera a punto de estallar.",
+   "sospecha": 5,
+   "mercado": "Cuando la deuda de Estados Unidos paga más, todo lo demás tiene que competir con ella: acciones, oro y cripto.",
+   "redes": "Un usuario de X puso las tres últimas portadas al lado del precio del Bitcoin. En la de 2025 la flecha subía, en la de 2026 había una línea quebrada y en la de 2027 la flecha cae. Con eso dice que 2027 será un año malo.",
+   "punto": [
+    0.5789,
+    0.4312
+   ],
+   "recorte": [
+    0.5592,
+    0.446,
+    0.0691
+   ]
+  },
+  {
+   "id": "camello",
+   "nombre": "El que señala",
+   "zona": [
+    0.7303,
+    0.3462,
+    0.069,
+    0.0382
+   ],
+   "ve": "Un hombre de blanco va en camello, de noche. Tiene el brazo estirado hacia la izquierda.",
+   "oficial": "Encaja con «Después de Irán», otro de los temas de la portada.",
+   "fuente": "probable",
+   "teoria": "Sigue la línea de su brazo: al frente hay un avión, y debajo del avión, una torre. El camello, el avión y la torre están en fila. El que señala muestra el camino.",
+   "sospecha": 5,
+   "redes": "Lo leen como Medio Oriente: el desierto, la luna creciente y lo que queda después de la guerra de Irán.",
+   "punto": [
+    0.7599,
+    0.3696
+   ]
+  },
+  {
+   "id": "avion",
+   "nombre": "El avión rojo",
+   "zona": [
+    0.602,
+    0.3684,
+    0.0675,
+    0.0246
+   ],
+   "ve": "Un avión grande y rojo vuela entre el desierto y la torre.",
+   "oficial": "La revista no lo explica. Catar le regaló un avión presidencial a Trump, y él ha dicho que quiere ponerlo en su biblioteca de Miami.",
+   "fuente": "probable",
+   "teoria": "Sale del lado del camello y va hacia el lado de la torre. Es el mismo viaje del regalo. Tal vez es casualidad y es un avión cualquiera, pero lo pusieron justo en la mitad.",
+   "sospecha": 4,
+   "redes": "La página Vigilant Citizen junta el avión, el yate y la torre: es la vida de unos pocos, mientras lo demás se quema.",
+   "punto": [
+    0.5789,
+    0.3696
+   ]
+  },
+  {
+   "id": "torre",
+   "nombre": "La torre del letrero",
+   "zona": [
+    0.6612,
+    0.4127,
+    0.0328,
+    0.0308
+   ],
+   "ve": "Un rascacielos con franjas rojas, junto al agua. Arriba tiene un letrero corto. En nuestra copia no se alcanza a leer.",
+   "oficial": "El primer tema de la portada es «el capítulo final de Trump». En marzo mostraron su biblioteca: un rascacielos en Miami, junto al agua, con su nombre arriba.",
+   "fuente": "probable",
+   "teoria": "Al lado hay un yate y un sol rojo que ya va bajando. Parece una jubilación. Pero el título dice que no se va a ir en silencio, y el sol todavía no se ha escondido.",
+   "sospecha": 5,
+   "redes": "Varias personas dicen que arriba, en rojo, se lee «TRUMP». Y que el sol que baja es el fin de su época.",
+   "clave": true,
+   "punto": [
+    0.6579,
+    0.4213
+   ]
+  },
+  {
+   "id": "yate",
+   "nombre": "El yate",
+   "zona": [
+    0.7747,
+    0.4201,
+    0.074,
+    0.0235
+   ],
+   "ve": "Un yate enorme descansa en el agua. No se ve a nadie.",
+   "oficial": "No encontré una explicación para este detalle.",
+   "fuente": "sin",
+   "teoria": "Hay dos barcos grandes en la portada. Este está libre, en agua blanca. El otro lleva petróleo, está encadenado y el agua es roja. Los dos salen en el mismo mundo.",
+   "sospecha": 4,
+   "redes": "Lo ponen en el mismo paquete del avión y la torre: el paraíso de los ricos, lejos de los problemas.",
+   "punto": [
+    0.7862,
+    0.4238
+   ]
+  },
+  {
+   "id": "reloj",
+   "nombre": "Va por la mitad",
+   "zona": [
+    0.6892,
+    0.473,
+    0.0263,
+    0.0271
+   ],
+   "ve": "Un reloj de arena. Más o menos la mitad de la arena ya cayó.",
+   "oficial": "Encaja con el tema de Trump y de quién viene después.",
+   "fuente": "probable",
+   "teoria": "El mandato de Trump empezó el 20 de enero de 2025 y dura cuatro años. La mitad exacta es el 20 de enero de 2027. El reloj está dibujado justo donde va.",
+   "sospecha": 5,
+   "redes": "Lo leen como una cuenta regresiva: el tiempo que le queda a Trump y la pelea por quién viene después.",
+   "clave": true,
+   "punto": [
+    0.6817,
+    0.5006
+   ]
+  },
+  {
+   "id": "jinete",
+   "nombre": "El jinete del caballo negro",
+   "zona": [
+    0.7632,
+    0.4818,
+    0.0527,
+    0.0345
+   ],
+   "ve": "Un hombre rojo, con sombrero, monta un caballo negro. Va hacia la torre del Kremlin.",
+   "oficial": "La revista no lo explica. Recuerda las fotos de Putin a caballo y sin camisa.",
+   "fuente": "probable",
+   "teoria": "En el Apocalipsis salen cuatro jinetes. El del caballo rojo trae la guerra y el del negro trae el hambre. Este mezcla los dos: jinete rojo y caballo negro. Y la revista advierte que la guerra de Irán encareció los abonos y la comida.",
+   "sospecha": 5,
+   "redes": "Unos ven a Putin a caballo. Otros ven a uno de los jinetes del Apocalipsis.",
+   "clave": true,
+   "punto": [
+    0.7833,
+    0.5006
+   ]
+  },
+  {
+   "id": "kremlin",
+   "nombre": "Las doce en Moscú",
+   "zona": [
+    0.8537,
+    0.478,
+    0.0608,
+    0.0592
+   ],
+   "ve": "La torre del Kremlin, toda roja. Las agujas del reloj parecen apuntar hacia arriba.",
+   "oficial": "Rusia es uno de los asuntos de siempre de la revista. El reloj no lo explican.",
+   "fuente": "probable",
+   "teoria": "Si son las doce, puede ser mediodía o medianoche. En los cuentos, a las doce se acaba el hechizo. Es el segundo reloj de la portada, y los dos están pegados.",
+   "sospecha": 4,
+   "punto": [
+    0.852,
+    0.5101
+   ],
+   "recorte": [
+    0.852,
+    0.4706,
+    0.0461
+   ]
+  },
+  {
+   "id": "formulas",
+   "nombre": "Las letras raras",
+   "zona": [
+    0.5543,
+    0.5101,
+    0.0378,
+    0.0197
+   ],
+   "ve": "Tres signos de matemáticas: pi, sigma y raíz cuadrada.",
+   "oficial": "No encontré una explicación para este detalle.",
+   "fuente": "sin",
+   "teoria": "La pista estaría arriba. Uno de los temas dice «¿Qué es más poderoso que Le Pen?», que es un juego con un dicho inglés sobre la pluma, «pen». Y Francia escoge presidente en abril. Hay que ponerle ganas, pero está ahí.",
+   "sospecha": 3,
+   "redes": "Hay lectores que ahí ven escrito «PEN»: la palabra escondida sería Le Pen. Otros dicen que son las fórmulas con las que unos pocos manejan el dinero. En la página Western Pips le ponen un espejo a la portada y leen «NEW», que es «nuevo»: se acaba una forma de manejar el dinero y empieza otra.",
+   "punto": [
+    0.5428,
+    0.5174
+   ]
+  },
+  {
+   "id": "fichas",
+   "nombre": "Las fichas de casino",
+   "zona": [
+    0.6102,
+    0.5162,
+    0.0378,
+    0.0271
+   ],
+   "ve": "Tres torres de fichas, al lado de los billetes y de la flecha que cae.",
+   "oficial": "No encontré una explicación para este detalle.",
+   "fuente": "sin",
+   "teoria": "Primero el dinero, luego la caída y después el casino. Se leen como tres pasos. Así termina el que quiere recuperar en un día lo que perdió en un año.",
+   "sospecha": 4,
+   "mercado": "Busqué un símbolo de Bitcoin por toda la portada y no encontré ninguno. Lo más parecido a nuestro mundo son estas fichas.",
+   "redes": "Las juntan con las fórmulas y los billetes: el dinero como un juego que ya está arreglado.",
+   "punto": [
+    0.6283,
+    0.5322
+   ]
+  },
+  {
+   "id": "carro",
+   "nombre": "El carro enchufado",
+   "zona": [
+    0.4473,
+    0.5137,
+    0.0675,
+    0.0185
+   ],
+   "ve": "Una camioneta con la forma de la Cybertruck, conectada a un cargador.",
+   "oficial": "Es muy parecida a la de Tesla, la empresa de Elon Musk.",
+   "fuente": "probable",
+   "teoria": "Está conectada, no está andando. Salen el cohete, los chips y el carro en un mismo rincón. Si los tres son de la misma persona, le dieron más espacio que a casi todos los países. De América Latina no encontré ni uno.",
+   "sospecha": 4,
+   "punto": [
+    0.4309,
+    0.515
+   ]
+  },
+  {
+   "id": "robot",
+   "nombre": "El robot del costal",
+   "zona": [
+    0.2665,
+    0.5605,
+    0.0642,
+    0.0332
+   ],
+   "ve": "Un robot corre con un costal negro y brillante, más grande que él.",
+   "oficial": "Encaja con el tema de la inteligencia artificial: «aceleración, riesgos y rechazo».",
+   "fuente": "probable",
+   "teoria": "Ahora mira a la derecha: hay una caja fuerte abierta. El robot corre para el otro lado, como los ladrones de las caricaturas. Pero alrededor no hay billetes, hay unos y ceros. Tal vez lo que se lleva no es plata, son tus datos.",
+   "sospecha": 5,
+   "redes": "Es de lo más comentado. Unos dicen que es un gran robo digital hecho con inteligencia artificial. Otros, que el robot corre porque se va a reventar la burbuja de esas empresas.",
+   "clave": true,
+   "punto": [
+    0.2467,
+    0.5606
+   ]
+  },
+  {
+   "id": "caja",
+   "nombre": "La caja fuerte abierta",
+   "zona": [
+    0.3783,
+    0.5507,
+    0.0378,
+    0.0222
+   ],
+   "ve": "Una caja fuerte con la puerta abierta. Adentro, muy oscuro, quedan unos bloquecitos.",
+   "oficial": "No encontré una explicación para este detalle.",
+   "fuente": "sin",
+   "teoria": "No está rota: alguien tenía la clave. Queda entre el robot y la medicina. Todavía quedan cosas adentro: o no alcanzaron, o van a volver.",
+   "sospecha": 4,
+   "mercado": "Si son lingotes, son oro. Cuando la gente desconfía de los gobiernos y de su deuda, suele buscar ahí.",
+   "redes": "La leen como un ataque a los bancos. En foros van más lejos: dicen que es el paso obligado del dinero de siempre al dinero digital. La página Vigilant Citizen se fijó en los unos y ceros que la rodean. Dice que en el idioma de los computadores ahí se lee la tecla de borrar.",
+   "punto": [
+    0.3914,
+    0.5519
+   ]
+  },
+  {
+   "id": "india",
+   "nombre": "La puerta de India",
+   "zona": [
+    0.319,
+    0.621,
+    0.0395,
+    0.0357
+   ],
+   "ve": "El arco de Nueva Delhi, con una lluvia de unos y ceros encima.",
+   "oficial": "La revista no lo explica. India es el país con más gente del mundo.",
+   "fuente": "probable",
+   "teoria": "Es un monumento a los soldados muertos y le cae encima código. Es la única puerta de la portada por la que se puede pasar. Del otro lado no dibujaron nada.",
+   "sospecha": 3,
+   "redes": "Una autora junta el arco con la jeringa de al lado y dice que son las medicinas baratas de India. En foros lo juntan con los misiles y hablan de una guerra en el sur de Asia.",
+   "punto": [
+    0.3191,
+    0.6406
+   ]
+  },
+  {
+   "id": "jeringa",
+   "nombre": "La jeringa",
+   "zona": [
+    0.4063,
+    0.5926,
+    0.0527,
+    0.0554
+   ],
+   "ve": "Una jeringa grande apunta al cielo. Al lado hay pastillas, y una se está abriendo.",
+   "oficial": "Las medicinas para adelgazar son uno de los diez temas. Muchas se inyectan.",
+   "fuente": "probable",
+   "teoria": "Es más grande que el arco y que el científico. Está parada como el cohete, lista para salir. Y tampoco la escribieron arriba.",
+   "sospecha": 4,
+   "redes": "Unos dicen que es Ozempic. En redes de Japón dicen que es una vacuna obligatoria. Y el escritor Michael Snyder dice que esperan una peste y que la gente va a querer la cura.",
+   "punto": [
+    0.426,
+    0.616
+   ]
+  },
+  {
+   "id": "cerebro",
+   "nombre": "El centro exacto",
+   "zona": [
+    0.5,
+    0.5754,
+    0.0608,
+    0.0431
+   ],
+   "ve": "Un cerebro negro con cables rojos. Está partido en dos por arriba.",
+   "oficial": "Es la inteligencia artificial, el segundo tema de la portada.",
+   "fuente": "titular",
+   "teoria": "Medí el círculo: el cerebro está en el centro exacto. El mundo entero da vueltas alrededor de él. No pusieron a un presidente en la mitad. Y tiene una grieta que baja desde arriba.",
+   "sospecha": 5,
+   "redes": "Un autor lo resume así: «la inteligencia artificial es el nuevo dios». La pusieron en el centro y todo lo demás le da vueltas.",
+   "clave": true,
+   "punto": [
+    0.5,
+    0.5692
+   ]
+  },
+  {
+   "id": "cientifico",
+   "nombre": "El mundo en la mano",
+   "zona": [
+    0.4753,
+    0.6468,
+    0.0328,
+    0.0345
+   ],
+   "ve": "Un científico levanta una bolita roja y la mira de cerca.",
+   "oficial": "Encaja con el tema de las medicinas.",
+   "fuente": "probable",
+   "teoria": "La portada es un mundo redondo, y él tiene una bola en la mano. Está justo debajo del cerebro. Puede ser una cura y puede ser un virus. El dibujo no te deja saber cuál es.",
+   "sospecha": 5,
+   "punto": [
+    0.4605,
+    0.6653
+   ],
+   "redes": "La página Vigilant Citizen lo junta con la jeringa y las pastillas. Dice que pusieron el negocio de las medicinas justo en el centro del mundo."
+  },
+  {
+   "id": "microscopio",
+   "nombre": "El microscopio",
+   "zona": [
+    0.3983,
+    0.6454,
+    0.0283,
+    0.0275
+   ],
+   "ve": "Un microscopio solo, sin nadie mirando. Está a la izquierda del científico.",
+   "oficial": "Encaja con el tema de las medicinas.",
+   "fuente": "probable",
+   "teoria": "El aparato para ver de cerca está ahí, y el científico no lo usa: mira la bolita a ojo. O ya sabe lo que tiene en la mano, o tiene mucho afán.",
+   "sospecha": 3,
+   "redes": "En lo que busqué no encontré a nadie que hablara de este dibujo.",
+   "punto": [
+    0.3967,
+    0.6617
+   ]
+  },
+  {
+   "id": "labial",
+   "nombre": "El labial",
+   "zona": [
+    0.5872,
+    0.6506,
+    0.0247,
+    0.0246
+   ],
+   "ve": "Entre los frascos del laboratorio hay un labial rojo.",
+   "oficial": "No encontré una explicación para este detalle.",
+   "fuente": "sin",
+   "teoria": "Hay una idea vieja: cuando la plata no alcanza, la gente deja las cosas caras y compra gustos pequeños, como un labial. Le dicen el efecto labial. Puede ser solo maquillaje. O puede ser la señal de crisis más bonita de toda la portada.",
+   "sospecha": 4,
+   "mercado": "El efecto labial es famoso, pero falla: en la crisis de 2008 las ventas de labiales bajaron.",
+   "redes": "Una página lo junta con la jeringa y le dice «efecto Ozempic»: el negocio de verse bien.",
+   "punto": [
+    0.5954,
+    0.6653
+   ]
+  },
+  {
+   "id": "estatua",
+   "nombre": "La estatua de París",
+   "zona": [
+    0.6743,
+    0.5667,
+    0.0757,
+    0.0789
+   ],
+   "ve": "Una multitud rodea la estatua de la República, que levanta una rama de olivo.",
+   "oficial": "Francia vota por presidente el 18 de abril de 2027. «¿Qué es más poderoso que Le Pen?» es uno de los seis temas.",
+   "fuente": "titular",
+   "teoria": "La estatua ofrece paz y abajo todos protestan. Nadie la está mirando. Es la única mujer grande de la portada, y es de piedra.",
+   "sospecha": 4,
+   "redes": "La leen como la crisis de Francia: la deuda, la gente en la calle y las elecciones.",
+   "punto": [
+    0.64,
+    0.5868
+   ],
+   "recorte": [
+    0.6743,
+    0.5273,
+    0.0658
+   ]
+  },
+  {
+   "id": "euro",
+   "nombre": "La moneda partida",
+   "zona": [
+    0.7183,
+    0.6092,
+    0.0217,
+    0.0162
+   ],
+   "ve": "Alguien de la protesta levanta un cartel. Tiene una moneda negra partida por un rayo rojo. Parece un euro.",
+   "oficial": "Encaja con las elecciones de Francia y con la deuda, dos asuntos de la edición.",
+   "fuente": "probable",
+   "teoria": "Lo más caro de Europa lo pusieron en un cartón, en manos de la gente. No lo rompe un banco, lo rompe la calle. Y queda a un paso de la bota y de la urna.",
+   "sospecha": 5,
+   "mercado": "Si el mercado le coge miedo a la deuda de Francia, el euro suele bajar y el dólar suele subir. Las elecciones son el 18 de abril y el 2 de mayo de 2027.",
+   "redes": "Dicen que es el fin del euro: Francia no puede con su deuda, gana Le Pen y la moneda se parte. Ojo: la misma revista aclara que Le Pen ya no quiere salirse del euro.",
+   "clave": true,
+   "punto": [
+    0.7433,
+    0.6355
+   ]
+  },
+  {
+   "id": "tuberia",
+   "nombre": "La tubería rota",
+   "zona": [
+    0.819,
+    0.5557,
+    0.1085,
+    0.021
+   ],
+   "ve": "Un tubo partido por la mitad. Salen gotas negras.",
+   "oficial": "Encaja con «Después de Irán» y los problemas del petróleo.",
+   "fuente": "probable",
+   "teoria": "Mira dónde cae la gota: justo encima de la mano que está votando. Primero sube la gasolina y después la gente vota con rabia. Las dos cosas están unidas por una gota.",
+   "sospecha": 5,
+   "redes": "Lo leen como la cuenta de la guerra de Irán: sube el petróleo, luego los abonos y al final la comida. Vigilant Citizen le ve otra forma: un frasco de laboratorio que se rompió y se está regando. De ahí sale la teoría de un nuevo escape, como el que muchos creen que hubo en 2020.",
+   "punto": [
+    0.7599,
+    0.5556
+   ],
+   "recorte": [
+    0.8289,
+    0.5593,
+    0.0461
+   ]
+  },
+  {
+   "id": "bota",
+   "nombre": "La bota y la urna",
+   "zona": [
+    0.8125,
+    0.6025,
+    0.079,
+    0.0468
+   ],
+   "ve": "Una mano roja mete un voto marcado con una equis. A la izquierda, una bota de soldado viene directo hacia la caja.",
+   "oficial": "Encaja con el tema del populismo. La bota no la explican.",
+   "fuente": "probable",
+   "teoria": "La bota tiene la suela por delante: es una patada. Y la mano sigue votando, sin verla venir. Lo raro es que la revista escribió «populismo» y dibujó un militar.",
+   "sospecha": 5,
+   "redes": "Hay varias versiones. Vigilant Citizen habla de votos aplastados y de un símbolo del fascismo. Una autora dice que la bota es Italia. Y en Brasil corrió la teoría de que anunciaba a los militares en el poder.",
+   "clave": true,
+   "punto": [
+    0.8421,
+    0.6234
+   ],
+   "recorte": [
+    0.8059,
+    0.6012,
+    0.0691
+   ]
+  },
+  {
+   "id": "ciervo",
+   "nombre": "El ciervo que no corre",
+   "zona": [
+    0.1447,
+    0.5765,
+    0.0723,
+    0.0493
+   ],
+   "ve": "El bosque se quema detrás de un ciervo. El animal está quieto.",
+   "oficial": "El tema del clima dice «el año más caliente, otra vez».",
+   "fuente": "probable",
+   "teoria": "Cualquier animal saldría corriendo. Este se quedó mirando para el otro lado. Ese «otra vez» del título explica por qué: ya se acostumbró.",
+   "sospecha": 4,
+   "punto": [
+    0.1151,
+    0.5889
+   ],
+   "redes": "Lo juntan con la película «Dejar el mundo atrás», en la que los ciervos se quedan mirando a la gente cuando todo empieza a fallar."
+  },
+  {
+   "id": "misiles",
+   "nombre": "Los misiles hacia las casas",
+   "zona": [
+    0.2105,
+    0.685,
+    0.1348,
+    0.0615
+   ],
+   "ve": "Una lluvia de misiles cruza un cielo negro. Más abajo hay edificios rotos y una explosión.",
+   "oficial": "Encaja con la guerra de Irán y las demás guerras.",
+   "fuente": "probable",
+   "teoria": "Salen de debajo del bosque que se quema y terminan en las casas. No tienen bandera. En esta portada nadie firma los misiles.",
+   "sospecha": 4,
+   "redes": "En foros los juntan con la bandera china de más arriba y hablan de Taiwán. Otros hablan de una guerra entre países del sur de Asia.",
+   "punto": [
+    0.1612,
+    0.6591
+   ],
+   "recorte": [
+    0.1776,
+    0.6591,
+    0.0691
+   ]
+  },
+  {
+   "id": "drones",
+   "nombre": "Los tres drones",
+   "zona": [
+    0.3933,
+    0.6854,
+    0.0767,
+    0.0162
+   ],
+   "ve": "Tres drones rojos vuelan en fila. Salen de donde están las explosiones.",
+   "oficial": "La revista habla de las guerras que siguen abiertas.",
+   "fuente": "probable",
+   "teoria": "No hay nadie manejándolos. En toda la guerra de esta portada no se ve la cara de un solo soldado: hay misiles, tanques, aviones y drones. Las únicas personas que salen son las de las carpas.",
+   "sospecha": 4,
+   "redes": "Una página dice que los ataques con drones a las ciudades se van a volver normales.",
+   "punto": [
+    0.37,
+    0.6941
+   ],
+   "recorte": [
+    0.3867,
+    0.6841,
+    0.04
+   ]
+  },
+  {
+   "id": "fabricas",
+   "nombre": "Las chimeneas",
+   "zona": [
+    0.595,
+    0.7054,
+    0.05,
+    0.0262
+   ],
+   "ve": "Una fila de fábricas echa humo. Está entre el laboratorio y los tanques.",
+   "oficial": "Podría ser el tema del clima. La revista no lo explica.",
+   "fuente": "probable",
+   "teoria": "Arriba quedan las medicinas y el labial. Abajo, los tanques que se disparan. La fábrica está justo en la mitad, y sale el mismo humo para los dos lados.",
+   "sospecha": 3,
+   "redes": "En lo que busqué no encontré a nadie que hablara de este dibujo.",
+   "punto": [
+    0.6033,
+    0.7141
+   ]
+  },
+  {
+   "id": "tanques",
+   "nombre": "El mismo tanque dos veces",
+   "zona": [
+    0.5017,
+    0.7343,
+    0.1283,
+    0.0296
+   ],
+   "ve": "Dos tanques se disparan de frente, con los cañones casi pegados.",
+   "oficial": "La revista habla de las guerras que siguen abiertas.",
+   "fuente": "probable",
+   "teoria": "Son el mismo dibujo, volteado como en un espejo. Ninguno gana: el golpe queda en la mitad. Alguien les vendió los dos.",
+   "sospecha": 5,
+   "punto": [
+    0.4309,
+    0.738
+   ],
+   "recorte": [
+    0.5016,
+    0.7318,
+    0.0658
+   ]
+  },
+  {
+   "id": "petrolero",
+   "nombre": "El petrolero encadenado",
+   "zona": [
+    0.7763,
+    0.7159,
+    0.1085,
+    0.037
+   ],
+   "ve": "Un barco petrolero con cadenas. Navega en agua roja.",
+   "oficial": "Encaja con el estrecho de Ormuz y lo que dejó la guerra de Irán.",
+   "fuente": "probable",
+   "teoria": "Las cadenas no lo amarran a ningún puerto, bajan directo al agua. Adelante tiene un punto rojo, como un ojo abierto. El petróleo está ahí, lleno y listo. Lo que falta es que alguien lo suelte.",
+   "sospecha": 5,
+   "mercado": "Un barco lleno que no se mueve sube el precio igual que un barco hundido. Si un día sueltan las cadenas, el petróleo puede caer rápido.",
+   "redes": "Casi todos dicen que es el estrecho de Ormuz, el paso por donde sale el petróleo de esa zona, cerrado o en pelea.",
+   "clave": true,
+   "punto": [
+    0.7993,
+    0.7232
+   ],
+   "recorte": [
+    0.8092,
+    0.7121,
+    0.0658
+   ]
+  },
+  {
+   "id": "cazas",
+   "nombre": "Los cuatro aviones de guerra",
+   "zona": [
+    0.8017,
+    0.6779,
+    0.0883,
+    0.0187
+   ],
+   "ve": "Cuatro aviones de combate pasan por encima del petrolero. Todos van para el mismo lado.",
+   "oficial": "Encaja con «Después de Irán» y el paso del petróleo.",
+   "fuente": "probable",
+   "teoria": "El barco lleva cadenas y los aviones le pasan por encima. No se sabe si lo cuidan o lo vigilan. El de adelante es el más grande, y todos apuntan hacia afuera del mundo.",
+   "sospecha": 4,
+   "redes": "En redes los juntan con Taiwán y con una tercera guerra mundial.",
+   "punto": [
+    0.8133,
+    0.6941
+   ],
+   "recorte": [
+    0.8333,
+    0.6804,
+    0.0533
+   ]
+  },
+  {
+   "id": "molinos",
+   "nombre": "Los molinos de viento",
+   "zona": [
+    0.7967,
+    0.7815,
+    0.0317,
+    0.0325
+   ],
+   "ve": "Dos molinos negros, pequeños, en un pedacito de tierra al borde del agua roja.",
+   "oficial": "Encaja con el tema del clima y con la falta de petróleo.",
+   "fuente": "probable",
+   "teoria": "Son la salida, y los pusieron afuera. A un lado se quema un barril, al otro está el barco encadenado, y ellos quedaron en el borde, donde el mundo ya se acaba. La solución existe, pero nadie la está mirando.",
+   "sospecha": 3,
+   "redes": "Una página los lee como países que quieren depender menos del petróleo de otros.",
+   "punto": [
+    0.8333,
+    0.7965
+   ]
+  },
+  {
+   "id": "termometro",
+   "nombre": "El termómetro y el barril",
+   "zona": [
+    0.7122,
+    0.802,
+    0.046,
+    0.0382
+   ],
+   "ve": "Un termómetro llegó al tope. Al lado se quema un barril.",
+   "oficial": "La revista espera otro año de calor récord.",
+   "fuente": "titular",
+   "teoria": "Pusieron la causa y el efecto uno al lado del otro. Y nadie está apagando el fuego: todos le dan la espalda.",
+   "sospecha": 3,
+   "punto": [
+    0.7336,
+    0.823
+   ]
+  },
+  {
+   "id": "lectora",
+   "nombre": "La que lee la revista roja",
+   "zona": [
+    0.648,
+    0.807,
+    0.0345,
+    0.0345
+   ],
+   "ve": "Una persona de pie sostiene unas hojas rojas con un dibujo. Al lado brilla la bola de cristal.",
+   "oficial": "No encontré una explicación para este detalle.",
+   "fuente": "sin",
+   "teoria": "El rojo es el color de The Economist. Podría ser la revista contándole el futuro a la gente. Se dibujaron a sí mismos dentro de su portada, y no se pusieron de profetas: el que lee en voz alta solo repite lo que ya está escrito.",
+   "sospecha": 5,
+   "redes": "En lo que busqué no encontré a nadie que hablara de este dibujo.",
+   "clave": true,
+   "punto": [
+    0.6595,
+    0.8033
+   ]
+  },
+  {
+   "id": "bola",
+   "nombre": "Diez frente a la bola",
+   "zona": [
+    0.556,
+    0.8007,
+    0.0888,
+    0.0468
+   ],
+   "ve": "Diez cabezas miran una bola de cristal que brilla.",
+   "oficial": "La edición tiene diez temas. La bola es la forma más conocida de dibujar una predicción.",
+   "fuente": "probable",
+   "teoria": "Diez temas y diez personas. La bola es redonda, igual que el mundo de la portada. Ellos miran una bola y tú también estás mirando una.",
+   "sospecha": 5,
+   "punto": [
+    0.5641,
+    0.7836
+   ],
+   "recorte": [
+    0.5641,
+    0.7885,
+    0.0526
+   ],
+   "redes": "La página Vigilant Citizen cree que es una burla: la portada es redonda como una bola, y los que la miran embobados somos los que cada año buscamos pistas en ella."
+  },
+  {
+   "id": "telescopio",
+   "nombre": "El que mira lejos",
+   "zona": [
+    0.4408,
+    0.807,
+    0.046,
+    0.0345
+   ],
+   "ve": "Una figura blanca mira las estrellas con un telescopio.",
+   "oficial": "No encontré una explicación para este detalle.",
+   "fuente": "sin",
+   "teoria": "La pata del telescopio termina justo sobre la punta de una carpa. Ahí abajo hay una mujer con niños, en el suelo. Él ve lo que está lejísimos y no ve lo que tiene en los pies.",
+   "sospecha": 5,
+   "redes": "La página japonesa TOCANA lo pone en la lista de cosas para vigilar. Alguien en internet dice que las estrellas son Sirio, Betelgeuse y Proción, que juntas forman un triángulo en el cielo de invierno. Y de ahí llegan al cazador, Orión.",
+   "punto": [
+    0.4309,
+    0.8131
+   ],
+   "recorte": [
+    0.4474,
+    0.807,
+    0.0493
+   ]
+  },
+  {
+   "id": "japon",
+   "nombre": "Japón en lo oscuro",
+   "zona": [
+    0.3898,
+    0.7799,
+    0.0443,
+    0.0246
+   ],
+   "ve": "Una pagoda roja, el monte Fuji y el signo del yen, en un pedazo de noche.",
+   "oficial": "La revista no lo explica.",
+   "fuente": "probable",
+   "teoria": "Es el único país con su moneda dibujada. No pusieron el dólar ni el euro. Pusieron el yen, chiquito y en lo negro, donde casi nadie lo ve.",
+   "sospecha": 4,
+   "mercado": "Muchos piden prestado en yenes porque es barato y compran otras cosas. Cuando el yen sube de golpe, todos devuelven a la vez. En agosto de 2024 eso tumbó las bolsas y el Bitcoin en un día.",
+   "redes": "En Japón es lo que más preocupa. Unos dicen que anuncia la erupción del monte Fuji. Otros, la caída del yen. Y otros, una guerra por Taiwán que los arrastra.",
+   "punto": [
+    0.3849,
+    0.7762
+   ]
+  },
+  {
+   "id": "proyector",
+   "nombre": "La telaraña del cine",
+   "zona": [
+    0.3175,
+    0.7811,
+    0.051,
+    0.0296
+   ],
+   "ve": "Un proyector viejo con una telaraña roja.",
+   "oficial": "Es el tema de Hollywood: «cansancio de las mismas películas».",
+   "fuente": "titular",
+   "teoria": "Nadie va al cine. Los diez que podrían estar viendo la película están mirando la bola de cristal. La gente ya no quiere cuentos, quiere saber qué va a pasar.",
+   "sospecha": 3,
+   "punto": [
+    0.3092,
+    0.7934
+   ],
+   "redes": "Hay dos lecturas. Una dice que el cine se está muriendo. La otra dice que es el guiño del dibujante: están proyectando el futuro en la pared, y la telaraña es lo que no nos deja verlo."
+  },
+  {
+   "id": "vacas",
+   "nombre": "El hombre de las vacas",
+   "zona": [
+    0.227,
+    0.7749,
+    0.0443,
+    0.0308
+   ],
+   "ve": "Un campesino con sombrero mira a dos vacas. No hay pasto alrededor.",
+   "oficial": "La revista advierte que faltan abonos por la guerra de Irán y que la comida puede subir.",
+   "fuente": "probable",
+   "teoria": "Está en el borde del mundo, solo. Todos los demás tienen máquinas. Él tiene lo único de la portada que se puede comer.",
+   "sospecha": 4,
+   "redes": "Una autora de Nueva Zelanda dice que es el único que se salva: vive lejos, con lo suyo, y no depende de nadie. Para ella, el vaquero somos nosotros.",
+   "punto": [
+    0.2039,
+    0.7786
+   ]
+  },
+  {
+   "id": "carpas",
+   "nombre": "Los que se caen del mundo",
+   "zona": [
+    0.477,
+    0.8587,
+    0.1662,
+    0.0345
+   ],
+   "ve": "Tres carpas rojas. Una mujer con niños, y un hombre con la cabeza entre las manos.",
+   "oficial": "No encontré una explicación para este detalle.",
+   "fuente": "sin",
+   "teoria": "Están en el último renglón, donde la bola ya se deshace. Arriba hay seis en una tarima y abajo los que perdieron la casa. Toda la portada va de arriba para abajo: lo que hacen unos les cae encima a otros.",
+   "sospecha": 5,
+   "redes": "Lo leen como gente que pierde la casa por la guerra y el hambre. Otros lo juntan con la frase «no tendrás nada y serás feliz», que salió de un artículo del Foro Económico Mundial en 2016.",
+   "clave": true,
+   "punto": [
+    0.4934,
+    0.8698
+   ],
+   "recorte": [
+    0.403,
+    0.855,
+    0.0592
+   ]
+  },
+  {
+   "id": "bolsas",
+   "nombre": "Las dos bolsas",
+   "zona": [
+    0.615,
+    0.8677,
+    0.02,
+    0.0137
+   ],
+   "ve": "Dos bolsas negras, amarradas, al lado del hombre triste.",
+   "oficial": "No encontré una explicación para este detalle.",
+   "fuente": "sin",
+   "teoria": "Es todo lo que le quedó. Ahora sube al robot: su costal también es negro y brillante. Uno se llevó un costal lleno y al otro le quedaron dos bolsas.",
+   "sospecha": 4,
+   "redes": "Hay quien las ve como bolsas para muertos, porque están al lado de las carpas. Ampliadas parecen más bien dos costales amarrados arriba.",
+   "punto": [
+    0.6267,
+    0.8814
+   ],
+   "recorte": [
+    0.5967,
+    0.8664,
+    0.0333
+   ]
+  }
+ ],
+ "hilos": [
+  {
+   "id": "regalo",
+   "nombre": "El camello, el avión y la torre",
+   "ids": [
+    "camello",
+    "avion",
+    "torre",
+    "reloj"
+   ],
+   "texto": "Uno señala, el otro vuela y la tercera espera junto al agua. Y al lado, un reloj que va por la mitad."
+  },
+  {
+   "id": "ladron",
+   "nombre": "La caja abierta",
+   "ids": [
+    "robot",
+    "caja",
+    "banco",
+    "caida",
+    "fichas"
+   ],
+   "texto": "Un robot corre con un costal, cuatro hombres salen con maletín y la flecha se cae. El dinero está cambiando de dueño."
+  },
+  {
+   "id": "callados",
+   "nombre": "Lo que no escribieron",
+   "ids": [
+    "renglones",
+    "china",
+    "banco",
+    "jeringa",
+    "cohete"
+   ],
+   "texto": "Taiwán, la deuda, las medicinas y los cohetes. Los dibujaron y no los pusieron en letras."
+  },
+  {
+   "id": "gota",
+   "nombre": "La gota de petróleo",
+   "ids": [
+    "petrolero",
+    "tuberia",
+    "bota"
+   ],
+   "texto": "Un barco encadenado, un tubo roto y una gota que cae sobre el que vota."
+  },
+  {
+   "id": "arribaabajo",
+   "nombre": "Los de arriba y los de abajo",
+   "ids": [
+    "lideres",
+    "trato",
+    "telescopio",
+    "carpas"
+   ],
+   "texto": "Unos posan, otros firman, otro mira las estrellas. Y debajo de todos hay tres carpas."
+  },
+  {
+   "id": "casas",
+   "nombre": "Los seis y su dibujo",
+   "ids": [
+    "lider1",
+    "bota",
+    "lider2",
+    "jinete",
+    "lider3",
+    "torre",
+    "lider4",
+    "china",
+    "lider5",
+    "india",
+    "lider6",
+    "japon"
+   ],
+   "texto": "Si los nombres de internet son ciertos, cada uno de los seis tiene su dibujo más abajo: la bota, el jinete, la torre, la bandera, el arco y el monte Fuji. Seis de seis."
+  },
+  {
+   "id": "miran",
+   "nombre": "Los que miran a todos",
+   "ids": [
+    "satelite",
+    "china",
+    "antena",
+    "telescopio",
+    "bola"
+   ],
+   "texto": "Un satélite, una cámara, una antena, un telescopio y una bola. En esta portada hay cinco formas de vigilar, de hablar o de adivinar, y ninguna de ayudar."
+  },
+  {
+   "id": "europa",
+   "nombre": "La grieta de Europa",
+   "ids": [
+    "formulas",
+    "estatua",
+    "euro",
+    "bota"
+   ],
+   "texto": "La palabra que algunos leen en las fórmulas, la estatua de París, la moneda partida y la bota junto a la urna. Las cuatro cosas quedan del mismo lado."
+  },
+  {
+   "id": "adivinos",
+   "nombre": "Los que cuentan el futuro",
+   "ids": [
+    "bola",
+    "lectora",
+    "proyector",
+    "cientifico"
+   ],
+   "texto": "Una bola, unas hojas rojas, un cine vacío y una bolita en la mano."
+  }
+ ],
+ "teoria": [
+  [
+   "El círculo",
+   "Es un mundo sin mapa. No hay continentes ni nombres de países. En el centro exacto no hay una persona, hay un cerebro de cables."
+  ],
+  [
+   "Arriba",
+   "Seis líderes posan con las banderas recogidas. Debajo de la tarima, una antena reparte el mensaje y dos hombres sin cara cierran un trato."
+  ],
+  [
+   "En la mitad",
+   "El dinero se mueve: una caja abierta, unos hombres que salen del banco, una flecha que se cae y unas fichas de casino. El petróleo está encadenado y gotea sobre el que vota. Y en la calle, alguien levanta un euro partido."
+  ],
+  [
+   "El mensaje",
+   "La teoría sería esta: la portada escribe en letras los temas que ya todos conocen y dibuja callados los que mueven el dinero, que son la deuda y Taiwán. Cada uno de los seis de arriba tiene su problema dibujado abajo. Y los que duermen en carpas son los únicos que no aparecen en ningún tema."
+  ]
+ ],
+ "otra_cara": [
+  "Para ser justos: la revista hace esta edición todos los años y dice que son tendencias para pensar, no profecías. El dibujo es del artista Cleon Peterson y la revista no ha publicado una lista con el significado de cada figura. Los nombres de los seis líderes los puso la gente.",
+  "Con casi sesenta dibujos siempre va a haber alguno que se parezca a algo que pase. Por eso estas portadas parecen adivinar. Además circulan versiones falsas hechas con inteligencia artificial: esta es la verdadera."
+ ],
+ "fuentes": [
+  [
+   "Los diez temas de la edición",
+   "https://en.thepage.ua/news/the-world-ahead-2027-the-economist-names-10-key-themes"
+  ],
+  [
+   "Qué espera la revista para 2027",
+   "https://kathmandupost.com/world/2026/11/20/trump-iran-war-and-ai-upheaval-to-shape-global-outlook-in-2027"
+  ],
+  [
+   "Los temas y la fecha de Taiwán",
+   "https://www.turkiyetoday.com/world/a-new-war-in-2027-the-economist-flags-10-trends-shaping-the-year-3232573"
+  ],
+  [
+   "La biblioteca de Trump en Miami",
+   "https://www.npr.org/2026/03/31/nx-s1-5768094/trump-presidential-library-renderings-miami"
+  ],
+  [
+   "El efecto labial",
+   "https://en.wikipedia.org/wiki/Lipstick_effect"
+  ],
+  [
+   "Las seis figuras, según NewsBharati",
+   "https://www.newsbharati.com/Encyc/2026/11/18/the-economists-the-world-ahead-2027-actually-predicts.html"
+  ],
+  [
+   "Las seis figuras, según The Scoop",
+   "https://thescoop.com.pk/the-economists-2027-cover-decoded-six-leaders-global-power-struggles-and-warnings-of-a-world-in-turmoil/"
+  ],
+  [
+   "Italia, India y la palabra «PEN»",
+   "https://medium.com/@bhumithankiwork/i-tried-to-decode-the-economists-2027-cover-here-s-what-i-think-it-s-hiding-b72de88b494f"
+  ],
+  [
+   "El artículo de Takaichi en la edición",
+   "https://www.editorandpublisher.com/stories/the-economist-launches-the-world-ahead-2027-heralding-the-post-trump-era-amid-upheaval-from-bond,264550"
+  ],
+  [
+   "La foto de Xi, Trump y Putin",
+   "https://www.malaymail.com/news/money/2026/11/19/xi-trump-putin-pose-for-apec-photo-ahead-of-first-historic-world-peace-trilateral-in-shenzhen/243885"
+  ],
+  [
+   "Cuarto Milenio y la pirámide",
+   "https://www.cuatro.com/television/20261220/cuarto-milenio-enrique-vicente-descifra-portada-the-economist_18_021014195.html"
+  ],
+  [
+   "El reloj de doce meses",
+   "https://cryptoprofeta.substack.com/p/decoding-the-economists-world-ahead"
+  ],
+  [
+   "Mimikama: las 24 predicciones son falsas",
+   "https://www.mimikama.org/economist-cover-2027-vorhersagen-faktencheck/"
+  ],
+  [
+   "AAP: las portadas falsas de septiembre",
+   "https://www.aap.com.au/factcheck/fake-economist-cover-spreads-on-social-media/"
+  ],
+  [
+   "Vigilant Citizen",
+   "https://vigilantcitizen.com/vigilantreport/the-dark-predictions-of-the-economists-the-world-ahead-2027/"
+  ],
+  [
+   "TOCANA (Japón)",
+   "https://tocana.jp/2026/11/post_301834_entry.html"
+  ],
+  [
+   "Las teorías en foros",
+   "https://x.com/KumaonJagran/status/2122945304991551988/photo/1"
+  ],
+  [
+   "Las tres portadas y el Bitcoin",
+   "https://x.com/thewooofwallst/status/2122743589667275131"
+  ],
+  [
+   "El robo digital",
+   "https://westernpips.com/economist-2027-hidden-symbols.html"
+  ],
+  [
+   "La burbuja y el robot",
+   "https://imisofts.com/blog/ai-bubble-burst-economist-cover-robot/"
+  ],
+  [
+   "El cerebro como nuevo dios",
+   "https://jarofslav.substack.com/p/economist-2027-cover-theyre-handing"
+  ],
+  [
+   "Michael Snyder: guerra y peste",
+   "https://michaeltsnyder.substack.com/p/super-creepy-the-world-ahead-2027"
+  ],
+  [
+   "El euro partido y la bola",
+   "https://www.heraldousa.com/trending/2026/12/21/the-economist-2027-what-the-crystal-ball-and-broken-euro-mean-107716.html"
+  ],
+  [
+   "La teoría de Brasil",
+   "https://diariodopara.com.br/noticias/nova-capa-da-the-economist-para-2027-provoca-teorias-sobre-intervencao-militar-no-brasil/"
+  ],
+  [
+   "Las teorías en Japón",
+   "https://kaii-shiryoukan.com/economist-cover-2027/"
+  ],
+  [
+   "Los cien años del ejército chino",
+   "https://jamestown.org/program/the-three-pillars-underpinning-the-2027-centennial-military-building-goal/"
+  ],
+  [
+   "Las copias baratas en India",
+   "https://www.aol.com/articles/novo-nordisk-patent-expiry-opens-092159228.html"
+  ],
+  [
+   "Las elecciones de Italia",
+   "https://www.letemps.ch/en/world/longevity-record-in-hand-giorgia-meloni-sets-her-sights-on-italy-s-2027-general-election"
+  ],
+  [
+   "Las caras en el espejo",
+   "https://promptowy.com/en/the-economist-2027/"
+  ],
+  [
+   "Quién organiza las reuniones Bilderberg",
+   "https://bilderbergmeetings.org/background/steering-committee/steering-committee"
+  ],
+  [
+   "Quién compró la parte de los Rothschild",
+   "https://www.axios.com/2026/03/17/economist-sale-rothschild-stephen-smith"
+  ]
+ ],
+ "internet": [
+  [
+   "No adivinan: avisan",
+   "Teoría",
+   "Es la teoría más grande de todas. Dice que la portada no es un pronóstico: que muestran las cosas antes para que, cuando pasen, a nadie le sorprendan. Le dicen «programación predictiva»."
+  ],
+  [
+   "La pirámide",
+   "Teoría",
+   "En el programa español Cuarto Milenio, Enrique de Vicente dijo que la portada está armada como una pirámide: los poderosos en la punta y, en la base, la muerte, los que huyen de su país y los que no tienen casa. Una autora de Nueva Zelanda dice que el círculo es una pirámide vista desde arriba."
+  ],
+  [
+   "El reloj de doce meses",
+   "Teoría",
+   "El círculo sería un reloj. Enero empieza arriba, a las doce, y cada hora es un mes. Con eso la gente le pone fecha a cada dibujo. La revista nunca ha dicho que se lea así."
+  ],
+  [
+   "Las 24 predicciones con fecha",
+   "Falso",
+   "Circula una versión con los meses escritos, líneas rojas y 24 desastres, cada uno con su fecha. Alguien le agregó eso encima. La portada verdadera no trae meses ni líneas. Lo revisó Mimikama, una página que comprueba noticias falsas."
+  ],
+  [
+   "Tres portadas, un solo plan",
+   "Teoría",
+   "Dicen que las portadas de 2025, 2026 y 2027 se leen seguidas, como tres capítulos. La flechita del mercado es el ejemplo más usado: primero sube, después se quiebra y al final se cae."
+  ],
+  [
+   "La foto de los tres",
+   "Teoría",
+   "La portada salió a mitad de noviembre con Putin, Trump y Xi seguidos en la tarima. Dos o tres días después los tres posaron juntos en China. Unos dicen que la revista lo sabía. La otra explicación es más simple: la reunión ya estaba anunciada."
+  ],
+  [
+   "La guerra grande",
+   "Teoría",
+   "Tanques, misiles, drones y aviones en un mismo mundo. En redes hablan de una tercera guerra mundial que empezaría por Taiwán. La revista habla de tensión y de riesgo, no de una guerra segura."
+  ],
+  [
+   "El gran robo",
+   "Teoría",
+   "Juntan la caja fuerte, el robot, los hombres del maletín, la flecha y las fichas. La historia que arman es esta: un ataque digital, bancos en problemas y después una moneda digital para todos."
+  ],
+  [
+   "Las caras escondidas",
+   "Teoría",
+   "Si pones media portada frente a un espejo, hay quien ve una calavera, una cara o un signo masón. Haz la prueba con cualquier dibujo lleno de cosas: el espejo casi siempre inventa caras."
+  ],
+  [
+   "La reunión a puerta cerrada",
+   "Cierto a medias",
+   "La directora de la revista sí es parte del grupo que organiza las reuniones Bilderberg, donde cada año se encuentran en privado políticos, banqueros y dueños de empresas. Eso es público. Que ahí le digan qué dibujar en la portada es la teoría, y nadie lo ha probado."
+  ],
+  [
+   "Los que tienen cara y los que no",
+   "Teoría",
+   "Se fijaron en que a los de la tarima los puedes reconocer, y a la multitud de abajo no. La lectura es esta: para el que hizo el dibujo, unos son personas y los demás son bulto."
+  ],
+  [
+   "666 días",
+   "La cuenta da",
+   "De la posesión de Trump, el 20 de enero de 2025, al 17 de noviembre de 2026, cuando se conoció la portada, hay 666 días. Hicimos la cuenta y da. Pero con tantas fechas para escoger, casi siempre aparece un número así."
+  ],
+  [
+   "La cabeza de serpiente",
+   "Teoría",
+   "Dicen que si le das la vuelta a la portada aparece la cabeza de una serpiente, y que el cerebro del centro es el ojo. Nosotros la volteamos y no la vimos. Lo que sí encontramos es otra cosa: al revés, la flecha roja del mercado deja de caer y apunta para arriba."
+  ],
+  [
+   "¿Es de los Rothschild?",
+   "Ya no",
+   "Esa familia sí tenía una parte, cerca del 27 %, y en marzo de 2026 se la vendió a un empresario de Canadá, Stephen Smith. El dueño más grande es Exor, la empresa de la familia italiana Agnelli. Muchas de esas teorías terminan culpando a los judíos de todo. Eso es odio viejo y aquí no lo ponemos."
+  ],
+  [
+   "Las portadas falsas de septiembre",
+   "Falso",
+   "Meses antes de la verdadera ya circulaban portadas de 2027. Estaban hechas con inteligencia artificial y la revista dijo que no eran suyas. La que ves aquí es la real."
+  ]
+ ]
+}

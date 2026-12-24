@@ -1,0 +1,322 @@
+{
+ "id": "2026-01-03",
+ "titulo": "La bolsa triste",
+ "edicion": "Edición semanal",
+ "fecha": "3 al 9 de enero de 2026",
+ "imagen": "/assets/portadas/2026-01-03/portada.webp",
+ "ancho": 600,
+ "alto": 801,
+ "entrada": "Una bolsa de mercado con cara triste. Fíjate bien: la comida no está entrando.",
+ "pistas": [
+  {
+   "id": "titular",
+   "nombre": "La angustia de que no alcance",
+   "zona": [
+    0.5,
+    0.2659,
+    0.36,
+    0.0325
+   ],
+   "ve": "«The angst over affordability»: la angustia de que la plata no alcance.",
+   "oficial": "La edición habla de la rabia de la gente por lo que cuesta vivir.",
+   "fuente": "titular",
+   "teoria": "No dice que las cosas estén caras. Dice que la gente está angustiada. Es distinto. Con esa palabra el problema ya no está en el precio, está en tu cabeza.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.1833,
+    0.2572
+   ],
+   "recorte": [
+    0.5,
+    0.2659,
+    0.1667
+   ]
+  },
+  {
+   "id": "cara",
+   "nombre": "La carita triste",
+   "zona": [
+    0.495,
+    0.6829,
+    0.1,
+    0.0749
+   ],
+   "ve": "En la bolsa hay una cara amarilla, triste.",
+   "oficial": "Es la carita feliz de las bolsas de mercado, pero al revés.",
+   "fuente": "probable",
+   "teoria": "La bolsa de siempre decía «que tenga un buen día». Le voltearon la boca y no le cambiaron nada más. Todo sigue igual y ya no da risa.",
+   "sospecha": 4,
+   "clave": true,
+   "punto": [
+    0.495,
+    0.6991
+   ]
+  },
+  {
+   "id": "huevos",
+   "nombre": "Los huevos en el aire",
+   "zona": [
+    0.4867,
+    0.372,
+    0.0533,
+    0.0474
+   ],
+   "ve": "Dos huevos van volando, afuera de la bolsa.",
+   "oficial": "El precio de los huevos se volvió el símbolo de la comida cara en Estados Unidos.",
+   "fuente": "probable",
+   "teoria": "Van solos, en el aire, y no hay quien los agarre. Un huevo que sube termina siempre igual. En el piso.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.4733,
+    0.387
+   ]
+  },
+  {
+   "id": "aguacate",
+   "nombre": "El aguacate",
+   "zona": [
+    0.5967,
+    0.3521,
+    0.05,
+    0.0424
+   ],
+   "ve": "Un aguacate también se está yendo.",
+   "oficial": "Dicen en broma que los jóvenes no tienen casa por gastarse la plata en aguacate.",
+   "fuente": "probable",
+   "teoria": "Es la fruta con la que les echaron la culpa a los jóvenes. Aquí también se les va de la bolsa. Ya ni para eso.",
+   "sospecha": 4,
+   "punto": [
+    0.61,
+    0.3446
+   ]
+  },
+  {
+   "id": "sube",
+   "nombre": "La comida que se va",
+   "zona": [
+    0.51,
+    0.4245,
+    0.1433,
+    0.1124
+   ],
+   "ve": "Todo flota hacia arriba, como si la bolsa perdiera el aire.",
+   "oficial": "Los precios están subiendo.",
+   "fuente": "probable",
+   "teoria": "Míralo bien: la comida no está entrando, está saliendo. Uno paga la bolsa completa y llega a la casa con la mitad.",
+   "sospecha": 5,
+   "mercado": "La inflación puede bajar y los precios no bajan. Solo suben más despacio. Por eso la gente sigue brava aunque las noticias digan que ya se arregló.",
+   "clave": true,
+   "punto": [
+    0.5533,
+    0.4494
+   ]
+  },
+  {
+   "id": "letra",
+   "nombre": "La letra chiquita",
+   "zona": [
+    0.4917,
+    0.8365,
+    0.1367,
+    0.0175
+   ],
+   "ve": "Abajo, en la bolsa, hay unos renglones tan pequeños que no se leen. Al lado hay dos símbolos.",
+   "oficial": "Es el aviso normal de una bolsa de plástico.",
+   "fuente": "probable",
+   "teoria": "Las bolsas de verdad traen un aviso de peligro. Aquí también está, y lo dejaron imposible de leer. El aviso existe. Que tú no lo entiendas es otra cosa.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.4,
+    0.839
+   ],
+   "recorte": [
+    0.4917,
+    0.834,
+    0.1
+   ]
+  },
+  {
+   "id": "aji",
+   "nombre": "El ají",
+   "zona": [
+    0.2333,
+    0.4894,
+    0.0467,
+    0.0549
+   ],
+   "ve": "Un ají rojo se sale por un lado.",
+   "oficial": "No encontré una explicación para este detalle.",
+   "fuente": "sin",
+   "teoria": "Es lo único picante y es lo primero que se escapa. Rojo, torcido y para abajo. Se parece a la línea de una gráfica cuando cae.",
+   "sospecha": 4,
+   "clave": true,
+   "punto": [
+    0.2333,
+    0.4894
+   ]
+  },
+  {
+   "id": "rosca",
+   "nombre": "La rosca",
+   "zona": [
+    0.47,
+    0.5581,
+    0.0767,
+    0.035
+   ],
+   "ve": "En la boca de la bolsa hay un pan con un hueco en la mitad.",
+   "oficial": "Es un pan de desayuno, una rosca o «bagel».",
+   "fuente": "probable",
+   "teoria": "Es lo único que tapa la salida, y tiene un hueco.",
+   "sospecha": 3,
+   "punto": [
+    0.45,
+    0.5643
+   ]
+  },
+  {
+   "id": "azul",
+   "nombre": "El fondo azul",
+   "zona": [
+    0.1333,
+    0.7491,
+    0.1,
+    0.1124
+   ],
+   "ve": "Alrededor no hay tienda, ni mesa, ni persona.",
+   "oficial": "No encontré una explicación para este detalle.",
+   "fuente": "sin",
+   "teoria": "Falta el que hizo el mercado. La bolsa está triste y el dueño no aparece. Hablan de la angustia y no muestran a nadie angustiado.",
+   "sospecha": 4,
+   "punto": [
+    0.1333,
+    0.7491
+   ],
+   "recorte": [
+    0.15,
+    0.7491,
+    0.1067
+   ]
+  },
+  {
+   "id": "brexit",
+   "nombre": "El veneno lento",
+   "zona": [
+    0.6417,
+    0.0874,
+    0.1417,
+    0.02
+   ],
+   "ve": "El segundo titular: «Brexit: slow-acting poison», un veneno que actúa despacio.",
+   "oficial": "Un artículo sobre cómo le ha ido a Reino Unido después de salir de Europa.",
+   "fuente": "titular",
+   "teoria": "Los venenos lentos no se sienten el primer día. Igual que los precios.",
+   "sospecha": 3,
+   "punto": [
+    0.7933,
+    0.0874
+   ],
+   "recorte": [
+    0.61,
+    0.0874,
+    0.09
+   ]
+  },
+  {
+   "id": "openai",
+   "nombre": "El año en que se juega todo",
+   "zona": [
+    0.6583,
+    0.1199,
+    0.1583,
+    0.02
+   ],
+   "ve": "El tercero: «OpenAI’s make-or-break year»: el año en que OpenAI lo gana o lo pierde todo.",
+   "oficial": "Un artículo sobre la empresa que hizo ChatGPT.",
+   "fuente": "titular",
+   "teoria": "Unos no completan para los huevos y otros se gastan miles de millones en una apuesta. Las dos cosas en la primera página del año.",
+   "sospecha": 4,
+   "punto": [
+    0.8267,
+    0.1199
+   ],
+   "recorte": [
+    0.61,
+    0.1199,
+    0.09
+   ]
+  }
+ ],
+ "hilos": [
+  {
+   "id": "escapa",
+   "nombre": "Se te va de las manos",
+   "ids": [
+    "sube",
+    "huevos",
+    "aguacate",
+    "aji"
+   ],
+   "texto": "Todo sale de la bolsa y nada entra."
+  },
+  {
+   "id": "aviso",
+   "nombre": "El aviso estaba ahí",
+   "ids": [
+    "letra",
+    "brexit",
+    "titular"
+   ],
+   "texto": "Una letra que no se lee, un veneno lento y una palabra que te echa la culpa."
+  },
+  {
+   "id": "nadie",
+   "nombre": "¿Y la persona?",
+   "ids": [
+    "azul",
+    "cara",
+    "openai"
+   ],
+   "texto": "La bolsa está triste. El que la pagó no sale."
+  }
+ ],
+ "teoria": [
+  [
+   "La palabra",
+   "No escribieron «precios». Escribieron «angustia»."
+  ],
+  [
+   "La comida",
+   "Los huevos, el aguacate y las manzanas van por el aire. Salen de la bolsa."
+  ],
+  [
+   "La letra chiquita",
+   "Hay un aviso en la bolsa y no se puede leer."
+  ],
+  [
+   "El mensaje",
+   "La teoría sería esta: la primera portada del año te preparó para gastar más y quejarte menos. Te dijo que lo que sientes es angustia, para que no preguntes quién se quedó con lo que falta en la bolsa."
+  ]
+ ],
+ "otra_cara": [
+  "Para ser justos: hay economistas que dicen que en muchos países los sueldos ya suben más que los precios, y que la rabia viene de acordarse de lo que valían las cosas antes. Es un argumento serio, aunque a uno no le guste.",
+  "La comida flotando es un truco normal para que se vea bonita. No todo lo que vuela es un mensaje."
+ ],
+ "fuentes": [
+  [
+   "La revista presenta la edición",
+   "https://x.com/TheEconomist/status/2007104761951072473"
+  ],
+  [
+   "Lo que traía la edición",
+   "https://boomers-daily.com/2025/12/30/the-economist-magazine-january-3-2026-preview/"
+  ],
+  [
+   "Por qué la gente sigue sintiendo que no alcanza",
+   "https://www.aol.com/articles/global-affordability-crisis-isnt-going-160228887.html"
+  ]
+ ]
+}

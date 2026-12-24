@@ -1,0 +1,352 @@
+{
+ "id": "2026-10-24",
+ "titulo": "La bengala y la estatua",
+ "edicion": "Edición semanal",
+ "fecha": "24 al 30 de octubre de 2026",
+ "imagen": "/assets/portadas/2026-10-24/portada.webp",
+ "ancho": 600,
+ "alto": 801,
+ "entrada": "Una mano vacía arriba, un fuego abajo y una bandera con una palabra que en Francia no se escribe en broma.",
+ "pistas": [
+  {
+   "id": "titular",
+   "nombre": "La agonía",
+   "zona": [
+    0.1917,
+    0.3321,
+    0.16,
+    0.1074
+   ],
+   "ve": "«The agony of liberal Europe»: la agonía de la Europa liberal.",
+   "oficial": "La revista dice que los gobiernos de centro se quedaron cortos y ahora lo están pagando. Ese fin de semana salieron a la calle más de 500.000 personas en Francia.",
+   "fuente": "titular",
+   "teoria": "Agonía no es crisis ni problema. Es lo que pasa justo antes de morir. Esta revista nació para defender el liberalismo, así que no está hablando de un desconocido: está escribiendo sobre los suyos.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.3567,
+    0.412
+   ],
+   "recorte": [
+    0.1917,
+    0.3321,
+    0.1533
+   ]
+  },
+  {
+   "id": "bengala",
+   "nombre": "La bengala",
+   "zona": [
+    0.55,
+    0.5843,
+    0.06,
+    0.0499
+   ],
+   "ve": "Alguien prendió una bengala a los pies de la estatua. Es el punto más brillante de la foto.",
+   "oficial": "En Francia es común prender bengalas en las marchas.",
+   "fuente": "probable",
+   "teoria": "Parece una antorcha. La estatua de la libertad más famosa del mundo la hizo Francia, y lleva una antorcha en la mano. Aquí la mano de arriba está vacía y el fuego lo tiene la gente de abajo.",
+   "sospecha": 5,
+   "clave": true
+  },
+  {
+   "id": "mano",
+   "nombre": "La mano que tapa las letras",
+   "zona": [
+    0.61,
+    0.1398,
+    0.0633,
+    0.0649
+   ],
+   "ve": "La mano de la estatua se mete entre los titulares, a la altura de Oriente Medio y de Texas.",
+   "oficial": "La foto es alta y no cabía de otra forma.",
+   "fuente": "probable",
+   "teoria": "Podían bajar la foto un poco y no lo hicieron. La mano abierta queda encima de la lista, como quien dice «alto». O como alguien que se hunde y saca la mano.",
+   "sospecha": 4,
+   "clave": true,
+   "punto": [
+    0.5867,
+    0.1873
+   ],
+   "recorte": [
+    0.61,
+    0.1498,
+    0.0833
+   ]
+  },
+  {
+   "id": "constituyente",
+   "nombre": "La palabra de abajo",
+   "zona": [
+    0.68,
+    0.8914,
+    0.1067,
+    0.03
+   ],
+   "ve": "En la parte de abajo de la bandera se alcanza a leer «Constituante».",
+   "oficial": "En Francia una asamblea constituyente es la que escribe una constitución nueva. La primera se formó en 1789, con la Revolución.",
+   "fuente": "probable",
+   "teoria": "No piden que baje la gasolina ni que suba el sueldo. Piden escribir todas las reglas de nuevo. La primera vez que esa palabra mandó en Francia, el rey terminó sin cabeza. El titular no la menciona, pero la dejaron en la foto.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.7333,
+    0.9176
+   ],
+   "recorte": [
+    0.6833,
+    0.8889,
+    0.09
+   ]
+  },
+  {
+   "id": "mes",
+   "nombre": "Los meses escritos",
+   "zona": [
+    0.61,
+    0.7865,
+    0.0567,
+    0.025
+   ],
+   "ve": "Arriba en la bandera dice «Mars» y debajo parece decir «Avril»: marzo y abril.",
+   "oficial": "No encontré qué significan esas fechas.",
+   "fuente": "sin",
+   "teoria": "La edición es de octubre. ¿Por qué marzo y abril? El 18 de abril de 2027 los franceses votan para elegir presidente. Si alguien quisiera dejar una cita escrita a la vista de todos, la pondría en un lugar así.",
+   "sospecha": 5,
+   "mercado": "Las elecciones de Francia mueven el euro y los bonos de Europa. Vale la pena anotar el 18 de abril y el 2 de mayo de 2027, que es la segunda vuelta.",
+   "clave": true,
+   "punto": [
+    0.5633,
+    0.799
+   ],
+   "recorte": [
+    0.6233,
+    0.7915,
+    0.0667
+   ]
+  },
+  {
+   "id": "joven",
+   "nombre": "El que mira para arriba",
+   "zona": [
+    0.67,
+    0.7341,
+    0.0467,
+    0.0424
+   ],
+   "ve": "Entre tanta gente hay un solo rostro claro: un joven de pelo revuelto que mira hacia un lado.",
+   "oficial": "No encontré una explicación para este detalle.",
+   "fuente": "sin",
+   "teoria": "Todos los demás están de espaldas, tapados o en sombra. A él le cae toda la luz. En cada revolución hay una cara que termina en los libros. La revista ya habría escogido la suya.",
+   "sospecha": 4,
+   "clave": true
+  },
+  {
+   "id": "martillo",
+   "nombre": "El martillo",
+   "zona": [
+    0.1167,
+    0.7803,
+    0.1033,
+    0.0924
+   ],
+   "ve": "Un hombre de bronce sostiene un martillo enorme. Está en lo más oscuro de la foto.",
+   "oficial": "Parece ser el herrero de El triunfo de la República, el monumento de la plaza de la Nación, en París. Representa al trabajo.",
+   "fuente": "probable",
+   "teoria": "El trabajador es el más grande de toda la imagen y casi no se ve. Está agachado y en la sombra, con la herramienta en la mano. Lleva más de cien años sosteniendo la fiesta de arriba.",
+   "sospecha": 4
+  },
+  {
+   "id": "color",
+   "nombre": "Lo único con color",
+   "zona": [
+    0.2683,
+    0.1186,
+    0.2267,
+    0.0874
+   ],
+   "ve": "Toda la foto está en blanco y negro. Lo único con color es el cuadro rojo con el nombre de la revista.",
+   "oficial": "Quitarle el color a una foto la hace más seria.",
+   "fuente": "probable",
+   "teoria": "Las banderas de Francia son azul, blanco y rojo, y aquí quedaron grises. Le quitaron los colores al país. El único rojo que sobrevivió es el de ellos.",
+   "sospecha": 3,
+   "punto": [
+    0.2683,
+    0.1898
+   ],
+   "recorte": [
+    0.2683,
+    0.1186,
+    0.1867
+   ]
+  },
+  {
+   "id": "capucha",
+   "nombre": "El que se tapa",
+   "zona": [
+    0.75,
+    0.6342,
+    0.0633,
+    0.0674
+   ],
+   "ve": "Un hombre trepado en la estatua tiene la cabeza cubierta con una tela o una bolsa.",
+   "oficial": "Muchos se tapan por el gas lacrimógeno o para que no los reconozcan.",
+   "fuente": "probable",
+   "teoria": "Un joven con la cara al sol y al lado otro con la cabeza cubierta. El que da la cara y el que la esconde, subidos en el mismo monumento.",
+   "sospecha": 3
+  },
+  {
+   "id": "nervios",
+   "nombre": "El nervio del dinero",
+   "zona": [
+    0.6267,
+    0.0549,
+    0.12,
+    0.0212
+   ],
+   "ve": "El primer titular: «Those AI market jitters», los nervios del mercado por la inteligencia artificial.",
+   "oficial": "Un artículo sobre el miedo en la bolsa.",
+   "fuente": "titular",
+   "teoria": "Tres semanas antes de que las letras AI se abrieran por debajo, ya estaba el aviso en la primera línea. Los que leyeron solo el título grande miraron a París. El susto venía por otro lado.",
+   "sospecha": 4,
+   "mercado": "Nvidia venía cayendo desde su récord de principios de octubre.",
+   "punto": [
+    0.7633,
+    0.0549
+   ],
+   "recorte": [
+    0.5867,
+    0.0549,
+    0.0733
+   ]
+  },
+  {
+   "id": "principes",
+   "nombre": "Los dos príncipes",
+   "zona": [
+    0.6867,
+    0.0874,
+    0.18,
+    0.0212
+   ],
+   "ve": "El segundo titular: «MBS v MBZ: spreading destruction», los líderes de Arabia Saudita y Emiratos, uno contra el otro.",
+   "oficial": "Un artículo sobre la pelea entre los dos gobernantes.",
+   "fuente": "titular",
+   "teoria": "Eran aliados. Son dos de los países con más petróleo del mundo, y un mes antes la portada decía que Estados Unidos se va de esa zona. Cuando el policía se va del barrio, los vecinos arreglan sus cuentas.",
+   "sospecha": 4,
+   "punto": [
+    0.8867,
+    0.0874
+   ],
+   "recorte": [
+    0.7,
+    0.0874,
+    0.08
+   ]
+  },
+  {
+   "id": "humo",
+   "nombre": "El humo",
+   "zona": [
+    0.6133,
+    0.437,
+    0.0967,
+    0.1049
+   ],
+   "ve": "El humo sube desde la bengala y le tapa el cuerpo a la estatua.",
+   "oficial": "Es el humo de la bengala.",
+   "fuente": "probable",
+   "teoria": "La figura representa a la República. El fuego está en la base y el humo le va subiendo por el vestido. A la cabeza todavía no le llega.",
+   "sospecha": 3,
+   "punto": [
+    0.6533,
+    0.4245
+   ]
+  }
+ ],
+ "hilos": [
+  {
+   "id": "fuego",
+   "nombre": "El fuego cambia de manos",
+   "ids": [
+    "mano",
+    "bengala",
+    "humo"
+   ],
+   "texto": "Arriba una mano vacía, abajo una luz encendida y un humo que va subiendo."
+  },
+  {
+   "id": "cita",
+   "nombre": "La cita",
+   "ids": [
+    "constituyente",
+    "mes",
+    "joven"
+   ],
+   "texto": "Una palabra de 1789, dos meses escritos a mano y un joven que mira a otro lado."
+  },
+  {
+   "id": "peso",
+   "nombre": "El que carga",
+   "ids": [
+    "martillo",
+    "capucha",
+    "titular"
+   ],
+   "texto": "El trabajador en la sombra, uno tapado y un título que habla de los de arriba."
+  },
+  {
+   "id": "dinero",
+   "nombre": "Lo que se movía por detrás",
+   "ids": [
+    "nervios",
+    "principes"
+   ],
+   "texto": "La bolsa nerviosa y el petróleo en pelea, mientras la foto miraba a París."
+  }
+ ],
+ "teoria": [
+  [
+   "La escena",
+   "La República está de pie, hecha de bronce, con el brazo en alto. A sus pies hay gente trepada, humo y una luz que quema la foto."
+  ],
+  [
+   "La bandera",
+   "Todos leen el título. Pocos leen la bandera. Dice «constituyente», y arriba tiene dos meses escritos: marzo y abril."
+  ],
+  [
+   "Los que cargan",
+   "El trabajador de bronce está agachado en la sombra. Los de carne y hueso se subieron encima."
+  ],
+  [
+   "El mensaje",
+   "La teoría sería esta: la portada no llora por Europa, está avisando una fecha. La próxima revolución no sería en la calle sino en las urnas, en la primavera de 2027."
+  ]
+ ],
+ "otra_cara": [
+  "Para ser justos: es una foto de una marcha real, no un dibujo. Nadie de la revista escribió esa bandera ni prendió la bengala, y una marcha siempre trae carteles de todo tipo. Los meses se leen borrosos y pueden decir otra cosa.",
+  "Y la calle se ha ido calmando. El 19 de diciembre salieron unas 73.000 personas en toda Francia, muchas menos que en octubre, y el gobierno sobrevivió a cuatro intentos de tumbarlo."
+ ],
+ "fuentes": [
+  [
+   "La edición",
+   "https://shows.acast.com/the-economist-weekly-edition/episodes/weekly-edition-oct-24th-2026"
+  ],
+  [
+   "Las marchas de octubre",
+   "https://blog.alor.org/even-the-economist-is-alarmed-france-s-riots-and-the-crisis-of-liberal-europe"
+  ],
+  [
+   "Las marchas de diciembre",
+   "https://www.france24.com/en/france/20261219-small-crowds-in-france-defy-bans-on-cost-of-living-protests-amid-high-police-presence"
+  ],
+  [
+   "La plaza de la Nación",
+   "https://en.wikipedia.org/wiki/Place_de_la_Nation"
+  ],
+  [
+   "Las elecciones de 2027 en Francia",
+   "https://www.thejakartapost.com/world/2026/07/01/french-presidential-vote-to-be-held-on-april-18-and-may-2-next-year"
+  ]
+ ]
+}
