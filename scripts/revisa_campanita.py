@@ -1,0 +1,66 @@
+"""Revisa que la campanita (Mi Lista) haya avisado de cada retiro que le toca a alguien. SOLO lee: no avisa ni cambia nada.
+Los registros de GitHub son publicos: imprime cantidades y monedas, nunca de quien son.
+    python3 scripts/revisa_campanita.py"""
+
+import collections
+import os
+from datetime import datetime, timedelta, timezone
+
+import requests
+
+REST = f"{os.environ.get('SUPABASE_URL', '').rstrip('/')}/rest/v1"
+K = os.environ.get("SUPABASE_SERVICE_ROLE_KEY", "")
+
+
+def lee(tabla: str, **params) -> list[dict]:
+    filas = []
+    while True:  # la base entrega de a 1000
+        r = requests.get(f"{REST}/{tabla}", headers={"apikey": K, "Authorization": f"Bearer {K}"}, timeout=30, params={"order": "id", **params, "limit": 1000, "offset": len(filas)})
+        r.raise_for_status()
+        filas += r.json()
+        if len(r.json()) < 1000:
+            return filas
+
+
+def main():
+    ahora = datetime.now(timezone.utc)
+    lista = lee("user_watchlist", select="user_id,symbol,exchange,created_at", radar="eq.delistings")
+    avisos = lee("user_notifications", select="user_id,symbol,exchange,source_url,created_at,title", radar="eq.delistings")
+    telegram = {x["user_id"] for x in lee("user_telegram_links", select="user_id", chat_id="not.is.null", order="user_id")}
+    gente = {w["user_id"] for w in lista}
+    print(f"{len(gente)} personas siguen {len(lista)} monedas en Deslistados; {len(gente & telegram)} con Telegram. {len(avisos)} avisos guardados")
+
+    por_moneda = collections.defaultdict(list)
+    simbolos = sorted({w["symbol"].upper() for w in lista})
+    for s in simbolos:
+        por_moneda[s] = lee("exchange_delistings", select="exchange,symbol,pair_base,delist_at,announced_at,title,source_url,created_at", pair_base=f"eq.{s}")
+    dados = {(a["user_id"], a["source_url"], a["symbol"].upper()) for a in avisos}
+    tapados = {(a["user_id"], a["source_url"]) for a in avisos}
+
+    cuenta, faltan = collections.Counter(), collections.defaultdict(set)
+    for w in lista:
+        for f in por_moneda[w["symbol"].upper()]:
+            if w["exchange"] not in ("any", f["exchange"]):
+                continue
+            cuando = "por venir" if f["delist_at"] and datetime.fromisoformat(f["delist_at"]) >= ahora else \
+                "ultimos 30 dias" if (f["delist_at"] or f["announced_at"] or "") >= (ahora - timedelta(days=30)).isoformat() else "viejo"
+            sym = w["symbol"].upper()
+            estado = "avisado" if (w["user_id"], f["source_url"], sym) in dados else \
+                "TAPADO por otra moneda del mismo comunicado" if (w["user_id"], f["source_url"]) in tapados else "SIN AVISO"
+            cuenta[(cuando, estado)] += 1
+            if estado != "avisado":
+                faltan[(cuando, estado, f["exchange"], sym, str(f["delist_at"])[:10], str(f["announced_at"])[:10])].add(w["user_id"])
+    for k, n in sorted(cuenta.items()):
+        print(f"  {k[0]}: {k[1]} = {n}")
+    for k, g in sorted(faltan.items()):
+        print("  -", *k, f"({len(g)} persona(s), {len(g & telegram)} con Telegram)")
+
+    reales = {(f["source_url"], s) for s, v in por_moneda.items() for f in v}
+    falsos = collections.Counter((a["exchange"], a["created_at"][:10], a["symbol"]) for a in avisos if a["symbol"].upper() in por_moneda and (a["source_url"], a["symbol"].upper()) not in reales)
+    print(f"avisos mandados que ya no corresponden a ningun retiro guardado: {sum(falsos.values())}")
+    for k, n in sorted(falsos.items()):
+        print("  -", *k, n)
+
+
+if __name__ == "__main__":
+    main()
