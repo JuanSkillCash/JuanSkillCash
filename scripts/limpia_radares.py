@@ -2,7 +2,8 @@
 retiros (margen, prestamos, dividendos...) y monedas que el aviso no trae (salian de los "avisos relacionados").
 Vuelve a leer los avisos y compara: lo que no se pudo leer no se toca. Sin --borrar solo cuenta. Lo borrado queda en
 borrado-radares.json.
-Con --solo=A,B solo se borran esas monedas, aunque salgan mas.
+Con --solo=A,B solo se borran esas monedas, aunque salgan mas. A@12560603885459 es la fila de esa moneda en ESE aviso (el final
+de su direccion), aunque la comparacion no la detecte: para un aviso del que no se lee ninguna moneda.
     python3 scripts/limpia_radares.py [--borrar] [--solo=SCHEDULE,OTRA]"""
 
 import collections
@@ -41,12 +42,18 @@ def n_corto(f: dict) -> str:
     return f"{f['symbol']} <- {f['title'][:90]}"
 
 
+def elige(solo: list[str], sobran: list[dict], todas: list[dict]) -> list[dict]:
+    exactas = [tuple(x.split("@", 1)) for x in solo if "@" in x]
+    return [f for f in todas if any(f["pair_base"] == m and u and f["source_url"].endswith("/" + u) for m, u in exactas)] + [
+        f for f in sobran if f["pair_base"] in solo]
+
+
 def main():
     rest = f"{os.environ['SUPABASE_URL'].rstrip('/')}/rest/v1"
     k = os.environ["SUPABASE_SERVICE_ROLE_KEY"]
     h = {"apikey": k, "Authorization": f"Bearer {k}"}
     solo = next((a[7:].upper().replace(" ", "").split(",") for a in sys.argv if a.startswith("--solo=") and a[7:]), None)
-    sobran = []
+    sobran, todas = [], []
     for tabla, modulo, es_retiro in LECTORES:
         exchange = modulo.EXCHANGE
         leido = collections.defaultdict(set)
@@ -59,6 +66,7 @@ def main():
             filas += r.json()
             if len(r.json()) < 1000:
                 break
+        todas += [{"tabla": tabla, **f} for f in filas]
         grupos = separa(filas, leido, es_retiro)
         print(f"{tabla} {exchange}: {len(filas)} guardadas; " + "; ".join(f"{len(v)} {n}" for n, v in grupos.items()))
         hay = {(f["source_url"], f["symbol"]) for f in filas}
@@ -74,8 +82,8 @@ def main():
             for f in v[:15]:
                 print(f"   {n_corto(f)}")
     if solo:
-        sobran = [f for f in sobran if f["pair_base"] in solo]
-        print("Solo se tocan:", " ".join(sorted(f"{f['exchange']}:{f['pair_base']}" for f in sobran)))
+        sobran = elige(solo, sobran, todas)
+        print("Solo se tocan:", " ".join(sorted(f"{f['exchange']}:{f['pair_base']}@{f['source_url'].rsplit('/', 1)[-1]}" for f in sobran)))
     with open("borrado-radares.json", "w") as f:
         json.dump(sobran, f, ensure_ascii=False, indent=1)
     if "--borrar" not in sys.argv:
