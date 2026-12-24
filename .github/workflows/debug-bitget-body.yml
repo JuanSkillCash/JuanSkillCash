@@ -1,7 +1,11 @@
 name: Radares - probar la lectura de Bitget y CoinW (manual, no guarda nada)
 
 on:
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      texto:
+        description: "Mostrar los retiros de Bitget cuyo titulo trae esto (ej: ACE|MVLL)"
+        default: ""
 
 jobs:
   report:
@@ -12,12 +16,14 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - run: |
-          pip install --no-cache-dir requests beautifulsoup4 python-dateutil playwright websocket-client
-          playwright install --with-deps chromium
+      - run: pip install --no-cache-dir requests beautifulsoup4 python-dateutil playwright websocket-client
+      - if: ${{ !inputs.texto }}
+        run: playwright install --with-deps chromium
       - name: Pruebas sin internet
         run: |
           python scripts/test_bitget_avisos.py
           python scripts/test_coinw_avisos.py
       - name: Leer sin guardar
-        run: python scripts/debug_bitget_body.py
+        env:
+          TEXTO: ${{ inputs.texto }}
+        run: python scripts/debug_bitget_body.py "$TEXTO"
