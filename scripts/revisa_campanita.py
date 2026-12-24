@@ -4,6 +4,7 @@ Los registros de GitHub son publicos: imprime cantidades y monedas, nunca de qui
 
 import collections
 import os
+import re
 from datetime import datetime, timedelta, timezone
 
 import requests
@@ -73,6 +74,14 @@ def main():
     for a in sorted(avisos, key=lambda a: a["created_at"]):
         f = next((f for f in por_moneda.get(a["symbol"].upper(), []) if f["source_url"] == a["source_url"]), {})
         print(f"  aviso {a['created_at'][:16]}: {a['symbol']} en {a['exchange']} | anunciado {str(f.get('announced_at'))[:10]} | retiro {str(f.get('delist_at'))[:10]} | {a['title'][:80]}")
+    # un retiro reciente cuyo titulo nombra una moneda seguida, pero que quedo guardado con otro nombre
+    todos = lee("exchange_delistings", select="exchange,pair_base,title,source_url,delist_at", order="source_url,symbol", **{"or": f"(created_at.gte.{desde[:19]}Z,delist_at.gte.{desde[:19]}Z)"})
+    bien = {(f["source_url"], (f["pair_base"] or "").upper()) for f in todos}
+    mal = {(f["exchange"], x, f["title"][:90]) for f in todos for x in simbolos
+           if re.search(rf"(?<![A-Z0-9]){re.escape(x)}(?=USD|[^A-Z0-9]|$)", f["title"].upper()) and (f["source_url"], x) not in bien}
+    print(f"{len({f['source_url'] for f in todos})} comunicados recientes revisados por titulo; nombran una moneda seguida y quedaron con otro nombre: {len(mal)}")
+    for m in sorted(mal):
+        print("  -", *m)
     print("avisos por mes:", dict(sorted(collections.Counter(a["created_at"][:7] for a in avisos).items())), "| de monedas que ya no sigue nadie:", sum(a["symbol"].upper() not in por_moneda for a in avisos))
     print(f"avisos mandados que ya no corresponden a ningun retiro guardado: {sum(falsos.values())}")
     for k, n in sorted(falsos.items()):
