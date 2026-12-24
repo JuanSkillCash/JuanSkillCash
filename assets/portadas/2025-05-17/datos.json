@@ -1,12 +1,12 @@
 {
  "id": "2025-05-17",
- "titulo": "Oro en el pantano",
+ "titulo": "Cripto en el pantano",
  "edicion": "Edición semanal",
  "fecha": "17 al 23 de mayo de 2025",
  "imagen": "/assets/portadas/2025-05-17/portada.webp",
  "ancho": 600,
  "alto": 801,
- "entrada": "Monedas de oro flotan en un pantano, frente al edificio donde se hacen las leyes. Esa misma semana el Bitcoin rompió su récord y el presidente cenó con los dueños de su moneda.",
+ "entrada": "Criptomonedas flotando en un pantano, frente al edificio donde se hacen las leyes. El Bitcoin sale dos veces: uno al derecho y otro de cabeza. Esa misma semana rompió su récord y el presidente cenó con los dueños de su propia criptomoneda.",
  "pistas": [
   {
    "id": "titulo",
@@ -20,7 +20,7 @@
    "ve": "El título dice «Crypto meets the swamp»: las criptomonedas se encuentran con el pantano.",
    "oficial": "En la política de Estados Unidos, «el pantano» es la forma de llamar a los negocios sucios de Washington.",
    "fuente": "titular",
-   "teoria": "En 2016 Donald Trump hizo campaña prometiendo secar el pantano. Casi nueve años después, con él otra vez de presidente, la revista lo dibuja lleno hasta el borde y con monedas de oro encima. No lo secaron: le echaron plata.",
+   "teoria": "En 2016 Donald Trump hizo campaña prometiendo secar el pantano. Casi nueve años después, con él otra vez de presidente, la revista lo dibuja lleno hasta el borde y con criptomonedas encima. No lo secaron: le echaron otra clase de plata.",
    "sospecha": 5,
    "clave": true,
    "punto": [
@@ -42,7 +42,7 @@
     0.2367,
     0.0649
    ],
-   "ve": "La moneda más grande es un Bitcoin. Está adelante, boca arriba, y no cabe completa en la hoja.",
+   "ve": "La criptomoneda más grande es un Bitcoin. Está adelante, boca arriba y con la B al derecho. No cabe completa en la hoja.",
    "oficial": "Es la criptomoneda más conocida.",
    "fuente": "probable",
    "teoria": "El jueves 22 de mayo, el sexto día de esta edición, el Bitcoin rompió su récord: casi 112.000 dólares. La revista lo puso flotando en agua sucia la misma semana en que valía más que nunca.",
@@ -52,6 +52,70 @@
     0.7833,
     0.9301,
     0.1667
+   ]
+  },
+  {
+   "id": "cortado",
+   "nombre": "El Bitcoin de cabeza",
+   "zona": [
+    0.0717,
+    0.7665,
+    0.0783,
+    0.0362
+   ],
+   "ve": "A la izquierda hay otro Bitcoin, cortado por el borde. Compáralo con el grande: la B está patas arriba.",
+   "oficial": "No encontramos una explicación para este detalle.",
+   "fuente": "sin",
+   "teoria": "Es la misma criptomoneda dos veces en la misma portada: una al derecho y otra de cabeza. Esa semana el Bitcoin iba para arriba, en récord. Al final de 2026 valía menos de la mitad. Las dos caras ya estaban flotando en la misma agua.",
+   "sospecha": 5,
+   "clave": true,
+   "recorte": [
+    0.08,
+    0.7665,
+    0.0867
+   ]
+  },
+  {
+   "id": "ethereum",
+   "nombre": "Ethereum, acostado",
+   "zona": [
+    0.2867,
+    0.8477,
+    0.18,
+    0.0574
+   ],
+   "ve": "La segunda más grande es Ethereum. Su rombo, que siempre va parado, quedó acostado. El borde está metido en el agua.",
+   "oficial": "Es la segunda criptomoneda más conocida.",
+   "fuente": "probable",
+   "teoria": "En la portada de Alicia era la más grande y corría de primera, con los brazos abiertos. Aquí el Bitcoin le quitó el puesto y ella quedó tirada de lado. La revista cobró 99,9 Ethereum por aquella portada. Menos de cuatro años después dibujó esa misma criptomoneda en agua sucia.",
+   "sospecha": 5,
+   "clave": true,
+   "recorte": [
+    0.2867,
+    0.8427,
+    0.1583
+   ]
+  },
+  {
+   "id": "flota",
+   "nombre": "Nadie las puede tocar",
+   "zona": [
+    0.7483,
+    0.7341,
+    0.1033,
+    0.03
+   ],
+   "ve": "Son criptomonedas, pero las pintaron como monedas de metal, con borde, brillo y hasta reflejo en el agua.",
+   "oficial": "Las criptomonedas no tienen cuerpo: son anotaciones en una red de computadores. Casi siempre las dibujan como monedas doradas para que se entienda qué son.",
+   "fuente": "probable",
+   "teoria": "Una criptomoneda no pesa y no se puede recoger con la mano. Si estas flotan es porque algo las sostiene, y lo único que hay detrás es el edificio. En marzo de 2025 Trump ordenó guardar como reserva los Bitcoin que la justicia había decomisado, unos 200.000. El gobierno pasó de perseguirlos a cuidarlos.",
+   "mercado": "Si un precio flota por lo que dice un gobierno, también se puede hundir por lo que diga el siguiente.",
+   "sospecha": 5,
+   "clave": true,
+   "recorte": [
+    0.7483,
+    0.7303,
+    0.1133
    ]
   },
   {
@@ -92,7 +156,7 @@
    "ve": "Al fondo está el Capitolio, donde se hacen las leyes de Estados Unidos. El pantano le llega hasta el frente.",
    "oficial": "El artículo dice que las criptomonedas se metieron demasiado con el gobierno.",
    "fuente": "probable",
-   "teoria": "El lunes 19 de mayo, el tercer día de esta edición, el Senado destrabó la ley de las monedas que copian el precio del dólar. El 18 de julio Trump la firmó. En el dibujo las monedas no están tocando la puerta: ya están adentro del jardín.",
+   "teoria": "El lunes 19 de mayo, el tercer día de esta edición, el Senado destrabó la ley de las criptomonedas que copian el precio del dólar. El 18 de julio Trump la firmó. En el dibujo no están tocando la puerta: ya están adentro del jardín.",
    "sospecha": 5,
    "clave": true,
    "punto": [
@@ -117,7 +181,7 @@
    "ve": "La fecha: del 17 al 23 de mayo de 2025.",
    "oficial": "Son los días de la edición.",
    "fuente": "titular",
-   "teoria": "Adentro de esos siete días está el 22 de mayo, el día en que la gente de cripto celebra que alguien pagó dos pizzas con 10.000 Bitcoin en 2010. Ese mismo día de 2025 se juntaron tres cosas: el aniversario, el récord del precio y la cena del presidente con los dueños de su moneda.",
+   "teoria": "Adentro de esos siete días está el 22 de mayo, el día en que la gente de cripto celebra que alguien pagó dos pizzas con 10.000 Bitcoin en 2010. Ese mismo día de 2025 se juntaron tres cosas: el aniversario, el récord del precio y la cena del presidente con los dueños de su criptomoneda.",
    "sospecha": 5,
    "clave": true,
    "punto": [
@@ -143,7 +207,7 @@
    "oficial": "No encontramos una explicación para este detalle.",
    "fuente": "sin",
    "redes": "El gobierno no quiso publicar la lista de invitados. Dijo que Trump iba en su tiempo libre y que cumple las leyes sobre conflictos de interés.",
-   "teoria": "La noche del 22 de mayo, Trump cenó en su club de golf con los que más tenían de su propia moneda. Se calcula que gastaron cerca de 148 millones de dólares para conseguir puesto. La portada muestra la plata y muestra el edificio. Los que estaban en la mesa no salen.",
+   "teoria": "La noche del 22 de mayo, Trump cenó en su club de golf con los que más tenían de su propia criptomoneda. Se calcula que gastaron cerca de 148 millones de dólares para conseguir puesto. La portada muestra las criptomonedas y muestra el edificio. Los que estaban en la mesa no salen.",
    "sospecha": 5,
    "clave": true,
    "recorte": [
@@ -154,14 +218,14 @@
   },
   {
    "id": "camino",
-   "nombre": "El camino de monedas",
+   "nombre": "El camino hasta la puerta",
    "zona": [
     0.5,
     0.6654,
     0.1667,
     0.03
    ],
-   "ve": "Hacia el fondo las monedas se van haciendo chiquitas. Las últimas quedan cerca de la orilla del Capitolio.",
+   "ve": "Hacia el fondo las criptomonedas se van haciendo chiquitas. Las últimas quedan cerca de la orilla del Capitolio.",
    "oficial": "No encontramos una explicación para este detalle.",
    "fuente": "sin",
    "teoria": "Míralas desde adelante hacia atrás. Son como piedras para cruzar un río: se puede ir saltando de una en una, desde donde estás tú hasta el edificio donde se hacen las leyes. La pregunta es si van entrando o van saliendo.",
@@ -182,10 +246,10 @@
     0.08,
     0.0275
    ],
-   "ve": "Una moneda está debajo del agua. Se le ve el borde, pero no se sabe cuál es.",
+   "ve": "Una está debajo del agua. Se le ve el borde, pero no se sabe qué criptomoneda es.",
    "oficial": "No encontramos una explicación para este detalle.",
    "fuente": "sin",
-   "teoria": "En la portada de Alicia también había una moneda cayendo, y también le taparon el símbolo. Dos portadas y la misma moneda sin nombre. En mayo de 2025, una de las monedas de las que más se hablaba era la del propio presidente. Esa no se ve por ninguna parte. ¿O sí?",
+   "teoria": "En la portada de Alicia también había una cayendo, y también le taparon el símbolo. Dos portadas y la misma criptomoneda sin nombre. En mayo de 2025, una de las que más daba de qué hablar era la del propio presidente. Esa no se ve por ninguna parte. ¿O sí?",
    "sospecha": 5,
    "clave": true,
    "recorte": [
@@ -203,16 +267,37 @@
     0.09,
     0.0424
    ],
-   "ve": "A la derecha hay otra moneda cortada por el borde. Tampoco se alcanza a leer qué es. Ninguna muestra el signo del dólar.",
+   "ve": "A la derecha hay otra criptomoneda, cortada por el borde. Tampoco se alcanza a leer cuál es. Ninguna muestra el signo del dólar.",
    "oficial": "No encontramos una explicación para este detalle.",
    "fuente": "sin",
-   "teoria": "En la de Alicia sí había una con el signo del dólar. Aquí no, y la ley que movió el Senado esa semana era justo sobre las monedas que copian el dólar. La familia del presidente tiene una, USD1. Ese mismo mes la escogieron para un negocio de 2.000 millones de dólares con Binance. La más importante de la historia sería la que no está.",
+   "teoria": "En la de Alicia sí había una con el signo del dólar. Aquí no, y la ley que movió el Senado esa semana era justo sobre las criptomonedas que copian el dólar. La familia del presidente tiene una, USD1. Ese mismo mes la escogieron para un negocio de 2.000 millones de dólares con Binance. La más importante de la historia sería la que no está.",
    "sospecha": 5,
    "clave": true,
    "recorte": [
     0.925,
     0.7591,
     0.0933
+   ]
+  },
+  {
+   "id": "triangulo",
+   "nombre": "La pirámide acostada",
+   "zona": [
+    0.6883,
+    0.9363,
+    0.045,
+    0.025
+   ],
+   "ve": "Pegado a la B del Bitcoin grande hay un triángulo de lado. La punta es oscura y unas rayitas la separan del resto.",
+   "oficial": "Sería parte del diseño, que imita los caminitos de un circuito de computador.",
+   "fuente": "probable",
+   "teoria": "El billete de un dólar tiene una pirámide con la punta suelta. Aquí hay otra, acostada y casi escondida, al lado de la B. En una portada donde no se ve ningún signo de dólar, este sería su rastro.",
+   "sospecha": 4,
+   "clave": true,
+   "recorte": [
+    0.6883,
+    0.9363,
+    0.0567
    ]
   },
   {
@@ -227,7 +312,7 @@
    "ve": "En la punta de la cúpula hay una figura oscura y muy chiquita.",
    "oficial": "Es una estatua de verdad, de bronce y de casi seis metros. Está ahí desde 1863 y se llama «Freedom»: Libertad.",
    "fuente": "probable",
-   "teoria": "El Bitcoin nació prometiendo libertad: plata sin bancos y sin gobierno. Aquí la Libertad quedó tan lejos que casi nadie la ve, y tiene encima la frase «no va a terminar bien». Las monedas no van hacia ella. Van hacia el edificio.",
+   "teoria": "El Bitcoin nació prometiendo libertad: plata sin bancos y sin gobierno. Aquí la Libertad quedó tan lejos que casi nadie la ve, y tiene encima la frase «no va a terminar bien». Las criptomonedas no van hacia ella. Van hacia el edificio.",
    "sospecha": 5,
    "clave": true,
    "recorte": [
@@ -255,28 +340,6 @@
     0.3217,
     0.4182,
     0.12
-   ]
-  },
-  {
-   "id": "flota",
-   "nombre": "Oro que flota",
-   "zona": [
-    0.7483,
-    0.7341,
-    0.1033,
-    0.03
-   ],
-   "ve": "Las monedas parecen de oro macizo, pero flotan. Hasta se ve su reflejo en el agua.",
-   "oficial": "No encontramos una explicación para este detalle.",
-   "fuente": "sin",
-   "teoria": "El oro no flota. Una moneda de metal se va derecho al fondo. Estas siguen arriba, así que algo las sostiene. La teoría sería que las sostiene lo que tienen detrás: el edificio.",
-   "mercado": "Si un precio flota por lo que dice un gobierno, también se puede hundir por lo que diga el siguiente.",
-   "sospecha": 5,
-   "clave": true,
-   "recorte": [
-    0.7483,
-    0.7303,
-    0.1133
    ]
   },
   {
@@ -331,59 +394,40 @@
    ]
   },
   {
-   "id": "cortado",
-   "nombre": "El que no cabe completo",
+   "id": "entrando",
+   "nombre": "La que se está llenando",
    "zona": [
-    0.0717,
-    0.7665,
-    0.0783,
-    0.0362
+    0.1717,
+    0.6941,
+    0.0967,
+    0.025
    ],
-   "ve": "A la izquierda hay otro Bitcoin. El borde de la portada lo corta.",
+   "ve": "A la izquierda hay una que el agua ya cubrió hasta la mitad.",
    "oficial": "No encontramos una explicación para este detalle.",
    "fuente": "sin",
-   "teoria": "En marzo de 2025 Trump ordenó guardar como reserva los Bitcoin que la justicia había decomisado, unos 200.000. El gobierno pasó de perseguirlos a coleccionarlos. Este sería ese: el que no nos muestran completo.",
+   "teoria": "Míralas juntas y son tres pasos. El Bitcoin de adelante está seco. A esta ya le entró el agua. La del centro quedó debajo. La teoría sería que no se hunden todas el mismo día: se hunden una por una.",
+   "mercado": "Cuando el mercado baja, las criptomonedas chiquitas suelen caer más que el Bitcoin.",
    "sospecha": 4,
    "recorte": [
-    0.08,
-    0.7665,
-    0.0867
-   ]
-  },
-  {
-   "id": "ethereum",
-   "nombre": "Ethereum pierde el puesto",
-   "zona": [
-    0.2867,
-    0.8477,
-    0.18,
-    0.0574
-   ],
-   "ve": "La segunda moneda más grande es Ethereum. Está ladeada y con el borde metido en el agua.",
-   "oficial": "Es la segunda criptomoneda más conocida.",
-   "fuente": "probable",
-   "teoria": "En la portada de Alicia era la más grande y corría de primera, con los brazos abiertos. Aquí el Bitcoin le quitó el puesto y ella quedó de lado. La revista cobró 99,9 Ethereum por aquella portada. Menos de cuatro años después dibujó esa misma moneda en agua sucia.",
-   "sospecha": 4,
-   "recorte": [
-    0.2867,
-    0.8427,
-    0.1583
+    0.1717,
+    0.6941,
+    0.1033
    ]
   },
   {
    "id": "sinnombre",
-   "nombre": "Las que no tienen nombre",
+   "nombre": "Las que no se reconocen",
    "zona": [
     0.2717,
     0.7366,
     0.1067,
     0.0287
    ],
-   "ve": "Son más de diez monedas y solo se reconocen tres: dos Bitcoin y un Ethereum.",
+   "ve": "Se cuentan unas catorce criptomonedas. Solo se reconocen tres: dos Bitcoin y un Ethereum.",
    "oficial": "No encontramos una explicación para este detalle.",
    "fuente": "sin",
-   "teoria": "Las demás brillan igual, pero no se sabe qué son. Así se vende una moneda nueva: primero el brillo y después las preguntas.",
-   "mercado": "Si no puedes decir para qué sirve una moneda, lo único que estás comprando es el brillo.",
+   "teoria": "Las demás brillan igual, pero no se sabe cuáles son. Así se vende una criptomoneda nueva: primero el brillo y después las preguntas.",
+   "mercado": "Si no puedes decir para qué sirve una criptomoneda, lo único que estás comprando es el brillo.",
    "sospecha": 4,
    "recorte": [
     0.2717,
@@ -400,7 +444,7 @@
     0.0567,
     0.0325
    ],
-   "ve": "Cerca del Capitolio el agua se ve verdosa. Donde están las monedas grandes es casi negra.",
+   "ve": "Cerca del Capitolio el agua se ve verdosa. Donde están las criptomonedas grandes es casi negra.",
    "oficial": "No encontramos una explicación para este detalle.",
    "fuente": "sin",
    "teoria": "En la portada de Alicia por lo menos se veía el hueco. Aquí no se ve nada: puede tener un metro o puede tener cien. Entre más cerca estás de la plata, menos se ve lo que hay debajo.",
@@ -423,7 +467,7 @@
    "ve": "El cuarto titular dice «The future of fighter planes»: el futuro de los aviones de guerra.",
    "oficial": "Diez días antes, India y Pakistán habían tenido un combate con más de cien aviones.",
    "fuente": "titular",
-   "teoria": "En marzo Trump presentó el nuevo avión de guerra de su país. Se llama F-47, y él es el presidente número 47. Una moneda con su nombre, un avión con su número y el Capitolio en un pantano, todo en los mismos meses.",
+   "teoria": "En marzo Trump presentó el nuevo avión de guerra de su país. Se llama F-47, y él es el presidente número 47. Una criptomoneda con su nombre, un avión con su número y el Capitolio en un pantano, todo en los mismos meses.",
    "sospecha": 4,
    "punto": [
     0.8233,
@@ -467,7 +511,7 @@
    "ve": "Está nublado, pero es de día.",
    "oficial": "No encontramos una explicación para este detalle.",
    "fuente": "sin",
-   "teoria": "La portada de 2022 pasa de noche. Esta pasa de día. Ya nadie tuvo que esconderse: la cena, la ley y la moneda del presidente salieron en todos los noticieros.",
+   "teoria": "La portada de 2022 pasa de noche. Esta pasa de día. Ya nadie tuvo que esconderse: la cena, la ley y la criptomoneda del presidente salieron en todos los noticieros.",
    "sospecha": 4,
    "recorte": [
     0.6667,
@@ -487,7 +531,7 @@
    "ve": "El segundo titular dice «Syria after sanctions»: Siria después de las sanciones.",
    "oficial": "El 13 de mayo Trump anunció que le iba a quitar las sanciones a Siria.",
    "fuente": "titular",
-   "teoria": "Una firma le cierra a un país la puerta de la plata y otra firma se la abre. Con las criptomonedas pasaría lo mismo: ayer las perseguían y hoy tienen puesto en la mesa. No cambió la moneda. Cambió el que firma.",
+   "teoria": "Una firma le cierra a un país la puerta de la plata y otra firma se la abre. Con las criptomonedas pasaría lo mismo: ayer las perseguían y hoy tienen puesto en la mesa. No cambiaron ellas. Cambió el que firma.",
    "sospecha": 3,
    "punto": [
     0.74,
@@ -511,7 +555,7 @@
    "ve": "En el centro del pantano hay un árbol casi sin hojas, con el tronco metido en el agua.",
    "oficial": "No encontramos una explicación para este detalle.",
    "fuente": "sin",
-   "teoria": "Está parado justo entre las monedas y el edificio. Los que están lejos del agua tienen hojas. El que está en la mitad de todo es el que se va secando.",
+   "teoria": "Está parado justo entre las criptomonedas y el edificio. Los que están lejos del agua tienen hojas. El que está en la mitad de todo es el que se va secando.",
    "sospecha": 3,
    "recorte": [
     0.7433,
@@ -555,7 +599,7 @@
    "ve": "En la orilla crecen maticas pegadas al suelo. Algunas se ven rosadas.",
    "oficial": "No encontramos una explicación para este detalle.",
    "fuente": "sin",
-   "teoria": "Parece piso firme, pero es la orilla. Queda justo donde tocaría pararse para sacar la primera moneda.",
+   "teoria": "Parece piso firme, pero es la orilla. Queda justo donde tocaría pararse para sacar la primera.",
    "sospecha": 2,
    "recorte": [
     0.15,
@@ -585,7 +629,37 @@
     "camino",
     "capitolio"
    ],
-   "texto": "Las monedas van de grande a chiquita, desde tus pies hasta el Capitolio."
+   "texto": "Las criptomonedas van de grande a chiquita, desde tus pies hasta el Capitolio."
+  },
+  {
+   "id": "cabeza",
+   "nombre": "Al derecho y al revés",
+   "ids": [
+    "bitcoin",
+    "cortado",
+    "frase"
+   ],
+   "texto": "El Bitcoin sale dos veces: uno al derecho y otro de cabeza. Esa semana marcó récord. Al final de 2026 había perdido más de la mitad."
+  },
+  {
+   "id": "pasos",
+   "nombre": "Arriba, a medias y abajo",
+   "ids": [
+    "bitcoin",
+    "entrando",
+    "hundida"
+   ],
+   "texto": "Una está seca, a otra le entró el agua y la tercera ya quedó debajo."
+  },
+  {
+   "id": "dolar",
+   "nombre": "El dólar escondido",
+   "ids": [
+    "triangulo",
+    "dolar",
+    "economia"
+   ],
+   "texto": "No hay ningún signo de dólar. Lo que hay es un triángulo como el del billete y un titular sobre la economía en rojo."
   },
   {
    "id": "falta",
@@ -593,10 +667,9 @@
    "ids": [
     "dolar",
     "hundida",
-    "nadie",
-    "cortado"
+    "nadie"
    ],
-   "texto": "Falta la moneda del dólar, falta el nombre de la que se hundió y faltan los invitados. El otro Bitcoin sale cortado."
+   "texto": "Falta la criptomoneda del dólar, falta el nombre de la que se hundió y faltan los invitados."
   },
   {
    "id": "traido",
@@ -616,7 +689,7 @@
     "libertad",
     "flota"
    ],
-   "texto": "Está en el primer titular y en la punta de la cúpula. Las monedas se quedaron abajo, en el agua."
+   "texto": "Está en el primer titular y en la punta de la cúpula. Las criptomonedas se quedaron abajo, en el agua."
   }
  ],
  "teoria": [
@@ -625,12 +698,12 @@
    "Es el Capitolio, pero con árboles de otra parte. El pantano no estaba ahí: llegó."
   ],
   [
-   "El camino",
-   "Las monedas hacen una fila desde adelante hasta el edificio. En esos mismos días el Senado movió la ley de las monedas que copian el dólar."
+   "Las criptomonedas",
+   "El Bitcoin sale al derecho y también de cabeza. El Ethereum quedó acostado. A una le entró el agua y otra ya está debajo. Las demás hacen una fila hasta el edificio, justo cuando el Senado movía la ley de las que copian el dólar."
   ],
   [
    "Lo que falta",
-   "No están los invitados de la cena, ni la moneda del presidente, ni la del dólar. Lo más importante de la semana quedó por fuera del dibujo."
+   "No están los invitados de la cena, ni la criptomoneda del presidente, ni la del dólar. Lo más importante de la semana quedó por fuera del dibujo."
   ],
   [
    "El mensaje",
@@ -655,8 +728,9 @@
   ]
  ],
  "otra_cara": [
-  "Para ser justos: aquí no había mucho misterio. La cena, la moneda del presidente y los negocios de su familia salieron en todos los periódicos. La revista solo los dibujó.",
+  "Para ser justos: aquí no había mucho misterio. La cena, la criptomoneda del presidente y los negocios de su familia salieron en todos los periódicos. La revista solo los dibujó.",
   "El gobierno de Trump dijo que no había ningún conflicto de interés y que el presidente cumple todas las leyes sobre ese tema.",
+  "Cuando se riegan varias monedas, cada una cae como quiera: que un Bitcoin quede de cabeza puede ser casualidad. Y el triángulo no lo pusieron solo en el grande. Sale igual en el otro Bitcoin, así que lo más seguro es que venga con el diseño.",
   "Que el precio bajara más de un año después no prueba que fuera por lo que decía el artículo. Un precio se mueve por muchas cosas.",
   "Lo de que Washington se construyó sobre un pantano es más leyenda que verdad. Los árboles y el musgo son los de un pantano de película, y para eso los habrían puesto. La portada la hizo el estudio de Peter Crowther, en Londres."
  ],
@@ -704,6 +778,14 @@
   [
    "USD1 y el negocio con Binance",
    "https://www.pymnts.com/cryptocurrency/2025/trump-family-stablecoin-used-for-mgxs-2-billion-binance-investment/"
+  ],
+  [
+   "Las monedas de recuerdo de Bitcoin",
+   "https://www.coindesk.com/review-ravenbit-keeps-physical-bitcoin-meme-alive/"
+  ],
+  [
+   "La pirámide del billete de un dólar",
+   "https://www.cbsnews.com/news/great-seal-of-us-mysteries-revealed"
   ],
   [
    "La reserva de Bitcoin",

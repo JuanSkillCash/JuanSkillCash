@@ -42,6 +42,8 @@ La tarjeta de una Navidad dice "Navidad · Vale por dos semanas" (pedido de Juan
 
 ## Reglas de los textos
 
+- **Llamar las cosas por lo que son** (24-dic-2026): la portada del pantano decía "monedas de oro" y Juan lo corrigió: lo que flota son CRIPTOMONEDAS (Bitcoin y Ethereum). El color no es el
+  objeto. En una portada con monedas: enderezar y girar cada una (vienen en perspectiva), decir cuál es, en qué posición quedó (de cabeza, acostada, hundida) y, si no se reconoce, decirlo.
 - Tres capas SIEMPRE separadas: lo que se ve (solo hechos), la explicación oficial y la teoría. `fuente`: `titular` = lo dice la portada;
   `revista` = lo contó la propia revista por fuera de la portada (una entrevista, su cuenta de X); `probable` = hay un artículo de esa edición que encaja; `sin` = no se encontró (y se dice así, no se inventa).
 - **Fuentes que no se enlazan**: páginas que terminan culpando a los judíos ("los Rothschild") o a otra religión. La teoría se puede contar ("una autora de Nueva Zelanda dice…"), sin enlace, y la caja "¿Es de los Rothschild?" aclara de quién es la revista de verdad.
