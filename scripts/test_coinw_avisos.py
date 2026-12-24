@@ -6,6 +6,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(__file__))
 from delistings import coinw as c  # noqa: E402
+from delistings.common import ExchangeBlocked  # noqa: E402
 from newlistings import coinw as n  # noqa: E402
 
 malas = 0
@@ -55,5 +56,21 @@ for titulo, espera in [
     ("CoinW Spot to Debut CWC (CoinW Coin) on December 10, 2026", (["CWC"], "spot")),
 ]:
     t("nuevo: " + titulo[:70], n._extract_tickers(titulo), espera)
+
+
+
+def lee_nuevos(html):
+    n.fetch_html_with_fallback = lambda *a, **k: (html, "prueba")
+    try:
+        return [f.symbol for f in n.fetch()]
+    except ExchangeBlocked:
+        return "falla"
+
+
+MENU = '<a href="/help-center/announcement-center/new-listings/latest-listings">Latest Listings</a>'
+AVISO = MENU + '<a href="/help-center/announcement-center/new-listings/latest-listings/2026-12-23/x/8318"><span>{}</span></a>'
+t("lista con avisos", lee_nuevos(AVISO.format("CoinW to List GRAM and MSTU USDT-Margined Perpetual Contracts")), ["GRAMUSDT", "MSTUUSDT"])
+t("lista vacia (solo el menu) cuenta como falla", lee_nuevos(MENU), "falla")
+t("avisos que no se entienden cuentan como falla", lee_nuevos(AVISO.format("Titulo con otro formato")), "falla")
 
 sys.exit(1 if malas else 0)
