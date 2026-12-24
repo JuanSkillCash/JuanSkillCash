@@ -70,6 +70,9 @@ def main():
 
     reales = {(f["source_url"], s) for s, v in por_moneda.items() for f in v}
     falsos = collections.Counter((a["exchange"], a["created_at"][:10], a["symbol"]) for a in avisos if a["symbol"].upper() in por_moneda and (a["source_url"], a["symbol"].upper()) not in reales)
+    for a in sorted(avisos, key=lambda a: a["created_at"]):
+        f = next((f for f in por_moneda.get(a["symbol"].upper(), []) if f["source_url"] == a["source_url"]), {})
+        print(f"  aviso {a['created_at'][:16]}: {a['symbol']} en {a['exchange']} | anunciado {str(f.get('announced_at'))[:10]} | retiro {str(f.get('delist_at'))[:10]} | {a['title'][:80]}")
     print("avisos por mes:", dict(sorted(collections.Counter(a["created_at"][:7] for a in avisos).items())), "| de monedas que ya no sigue nadie:", sum(a["symbol"].upper() not in por_moneda for a in avisos))
     print(f"avisos mandados que ya no corresponden a ningun retiro guardado: {sum(falsos.values())}")
     for k, n in sorted(falsos.items()):
