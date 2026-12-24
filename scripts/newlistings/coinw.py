@@ -11,12 +11,15 @@ from datetime import datetime, timezone
 
 from bs4 import BeautifulSoup
 
-from .common import Row, STOCK_TICKERS, classify_asset_class_or_ticker, fetch_html_with_fallback, is_noise, split_run
+from .common import ExchangeBlocked, Row, STOCK_TICKERS, classify_asset_class_or_ticker, fetch_html_with_fallback, is_noise, split_run
 
 log = logging.getLogger("newlistings.coinw")
 
 EXCHANGE = "coinw"
 LIST_URL = "https://www.coinw.com/help-center/announcement-center/new-listings/latest-listings"
+
+# .../latest-listings/2026-12-23/titulo/8318. Sin el "2" tambien vale el enlace del menu, que sale antes que los avisos
+LINK_SEL = 'a[href*="/latest-listings/2"]'
 
 _HREF_DATE_RE = re.compile(r"/latest-listings/(\d{4})-(\d{2})-(\d{2})/")
 _FUTURES_LAUNCH_RE = re.compile(
@@ -72,15 +75,15 @@ def _extract_tickers(title: str) -> tuple[list[str], str]:
 
 def fetch(max_pages: int = 1) -> list[Row]:
     html, method = fetch_html_with_fallback(
-        LIST_URL, validate=lambda h: "latest-listings" in h, wait_selector='a[href*="latest-listings"]',
+        LIST_URL, validate=lambda h: "/latest-listings/2" in h, wait_selector=LINK_SEL,
     )
     log.info(f"[coinw] metodo usado: {method}")
 
     soup = BeautifulSoup(html, "html.parser")
-    links = [a for a in soup.select('a[href*="/latest-listings/"]') if a.get("href", "").count("/") > 5]
+    links = soup.select(LINK_SEL)
     if not links:
-        log.warning("[coinw] no se encontro ningun link de articulo")
-        return []
+        # vacio = no se pudo leer (la pagina siempre trae avisos): asi cuenta como falla y el vigilante avisa si sigue
+        raise ExchangeBlocked("[coinw] no salio ningun aviso en /latest-listings")
 
     rows: list[Row] = []
     seen_urls = set()
@@ -117,5 +120,7 @@ def fetch(max_pages: int = 1) -> list[Row]:
                 announced_at=announced_at, market=market,
             ))
 
+    if not rows:
+        raise ExchangeBlocked(f"[coinw] hay {len(links)} enlaces de avisos y no se entendio ninguno")
     log.info(f"[coinw] {len(rows)} filas")
     return rows
