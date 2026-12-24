@@ -1,4 +1,7 @@
-# Mensajes Ocultos (portadas de The Economist)
+# Portadas de The Economist
+
+Hasta el 24-dic-2026 se llamaba "Mensajes Ocultos". Juan quería ponerle solo "The Economist", pero es una marca registrada y parecería que la herramienta es de ellos: por eso
+lleva "Portadas de" y abajo sigue el aviso de que SkillCash no tiene relación con la revista (`.pt-pie`). No quitar ninguna de las dos cosas. En el menú lateral dice "Portadas The Economist" porque con el "de" no cabe.
 
 Pedido de Juan (23-dic-2026): analizar la portada semanal y la anual con teoría de conspiración, pista por pista, de forma dinámica. Vive en
 Comunidad (menú lateral), página `/herramientas/portadas`. Es pública.

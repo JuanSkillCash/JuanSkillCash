@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Mensajes Ocultos: hace la miniatura (mini.webp) de cada portada que no la tenga, o cuya portada sea mas nueva.
+"""Portadas de The Economist: hace la miniatura (mini.webp) de cada portada que no la tenga, o cuya portada sea mas nueva.
 La usan los montones del estante y la fila de portadas. Correrlo despues de sumar o cambiar una portada. Necesita Pillow."""
 import pathlib
 from PIL import Image

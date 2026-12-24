@@ -1,4 +1,4 @@
-/* "Mensajes Ocultos" (/herramientas/portadas): cada portada es una investigacion que se recorre. Se carga solo al abrir la pagina
+/* "Portadas de The Economist" (/herramientas/portadas): cada portada es una investigacion que se recorre. Se carga solo al abrir la pagina
    (29f-portadas.js). Aqui NO hay textos de ninguna portada: todo sale de assets/portadas/indice.json y <fecha>/datos.json.
    Zonas: [centro x, centro y, radio x, radio y] como fraccion de la imagen (0 a 1). Ver docs/portadas.md */
 (function(){

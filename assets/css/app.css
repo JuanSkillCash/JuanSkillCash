@@ -4781,6 +4781,7 @@ body :where(*):not(.hero-mascot-title, .hero-mascot-title *){ text-shadow:none !
   border:1px solid transparent;transition:background-color .2s ease,border-color .2s ease,color .2s ease;
 }
 .sb-item-section .sb-item-label{font-size:13.5px !important;font-weight:500 !important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.sb-item-section[data-sb-open-category="portadas"] .sb-item-label{padding-right:0} /* es el nombre mas largo del menu: sin esto sale cortado */
 .sb-cat-label:not([data-category^="__"]):not([data-category="eventos"]):hover,
 .sb-item-section:hover{background:color-mix(in srgb, var(--sb-glow) 8%, transparent) !important;border-color:color-mix(in srgb, var(--sb-glow) 14%, transparent)}
 .sb-cat-label:not([data-category^="__"]):not([data-category="eventos"]):hover .sb-line-icon,

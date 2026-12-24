@@ -1,4 +1,4 @@
--- Comentarios de "Mensajes Ocultos" (/herramientas/portadas). Pedido de Juan, 23-dic-2026.
+-- Comentarios de "Portadas de The Economist" (/herramientas/portadas). Pedido de Juan, 23-dic-2026.
 --
 -- * Cualquiera los lee; para escribir hay que tener cuenta. Cada comentario es de una portada y, si se quiere, de una pista.
 -- * El nombre lo pone la base de datos desde el perfil (nadie puede firmar con el nombre de otro) y la pagina nunca recibe

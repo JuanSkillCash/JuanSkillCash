@@ -1,4 +1,4 @@
-/* "Mensajes Ocultos" (/herramientas/portadas). Se baja solo al abrir la pagina (29f-portadas.js). Materiales del sitio: placa
+/* "Portadas de The Economist" (/herramientas/portadas). Se baja solo al abrir la pagina (29f-portadas.js). Materiales del sitio: placa
    .skc-plate + cajas --caja; colores siempre del tema. El rojo aqui SI significa algo: es el marcador y el hilo de la investigacion. */
 #skcPortadas{--pt-caja:var(--caja,var(--card));--pt-borde:color-mix(in srgb,var(--accent) 26%,transparent);color:var(--white)}
 #skcPortadas .skc-plate{margin-bottom:18px}
