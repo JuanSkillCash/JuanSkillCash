@@ -1,0 +1,784 @@
+{
+ "id": "2021-05-08",
+ "titulo": "La moneda con ojo",
+ "edicion": "Edición semanal",
+ "fecha": "8 al 14 de mayo de 2021",
+ "imagen": "/assets/portadas/2021-05-08/portada.webp",
+ "ancho": 1096,
+ "alto": 1441,
+ "entrada": "Una moneda con una G en el centro, un banco a un lado y el ojo de la pirámide al otro. Es el dinero digital de los gobiernos. Estados Unidos ya lo prohibió. Europa acaba de llegar a un acuerdo para tener el suyo.",
+ "pistas": [
+  {
+   "id": "ojo",
+   "nombre": "El ojo que todo lo ve",
+   "zona": [
+    0.7299,
+    0.6225,
+    0.0493,
+    0.0375
+   ],
+   "ve": "A la derecha, dentro de un cuadrito, hay una pirámide con un ojo en la punta.",
+   "oficial": "Es el mismo dibujo del billete de un dólar. Y el artículo sí habla de vigilancia: avisa que estas monedas podrían servirle al Estado para controlar a la gente, con multas al instante por portarse mal.",
+   "fuente": "probable",
+   "redes": "Fue lo que más se comentó. Un canal grande de Telegram mandó la portada señalando el ojo y la frase de abajo.",
+   "teoria": "En casi todas las portadas toca buscar el ojo con lupa. Aquí lo pusieron a la vista. En el billete de un dólar el ojo es pura tinta y no ve nada. En una moneda digital sí podría ver: quién pagó, a quién, cuánto y a qué hora.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.7299,
+    0.5732
+   ],
+   "recorte": [
+    0.7299,
+    0.6225,
+    0.0684
+   ]
+  },
+  {
+   "id": "banco",
+   "nombre": "El banco del otro lado",
+   "zona": [
+    0.2701,
+    0.6225,
+    0.0493,
+    0.0375
+   ],
+   "ve": "A la izquierda, en otro cuadrito igual, hay un edificio con columnas y techo de triángulo.",
+   "oficial": "Es la forma de siempre de dibujar un banco. Aquí sería el banco central, el que fabrica el dinero de un país.",
+   "fuente": "probable",
+   "teoria": "El banco y el ojo son del mismo tamaño, están a la misma altura y van conectados a la misma letra. Uno hace el dinero y el otro lo mira. Hasta el techo del banco es un triángulo, igual que la pirámide de enfrente.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.2701,
+    0.5732
+   ],
+   "recorte": [
+    0.2701,
+    0.6225,
+    0.0684
+   ]
+  },
+  {
+   "id": "letraG",
+   "nombre": "La B se volvió G",
+   "zona": [
+    0.5009,
+    0.6246,
+    0.1551,
+    0.1513
+   ],
+   "ve": "En el centro hay una G enorme, justo donde una moneda de Bitcoin lleva la B.",
+   "oficial": "Es la G de gobierno. En el borde lo dice completo: moneda digital emitida por el gobierno.",
+   "fuente": "titular",
+   "teoria": "La G también es la letra de los masones. En muchos países la llevan en el centro de su símbolo, entre la escuadra y el compás, por Dios («God») y por la geometría. Una G en la mitad y un ojo en una pirámide al lado: las dos figuras de las que más se habla cuando se habla de ellos, juntas en una sola moneda.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.4015,
+    0.576
+   ],
+   "recorte": [
+    0.5009,
+    0.6246,
+    0.1734
+   ]
+  },
+  {
+   "id": "rayas",
+   "nombre": "El disfraz",
+   "zona": [
+    0.5009,
+    0.4941,
+    0.062,
+    0.0278
+   ],
+   "ve": "La G tiene dos rayas arriba y dos abajo, como el símbolo del Bitcoin.",
+   "oficial": "Una G normal no lleva rayas. Es una moneda de Bitcoin con otra letra.",
+   "fuente": "probable",
+   "teoria": "El Bitcoin nació para que el dinero no dependiera de ningún gobierno. Esta moneda se puso su ropa: el mismo círculo, las mismas rayas, los mismos circuitos. Solo le cambiaron la letra. Y la letra era lo único que decía quién manda.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.5338,
+    0.4983
+   ],
+   "recorte": [
+    0.5009,
+    0.5031,
+    0.0867
+   ]
+  },
+  {
+   "id": "lema",
+   "nombre": "En la tecnología confiamos",
+   "zona": [
+    0.5009,
+    0.8237,
+    0.219,
+    0.0527
+   ],
+   "ve": "En el borde de abajo dice «In Tech We Trust»: en la tecnología confiamos.",
+   "oficial": "Es un juego con «In God We Trust», en Dios confiamos, la frase de los billetes de dólar.",
+   "fuente": "probable",
+   "teoria": "En octubre de 2015 la revista ya había dibujado una moneda con esta frase cambiada: «In Blockchain We Trust». Primero quitaron a Dios. Después quitaron la cadena de bloques. Quedó solo «la tecnología», sin decir cuál ni de quién.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.26,
+    0.8362
+   ],
+   "recorte": [
+    0.5009,
+    0.8258,
+    0.1369
+   ]
+  },
+  {
+   "id": "emitida",
+   "nombre": "Como el uniforme de un soldado",
+   "zona": [
+    0.3558,
+    0.4858,
+    0.187,
+    0.1166
+   ],
+   "ve": "En el borde de arriba dice «Government Issue Digital Currency»: moneda digital emitida por el gobierno.",
+   "oficial": "Es lo que son: dinero digital que hace el banco central de un país.",
+   "fuente": "titular",
+   "teoria": "A los soldados de Estados Unidos les dicen «GI», y la mayoría lo entiende como «Government Issue»: cosa entregada por el gobierno. El uniforme y las botas te los dan, te dicen cómo usarlos y te los pueden pedir de vuelta. Esa misma frase quedó grabada en el borde de este dinero.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.2737,
+    0.4094
+   ],
+   "recorte": [
+    0.4015,
+    0.4233,
+    0.0867
+   ]
+  },
+  {
+   "id": "siete",
+   "nombre": "Siete cables",
+   "zona": [
+    0.3312,
+    0.6211,
+    0.0274,
+    0.0375
+   ],
+   "ve": "Entre el banco y la G hay siete cables. Ni uno más.",
+   "oficial": "No encontramos una explicación para este detalle.",
+   "fuente": "sin",
+   "teoria": "Siete son los países del G7. Cinco meses después de esta portada, sus ministros de Hacienda y sus bancos centrales publicaron juntos las reglas que debían cumplir estas monedas. Un banco, siete cables y una G.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.3312,
+    0.6697
+   ],
+   "recorte": [
+    0.3312,
+    0.6211,
+    0.0529
+   ]
+  },
+  {
+   "id": "cables",
+   "nombre": "El ojo está conectado",
+   "zona": [
+    0.6734,
+    0.6176,
+    0.031,
+    0.0416
+   ],
+   "ve": "Varios cables le dan la vuelta a la G y terminan en el cuadrito del ojo.",
+   "oficial": "No encontramos una explicación para este detalle.",
+   "fuente": "sin",
+   "teoria": "El ojo no está de adorno: en un circuito, lo que está conectado trabaja. Con un billete, nadie sabe en qué te lo gastaste. En una moneda como esta, cada pago podría dejar un rastro, y en el dibujo ya se ve a dónde llegaría.",
+   "sospecha": 4,
+   "clave": true,
+   "punto": [
+    0.6734,
+    0.6662
+   ],
+   "recorte": [
+    0.6797,
+    0.6176,
+    0.0566
+   ]
+  },
+  {
+   "id": "chip",
+   "nombre": "El corazón es un chip",
+   "zona": [
+    0.5246,
+    0.594,
+    0.0274,
+    0.018
+   ],
+   "ve": "Adentro de la G hay un chip dorado, parecido al de una tarjeta de banco. Es lo que más brilla en el centro.",
+   "oficial": "No encontramos una explicación para este detalle.",
+   "fuente": "sin",
+   "teoria": "El corazón de esta moneda es un chip, y un chip obedece al que lo programa. La misma revista lo escribió: el dinero que solo es digital se puede programar para limitar en qué se usa. Hoy tú decides en qué gastas tu plata. Con esto, alguien más podría opinar.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.5246,
+    0.5649
+   ],
+   "recorte": [
+    0.5246,
+    0.594,
+    0.0438
+   ]
+  },
+  {
+   "id": "cortados",
+   "nombre": "Caminos sin salida",
+   "zona": [
+    0.6624,
+    0.687,
+    0.0292,
+    0.0319
+   ],
+   "ve": "En varias partes hay líneas que arrancan y se acaban de golpe, sin llegar a ningún lado.",
+   "oficial": "No encontramos una explicación para este detalle.",
+   "fuente": "sin",
+   "teoria": "Si las líneas son el dinero moviéndose, hay pagos que no llegan. A un billete nadie lo puede parar en la mitad del camino. A una moneda como esta, el que maneja el circuito sí podría. En el dibujo ya hay varios caminos cerrados.",
+   "sospecha": 4,
+   "punto": [
+    0.6642,
+    0.7203
+   ],
+   "recorte": [
+    0.6624,
+    0.687,
+    0.0474
+   ]
+  },
+  {
+   "id": "sinpais",
+   "nombre": "No dice de dónde es",
+   "zona": [
+    0.7555,
+    0.5378,
+    0.0566,
+    0.0867
+   ],
+   "ve": "La moneda no tiene país, ni año, ni número. No dice de dónde es ni cuánto vale.",
+   "oficial": "No encontramos una explicación para este detalle.",
+   "fuente": "sin",
+   "teoria": "Toda moneda lleva esas tres cosas. A esta le faltan todas. Puede ser porque la portada habla de muchos países a la vez. O puede ser la idea vieja de enero de 1988, cuando la misma revista dibujó un ave fénix y anunció una sola moneda para el mundo entero.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.8257,
+    0.4997
+   ],
+   "recorte": [
+    0.7555,
+    0.5378,
+    0.0776
+   ]
+  },
+  {
+   "id": "fecha",
+   "nombre": "Treinta y tres años",
+   "zona": [
+    0.5666,
+    0.1881,
+    0.062,
+    0.0104
+   ],
+   "ve": "La edición es del 8 al 14 de mayo de 2021.",
+   "oficial": "No encontramos una explicación para este detalle.",
+   "fuente": "sin",
+   "redes": "Varias páginas en inglés unen las dos portadas y hablan de un plan de 33 años. Es una cuenta entre dos fechas, no una prueba.",
+   "teoria": "De enero de 1988, la portada del ave fénix y la moneda mundial, a mayo de 2021 van 33 años. El 33 es el grado más alto y más famoso de los masones. Primero el anuncio y 33 años después la moneda, con su G y con su ojo.",
+   "mercado": "El 13 de mayo, dentro de esta edición, el Bitcoin bajó de 50.000 dólares: Tesla acababa de anunciar que ya no lo recibía. El 19 alcanzó a tocar los 30.000.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.6715,
+    0.1901
+   ],
+   "recorte": [
+    0.5666,
+    0.1881,
+    0.0684
+   ]
+  },
+  {
+   "id": "subtitulo",
+   "nombre": "Ya no dice «podría»",
+   "zona": [
+    0.4991,
+    0.3435,
+    0.4361,
+    0.0208
+   ],
+   "ve": "Debajo dice: «Las monedas digitales que van a transformar las finanzas».",
+   "oficial": "El artículo les ve ventajas, como llegarles a los 1.700 millones de personas que no tienen banco. También les ve peligros, como el control del Estado.",
+   "fuente": "titular",
+   "teoria": "En 2015 la revista escribió que la tecnología del Bitcoin «podría» cambiar el mundo. Aquí ya no duda: estas «van a» transformar las finanzas. Para la moneda sin dueño, un quizás. Para la que sí tiene dueño, un hecho.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.0456,
+    0.3435
+   ],
+   "recorte": [
+    0.5839,
+    0.3435,
+    0.1095
+   ]
+  },
+  {
+   "id": "estafas",
+   "nombre": "El rescate en Bitcoin",
+   "zona": [
+    0.7089,
+    0.0881,
+    0.2117,
+    0.0139
+   ],
+   "ve": "El segundo titular dice «Spam, scam: organised crime online»: correo basura, estafas y crimen organizado en internet.",
+   "oficial": "Es otro artículo de la edición, sobre los delincuentes que trabajan por internet.",
+   "fuente": "titular",
+   "teoria": "En esos días unos hackers habían dejado parado un tubo de gasolina enorme en Estados Unidos. El 8 de mayo, el primer día de esta edición, la empresa les pagó 75 bitcoins. Un mes después el gobierno recuperó 63,7 siguiéndoles el rastro en la cadena. El Bitcoin tampoco es tan invisible como dicen.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.9626,
+    0.0847
+   ],
+   "recorte": [
+    0.6296,
+    0.0881,
+    0.1049
+   ]
+  },
+  {
+   "id": "somalilandia",
+   "nombre": "Lo que se cumplió callado",
+   "zona": [
+    0.6734,
+    0.1541,
+    0.1752,
+    0.0139
+   ],
+   "ve": "El cuarto titular dice «Time to recognise Somaliland»: es hora de reconocer a Somalilandia.",
+   "oficial": "Es un territorio de África que se separó de Somalia y que ningún país reconocía.",
+   "fuente": "titular",
+   "teoria": "El 26 de diciembre de 2025, Israel fue el primer país en reconocerlo. La portada lo había pedido cuatro años y medio antes, en letra pequeña, mientras todo el mundo miraba la moneda. A veces lo importante no es lo que ponen grande.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.8796,
+    0.1541
+   ],
+   "recorte": [
+    0.6569,
+    0.1541,
+    0.1049
+   ]
+  },
+  {
+   "id": "logo",
+   "nombre": "La maldición, a medias",
+   "zona": [
+    0.2692,
+    0.1207,
+    0.2208,
+    0.084
+   ],
+   "ve": "El logo rojo de la revista.",
+   "oficial": "Es el logo de siempre.",
+   "fuente": "titular",
+   "teoria": "Dicen que lo que sale en esta portada termina pasando al revés. Con esta pasó a medias. Estados Unidos prohibió el dólar digital: Trump con una orden en enero de 2025 y luego una ley, en julio de 2026, que va hasta finales de 2030. Europa hizo lo contrario: el 10 de diciembre de 2026 llegó a un acuerdo para crear el euro digital.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.0867,
+    0.0638
+   ],
+   "recorte": [
+    0.2692,
+    0.1207,
+    0.1186
+   ]
+  },
+  {
+   "id": "titulo",
+   "nombre": "Una palabra nueva",
+   "zona": [
+    0.5009,
+    0.2776,
+    0.2901,
+    0.05
+   ],
+   "ve": "El título es una sola palabra: «Govcoins», monedas del gobierno.",
+   "oficial": "La revista juntó «government» y «coins» para hablar del dinero digital de los bancos centrales.",
+   "fuente": "titular",
+   "teoria": "El nombre serio es largo: monedas digitales de banco central. Suena a trámite. «Govcoins» suena a Bitcoin, a algo nuevo que dan ganas de comprar. Cambiarle el nombre a una cosa es la forma más fácil de quitarle el miedo a la gente.",
+   "sospecha": 4,
+   "punto": [
+    0.1962,
+    0.2776
+   ],
+   "recorte": [
+    0.5009,
+    0.2776,
+    0.1186
+   ]
+  },
+  {
+   "id": "vacia",
+   "nombre": "La letra está hundida",
+   "zona": [
+    0.406,
+    0.6836,
+    0.0502,
+    0.052
+   ],
+   "ve": "La G no brilla ni sale hacia afuera. Es oscura, casi negra, como un hueco.",
+   "oficial": "No encontramos una explicación para este detalle.",
+   "fuente": "sin",
+   "teoria": "En la moneda de Bitcoin que la revista dibujó en 2015, la B sale hacia afuera y brilla. Aquí es al revés. Todo lo que está alrededor tiene luz, y el centro, donde va el gobierno, es lo único que no se deja ver.",
+   "sospecha": 4,
+   "recorte": [
+    0.406,
+    0.6836,
+    0.073
+   ]
+  },
+  {
+   "id": "laberinto",
+   "nombre": "El laberinto",
+   "zona": [
+    0.3285,
+    0.517,
+    0.0748,
+    0.059
+   ],
+   "ve": "Decenas de líneas finas le dan la vuelta a la letra, una dentro de la otra.",
+   "oficial": "Son las pistas de un circuito electrónico. Muchos dibujos del Bitcoin las llevan.",
+   "fuente": "probable",
+   "teoria": "De lejos no parece un circuito: parece un laberinto visto desde arriba, con la G en el centro. De un laberinto se sale buscando la orilla. Aquí la orilla es un borde cerrado donde dice «gobierno».",
+   "sospecha": 3,
+   "recorte": [
+    0.3376,
+    0.517,
+    0.0821
+   ]
+  },
+  {
+   "id": "color",
+   "nombre": "De dorado a morado",
+   "zona": [
+    0.7372,
+    0.7529,
+    0.0566,
+    0.0659
+   ],
+   "ve": "Arriba la moneda es dorada. Hacia abajo se va poniendo roja y termina morada.",
+   "oficial": "No encontramos una explicación para este detalle.",
+   "fuente": "sin",
+   "teoria": "Lo dorado es el color de las monedas de toda la vida. El morado fue durante siglos el color del poder: en Roma llegó a estar prohibido para todos, menos para el emperador. La moneda empieza pareciéndose al dinero y termina del color del que manda.",
+   "sospecha": 4,
+   "recorte": [
+    0.7527,
+    0.7495,
+    0.0821
+   ]
+  },
+  {
+   "id": "buffett",
+   "nombre": "El que tenía que soltar",
+   "zona": [
+    0.6971,
+    0.1214,
+    0.1989,
+    0.0139
+   ],
+   "ve": "El tercer titular dice «Why Warren Buffett should let go»: por qué Warren Buffett debería soltar.",
+   "oficial": "Buffett tenía 90 años y seguía mandando en su empresa.",
+   "fuente": "titular",
+   "teoria": "Una semana antes, su socio Charlie Munger había dicho que el Bitcoin era asqueroso y que iba contra los intereses de la civilización. La revista le pide al viejo que suelte, justo al lado de la moneda nueva. Soltó, pero cuatro años y medio después: dejó el cargo al empezar 2026.",
+   "sospecha": 4,
+   "punto": [
+    0.9252,
+    0.1249
+   ],
+   "recorte": [
+    0.6387,
+    0.1214,
+    0.1049
+   ]
+  },
+  {
+   "id": "creadores",
+   "nombre": "Cinco días tarde",
+   "zona": [
+    0.6651,
+    0.0548,
+    0.1679,
+    0.0139
+   ],
+   "ve": "El primer titular dice «Rise of the creator economy»: el auge de los creadores.",
+   "oficial": "Habla de la gente que vive de lo que publica en internet.",
+   "fuente": "titular",
+   "teoria": "En marzo se había vendido un dibujo digital, un NFT, por 69 millones de dólares. El 3 de mayo las ventas de NFT llegaron a un pico. Cinco días después salió este titular. Un mes más tarde, las ventas habían caído 90 %. Luego volvieron a subir, y volvieron a caer.",
+   "mercado": "Cuando algo ya está en todas las portadas, casi siempre hay alguien que entró mucho antes y está buscando a quién venderle.",
+   "sospecha": 4,
+   "punto": [
+    0.8485,
+    0.0548
+   ],
+   "recorte": [
+    0.6296,
+    0.0548,
+    0.1049
+   ]
+  },
+  {
+   "id": "nadie",
+   "nombre": "No tiene sombra",
+   "zona": [
+    0.8531,
+    0.6662,
+    0.0867,
+    0.1041
+   ],
+   "ve": "La moneda está sola en un fondo blanco. No tiene sombra y nadie la sostiene.",
+   "oficial": "No encontramos una explicación para este detalle.",
+   "fuente": "sin",
+   "teoria": "Lo que no tiene sombra no está en ninguna parte. Una moneda así no se guarda en una alcancía ni debajo del colchón. Existe mientras alguien mantenga prendida la máquina. Y en el dibujo ya sabemos quiénes están conectados.",
+   "sospecha": 4,
+   "recorte": [
+    0.8485,
+    0.6662,
+    0.0867
+   ]
+  }
+ ],
+ "hilos": [
+  {
+   "id": "circuito",
+   "nombre": "El circuito completo",
+   "ids": [
+    "banco",
+    "siete",
+    "letraG",
+    "cables",
+    "ojo"
+   ],
+   "texto": "Sigue el cable. Sale del banco, pasa por la G del gobierno y termina en el ojo."
+  },
+  {
+   "id": "masones",
+   "nombre": "Los símbolos de los masones",
+   "ids": [
+    "fecha",
+    "letraG",
+    "ojo"
+   ],
+   "texto": "El 33, la G y el ojo. Tres figuras que la gente les achaca, en una sola portada."
+  },
+  {
+   "id": "permiso",
+   "nombre": "Dinero con permiso",
+   "ids": [
+    "emitida",
+    "chip",
+    "cortados"
+   ],
+   "texto": "Te lo entregan, lo programan y te pueden cerrar el camino."
+  },
+  {
+   "id": "copia",
+   "nombre": "La copia del Bitcoin",
+   "ids": [
+    "rayas",
+    "titulo",
+    "vacia",
+    "lema"
+   ],
+   "texto": "La misma ropa y un nombre parecido. Lo que cambió fue la letra y a quién hay que creerle."
+  },
+  {
+   "id": "chiquito",
+   "nombre": "Lo que estaba en letra pequeña",
+   "ids": [
+    "somalilandia",
+    "buffett",
+    "estafas"
+   ],
+   "texto": "Un país que reconocieron en 2025, un jefe que se fue en 2026 y un rescate que se pagó ese mismo día."
+  }
+ ],
+ "teoria": [
+  [
+   "Los símbolos",
+   "Una G, un ojo y una pirámide. No están escondidos en una esquina: son la moneda."
+  ],
+  [
+   "El recorrido",
+   "El banco va conectado a la G y la G al ojo. El que hace el dinero y el que lo mira, en el mismo circuito."
+  ],
+  [
+   "Las tres portadas",
+   "En 1988 anunciaron una moneda mundial. En 2015 alabaron la tecnología del Bitcoin. En 2021 le pusieron esa tecnología a la moneda del gobierno."
+  ],
+  [
+   "El mensaje",
+   "La teoría sería esta: el Bitcoin sirvió para acostumbrar a la gente al dinero que no se toca. Cuando ya nadie le tenía miedo, le cambiaron la letra. La B era de nadie. La G sí tiene dueño."
+  ]
+ ],
+ "internet": [
+  [
+   "«Nos lo están mostrando en la cara»",
+   "Teoría",
+   "En Telegram y en X mucha gente compartió la portada por el ojo y por la frase «In Tech We Trust». Dicen que muestran el plan a la vista de todos porque nadie les va a creer a los que lo señalen."
+  ],
+  [
+   "El plan de 33 años",
+   "Teoría",
+   "Unen esta portada con la de enero de 1988, la del ave fénix sobre billetes en llamas. La de 1988 es real y hablaba de una moneda mundial para 2018. Ese año llegó y la moneda no apareció."
+  ],
+  [
+   "«El Bitcoin fue el ensayo»",
+   "Sin pruebas",
+   "La idea es que alguien soltó el Bitcoin para que la gente se acostumbrara al dinero digital, y después cambiárselo por el del gobierno. Nadie ha mostrado una prueba de eso."
+  ],
+  [
+   "«Van a quitar el efectivo»",
+   "Por ahora no",
+   "En el acuerdo de Europa quedó escrito que los negocios tienen que seguir recibiendo efectivo. Lo que sí tendría el euro digital es un tope: se ha hablado de unos 3.000 euros por persona."
+  ],
+  [
+   "¿Es de los Rothschild?",
+   "Ya no",
+   "Varias páginas que hablan de esta portada dicen que la revista es de esa familia. Tenía una parte, cerca del 27 %, y la vendió en marzo de 2026. El dueño más grande es Exor, la empresa de la familia italiana Agnelli. Muchas de esas teorías terminan culpando a los judíos de todo. Eso es odio viejo y aquí no lo ponemos."
+  ]
+ ],
+ "otra_cara": [
+  "El ojo se puede leer al revés: no como una confesión, sino como un aviso. El artículo advertía que estas monedas podrían volverse una forma de vigilar a la gente.",
+  "El ojo y la pirámide están en el sello de Estados Unidos desde 1782 y en el billete de un dólar desde 1935. Los masones empezaron a usar mucho ese ojo años después del sello.",
+  "La G tiene una explicación sencilla, y está escrita en el borde: gobierno.",
+  "Lo que anunciaba el título va despacio. Casi todos los países han estudiado el tema, pero a mediados de 2025 los que la habían lanzado del todo eran tres: Bahamas, Jamaica y Nigeria.",
+  "«GI» al comienzo ni siquiera quería decir «cosa del gobierno». Era la marca de los baldes de hierro galvanizado del ejército."
+ ],
+ "fuentes": [
+  [
+   "Lo que decía el artículo",
+   "https://theweek.com/business/banking/953502/govcoins-everything-you-need-to-know"
+  ],
+  [
+   "Los 1.700 millones y las multas al instante",
+   "https://econ.st/3vLtSn5"
+  ],
+  [
+   "El dinero que se puede programar",
+   "https://blog.irvingwb.com/blog/2021/06/central-bank-digital-currencies.html"
+  ],
+  [
+   "La portada, contada por un columnista",
+   "https://www.arabianbusiness.com/spotlight/463277-whats-the-deal-with-central-bank-digital-currencies"
+  ],
+  [
+   "En Turquía también fue noticia",
+   "https://www.ahaber.com.tr/ekonomi/2021/05/07/the-economistten-dikkat-ceken-kapak-devletlerin-govcoinsi-mi-olacak"
+  ],
+  [
+   "La historia del ojo",
+   "https://en.wikipedia.org/wiki/Eye_of_Providence"
+  ],
+  [
+   "La G de los masones",
+   "https://ilmason.org/our-blog/meaning-letter-g-freemasonry"
+  ],
+  [
+   "Por qué a los soldados les dicen GI",
+   "https://history.com/news/why-are-american-soldiers-called-gis"
+  ],
+  [
+   "Las reglas del G7",
+   "https://gov.uk/government/publications/g7-public-policy-principles-for-retail-central-bank-digital-currencies-and-g7-finance-ministers-and-central-bank-governors-statement-on-central-bank"
+  ],
+  [
+   "Trump prohíbe el dólar digital",
+   "https://www.whitehouse.gov/fact-sheets/2025/01/fact-sheet-executive-order-to-establish-united-states-leadership-in-digital-financial-technology/"
+  ],
+  [
+   "La ley de julio de 2026",
+   "https://www.theblock.co/news/regulation/2026-07-11-housing-bill-cbdc-ban-passed-into-law-without-trump-signature-406548"
+  ],
+  [
+   "El acuerdo del euro digital",
+   "https://brusselssignal.eu/2026/12/eu-agrees-digital-euro-with-holding-cap-and-mandatory-acceptance-for-most-businesses/"
+  ],
+  [
+   "El tope de 3.000 euros",
+   "https://cryptobriefing.com/lagarde-digital-euro-trilogue-deal-close/"
+  ],
+  [
+   "El efectivo sigue siendo obligatorio",
+   "https://www.awarenance.org/digital-euro-en.html"
+  ],
+  [
+   "Los tres países que ya la tienen",
+   "https://www.axios.com/2025/07/03/cbdc-pilots-in-49-countries-crypto"
+  ],
+  [
+   "La portada de 1988",
+   "https://framingbitcoin.com/get-ready-for-a-world-currency-the-economist-foresees-the-birth-of-bitcoin-in-1988/"
+  ],
+  [
+   "Tesla deja de recibir Bitcoin",
+   "https://fortune.com/2021/05/17/elon-musk-twitter-tesla-bitcoin-price/"
+  ],
+  [
+   "El Bitcoin toca 30.000",
+   "https://technode.com/2021/05/21/bitcoin-crashes-on-minor-news-from-china/"
+  ],
+  [
+   "El rescate de 75 bitcoins",
+   "https://www.darkreading.com/attacks-breaches/doj-seizes-$23m-in-bitcoin-paid-to-colonial-pipeline-attackers/d/d-id/1341229"
+  ],
+  [
+   "Lo que recuperó el gobierno",
+   "https://www.justice.gov/archives/opa/pr/department-justice-seizes-23-million-cryptocurrency-paid-ransomware-extortionists-darkside"
+  ],
+  [
+   "Lo que dijo Munger",
+   "https://www.theregister.com/on-prem/2021/05/03/bitcoin-is-disgusting-and-contrary-to-the-interests-of-civilization-says-famed-investor-charlie-munger/279057"
+  ],
+  [
+   "Buffett deja el cargo",
+   "https://www.npr.org/2026/01/01/nx-s1-5661491/warren-buffett-officially-retires-as-berkshire-hathways-ceo"
+  ],
+  [
+   "Israel reconoce a Somalilandia",
+   "https://aljazeera.com/news/2025/12/26/israel-becomes-first-country-to-recognise-somaliland"
+  ],
+  [
+   "El dibujo de 69 millones",
+   "https://www.npr.org/2021/03/11/976141522/beeple-jpg-file-sells-for-69-million-setting-crypto-art-record"
+  ],
+  [
+   "La caída de los NFT",
+   "https://coinmarketcap.com/academy/article/nft-market-down-90-in-the-past-month"
+  ],
+  [
+   "El morado del emperador",
+   "https://www.worldhistory.org/Tyrian_Purple"
+  ],
+  [
+   "Quién compró la parte de los Rothschild",
+   "https://www.axios.com/2026/03/17/economist-sale-rothschild-stephen-smith"
+  ]
+ ]
+}
