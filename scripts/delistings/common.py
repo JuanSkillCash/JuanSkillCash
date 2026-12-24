@@ -41,6 +41,19 @@ class ExchangeBlocked(Exception):
     pass
 
 
+# Gate manda los avisos a medida que salen y Kraken solo entrega los que no estan guardados: su 0 es normal, y sus
+# lectores ya fallan solos si no pudieron leer la lista
+CERO_ES_NORMAL = {"gate", "kraken"}
+
+
+def exige_avisos(exchange: str, rows: list) -> list:
+    """Los demas siempre traen avisos (viejos incluidos): si llega vacio, la pagina cambio o no se dejo leer. Contarlo como
+    falla es lo que hace que el vigilante avise (24-dic-2026; antes salia "OK" con 0)."""
+    if not rows and exchange not in CERO_ES_NORMAL:
+        raise ExchangeBlocked(f"[{exchange}] no llego ningun aviso: su pagina cambio o no se dejo leer")
+    return rows
+
+
 @dataclass
 class Row:
     exchange: str

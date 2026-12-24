@@ -34,8 +34,9 @@ def main():
     simbolos = sorted({w["symbol"].upper() for w in lista})
     for s in simbolos:
         por_moneda[s] = lee("exchange_delistings", select="exchange,symbol,pair_base,delist_at,announced_at,title,source_url,created_at", pair_base=f"eq.{s}")
+    for a in avisos:
+        a["source_url"] = a["source_url"].removesuffix("#" + a["symbol"])
     dados = {(a["user_id"], a["source_url"], a["symbol"].upper()) for a in avisos}
-    tapados = {(a["user_id"], a["source_url"]) for a in avisos}
 
     cuenta, faltan = collections.Counter(), collections.defaultdict(set)
     for w in lista:
@@ -45,8 +46,7 @@ def main():
             cuando = "por venir" if f["delist_at"] and datetime.fromisoformat(f["delist_at"]) >= ahora else \
                 "ultimos 30 dias" if (f["delist_at"] or f["announced_at"] or "") >= (ahora - timedelta(days=30)).isoformat() else "viejo"
             sym = w["symbol"].upper()
-            estado = "avisado" if (w["user_id"], f["source_url"], sym) in dados else \
-                "TAPADO por otra moneda del mismo comunicado" if (w["user_id"], f["source_url"]) in tapados else "SIN AVISO"
+            estado = "avisado" if (w["user_id"], f["source_url"], sym) in dados else "SIN AVISO"
             cuenta[(cuando, estado)] += 1
             if estado != "avisado":
                 faltan[(cuando, estado, f["exchange"], sym, str(f["delist_at"])[:10], str(f["announced_at"])[:10])].add(w["user_id"])

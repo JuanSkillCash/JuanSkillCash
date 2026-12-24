@@ -120,6 +120,12 @@ alrededor de cada publicación oficial EEUU) + un respaldo diario a las 00:30 UT
   aviso (si el título dice "12" y nombra 2, las demás salen del cuerpo) y la API dice si es spot o futuros. Pruebas: `scripts/test_bitget_avisos.py`,
   `scripts/test_coinw_avisos.py`. En Nuevos Listados de CoinW una lista vacía cuenta como falla (24-dic-2026): antes salía
   "OK" con 0 monedas y el vigilante no se enteraba; leer de verdad sin guardar: workflow manual `debug-bitget-body.yml`.
+- **Radares, vacío = falla (24-dic-2026)**: un exchange que llega con 0 avisos cuenta como falla (`exige_avisos` en `delistings/common.py`), así el
+  vigilante se entera. Solo Gate y Kraken pueden dar 0 (`CERO_ES_NORMAL`), porque sus lectores comprueban aparte si leyeron la lista.
+- **La campanita (Mi Lista)**: `scripts/watchlist_notify.py` compara en cada corrida lo que la gente sigue con lo leído Y con los retiros ya guardados que
+  están por venir: si un exchange no se deja leer, el aviso sale igual. Un aviso por persona, comunicado y MONEDA (la moneda va pegada a `source_url`,
+  `...#CAT`). Para comprobar que a nadie le falta uno: workflow `limpia-radares.yml` con «campanita» marcado (`revisa_campanita.py`, solo lee). Pruebas:
+  `scripts/test_radares.py`.
 - **Radares**: BloFin no deja leer su página a los robots; sus futuros (nuevos y retirados) salen de su API oficial y los de spot quedan sin fuente. Kraken: RSS de su blog (`rss/asset-listings.xml`).
 
 ## Eventos y Noticias (Workers de Cloudflare, no pasan por Supabase)

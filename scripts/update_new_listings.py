@@ -25,7 +25,7 @@ from newlistings import (
     bingx, okx, bitget, kucoin, binance, mexc,
     bybit, gate, lbank, pionex, coinw, weex, blofin, bitunix, kraken,
 )
-from newlistings.common import upsert_rows, upsert_scraper_status, ExchangeBlocked, Row
+from newlistings.common import upsert_rows, upsert_scraper_status, exige_avisos, ExchangeBlocked, Row
 from watchlist_notify import notify_watchlist_matches
 
 logging.basicConfig(level=logging.INFO, format="%(levelname)s: %(message)s")
@@ -66,7 +66,7 @@ def main():
     for name, fetcher in FETCHERS.items():
         log.info(f"=== {name} ===")
         try:
-            rows = fetcher()
+            rows = exige_avisos(name, fetcher())
             log.info(f"{name}: {len(rows)} filas")
             all_rows.extend(rows)
             statuses[name] = ("ok", None)

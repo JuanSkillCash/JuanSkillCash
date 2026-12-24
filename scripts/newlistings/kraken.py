@@ -171,4 +171,4 @@ def fetch(max_pages: int = 3) -> list[Row]:
         time.sleep(0.5)
 
     log.info(f"[kraken] {len(rows)} filas")
-    return rows
+    return rows or _fetch_sin_wordpress()

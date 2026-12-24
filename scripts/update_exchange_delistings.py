@@ -24,7 +24,7 @@ from delistings import (
     bitunix, bingx, okx, bitget, kucoin, bybit, binance, gate, mexc, kraken,
     lbank, pionex, coinw, weex, blofin,
 )
-from delistings.common import upsert_rows, upsert_scraper_status, ExchangeBlocked, Row
+from delistings.common import upsert_rows, upsert_scraper_status, exige_avisos, ExchangeBlocked, Row
 from watchlist_notify import notify_watchlist_matches
 
 logging.basicConfig(level=logging.INFO, format="%(levelname)s: %(message)s")
@@ -103,7 +103,7 @@ def main():
 
     for name, fetcher in FETCHERS.items():
         log.info(f"=== {name} ===")
-        rows, error = _run_with_timeout(fetcher, FETCH_TIMEOUT_SECONDS)
+        rows, error = _run_with_timeout(lambda: exige_avisos(name, fetcher()), FETCH_TIMEOUT_SECONDS)
         if error is None:
             log.info(f"{name}: {len(rows)} filas")
             all_rows.extend(rows)
