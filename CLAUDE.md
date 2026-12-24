@@ -126,7 +126,7 @@ nuevo necesita su propia pregunta de sí o no y su interruptor para apagarlo; si
 
 **Mensajes Ocultos (23-dic-2026, pedido de Juan)**: portadas de The Economist analizadas pista por pista (Comunidad, `/herramientas/portadas`, pública).
 Todo lo de una portada vive en `assets/portadas/<fecha>/datos.json`: sumar una NO toca código. Lo que se ve, la explicación oficial y la teoría van
-siempre separados. Antes de sumar o cambiar una, leer docs/portadas.md.
+siempre separados. Montones especiales: Anual, Navidad y Cripto (`tipo` en `indice.json`). Antes de sumar o cambiar una, leer docs/portadas.md.
 
 **Aliados (24-dic-2026, pedido de Juan)**: Bitunix y Zoomex, cada uno en una vitrina con su escena 3D viva (`scripts/aliados3d/` → `assets/js/aliados3d.js`,
 GENERADO). Las campañas de Zoomex viven en `assets/aliados/campanas.json`: sumar o quitar una NO toca código y las vencidas se quitan solas; se ven en su propia página, `/herramientas/campanas`. El muñequito siempre

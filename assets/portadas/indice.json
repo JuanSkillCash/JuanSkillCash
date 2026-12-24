@@ -463,6 +463,15 @@
   "tipo": "navidad"
  },
  {
+  "id": "2021-09-18",
+  "titulo": "Alicia al borde del hueco",
+  "edicion": "Edición semanal",
+  "fecha": "18 al 24 de septiembre de 2021",
+  "imagen": "/assets/portadas/2021-09-18/portada.webp",
+  "pistas": 20,
+  "tipo": "cripto"
+ },
+ {
   "id": "2020-12-19",
   "titulo": "El escape",
   "edicion": "Edición doble de Navidad",

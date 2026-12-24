@@ -6,8 +6,9 @@ const NS = 'http://www.w3.org/2000/svg';
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const ico = d => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>';
 const I = { ant: ico('<path d="m15 5-7 7 7 7"/>'), sig: ico('<path d="m9 5 7 7-7 7"/>'), play: ico('<path d="M8 5v14l11-7z"/>'), pausa: ico('<path d="M9 5v14M15 5v14"/>'),
+  fuera: ico('<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>'),
   todo: ico('<path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/>'), hilo: ico('<circle cx="5" cy="6" r="2"/><circle cx="19" cy="10" r="2"/><circle cx="8" cy="19" r="2"/><path d="m7 6.7 10 2.6M17.4 11.3 9.5 17.6"/>') };
-const FUENTE = { titular: 'Lo dice la portada', probable: 'Probable', sin: 'Sin explicación' };
+const FUENTE = { titular: 'Lo dice la portada', revista: 'Lo contó la revista', probable: 'Probable', sin: 'Sin explicación' };
 const quieto = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const angosto = () => matchMedia('(max-width: 900px)').matches;
 const lee = k => { try{ return JSON.parse(localStorage.getItem(k) || '{}') || {}; }catch(e){ return {}; } };
@@ -22,7 +23,9 @@ const claves = () => D.pistas.filter(p => p.clave);
 
 /* ---------- el estante: un monton de revistas por mes y uno por cada edicion especial (`tipo` en indice.json) ---------- */
 const MES = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
-const ESPECIAL = { anual: ['Anual', '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c3 3 3 14 0 17M12 3.5c-3 3-3 14 0 17"/>'], navidad: ['Navidad', '<path d="M12 3 7 10h3l-4 6h12l-4-6h3zM12 16v5"/>'] };
+const ESPECIAL = { anual: ['Anual', '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c3 3 3 14 0 17M12 3.5c-3 3-3 14 0 17"/>'], navidad: ['Navidad', '<path d="M12 3 7 10h3l-4 6h12l-4-6h3zM12 16v5"/>'],
+  cripto: ['Cripto', '<circle cx="12" cy="12" r="9"/><path d="M9.4 8.2h3.9a1.9 1.9 0 0 1 0 3.8H9.4zM9.4 12h4.4a1.9 1.9 0 0 1 0 3.8H9.4zM11.4 6.4v1.8M11.4 15.8v1.8"/>'] };
+const ARCHIVO = 'https://www.economist.com/weeklyedition/archive'; // todas las portadas, en la pagina de la revista (24-dic-2026, pedido de Juan)
 const corta = f => f.replace(/ de (\p{L}+|\d+)/gu, (m, w) => ' ' + (isNaN(w) ? w.slice(0, 3) : w)); // "31 oct al 6 nov 2026"
 const mini = x => x.imagen.replace('portada.webp', 'mini.webp');
 const cuantas = n => n + (n === 1 ? ' portada' : ' portadas');
@@ -42,12 +45,12 @@ function pintaArchivo(reparte){
   const viejo = c.querySelector('.pt-estante'), corrido = viejo ? viejo.scrollLeft : null, meses = [...new Set(indice.map(mesDe))].filter(m => !ESPECIAL[m]);
   let h = pila('todas') + Object.keys(ESPECIAL).filter(k => enMonton(k).length).map(pila).join(''), ano = '';
   meses.forEach(m => { if(m.slice(0, 4) !== ano){ ano = m.slice(0, 4); h += '<span class="pt-ano">' + ano + '</span>'; } h += pila(m); });
-  c.innerHTML = '<div class="pt-arch-t"><h3 class="pt-h">¿Qué portadas quieres ver?</h3><p class="pt-sub">Cada montón es un mes. Toca uno para abrirlo.</p></div>' +
+  c.innerHTML = '<div class="pt-arch-t"><h3 class="pt-h">¿Qué portadas quieres ver?</h3><p class="pt-sub">Cada montón es un mes. Toca uno para abrirlo.</p><a class="pt-b pt-oficial" href="' + ARCHIVO + '" target="_blank" rel="noopener noreferrer">' + I.fuera + '<span>Archivo oficial de The Economist</span></a></div>' +
     '<div class="pt-riel"><div class="pt-estante" role="group" aria-label="Portadas por mes y ediciones especiales">' + h + '</div>' +
     '<button type="button" class="pt-b pt-corre" data-corre="-1" aria-label="Ver los montones de antes">' + I.ant + '</button><button type="button" class="pt-b pt-corre" data-corre="1" aria-label="Ver más montones">' + I.sig + '</button></div>' +
     '<div class="pt-fila' + (reparte ? ' reparte' : '') + '" role="group" aria-label="' + nombreMonton(monton) + '">' + enMonton(monton).map((x, i) =>
       '<button type="button" class="pt-tapa' + (x.id === D.id ? ' on' : '') + '" aria-current="' + (x.id === D.id) + '" data-portada="' + esc(x.id) + '" style="--i:' + Math.min(i, 8) + '"><img src="' + esc(mini(x)) + '" alt="" loading="lazy" decoding="async"><span><b>' + esc(x.titulo) + '</b><i>' + esc(corta(x.fecha)) + '</i>' +
-      (x.tipo ? '<em>' + esc(x.edicion) + '</em>' : '') + '</span></button>').join('') + '</div>';
+      (x.tipo ? '<em>' + esc(x.edicion === 'Edición semanal' ? ESPECIAL[x.tipo][0] : x.edicion) + '</em>' : '') + '</span></button>').join('') + '</div>';
   const e = c.querySelector('.pt-estante'), p = e.querySelector('.on'), f = c.querySelector('.pt-fila'), t = f.querySelector('.on');
   e.scrollLeft = corrido === null ? Math.max(0, p.offsetLeft - (e.clientWidth - p.offsetWidth) / 2) : corrido;
   if(t) f.scrollLeft = t.offsetLeft - 4;

@@ -3,7 +3,7 @@
 // Los textos y las zonas de cada portada viven en assets/portadas/<fecha>/datos.json. Como sumar una: docs/portadas.md
 const SKC_PORTADA_INICIAL = location.hash.slice(1); // #2026-12-19: el arranque limpia la direccion, se guarda antes
 function skcPortadasEstilo(){
-  const href = '/assets/css/portadas.css?v=3530b538'; // ?v= lo pone build_pages.py
+  const href = '/assets/css/portadas.css?v=ed04175b'; // ?v= lo pone build_pages.py
   if(document.querySelector('link[data-portadas]')) return Promise.resolve();
   return new Promise((ok, mal) => {
     const l = document.createElement('link');
@@ -17,7 +17,7 @@ function skcShowPortadas(){
   const box = document.getElementById('skcPortadas');
   if(!box || box.dataset.lista) return;
   box.innerHTML = '<p class="skc-prog-loading">Abriendo la portada…</p>';
-  Promise.all([skcPortadasEstilo(), loadScriptOnce('/assets/js/portadas.js?v=d68b57b3')]) // ?v= lo pone build_pages.py
+  Promise.all([skcPortadasEstilo(), loadScriptOnce('/assets/js/portadas.js?v=f7dd7ae5')]) // ?v= lo pone build_pages.py
     .then(() => window.skcPortadasPinta(box, SKC_PORTADA_INICIAL))
     .then(() => { box.dataset.lista = '1'; })
     .catch(() => {

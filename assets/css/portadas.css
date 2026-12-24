@@ -75,7 +75,7 @@
 .pt-capa-t em,.pt-caja h4 em{font-style:normal;font-size:12px;font-weight:600;padding:2px 9px;border-radius:99px;border:1px solid var(--pt-borde);color:var(--muted2)}
 .pt-caja h4 em{display:inline-block;margin-left:2px;white-space:nowrap}
 .pt-caja h4 em.es-falso{border-color:var(--red);color:var(--white)}
-.pt-capa-t em.es-titular{border-color:var(--accent);color:var(--white)}
+.pt-capa-t em.es-titular,.pt-capa-t em.es-revista{border-color:var(--accent);color:var(--white)}
 .pt-voto{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
 .pt-voto span{grid-column:1/-1;font-size:14px;font-weight:700}
 .pt-voto button{min-height:44px;border-radius:11px;background:var(--pt-caja);border:1px solid var(--pt-borde)}
@@ -118,6 +118,7 @@
 .pt-archivo{padding:22px 26px 16px}
 .pt-arch-t{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 14px}
 .pt-arch-t .pt-sub{margin:0}
+.pt-oficial{margin-left:auto;text-decoration:none;color:var(--white)}.pt-oficial svg{color:var(--accent)}
 .pt-riel{position:relative}
 .pt-estante{position:relative;display:flex;align-items:flex-end;gap:6px;overflow-x:auto;padding:22px 16px 0;scrollbar-width:none;overscroll-behavior-x:contain}
 .pt-estante::-webkit-scrollbar{display:none}
@@ -197,6 +198,7 @@
 }
 @media(max-width:540px){
   .pt-archivo{padding:18px 14px 10px}
+  .pt-oficial{width:100%;margin:12px 0 4px}
   .pt-pila{width:104px}
   .pt-tapa{flex-basis:216px}
   .pt-b-todo span{display:none}

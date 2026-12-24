@@ -1,0 +1,557 @@
+{
+ "id": "2021-09-18",
+ "titulo": "Alicia al borde del hueco",
+ "edicion": "Edición semanal",
+ "fecha": "18 al 24 de septiembre de 2021",
+ "imagen": "/assets/portadas/2021-09-18/portada.webp",
+ "ancho": 600,
+ "alto": 730,
+ "entrada": "Un cuento para niños con un hueco en la mitad. El Bitcoin, Ethereum y hasta el dólar corren hacia él. Faltaban 53 días para el récord. Después vino un año de caída.",
+ "pistas": [
+  {
+   "id": "hueco",
+   "nombre": "El hueco",
+   "zona": [
+    0.4976,
+    0.8685,
+    0.2617,
+    0.0485
+   ],
+   "ve": "A los pies de Alicia hay un hueco oscuro. El pasto le tapa el borde.",
+   "oficial": "La revista contó que Alicia se asoma al borde de la madriguera, a un mundo nuevo y raro.",
+   "fuente": "revista",
+   "teoria": "Está medio tapado, como una trampa. En el cuento, Alicia se mete detrás del conejo sin pensar cómo va a salir de ahí. Aquí todas las monedas corren hacia el mismo hueco, y nadie muestra el fondo.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.6499,
+    0.8529
+   ],
+   "recorte": [
+    0.3977,
+    0.8631,
+    0.0761
+   ]
+  },
+  {
+   "id": "cae",
+   "nombre": "La que ya cayó",
+   "zona": [
+    0.5081,
+    0.8951,
+    0.0457,
+    0.0329
+   ],
+   "ve": "Una moneda ya va dentro del hueco. Se ven tres rayas blancas, como de velocidad, y el pasto le tapa el símbolo.",
+   "oficial": "No encontramos una explicación para este detalle.",
+   "fuente": "sin",
+   "teoria": "Hay siete monedas y esta es la única que ya no se puede reconocer. La primera en caer no tiene nombre. Ocho meses después se hundió Terra, una moneda que prometía valer siempre un dólar, y arrastró a muchas otras.",
+   "sospecha": 5,
+   "clave": true
+  },
+  {
+   "id": "ethereum",
+   "nombre": "Ethereum va de primera",
+   "zona": [
+    0.5709,
+    0.7942,
+    0.0628,
+    0.0469
+   ],
+   "ve": "La moneda más grande no es Bitcoin: es Ethereum. Va adelante, con los brazos abiertos, justo encima del hueco.",
+   "oficial": "La mayoría de las finanzas descentralizadas funcionaba sobre Ethereum. Es la protagonista del tema.",
+   "fuente": "probable",
+   "teoria": "Es la más grande y la que está más cerca de caer. Esa semana Ethereum valía unos 3.500 dólares. En noviembre pasó de 4.800. En junio de 2022 ya estaba por debajo de 1.000.",
+   "mercado": "El que va de primero en la subida también suele ir de primero en la caída. Antes de entrar mira cuánto puede bajar, no solo cuánto ha subido.",
+   "sospecha": 5,
+   "clave": true
+  },
+  {
+   "id": "bitcoin",
+   "nombre": "El Bitcoin levanta la mano",
+   "zona": [
+    0.4558,
+    0.7559,
+    0.0514,
+    0.0423
+   ],
+   "ve": "El Bitcoin va a un lado, cerca del conejo. Lleva un brazo levantado.",
+   "oficial": "Es la criptomoneda más conocida.",
+   "fuente": "probable",
+   "teoria": "Puede ser un saludo o una despedida. Esa semana valía unos 48.000 dólares. A los 53 días marcó 69.000, su récord de entonces. Un año después del récord estaba por debajo de 16.000.",
+   "mercado": "Cuando un mercado llega a la portada de una revista grande, ya todo el mundo lo conoce. Eso no te dice la fecha del techo, pero sí te dice que no llegaste temprano.",
+   "sospecha": 5,
+   "clave": true
+  },
+  {
+   "id": "reloj",
+   "nombre": "El conejo mira la hora",
+   "zona": [
+    0.334,
+    0.7715,
+    0.0419,
+    0.0282
+   ],
+   "ve": "El conejo tiene un reloj de bolsillo en la mano y lo está mirando.",
+   "oficial": "Es el Conejo Blanco del cuento, el que siempre va tarde.",
+   "fuente": "probable",
+   "teoria": "No mira las monedas ni mira a Alicia: mira la hora. Es el único que parece saber cuánto falta. Contando desde el primer día de esta edición, al Bitcoin le quedaban 53 días de subida.",
+   "sospecha": 5,
+   "clave": true
+  },
+  {
+   "id": "china",
+   "nombre": "¿Quién sigue en China?",
+   "zona": [
+    0.705,
+    0.0939,
+    0.2169,
+    0.0172
+   ],
+   "ve": "El tercer titular dice «Who’s next in China’s crackdown?»: ¿quién sigue en la mano dura de China?",
+   "oficial": "Es uno de los artículos de la edición. China llevaba meses apretando a sus grandes empresas.",
+   "fuente": "titular",
+   "teoria": "La edición va del 18 al 24 de septiembre de 2021. El 24, su último día, China declaró ilegales todas las operaciones con criptomonedas. Preguntaron quién seguía en la portada de las criptomonedas, y la respuesta llegó esa misma semana: las criptomonedas.",
+   "mercado": "El Bitcoin cayó ese día con la noticia, y 47 días después estaba en récord. Una mala noticia no siempre es el final de una subida.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.9496,
+    0.0939
+   ],
+   "recorte": [
+    0.6213,
+    0.0939,
+    0.0951
+   ]
+  },
+  {
+   "id": "gato",
+   "nombre": "El gato que sonríe",
+   "zona": [
+    0.5186,
+    0.4523,
+    0.059,
+    0.0329
+   ],
+   "ve": "Arriba, entre los árboles, hay un gato. La cara se ve, pero el cuerpo casi se borra con el bosque.",
+   "oficial": "Parece el gato de Cheshire, el del cuento, que desaparece y deja solo la sonrisa.",
+   "fuente": "probable",
+   "teoria": "Está arriba de todos y ve el juego completo: la niña, el conejo, las monedas y el hueco. No avisa. Solo sonríe. Hay que buscarlo para encontrarlo, y cuando uno lo ve entiende que estuvo mirando todo el tiempo.",
+   "sospecha": 5,
+   "clave": true,
+   "recorte": [
+    0.5024,
+    0.4523,
+    0.0457
+   ]
+  },
+  {
+   "id": "serpiente",
+   "nombre": "La serpiente",
+   "zona": [
+    0.6632,
+    0.928,
+    0.0837,
+    0.0469
+   ],
+   "ve": "Junto a los zapatos de Alicia hay una serpiente azul. La mitad del cuerpo se sale del dibujo y queda sobre el papel blanco.",
+   "oficial": "No encontramos una explicación. En el cuento, una paloma confunde a Alicia con una serpiente.",
+   "fuente": "sin",
+   "teoria": "Alicia mira las monedas y no lo que tiene al lado del pie. La serpiente es del mismo azul de sus medias, como si quisiera pasar por parte de la ropa. El peligro más cercano no está en el hueco, está afuera.",
+   "sospecha": 5,
+   "clave": true
+  },
+  {
+   "id": "dolar",
+   "nombre": "El dólar también corre",
+   "zona": [
+    0.6708,
+    0.759,
+    0.0533,
+    0.0454
+   ],
+   "ve": "Entre las monedas va una con el signo del dólar.",
+   "oficial": "Puede ser por las criptomonedas que copian el precio del dólar. La revista no lo aclara en la portada.",
+   "fuente": "probable",
+   "teoria": "Todos se fijaron en el Bitcoin y en Ethereum. Pocos se preguntaron qué hacía ahí la moneda de siempre. El dólar va para el mismo hueco que las demás.",
+   "sospecha": 4,
+   "clave": true
+  },
+  {
+   "id": "logo",
+   "nombre": "La revista también cayó",
+   "zona": [
+    0.2626,
+    0.0923,
+    0.2303,
+    0.0947
+   ],
+   "ve": "El logo rojo de la revista, encima de todo.",
+   "oficial": "Un mes después, la revista vendió esta misma portada como NFT, una pieza digital única, por 99,9 ethers: unos 420.000 dólares. Contó que quería entender ese mundo por dentro y que la plata era para su fundación de educación.",
+   "fuente": "revista",
+   "teoria": "Primero avisó de los peligros. Después cobró en Ethereum, la moneda que había dibujado al borde del hueco. Al anunciar la venta escribió que Alicia ahora iba a ser parte de ese mundo. Faltaban unas dos semanas para el récord.",
+   "sospecha": 5,
+   "clave": true,
+   "punto": [
+    0.2626,
+    0.1674
+   ],
+   "recorte": [
+    0.2626,
+    0.0845,
+    0.1189
+   ]
+  },
+  {
+   "id": "banco",
+   "nombre": "El banco de último",
+   "zona": [
+    0.6327,
+    0.6056,
+    0.04,
+    0.0297
+   ],
+   "ve": "La moneda más lejana tiene dibujado un edificio con columnas, como el de un banco.",
+   "oficial": "Las finanzas descentralizadas buscan hacer lo que hace un banco, pero sin banco.",
+   "fuente": "probable",
+   "teoria": "Es la última de la fila. Los bancos llegan de últimos y sin afán, cuando las otras ya están en el borde. En enero de 2024 los grandes de Wall Street recibieron permiso para vender sus propios fondos de Bitcoin.",
+   "sospecha": 4
+  },
+  {
+   "id": "grafica",
+   "nombre": "La que celebra",
+   "zona": [
+    0.6403,
+    0.6839,
+    0.04,
+    0.036
+   ],
+   "ve": "Una moneda tiene una gráfica de barras con una flecha que sube. Lleva los dos brazos arriba.",
+   "oficial": "No encontramos una explicación para este detalle.",
+   "fuente": "sin",
+   "teoria": "La flecha va para arriba y la moneda va cuesta abajo. Celebra como el que levanta las manos en una montaña rusa, justo antes de la bajada.",
+   "mercado": "Una gráfica que solo sube te cuenta lo que ya pasó. No te dice hacia dónde va el camino.",
+   "sospecha": 5
+  },
+  {
+   "id": "porcentaje",
+   "nombre": "La que va de lado",
+   "zona": [
+    0.5642,
+    0.6612,
+    0.0362,
+    0.0282
+   ],
+   "ve": "Una moneda va de lado y casi no se le ve el dibujo. Parece un signo de porcentaje, pero no se alcanza a leer bien.",
+   "oficial": "No encontramos una explicación para este detalle.",
+   "fuente": "sin",
+   "teoria": "En esos días había una aplicación que pagaba cerca del 20 % al año por guardar una moneda llamada UST. Mucha gente solo miró el porcentaje. Aquí la moneda del porcentaje es la que no se deja ver de frente.",
+   "mercado": "Si te ofrecen un interés mucho más alto que en cualquier otra parte, pregunta de dónde sale esa plata.",
+   "sospecha": 4
+  },
+  {
+   "id": "alicia",
+   "nombre": "Alicia, con la mano en la boca",
+   "zona": [
+    0.8069,
+    0.5814,
+    0.1827,
+    0.1213
+   ],
+   "ve": "Alicia se inclina para mirar. Tiene una mano en la boca y la otra estirada hacia atrás.",
+   "oficial": "La revista dijo que Alicia se está asomando a ese mundo nuevo.",
+   "fuente": "revista",
+   "redes": "Una cuenta de X en español dijo que usar un cuento infantil es una forma de tratar a la gente como a niños para manejarla. No mostró pruebas.",
+   "teoria": "Sería la gente común. Con una mano duda y con la otra busca de dónde agarrarse. No la empujaron: llegó sola, por curiosidad, y ya está en el borde.",
+   "sospecha": 4,
+   "punto": [
+    0.6927,
+    0.5383
+   ],
+   "recorte": [
+    0.7022,
+    0.5383,
+    0.0809
+   ]
+  },
+  {
+   "id": "hongos",
+   "nombre": "Los hongos rojos",
+   "zona": [
+    0.2921,
+    0.892,
+    0.0514,
+    0.0469
+   ],
+   "ve": "Cerca del conejo hay un grupo de hongos rojos.",
+   "oficial": "En el cuento hay un hongo que hace crecer a Alicia por un lado y la encoge por el otro.",
+   "fuente": "probable",
+   "teoria": "Te hace enorme o te hace chiquito, según el lado que muerdas. Son rojos, como las velas cuando el precio cae, y crecen en la orilla del hueco.",
+   "mercado": "El apalancamiento es ese hongo: agranda igual lo que ganas y lo que pierdes.",
+   "sospecha": 3
+  },
+  {
+   "id": "traje",
+   "nombre": "El conejo bien vestido",
+   "zona": [
+    0.2103,
+    0.7457,
+    0.1522,
+    0.1056
+   ],
+   "ve": "El conejo lleva chaqueta a cuadros, cuello blanco, corbatín rojo y un bastón.",
+   "oficial": "En los dibujos del libro de 1865 el conejo también usa chaqueta y reloj.",
+   "fuente": "probable",
+   "teoria": "Es el único que se vistió para hacer negocios. En el cuento el conejo no obliga a nadie: pasa corriendo, con cara de importante, y la gente lo sigue.",
+   "sospecha": 3,
+   "punto": [
+    0.1741,
+    0.7222
+   ],
+   "recorte": [
+    0.1979,
+    0.7222,
+    0.0951
+   ]
+  },
+  {
+   "id": "titulo",
+   "nombre": "La frase del título",
+   "zona": [
+    0.5014,
+    0.277,
+    0.4472,
+    0.036
+   ],
+   "ve": "El título es «Down the rabbit hole»: por la madriguera del conejo.",
+   "oficial": "La revista usó el cuento de Alicia para explicar un mundo raro y nuevo.",
+   "fuente": "titular",
+   "teoria": "En internet, caer en la madriguera es empezar a investigar algo y ya no poder parar. Es la frase de la gente que busca mensajes escondidos. La revista usó las palabras de quienes la investigan a ella.",
+   "sospecha": 4,
+   "punto": [
+    0.9753,
+    0.277
+   ],
+   "recorte": [
+    0.5833,
+    0.277,
+    0.1142
+   ]
+  },
+  {
+   "id": "promesa",
+   "nombre": "La promesa y los peligros",
+   "zona": [
+    0.5014,
+    0.3396,
+    0.4186,
+    0.0235
+   ],
+   "ve": "Debajo del título dice «The promise and perils of decentralised finance»: la promesa y los peligros de las finanzas descentralizadas.",
+   "oficial": "El artículo pedía mirar las dos caras: lo bueno que puede traer y lo que puede salir mal.",
+   "fuente": "titular",
+   "teoria": "La promesa va escrita de primera y el peligro de segundo. En el dibujo es al revés: la promesa no se ve por ninguna parte y el hueco está en la mitad.",
+   "sospecha": 3,
+   "punto": [
+    0.921,
+    0.3396
+   ],
+   "recorte": [
+    0.2788,
+    0.3396,
+    0.0999
+   ]
+  },
+  {
+   "id": "ninos",
+   "nombre": "Una niña y un titular",
+   "zona": [
+    0.7003,
+    0.1307,
+    0.2074,
+    0.0172
+   ],
+   "ve": "El cuarto titular dice «Clear thinking about child labour»: pensar con claridad sobre el trabajo infantil.",
+   "oficial": "Es otro artículo de la edición, sobre los niños que trabajan.",
+   "fuente": "titular",
+   "teoria": "Es el último titular antes del dibujo. Y el dibujo es una niña sola, al borde de un hueco lleno de plata.",
+   "sospecha": 3,
+   "punto": [
+    0.9353,
+    0.1307
+   ],
+   "recorte": [
+    0.6118,
+    0.1307,
+    0.0951
+   ]
+  },
+  {
+   "id": "barcos",
+   "nombre": "Encerrados",
+   "zona": [
+    0.6889,
+    0.0563,
+    0.196,
+    0.0172
+   ],
+   "ve": "El segundo titular dice «Boxed in by container shipping». Es un juego de palabras: encerrados por los contenedores.",
+   "oficial": "En 2021 faltaban contenedores y los puertos estaban trancados.",
+   "fuente": "titular",
+   "teoria": "Arriba, un mundo donde la mercancía no se puede mover. Abajo, uno donde la plata corre sola y no necesita barcos. Las dos cosas terminan en una caja o en un hueco.",
+   "sospecha": 2,
+   "punto": [
+    0.921,
+    0.0563
+   ],
+   "recorte": [
+    0.6023,
+    0.0563,
+    0.0904
+   ]
+  }
+ ],
+ "hilos": [
+  {
+   "id": "fila",
+   "nombre": "La fila hacia el hueco",
+   "ids": [
+    "banco",
+    "grafica",
+    "dolar",
+    "ethereum",
+    "cae"
+   ],
+   "texto": "De atrás para adelante: el banco, la gráfica, el dólar y Ethereum. Una ya va cayendo. Todas llevan el mismo camino."
+  },
+  {
+   "id": "saben",
+   "nombre": "Los que saben",
+   "ids": [
+    "gato",
+    "reloj",
+    "serpiente"
+   ],
+   "texto": "El gato sonríe, el conejo mira la hora y la serpiente espera junto al pie de Alicia. Los tres parecen saber algo que ella no sabe."
+  },
+  {
+   "id": "semana",
+   "nombre": "La pregunta y la respuesta",
+   "ids": [
+    "china",
+    "bitcoin",
+    "ethereum"
+   ],
+   "texto": "El 18 de septiembre preguntaron quién seguía en China. El 24 la respuesta fueron las criptomonedas."
+  },
+  {
+   "id": "venta",
+   "nombre": "El aviso y la venta",
+   "ids": [
+    "promesa",
+    "logo",
+    "ethereum"
+   ],
+   "texto": "Avisaron de los peligros, vendieron la portada y cobraron en la moneda que estaba al borde del hueco."
+  }
+ ],
+ "teoria": [
+  [
+   "El momento",
+   "La portada salió cuando todo subía. Faltaban 53 días para el récord del Bitcoin. Después vino un año entero de caída."
+  ],
+  [
+   "La fila",
+   "Son siete monedas cuesta abajo. Ethereum va adelante, el Bitcoin a un lado, el dólar en la mitad y el banco de último. Una ya cayó y no se sabe cuál es."
+  ],
+  [
+   "Los que miran",
+   "El gato sonríe, el conejo revisa la hora y la serpiente espera. La única que no sabe nada es Alicia, y es la que está en el borde."
+  ],
+  [
+   "El mensaje",
+   "La teoría sería esta: no era una invitación, era un aviso disfrazado de cuento. Mostraron hacia dónde iba la fila, y un reloj. Un mes después vendieron el dibujo y cobraron en Ethereum, cuando faltaba poco para el pico."
+  ]
+ ],
+ "internet": [
+  [
+   "«La revista de la élite avisa»",
+   "Teoría",
+   "Así presentó la portada una cuenta de X en español, dos semanas después. Decía que el cuento de Alicia se usa para tratar a la gente como a niños y controlarla. No mostró ninguna prueba."
+  ],
+  [
+   "¿Es de los Rothschild?",
+   "Ya no",
+   "Esa misma cuenta lo repitió. Esa familia sí tenía una parte de la revista, cerca del 27 %, y en marzo de 2026 se la vendió a un empresario de Canadá, Stephen Smith. El dueño más grande es Exor, la empresa de la familia italiana Agnelli. Muchas de esas teorías terminan culpando a los judíos de todo. Eso es odio viejo y aquí no lo ponemos."
+  ]
+ ],
+ "otra_cara": [
+  "Para ser justos: la revista no escondió el aviso. Lo puso en el subtítulo, con la palabra «peligros». Y no dio ninguna fecha: los 53 días los contamos nosotros después, cuando ya se sabía qué pasó.",
+  "El que compró Bitcoin esa semana perdió cerca de dos tercios en poco más de un año. Pero el hueco sí tenía salida: en diciembre de 2024 el precio pasó de 100.000 dólares por primera vez.",
+  "El conejo, el gato y los hongos no los inventó la revista. Son del cuento, y el artista Justin Metz partió de los dibujos que John Tenniel hizo en 1865.",
+  "Lo de China tampoco salió de la nada: en 2013 ya les había prohibido el Bitcoin a sus bancos, y en 2017 prohibió la venta de monedas nuevas. Era fácil imaginar que seguiría apretando."
+ ],
+ "fuentes": [
+  [
+   "El artículo de la portada",
+   "https://econ.st/2Xnzkk8"
+  ],
+  [
+   "La revista explica el dibujo",
+   "https://x.com/TheEconomist/status/1452673812068192263"
+  ],
+  [
+   "La venta de la portada como NFT",
+   "https://finance.yahoo.com/news/the-economist-auctions-cover-nft-raise-money-educational-foundation-153257568.html"
+  ],
+  [
+   "En cuánto se vendió",
+   "https://hypebeast.com/2021/10/the-economist-defi-rabbit-hold-nft-99-9-eth-news"
+  ],
+  [
+   "China declara ilegales las criptomonedas",
+   "https://www.opb.org/article/2021/09/24/china-says-all-crypto-transactions-illegal-bitcoin-tumbles/"
+  ],
+  [
+   "El precio del Bitcoin esa semana",
+   "https://crypto.news/bitcoin-and-ether-market-update-september-16-2021"
+  ],
+  [
+   "El récord del Bitcoin en noviembre de 2021",
+   "https://forklog.com/en/turning-november-bitcoins-ath-anniversary-and-the-ftx-collapse/"
+  ],
+  [
+   "El Bitcoin en noviembre de 2022",
+   "https://www.kitco.com/news/article/2022-11-21/fear-takes-over-crypto-market-btc-dips-multi-year-low-15480"
+  ],
+  [
+   "El precio de Ethereum esa semana",
+   "https://coinidol.com/ethereum-3500-support/"
+  ],
+  [
+   "La caída de Ethereum",
+   "https://www.barchart.com/story/news/9447625/crypto-recovery"
+  ],
+  [
+   "La caída de Terra y el 20 %",
+   "https://www.nasdaq.com/articles/the-luna-and-ust-crash-explained-in-5-charts"
+  ],
+  [
+   "Los fondos de Bitcoin de Wall Street",
+   "https://www.axios.com/2024/01/10/sec-approves-spot-bitcoin-etfs-after-much-hype"
+  ],
+  [
+   "El Bitcoin pasa de 100.000",
+   "https://www.aljazeera.com/economy/2024/12/5/bitcoin-tops-100000-after-trump-picks-crypto-friendly-sec-chair"
+  ],
+  [
+   "El cuento completo de Alicia",
+   "https://gutenberg.org/cache/epub/11/pg11-images.html"
+  ],
+  [
+   "La paloma y la serpiente",
+   "https://www.tate.org.uk/tate-etc/issue-23-autumn-2011/curiouser-and-curiouser"
+  ]
+ ]
+}
