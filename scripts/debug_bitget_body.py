@@ -16,7 +16,7 @@ from newlistings import bitget as n_bitget, coinw as n_coinw  # noqa: E402
 if len(sys.argv) > 1 and sys.argv[1]:
     for a in d_bitget.recorre_anuncios("symbol_delisting", 10):
         if re.search(sys.argv[1], a.get("annTitle") or ""):
-            print(f"\n#### {a['annTitle']} | {d_bitget.fecha_anuncio(a)} | {a.get('annSubType')} | {a.get('annUrl')}\n{d_bitget._fetch_article_text(a.get('annUrl', ''))[:2500]}")
+            print(f"\n#### {a['annTitle']} | {d_bitget.fecha_anuncio(a)} | {a.get('annSubType')} | {a.get('annUrl')}\n{d_bitget._fetch_article_text(a.get('annUrl', ''))[:7000]}")
     sys.exit()
 
 for radar, modulo in (("delistings", d_bitget), ("delistings", d_coinw), ("new_listings", n_bitget), ("new_listings", n_coinw)):

@@ -13,7 +13,7 @@ import requests
 from bs4 import BeautifulSoup
 
 from .common import (
-    Row, DEFAULT_HEADERS, ExchangeBlocked, extract_delist_date_from_body, extract_tickers,
+    Row, DEFAULT_HEADERS, ExchangeBlocked, extract_delist_date_from_body,
     detect_market,
     is_noise, is_delay_notice, parse_delist_datetime,
     classify_asset_class, fetch_known_delist_dates, texto_por_bloques,
@@ -85,7 +85,9 @@ def recorre_anuncios(ann_type: str, max_requests: int):
 
 
 # quitar margen, prestamos o bots de un par no es retirarlo: el par se sigue operando
-_NO_ES_RETIRO_RE = re.compile(r"\bmargin\b|crypto loan|spot bot trading|multi-asset mode", re.IGNORECASE)
+# y si el retiro se suspende o se aplaza sin fecha, la moneda sigue ("postponing the delisting of BCHUSD", dic-2026)
+_NO_ES_RETIRO_RE = re.compile(
+    r"\bmargin\b|crypto loan|spot bot trading|multi-asset mode|\b(?:postpon\w*|suspend\w*) (?:the )?delisting", re.IGNORECASE)
 # "Notice of Delisting 4 Spot Trading Pairs on ...": cuantos pares dice el propio titulo
 _CUANTOS_RE = re.compile(r"\bDelisting (\d+) (?:\w+ )?Spot Trading Pairs?\b", re.IGNORECASE)
 _FECHA_PUBLICADO_RE = re.compile(r"\d{4}-\d{2}-\d{2} \d{2}:\d{2}")
@@ -111,6 +113,21 @@ def solo_el_aviso(html: str) -> str:
 
 # las acciones tokenizadas llevan una r minuscula adelante (rAAOX/USDT)
 _PAR_RE = re.compile(r"\b(r?[A-Z0-9]{1,15})/(?:USDT|USDC|USD|BTC|ETH|BNB|EUR)\b")
+
+
+# en los titulos el par va pegado (DOTUSD, PNUTUSDC, 4USDT) o con barra (CRO/USDT)
+_PAR_TITULO_RE = re.compile(r"\b([A-Z0-9]{1,15}?)/?(?:USDT|USDC|USD)\b")
+_MAYUSCULAS_RE = re.compile(r"\b(?=[A-Z0-9]*[A-Z])[A-Z0-9]{2,15}\b")
+_SIGLAS = {"UTC", "USDT", "USDC", "USD", "UTA", "API", "ETF", "VIP", "AI", "RWA", "TP", "SL"}
+
+
+def monedas_del_titulo(title: str) -> list[str]:
+    """Las monedas van siempre en MAYUSCULA y las palabras no: el extractor comun pegaba la frase entera ("Delisting Due to
+    Stock Split" -> DUETOSTOCKSPLIT, "Delisting Schedule for the ACE" -> SCHEDULE) y nadie que siguiera ACE se enteraba."""
+    if _CUANTOS_RE.search(title):  # "Delisting 18 rToken Spot Trading Pairs": estan en el cuerpo
+        return []
+    t = title.replace("，", ",")
+    return list(dict.fromkeys(_PAR_TITULO_RE.findall(t) or [x for x in _MAYUSCULAS_RE.findall(t) if x not in _SIGLAS]))
 
 
 def _tickers_del_cuerpo(title: str, body_text: str) -> list[str]:
@@ -172,9 +189,7 @@ def fetch(max_requests: int = 10) -> list[Row]:
             # si esta vez no se pudo leer, se deja la que habia en vez de borrarla
             delist_at = parse_delist_datetime(title, strict=True) or known_dates.get(source_url)
 
-        # "Delisting 18 rToken Spot Trading Pairs": del titulo solo saldria "RTOKEN". Y un nombre
-        # larguisimo no es una moneda, es la frase pegada
-        tickers = [] if _CUANTOS_RE.search(title) else [t for t in extract_tickers(title) if len(t) <= 15 and t != "SCHEDULE"]
+        tickers = monedas_del_titulo(title)
         if not tickers and body_text:
             # titulo generico tipo "Notice of Delisting 6 Spot Trading Pairs on ..." (visto
             # desde fines de octubre 2026) - la lista real de tickers vive en el cuerpo
