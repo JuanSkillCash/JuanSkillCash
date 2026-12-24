@@ -55,8 +55,22 @@ def main():
     for k, g in sorted(faltan.items()):
         print("  -", *k, f"({len(g)} persona(s), {len(g & telegram)} con Telegram)")
 
+    # detalle de lo reciente: cuando se anuncio, cuando era el retiro, desde cuando se sigue y a que hora salio el aviso
+    desde = (ahora - timedelta(days=30)).isoformat()
+    print("retiros de los ultimos 30 dias (o por venir) de monedas que alguien sigue:")
+    for w in lista:
+        sym = w["symbol"].upper()
+        for f in por_moneda[sym]:
+            if max(f["delist_at"] or "", f["announced_at"] or "", "" if f["delist_at"] or f["announced_at"] else f["created_at"]) < desde:
+                continue
+            salio = [a["created_at"][:16] for a in avisos if (a["user_id"], a["source_url"], a["symbol"].upper()) == (w["user_id"], f["source_url"], sym)]
+            suyo = w["exchange"] in ("any", f["exchange"])
+            print(f"  - {sym} en {f['exchange']} | anunciado {str(f['announced_at'])[:16]} | retiro {str(f['delist_at'])[:16]} | guardado {f['created_at'][:16]} | "
+                  f"la sigue desde {w['created_at'][:16]} | aviso {salio[0] if salio else 'NO' if suyo else 'no toca: la sigue en otro exchange'} | {f['title'][:80]}")
+
     reales = {(f["source_url"], s) for s, v in por_moneda.items() for f in v}
     falsos = collections.Counter((a["exchange"], a["created_at"][:10], a["symbol"]) for a in avisos if a["symbol"].upper() in por_moneda and (a["source_url"], a["symbol"].upper()) not in reales)
+    print("avisos por mes:", dict(sorted(collections.Counter(a["created_at"][:7] for a in avisos).items())), "| de monedas que ya no sigue nadie:", sum(a["symbol"].upper() not in por_moneda for a in avisos))
     print(f"avisos mandados que ya no corresponden a ningun retiro guardado: {sum(falsos.values())}")
     for k, n in sorted(falsos.items()):
         print("  -", *k, n)
