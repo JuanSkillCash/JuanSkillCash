@@ -38,6 +38,7 @@ abre en abanico; debajo salen sus portadas. Se arma solo desde `indice.json`. To
 van solo en su montón: Juan no quiere un mes con una sola portada de 2021, 2022 o 2025. Ya lo hace solo `mesDe()` en `portadas.js`.
 Otras portadas de cripto o dinero digital que existen y no tenemos (falta que Juan mande la imagen): 9-ene-1988 (el ave fénix y la moneda «2018»), 31-oct-2015 («The trust machine») y
 8-may-2021 («Govcoins»). Menos directas: feb-2007 («The end of the cash era») y la anual 2022. Ojo: la de oct-2022 «Regime change» con el símbolo del Bitcoin no se pudo confirmar; revisar el archivo oficial antes de sumarla. No volver a poner píldoras.
+La tarjeta de una Navidad dice "Navidad · Vale por dos semanas" (pedido de Juan): es edición doble y por eso diciembre tiene una portada menos; no falta ninguna.
 
 ## Reglas de los textos
 

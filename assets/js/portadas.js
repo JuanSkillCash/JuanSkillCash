@@ -50,7 +50,7 @@ function pintaArchivo(reparte){
     '<button type="button" class="pt-b pt-corre" data-corre="-1" aria-label="Ver los montones de antes">' + I.ant + '</button><button type="button" class="pt-b pt-corre" data-corre="1" aria-label="Ver más montones">' + I.sig + '</button></div>' +
     '<div class="pt-fila' + (reparte ? ' reparte' : '') + '" role="group" aria-label="' + nombreMonton(monton) + '">' + enMonton(monton).map((x, i) =>
       '<button type="button" class="pt-tapa' + (x.id === D.id ? ' on' : '') + '" aria-current="' + (x.id === D.id) + '" data-portada="' + esc(x.id) + '" style="--i:' + Math.min(i, 8) + '"><img src="' + esc(mini(x)) + '" alt="" loading="lazy" decoding="async"><span><b>' + esc(x.titulo) + '</b><i>' + esc(corta(x.fecha)) + '</i>' +
-      (x.tipo ? '<em>' + esc(x.edicion === 'Edición semanal' ? ESPECIAL[x.tipo][0] : x.edicion) + '</em>' : '') + '</span></button>').join('') + '</div>';
+      (x.tipo ? '<em>' + esc(x.tipo === 'navidad' ? 'Navidad · Vale por dos semanas' : x.edicion === 'Edición semanal' ? ESPECIAL[x.tipo][0] : x.edicion) + '</em>' : '') + '</span></button>').join('') + '</div>';
   const e = c.querySelector('.pt-estante'), p = e.querySelector('.on'), f = c.querySelector('.pt-fila'), t = f.querySelector('.on');
   e.scrollLeft = corrido === null ? Math.max(0, p.offsetLeft - (e.clientWidth - p.offsetWidth) / 2) : corrido;
   if(t) f.scrollLeft = t.offsetLeft - 4;
