@@ -1,6 +1,7 @@
-// Modulo "aliados": la pagina de Aliados (/herramientas/partners). Enciende las escenas 3D (assets/js/aliados3d.js, se baja solo al abrirla) y pinta las
-// campañas activas de Zoomex con lo que diga assets/aliados/campanas.json. Una campaña que ya cerro se quita sola. Como sumar una: docs/aliados.md
-const SKC_ALIADOS_HASH = location.hash.slice(1); // #campanas: el arranque limpia la direccion, se guarda antes
+// Modulo "aliados": la pagina de Aliados (/herramientas/partners) y la de sus campañas (/herramientas/campanas). Enciende las escenas 3D
+// (assets/js/aliados3d.js, se baja solo al abrirlas) y pinta las campañas con lo que diga assets/aliados/campanas.json. Una campaña que ya cerro se quita
+// sola. Como sumar una: docs/aliados.md
+if(window.__initialRoutePath === '/herramientas/partners' && location.hash === '#campanas') location.replace('/herramientas/campanas'); // la direccion de los primeros dias
 const skcAliados = { lista: null, reloj: 0 };
 const alEsc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const alIco = d => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>';
@@ -29,7 +30,7 @@ function alTarjeta(c){
 }
 function alTic(){
   const caja = document.getElementById('alCampanas');
-  if(!caja || caja.hidden || !caja.offsetParent){ clearInterval(skcAliados.reloj); skcAliados.reloj = 0; return; }
+  if(!caja || !caja.offsetParent){ clearInterval(skcAliados.reloj); skcAliados.reloj = 0; return; }
   let cerro = false;
   caja.querySelectorAll('.al-reloj').forEach(r => {
     const s = Math.floor((r.dataset.fin - Date.now()) / 1000);
@@ -40,43 +41,31 @@ function alTic(){
   if(cerro) alPintaCampanas();
 }
 function alPrendeReloj(){ alTic(); if(!skcAliados.reloj) skcAliados.reloj = setInterval(alTic, 1000); }
+// pinta lo que haya en la pagina: el boton con su numero (Aliados) y los banners (Campañas activas)
 function alPintaCampanas(){
-  const btn = document.getElementById('alCampanasBtn'), caja = document.getElementById('alCampanas');
-  if(!btn || !caja) return;
-  const l = alVivas(skcAliados.lista);
-  btn.hidden = !l.length;
-  btn.querySelector('.al-cuantas').textContent = l.length;
-  if(!l.length){ caja.hidden = true; return; }
-  caja.querySelector('.al-lista-c').innerHTML = l.sort((a, b) => (b.destacada ? 1 : 0) - (a.destacada ? 1 : 0)).map(alTarjeta).join('');
-  if(!caja.hidden) alEncender3D();
+  const btn = document.getElementById('alCampanasBtn'), caja = document.getElementById('alCampanas'), l = alVivas(skcAliados.lista);
+  if(btn){ btn.hidden = !l.length; btn.querySelector('.al-cuantas').textContent = l.length; }
+  if(!caja) return;
+  document.getElementById('alCampanasN').textContent = l.length ? l.length + (l.length === 1 ? ' campaña abierta' : ' campañas abiertas') : '';
+  caja.querySelector('.al-lista-c').innerHTML = l.length ? l.sort((a, b) => (b.destacada ? 1 : 0) - (a.destacada ? 1 : 0)).map(alTarjeta).join('')
+    : alAviso('Ahora mismo no hay campañas abiertas. Cuando salga una nueva, la vas a ver aquí.');
+  alEncender3D(); alPrendeReloj();
 }
-function alAbrir(si, bajar){
-  const btn = document.getElementById('alCampanasBtn'), caja = document.getElementById('alCampanas');
-  if(!btn || !caja || btn.hidden) return;
-  caja.hidden = !si;
-  btn.setAttribute('aria-expanded', si ? 'true' : 'false');
-  if(!si) return;
-  alPrendeReloj(); alEncender3D();
-  if(bajar) requestAnimationFrame(() => caja.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }));
-}
+const alAviso = t => '<div class="al-vacia"><p>' + t + '</p><a class="partner-cta" href="/herramientas/partners">Ver los aliados →</a></div>';
 // sin 3D (equipo lento, sin conexion) cada escena se queda con su foto quieta: la pagina funciona igual
 function alEncender3D(){
-  loadScriptOnce('/assets/js/aliados3d.js?v=1fa791b1').then(() => { // ?v= lo pone build_pages.py
-    document.querySelectorAll('.tool-section[data-category="partners"] .al-escena').forEach(e => { if(e.offsetParent) window.SKCAliados3D.monta(e, e.parentElement); });
+  loadScriptOnce('/assets/js/aliados3d.js?v=b5024c07').then(() => { // ?v= lo pone build_pages.py
+    document.querySelectorAll('.al-escena').forEach(e => { if(e.offsetParent) window.SKCAliados3D.monta(e, e.parentElement); });
   }).catch(() => {});
 }
-// la llama showCategoryDetail('partners') (01-core-01-base.js) cada vez que se muestra la pagina
-function skcShowAliados(){
-  const btn = document.getElementById('alCampanasBtn');
-  if(!btn) return;
+// la llama showCategoryDetail (01-core-01-base.js) cada vez que se muestra Aliados o Campañas activas
+function skcShowAliados(cat){
   requestAnimationFrame(alEncender3D);
-  if(!btn.dataset.lista){
-    btn.dataset.lista = '1';
-    btn.addEventListener('click', () => { const abre = btn.getAttribute('aria-expanded') !== 'true'; alAbrir(abre, abre); });
-    document.getElementById('alCampanasCerrar').addEventListener('click', () => { alAbrir(false); btn.focus(); btn.scrollIntoView({ block: 'center' }); });
-  }
-  if(skcAliados.lista){ alPintaCampanas(); if(btn.getAttribute('aria-expanded') === 'true') alPrendeReloj(); return; }
+  if(skcAliados.lista){ alPintaCampanas(); return; }
   skcFetch('/assets/aliados/campanas.json').then(r => { if(!r.ok) throw new Error('campanas ' + r.status); return r.json(); })
-    .then(l => { skcAliados.lista = l; alPintaCampanas(); if(SKC_ALIADOS_HASH === 'campanas') alAbrir(true, true); })
-    .catch(() => { btn.hidden = true; }); // sin la lista no se muestra el boton; el registro sigue ahi
+    .then(l => { skcAliados.lista = l; alPintaCampanas(); })
+    .catch(() => { // sin la lista, en Aliados no sale el boton (el registro sigue ahi) y en Campañas se dice
+      const caja = document.getElementById('alCampanas');
+      if(caja && cat === 'campanas') caja.querySelector('.al-lista-c').innerHTML = alAviso('No se pudieron cargar las campañas. Revisa tu conexión y vuelve a intentar.');
+    });
 }

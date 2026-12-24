@@ -3,6 +3,7 @@
 import * as T from 'three';
 import { PI, V, lerp, lim, paso, sua, mat, luz, brillo, tubo, torno, une, malla, grupo, redondo, extruye, texto, textoAro, monedaGeo, btcGeo, planas, infinito } from './formas.js';
 import { crearRobot, FOSFO, AGUA } from './robot.js';
+import { actua, brincando, saltoYa, mezcla, vende, DURA, DESPEGA } from './actuacion.js';
 import { Escena, estudio, fondo, piso, tarima, motas, vidrio } from './escenario.js';
 const envs = {}, luzDe = (ren, k, o) => envs[k] || (envs[k] = estudio(ren, o)), LIMA = 0xbffa2c;
 const ESTZ = { base: 0x0b2b2e, lados: [0xffffff, 0xb8fdf6] }, LUZZ = [0xffffff, 0x6ffff2, 0xc8fffa];
@@ -47,17 +48,22 @@ function bitunix(ren, liviana) {
   return e;
 }
 
-/* ---------- ZOOMEX: el muñequito presenta, con el infinito encendido detras ---------- */
-function infinitoLuz(esc, radio) { const c = infinito(80).map(([x, y], i, l) => V(x * esc, y * esc, .10 * esc * Math.sin((i / (l.length - 1) - .5) * PI * 2))), u = { t: { value: 0 } }; const m = mat(AGUA, { rug: .22, barniz: .8, emissive: FOSFO, emissiveIntensity: .30 }); m.onBeforeCompile = s => { s.uniforms.uT = u.t; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying float vL;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvL = uv.x;'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vL; uniform float uT;').replace('#include <emissivemap_fragment>', 'float pu = pow(.5 + .5 * sin((vL * 1.5 - uT * .22) * 6.2832), 8.); totalEmissiveRadiance *= .55 + pu * 5.5;'); }; m.defines = { ...m.defines, USE_UV: '' };
+// confeti que sale disparado del piso y cae flotando; suelta() lo lanza
+function confeti(n, colores) { const m = new T.InstancedMesh(new T.PlaneGeometry(.085, .13), new T.MeshStandardMaterial({ side: T.DoubleSide, roughness: .35, metalness: .25 }), n), c = new T.Color(); m.frustumCulled = false; m.visible = false; const D = Array.from({ length: n }, (_, i) => { m.setColorAt(i, c.set(colores[i % colores.length])); const a = i / n * 2 * PI + Math.random(); return { x: Math.cos(a) * (.5 + Math.random() * 1.5), z: Math.sin(a) * (.3 + Math.random() * .7) + .2, v: 3.3 + Math.random() * 2.4, r: 3 + Math.random() * 6, f: Math.random() * 6, s: .6 + Math.random() * .7 }; }), P = V(), E3 = V(); let u = 9;
+  return { m, suelta() { u = 0; }, mueve(dt) { u += dt; m.visible = u < 3.4; if (!m.visible) return; const k = 1.9, e = (1 - Math.exp(-u * k)) / k; D.forEach((q, i) => { P.set(q.x * e * 2.1 + .07 * Math.sin(u * 4 + q.f), .55 + q.v * e * 1.75 - 1.05 * u, q.z * e * 1.8); const t = paso(0, .10, u) * (1 - paso(2.3, 3.3, u)) * paso(.10, .35, P.y) * q.s; m.setMatrixAt(i, MM.compose(P, QQ.setFromEuler(EE.set(u * q.r + q.f, u * q.r * .7, q.f)), E3.setScalar(Math.max(.001, t)))); }); m.instanceMatrix.needsUpdate = true; } }; }
+
+/* ---------- ZOOMEX: el muñequito es el show (actuacion.js), con el infinito encendido detras ---------- */
+function infinitoLuz(esc, radio) { const c = infinito(80).map(([x, y], i, l) => V(x * esc, y * esc, .10 * esc * Math.sin((i / (l.length - 1) - .5) * PI * 2))), u = { t: { value: 0 }, b: { value: 0 } }; const m = mat(AGUA, { rug: .22, barniz: .8, emissive: FOSFO, emissiveIntensity: .30 }); m.onBeforeCompile = s => { s.uniforms.uT = u.t; s.uniforms.uB = u.b; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying float vL;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvL = uv.x;'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vL; uniform float uT, uB;').replace('#include <emissivemap_fragment>', 'float pu = pow(.5 + .5 * sin((vL * 1.5 - uT * .22) * 6.2832), 8.); totalEmissiveRadiance *= .55 + pu * 5.5 + uB * 2.6;'); }; m.defines = { ...m.defines, USE_UV: '' };
   const g = grupo(malla(new T.TubeGeometry(new T.CatmullRomCurve3(c), 260, radio, 22), m)); for (const p of [c[0], c[c.length - 1]]) g.add(malla(new T.SphereGeometry(radio, 22, 16), mat(AGUA, { rug: .22, barniz: .8, emissive: FOSFO, emissiveIntensity: .25 }), p.x, p.y, p.z)); return { g, u }; }
 function zoomex(ren, liviana) {
   const e = new Escena(ren, { liviana, env: luzDe(ren, 'z', ESTZ), luces: LUZZ, fondo: fondo(0x021314, 0x075052, 0x12b8ac), piso: piso(0x021314, 0x0b7470, .34, 1.42) });
   const r = crearRobot(), inf = infinitoLuz(2.35, .235); r.raiz.position.y = .20; r.raiz.scale.setScalar(.80); inf.g.position.set(0, 1.95, -1.9); e.mundo.add(r.raiz, inf.g, tarima(1.42, .20, 0xe9f1f1, FOSFO)); const halo = brillo(FOSFO, 7, .20); halo.position.set(0, 2, -2.6); e.mundo.add(halo);
   const orb = mat(AGUA, { rug: .2, barniz: .8 }), bl = mat(0xf1f0ee, { rug: .35, barniz: .6 }), O = [[-1.75, .95, .5, .10, orb], [1.72, 2.75, .2, .13, bl], [1.85, 1.0, .6, .075, orb], [-1.95, 2.9, -.4, .085, bl], [-1.45, 3.45, -.6, .055, orb], [1.35, 3.5, -.8, .07, orb]].map(([x, y, z, q, m], i) => { const o = malla(new T.SphereGeometry(q, 26, 20), m, x, y, z); e.mundo.add(o); return { o, y, i }; });
-  const m1 = motas(liviana ? 40 : 90, 0x8ffff4, { tam: .042 }); e.motas.push(m1); e.es.add(m1); e.vista = { alto: 4.15, ancho: 4.5, y: 1.66, incl: .06 }; let salto = 0; e.toca = () => { salto = 1; };
-  e.cuadro = (t, dt, mx, my) => { salto = Math.max(0, salto - dt * 1.3); const br = Math.sin(salto * PI), s = .5 + .5 * Math.sin(t * .42), hola = paso(.45, .75, s); // un rato presenta y otro saluda
-    r.brazo('i', { abre: 1.42 + .05 * Math.sin(t * 1.1), sube: .20, codo: .25, giro: .30 + .05 * Math.sin(t * 1.3), muneca: .3 }); r.brazo('d', { abre: lerp(.42, 1.75, hola), sube: lerp(.10, .15, hola), codo: lerp(.75, .10, hola), giro: lerp(-.25, .95 + .32 * Math.sin(t * 6.2), hola), muneca: .4 }); r.raiz.position.y = .20 + br * .45; r.raiz.rotation.y = .06 * Math.sin(t * .4) + (salto > 0 ? (1 - salto) * 2 * PI : 0); r.vive(t, dt, mx, my, -.16, .02, .07);
-    inf.u.t.value = t; inf.g.rotation.y = .16 * Math.sin(t * .35) + mx * .08; inf.g.position.y = 1.95 + .05 * Math.sin(t * .6); for (const q of O) q.o.position.y = q.y + .10 * Math.sin(t * .8 + q.i * 1.9); };
+  const m1 = motas(liviana ? 40 : 90, 0x8ffff4, { tam: .042 }); e.motas.push(m1); e.es.add(m1); e.vista = { alto: 4.42, ancho: 4.5, y: 1.76, incl: .06 }; const co = confeti(liviana ? 34 : 64, [FOSFO, 0xffffff, AGUA, 0xbffcf6]); e.mundo.add(co.m);
+  let ya = 99, arriba = false, bri = 0; e.inicio = .5; e.toca = () => { if (ya > DURA) ya = 0; }; // al tocarlo salta
+  e.cuadro = (t, dt, mx, my) => { const u0 = ya; ya += dt; let p = actua(t); if (ya < DURA) { p = mezcla(p, saltoYa(ya), paso(0, .14, ya) * (1 - paso(DURA - .35, DURA, ya))); p.giro = saltoYa(ya).giro; }
+    const ar = brincando(t) || (ya > DESPEGA && u0 <= DESPEGA); if (ar && !arriba) { co.suelta(); bri = 1; } arriba = brincando(t); co.mueve(dt); bri = Math.max(0, bri - dt * .9); r.pose(p); r.vive(t, dt, mx, my);
+    inf.u.t.value = t; inf.u.b.value = bri * bri; inf.g.rotation.y = .16 * Math.sin(t * .35) + mx * .08; inf.g.position.y = 1.95 + .05 * Math.sin(t * .6); inf.g.scale.setScalar(1 + .05 * Math.sin(bri * PI)); for (const q of O) q.o.position.y = q.y + .10 * Math.sin(t * .8 + q.i * 1.9) + .16 * Math.sin(bri * PI); };
   return e;
 }
 
@@ -100,7 +106,7 @@ function posicion(ren, liviana) {
   const mv = vidrio(FOSFO, .85), VE = []; [-2.5, -1.95, -1.4, -.85, -.3, .25, .8, 1.35, 1.9, 2.45, 3.0].forEach((x, i) => { const hh = .55 + .45 * Math.abs(Math.sin(i * 2.1)), v = vela(.24, hh, mv), base = .25 + i * .22 + .20 * Math.sin(i * 1.7); v.position.set(x, base, -2.2); v.renderOrder = 2; e.mundo.add(v); VE.push({ v, base, i }); });
   const m1 = motas(liviana ? 40 : 90, 0x8ffff4, { tam: .042 }); e.motas.push(m1); e.es.add(m1); e.vista = { alto: 3.85, ancho: 4.4, y: 1.50, incl: .05 }; let imp = 0; e.toca = () => { imp = 1; };
   e.cuadro = (t, dt, mx, my) => { imp = Math.max(0, imp - dt * .8); c.position.y = 1.92 + .06 * Math.sin(t * .9); c.rotation.set(.05 * Math.sin(t * .7) - my * .1, -.20 + .20 * Math.sin(t * .6) + mx * .3 + (imp > 0 ? (1 - imp) * 2 * PI : 0), .05 + .025 * Math.sin(t * .8)); mo.rotation.y = -.3 + .7 * Math.sin(t * .7); mo.position.y = .98 + .06 * Math.sin(t * 1.2 + 1); for (const q of VE) { q.v.scale.y = 1 + .12 * Math.sin(t * .8 + q.i * 1.7); q.v.position.y = q.base + .10 * Math.sin(t * .6 + q.i * .9); }
-    r.brazo('d', { abre: .85 + .06 * Math.sin(t * 1.4), sube: 1.15, codo: .35, giro: .15 }); r.brazo('i', { abre: 2.15 + .12 * Math.sin(t * 2.4), sube: .1, codo: .2, giro: .45 }); r.vive(t, dt, mx * .6 + .2, my, .02, .02, .05); };
+    r.pose(vende(t)); r.vive(t, dt, mx * .6, my); };
   return e;
 }
 export const ESCENAS = { bitunix, zoomex, navidad, btc, posicion };

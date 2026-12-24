@@ -20,7 +20,7 @@ function apaga() { fallo = true; vistas.forEach(v => { mira.unobserve(v.el); tal
 function mide(v) { const r = v.el.getBoundingClientRect(), k = DPR(); v.lado = parseFloat(getComputedStyle(v.el).getPropertyValue('--lado')) || .5; v.w = Math.round(r.width * k); v.h = Math.round(r.height * k); if (!v.w || !v.h) return; v.q = q; if (v.cv.width !== v.w || v.cv.height !== v.h) { v.cv.width = v.w; v.cv.height = v.h; v.lista = false; v.cv.classList.remove('al-lista'); } if (v.e) { v.e.encuadra(v.w, v.h, v.lado); v.sucio = true; } }
 async function arma(v) { // una por una y con los programas ya compilados, para que la pagina no se trabe
   if (v.e || v.armando) return; v.armando = true; await (arma.fila = (arma.fila || Promise.resolve()).then(() => new Promise(r => setTimeout(r, 30))));
-  try { const e = ESCENAS[v.id](ren, liviana); mide(v); e.encuadra(v.w || 600, v.h || 400, v.lado); e.cuadro(v.t, .016, 0, 0); e.camara(0, 0, .016); if (ren.compileAsync) await ren.compileAsync(e.es, e.cam); v.e = e; v.sucio = true; arranca(); } catch (x) { console.warn('Aliados 3D', v.id, x); v.cv.remove(); vistas = vistas.filter(o => o !== v); }
+  try { const e = ESCENAS[v.id](ren, liviana); if (e.inicio != null) v.t = e.inicio; mide(v); e.encuadra(v.w || 600, v.h || 400, v.lado); e.cuadro(v.t, .016, 0, 0); e.camara(0, 0, .016); if (ren.compileAsync) await ren.compileAsync(e.es, e.cam); v.e = e; v.sucio = true; arranca(); } catch (x) { console.warn('Aliados 3D', v.id, x); v.cv.remove(); vistas = vistas.filter(o => o !== v); }
 }
 // cambiar el tamaño borra el lienzo: por eso se mide justo antes de dibujar, y mientras tanto se ve la foto de fondo (nunca negro)
 function pinta(v, dt) {

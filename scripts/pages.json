@@ -36,6 +36,12 @@
   "description": "Aliados de SkillCash: Bitunix y Zoomex, con sus beneficios y las campañas activas para la comunidad."
  },
  {
+  "route": "herramientas/campanas",
+  "bundle": "campanas",
+  "title": "Campañas activas – SkillCash Tools",
+  "description": "Bonos y premios activos de los aliados de SkillCash: requisitos, fecha de cierre y cómo reclamarlos."
+ },
+ {
   "route": "herramientas/guias",
   "bundle": "guias",
   "title": "Guías – SkillCash Tools",

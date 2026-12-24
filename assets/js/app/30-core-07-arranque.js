@@ -12,7 +12,8 @@
   // ppio de <head> (ver su comentario) - la URL del documento ya la reseteo a "/" desde
   // entonces, asi que no se puede releer de location.pathname aca
   const path = (window.__initialRoutePath || location.pathname).replace(/\/+$/, '') || '/';
-  replaceRoute(null, '/');
+  // debajo queda el inicio, para que "atras" lleve alla; debajo de las campañas queda Aliados, que es de donde salen
+  replaceRoute(null, path === '/herramientas/campanas' ? '/herramientas/partners' : '/');
   if(path === '/') return;
   suppressInitialScroll = true;
   applyRoute(path);

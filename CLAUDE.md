@@ -129,7 +129,8 @@ Todo lo de una portada vive en `assets/portadas/<fecha>/datos.json`: sumar una N
 siempre separados. Antes de sumar o cambiar una, leer docs/portadas.md.
 
 **Aliados (24-dic-2026, pedido de Juan)**: Bitunix y Zoomex, cada uno en una vitrina con su escena 3D viva (`scripts/aliados3d/` → `assets/js/aliados3d.js`,
-GENERADO). Las campañas de Zoomex viven en `assets/aliados/campanas.json`: sumar o quitar una NO toca código y las vencidas se quitan solas. Los textos de Bitunix
+GENERADO). Las campañas de Zoomex viven en `assets/aliados/campanas.json`: sumar o quitar una NO toca código y las vencidas se quitan solas; se ven en su propia página, `/herramientas/campanas`. El muñequito siempre
+despierto y sonriendo (Juan: nada de ojos apagados). Los textos de Bitunix
 son los de siempre: no cambiarlos. Sin tiburones ahí. Antes de tocar algo, leer docs/aliados.md.
 
 **Secciones "dormidas"**: el contenido de Guías (`.tool-section[data-category="guias"]`) y de la

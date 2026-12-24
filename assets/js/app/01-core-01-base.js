@@ -164,7 +164,7 @@ function renderCatPillTabs(cat){
       indicJump: btn.dataset.indicJump,
       onClick: () => jumpToIndicator(btn.dataset.indicJump),
     }));
-  } else if(cat && cat !== 'partners' && cat !== 'rangos' && cat !== 'guias' && cat !== 'progreso' && cat !== 'portadas'){
+  } else if(cat && cat !== 'partners' && cat !== 'rangos' && cat !== 'guias' && cat !== 'progreso' && cat !== 'portadas' && cat !== 'campanas'){
     items = [{ label: 'Panorama', catHome: cat, onClick: () => showCategoryGrid(cat) }].concat(
       [...document.querySelectorAll('.tool-section[data-category="' + cat + '"] .tool-card[data-tool]')].map(card => ({
         label: card.querySelector('h3').textContent,
@@ -328,7 +328,7 @@ function showCategoryDetail(cat){
   hydrateLazySection(document.querySelector('.tool-section[data-category="' + cat + '"]'));
   if(cat === 'progreso' && typeof skcShowProgressPage === 'function') skcShowProgressPage(); // Tu Rango (29d-core-06c-progreso.js)
   if(cat === 'portadas' && typeof skcShowPortadas === 'function') skcShowPortadas(); // Mensajes Ocultos (29f-portadas.js)
-  if(cat === 'partners' && typeof skcShowAliados === 'function') skcShowAliados(); // Aliados (29g-aliados.js)
+  if((cat === 'partners' || cat === 'campanas') && typeof skcShowAliados === 'function') skcShowAliados(cat); // Aliados y sus campañas (29g-aliados.js)
   if(typeof closeJournalPage === 'function') closeJournalPage();
   if(typeof closeAdminPage === 'function') closeAdminPage();
   if(typeof closeLiveChartPage === 'function') closeLiveChartPage();
@@ -385,6 +385,7 @@ function showCategoryDetail(cat){
   // si es 'indicadores' el título lo termina de poner jumpToIndicator('guia') más abajo
   if(categoryChanged && cat !== 'indicadores') setPageTitle(CATEGORY_LABELS[cat]);
   guaridaVista(''); // deja el boton de volver como siempre en las demas categorias
+  if(cat === 'campanas') document.getElementById('catBackBtn').textContent = '← Volver a Aliados';
   if(cat === 'rangos'){
     const v = closingFromPopstate ? guaridaDeHash() : guaridaHashInicial;
     guaridaHashInicial = '';
@@ -395,7 +396,7 @@ function showCategoryDetail(cat){
   if(enteringFromOverview && cat === 'indicadores') jumpToIndicator('guia');
   if(categoryChanged && cat !== 'indicadores'){
     document.querySelectorAll('[data-cat-home]').forEach(item => {
-      item.classList.toggle('active', item.dataset.catHome === cat);
+      item.classList.toggle('active', item.dataset.catHome === (cat === 'campanas' ? 'partners' : cat)); // las campañas son parte de Aliados
     });
   }
   // sin esto el scroll se calcula con las secciones "Creado por Juan SkillCash"/Reseñas todavía
@@ -723,6 +724,8 @@ CATEGORY_LABELS['eventos-noticias'] = 'Noticias';
 CATEGORY_LABELS['guias'] = 'Guías';
 CATEGORY_LABELS['progreso'] = 'Tu Rango';
 CATEGORY_LABELS['portadas'] = 'Mensajes Ocultos';
+CATEGORY_LABELS['partners'] = 'Aliados';
+CATEGORY_LABELS['campanas'] = 'Campañas activas';
 const TOOL_LABELS = {};
 document.querySelectorAll('.tool-card[data-tool] h3').forEach(h3 => {
   TOOL_LABELS[h3.closest('.tool-card').dataset.tool] = safeText(h3);
@@ -1241,6 +1244,8 @@ function goBackOneStep(){
     closeModalGeneric(openToolOverlay);
   } else if(guaridaSube()){
     return;
+  } else if(categoryDetailView.dataset.activeCategory === 'campanas' && categoryDetailView.style.display === 'block'){
+    showCategoryDetail('partners'); // de las campañas se vuelve a Aliados
   } else {
     showCategoryOverview();
   }
@@ -1487,6 +1492,8 @@ function applyRoute(path){
       setPageTitle(CATEGORY_LABELS[cat]);
       if(cat === 'rangos') guaridaVista(guaridaActual());
     }
+  } else if(window.SKC_PAGE && path === '/herramientas/partners'){
+    window.location.replace(path); // "atras" del navegador desde Campañas activas, que es otra pagina
   } else if(segs[0] === 'administrador'){
     if(typeof window.openAdminPage === 'function') window.openAdminPage();
   } else if(segs[0] === 'bitacora'){

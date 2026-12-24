@@ -91,7 +91,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:ital,wght@0,600;0,700;0,800;0,900;1,900&family=Space+Grotesk:wght@300;400;500;600;700&family=Caveat:wght@600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
 <!-- letras del juego de Sharkoins: no frenan la pagina (se aplican cuando ya cargo) -->
 <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Press+Start+2P&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="/assets/css/app.css?v=d0665cd1">
+<link rel="stylesheet" href="/assets/css/app.css?v=3fc17072">
 <!-- (dic-2026, velocidad) los <script src> de abajo viven al FINAL del body, y medido en un
      celular gama media el navegador recien los descubria ~2 s despues de recibir el HTML (el
      preload scanner no alcanzaba a llegar hasta alla mientras se armaba la pagina). Estas
@@ -101,7 +101,7 @@
      la ventaja (y el navegador baja el archivo dos veces). supabase-js ya tiene su propio
      preload mas arriba. -->
 <!-- app-modules:preload:start -->
-<link rel="preload" as="script" href="/assets/js/app/01-core-01-base.js?v=d8b9937d" fetchpriority="low">
+<link rel="preload" as="script" href="/assets/js/app/01-core-01-base.js?v=7844c505" fetchpriority="low">
 <link rel="preload" as="script" href="/assets/js/app/01b-core-utils.js?v=bf5d4f11" fetchpriority="low">
 <link rel="preload" as="script" href="/assets/js/app/03b-core-frases.js?v=9c0e7738" fetchpriority="low">
 <link rel="preload" as="script" href="/assets/js/app/04-core-02-buscador.js?v=64d8c8bf" fetchpriority="low">
@@ -114,7 +114,7 @@
 <link rel="preload" as="script" href="/assets/js/app/29c-core-06b-extras.js?v=e62fff8b" fetchpriority="low">
 <link rel="preload" as="script" href="/assets/js/app/29d-core-06c-progreso.js?v=72cda44d" fetchpriority="low">
 <link rel="preload" as="script" href="/assets/js/app/29f-portadas.js?v=9b0aa482" fetchpriority="low">
-<link rel="preload" as="script" href="/assets/js/app/30-core-07-arranque.js?v=15cddd6f" fetchpriority="low">
+<link rel="preload" as="script" href="/assets/js/app/30-core-07-arranque.js?v=da3d41a8" fetchpriority="low">
 <!-- app-modules:preload:end -->
 <link rel="preload" as="script" href="/assets/js/icons.js?v=81aa7291" fetchpriority="low">
 <link rel="preload" as="script" href="/assets/js/community.js?v=db4f3a9d" fetchpriority="low">
@@ -2444,6 +2444,10 @@
 
     
 
+    <!-- Campañas activas de los aliados (24-dic-2026, pedido de Juan: "que me lleve a otra página"): pagina propia /herramientas/campanas. Se llega desde el
+         boton de la vitrina de Zoomex. Todo sale de assets/aliados/campanas.json (29g-aliados.js, docs/aliados.md); aqui no hay que tocar nada -->
+    
+
     <!-- Guías - primera guía (22-nov-2026, pedido de Juan): "Cómo abrir cuenta en Bitunix",
          redactada desde cero por SkillCash (no es una copia de ninguna guía de terceros, solo se
          usaron como referencia de HECHOS los datos públicos de la ayuda oficial de Bitunix,
@@ -3310,7 +3314,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2"></script>
 <script>window.SKC_PAGE = {"tools": [], "categories": ["portadas"], "indicadores": false, "home": false};</script>
 <!-- app-modules:script:start -->
-<script src="/assets/js/app/01-core-01-base.js?v=d8b9937d"></script>
+<script src="/assets/js/app/01-core-01-base.js?v=7844c505"></script>
 <script src="/assets/js/app/01b-core-utils.js?v=bf5d4f11"></script>
 <script src="/assets/js/app/03b-core-frases.js?v=9c0e7738"></script>
 <script src="/assets/js/app/04-core-02-buscador.js?v=64d8c8bf"></script>
@@ -3323,7 +3327,7 @@
 <script src="/assets/js/app/29c-core-06b-extras.js?v=e62fff8b"></script>
 <script src="/assets/js/app/29d-core-06c-progreso.js?v=72cda44d"></script>
 <script src="/assets/js/app/29f-portadas.js?v=9b0aa482"></script>
-<script src="/assets/js/app/30-core-07-arranque.js?v=15cddd6f"></script>
+<script src="/assets/js/app/30-core-07-arranque.js?v=da3d41a8"></script>
 <!-- app-modules:script:end -->
 <script>
 (function(){
