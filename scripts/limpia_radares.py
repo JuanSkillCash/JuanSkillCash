@@ -2,7 +2,8 @@
 retiros (margen, prestamos, dividendos...) y monedas que el aviso no trae (salian de los "avisos relacionados").
 Vuelve a leer los avisos y compara: lo que no se pudo leer no se toca. Sin --borrar solo cuenta. Lo borrado queda en
 borrado-radares.json.
-    python3 scripts/limpia_radares.py [--borrar]"""
+Con --solo=A,B solo se borran esas monedas, aunque salgan mas.
+    python3 scripts/limpia_radares.py [--borrar] [--solo=SCHEDULE,OTRA]"""
 
 import collections
 import json
@@ -44,6 +45,7 @@ def main():
     rest = f"{os.environ['SUPABASE_URL'].rstrip('/')}/rest/v1"
     k = os.environ["SUPABASE_SERVICE_ROLE_KEY"]
     h = {"apikey": k, "Authorization": f"Bearer {k}"}
+    solo = next((a[7:].upper().replace(" ", "").split(",") for a in sys.argv if a.startswith("--solo=") and a[7:]), None)
     sobran = []
     for tabla, modulo, es_retiro in LECTORES:
         exchange = modulo.EXCHANGE
@@ -59,10 +61,21 @@ def main():
                 break
         grupos = separa(filas, leido, es_retiro)
         print(f"{tabla} {exchange}: {len(filas)} guardadas; " + "; ".join(f"{len(v)} {n}" for n, v in grupos.items()))
+        hay = {(f["source_url"], f["symbol"]) for f in filas}
+        nuevas = sorted({s for u, v in leido.items() for s in v if (u, s) not in hay})
+        if nuevas:
+            r = requests.get(f"{rest}/user_watchlist", headers=h, timeout=30, params={
+                "select": "id", "exchange": f"in.(any,{exchange})", "radar": f"eq.{'delistings' if tabla == TABLE else 'new_listings'}",
+                "symbol": f"in.({','.join(s.removesuffix('USDT') for s in nuevas)})"})
+            r.raise_for_status()
+            print(f"   entrarian {len(nuevas)} en la proxima corrida ({' '.join(nuevas)[:300]}); seguidas por alguien: {len(r.json())}")
         for v in grupos.values():
             sobran += [{"tabla": tabla, **f} for f in v]
             for f in v[:15]:
                 print(f"   {n_corto(f)}")
+    if solo:
+        sobran = [f for f in sobran if f["pair_base"] in solo]
+        print("Solo se tocan:", " ".join(sorted(f"{f['exchange']}:{f['pair_base']}" for f in sobran)))
     with open("borrado-radares.json", "w") as f:
         json.dump(sobran, f, ensure_ascii=False, indent=1)
     if "--borrar" not in sys.argv:

@@ -80,6 +80,32 @@ t("margen y prestamos no son retiros", all(b._NO_ES_RETIRO_RE.search(x) for x in
     "Bitget Spot Margin Announcement on Suspension of US/USDT Margin Trading Services", "Announcement on Bitget Crypto Loans coin delisting",
     "[Important] Bitget to disable margin and loan functions for CRO")) and not b._NO_ES_RETIRO_RE.search("[Important] Bitget to delist DOTUSD futures"))
 
+for titulo, espera in [  # titulos reales de 2026
+    ("Bitget Announcement on the Resolution Plan and Delisting Schedule for the ACE Unauthorized Minting Incident", "ACE"),
+    ("[Important] Bitget Notice on MVLLUSDT Stock Perps Delisting Due to Stock Split and Relisting Preview", "MVLL"),
+    ("【Important】Bitget Announcement Regarding the Delisting of SPCXUSDT Stock Contract and Related Services", "SPCX"),
+    ("Bitget to delist SUMIELECUSDT and CRWDUSDT stock perps and related services", "SUMIELEC CRWD"),
+    ("[Important] Bitget to delist PNUTUSDT,PNUTUSDC,LYNUSDT futures and related services", "PNUT LYN"),
+    ("[Important] Bitget to delist 4USDT,GOATUSDT,ESPORTSUSDT futures and related services", "4 GOAT ESPORTS"),
+    ("Bitget Will Delist CRO/USDT Spot Trading Pair on December 4, 2026", "CRO"),
+    ("[Important] Bitget to delist TRADOOR, STBL, TAC, BAS futures and related services", "TRADOOR STBL TAC BAS"),
+    ("Bitget to delay the delisting of FHE, DRIFT, RVV，DOG from spot trading", "FHE DRIFT RVV DOG"),
+    ("Notice of Delisting 18 rToken Spot Trading Pairs on December 30, 2026", ""),
+    ("Bitget Announcement on the Delisting of Classic Coin-M Perpetual Futures", ""),
+]:
+    sale = b.monedas_del_titulo(titulo)
+    t("retiro: " + titulo[:80], sale == espera.split(), sale)
+t("retiro aplazado o suspendido no es retiro", all(b._NO_ES_RETIRO_RE.search(x) for x in (
+    "Bitget announcement on postponing the delisting of BCHUSD Coin-M Futures in the unified trading account",
+    "[Important] Bitget to Temporarily Suspend Delisting of 9 Classic Coin-Margined Futures Including BTCUSD")))
+ACE = """the exploit (17:55 on November 22, 2026 UTC) as the cutoff, and ACE will be delisted upon completion of the process.
+User Holding Snapshot: 10:00 on December 10, 2026 (UTC)
+Delisting of ACE: 10:00 on December 11, 2026 (UTC)
+Opening of ACE Withdrawals: 10:00 on December 11, 2026 (UTC)"""
+t("fecha del renglon 'Delisting of'", str(b.fecha_rotulada(ACE))[:16] == "2026-12-11 10:00", b.fecha_rotulada(ACE))
+t("fecha con otra zona horaria", str(b.fecha_rotulada("Delisting Time: June 9, 2026 at 15:00 (UTC+8)"))[:16] == "2026-06-09 07:00")
+t("sin ese renglon no inventa", b.fecha_rotulada("Bitget will delist it on June 9, 2026.") is None)
+
 for titulo, espera in [  # titulos reales de noviembre y diciembre de 2026
     ("Bitget Announcement on the Listing of HONUSDT, QTUMETFUSDT, NTSKUSDT and CIBRUSDT Stock Perps", "HON QTUMETF NTSK CIBR"),
     ("Bitget Lists XLFUSDT, FXIUSDT, BIDUUSDT and YINNUSDT Stock Perps", "XLF FXI BIDU YINN"),

@@ -7,7 +7,7 @@ from __future__ import annotations
 import logging
 import re
 import time
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 import requests
 from bs4 import BeautifulSoup
@@ -130,6 +130,24 @@ def monedas_del_titulo(title: str) -> list[str]:
     return list(dict.fromkeys(_PAR_TITULO_RE.findall(t) or [x for x in _MAYUSCULAS_RE.findall(t) if x not in _SIGLAS]))
 
 
+_RENGLON_RETIRO_RE = re.compile(r"^Delisting(?: of [A-Z0-9, /]+| Time| Date)?\s*:\s*(.+)$", re.IGNORECASE | re.MULTILINE)
+_DIA_RE = re.compile(r"\b([A-Z][a-z]{2})[a-z]*\.? (\d{1,2}),? (\d{4})\b")
+
+
+def fecha_rotulada(cuerpo: str) -> datetime | None:
+    """"Delisting of ACE: 10:00 on December 11, 2026 (UTC)" / "Delisting Time: June 9, 2026 at 15:00 (UTC+8)". Manda sobre
+    las demas fechas del aviso (el de ACE trae cinco y salia la del incidente)."""
+    for r in _RENGLON_RETIRO_RE.findall(cuerpo):
+        dia, hora, zona = _DIA_RE.search(r), re.search(r"\b(\d{1,2}:\d{2})\b", r), re.search(r"UTC([+-]\d{1,2})", r)
+        try:
+            dt = datetime.strptime(" ".join(dia.groups()) + " " + (hora.group(1) if hora else "0:00"), "%b %d %Y %H:%M") if dia else None
+        except ValueError:
+            continue
+        if dt:
+            return (dt - timedelta(hours=int(zona.group(1)) if zona and hora else 0)).replace(tzinfo=timezone.utc)
+    return None
+
+
 def _tickers_del_cuerpo(title: str, body_text: str) -> list[str]:
     tickers = list(dict.fromkeys(t.upper() for t in _PAR_RE.findall(body_text)))
     m = _CUANTOS_RE.search(title)
@@ -184,7 +202,8 @@ def fetch(max_requests: int = 10) -> list[Row]:
             body_fetches_left -= 1
             fetched_body = True
             body_text = _fetch_article_text(url)
-            delist_at = extract_delist_date_from_body(body_text, announced_at, futuros=market == "futures") if body_text else None
+            delist_at = fecha_rotulada(body_text) or (
+                extract_delist_date_from_body(body_text, announced_at, futuros=market == "futures") if body_text else None)
         if delist_at is None:
             # si esta vez no se pudo leer, se deja la que habia en vez de borrarla
             delist_at = parse_delist_datetime(title, strict=True) or known_dates.get(source_url)
