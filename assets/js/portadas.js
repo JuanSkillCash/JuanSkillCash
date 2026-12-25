@@ -81,7 +81,7 @@ async function cargaBtc(){
     const antes = window.LightweightCharts; // el Grafico en Vivo usa otra version de la misma libreria: no se la cambiamos
     await loadScriptOnce('/assets/vendor/lightweight-charts-5.3.0/lightweight-charts.standalone.production.js');
     const LW = cargaBtc.LW = cargaBtc.LW || window.LightweightCharts; if(antes) window.LightweightCharts = antes;
-    await loadScriptOnce('/assets/js/portadas-btc.js?v=d85127b5'); // ?v= lo pone build_pages.py
+    await loadScriptOnce('/assets/js/portadas-btc.js?v=e30b9b60'); // ?v= lo pone build_pages.py
     await window.skcPortadasBtc(v, { indice, esc, I, mini, corta, quieto, LW, analisis: id => carga(id).then(() => { pestana('portadas'); alaVista(); }).catch(() => showWipToast('⚠️ No se pudo cargar esa portada. Intenta de nuevo.')) });
   }catch(e){
     delete v.dataset.lista; v.innerHTML = '<p class="skc-prog-loading">No se pudo cargar el gráfico. Revisa tu conexión.<br><button type="button" class="a-btn" data-otra-btc style="margin-top:14px">Reintentar</button></p>';
