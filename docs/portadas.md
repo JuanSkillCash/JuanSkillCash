@@ -10,6 +10,7 @@ Comunidad (menú lateral), página `/herramientas/portadas`. Es pública.
 |---|---|
 | Abrir la página y bajar lo pesado | `assets/js/app/29f-portadas.js` |
 | Portada interactiva, recorrido, hilo rojo, veredicto | `assets/js/portadas.js` + `assets/css/portadas.css` (bajo demanda; sus `?v=` los pone `build_pages.py`, lista `LAZY`) |
+| Pestaña "Bitcoin y las portadas" | `assets/js/portadas-btc.js` + `assets/portadas/btc-semanal.json` (`scripts/btc_semanal.py`) |
 | Lista de portadas (de aquí salen el estante y la fila de portadas) | `assets/portadas/indice.json` |
 | Enlace al archivo oficial de la revista (arriba del estante) | `ARCHIVO` en `assets/js/portadas.js` |
 | Textos y zonas de cada portada | `assets/portadas/<fecha>/datos.json` + `portada.webp` |
@@ -43,6 +44,19 @@ La del 9-ene-1988 (el fénix, «Get ready for a world currency», la moneda dice
 Stellar ni la ISO 20022** (pedido expreso de Juan, 24-dic-2026: "nada de esa porquería"), ni como teoría ni en la caja "Lo que dicen en internet". Si llega otra versión, comparar
 cada letra con la original y revisar los puntos: la restaurada quedó cerca de un 2 % más arriba y hubo que mover todas las zonas. Menos directas: feb-2007 («The end of the cash era») y la anual 2022. Ojo: la de oct-2022 «Regime change» con el símbolo del Bitcoin no se pudo confirmar; revisar el archivo oficial antes de sumarla. No volver a poner píldoras.
 La tarjeta de una Navidad dice "Navidad · Vale por dos semanas" (pedido de Juan): es edición doble y por eso diciembre tiene una portada menos; no falta ninguna.
+
+## Pestaña "Bitcoin y las portadas" (25-dic-2026, pedido de Juan)
+
+Arriba de la página hay dos pestañas: **Portadas** (lo de siempre) y **Bitcoin y las portadas** (dirección `/herramientas/portadas#bitcoin`): UN solo gráfico semanal de Bitcoin con todas las
+portadas de cripto juntas, cada una en miniatura con una flecha a la semana en que salió, y debajo una tabla con lo que hizo el precio 1, 3, 6 y 12 meses después. Juan pidió que NO fuera una sección
+dentro de cada portada. Tocar una portada (en el gráfico, en la tabla o con las flechas) la acerca y sombrea el año siguiente; "Ver su análisis" lleva a la otra pestaña.
+- Código: `assets/js/portadas-btc.js` (se baja solo al abrir la pestaña, con la librería de gráficos) y las pestañas en `portadas.js`.
+- **Una portada nueva con `"tipo":"cripto"` aparece sola**, con sus números: no hay que tocar nada. La de 1988 sale en la tabla con "Bitcoin no existía".
+- Precio: `assets/portadas/btc-semanal.json` trae las semanas YA cerradas (desde enero de 2015; no cambian, por eso no hay robot) y la página pide en vivo lo que falta hasta hoy: Binance y, si no contesta, Coin
+  Metrics; si ninguna responde, lo dice y muestra hasta dónde llega. Solo si se suma una portada anterior a 2015: cambiar `INICIO` en `scripts/btc_semanal.py` y correrlo.
+- Todo se cuenta desde el CIERRE de la semana en que salió (lunes a domingo): 4, 13, 26 y 52 semanas después. Antes del 14-ago-2017 Binance no existía: esas velas salen del cierre diario (mechas más cortas) y la página lo dice.
+- Es para pensar, no una señal: con tan pocas portadas no se saca una regla, y así debe quedar escrito.
+- Trampa: la escala de precios se ensancha después de acomodar el gráfico y le quita semanas al borde derecho; por eso `acomoda()` escucha `subscribeSizeChange`.
 
 ## Reglas de los textos
 

@@ -15,7 +15,7 @@ const lee = k => { try{ return JSON.parse(localStorage.getItem(k) || '{}') || {}
 const pide = url => skcFetch(url).then(r => { if(!r.ok) throw new Error(url + ' ' + r.status); return r.json(); });
 const fechaCorta = iso => { const [a, m, d] = iso.split('-').map(Number); return d + ' ' + ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'][m - 1] + ' ' + a; };
 
-let D = null, indice = [], box = null, el = {}, votos = {}, act = null, hilo = null, tour = null, medida = null;
+let D = null, indice = [], box = null, oye = false, el = {}, votos = {}, act = null, hilo = null, tour = null, medida = null;
 const LL = () => 'skc-portada-' + D.id; // el veredicto de cada quien se guarda solo en su navegador
 const pista = id => D.pistas.find(p => p.id === id);
 const punto = p => p.punto || p.zona; // donde va su boton y la chinche del hilo
@@ -58,10 +58,40 @@ function pintaArchivo(reparte){
   e.addEventListener('scroll', orilla, { passive: true }); orilla();
 }
 
+/* ---------- pestanas: el analisis de cada portada, y el grafico de Bitcoin con todas las de cripto juntas (portadas-btc.js) ---------- */
+const PESTANAS = { portadas: ['Portadas', 'El análisis de cada una', '<rect x="4" y="3" width="11" height="15" rx="1.5"/><path d="M18 6.5 20 7l-3 14-9-1.6M7.5 7h4M7.5 10.5h4"/>'],
+  bitcoin: ['Bitcoin y las portadas', 'Qué hizo el precio después de cada una', '<path d="M3 17l5-5 4 3 8-9M20 6h-5M20 6v5M3 21h18"/>'] };
+const vista = k => box.querySelector('.pt-vista[data-vista="' + k + '"]');
+function pestanas(){
+  box.innerHTML = '<div class="pt-tabs" role="tablist" aria-label="Qué quieres ver">' + Object.keys(PESTANAS).map(k => '<button type="button" role="tab" id="pt-tab-' + k + '" aria-controls="pt-vista-' + k + '" data-tab="' + k + '">' + ico(PESTANAS[k][2]) + '<b>' + PESTANAS[k][0] + '</b><span>' + PESTANAS[k][1] + '</span></button>').join('') + '</div>' +
+    Object.keys(PESTANAS).map(k => '<div class="pt-vista" role="tabpanel" id="pt-vista-' + k + '" aria-labelledby="pt-tab-' + k + '" data-vista="' + k + '"></div>').join('');
+}
+const direccion = h => { if(indice.length > 1) replaceRoute(history.state, routePathForCategory('portadas') + '#' + h); };
+function pestana(k){
+  if(k !== 'portadas') paraTour();
+  box.querySelectorAll('[data-tab]').forEach(b => { const on = b.dataset.tab === k; b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1; });
+  box.querySelectorAll('.pt-vista').forEach(v => { v.hidden = v.dataset.vista !== k; });
+  direccion(k === 'bitcoin' ? k : D.id);
+  if(k === 'bitcoin') cargaBtc();
+}
+async function cargaBtc(){
+  const v = vista('bitcoin'); if(v.dataset.lista) return; v.dataset.lista = '1';
+  v.innerHTML = '<p class="skc-prog-loading">Abriendo el gráfico…</p>';
+  try{
+    const antes = window.LightweightCharts; // el Grafico en Vivo usa otra version de la misma libreria: no se la cambiamos
+    await loadScriptOnce('/assets/vendor/lightweight-charts-5.3.0/lightweight-charts.standalone.production.js');
+    const LW = cargaBtc.LW = cargaBtc.LW || window.LightweightCharts; if(antes) window.LightweightCharts = antes;
+    await loadScriptOnce('/assets/js/portadas-btc.js?v=d85127b5'); // ?v= lo pone build_pages.py
+    await window.skcPortadasBtc(v, { indice, esc, I, mini, corta, quieto, LW, analisis: id => carga(id).then(() => { pestana('portadas'); alaVista(); }).catch(() => showWipToast('⚠️ No se pudo cargar esa portada. Intenta de nuevo.')) });
+  }catch(e){
+    delete v.dataset.lista; v.innerHTML = '<p class="skc-prog-loading">No se pudo cargar el gráfico. Revisa tu conexión.<br><button type="button" class="a-btn" data-otra-btc style="margin-top:14px">Reintentar</button></p>';
+  }
+}
+
 /* ---------- armado ---------- */
 function armazon(){
   const n = D.pistas.length;
-  box.innerHTML =
+  vista('portadas').innerHTML =
     (indice.length > 1 ? '<section class="skc-plate pt-archivo"></section>' : '') +
     '<section class="skc-plate pt-mesa"><div class="pt-izq"><div class="pt-escena" tabindex="0" role="group" aria-label="Portada interactiva. Usa las flechas para pasar de pista en pista.">' +
       '<div class="pt-lienzo"><img class="pt-foto" src="' + esc(D.imagen) + '" alt="Portada de The Economist, ' + esc(D.fecha) + '" draggable="false">' +
@@ -229,6 +259,8 @@ function clic(e){
   const b = e.target.closest('button');
   if(b && box.contains(b)){
     if(b.dataset.c) accionCom(b);
+    else if(b.dataset.tab) pestana(b.dataset.tab);
+    else if(b.dataset.otraBtc !== undefined) cargaBtc();
     else if(b.dataset.pista){ paraTour(); abre(pista(b.dataset.pista)); }
     else if(b.dataset.hilo){ const h = D.hilos.find(x => x.id === b.dataset.hilo); if(hilo === h) completa(); else abreHilo(h); }
     else if(b.dataset.voto){
@@ -342,15 +374,19 @@ async function carga(id){
   if(tour) paraTour();
   D = d; act = hilo = null; votos = lee(LL()); borrador = {}; cuantos = {}; com = comInicio();
   armazon(); pinta(); cargaCom();
-  if(indice.length > 1) replaceRoute(history.state, routePathForCategory('portadas') + '#' + D.id);
+  direccion(D.id);
 }
 window.skcPortadasPinta = async function(donde, inicial){
   indice = (await pide('/assets/portadas/indice.json')).sort((a, b) => a.id < b.id ? 1 : -1); // por fecha, la mas nueva primero (el id ES la fecha)
-  const primera = !box; box = donde;
+  box = donde; pestanas();
   await carga((indice.find(x => x.id === inicial) || indice.find(x => x.tipo !== 'anual')).id);
-  if(!primera) return;
+  pestana(inicial === 'bitcoin' ? inicial : 'portadas');
+  if(oye) return; oye = true;
   box.addEventListener('click', clic);
-  box.addEventListener('keydown', e => { if(e.target.closest('.pt-mesa')) tecla(e); });
+  box.addEventListener('keydown', e => {
+    if(e.target.closest('.pt-mesa')) tecla(e);
+    else if(e.target.dataset.tab && /^Arrow(Left|Right)$/.test(e.key)){ const o = box.querySelector('[data-tab]:not([aria-selected="true"])'); pestana(o.dataset.tab); o.focus(); e.preventDefault(); }
+  });
   box.addEventListener('input', e => { if(e.target.matches('.pt-com textarea')){ borrador[e.target.closest('.pt-com').dataset.com] = e.target.value; cuentaLetras(e.target); } });
   box.addEventListener('focusin', e => { if(tour && !tour.pausado && e.target.matches('.pt-com textarea')) pausa(); }); // el recorrido no le quita la pista a quien esta escribiendo
   sbClient.auth.onAuthStateChange(() => setTimeout(() => { if((currentUser ? currentUser.id : null) !== com.uid) cargaCom(); }, 0)); // entro o salio de su cuenta

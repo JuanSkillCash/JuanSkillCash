@@ -63,6 +63,7 @@ alrededor de cada publicación oficial EEUU) + un respaldo diario a las 00:30 UT
 | **Bandas Log de ETH** (la "cosa logarítmica" de ETH) | **Coin Metrics Community API** (`community-api.coinmetrics.io`, gratis/sin llave) — histórico diario completo de ETH. Si falla, respaldo a CoinGecko (`coins/ethereum/market_chart`, solo últimos 364 días) | En vivo, recalculado cada vez que se abre la herramienta |
 | **Rainbow Chart (BTC, regresión logarítmica)** | Mismo historial diario que usa "Ciclos de Halving" (Coin Metrics) — la curva central es una regresión fija calculada una vez sobre 2009-2021, no se recalcula con cada carga | En vivo |
 | ETH/BTC, Ciclos de Halving | Coin Metrics Community API | En vivo |
+| Bitcoin y las portadas (pestaña de Portadas de The Economist) | Semanas cerradas guardadas en `assets/portadas/btc-semanal.json` + lo último en vivo de Binance (si no contesta, Coin Metrics) | En vivo, sin robot |
 | Simulador de portafolio, buscador de monedas, DCA, Comparador de correlación, precios "simple price" | CoinGecko (`api.coingecko.com`, proxiado vía `cgUrl()`) | En vivo, bajo demanda |
 | Gráficos de velas BTC/ETH (ej. calculadora de futuros) | **Binance** (`api.binance.com/api/v3/klines`, `fapi.binance.com` para futuros) | En vivo |
 | Capitalización total / dominancia (dashboard, boletín) | CoinGecko (`global`) en vivo para el dashboard; además hay un snapshot diario guardado en `cryptocap_history` | En vivo (dashboard) + Robot diario (histórico) — `update_cryptocap_daily.py`, 00:30 UTC |

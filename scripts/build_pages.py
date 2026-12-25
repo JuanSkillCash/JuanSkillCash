@@ -12,6 +12,7 @@ def ver(path):
 # archivos que se cargan BAJO DEMANDA desde un modulo (loadScriptOnce('/ruta?v=...')): su ?v= se
 # recalcula aqui, ANTES de calcular el ?v= de los modulos (cambia el contenido del modulo)
 LAZY = {'assets/js/progreso.js': 'assets/js/app/29d-core-06c-progreso.js', 'assets/js/nado.js': 'assets/js/app/29d-core-06c-progreso.js', 'assets/js/guarida3d.js': 'assets/js/app/29e-guarida3d.js',
+        'assets/js/portadas-btc.js': 'assets/js/portadas.js', # antes que portadas.js: le cambia el contenido
         'assets/js/portadas.js': 'assets/js/app/29f-portadas.js', 'assets/css/portadas.css': 'assets/js/app/29f-portadas.js', 'assets/js/aliados3d.js': 'assets/js/app/29g-aliados.js',
         'assets/js/hero-progress.js': 'assets/js/app/01-core-01-base.js', 'assets/js/colmillos.js': 'assets/js/app/01-core-01-base.js'}
 for _lazy, _mod in LAZY.items():
