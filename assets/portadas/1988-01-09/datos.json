@@ -12,10 +12,10 @@
    "id": "anio",
    "nombre": "2018",
    "zona": [
-    0.4974,
-    0.6331,
+    0.4977,
+    0.6141,
     0.0658,
-    0.0209
+    0.0205
    ],
    "ve": "En la parte de abajo de la moneda dice 2018. La portada es de enero de 1988: faltaban 30 años.",
    "oficial": "El artículo cierra pidiendo que uno anote la moneda mundial para más o menos 2018 y que la reciba con gusto cuando llegue.",
@@ -25,12 +25,12 @@
    "sospecha": 5,
    "clave": true,
    "punto": [
-    0.4974,
-    0.6654
+    0.499,
+    0.66
    ],
    "recorte": [
-    0.5,
-    0.6179,
+    0.5003,
+    0.5992,
     0.1184
    ]
   },
@@ -38,12 +38,12 @@
    "id": "fecha",
    "nombre": "Un 9 de enero",
    "zona": [
-    0.0947,
-    0.1711,
-    0.0895,
-    0.0152
+    0.1027,
+    0.1654,
+    0.098,
+    0.0165
    ],
-   "ve": "La edición empieza el 9 de enero de 1988. La fecha está debajo del logo, en letra blanca tan pequeña que apenas se ve.",
+   "ve": "La edición empieza el 9 de enero de 1988. La fecha está debajo del logo, en letra blanca y muy pequeña.",
    "oficial": "No encontramos una explicación para este detalle.",
    "fuente": "sin",
    "redes": "A mucha gente que llega al Bitcoin le muestran esta portada como si lo hubiera anunciado. La cuenta de los 21 años la hicimos nosotros.",
@@ -51,12 +51,12 @@
    "sospecha": 5,
    "clave": true,
    "punto": [
-    0.0237,
-    0.192
+    0.24,
+    0.17
    ],
    "recorte": [
-    0.1263,
-    0.1673,
+    0.1257,
+    0.1559,
     0.1211
    ]
   },
@@ -64,10 +64,10 @@
    "id": "diez",
    "nombre": "Le quitas el diez",
    "zona": [
-    0.5158,
-    0.5266,
+    0.5163,
+    0.5097,
     0.0605,
-    0.038
+    0.0373
    ],
    "ve": "Arriba de la moneda hay un 10 grande y oscuro. Es lo que más se lee de toda la moneda.",
    "oficial": "Es el valor: diez fénix.",
@@ -76,12 +76,12 @@
    "sospecha": 4,
    "clave": true,
    "punto": [
-    0.5158,
-    0.4696
+    0.5163,
+    0.4538
    ],
    "recorte": [
-    0.5079,
-    0.5418,
+    0.5083,
+    0.5246,
     0.1105
    ]
   },
@@ -89,10 +89,10 @@
    "id": "nombre",
    "nombre": "La moneda que ya se llamó así",
    "zona": [
-    0.6,
-    0.5703,
+    0.6007,
+    0.5528,
     0.05,
-    0.0684
+    0.0671
    ],
    "ve": "Alrededor de la moneda dice «Ten Phoenix»: diez fénix.",
    "oficial": "Es el nombre que la revista le inventó a la moneda mundial: el fénix.",
@@ -101,12 +101,12 @@
    "sospecha": 5,
    "clave": true,
    "punto": [
-    0.6605,
-    0.5779
+    0.677,
+    0.56
    ],
    "recorte": [
-    0.5842,
-    0.5703,
+    0.5849,
+    0.5528,
     0.1184
    ]
   },
@@ -114,10 +114,10 @@
    "id": "simbolo",
    "nombre": "El signo de la nada",
    "zona": [
-    0.5026,
-    0.5837,
+    0.503,
+    0.5656,
     0.0526,
-    0.0304
+    0.0298
    ],
    "ve": "En la mitad de la moneda hay un círculo atravesado por una raya.",
    "oficial": "Puede ser la letra griega fi, la primera de la palabra «fénix» en griego.",
@@ -126,12 +126,12 @@
    "sospecha": 5,
    "clave": true,
    "punto": [
-    0.4395,
-    0.5875
+    0.415,
+    0.585
    ],
    "recorte": [
-    0.5026,
-    0.5837,
+    0.503,
+    0.5656,
     0.0947
    ]
   },
@@ -139,10 +139,10 @@
    "id": "sinpais",
    "nombre": "¿De qué país es?",
    "zona": [
-    0.5,
-    0.5779,
+    0.5004,
+    0.5599,
     0.1526,
-    0.0989
+    0.097
    ],
    "ve": "La moneda no dice de qué país es ni qué banco la hace.",
    "oficial": "Es la idea del artículo: un dinero para los países ricos y para algunos pobres. La cantidad la decidiría un banco central nuevo, nacido quizás del Fondo Monetario Internacional.",
@@ -151,12 +151,12 @@
    "sospecha": 5,
    "clave": true,
    "punto": [
-    0.3684,
-    0.6426
+    0.4,
+    0.655
    ],
    "recorte": [
-    0.5,
-    0.5779,
+    0.5004,
+    0.5599,
     0.1632
    ]
   },
@@ -164,10 +164,10 @@
    "id": "fenix",
    "nombre": "No es un águila",
    "zona": [
-    0.4526,
-    0.3612,
+    0.453,
+    0.3472,
     0.1474,
-    0.1141
+    0.1119
    ],
    "ve": "El animal de la portada no es un águila. Es un ave fénix, el pájaro que se quema y vuelve a nacer de sus cenizas.",
    "oficial": "El fénix nace de las cenizas del anterior. La moneda nueva nacería de las cenizas de las monedas de cada país.",
@@ -176,12 +176,12 @@
    "sospecha": 5,
    "clave": true,
    "punto": [
-    0.5579,
-    0.365
+    0.5587,
+    0.3513
    ],
    "recorte": [
-    0.4474,
-    0.3612,
+    0.4478,
+    0.3472,
     0.1789
    ]
   },
@@ -189,10 +189,10 @@
    "id": "penacho",
    "nombre": "Las plumas de la cabeza",
    "zona": [
-    0.3737,
-    0.2681,
+    0.3739,
+    0.2556,
     0.0895,
-    0.0532
+    0.0522
    ],
    "ve": "El ave lleva en la cabeza un penacho de tres plumas raras: una recta y dos que se enroscan.",
    "oficial": "Es la forma en que muchos dibujantes separan al fénix de un águila común.",
@@ -201,12 +201,12 @@
    "sospecha": 4,
    "clave": true,
    "punto": [
-    0.2816,
-    0.2433
+    0.25,
+    0.24
    ],
    "recorte": [
-    0.3842,
-    0.2852,
+    0.3844,
+    0.2724,
     0.1158
    ]
   },
@@ -214,10 +214,10 @@
    "id": "mirada",
    "nombre": "Mira para el mismo lado",
    "zona": [
-    0.4026,
-    0.3422,
+    0.4028,
+    0.3284,
     0.0579,
-    0.038
+    0.0373
    ],
    "ve": "El ave tiene la cabeza volteada hacia la izquierda de la página.",
    "oficial": "No encontramos una explicación para este detalle.",
@@ -225,12 +225,12 @@
    "teoria": "El águila del billete de un dólar también mira hacia ese lado, y también tiene las alas abiertas. Es la misma pose. Le quitaron el escudo del pecho y en el mismo lugar le pusieron la moneda nueva.",
    "sospecha": 4,
    "punto": [
-    0.3184,
-    0.3422
+    0.3183,
+    0.3281
    ],
    "recorte": [
-    0.4079,
-    0.3422,
+    0.4081,
+    0.3284,
     0.0947
    ]
   },
@@ -238,10 +238,10 @@
    "id": "cadena",
    "nombre": "La lleva o la amarra",
    "zona": [
-    0.4421,
-    0.4696,
+    0.4423,
+    0.4535,
     0.0368,
-    0.038
+    0.0373
    ],
    "ve": "La moneda le cuelga del cuello con una cadena.",
    "oficial": "No encontramos una explicación para este detalle.",
@@ -250,12 +250,12 @@
    "sospecha": 5,
    "clave": true,
    "punto": [
-    0.3895,
-    0.4525
+    0.3896,
+    0.4366
    ],
    "recorte": [
-    0.4684,
-    0.4753,
+    0.4687,
+    0.4592,
     0.0895
    ]
   },
@@ -263,10 +263,10 @@
    "id": "fuego",
    "nombre": "El incendio",
    "zona": [
-    0.2263,
-    0.7567,
+    0.2255,
+    0.7344,
     0.1211,
-    0.076
+    0.0745
    ],
    "ve": "Detrás del ave hay un incendio, y el fuego sale de una montaña de billetes.",
    "oficial": "Menos de tres meses antes la bolsa se había desplomado. El artículo avisaba que antes de la moneda mundial vendrían más golpes del cambio, otras caídas de la bolsa y quizás una o dos recesiones.",
@@ -275,12 +275,12 @@
    "sospecha": 5,
    "clave": true,
    "punto": [
-    0.1105,
-    0.7319
+    0.1093,
+    0.7096
    ],
    "recorte": [
-    0.2368,
-    0.7567,
+    0.2361,
+    0.7344,
     0.1368
    ]
   },
@@ -288,10 +288,10 @@
    "id": "billetes",
    "nombre": "El cóctel de monedas",
    "zona": [
-    0.2842,
-    0.8859,
+    0.2835,
+    0.8613,
     0.1895,
-    0.0722
+    0.0708
    ],
    "ve": "En el piso hay un montón de billetes distintos, unos amarillos, otros verdes y otros grises.",
    "oficial": "El artículo dice que los precios ya no se verían en dólares, yenes ni marcos. Y que el fénix empezaría como un cóctel de monedas de varios países.",
@@ -300,12 +300,12 @@
    "sospecha": 5,
    "clave": true,
    "punto": [
-    0.0737,
-    0.8308
+    0.0723,
+    0.8065
    ],
    "recorte": [
-    0.2763,
-    0.8783,
+    0.2756,
+    0.8538,
     0.1632
    ]
   },
@@ -313,10 +313,10 @@
    "id": "garras",
    "nombre": "Parado encima",
    "zona": [
-    0.5842,
-    0.8707,
+    0.5846,
+    0.8474,
     0.1,
-    0.0494
+    0.0485
    ],
    "ve": "El ave tiene las garras clavadas sobre los billetes.",
    "oficial": "Según el artículo, los países ya no podrían fabricar billetes para tapar sus huecos. Tendrían que pedir prestado.",
@@ -325,12 +325,12 @@
    "sospecha": 4,
    "clave": true,
    "punto": [
-    0.6789,
-    0.8897
+    0.6796,
+    0.8664
    ],
    "recorte": [
     0.4737,
-    0.865,
+    0.8415,
     0.1474
    ]
   },
@@ -338,10 +338,10 @@
    "id": "intactos",
    "nombre": "Los que no se quemaron",
    "zona": [
-    0.8579,
-    0.9011,
+    0.8592,
+    0.8782,
     0.1105,
-    0.0494
+    0.0485
    ],
    "ve": "El fuego está atrás. Los billetes de adelante, los de la derecha, siguen enteros.",
    "oficial": "No encontramos una explicación para este detalle.",
@@ -349,12 +349,12 @@
    "teoria": "Han pasado casi 39 años y el dólar sigue ahí, aunque más flaco. Cerca del año 2000, los países guardaban en dólares unos 70 de cada 100 de sus reservas. A mediados de 2026 iban por casi 57. No se quemó de un golpe, como en el dibujo. Se ha ido chamuscando despacio.",
    "sospecha": 4,
    "punto": [
-    0.9526,
-    0.9468
+    0.9542,
+    0.9234
    ],
    "recorte": [
-    0.8289,
-    0.8935,
+    0.8301,
+    0.8707,
     0.1368
    ]
   },
@@ -362,10 +362,10 @@
    "id": "alas",
    "nombre": "Las puntas en el fuego",
    "zona": [
-    0.1632,
-    0.6654,
+    0.185,
+    0.6446,
     0.0895,
-    0.1616
+    0.1585
    ],
    "ve": "Las alas están abiertas, pero apuntan hacia abajo y las puntas se meten en las llamas.",
    "oficial": "No encontramos una explicación para este detalle.",
@@ -373,12 +373,12 @@
    "teoria": "Un pájaro que se escapa del fuego sube las alas. Este las baja y las mete. El fuego no lo está atacando: es de donde sale. Para el fénix la crisis no es un problema. Es la cuna.",
    "sospecha": 4,
    "punto": [
-    0.1,
-    0.5703
+    0.0989,
+    0.5511
    ],
    "recorte": [
-    0.1737,
-    0.6654,
+    0.1728,
+    0.6446,
     0.1632
    ]
   },
@@ -386,10 +386,10 @@
    "id": "cola",
    "nombre": "Todavía está negro",
    "zona": [
-    0.4789,
-    0.7319,
+    0.479,
+    0.7109,
     0.0842,
-    0.0837
+    0.0821
    ],
    "ve": "La parte de abajo del cuerpo es casi negra, como si fuera carbón. Hacia arriba las plumas se van poniendo naranjas.",
    "oficial": "No encontramos una explicación para este detalle.",
@@ -397,12 +397,12 @@
    "teoria": "De la moneda para abajo parece quemado, y de la moneda para arriba parece recién nacido. La línea que separa lo muerto de lo vivo es la moneda. Está a medio nacer, y así la dejaron en el dibujo.",
    "sospecha": 3,
    "punto": [
-    0.4789,
-    0.7452
+    0.479,
+    0.724
    ],
    "recorte": [
-    0.4868,
-    0.7186,
+    0.487,
+    0.6979,
     0.1368
    ]
   },
@@ -410,9 +410,9 @@
    "id": "titulo",
    "nombre": "Alístate",
    "zona": [
-    0.7895,
-    0.2471,
-    0.2,
+    0.782,
+    0.2332,
+    0.215,
     0.0285
    ],
    "ve": "El título empieza con «Get ready»: alístate, prepárate.",
@@ -422,12 +422,12 @@
    "sospecha": 5,
    "clave": true,
    "punto": [
-    0.5447,
-    0.2395
+    0.5455,
+    0.2282
    ],
    "recorte": [
-    0.7842,
-    0.2662,
+    0.7858,
+    0.2552,
     0.1579
    ]
   },
@@ -435,10 +435,10 @@
    "id": "verde",
    "nombre": "El color del título",
    "zona": [
-    0.7789,
-    0.2909,
+    0.7805,
+    0.2794,
     0.2105,
-    0.0266
+    0.0261
    ],
    "ve": "Las letras del título no son negras. Son de un verde muy oscuro.",
    "oficial": "No encontramos una explicación para este detalle.",
@@ -446,12 +446,12 @@
    "teoria": "Es el color de los billetes de dólar. Anuncian el fin del dólar con la tinta del dólar. En toda la portada, ese verde solo está en dos partes: en el título y en unos billetes del piso.",
    "sospecha": 3,
    "punto": [
-    0.5526,
-    0.3004
+    0.5534,
+    0.2879
    ],
    "recorte": [
-    0.7789,
-    0.2776,
+    0.7805,
+    0.2664,
     0.1579
    ]
   },
@@ -459,10 +459,10 @@
    "id": "takeshita",
    "nombre": "El invitado que llegó esa semana",
    "zona": [
-    0.6921,
-    0.0817,
-    0.2026,
-    0.019
+    0.692,
+    0.0793,
+    0.226,
+    0.022
    ],
    "ve": "El segundo titular dice «Takeshita comes to town»: Takeshita llega a la ciudad.",
    "oficial": "Noboru Takeshita era el primer ministro de Japón. El 13 de enero, en plena semana de esta edición, se reunió en Washington con el presidente Reagan.",
@@ -471,12 +471,12 @@
    "sospecha": 5,
    "clave": true,
    "punto": [
-    0.4368,
-    0.0684
+    0.4374,
+    0.06
    ],
    "recorte": [
-    0.7105,
-    0.0817,
+    0.7121,
+    0.074,
     0.1579
    ]
   },
@@ -484,10 +484,10 @@
    "id": "bancos",
    "nombre": "Los bancos se echan para atrás",
    "zona": [
-    0.7211,
-    0.1236,
-    0.2263,
-    0.019
+    0.715,
+    0.1207,
+    0.254,
+    0.022
    ],
    "ve": "El tercer titular dice «Investment banks pull back»: los bancos de inversión se repliegan.",
    "oficial": "Después del desplome de octubre de 1987, los bancos de Nueva York empezaron a sacar gente. En mayo se hablaba de 15.000 despedidos.",
@@ -496,12 +496,12 @@
    "sospecha": 5,
    "clave": true,
    "punto": [
-    0.9632,
-    0.1331
+    0.977,
+    0.1207
    ],
    "recorte": [
-    0.7105,
-    0.1236,
+    0.712,
+    0.1151,
     0.1579
    ]
   },
@@ -509,10 +509,10 @@
    "id": "perestroika",
    "nombre": "El examen que perdieron",
    "zona": [
-    0.6842,
-    0.1673,
-    0.1947,
-    0.019
+    0.6825,
+    0.1627,
+    0.215,
+    0.022
    ],
    "ve": "El cuarto titular dice «Perestroika’s first test»: el primer examen de la perestroika.",
    "oficial": "El 1 de enero de 1988 empezó en la Unión Soviética una ley que les daba más libertad a las empresas del Estado. Era la gran reforma de Gorbachov.",
@@ -520,12 +520,12 @@
    "teoria": "Perdieron el examen. A finales de 1991 la Unión Soviética ya no existía. En 1988 medio mundo ni siquiera usaba el mismo sistema, así que una moneda para todos era imposible. Cuatro años después de esta portada, ese problema ya no estaba.",
    "sospecha": 4,
    "punto": [
-    0.9632,
-    0.1806
+    0.977,
+    0.1627
    ],
    "recorte": [
-    0.6974,
-    0.1673,
+    0.6988,
+    0.1579,
     0.1526
    ]
   },
@@ -533,10 +533,10 @@
    "id": "britania",
    "nombre": "La fiesta que se acabó",
    "zona": [
-    0.7105,
-    0.038,
-    0.2158,
-    0.019
+    0.699,
+    0.0373,
+    0.235,
+    0.022
    ],
    "ve": "El primer titular pregunta «Can Britain keep booming?»: ¿puede el Reino Unido seguir creciendo así?",
    "oficial": "El país vivía un gran momento: crecía rápido y las casas subían de precio.",
@@ -544,12 +544,12 @@
    "teoria": "La respuesta fue no. En octubre de 1989 los intereses ya estaban en 15 %, después cayeron los precios de las casas y vino la recesión. Y cuando Europa hizo su moneda única, los británicos se quedaron por fuera. La revista que le pidió al mundo prepararse para una sola moneda es de Londres, donde todavía pagan con libras.",
    "sospecha": 4,
    "punto": [
-    0.9632,
-    0.0399
+    0.977,
+    0.0373
    ],
    "recorte": [
-    0.7105,
-    0.0418,
+    0.7121,
+    0.0349,
     0.1579
    ]
   },
@@ -557,10 +557,10 @@
    "id": "logo",
    "nombre": "Once años después",
    "zona": [
-    0.25,
-    0.1008,
+    0.2499,
+    0.0911,
     0.2368,
-    0.0875
+    0.0858
    ],
    "ve": "El logo rojo de la revista.",
    "oficial": "Es el logo de siempre.",
@@ -569,12 +569,12 @@
    "sospecha": 5,
    "clave": true,
    "punto": [
-    0.0421,
-    0.0456
+    0.0413,
+    0.0362
    ],
    "recorte": [
-    0.25,
-    0.1008,
+    0.2499,
+    0.0911,
     0.1474
    ]
   }
@@ -680,7 +680,8 @@
   "La idea ya se discutía en Europa. Ese mismo invierno, Francia e Italia estaban pidiendo una moneda común.",
   "Poner una fecha a 30 años es una forma de decir «algún día». Y la fecha falló: 2018 pasó sin moneda mundial.",
   "Después de un desplome de la bolsa, un fénix es de los primeros dibujos que se le ocurren a cualquiera.",
-  "Cuidado con las copias «mejoradas» con inteligencia artificial. Probamos una y le había cambiado el año de la moneda, el nombre y hasta la fecha de la revista. En la original dice 2018."
+  "La imagen que ves está restaurada con inteligencia artificial, porque la foto original es pequeña y borrosa. Comparamos las letras una por una con la foto. Solo faltan los números de página y unas letras diminutas del recuadro rojo, que no se leían.",
+  "Cuidado con otras copias «mejoradas» que circulan. Probamos una y le había cambiado el año de la moneda, el nombre y hasta la fecha de la revista. En la original dice 2018."
  ],
  "fuentes": [
   [

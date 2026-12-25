@@ -18,7 +18,7 @@ Comunidad (menú lateral), página `/herramientas/portadas`. Es pública.
 
 1. Juan manda la imagen. Comprobar que es la real (circulan portadas falsas hechas con IA) y buscar de qué trata la edición.
    Una portada "mejorada" con ChatGPT u otra IA NO sirve sin compararla letra por letra con la original: vuelve a dibujar todo y cambia datos. A la de 1988 le puso «2013» en la moneda (es 2018), «agosto de 2010» en la fecha, «Phoenek» y números de página inventados.
-   Es mejor la original aunque sea pequeña o borrosa.
+   Es mejor la original aunque sea pequeña o borrosa. Si no se lee, sirve una restaurada SOLO si pasa esa comparación, y la página tiene que decir que está restaurada. Al pedirla, darle a la IA los textos exactos deletreados.
 2. Carpeta `assets/portadas/AAAA-MM-DD/` (primer día de la edición; ese id es la fecha y ordena la lista, la más nueva primero).
    `portada.webp` al doble del tamaño original, calidad 80. Luego `python3 scripts/mini_portadas.py`, que hace la `mini.webp`.
    La anual ("The World Ahead") no es de ningún mes: su id es `AAAA-anual`, con el año del que habla.
@@ -39,9 +39,9 @@ abre en abanico; debajo salen sus portadas. Se arma solo desde `indice.json`. To
 **a fondo como las de Navidad** (más de 20 pistas, hilos, `internet` y `otra_cara`).
 **Una portada especial sale en su montón y TAMBIÉN en el de su mes**, para que no parezca que falta (vale igual para las cripto que vengan). Las viejas, de meses que no tenemos,
 van solo en su montón: Juan no quiere un mes con una sola portada de 2021, 2022 o 2025. Ya lo hace solo `mesDe()` en `portadas.js`.
-La del 9-ene-1988 (el fénix, «Get ready for a world currency», la moneda dice 2018) está con la imagen original que mandó Juan (380×526); el archivo oficial empieza en 1997. **No relacionarla con XRP,
-Stellar ni la ISO 20022** (pedido expreso de Juan, 24-dic-2026: "nada de esa porquería"), ni como teoría ni en la caja "Lo que dicen en internet". Si llega una versión más nítida, se cambia solo `portada.webp`
-(misma proporción, los puntos sirven igual), pero antes comparar cada letra con la original. Menos directas: feb-2007 («The end of the cash era») y la anual 2022. Ojo: la de oct-2022 «Regime change» con el símbolo del Bitcoin no se pudo confirmar; revisar el archivo oficial antes de sumarla. No volver a poner píldoras.
+La del 9-ene-1988 (el fénix, «Get ready for a world currency», la moneda dice 2018) está con una imagen RESTAURADA con ChatGPT que mandó Juan (25-dic-2026), hecha a partir de la foto original (380×526) y comparada letra por letra con ella; se le quitaron los números de página y las letras diminutas del recuadro rojo, que no se leían, y `otra_cara` lo dice. El archivo oficial empieza en 1997. **No relacionarla con XRP,
+Stellar ni la ISO 20022** (pedido expreso de Juan, 24-dic-2026: "nada de esa porquería"), ni como teoría ni en la caja "Lo que dicen en internet". Si llega otra versión, comparar
+cada letra con la original y revisar los puntos: la restaurada quedó cerca de un 2 % más arriba y hubo que mover todas las zonas. Menos directas: feb-2007 («The end of the cash era») y la anual 2022. Ojo: la de oct-2022 «Regime change» con el símbolo del Bitcoin no se pudo confirmar; revisar el archivo oficial antes de sumarla. No volver a poner píldoras.
 La tarjeta de una Navidad dice "Navidad · Vale por dos semanas" (pedido de Juan): es edición doble y por eso diciembre tiene una portada menos; no falta ninguna.
 
 ## Reglas de los textos
