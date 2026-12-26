@@ -21,7 +21,7 @@
 <link rel="stylesheet" href="/assets/css/barreras-coral.css?v=c11f60ff">
 <link rel="stylesheet" href="/assets/css/vmc.css?v=5db0f1bf">
 <link rel="stylesheet" href="/assets/css/matrix.css?v=f8e006ba">
-<link rel="stylesheet" href="/assets/css/estela.css?v=96e26425">
+<link rel="stylesheet" href="/assets/css/estela.css?v=0d16d8f0">
 <link rel="stylesheet" href="/assets/css/guarida-nav.css?v=76beea58">
 </head>
 <body>
@@ -54,13 +54,15 @@
             <div><h2 id="emTit">Gráfico</h2><p class="em-tit" id="emSub"></p></div>
             <div class="em-graf-ctl">
               <button type="button" class="bc-btn" id="emHoy" hidden>Volver a hoy</button>
-              <label class="vm-legend em-viejas"><input type="checkbox" id="emViejas">Señales de la prueba</label>
+              <label class="vm-legend em-viejas"><input type="checkbox" id="emViejas">Entradas pasadas</label>
               <select id="emSel" aria-label="Moneda del gráfico"></select>
             </div>
           </div>
           <div class="mx-chart-wrap"><div class="mx-price" id="emPrice"></div></div>
+          <div class="em-op" id="emOp"></div>
           <div class="mx-legend">
-            <span><i class="em-fl em-fl-c">▲</i>Compra en vivo</span><span><i class="em-fl em-fl-s">▼</i>Salida en vivo</span><span><i class="em-fl em-fl-g">▲▼</i>De la prueba con el pasado</span><span><i style="background:#86abff"></i>Votos a favor</span>
+            <span><i class="em-cj em-cj-g"></i>Entrada que ganó</span><span><i class="em-cj em-cj-p"></i>Entrada que perdió</span><span><i class="em-cj em-cj-e"></i>Precio de entrada</span><span><i class="em-cj em-cj-s"></i>SL (stop)</span><span><i class="em-fl em-fl-c">▲</i><i class="em-fl em-fl-s">▼</i>En vivo</span><span><i style="background:#86abff"></i>Votos a favor</span>
+            <span class="em-tp">No hay TP fijo: la salida es donde se debilita la tendencia, y ahí cobra.</span>
           </div>
         </div>
         <div class="vm-card">
@@ -128,7 +130,7 @@
 
 <script src="/assets/js/rapido.js?v=05b34a33"></script>
 <script src="/assets/vendor/lightweight-charts-5.3.0/lightweight-charts.standalone.production.js"></script>
-<script src="/assets/js/estela/app.js?v=25eef2de"></script>
+<script src="/assets/js/estela/app.js?v=ce6f8e93"></script>
 <script src="/assets/js/guarida-nav.js?v=891b7b2c"></script>
 </body>
 </html>

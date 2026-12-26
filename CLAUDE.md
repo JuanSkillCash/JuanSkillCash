@@ -497,7 +497,8 @@ lleva textos de stop, apalancamiento, objetivo ni comisión. Cómo funciona: rep
 Estela del Tiburón (caja Indicadores n.º 8, `data-open-estela`, 25-dic-2026, EN PRUEBAS): página hecha a mano `herramientas/estela-del-tiburon.html` + `assets/js/estela/app.js` +
 `assets/css/estela.css` (también carga `barreras-coral.css`, `vmc.css` y `matrix.css`; actualizar sus `?v=`). No nombrar en ningún lado de dónde salió (pedido
 de Juan). Solo dibuja: señales, ajustes y textos los manda el servidor. **Versión nueva (26-dic-2026, pedido de Juan)**: se quitó el indicador original y quedó solo la
-propia: señales de COMPRA y SALIDA en velas de 4 horas y una cuenta de mentira de $1.000 que opera sola en vivo. No volver a poner la original. La prueba con el pasado va
+propia: señales de COMPRA y SALIDA en velas de 4 horas y una cuenta de mentira de $1.000 que opera sola en vivo. El gráfico dibuja las entradas pasadas (recuadro con entrada, SL y salida; no hay
+TP fijo y así debe quedar escrito), y los activos que mira los decide el servidor. No volver a poner la original. La prueba con el pasado va
 siempre con su advertencia, y lo vivo y lo probado nunca se mezclan. En dólares y %, nunca "R". Cómo funciona: repo privado.
 
 **Historial de pruebas (23-dic-2026, pedido de Juan)**: tercera caja DENTRO del Laboratorio, con lo que se probó y no funcionó, para que se entienda por qué. Cada

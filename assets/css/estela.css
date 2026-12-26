@@ -39,7 +39,24 @@
 .em-graf-ctl select{background:var(--bc-surface);border:1px solid var(--bc-border-2);border-radius:9px;padding:7px 10px;font-size:14px;font-weight:600}
 .em-graf-ctl .em-viejas{display:inline-flex;flex-wrap:nowrap;align-items:center;gap:6px;cursor:pointer}
 .em-app .mx-legend .em-fl{width:auto;height:auto;font-style:normal;font-size:11px;background:none}
-.em-fl-c{color:var(--bc-buy)} .em-fl-s{color:#ff2e63} .em-fl-g{color:#8891ad}
+.em-fl-c{color:var(--bc-buy)} .em-fl-s{color:#ff2e63}
+.em-app .mx-legend .em-cj{width:16px;height:11px;border-radius:2px;background:none}
+.em-app .mx-legend .em-cj-g{background:rgb(0 229 160 / .3);border:1px solid var(--bc-buy)}
+.em-app .mx-legend .em-cj-p{background:rgb(255 46 99 / .3);border:1px solid #ff2e63}
+.em-app .mx-legend .em-cj-e{height:0;border-radius:0;border-top:2px solid #e6ecff}
+.em-app .mx-legend .em-cj-s{height:0;border-radius:0;border-top:2px dashed #ff2e63}
+.em-app .mx-legend .em-tp{flex-basis:100%}
+
+/* la entrada pasada que se está mirando */
+.em-op{padding:10px 12px;border-top:1px solid var(--bc-border)}
+.em-op-h{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13px;color:var(--bc-text-2);text-align:center}
+.em-op-h b{color:#fff}
+.em-op-h .bc-btn{white-space:nowrap}
+.em-op-h .bc-btn:disabled{opacity:.35;cursor:default}
+.em-op dl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:10px 0 0}
+.em-op dt{font-size:11.5px;color:var(--bc-dim)}
+.em-op dd{margin:2px 0 0;font-weight:700;font-size:14.5px}
+.em-op dd small{display:block;font-weight:500;font-size:11.5px;color:var(--bc-text-2)}
 .em-lista{display:flex;flex-direction:column;gap:6px}
 .em-m{display:block;width:100%;text-align:left;padding:8px 10px;border-radius:9px;border:1px solid var(--bc-border);background:var(--bc-surface)}
 .em-m:hover{border-color:var(--bc-border-2)}
@@ -75,7 +92,10 @@
   .em-a-t b{font-size:21px} .em-a-t span{font-size:15px}
   .em-a-d{flex-direction:column;gap:3px}
   .em-pos{grid-template-columns:minmax(0,1fr)}
-  .em-p dl{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .em-p dl,.em-op dl{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .em-op-h{flex-wrap:wrap}
+  .em-op-h span{order:-1;flex-basis:100%}
+  .em-op-h .bc-btn{flex:1}
   .em-p-h strong{margin-left:0;width:100%}
   .em-app .mx-price{height:56vh;min-height:330px}
   /* en el celular se quita la columna menos útil para que el resultado SIEMPRE se vea */
