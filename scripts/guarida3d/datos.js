@@ -26,10 +26,10 @@ const txt = (e, q) => { const x = e.querySelector(q); return x ? x.textContent.t
 // una herramienta por tarjeta; `abre` es la tarjeta DE VERDAD: abrirla desde el 3D es darle clic a ella (mismos candados de siempre)
 export function leerHerramientas() {
   const S = sec(), out = []; if (!S) return out; const lab = [...S.querySelectorAll('.guarida-vista .guarida-tool[data-tool]')], norm = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
-  const uno = (el, s, est, extra) => { const nombre = txt(el, 'h3'); let desc = [...el.children].filter(c => c.tagName === 'P' && !c.classList.contains('g-nota')).map(c => c.textContent.trim().replace(/\s+/g, ' ')).join(' '); if (/^Indicador XX/i.test(desc)) desc = ''; return { id: s + ':' + norm(nombre).replace(/[^a-z0-9]+/g, '-'), s, nombre, num: txt(el, '.tool-card-num'), desc, real: est, ...extra }; };
+  const uno = (el, s, est) => { const nombre = txt(el, 'h3'); let desc = [...el.children].filter(c => c.tagName === 'P').map(c => c.textContent.trim().replace(/\s+/g, ' ')).join(' '); if (/^Indicador XX/i.test(desc)) desc = ''; return { id: s + ':' + norm(nombre).replace(/[^a-z0-9]+/g, '-'), s, nombre, num: txt(el, '.tool-card-num'), desc, real: est, abre: el }; };
   for (const s of SECTORES) { if (s.id === 'lab') continue; const g = document.getElementById(s.gz); if (!g) continue;
-    for (const el of g.querySelectorAll('.guarida-tool')) { if (el.classList.contains('guarida-lista')) out.push(uno(el, s.id, 'lista', { abre: el })); else if (el.classList.contains('guarida-prueba')) { const n = norm(txt(el, 'h3')), v = lab.find(x => norm(txt(x, 'h3')) === n); out.push(uno(el, s.id, 'pruebas', { abre: v || null })); } else out.push(uno(el, s.id, 'construir', { abre: null })); } }
-  for (const el of lab) out.push(uno(el, 'lab', el.classList.contains('guarida-nofunciono') ? 'fallida' : el.classList.contains('guarida-lista') ? 'lista' : 'pruebas', { abre: el })); return out;
+    for (const el of g.querySelectorAll('.guarida-lista')) out.push(uno(el, s.id, 'lista')); } // en un tiburon solo hay herramientas terminadas
+  for (const el of lab) out.push(uno(el, 'lab', el.classList.contains('guarida-nofunciono') ? 'fallida' : el.classList.contains('guarida-lista') ? 'lista' : 'pruebas')); return out;
 }
 // Edificio de la foto que ocupa cada sector (0..1 desde arriba a la izquierda), tamaño de su zona de luz y acercamiento de su camara
 const e = (x, y, rx, ry, cx, cy, z, lado) => ({ x, y, rx, ry, cx, cy, z, lado });

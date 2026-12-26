@@ -448,20 +448,20 @@ mover el mouse sobre una tarjeta (no `"none"`).
 
 ## Herramientas de La Guarida (Olfato del Cazador, Barreras de Coral y las que vengan)
 
-**Orden de La Guarida (22-dic-2026, pedido de Juan; manda sobre los números de "tarjeta N" de abajo, que son los viejos)**: la pantalla principal va
-en orden de tiburón, todo en una sola caja y sin divisiones a la vista (cada nivel es una `<section class="gz">` invisible), con tarjetas numeradas de corrido (1 a 26; el número ya no se ve, lo usa la 3D): Gratis
-(1 Gráfico Pro, 2 Lectura del Mercado), Tigre (3 Olfato, 4 Panel, 5 Rango Esperado), Martillo (6 Bitácora, 7 Tus Errores, 8 Alertas de Precio), Mako (9 Trampas del Océano, 10 Brújula, 11 Quién
-Está Atrapado, 12 Fuerza de las Monedas), Toro (13 Barreras, 14 Liquidaciones Reales, 15 Ballenas del Mercado), Gran Blanco (16 Mapa de Liquidación,
-17 Dinero Cerca del Precio, 18 VMC, 19 Movimientos de Ballenas), Ballena (20 Ojo, 21 Matrix, 22 Mejores Traders, 23 La Vela por Dentro), Megalodón
-(24 Mordida Final, 25 Lectura Completa, 26 Alertas de Ballenas), y al final el Laboratorio. **Gráfico Pro y todo lo de adentro es GRATIS** (gancho).
-Clases: `.guarida-lista` = terminada; `.guarida-prueba` = en pruebas (aviso + lleva a su caja del Laboratorio; la tarjeta de verdad, con `data-tool`,
-está allá); `.guarida-soon` = solo la caja, falta construirla (primero el diseño, luego lo interno). Los niveles ponen el candado en la tarjeta, pero aún NO bloquean de verdad. Prefijos SVG
+**Afuera SOLO lo terminado (26-dic-2026, pedido de Juan; manda sobre los números de "tarjeta N" de abajo, que son los viejos)**: en la pantalla principal de La
+Guarida van únicamente las herramientas que Juan ya dio por definitivas; lo que está en pruebas va solo en el Laboratorio, y una idea sin construir NO lleva tarjeta ("está el
+nombre y la idea, pero no existe nada"). Se quitaron 13 cajas vacías "En construcción" y las 6 copias de lo que está en pruebas: no volver a ponerlas (las ideas siguen en el repo
+privado, `docs/plan-bcd-grafico-guarida.md`). Va en orden de tiburón, todo en una sola caja y sin divisiones a la vista (cada nivel es una `<section class="gz">` invisible), con
+tarjetas numeradas de corrido (el número no se ve, lo usa la 3D): Gratis (1 Gráfico Pro, 2 Lectura del Mercado), Tigre (3 Olfato, 4 Panel, 5 Rango Esperado), Martillo
+(6 Bitácora), Mako (7 Trampas del Océano), y al final el Laboratorio. Toro, Gran Blanco, Ballena y Megalodón están vacíos por ahora: sus `<section>` SIGUEN en el HTML (ahí
+va lo que se apruebe), su franja muestra solo nombre y volumen, y en la 3D su salón manda al Laboratorio. **Gráfico Pro y todo lo de adentro es GRATIS** (gancho).
+`.guarida-lista` = terminada (`.guarida-prueba` y `.guarida-soon` ya no existen). Los niveles ponen el candado en la tarjeta, pero aún NO bloquean de verdad. Prefijos SVG
 nuevos: `gza`…`gzs` + `gzw` + `gzx` + `gzy`. TODO lo que está en pruebas vive DENTRO del
 Laboratorio, en 3 cajas: **Indicadores** (1 Brújula, 2 Barreras, 3 Ojo, 4 VMC, 5 Matrix, 6 Trampas del Océano (ya terminada), 7 Rango Esperado (ya terminada), 8 Estela del Tiburón), **Mapas de liquidación** (1 Zonas de Carnada,
 2 Marea, 3 Corrientes, 4 Ecosonda, ★ Comparación de mapas = la página `laboratorio-submarino`) e **Historial de pruebas** (lo que NO funcionó, ver abajo). Son pantallas `.guarida-vista` de la misma
 sección, con dirección `/herramientas/rangos#laboratorio`, `#laboratorio-indicadores`, `#laboratorio-mapas`, `#laboratorio-historial` (`guaridaVista`/`guaridaSube` en
 `01-core-01-base.js`). Herramienta nueva: su tarjeta en la caja que toca, y en `TOOLS` de guarida-nav.js, `CAT` del panel y `tools` del paquete
-`rangos`. Cuando Juan apruebe una, su tarjeta real reemplaza a la `.guarida-prueba` de su tiburón con `.guarida-lista` y su "volver" apunta a `/herramientas/rangos`. Las cajas
+`rangos`. Cuando Juan apruebe una, su tarjeta pasa a la `<section class="gz">` de su tiburón con `.guarida-lista`, sin etiqueta "EN PRUEBAS" (y se corren los números de ahí en adelante, también en guarida-nav.js y el panel), y su "volver" apunta a `/herramientas/rangos`. Las cajas
 llevan `.guarida-caja` (no se cuentan como herramienta).
 
 Cómo funcionan por dentro NO se documenta en este repositorio (es público). Está en el repositorio PRIVADO
@@ -570,7 +570,7 @@ y en las dos queda un interruptor Simple | 3D. La Guarida sigue cerrada al públ
   `principal.js` (interfaz y viajes), `estilo.css` (vive en Shadow DOM), `ciudad.js` (fondo vivo), `galeria.js` (salas), `criatura.js` + `fichas.js` (animales que
   nadan), `pantallas.js` (dibujo animado de cada herramienta), `datos.js` (sectores). Compilar: `MODULOS=<carpeta>/node_modules sh scripts/guarida3d/construir.sh`
   (three@0.188 y esbuild) y luego `python3 scripts/build_pages.py`.
-- **Una herramienta nueva o un cambio de estado NO se toca en la 3D**: lee nombre, número, descripción y estado (`.guarida-lista` / `-prueba` / `-soon`) de las tarjetas de la
+- **Una herramienta nueva o un cambio de estado NO se toca en la 3D**: lee nombre, número, descripción y estado (`.guarida-lista`, en pruebas o `.guarida-nofunciono`) de las tarjetas de la
   Simple, y abrir = darle clic a esa tarjeta. Solo si se quiere un dibujo propio: sumarlo en `D` de `pantallas.js` con el nombre en minúsculas y sin tildes (sin él sale uno genérico).
 - **Reglas de Juan para la 3D**: nivel "National Geographic" o no se hace (nada tieso, ningún animal recortado como vector); sin círculos, aros ni jaulas detrás de los
   tiburones; sin cápsulas metálicas (son pantallas); los dibujos de las pantallas son de muestra y no explican cómo funciona ninguna herramienta.
@@ -588,7 +588,7 @@ y en las dos queda un interruptor Simple | 3D. La Guarida sigue cerrada al públ
   - El PAISAJE (ciudad, salas, agua, animales) NO cambia de color: sigue azul con una **película** suave del tema encima, igual que el fondo de la portada (`.skc-ocean`). Antes se
     recoloreaba entero y a Juan le pareció brusco y feo: no volver a hacerlo. Se ajusta en `PEL` (oscuros: 24 % hacia el tema + 30 % de velo; claros: agua iluminada azul con un toque del tema).
   - La interfaz (botones, paneles, dibujos de las pantallas, la ruta) sí toma el color del tema completo. Los colores nuevos se escriben en azul, como siempre: se traducen solos. Un material nuevo se crea con
-  `material()`, no con `new T.ShaderMaterial`. Los animales reciben menos película para verse naturales. Ámbar SOLO en las etiquetas "En construcción" / "En pruebas",
+  `material()`, no con `new T.ShaderMaterial`. Los animales reciben menos película para verse naturales. Ámbar SOLO en la etiqueta "En pruebas",
   nunca en marcos ni luces de los botones y pantallas (parecía el tema Medianoche). La luz cálida del salón (abajo) es otra cosa: blanco cálido, no ámbar.
 - **Un solo salón para todos los tiburones (22-dic-2026, pedido de Juan)**: `galeria.js` arma el MISMO escenario en las 9 salas (antes cada una tenía su arquitectura; no volver
   a eso). Es un restaurante con vista a la ciudad (Juan mandó fotos): **vidrio de piso a techo con marcos delgados, MUCHO más vidrio que piso**, techo de listones de nogal con la luz

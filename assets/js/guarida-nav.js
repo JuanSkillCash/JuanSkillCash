@@ -19,7 +19,7 @@ const TOOLS = [
   { g: 'guarida', n: 3, name: 'Olfato del Cazador', href: '/herramientas/olfato' },
   { g: 'guarida', n: 4, name: 'Panel de La Guarida', href: '/herramientas/panel-guarida' },
   { g: 'guarida', n: 5, name: 'Rango Esperado', href: '/herramientas/rango-esperado' },
-  { g: 'guarida', n: 9, name: 'Trampas del Océano', href: '/herramientas/trampas-del-oceano' },
+  { g: 'guarida', n: 7, name: 'Trampas del Océano', href: '/herramientas/trampas-del-oceano' },
   { g: 'ind', n: 1, name: 'Brújula del Océano', href: '/herramientas/brujula-del-oceano' },
   { g: 'ind', n: 2, name: 'Barreras de Coral', href: '/herramientas/barreras-de-coral' },
   { g: 'ind', n: 3, name: 'Ojo del Depredador', href: '/herramientas/ojo-del-depredador' },

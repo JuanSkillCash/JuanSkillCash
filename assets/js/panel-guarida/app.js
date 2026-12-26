@@ -31,7 +31,7 @@ const CAT = [
   { id: 'lectura', grupo: 'Herramientas', n: 2, name: 'Lectura del Mercado', href: '/herramientas/lectura-del-mercado', d: 'Si el mercado va para arriba o para abajo, en palabras.', tam: [6, 8, 4, 5] },
   { id: 'olfato', grupo: 'Herramientas', n: 3, name: 'Olfato del Cazador', href: '/herramientas/olfato', d: 'RSI de todo el mercado en vivo.', tam: [6, 8, 4, 5] },
   { id: 'rango', grupo: 'Herramientas', n: 5, name: 'Rango Esperado', href: '/herramientas/rango-esperado', d: 'Entre qué precios lo normal es que se mueva.', tam: [6, 8, 4, 5] },
-  { id: 'trampas', grupo: 'Herramientas', n: 9, name: 'Trampas del Océano', href: '/herramientas/trampas-del-oceano', d: 'Semáforo: si una ruptura va en serio o es trampa.', tam: [6, 8, 4, 5] },
+  { id: 'trampas', grupo: 'Herramientas', n: 7, name: 'Trampas del Océano', href: '/herramientas/trampas-del-oceano', d: 'Semáforo: si una ruptura va en serio o es trampa.', tam: [6, 8, 4, 5] },
   { id: 'brujula', grupo: 'Indicadores en prueba', n: 1, name: 'Brújula del Océano', href: '/herramientas/brujula-del-oceano', d: 'La tendencia en todas las temporalidades.', tam: [6, 7, 4, 4] },
   { id: 'barreras', grupo: 'Indicadores en prueba', n: 2, name: 'Barreras de Coral', href: '/herramientas/barreras-de-coral', d: 'Pisos y techos del precio.', tam: [6, 8, 4, 5] },
   { id: 'ojo', grupo: 'Indicadores en prueba', n: 3, name: 'Ojo del Depredador', href: '/herramientas/ojo-del-depredador', d: 'Indicador de La Guarida.', tam: [6, 8, 4, 5] },

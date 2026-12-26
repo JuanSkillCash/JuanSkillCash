@@ -459,7 +459,7 @@ function skcGuaridaCandados(idx){
   const candado = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2.4"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
   caja.querySelectorAll('.gz:not(#gz-laboratorio) .guarida-tool').forEach(t => {
     const r = SKC_RANKS.find(x => x.id === t.closest('.gz').dataset.rango), cab = t.querySelector('.tool-card-head'), btn = t.querySelector('.tool-card-btn');
-    // la etiqueta debajo del nombre dice de que tiburon es ("En construccion" ya lo dice el boton)
+    // la etiqueta debajo del nombre dice de que tiburon es
     const tag = cab.querySelector('.tool-card-tag') || cab.appendChild(document.createElement('div'));
     tag.className = 'tool-card-tag'; tag.textContent = r ? r.name.toUpperCase() : 'GRATIS';
     if(!r) return;
