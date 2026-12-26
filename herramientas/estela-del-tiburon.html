@@ -3,12 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<!-- Estela del Tiburón (25-dic-2026, EN PRUEBAS). Laboratorio de La Guarida, caja Indicadores, n.o 8. Pagina hecha a mano: NO la genera
+<!-- Estela del Tiburón (EN PRUEBAS; versión nueva del 26-dic-2026: señales y cuenta de mentira en vivo). Laboratorio, Indicadores, n.o 8. Pagina hecha a mano: NO la genera
      scripts/build_pages.py. assets/js/estela/app.js solo dibuja: el calculo lo hace el servidor de SkillCash. Cerrada como el resto de
      La Guarida (solo dueño y probadores). Usa la base de estilos de Barreras de Coral, VMC y Matrix.
      Al cambiar un .js/.css de aqui, actualizar su ?v= (sha1, 8 caracteres) igual que en grafico-pro.html. -->
 <meta name="robots" content="noindex">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data:; connect-src 'self' https://skillcash-vigia.juanchodigital86.workers.dev https://skillcash-estela.juanchodigital86.workers.dev https://nbvgyouzjscwtfukzxok.supabase.co https://data-api.binance.vision https://api.binance.com https://fapi.binance.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data:; connect-src 'self' https://skillcash-vigia.juanchodigital86.workers.dev https://skillcash-estela.juanchodigital86.workers.dev https://nbvgyouzjscwtfukzxok.supabase.co https://data-api.binance.vision https://api.binance.com; object-src 'none'; base-uri 'self'; form-action 'self'">
 <script src="/assets/js/chismoso.js?v=4afe143a"></script>
 <title>Estela del Tiburón – SkillCash Tools</title>
 <meta name="theme-color" content="#0b1020">
@@ -21,7 +21,7 @@
 <link rel="stylesheet" href="/assets/css/barreras-coral.css?v=c11f60ff">
 <link rel="stylesheet" href="/assets/css/vmc.css?v=5db0f1bf">
 <link rel="stylesheet" href="/assets/css/matrix.css?v=f8e006ba">
-<link rel="stylesheet" href="/assets/css/estela.css?v=785fac2c">
+<link rel="stylesheet" href="/assets/css/estela.css?v=96e26425">
 <link rel="stylesheet" href="/assets/css/guarida-nav.css?v=76beea58">
 </head>
 <body>
@@ -34,105 +34,85 @@
       <span class="bc-pill">EN PRUEBAS</span>
     </div>
     <nav class="bc-tabs" role="tablist" aria-label="Vista">
-      <button type="button" role="tab" class="bc-tab" data-tab="indicador" aria-selected="true">Indicador</button>
-      <button type="button" role="tab" class="bc-tab" data-tab="resultados" aria-selected="false">Resultados</button>
-      <button type="button" role="tab" class="bc-tab" data-tab="ops" aria-selected="false">Operaciones</button>
-      <button type="button" role="tab" class="bc-tab" data-tab="mapa" aria-selected="false">¿Dónde funciona?</button>
+      <button type="button" role="tab" class="bc-tab" data-tab="senales" aria-selected="true">Señales</button>
+      <button type="button" role="tab" class="bc-tab" data-tab="cuenta" aria-selected="false">Cuenta en vivo</button>
+      <button type="button" role="tab" class="bc-tab" data-tab="prueba" aria-selected="false">Prueba</button>
+      <button type="button" role="tab" class="bc-tab" data-tab="como" aria-selected="false">Cómo funciona</button>
     </nav>
   </header>
-
-  <div class="vm-bar">
-    <label class="vm-field"><span>Activo</span><select id="emAsset"></select></label>
-    <label class="vm-field"><span>Temporalidad</span><select id="emTf"></select></label>
-    <span id="emCtrl" style="display:contents"></span>
-    <details class="mx-more">
-      <summary>Más ajustes</summary>
-      <div class="mx-more-body" id="emMas"></div>
-    </details>
-  </div>
 
   <main class="bc-main vm-main">
     <div class="vm-status" id="emStatus" hidden></div>
 
-    <section class="vm-view" data-view="indicador">
-      <div class="vm-card mx-chart-card">
-        <div class="vm-card-head">
-          <div><h2>El indicador en el gráfico</h2><p class="em-tit" id="emTit"></p></div>
-          <div class="vm-legend mx-opts">
-            <label>Operaciones <select id="emVer"><option value="0">Ninguna</option><option value="5">Últimas 5</option><option value="todas">Todas</option></select></label>
-            <label><input type="checkbox" id="emShowTab">Tablero</label>
+    <section class="vm-view" data-view="senales">
+      <div class="em-ahora" id="emAhora" hidden></div>
+      <div class="em-pos" id="emPos"></div>
+      <div class="em-dos">
+        <div class="em-lado">
+        <div class="vm-card mx-chart-card em-graf">
+          <div class="vm-card-head">
+            <div><h2 id="emTit">Gráfico</h2><p class="em-tit" id="emSub"></p></div>
+            <div class="em-graf-ctl">
+              <button type="button" class="bc-btn" id="emHoy" hidden>Volver a hoy</button>
+              <label class="vm-legend em-viejas"><input type="checkbox" id="emViejas">Señales de la prueba</label>
+              <select id="emSel" aria-label="Moneda del gráfico"></select>
+            </div>
+          </div>
+          <div class="mx-chart-wrap"><div class="mx-price" id="emPrice"></div></div>
+          <div class="mx-legend">
+            <span><i class="em-fl em-fl-c">▲</i>Compra en vivo</span><span><i class="em-fl em-fl-s">▼</i>Salida en vivo</span><span><i class="em-fl em-fl-g">▲▼</i>De la prueba con el pasado</span><span><i style="background:#86abff"></i>Votos a favor</span>
           </div>
         </div>
-        <div class="em-board" id="emBoard" hidden></div>
-        <div class="mx-chart-wrap">
-          <div class="mx-price" id="emPrice"></div>
-          <div class="mx-tip" id="emTip" hidden></div>
+        <div class="vm-card">
+            <div class="vm-card-head"><h2>Últimas señales</h2></div>
+            <div id="emSen"></div>
+          </div>
         </div>
-        <div class="mx-legend">
-          <span><i class="em-l-g" style="background:linear-gradient(180deg,rgb(10 168 241 / .25),rgb(10 168 241 / .9))"></i>Tendencia alcista</span>
-          <span><i class="em-l-g" style="background:linear-gradient(180deg,rgb(238 26 210 / .9),rgb(238 26 210 / .25))"></i>Tendencia bajista</span>
-          <span><i style="background:#2e7d4f"></i>TP: objetivo</span><span><i style="background:#8b3a3a"></i>SL: stop</span>
+        <div class="em-lado">
+          <div class="vm-card">
+            <div class="vm-card-head"><h2>Lo que está mirando</h2></div>
+            <div id="emTabla"></div>
+          </div>
         </div>
-        <p class="bc-dim mx-note">Los porcentajes son el resultado de cada operación: pasa el mouse (o toca) para ver el detalle. Todo se calcula con velas cerradas.</p>
       </div>
-      <details class="bc-help vm-help">
-        <summary>¿Cómo leer este indicador?</summary>
-        <ul id="emAyuda"></ul>
-      </details>
+      <details class="bc-help vm-help"><summary>¿Cómo leer esta pantalla?</summary><ul id="emAyuda"></ul></details>
     </section>
 
-    <section class="vm-view" data-view="resultados" hidden>
-      <div class="vm-read" id="emRead"></div>
-      <div class="vm-kpis" id="emKpis"></div>
+    <section class="vm-view" data-view="cuenta" hidden>
+      <div class="vm-read" id="emCtaRead"></div>
+      <div class="vm-kpis" id="emCtaKpis"></div>
+      <div class="vm-card">
+        <div class="vm-card-head"><h2>La cuenta de mentira, en vivo</h2></div>
+        <div class="vm-eq" id="emCtaEq"></div>
+      </div>
+      <div class="vm-card">
+        <div class="vm-card-head"><h2>Operaciones en vivo</h2><span class="bc-dim" id="emCtaN"></span></div>
+        <div class="vm-table-wrap vm-ops-wrap"><table class="vm-table vm-ops" id="emCtaOps"></table></div>
+      </div>
+    </section>
+
+    <section class="vm-view" data-view="prueba" hidden>
+      <div class="vm-read" id="emPruRead"></div>
+      <div class="vm-kpis" id="emPruKpis"></div>
       <div class="vm-card">
         <div class="vm-card-head">
           <h2>¿Cómo habría crecido $1.000?</h2>
-          <div class="vm-legend"><span><i class="vm-dot-est"></i>Siguiendo las señales</span><label><input type="checkbox" id="emShowHold" checked><i class="vm-dot-hold"></i>Comprar y aguantar</label></div>
+          <div class="vm-legend"><span><i class="vm-dot-est"></i>Estela del Tiburón</span><span><i class="vm-dot-hold"></i>Comprar Bitcoin y aguantar</span></div>
         </div>
-        <div class="bc-dim mx-sub" id="emSub"></div>
-        <div class="vm-eq" id="emEq"></div>
-        <div class="vm-dd-title">Caída desde el máximo</div>
-        <div class="vm-dd" id="emDd"></div>
+        <div class="vm-eq" id="emPruEq"></div>
       </div>
       <div class="vm-two">
-        <div class="vm-card">
-          <h2>Año por año</h2>
-          <div id="emYears"></div>
-        </div>
-        <div class="vm-card">
-          <h2>Rendimiento en detalle</h2>
-          <div class="vm-table-wrap"><table class="vm-table" id="emPerf"></table></div>
-        </div>
+        <div class="vm-card"><h2>Año por año</h2><div id="emYears"></div></div>
+        <div class="vm-card"><h2>¿Y con otro apalancamiento?</h2><div class="vm-table-wrap"><table class="vm-table" id="emPal"></table></div><ul class="em-notas" id="emPruNotas"></ul></div>
       </div>
-      <details class="bc-help vm-help">
-        <summary>¿Cómo se hizo esta prueba?</summary>
-        <ul id="emComo"></ul>
-      </details>
-    </section>
-
-    <section class="vm-view" data-view="ops" hidden>
       <div class="vm-card">
-        <div class="vm-card-head"><h2>Lista de operaciones</h2><span class="bc-dim" id="emOpsCount"></span></div>
-        <div class="vm-table-wrap vm-ops-wrap"><table class="vm-table vm-ops" id="emOps"></table></div>
+        <div class="vm-card-head"><h2>Operaciones de la prueba</h2><span class="bc-dim" id="emPruN"></span></div>
+        <div class="vm-table-wrap vm-ops-wrap"><table class="vm-table vm-ops" id="emPruOps"></table></div>
       </div>
     </section>
 
-    <section class="vm-view" data-view="mapa" hidden>
-      <div class="vm-card">
-        <div class="vm-card-head"><h2>¿Dónde funciona?</h2></div>
-        <p class="bc-dim mx-map-note" id="emMapNota"></p>
-        <div class="em-map-ctl">
-          <label class="vm-field"><span>Confirmación</span><select id="emMapConf"></select></label>
-          <label class="vm-field"><span>Cuándo salir</span><select id="emMapSal"></select></label>
-          <p class="em-map-res" id="emMapRes"></p>
-        </div>
-        <div class="vm-table-wrap" id="emMapa"><p class="bc-dim">Cargando el estudio…</p></div>
-      </div>
-      <div class="vm-card em-stars">
-        <div class="vm-card-head"><h2>★ Las que pasaron la prueba dura</h2></div>
-        <p class="bc-dim mx-map-note" id="emStarNota"></p>
-        <div class="vm-table-wrap"><table class="vm-table" id="emStar"></table></div>
-      </div>
+    <section class="vm-view" data-view="como" hidden>
+      <div class="vm-card"><h2>Cómo funciona</h2><ul class="em-notas em-grande" id="emComo"></ul></div>
     </section>
   </main>
 
@@ -148,7 +128,7 @@
 
 <script src="/assets/js/rapido.js?v=05b34a33"></script>
 <script src="/assets/vendor/lightweight-charts-5.3.0/lightweight-charts.standalone.production.js"></script>
-<script src="/assets/js/estela/app.js?v=e5780445"></script>
+<script src="/assets/js/estela/app.js?v=da5fdedf"></script>
 <script src="/assets/js/guarida-nav.js?v=891b7b2c"></script>
 </body>
 </html>
