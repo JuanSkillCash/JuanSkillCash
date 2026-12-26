@@ -25,6 +25,7 @@ const TOOLS = [
   { g: 'ind', n: 3, name: 'Ojo del Depredador', href: '/herramientas/ojo-del-depredador' },
   { g: 'ind', n: 4, name: 'VMC', href: '/herramientas/vmc' },
   { g: 'ind', n: 5, name: 'Matrix', href: '/herramientas/matrix' },
+  { g: 'ind', n: 8, name: '34 EMA Trader', href: '/herramientas/34-ema-trader' },
   { g: 'map', n: 1, name: 'Zonas de Carnada', href: '/herramientas/zonas-de-carnada' },
   { g: 'map', n: 2, name: 'Marea de Liquidaciones', href: '/herramientas/marea-de-liquidaciones' },
   { g: 'map', n: 3, name: 'Corrientes Cruzadas', href: '/herramientas/corrientes-cruzadas' },

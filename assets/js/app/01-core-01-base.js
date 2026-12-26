@@ -1435,6 +1435,12 @@ document.querySelectorAll('[data-open-rango]').forEach(btn => btn.addEventListen
   if(!(await guaridaToolAllowed())) return;
   location.href = '/herramientas/rango-esperado';
 }));
+// 25-dic-2026: "34 EMA Trader" (Laboratorio, caja Indicadores) = pagina propia /herramientas/34-ema-trader
+// (codigo en assets/js/ema34/). La pagina tiene su propio candado por si alguien entra con el link.
+document.querySelectorAll('[data-open-ema34]').forEach(btn => btn.addEventListener('click', async () => {
+  if(!(await guaridaToolAllowed())) return;
+  location.href = '/herramientas/34-ema-trader';
+}));
 // 21-dic-2026: "Ecosonda de Liquidez" (herramienta 14 de La Guarida) = pagina propia /herramientas/ecosonda-de-liquidez
 // (codigo en assets/js/ecosonda/). La pagina tiene su propio candado por si alguien entra con el link.
 document.querySelectorAll('[data-open-ecosonda]').forEach(btn => btn.addEventListener('click', async () => {
