@@ -7,7 +7,7 @@ const DIA = 864e5, SEM = 7 * DIA, NS = 'http://www.w3.org/2000/svg';
 const PLAZOS = [[4, '1 mes'], [13, '3 meses'], [26, '6 meses'], [52, '1 año']];
 const MES = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
 const dolar = v => '$' + v.toLocaleString('es-CO', { maximumFractionDigits: v < 10 ? 2 : 0 });
-const pct = v => (v < 0 ? '−' : '+') + Math.abs(Math.round(v * 100)) + '\u00a0%';
+const pct = v => { const n = Math.round(v * 100); return (n < 0 ? '−' : n > 0 ? '+' : '') + Math.abs(n) + '\u00a0%'; };
 const dia = t => { const d = new Date(t); return d.getUTCDate() + ' ' + MES[d.getUTCMonth()] + ' ' + d.getUTCFullYear(); };
 const tono = v => v < 0 ? 'baja' : 'sube';
 
