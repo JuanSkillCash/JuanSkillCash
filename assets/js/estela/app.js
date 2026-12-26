@@ -1,4 +1,4 @@
-/* 34 EMA TRADER - PAGINA (25-dic-2026). Laboratorio de La Guarida, caja Indicadores. Solo DIBUJA: las señales, el contador, los
+/* ESTELA DEL TIBURÓN - PAGINA (25-dic-2026). Laboratorio de La Guarida, caja Indicadores. Solo DIBUJA: las señales, el contador, los
    resultados, los ajustes y las explicaciones los manda el servidor de SkillCash con la sesion de quien tiene acceso. La pagina trae
    las velas de Binance, se las manda al servidor una vez y pinta lo que vuelve.
    Candado: igual que La Guarida (solo dueño y probadores; WIP_UNLOCKED_USER_IDS en assets/js/app/01-core-01-base.js). */
@@ -36,7 +36,7 @@ const TFS = { '1m': [60, '1 minuto'], '3m': [180, '3 minutos'], '5m': [300, '5 m
   '1d': [86400, '1 día'], '3d': [259200, '3 días'], '1w': [604800, '1 semana'] };
 const TF_LBL = { '1m': '1m', '3m': '3m', '5m': '5m', '15m': '15m', '30m': '30m', '1h': '1H', '2h': '2H', '4h': '4H', '6h': '6H', '8h': '8H', '12h': '12H', '1d': '1D', '3d': '3D', '1w': '1S' };
 const MAXB = 50000; // velas que se bajan como máximo (en 1 minuto son ~35 días; de 2 horas para arriba, todo el historial)
-const STORE = 'skc-ema34-estado-v1';
+const STORE = 'skc-estela-estado-v1';
 const chico = !!(window.matchMedia && matchMedia('(max-width:720px)').matches);
 const state = { asset: 'btc', tf: '1d', opts: {}, tab: 'indicador', hold: true, ver: '5', tablero: true };
 try { Object.assign(state, JSON.parse(localStorage.getItem(STORE) || '{}')); } catch(e){}
@@ -66,7 +66,7 @@ const priceFmt = v => v == null || !isFinite(v) ? '–' : nf(v, v >= 1000 ? 0 : 
 const priceEx = v => v == null || !isFinite(v) ? '–' : nf(v, v >= 1000 ? 2 : 4);
 
 /* ------------------------------------------------ servidor ------------------------------------------------ */
-const SRV_BASE = 'https://skillcash-ema34.juanchodigital86.workers.dev';
+const SRV_BASE = 'https://skillcash-estela.juanchodigital86.workers.dev';
 const sbToken = () => window.SKCRapido.sesion(); // el token (si venció, lo renueva una sola ventana): assets/js/rapido.js
 async function api(path, body){
   const tok = await sbToken();
@@ -85,7 +85,7 @@ async function api(path, body){
 /* ------------------------------------------------ velas (Binance) ------------------------------------------------ */
 const bars = {}; // asset_tf -> { t,o,h,l,c,v, at, ref }
 /* 22-dic-2026: el historial queda guardado en este navegador; en cada visita solo se piden las velas nuevas (assets/js/rapido.js) */
-const RAP = window.SKCRapido, CAMPOS = ['t', 'o', 'h', 'l', 'c', 'v'], claveV = (a, tf) => 'ema34|' + (ASSETS[a].fut ? 'f' : 's') + ASSETS[a].sym + '|' + tf;
+const RAP = window.SKCRapido, CAMPOS = ['t', 'o', 'h', 'l', 'c', 'v'], claveV = (a, tf) => 'estela|' + (ASSETS[a].fut ? 'f' : 's') + ASSETS[a].sym + '|' + tf;
 async function loadBars(asset, tf, onProg){
   const key = asset + '_' + tf, c = bars[key], TF = TFS[tf][0] * 1000;
   if(c && Date.now() - c.at < Math.max(60e3, Math.min(30 * 60e3, TF))) return c;
@@ -101,7 +101,7 @@ async function loadBars(asset, tf, onProg){
 const claveR = () => JSON.stringify([state.asset, state.tf, optsNow()]);
 let deAntes = false;
 async function muestraUltimo(my){
-  const u = await RAP.ultimo('ema34', claveR(), Math.max(2 * 36e5, Math.min(12 * 36e5, TFS[state.tf][0] * 3000)));
+  const u = await RAP.ultimo('estela', claveR(), Math.max(2 * 36e5, Math.min(12 * 36e5, TFS[state.tf][0] * 3000)));
   if(!u || my !== runId || result) return;
   result = u.v; deAntes = true;
   status('Resultado guardado de las ' + new Date(u.at).toLocaleTimeString('es-CO', { hour: 'numeric', minute: '2-digit' }) + '. Actualizando…');
@@ -110,11 +110,11 @@ async function muestraUltimo(my){
 
 /* ajustes, textos y estudio: los manda el servidor. Se recuerdan (por usuario) para no esperar en la siguiente visita */
 async function traeInfo(){
-  const u = await RAP.ultimo('ema34-info', 'v1', 30 * 864e5);
+  const u = await RAP.ultimo('estela-info', 'v1', 30 * 864e5);
   if(u && u.v && u.v.controles){ info = u.v; pintaInfo(); }
   const r = await api('/info', {});
   if(!r || !r.ok) throw new Error('servidor');
-  info = r; RAP.recuerda('ema34-info', 'v1', r); pintaInfo();
+  info = r; RAP.recuerda('estela-info', 'v1', r); pintaInfo();
 }
 
 /* ------------------------------------------------ estado en pantalla ------------------------------------------------ */
@@ -147,14 +147,14 @@ async function run(){
     if(my !== runId) return;
     if(!r || !r.ok) throw new Error(r && r.error || 'servidor');
     d.ref = r.ref; r.asset = asset; RAP.guardaRef(claveV(asset, tf), r.ref);
-    result = r; deAntes = false; RAP.recuerda('ema34', claveR(), r);
+    result = r; deAntes = false; RAP.recuerda('estela', claveR(), r);
     status('');
     renderAll(); RAP.listo();
   } catch(e){
     if(my !== runId) return;
     RAP.listo();
-    if(e.code === 'sesion'){ RAP.olvida('ema34'); RAP.olvida('ema34-info'); if(deAntes){ deAntes = false; result = null; document.querySelectorAll('.vm-view').forEach(v => { v.hidden = true; }); } }
-    if(e.code === 'sesion') status('Tu sesión venció. <a href="/login" style="color:inherit">Vuelve a iniciar sesión</a> para usar 34 EMA Trader.', true);
+    if(e.code === 'sesion'){ RAP.olvida('estela'); RAP.olvida('estela-info'); if(deAntes){ deAntes = false; result = null; document.querySelectorAll('.vm-view').forEach(v => { v.hidden = true; }); } }
+    if(e.code === 'sesion') status('Tu sesión venció. <a href="/login" style="color:inherit">Vuelve a iniciar sesión</a> para usar Estela del Tiburón.', true);
     else status('No se pudo calcular (' + esc(e.message || 'error') + '). Revisa tu conexión y <button type="button" class="bc-btn" id="emRetry">reintenta</button>.', true);
     const b = document.getElementById('emRetry'); if(b) b.onclick = run;
   }
@@ -484,6 +484,6 @@ function renderAll(){
 }
 
 // para las pruebas automáticas
-window.EMA34 = { get result(){ return result; }, get info(){ return info; }, bars, state, get hits(){ return overlay ? overlay.hits : []; } };
+window.ESTELA = { get result(){ return result; }, get info(){ return info; }, bars, state, get hits(){ return overlay ? overlay.hits : []; } };
 showTab(); run();
 })();

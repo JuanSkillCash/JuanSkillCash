@@ -1435,11 +1435,11 @@ document.querySelectorAll('[data-open-rango]').forEach(btn => btn.addEventListen
   if(!(await guaridaToolAllowed())) return;
   location.href = '/herramientas/rango-esperado';
 }));
-// 25-dic-2026: "34 EMA Trader" (Laboratorio, caja Indicadores) = pagina propia /herramientas/34-ema-trader
-// (codigo en assets/js/ema34/). La pagina tiene su propio candado por si alguien entra con el link.
-document.querySelectorAll('[data-open-ema34]').forEach(btn => btn.addEventListener('click', async () => {
+// 25-dic-2026: "Estela del Tiburón" (Laboratorio, caja Indicadores) = pagina propia /herramientas/estela-del-tiburon
+// (codigo en assets/js/estela/). La pagina tiene su propio candado por si alguien entra con el link.
+document.querySelectorAll('[data-open-estela]').forEach(btn => btn.addEventListener('click', async () => {
   if(!(await guaridaToolAllowed())) return;
-  location.href = '/herramientas/34-ema-trader';
+  location.href = '/herramientas/estela-del-tiburon';
 }));
 // 21-dic-2026: "Ecosonda de Liquidez" (herramienta 14 de La Guarida) = pagina propia /herramientas/ecosonda-de-liquidez
 // (codigo en assets/js/ecosonda/). La pagina tiene su propio candado por si alguien entra con el link.
