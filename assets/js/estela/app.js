@@ -54,10 +54,10 @@ const pon = (sel, html) => { const e = $(sel); if(e && e.__h !== html){ e.__h = 
 
 /* ------------------------------------------------ servidor ------------------------------------------------ */
 const SRV = 'https://skillcash-estela.juanchodigital86.workers.dev';
-async function api(path){
+async function api(path, body){
   const tok = await RAP.sesion();
   if(!tok) throw Object.assign(new Error('sesion'), { code: 'sesion' });
-  try { return await RAP.pideJSON(SRV + path, { method: 'POST', limite: 25000, cache: 'no-store', headers: { Authorization: 'Bearer ' + tok, 'Content-Type': 'application/json' }, body: '{}' }); }
+  try { return await RAP.pideJSON(SRV + path, { method: 'POST', limite: 25000, cache: 'no-store', headers: { Authorization: 'Bearer ' + tok, 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) }); }
   catch(e){ if(e.status === 401 || e.status === 403) e.code = 'sesion'; else if(e.status === 503) e.code = 'preparando'; throw e; }
 }
 const statusEl = $('#emStatus');
@@ -66,16 +66,16 @@ let pidiendo = null;
 const pideVivo = () => pidiendo || (pidiendo = trae().finally(() => { pidiendo = null; }));
 async function trae(){
   try {
-    if(!info){ const u = await RAP.ultimo('estela-v3', 'info', 7 * 864e5); if(u && u.v && u.v.prueba){ info = u.v; pintaInfo(); } }
-    if(!vivo){ const u = await RAP.ultimo('estela-v3', 'vivo', 12 * 36e5); if(u && u.v && u.v.tabla){ vivo = u.v; guardado = u.at; pinta(); status('Esto es de las ' + hora(u.at / 1000) + '. Actualizando…'); RAP.listo(); } else status('Abriendo…'); }
+    if(!info){ const u = await RAP.ultimo('estela-v4', 'info', 7 * 864e5); if(u && u.v && u.v.prueba){ info = u.v; pintaInfo(); } }
+    if(!vivo){ const u = await RAP.ultimo('estela-v4', 'vivo', 12 * 36e5); if(u && u.v && u.v.tabla){ vivo = u.v; guardado = u.at; pinta(); status('Esto es de las ' + hora(u.at / 1000) + '. Actualizando…'); RAP.listo(); } else status('Abriendo…'); }
     const [v, i] = await Promise.all([api('/vivo'), trae.info ? null : api('/info')]);
-    if(i && i.ok){ info = i; trae.info = true; RAP.recuerda('estela-v3', 'info', i); pintaInfo(); }
+    if(i && i.ok){ info = i; trae.info = true; RAP.recuerda('estela-v4', 'info', i); pintaInfo(); }
     if(!v || !v.ok) throw new Error('servidor');
-    vivo = v; guardado = 0; RAP.recuerda('estela-v3', 'vivo', v); for(const p of v.pos) if(!hay(px[p.sym])) px[p.sym] = p.px;
+    vivo = v; guardado = 0; RAP.recuerda('estela-v4', 'vivo', v); for(const p of v.pos) if(!hay(px[p.sym])) px[p.sym] = p.px;
     status(''); pinta(); RAP.listo();
   } catch(e){
     RAP.listo();
-    if(e.code === 'sesion'){ RAP.olvida('estela-v3'); vivo = info = null; document.querySelectorAll('.vm-view').forEach(x => { x.hidden = true; }); status('Tu sesión venció. <a href="/login" style="color:inherit">Vuelve a iniciar sesión</a> para usar Estela del Tiburón.', true); return; }
+    if(e.code === 'sesion'){ RAP.olvida('estela-v4'); vivo = info = null; document.querySelectorAll('.vm-view').forEach(x => { x.hidden = true; }); status('Tu sesión venció. <a href="/login" style="color:inherit">Vuelve a iniciar sesión</a> para usar Estela del Tiburón.', true); return; }
     if(e.code === 'preparando') status('El robot está dando su primera vuelta. En unos minutos aparece aquí.');
     else status((guardado ? 'Esto es de las ' + hora(guardado / 1000) + '. ' : vivo ? 'Esto es de las ' + hora(vivo.visto) + '. ' : '') + 'No se pudo actualizar. Revisa tu conexión y <button type="button" class="bc-btn" id="emRetry">reintenta</button>', true);
     const b = $('#emRetry'); if(b) b.onclick = () => { status('Actualizando…'); pideVivo(); };
@@ -108,7 +108,7 @@ function pintaSenales(){
 }
 
 /* ------------------------------------------------ gráfico ------------------------------------------------ */
-let chart = null, serie = null, votos = null, marcas = null, lineas = [], velas = null, pedidoG = 0, fijo = null; // fijo = operación vieja que se está mirando
+let chart = null, serie = null, votos = null, marcas = null, lineas = [], velas = null, pedidoG = 0, fijo = null; // fijo = se están mirando velas de otra fecha (una operación vieja)
 const fecha = t => { const d = new Date(t * 1000); return d.toLocaleDateString('es', { day: 'numeric', month: 'short', year: '2-digit' }) + ' ' + hora(t); };
 const base = alto => ({ autoSize: true, layout: { background: { type: 'solid', color: 'transparent' }, textColor: '#98a1bd', fontFamily: "'Space Grotesk', sans-serif", attributionLogo: false, panes: { separatorColor: '#1d3060', enableResize: false } },
   grid: { vertLines: { visible: false }, horzLines: { color: 'rgba(31,40,80,.6)' } }, rightPriceScale: { borderVisible: false }, crosshair: { mode: LW.CrosshairMode.Normal }, localization: { locale: 'es', timeFormatter: alto ? fecha : t => diaA(t) },
@@ -118,51 +118,101 @@ function armaGrafico(){
   chart = LW.createChart($('#emPrice'), base(true));
   serie = chart.addSeries(LW.CandlestickSeries, { upColor: '#00c98d', downColor: '#d6365c', borderVisible: false, wickUpColor: '#4fe0b6', wickDownColor: '#e8718c' });
   votos = chart.addSeries(LW.LineSeries, { color: '#86abff', lineWidth: 2, lineType: 1, priceLineVisible: false, lastValueVisible: true, priceFormat: { type: 'custom', minMove: 1, formatter: v => String(Math.round(v)) }, autoscaleInfoProvider: () => ({ priceRange: { minValue: 0, maxValue: vivo ? vivo.votos : 27 } }) }, 1);
+  serie.attachPrimitive(cajas); chart.subscribeClick(e => { if(!e.point || !velas || e.paneIndex) return; const X = e.point.x, k = cajas.ops.reduce((r, o, i) => { const a = xDe(o.ta), z = xDe(finDe(o)); return z != null && X >= (a ?? -20) - 6 && X <= z + 6 ? i : r; }, -1); escoge(k < 0 || k === cajas.cual ? null : cajas.ops[k]); });
   chart.panes()[1].setHeight(chico ? 84 : 110); marcas = LW.createSeriesMarkers(serie, []);
   votos.createPriceLine({ price: vivo.entra, color: 'rgba(0,229,160,.7)', lineWidth: 1, lineStyle: 2, axisLabelVisible: false, title: 'compra' }); votos.createPriceLine({ price: vivo.sale, color: 'rgba(255,46,99,.7)', lineWidth: 1, lineStyle: 2, axisLabelVisible: false, title: 'sale' });
 }
 const activos = () => { const m = new Map(); for(const x of [...vivo.pos, ...vivo.tabla]) m.set(x.sym, x); if(fijo && !m.has(fijo.sym)) m.set(fijo.sym, fijo); return [...m.values()]; };
-const symDe = c => c === 'ORO' ? 'PAXGUSDT' : c.split('#')[0] + 'USDT';
-/* si la primera dirección no abre en este navegador, se usa la otra */
-const BYB = 'https://api.bybit.com/v5/market/'; let sinBybit = 0;
+/* si la primera dirección no abre en este navegador, se usa la otra; y si tampoco, las manda el servidor */
+const BYB = 'https://api.bybit.com/v5/market/', BIN = 'https://data-api.binance.vision/api/v3/'; let sinBybit = 0;
 async function bybit(ruta){ const j = await RAP.pideJSON(BYB + ruta, { limite: 7000 }); if(j.retCode !== 0) throw new Error('bybit ' + j.retCode); return j.result.list; }
 const conBybit = () => Date.now() - sinBybit > 6e5; // si no abrió, no se le insiste por 10 minutos
-async function traeVelas(sym, fin){
-  if(!fin && conBybit()) try { const l = await bybit('kline?category=linear&symbol=' + encodeURIComponent(sym) + '&interval=240&limit=1000'); if(l.length) return l.map(x => ({ time: x[0] / 1000, open: +x[1], high: +x[2], low: +x[3], close: +x[4] })).reverse(); } catch(e){ sinBybit = Date.now(); }
-  const k = await RAP.pideJSON('https://data-api.binance.vision/api/v3/klines?symbol=' + encodeURIComponent(sym) + '&interval=4h&limit=1000' + (fin ? '&endTime=' + fin * 1000 : ''));
-  return k.map(x => ({ time: x[0] / 1000, open: +x[1], high: +x[2], low: +x[3], close: +x[4] }));
+const vela = (k, t, x) => ({ time: t, open: +k[1] * x, high: +k[2] * x, low: +k[3] * x, close: +k[4] * x });
+const delServidor = async b => { const r = await api('/velas', b); if(!r.ok) throw new Error('velas'); return r.v.map(k => vela(k, k[0], 1)); };
+/* A = la moneda (sym, bin, x, m) · fin = hasta cuándo (0 = hoy). Las de antes van siempre con los precios de la prueba */
+async function traeVelas(A, fin){
+  if(!fin && conBybit()) try { const l = await bybit('kline?category=linear&symbol=' + encodeURIComponent(A.sym) + '&interval=240&limit=1000'); if(l.length) return l.map(k => vela(k, k[0] / 1000, 1)).reverse(); } catch(e){ sinBybit = Date.now(); }
+  if(!A.bin) return delServidor({ m: A.m, fin });
+  return (await RAP.pideJSON(BIN + 'klines?symbol=' + encodeURIComponent(A.bin) + '&interval=4h&limit=1000' + (fin ? '&endTime=' + fin * 1000 : ''))).map(k => vela(k, k[0] / 1000, A.x || 1));
 }
+
+/* ------------------------------------------------ entradas pasadas (los recuadros) ------------------------------------------------ */
+const VERDE = '0,229,160', ROJO = '255,46,99';
+/* todas las operaciones de una moneda, de la más vieja a la más nueva: las de la prueba (hasta que arrancó el robot) y las de en vivo */
+function opsDe(A){
+  const x = A.x || 1, L = info ? info.prueba.lista.filter(o => o[0] === A.c && o[2] < vivo.inicio).map(o => ({ ta: o[1], tb: o[2], e: o[3] * x, s: o[4] * x, r: o[5], por: info.motivos[o[6]] || '', st: o[7] * x, vivo: false })) : [];
+  for(const o of vivo.ops) if(o.m === A.m) L.push({ ta: o.ta, tb: o.tb, e: o.e, s: o.s, r: o.pct, por: o.txt, st: o.st || (vivo.sen.find(q => q.m === A.m && q.tipo === 'COMPRA' && q.t === o.ta) || {}).stop, vivo: true });
+  for(const p of vivo.pos) if(p.m === A.m) L.push({ ta: p.t, tb: 0, e: p.e, s: null, r: null, por: 'Abierta', st: p.st, vivo: true, p });
+  return L.sort((a, b) => a.ta - b.ta);
+}
+const finDe = o => o.tb || Math.floor(Date.now() / 1000), saleDe = o => o.p ? (px[o.p.sym] || o.p.px) : o.s, resDe = o => o.p ? ganaPos(o.p) / o.p.eq : o.r;
+/* dibuja cada operación: recuadro de la entrada a la salida (verde ganó, rojo perdió), zona de riesgo hasta el SL y sus tres líneas */
+const cajas = { ops: [], cual: -1, attached(p){ this.c = p.chart; this.s = p.series; this.pide = p.requestUpdate; }, detached(){ this.c = null; }, updateAllViews(){}, paneViews(){ return [this.fondo, this.letras]; } };
+const capa = (z, letras) => ({ zOrder: () => z, renderer: () => ({ draw(t){ t.useMediaCoordinateSpace(({ context: g, mediaSize: M }) => pintaCajas(g, M, letras)); } }) });
+cajas.fondo = capa('bottom', false); cajas.letras = capa('top', true); // los recuadros van detrás de las velas y los letreros encima
+const xDe = t => { const d = velas && velas.d; if(!d || !d.length) return null; const t0 = d[0].time, t1 = d[d.length - 1].time, b = Math.floor(t / H4) * H4; if(b < t0) return null; let v = Math.min(b, t1); let x = cajas.c.timeScale().timeToCoordinate(v); while(x == null && v > t0){ v -= H4; x = cajas.c.timeScale().timeToCoordinate(v); } return x; }; // los mercados que cierran el fin de semana tienen huecos
+function pintaCajas(g, M, letras){
+  if(!cajas.c || !velas) return; const anc = Math.max(3, cajas.c.timeScale().options().barSpacing || 6), Y = p => cajas.s.priceToCoordinate(p); g.save(); g.font = "600 11px 'Space Grotesk',sans-serif"; g.textBaseline = 'middle';
+  cajas.ops.forEach((o, i) => { let a = xDe(o.ta), b = xDe(finDe(o)); if(b == null) return; if(a == null) a = -20; a -= anc / 2; b = Math.max(b + anc / 2, a + 4); if(b < 0 || a > M.width) return;
+    const el = i === cajas.cual, S = saleDe(o), ye = Y(o.e), ys = Y(S), yl = hay(o.st) ? Y(o.st) : null; if(ye == null || ys == null) return; const gana = o.p ? S >= o.e : o.r > 0, col = gana ? VERDE : ROJO, f = el ? 1 : cajas.cual >= 0 ? 0.45 : o.vivo ? 0.85 : 0.65, w = b - a;
+    if(!letras){
+    if(yl != null){ g.fillStyle = `rgba(${ROJO},${0.13 * f})`; g.fillRect(a, Math.min(ye, yl), w, Math.abs(yl - ye)); }
+    g.fillStyle = `rgba(${col},${(gana ? 0.24 : 0.3) * f})`; g.fillRect(a, Math.min(ye, ys), w, Math.max(1, Math.abs(ys - ye)));
+    const raya = (y, c, pun, gr) => { g.strokeStyle = c; g.lineWidth = gr; g.setLineDash(pun); g.beginPath(); g.moveTo(a, Math.round(y) + 0.5); g.lineTo(b, Math.round(y) + 0.5); g.stroke(); };
+    raya(ye, `rgba(230,236,255,${0.95 * f})`, [], el ? 2 : 1.3); if(yl != null) raya(yl, `rgba(${ROJO},${f})`, [4, 3], el ? 2 : 1.3); raya(ys, `rgba(${col},${f})`, [], el ? 2 : 1.3); g.setLineDash([]);
+    if(el){ g.strokeStyle = 'rgba(134,171,255,.9)'; g.lineWidth = 1; const y0 = Math.min(ye, ys, yl ?? ye), y1 = Math.max(ye, ys, yl ?? ye); g.strokeRect(a + 0.5, y0 + 0.5, w - 1, y1 - y0 - 1); }
+    return; }
+    if(!el && (w < 54 || cajas.cual >= 0)) return; // los letreros solo donde caben, o en la que se está mirando
+    const L = el ? [[ye, 'Entrada ' + precio(o.e), '#e6ecff'], [ys, (o.p ? 'Ahora ' : 'Salida ') + precio(S) + ' (' + sPct(resDe(o)) + ')', gana ? '#00e5a0' : '#ff6b8d']] : [[ys, sPct(resDe(o)), gana ? '#00e5a0' : '#ff6b8d']]; if(yl != null) L.push([yl, el ? 'SL ' + precio(o.st) : 'SL', '#ff6b8d']);
+    L.sort((p, q) => p[0] - q[0]); for(let k = 1; k < L.length; k++) if(L[k][0] - L[k - 1][0] < 15) L[k][0] = L[k - 1][0] + 15; const mx = Math.max(...L.map(z => g.measureText(z[1]).width)) + 8, der = el ? (b + mx + 6 < M.width ? b + 4 : Math.max(2, Math.min(a - mx - 4, M.width - mx - 2))) : a + 3;
+    for(const [y, tx, c] of L){ const an = g.measureText(tx).width + 8, y2 = el ? y : y + (y === L[0][0] ? -9 : 9); g.fillStyle = 'rgba(9,11,22,.88)'; g.fillRect(der, y2 - 7.5, an, 15); g.fillStyle = c; g.fillText(tx, der + 4, y2 + 0.5); } });
+  g.restore();
+}
+/* la franja debajo del gráfico: los números de la operación escogida y las flechas para pasar a la anterior o la siguiente */
+function pintaOp(A){
+  const O = cajas.ops, i = cajas.cual, o = O[i], n = O.length, bot = (d, t, no) => '<button type="button" class="bc-btn" data-paso="' + d + '"' + (no ? ' disabled' : '') + ' aria-label="Operación ' + t.toLowerCase() + '">' + (d < 0 ? '← ' + t : t + ' →') + '</button>';
+  if(!n){ pon('#emOp', '<p class="bc-dim em-pie">' + esc(A.n) + ' todavía no tiene entradas: ni en la prueba con el pasado ni en vivo.</p>'); return; }
+  const v = (k, x, s, c) => '<div><dt>' + k + '</dt><dd class="' + (c || '') + '">' + x + '<small>' + s + '</small></dd></div>';
+  pon('#emOp', '<div class="em-op-h">' + bot(-1, 'Anterior', i === 0) + '<span>' + (o ? '<b>Entrada ' + (i + 1) + ' de ' + n + '</b> · ' + (o.vivo ? 'en vivo' : 'prueba con el pasado') : '<b>' + n + (n === 1 ? ' entrada pasada' : ' entradas pasadas') + ' de ' + esc(A.n) + '</b> · toca un recuadro o usa las flechas') + '</span>' + bot(1, 'Siguiente', o ? i === n - 1 : true) + '</div>' +
+    (o ? '<dl>' + v('Entrada', precio(o.e), diaA(o.ta) + ', ' + hora(o.ta)) + v('SL (stop)', precio(o.st), hay(o.st) ? sPct(o.st / o.e - 1) + ' desde la entrada' : '', 'dn') + v(o.p ? 'Ahora' : 'Salida', precio(saleDe(o)), o.p ? 'sigue abierta' : diaA(o.tb) + ', ' + hora(o.tb)) + v('Resultado', sPct(resDe(o)) + ' de la cuenta', esc(o.por) + ' · ' + dur(finDe(o) - o.ta), cls(resDe(o))) + '</dl>' : ''));
+}
+/* escoge una operación: si ya está en las velas cargadas solo se mueve; si no, trae las velas de esa fecha */
+function escoge(o){
+  if(!o){ cajas.cual = -1; sel = null; } else { sel = o.ta; if(velas && !(o.ta >= velas.d[0].time && finDe(o) <= velas.d[velas.d.length - 1].time + H4)){ const A = activos().find(x => x.sym === state.sym); fijo = { ...A, ta: o.ta, tb: finDe(o) }; } }
+  mira = !!o; grafico();
+}
+let sel = null, mira = false; // sel = hora de entrada de la operación escogida; mira = mover el gráfico hasta ella
 async function grafico(){
   if(!vivo || state.tab !== 'senales') return;
   const L = activos(); if(!L.some(x => x.sym === state.sym)) state.sym = (vivo.pos[0] || [...vivo.tabla].sort((a, b) => (b.favor || 0) - (a.favor || 0))[0]).sym;
   pon('#emSel', L.map(x => '<option value="' + esc(x.sym) + '">' + esc(x.n) + '</option>').join('')); $('#emSel').value = state.sym; $('#emHoy').hidden = !fijo; $('#emViejas').checked = !!state.viejas;
-  armaGrafico(); const sym = state.sym, clave = sym + '|' + (fijo ? fijo.tb : ''); const A = L.find(x => x.sym === sym);
+  armaGrafico(); const A = L.find(x => x.sym === state.sym), sym = A.sym, clave = sym + '|' + (fijo ? fijo.tb : '');
   $('#emTit').textContent = A.n + ' · velas de 4 horas';
   if(!velas || velas.clave !== clave){
     const my = ++pedidoG; $('#emSub').textContent = 'Cargando…';
-    try { const d = await traeVelas(sym, fijo ? Math.min(Math.floor(Date.now() / 1000), fijo.tb + 60 * H4) : 0); if(my !== pedidoG) return; if(!d.length) throw new Error('vacío'); velas = { clave, sym, d }; }
-    catch(e){ if(my !== pedidoG) return; velas = null; serie.setData([]); votos.setData([]); marcas.setMarkers([]); $('#emSub').innerHTML = 'No llegaron las velas. <button type="button" class="bc-btn" id="emReG">Reintentar</button>'; $('#emReG').onclick = grafico; return; }
+    try { const d = await traeVelas(A, fijo ? Math.min(Math.floor(Date.now() / 1000), fijo.tb + 60 * H4) : 0); if(my !== pedidoG) return; if(!d.length) throw new Error('vacío'); velas = { clave, sym, d }; }
+    catch(e){ if(my !== pedidoG) return; velas = null; cajas.ops = []; serie.setData([]); votos.setData([]); marcas.setMarkers([]); $('#emSub').innerHTML = 'No llegaron las velas. <button type="button" class="bc-btn" id="emReG">Reintentar</button>'; $('#emReG').onclick = grafico; return; }
     const u = velas.d[velas.d.length - 1].close, dec = u >= 1000 ? 1 : u >= 10 ? 2 : u >= 0.1 ? 4 : 8;
     serie.applyOptions({ priceFormat: { type: 'price', precision: dec, minMove: Math.pow(10, -dec) } }); serie.setData(velas.d); if(!fijo) px[sym] = u;
-    const n = velas.d.length, i = fijo ? velas.d.findIndex(v => v.time + H4 > fijo.ta) : -1; chart.timeScale().setVisibleLogicalRange(fijo ? { from: Math.max(0, i - 30), to: Math.min(n + 2, Math.max(i + 60, n - 40)) } : { from: n - (chico ? 70 : 170), to: n + 4 });
+    const n = velas.d.length; if(!sel) chart.timeScale().setVisibleLogicalRange({ from: n - (chico ? 70 : 170), to: n + 4 });
   }
-  const d = velas.d, t0 = d[0].time, t1 = d[d.length - 1].time, b = t => Math.floor(t / H4) * H4;
-  const G = Object.entries(vivo.graf || {}).find(([m]) => symDe(m.toUpperCase()) === sym); votos.setData(G && !fijo ? G[1].n.map((v, i) => ({ time: G[1].t0 + i * H4, value: v })).filter(p => p.time >= t0) : []);
+  const d = velas.d, t0 = d[0].time, t1 = d[d.length - 1].time, b = t => Math.floor(t / H4) * H4, G = (vivo.graf || {})[A.m];
+  votos.setData(G && !fijo ? G.n.map((v, i) => ({ time: G.t0 + i * H4, value: v })).filter(p => p.time >= t0) : []);
+  cajas.ops = opsDe(A).filter(o => state.viejas || o.vivo || o.ta === sel); cajas.cual = sel ? cajas.ops.findIndex(o => o.ta === sel) : -1; if(cajas.cual < 0) sel = null; const o = cajas.ops[cajas.cual];
+  if(o && mira){ const ix = t => { let k = d.findIndex(v => v.time + H4 > t); return k < 0 ? d.length - 1 : k; }, a = ix(o.ta), z = ix(finDe(o)), m = Math.max(chico ? 14 : 34, Math.round((z - a) * 0.6)); chart.timeScale().setVisibleLogicalRange({ from: a - m, to: z + m }); serie.priceScale().applyOptions({ autoScale: true }); } mira = false;
   const M = [], pone = (t, tipo, color, text) => { if(t >= t0 && t <= t1 + H4) M.push({ time: Math.min(b(t), t1), position: tipo > 0 ? 'belowBar' : 'aboveBar', shape: tipo > 0 ? 'arrowUp' : 'arrowDown', color, text }); };
-  if(state.viejas && info) for(const o of info.prueba.lista) if(symDe(o[0]) === sym && o[1] < vivo.inicio){ pone(o[1], 1, '#8891ad', chico ? '' : 'compra'); pone(o[2], -1, '#8891ad', sPct(o[5])); }
   for(const s of vivo.sen) if(s.sym === sym) s.tipo === 'COMPRA' ? pone(s.t, 1, '#00e5a0', 'COMPRA') : pone(s.t, -1, s.neto > 0 ? '#ffd166' : '#ff2e63', 'SALIDA ' + sPct(s.pct));
-  marcas.setMarkers(M.sort((x, y) => x.time - y.time));
+  marcas.setMarkers(M.sort((x, y) => x.time - y.time)); if(cajas.pide) cajas.pide();
   lineas.forEach(l => serie.removePriceLine(l)); lineas = []; const P = !fijo && vivo.pos.find(p => p.sym === sym);
-  if(P){ lineas.push(serie.createPriceLine({ price: P.e, color: '#00e5a0', lineWidth: 1, lineStyle: 2, axisLabelVisible: true, title: 'entró' }), serie.createPriceLine({ price: P.st, color: '#ff2e63', lineWidth: 1, lineStyle: 2, axisLabelVisible: true, title: 'stop' })); }
-  if(fijo){ lineas.push(serie.createPriceLine({ price: fijo.e, color: '#8891ad', lineWidth: 1, lineStyle: 2, axisLabelVisible: true, title: 'entró' })); }
-  $('#emSub').textContent = fijo ? 'Operación de la prueba: entró el ' + diaA(fijo.ta) + ' y salió el ' + diaA(fijo.tb) + ' (' + sPct(fijo.r) + ' de la cuenta)' : (A.txt || (P ? 'Comprada' : ''));
+  if(P){ lineas.push(serie.createPriceLine({ price: P.e, color: '#00e5a0', lineWidth: 1, lineStyle: 2, axisLabelVisible: true, title: 'entró' }), serie.createPriceLine({ price: P.st, color: '#ff2e63', lineWidth: 1, lineStyle: 2, axisLabelVisible: true, title: 'SL' })); }
+  $('#emSub').textContent = o && !o.vivo ? 'Operación de la prueba: entró el ' + diaA(o.ta) + ' y salió el ' + diaA(o.tb) + ' (' + sPct(o.r) + ' de la cuenta)' : (A.txt || (P ? 'Comprada' : '')); pintaOp(A);
 }
 /* precio al momento: el de la moneda del gráfico y el de lo que está comprado */
 async function pulso(){
   if(document.hidden || !vivo) return; const S = [...new Set([...vivo.pos.map(p => p.sym), ...(state.tab === 'senales' && !fijo && velas ? [velas.sym] : [])])]; if(!S.length) return;
   try {
     let ya = false; if(conBybit()) try { for(const l of await Promise.all(S.map(s => bybit('tickers?category=linear&symbol=' + encodeURIComponent(s))))) if(+l[0].lastPrice > 0) px[l[0].symbol] = +l[0].lastPrice; ya = true; } catch(e){ sinBybit = Date.now(); }
-    if(!ya) for(const x of await RAP.pideJSON('https://data-api.binance.vision/api/v3/ticker/price?symbols=' + encodeURIComponent(JSON.stringify(S)))) px[x.symbol] = +x.price;
+    if(!ya){ const A = activos().filter(a => a.bin && S.includes(a.sym)); if(A.length) for(const x of await RAP.pideJSON(BIN + 'ticker/price?symbols=' + encodeURIComponent(JSON.stringify(A.map(a => a.bin))))){ const a = A.find(q => q.bin === x.symbol); px[a.sym] = +x.price * (a.x || 1); } }
     if(velas && !fijo && hay(px[velas.sym])){ const u = velas.d[velas.d.length - 1], now = Math.floor(Date.now() / 1000 / H4) * H4, p = px[velas.sym]; if(now > u.time){ velas = null; grafico(); } else { u.close = p; u.high = Math.max(u.high, p); u.low = Math.min(u.low, p); serie.update(u); } }
     if(vivo){ pintaAhora(); if(state.tab === 'cuenta') pintaCuenta(); }
   } catch(e){}
@@ -173,7 +223,7 @@ let cChart = null, cSerie = null;
 function pintaCuenta(){
   const v = deCuenta(), g = v / vivo.capital - 1, n = vivo.cerradas;
   pon('#emCtaRead', '<p>El robot empezó el <b>' + diaA(vivo.inicio) + '</b> con <b>$1.000 de mentira</b> y hoy tiene <b class="' + cls(g) + '">' + money(v) + '</b> (' + sPct(g) + ').</p><p>' + (n < 30 ? 'Van ' + nf(n) + ' operaciones cerradas. Con menos de 30 todavía no dice nada: puede ser pura suerte, buena o mala.' : 'Ya van ' + nf(n) + ' operaciones cerradas.') + '</p>');
-  pon('#emCtaKpis', kpi('Cuenta', money(v), 'empezó con $1.000', cls(g)) + kpi('Resultado', sMoney(v - vivo.capital), sPct(g), cls(g)) + kpi('Abiertas', nf(vivo.pos.length), 'máximo 2 a la vez') + kpi('Cerradas', nf(n), n ? 'ganó ' + nf(vivo.ganadas) + ' · perdió ' + nf(n - vivo.ganadas) : 'todavía ninguna') + kpi('Peor caída', sPct(vivo.dd), 'desde el punto más alto', vivo.dd < 0 ? 'dn' : ''));
+  pon('#emCtaKpis', kpi('Cuenta', money(v), 'empezó con $1.000', cls(g)) + kpi('Resultado', sMoney(v - vivo.capital), sPct(g), cls(g)) + kpi('Abiertas', nf(vivo.pos.length), 'máximo ' + vivo.max + ' a la vez') + kpi('Cerradas', nf(n), n ? 'ganó ' + nf(vivo.ganadas) + ' · perdió ' + nf(n - vivo.ganadas) : 'todavía ninguna') + kpi('Peor caída', sPct(vivo.dd), 'desde el punto más alto', vivo.dd < 0 ? 'dn' : ''));
   if(!cChart){ cChart = LW.createChart($('#emCtaEq'), base(true)); cSerie = cChart.addSeries(LW.AreaSeries, { lineColor: '#86abff', topColor: 'rgba(91,141,239,.35)', bottomColor: 'rgba(91,141,239,.02)', lineWidth: 2, priceLineVisible: false }); }
   const E = vivo.eq.map(p => ({ time: p[0], value: p[1] })), t = Math.floor(Date.now() / 1000); if(!E.length || t > E[E.length - 1].time) E.push({ time: t, value: +v.toFixed(2) }); cSerie.setData(E); if(!cChart.__ya){ cChart.__ya = 1; cChart.timeScale().fitContent(); }
   $('#emCtaN').textContent = n ? nf(n) + ' cerradas' : '';
@@ -195,7 +245,8 @@ function pintaPrueba(){
   pon('#emPruNotas', info.textos.prueba.map(x => '<li>' + x + '</li>').join('')); $('#emPruN').textContent = nf(P.lista.length) + ' operaciones · toca una para verla en el gráfico';
   pon('#emPruOps', '<thead><tr><th>Moneda</th><th>Entrada</th><th>Salida</th><th>Duró</th><th>Resultado</th></tr></thead><tbody>' + P.lista.map((o, i) => '<tr data-op="' + i + '" tabindex="0"><td><b>' + esc(o[0].split('#')[0]) + '</b><small>' + esc(info.motivos[o[6]] || '') + '</small></td><td>' + precio(o[3]) + '<small>' + diaA(o[1]) + '</small></td><td>' + precio(o[4]) + '<small>' + diaA(o[2]) + '</small></td><td>' + dur(o[2] - o[1]) + '</td><td class="' + cls(o[5]) + '">' + sPct(o[5]) + '<small>de la cuenta</small></td></tr>').reverse().join('') + '</tbody>');
 }
-function verOp(i){ const o = info.prueba.lista[i], c = o[0].split('#')[0]; fijo = { sym: symDe(o[0]), n: c === 'ORO' ? 'Oro' : c, ta: o[1], tb: o[2], e: o[3], s: o[4], r: o[5] }; state.sym = fijo.sym; ve('senales'); $('.em-graf').scrollIntoView({ block: 'start' }); }
+function verOp(i){ const o = info.prueba.lista[i], c = o[0], A = vivo.tabla.find(x => x.c === c) || (c === 'PLATA' ? { m: 'plata', n: 'Plata', c, sym: 'plata', bin: null, x: 1 } : { m: c === 'ORO' ? 'oro' : c, n: c === 'ORO' ? 'Oro' : c, c, sym: c === 'ORO' ? 'PAXGUSDT' : c + 'USDT', bin: c === 'ORO' ? 'PAXGUSDT' : c + 'USDT', x: 1 });
+  fijo = { ...A, ta: o[1], tb: o[2] }; sel = o[1]; mira = true; state.sym = A.sym; state.viejas = true; ve('senales'); $('.em-graf').scrollIntoView({ block: 'start' }); }
 
 /* ------------------------------------------------ arranque ------------------------------------------------ */
 function pintaInfo(){ pon('#emAyuda', info.textos.ayuda.map(x => '<li>' + x + '</li>').join('')); pon('#emComo', info.textos.como.map(x => '<li>' + x + '</li>').join('')); if(state.tab === 'prueba') pintaPrueba(); if(vivo) grafico(); }
@@ -205,13 +256,13 @@ function pinta(){
 }
 function ve(tab){ state.tab = tab; save(); document.querySelectorAll('.bc-tab').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === tab))); document.querySelectorAll('.vm-view').forEach(v => { v.hidden = v.dataset.view !== tab; }); pinta(); }
 document.querySelectorAll('.bc-tab').forEach(b => b.addEventListener('click', () => ve(b.dataset.tab)));
-const elige = s => { fijo = null; state.sym = s; save(); velas = velas && velas.clave === s + '|' ? velas : null; pintaTabla(); grafico(); };
+const elige = s => { fijo = null; sel = null; state.sym = s; save(); velas = velas && velas.clave === s + '|' ? velas : null; pintaTabla(); grafico(); };
 $('#emSel').addEventListener('change', e => { if(!fijo || e.target.value !== fijo.sym) elige(e.target.value); });
 $('#emHoy').addEventListener('click', () => elige(state.sym)); $('#emViejas').addEventListener('change', e => { state.viejas = e.target.checked; save(); grafico(); });
-document.addEventListener('click', e => { const v = e.target.closest('[data-ver]'), o = e.target.closest('[data-op]'); if(v){ elige(v.dataset.ver); if(chico || v.classList.contains('em-p')) $('.em-graf').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } else if(o) verOp(+o.dataset.op); });
+document.addEventListener('click', e => { const v = e.target.closest('[data-ver]'), o = e.target.closest('[data-op]'); if(v){ elige(v.dataset.ver); if(chico || v.classList.contains('em-p')) $('.em-graf').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } else if(o) verOp(+o.dataset.op); const k = e.target.closest('[data-paso]'); if(k){ const n = cajas.ops.length, i = cajas.cual < 0 ? n - 1 : cajas.cual + +k.dataset.paso; if(cajas.ops[i]) escoge(cajas.ops[i]); } });
 document.addEventListener('keydown', e => { const o = e.key === 'Enter' && e.target.closest && e.target.closest('[data-op]'); if(o) verOp(+o.dataset.op); });
 document.addEventListener('visibilitychange', () => { if(!document.hidden){ pideVivo(); pulso(); } });
 setInterval(() => { if(!document.hidden) pideVivo(); }, 60000); setInterval(pulso, 15000);
-window.ESTELA = { get vivo(){ return vivo; }, get info(){ return info; }, get velas(){ return velas; }, get marcas(){ return marcas ? marcas.markers() : []; }, state, px }; // para las pruebas automáticas
+window.ESTELA = { get vivo(){ return vivo; }, get info(){ return info; }, get velas(){ return velas; }, get marcas(){ return marcas ? marcas.markers() : []; }, cajas, xDe, get serie(){ return serie; }, state, px }; // para las pruebas automáticas
 ve(state.tab); pideVivo();
 })();
