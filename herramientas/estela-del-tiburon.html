@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- Estela del Tiburón (25-dic-2026, EN PRUEBAS). Laboratorio de La Guarida, caja Indicadores, n.o 8. Pagina hecha a mano: NO la genera
+     scripts/build_pages.py. assets/js/estela/app.js solo dibuja: el calculo lo hace el servidor de SkillCash. Cerrada como el resto de
+     La Guarida (solo dueño y probadores). Usa la base de estilos de Barreras de Coral, VMC y Matrix.
+     Al cambiar un .js/.css de aqui, actualizar su ?v= (sha1, 8 caracteres) igual que en grafico-pro.html. -->
+<meta name="robots" content="noindex">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data:; connect-src 'self' https://skillcash-vigia.juanchodigital86.workers.dev https://skillcash-estela.juanchodigital86.workers.dev https://nbvgyouzjscwtfukzxok.supabase.co https://data-api.binance.vision https://api.binance.com https://fapi.binance.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+<script src="/assets/js/chismoso.js?v=4afe143a"></script>
+<title>Estela del Tiburón – SkillCash Tools</title>
+<meta name="theme-color" content="#0b1020">
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="preconnect" href="https://skillcash-estela.juanchodigital86.workers.dev" crossorigin>
+<link rel="preconnect" href="https://data-api.binance.vision" crossorigin>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/css/barreras-coral.css?v=c11f60ff">
+<link rel="stylesheet" href="/assets/css/vmc.css?v=5db0f1bf">
+<link rel="stylesheet" href="/assets/css/matrix.css?v=f8e006ba">
+<link rel="stylesheet" href="/assets/css/estela.css?v=785fac2c">
+<link rel="stylesheet" href="/assets/css/guarida-nav.css?v=76beea58">
+</head>
+<body>
+<div class="bc-app vm-app mx-app em-app" id="bcApp">
+  <header class="bc-top">
+    <a class="bc-back" href="/herramientas/rangos#laboratorio-indicadores" title="Volver a Indicadores"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg><span>Indicadores</span></a>
+    <div class="bc-brand">
+      <span class="bc-logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8c3 0 4 2 6 5"/><path d="M9 19c3 0 4-3 6-4s4-1 6-3"/><path d="M4 14l4-3 3 4 4-7 5-3"/></svg></span>
+      <h1>Estela del Tiburón</h1>
+      <span class="bc-pill">EN PRUEBAS</span>
+    </div>
+    <nav class="bc-tabs" role="tablist" aria-label="Vista">
+      <button type="button" role="tab" class="bc-tab" data-tab="indicador" aria-selected="true">Indicador</button>
+      <button type="button" role="tab" class="bc-tab" data-tab="resultados" aria-selected="false">Resultados</button>
+      <button type="button" role="tab" class="bc-tab" data-tab="ops" aria-selected="false">Operaciones</button>
+      <button type="button" role="tab" class="bc-tab" data-tab="mapa" aria-selected="false">¿Dónde funciona?</button>
+    </nav>
+  </header>
+
+  <div class="vm-bar">
+    <label class="vm-field"><span>Activo</span><select id="emAsset"></select></label>
+    <label class="vm-field"><span>Temporalidad</span><select id="emTf"></select></label>
+    <span id="emCtrl" style="display:contents"></span>
+    <details class="mx-more">
+      <summary>Más ajustes</summary>
+      <div class="mx-more-body" id="emMas"></div>
+    </details>
+  </div>
+
+  <main class="bc-main vm-main">
+    <div class="vm-status" id="emStatus" hidden></div>
+
+    <section class="vm-view" data-view="indicador">
+      <div class="vm-card mx-chart-card">
+        <div class="vm-card-head">
+          <div><h2>El indicador en el gráfico</h2><p class="em-tit" id="emTit"></p></div>
+          <div class="vm-legend mx-opts">
+            <label>Operaciones <select id="emVer"><option value="0">Ninguna</option><option value="5">Últimas 5</option><option value="todas">Todas</option></select></label>
+            <label><input type="checkbox" id="emShowTab">Tablero</label>
+          </div>
+        </div>
+        <div class="em-board" id="emBoard" hidden></div>
+        <div class="mx-chart-wrap">
+          <div class="mx-price" id="emPrice"></div>
+          <div class="mx-tip" id="emTip" hidden></div>
+        </div>
+        <div class="mx-legend">
+          <span><i class="em-l-g" style="background:linear-gradient(180deg,rgb(10 168 241 / .25),rgb(10 168 241 / .9))"></i>Tendencia alcista</span>
+          <span><i class="em-l-g" style="background:linear-gradient(180deg,rgb(238 26 210 / .9),rgb(238 26 210 / .25))"></i>Tendencia bajista</span>
+          <span><i style="background:#2e7d4f"></i>TP: objetivo</span><span><i style="background:#8b3a3a"></i>SL: stop</span>
+        </div>
+        <p class="bc-dim mx-note">Los porcentajes son el resultado de cada operación: pasa el mouse (o toca) para ver el detalle. Todo se calcula con velas cerradas.</p>
+      </div>
+      <details class="bc-help vm-help">
+        <summary>¿Cómo leer este indicador?</summary>
+        <ul id="emAyuda"></ul>
+      </details>
+    </section>
+
+    <section class="vm-view" data-view="resultados" hidden>
+      <div class="vm-read" id="emRead"></div>
+      <div class="vm-kpis" id="emKpis"></div>
+      <div class="vm-card">
+        <div class="vm-card-head">
+          <h2>¿Cómo habría crecido $1.000?</h2>
+          <div class="vm-legend"><span><i class="vm-dot-est"></i>Siguiendo las señales</span><label><input type="checkbox" id="emShowHold" checked><i class="vm-dot-hold"></i>Comprar y aguantar</label></div>
+        </div>
+        <div class="bc-dim mx-sub" id="emSub"></div>
+        <div class="vm-eq" id="emEq"></div>
+        <div class="vm-dd-title">Caída desde el máximo</div>
+        <div class="vm-dd" id="emDd"></div>
+      </div>
+      <div class="vm-two">
+        <div class="vm-card">
+          <h2>Año por año</h2>
+          <div id="emYears"></div>
+        </div>
+        <div class="vm-card">
+          <h2>Rendimiento en detalle</h2>
+          <div class="vm-table-wrap"><table class="vm-table" id="emPerf"></table></div>
+        </div>
+      </div>
+      <details class="bc-help vm-help">
+        <summary>¿Cómo se hizo esta prueba?</summary>
+        <ul id="emComo"></ul>
+      </details>
+    </section>
+
+    <section class="vm-view" data-view="ops" hidden>
+      <div class="vm-card">
+        <div class="vm-card-head"><h2>Lista de operaciones</h2><span class="bc-dim" id="emOpsCount"></span></div>
+        <div class="vm-table-wrap vm-ops-wrap"><table class="vm-table vm-ops" id="emOps"></table></div>
+      </div>
+    </section>
+
+    <section class="vm-view" data-view="mapa" hidden>
+      <div class="vm-card">
+        <div class="vm-card-head"><h2>¿Dónde funciona?</h2></div>
+        <p class="bc-dim mx-map-note" id="emMapNota"></p>
+        <div class="em-map-ctl">
+          <label class="vm-field"><span>Confirmación</span><select id="emMapConf"></select></label>
+          <label class="vm-field"><span>Cuándo salir</span><select id="emMapSal"></select></label>
+          <p class="em-map-res" id="emMapRes"></p>
+        </div>
+        <div class="vm-table-wrap" id="emMapa"><p class="bc-dim">Cargando el estudio…</p></div>
+      </div>
+      <div class="vm-card em-stars">
+        <div class="vm-card-head"><h2>★ Las que pasaron la prueba dura</h2></div>
+        <p class="bc-dim mx-map-note" id="emStarNota"></p>
+        <div class="vm-table-wrap"><table class="vm-table" id="emStar"></table></div>
+      </div>
+    </section>
+  </main>
+
+  <div class="bc-lock" id="bcLock" hidden>
+    <div class="bc-lock-card">
+      <div class="bc-lock-ico" aria-hidden="true">🚧</div>
+      <h2>Estela del Tiburón está en construcción</h2>
+      <p>Muy pronto se desbloquea con tu tiburón. Mientras tanto lo estamos probando.</p>
+      <a class="bc-btn bc-primary" href="/herramientas/rangos">Volver a La Guarida</a>
+    </div>
+  </div>
+</div>
+
+<script src="/assets/js/rapido.js?v=05b34a33"></script>
+<script src="/assets/vendor/lightweight-charts-5.3.0/lightweight-charts.standalone.production.js"></script>
+<script src="/assets/js/estela/app.js?v=e5780445"></script>
+<script src="/assets/js/guarida-nav.js?v=891b7b2c"></script>
+</body>
+</html>

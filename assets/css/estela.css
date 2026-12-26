@@ -1,0 +1,65 @@
+/* Estela del Tiburón (25-dic-2026) - Laboratorio de La Guarida, caja Indicadores. Pagina propia: herramientas/estela-del-tiburon.html.
+   Base: barreras-coral.css (variables --bc-*) + vmc.css (barra, tarjetas, tablas) + matrix.css (grafico, mapa). Aqui solo lo propio. */
+.em-app .mx-price{background:#0b0c10}
+.em-tit{font-size:12.5px;color:var(--bc-text-2);margin:2px 0 0}
+.em-reset{width:100%}
+
+/* tablero: una franja encima del grafico. A la izquierda lo que muestra el indicador; a la derecha lo que ese tablero no cuenta */
+.em-board{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;font-size:12.5px}
+.em-board[hidden]{display:none}
+.em-b-g{display:flex;flex-wrap:wrap;align-items:center;gap:5px 14px;padding:7px 11px;border:1px solid var(--bc-border-2);border-radius:9px;background:var(--bc-surface)}
+.em-b-g i{width:0;min-width:100%;font-style:normal;font-size:11px;font-weight:700;color:var(--bc-text-2)}
+.em-b-no{border-color:rgb(255 193 79 / .4)}
+.em-b-no i{color:#ffd27a}
+.em-d{display:inline-flex;align-items:center;gap:6px;color:var(--bc-text-2);white-space:nowrap}
+.em-d b{font-weight:700;padding:1px 7px;border-radius:4px}
+.em-up{background:rgb(10 168 241 / .22);color:#8fd8ff}
+.em-dn{background:rgb(238 26 210 / .22);color:#ff9df0}
+.em-ok{background:rgb(56 255 139 / .14);color:#8dffbb}
+.em-mal{background:rgb(255 61 113 / .16);color:#ffa3b9}
+.em-gris{background:rgb(255 255 255 / .07);color:#e6e9f2}
+.mx-legend .em-l-g{width:14px;height:10px}
+
+.em-ojo{margin-top:12px;padding:10px 12px;border-radius:10px;border:1px solid rgb(255 193 79 / .4);background:rgb(255 193 79 / .07);font-size:14px;line-height:1.5}
+.em-aviso{color:#ffd27a}
+
+/* mapa */
+.em-app .mx-cell b,.em-app .mx-cell small{white-space:nowrap}
+.em-map-ctl{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:flex-end;margin:4px 0 10px}
+.em-map-res{margin:0 0 4px;font-size:13.5px;color:var(--bc-text-2)}
+.em-map-res .up{color:#7dffc4} .em-map-res .dn{color:#ff9db4}
+.em-stars{margin-top:14px}
+.em-star{cursor:pointer}
+.em-star:hover td,.em-star:focus-visible td{background:rgb(91 141 239 / .12)}
+
+#emStar td small{display:block}
+#emStar tr td:first-child{text-align:left}
+
+@media (max-width:720px){
+  .em-app .bc-tabs{overflow-x:auto}
+  .em-app .bc-tab{padding-left:7px;padding-right:7px;font-size:12.5px}
+  .em-board{font-size:12px}
+  .em-b-g{flex:1 1 100%;gap:5px 10px}
+}
+/* mapa: temporalidades hacia abajo y activos a los lados, para que quepan todas (tambien en celular) */
+.em-app .em-map{min-width:0;table-layout:fixed}
+.em-app .em-map th:first-child{width:112px}
+.em-app .em-map th:last-child,.em-app .em-gano{width:84px;text-align:center;font-size:12.5px;color:var(--bc-text-2);white-space:nowrap}
+.em-app .em-map .mx-cell{padding:5px 3px}
+.em-app .em-map .mx-cell b,.em-app .em-map .mx-cell small{display:inline}
+.em-app .em-map .mx-cell small{margin-left:8px}
+.em-app .em-solo{cursor:default}
+.em-app .em-solo:hover{border-color:transparent}
+.em-app .em-pocas{font-size:11px;white-space:nowrap}
+@media (max-width:1100px){.em-app .em-map .mx-cell b,.em-app .em-map .mx-cell small{display:block;margin:0}}
+@media (max-width:720px){
+  .em-app .em-map{border-spacing:2px}
+  .em-app .em-map th{font-size:10px;padding:3px 1px;overflow:hidden;text-overflow:ellipsis}
+  .em-app .em-map th:first-child{width:70px;font-size:10.5px}
+  .em-app .em-map th:last-child,.em-app .em-gano{width:38px;font-size:10px;white-space:normal}
+  .em-app .em-map .mx-cell{min-width:0;padding:5px 0}
+  .em-app .em-map .mx-cell b{display:block;font-size:10.5px;letter-spacing:-.02em}
+  .em-app .em-map .mx-cell small{display:block;margin:0;font-size:9.5px}
+  .em-app .em-map .mx-cell small span{display:none}
+  .em-app .em-pocas{font-size:9.5px}
+}

@@ -83,7 +83,7 @@ BUNDLES = {
     # 'extra_sections': secciones que se conservan (ocultas) sin ser categorias de la pagina - el
     # panel Calendario economico usa la tarjeta de Noticias > Calendario Economico
     'indicadores': {'categories': ['indicadores'], 'extra_sections': ['eventos-calendario'], 'indicadores': True, 'tools': [], 'modals': [], 'modules': ['indicadores']},
-    'rangos': {'categories': ['rangos'], 'tools': ['panel-guarida', 'livechart', 'lectura', 'olfato', 'journal', 'brujula', 'barreras', 'ojo', 'vmc', 'matrix', 'trampas', 'rango', 'oro', 'carnada', 'marea', 'corrientes', 'ecosonda', 'laboratorio'], 'modals': [], 'modules': ['guarida3d']},
+    'rangos': {'categories': ['rangos'], 'tools': ['panel-guarida', 'livechart', 'lectura', 'olfato', 'journal', 'brujula', 'barreras', 'ojo', 'vmc', 'matrix', 'trampas', 'rango', 'estela', 'oro', 'carnada', 'marea', 'corrientes', 'ecosonda', 'laboratorio'], 'modals': [], 'modules': ['guarida3d']},
     'portafolio': {'full': True},
     'partners': {'categories': ['partners'], 'tools': [], 'modals': [], 'modules': ['aliados']},
     'campanas': {'categories': ['campanas'], 'tools': [], 'modals': [], 'modules': ['aliados']},
