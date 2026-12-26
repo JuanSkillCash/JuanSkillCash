@@ -41,3 +41,23 @@
   .em-board{font-size:12px}
   .em-b-g{flex:1 1 100%;gap:5px 10px}
 }
+/* mapa: temporalidades hacia abajo y activos a los lados, para que quepan todas (tambien en celular) */
+.em-app .em-map{min-width:0;table-layout:fixed}
+.em-app .em-map th:first-child{width:112px}
+.em-app .em-map th:last-child,.em-app .em-gano{width:84px;text-align:center;font-size:12.5px;color:var(--bc-text-2);white-space:nowrap}
+.em-app .em-map .mx-cell{padding:5px 3px}
+.em-app .em-map .mx-cell b,.em-app .em-map .mx-cell small{display:inline}
+.em-app .em-map .mx-cell small{margin-left:8px}
+.em-app .em-solo{cursor:default}
+.em-app .em-solo:hover{border-color:transparent}
+.em-app .em-pocas{font-size:11px;white-space:nowrap}
+@media (max-width:720px){
+  .em-app .em-map{border-spacing:2px}
+  .em-app .em-map th{font-size:10px;padding:3px 1px;overflow:hidden;text-overflow:ellipsis}
+  .em-app .em-map th:first-child{width:66px;font-size:10.5px}
+  .em-app .em-map th:last-child,.em-app .em-gano{width:38px;font-size:10px;white-space:normal}
+  .em-app .em-map .mx-cell{min-width:0;padding:5px 1px}
+  .em-app .em-map .mx-cell b{display:block;font-size:11.5px}
+  .em-app .em-map .mx-cell small{display:block;margin:0;font-size:8.5px}
+  .em-app .em-pocas{font-size:9.5px}
+}

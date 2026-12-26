@@ -35,6 +35,9 @@ const TFS = { '1m': [60, '1 minuto'], '3m': [180, '3 minutos'], '5m': [300, '5 m
   '1h': [3600, '1 hora'], '2h': [7200, '2 horas'], '4h': [14400, '4 horas'], '6h': [21600, '6 horas'], '8h': [28800, '8 horas'], '12h': [43200, '12 horas'],
   '1d': [86400, '1 día'], '3d': [259200, '3 días'], '1w': [604800, '1 semana'] };
 const TF_LBL = { '1m': '1m', '3m': '3m', '5m': '5m', '15m': '15m', '30m': '30m', '1h': '1H', '2h': '2H', '4h': '4H', '6h': '6H', '8h': '8H', '12h': '12H', '1d': '1D', '3d': '3D', '1w': '1S' };
+// las del mapa: las de arriba (se abren en el gráfico) y otras que solo están medidas en el estudio
+const TFM = { ...TFS, '4m': [240, '4 minutos'], '8m': [480, '8 minutos'], '10m': [600, '10 minutos'], '45m': [2700, '45 minutos'], '65m': [3900, '65 minutos'], '130m': [7800, '130 minutos'], '3h': [10800, '3 horas'], '1M': [2592000, '1 mes'], '2M': [5184000, '2 meses'] };
+const MINOPS = 10; // con menos operaciones la casilla no dice nada: sale en gris y no se cuenta
 const MAXB = 50000; // velas que se bajan como máximo (en 1 minuto son ~35 días; de 2 horas para arriba, todo el historial)
 const STORE = 'skc-estela-estado-v1';
 const chico = !!(window.matchMedia && matchMedia('(max-width:720px)').matches);
@@ -434,30 +437,32 @@ function renderMapa(){
     const o = optsNow(); selMC.value = o.conf; selMS.value = o.salida === 'giro' ? 'giro' : 'plan';
   }
   $('#emMapNota').innerHTML = info.textos.mapa;
-  const tfs = Object.keys(TFS), conf = selMC.value, sal = selMS.value; let gana = 0, tot = 0;
+  const as = Object.keys(ASSETS), tfs = Object.keys(TFM).filter(t => as.some(a => info.mapa[a + '_' + t])).sort((p, q) => TFM[p][0] - TFM[q][0]), conf = selMC.value, sal = selMS.value; let gana = 0, tot = 0;
   const color = m => { const f = Math.max(-1, Math.min(1, Math.log2(Math.max(.05, 1 + m.neto)) / 3)); return f >= 0 ? 'rgba(0,229,160,' + (0.12 + f * 0.5).toFixed(2) + ')' : 'rgba(255,46,99,' + (0.12 - f * 0.45).toFixed(2) + ')'; };
-  let html = '<thead><tr><th></th>' + tfs.map(t => '<th>' + TF_LBL[t] + '</th>').join('') + '</tr></thead><tbody>';
-  for(const a of Object.keys(ASSETS)){
-    html += '<tr><th>' + esc(ASSETS[a].name) + '</th>';
-    for(const t of tfs){
+  let html = '<thead><tr><th></th>' + as.map(a => '<th>' + esc(ASSETS[a].name) + '</th>').join('') + '<th>Ganó en</th></tr></thead><tbody>';
+  for(const t of tfs){
+    let g = 0, n = 0; const abrible = !!TFS[t];
+    html += '<tr><th>' + TFM[t][1] + '</th>';
+    for(const a of as){
       const m = version(a + '_' + t, conf, sal);
       if(!m || !m.ops){ html += '<td class="mx-cell is-empty">–</td>'; continue; }
-      tot++; if(m.neto > 0) gana++;
-      const tip = ASSETS[a].name + ' ' + TF_LBL[t] + ': $1.000 → ' + money(1000 * (1 + m.neto)) + ' · factor ' + pf(m.fb) + ' · ' + nf(m.ops) + ' operaciones · acierto ' + pct(m.acierto) + ' · caída máx. ' + pct(-m.dd) +
+      if(m.ops < MINOPS){ html += '<td class="mx-cell is-empty em-pocas" title="Muy pocas operaciones para sacar una conclusión">' + m.ops + ' oper.</td>'; continue; }
+      n++; if(m.neto > 0) g++;
+      const tip = ASSETS[a].name + ' · ' + TFM[t][1] + ': $1.000 → ' + money(1000 * (1 + m.neto)) + ' · factor ' + pf(m.fb) + ' · ' + nf(m.ops) + ' operaciones · acierto ' + pct(m.acierto) + ' · caída máx. ' + pct(-m.dd) +
         (m.antes != null ? ' · antes de 2023 ' + sPct(m.antes) : '') + (m.despues != null ? ' · después ' + sPct(m.despues) : '') + ' · comprar y aguantar ' + sPct(m.hold);
-      html += '<td class="mx-cell' + (m.reco ? ' is-reco' : '') + (a === state.asset && t === state.tf ? ' is-cur' : '') + '" style="background:' + color(m) + '" data-a="' + a + '" data-t="' + t + '" title="' + esc(tip) + '">' +
+      html += '<td class="mx-cell' + (m.reco ? ' is-reco' : '') + (a === state.asset && t === state.tf ? ' is-cur' : '') + (abrible ? '' : ' em-solo') + '" style="background:' + color(m) + '" data-' + (abrible ? 'a' : 'solo') + '="' + a + '" data-t="' + t + '" title="' + esc(tip) + '">' +
         '<b>' + sPct(m.neto, 0) + '</b><small>caída ' + pct(-m.dd) + '</small>' + (m.reco ? '<i>★</i>' : '') + '</td>';
     }
-    html += '</tr>';
+    tot += n; gana += g; html += '<td class="em-gano">' + (n ? '<b class="' + (g * 2 > n ? 'up' : g ? '' : 'dn') + '">' + g + '</b> de ' + n : '–') + '</td></tr>';
   }
-  $('#emMapa').innerHTML = '<table class="mx-map">' + html + '</tbody></table>';
+  $('#emMapa').innerHTML = '<table class="mx-map em-map">' + html + '</tbody></table>';
   $('#emMapRes').innerHTML = 'Así, $1.000 terminan con ganancia en <b class="' + (gana * 2 >= tot ? 'up' : 'dn') + '">' + gana + ' de ' + tot + '</b> casillas.';
   // las que pasaron la prueba dura, de cualquier combinación
   const E = info.estudio, L = [];
   for(const [cell, m] of Object.entries(info.mapa)) for(const [k, x] of Object.entries(m.v)) if(x[7]){ const [a, t] = cell.split('_'), [c, s] = k.split('|'); L.push({ a, t, c, s, x, hold: m.hold }); }
-  const ord = Object.keys(ASSETS); L.sort((p, q) => ord.indexOf(p.a) - ord.indexOf(q.a) || TFS[p.t][0] - TFS[q.t][0] || p.x[1] - q.x[1]);
+  const ord = Object.keys(ASSETS); L.sort((p, q) => ord.indexOf(p.a) - ord.indexOf(q.a) || TFM[p.t][0] - TFM[q.t][0] || p.x[1] - q.x[1]);
   $('#emStar').innerHTML = '<thead><tr><th>Dónde y cómo</th><th>$1.000 →</th><th>Aguantando</th><th>Caída máx.</th><th>Antes de 2023</th><th>Después</th></tr></thead><tbody>' +
-    L.map(o => '<tr class="em-star" data-a="' + o.a + '" data-t="' + o.t + '" data-c="' + esc(o.c) + '" data-s="' + o.s + '" tabindex="0"><td><b>' + esc(ASSETS[o.a].name) + ' ' + TF_LBL[o.t] + '</b> · ' + esc(o.c === 'no' ? 'Tal cual' : opNombre('conf', o.c)) + '<small>' + esc(opNombre('salida', o.s)) + '</small></td>' +
+    L.map(o => '<tr' + (TFS[o.t] ? ' class="em-star" data-a="' + o.a + '" data-t="' + o.t + '" data-c="' + esc(o.c) + '" data-s="' + o.s + '" tabindex="0"' : '') + '><td><b>' + esc(ASSETS[o.a].name) + ' ' + (TF_LBL[o.t] || TFM[o.t][1]) + '</b> · ' + esc(o.c === 'no' ? 'Tal cual' : opNombre('conf', o.c)) + '<small>' + esc(opNombre('salida', o.s)) + '</small></td>' +
       '<td class="' + (o.x[1] > o.hold ? 'up' : '') + '">' + money(1000 * (1 + o.x[1])) + '</td><td>' + money(1000 * (1 + o.hold)) + '</td><td class="dn">' + sPct(o.x[4], 0) + '</td><td>' + sPct(o.x[5], 0) + '</td><td>' + sPct(o.x[6], 0) + '</td></tr>').join('') + '</tbody>';
   $('#emStarNota').innerHTML = 'Se probaron <b>' + nf(E.probadas) + '</b> combinaciones y solo <b>' + E.estrellas + '</b> pasaron; en verde, las <b>' + L.filter(o => o.x[1] > o.hold).length + '</b> que además le ganaron a comprar y aguantar. Con tantas pruebas, algunas pudieron pasar por pura suerte: son para seguirlas mirando, no para operar a ciegas.';
 }
