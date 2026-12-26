@@ -439,7 +439,7 @@ function renderMapa(){
   $('#emMapNota').innerHTML = info.textos.mapa;
   const as = Object.keys(ASSETS), tfs = Object.keys(TFM).filter(t => as.some(a => info.mapa[a + '_' + t])).sort((p, q) => TFM[p][0] - TFM[q][0]), conf = selMC.value, sal = selMS.value; let gana = 0, tot = 0;
   const color = m => { const f = Math.max(-1, Math.min(1, Math.log2(Math.max(.05, 1 + m.neto)) / 3)); return f >= 0 ? 'rgba(0,229,160,' + (0.12 + f * 0.5).toFixed(2) + ')' : 'rgba(255,46,99,' + (0.12 - f * 0.45).toFixed(2) + ')'; };
-  let html = '<thead><tr><th></th>' + as.map(a => '<th>' + esc(ASSETS[a].name) + '</th>').join('') + '<th>Ganó en</th></tr></thead><tbody>';
+  let html = '<thead><tr><th></th>' + as.map(a => '<th>' + esc(chico && a !== 'oro' ? ASSETS[a].short : ASSETS[a].name) + '</th>').join('') + '<th>Ganó en</th></tr></thead><tbody>';
   for(const t of tfs){
     let g = 0, n = 0; const abrible = !!TFS[t];
     html += '<tr><th>' + TFM[t][1] + '</th>';
@@ -451,7 +451,7 @@ function renderMapa(){
       const tip = ASSETS[a].name + ' · ' + TFM[t][1] + ': $1.000 → ' + money(1000 * (1 + m.neto)) + ' · factor ' + pf(m.fb) + ' · ' + nf(m.ops) + ' operaciones · acierto ' + pct(m.acierto) + ' · caída máx. ' + pct(-m.dd) +
         (m.antes != null ? ' · antes de 2023 ' + sPct(m.antes) : '') + (m.despues != null ? ' · después ' + sPct(m.despues) : '') + ' · comprar y aguantar ' + sPct(m.hold);
       html += '<td class="mx-cell' + (m.reco ? ' is-reco' : '') + (a === state.asset && t === state.tf ? ' is-cur' : '') + (abrible ? '' : ' em-solo') + '" style="background:' + color(m) + '" data-' + (abrible ? 'a' : 'solo') + '="' + a + '" data-t="' + t + '" title="' + esc(tip) + '">' +
-        '<b>' + sPct(m.neto, 0) + '</b><small>caída ' + pct(-m.dd) + '</small>' + (m.reco ? '<i>★</i>' : '') + '</td>';
+        '<b>' + (chico && m.neto >= 10 ? '×' + nf(1 + m.neto) : sPct(m.neto, 0)) + '</b><small><span>caída </span>' + pct(-m.dd) + '</small>' + (m.reco ? '<i>★</i>' : '') + '</td>';
     }
     tot += n; gana += g; html += '<td class="em-gano">' + (n ? '<b class="' + (g * 2 > n ? 'up' : g ? '' : 'dn') + '">' + g + '</b> de ' + n : '–') + '</td></tr>';
   }
