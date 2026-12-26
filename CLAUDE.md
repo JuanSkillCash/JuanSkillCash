@@ -457,7 +457,7 @@ tarjetas numeradas de corrido (el número no se ve, lo usa la 3D): Gratis (1 Gr�
 va lo que se apruebe), su franja muestra solo nombre y volumen, y en la 3D su salón manda al Laboratorio. **Gráfico Pro y todo lo de adentro es GRATIS** (gancho).
 `.guarida-lista` = terminada (`.guarida-prueba` y `.guarida-soon` ya no existen). Los niveles ponen el candado en la tarjeta, pero aún NO bloquean de verdad. Prefijos SVG
 nuevos: `gza`…`gzs` + `gzw` + `gzx` + `gzy`. TODO lo que está en pruebas vive DENTRO del
-Laboratorio, en 3 cajas: **Indicadores** (1 Brújula, 2 Barreras, 3 Ojo, 4 VMC, 5 Matrix, 6 Trampas del Océano (ya terminada), 7 Rango Esperado (ya terminada), 8 Estela del Tiburón), **Mapas de liquidación** (1 Zonas de Carnada,
+Laboratorio, en 3 cajas: **Indicadores** (1 Brújula, 2 Barreras, 3 Ojo, 4 VMC, 5 Matrix, 6 Estela del Tiburón), **Mapas de liquidación** (1 Zonas de Carnada,
 2 Marea, 3 Corrientes, 4 Ecosonda, ★ Comparación de mapas = la página `laboratorio-submarino`) e **Historial de pruebas** (lo que NO funcionó, ver abajo). Son pantallas `.guarida-vista` de la misma
 sección, con dirección `/herramientas/rangos#laboratorio`, `#laboratorio-indicadores`, `#laboratorio-mapas`, `#laboratorio-historial` (`guaridaVista`/`guaridaSube` en
 `01-core-01-base.js`). Herramienta nueva: su tarjeta en la caja que toca, y en `TOOLS` de guarida-nav.js, `CAT` del panel y `tools` del paquete
@@ -485,16 +485,16 @@ de EE. UU. Página hecha a mano `herramientas/lectura-del-mercado.html` + `asset
 actualizar sus `?v=`). Se ven 2 datos y cada tiburón abre uno más: lo cerrado NO sale del servidor (solo su nombre y quién lo abre). "Ver como" es solo para el dueño y los
 probadores. Los textos los manda el servidor: no escribir aquí cómo se calcula. Es contexto, no una señal. Cómo funciona: repo privado.
 
-Trampas del Océano (`data-open-trampas`, 23-dic-2026, TERMINADA: `.guarida-lista` afuera, de primera en Mako, y TAMBIÉN en la caja Indicadores del Laboratorio, pedido de Juan: son dos tarjetas con el mismo `data-tool`; si cambia el texto, cambiarlo en las dos): semáforo de rupturas. Página hecha a mano `herramientas/trampas-del-oceano.html` +
+Trampas del Océano (`data-open-trampas`, 23-dic-2026, TERMINADA: solo afuera, en Mako (provisional). El 26-dic Juan pidió sacarla del Laboratorio): semáforo de rupturas. Página hecha a mano `herramientas/trampas-del-oceano.html` +
 `assets/js/trampas/app.js` + `assets/css/trampas.css` (también carga `barreras-coral.css` y `vmc.css`; actualizar sus `?v=`). Juan: es una AYUDA para no caer en trampas, no una señal de compra o
 venta, y la página NO puede explicar cómo se calcula nada (los textos los manda el servidor). En palabras y dólares, nunca "R". Cómo funciona: repo privado.
 
-Rango Esperado (caja Indicadores n.º 7, `data-open-rango`, 23-dic-2026, TERMINADA: `.guarida-lista` afuera, en Tigre (provisional: Juan los va a reorganizar todos), y TAMBIÉN en la caja Indicadores: son dos tarjetas con el mismo `data-tool`; si cambia el texto, cambiarlo en las dos): página hecha a mano `herramientas/rango-esperado.html` +
+Rango Esperado (`data-open-rango`, 23-dic-2026, TERMINADA: solo afuera, en Tigre (provisional: Juan los va a reorganizar todos). El 26-dic Juan pidió sacarla del Laboratorio): página hecha a mano `herramientas/rango-esperado.html` +
 `assets/js/rango/app.js` + `assets/css/rango.css` (también carga `barreras-coral.css` y `vmc.css`; actualizar sus `?v=`). Piso y techo por plazo, y qué tan
 probable es tocar un precio; NO dice si sube o baja y así debe quedar escrito. Es SOLO informativo (Juan, 23-dic-2026): da una idea de por dónde se va a mover el precio; no es para operar ni una señal de long/short, y no
 lleva textos de stop, apalancamiento, objetivo ni comisión. Cómo funciona: repo privado.
 
-Estela del Tiburón (caja Indicadores n.º 8, `data-open-estela`, 25-dic-2026, EN PRUEBAS): página hecha a mano `herramientas/estela-del-tiburon.html` + `assets/js/estela/app.js` +
+Estela del Tiburón (caja Indicadores n.º 6, `data-open-estela`, 25-dic-2026, EN PRUEBAS): página hecha a mano `herramientas/estela-del-tiburon.html` + `assets/js/estela/app.js` +
 `assets/css/estela.css` (también carga `barreras-coral.css`, `vmc.css` y `matrix.css`; actualizar sus `?v=`). No nombrar en ningún lado de dónde salió (pedido
 de Juan). Solo dibuja: señales, ajustes y textos los manda el servidor. **Versión nueva (26-dic-2026, pedido de Juan)**: se quitó el indicador original y quedó solo la
 propia: señales de COMPRA y SALIDA en velas de 4 horas y una cuenta de mentira de $1.000 que opera sola en vivo. El gráfico dibuja las entradas pasadas (recuadro con entrada, SL y salida; no hay

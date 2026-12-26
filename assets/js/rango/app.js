@@ -1,4 +1,4 @@
-/* RANGO ESPERADO - PAGINA (23-dic-2026, TERMINADA). Laboratorio de La Guarida, caja Indicadores. Dice entre que precios lo
+/* RANGO ESPERADO - PAGINA (23-dic-2026, TERMINADA). La Guarida, tiburon Tigre. Dice entre que precios lo
    normal es que se quede el precio en un plazo, y que tan probable es que toque un precio que escribas. NO dice si sube o baja.
    Solo DIBUJA: el rango, las probabilidades y los resultados los calcula el servidor de SkillCash cada hora.
    Candado: igual que La Guarida (solo dueño y probadores; WIP_UNLOCKED_USER_IDS en assets/js/app/01-core-01-base.js). */

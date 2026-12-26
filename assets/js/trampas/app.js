@@ -1,4 +1,4 @@
-/* TRAMPAS DEL OCEANO - PAGINA (dic-2026). Semaforo de rupturas. Laboratorio de La Guarida, caja Indicadores. Solo DIBUJA: las luces, las
+/* TRAMPAS DEL OCEANO - PAGINA (dic-2026). Semaforo de rupturas. La Guarida, tiburon Mako. Solo DIBUJA: las luces, las
    trampas, los textos y las cuentas los manda el servidor de SkillCash con la sesion de quien tiene acceso. La pagina trae las velas, se las
    manda una vez y pinta lo que vuelve. Candado: igual que La Guarida (WIP_UNLOCKED_USER_IDS en assets/js/app/01-core-01-base.js). */
 (function(){
