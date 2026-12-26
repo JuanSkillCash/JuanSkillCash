@@ -1,65 +1,86 @@
-/* Estela del Tiburón (25-dic-2026) - Laboratorio de La Guarida, caja Indicadores. Pagina propia: herramientas/estela-del-tiburon.html.
-   Base: barreras-coral.css (variables --bc-*) + vmc.css (barra, tarjetas, tablas) + matrix.css (grafico, mapa). Aqui solo lo propio. */
-.em-app .mx-price{background:#0b0c10}
+/* Estela del Tiburón (versión nueva, 26-dic-2026) - Laboratorio de La Guarida, caja Indicadores. Pagina propia: herramientas/estela-del-tiburon.html.
+   Base: barreras-coral.css (variables --bc-*) + vmc.css (tarjetas, tablas) + matrix.css (grafico). Aqui solo lo propio. */
+.em-app .mx-price{background:var(--bc-chart);height:min(64vh,580px)}
 .em-tit{font-size:12.5px;color:var(--bc-text-2);margin:2px 0 0}
-.em-reset{width:100%}
+.em-app .up{color:var(--bc-buy)} .em-app .dn{color:#ff6b8d}
 
-/* tablero: una franja encima del grafico. A la izquierda lo que muestra el indicador; a la derecha lo que ese tablero no cuenta */
-.em-board{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;font-size:12.5px}
-.em-board[hidden]{display:none}
-.em-b-g{display:flex;flex-wrap:wrap;align-items:center;gap:5px 14px;padding:7px 11px;border:1px solid var(--bc-border-2);border-radius:9px;background:var(--bc-surface)}
-.em-b-g i{width:0;min-width:100%;font-style:normal;font-size:11px;font-weight:700;color:var(--bc-text-2)}
-.em-b-no{border-color:rgb(255 193 79 / .4)}
-.em-b-no i{color:#ffd27a}
-.em-d{display:inline-flex;align-items:center;gap:6px;color:var(--bc-text-2);white-space:nowrap}
-.em-d b{font-weight:700;padding:1px 7px;border-radius:4px}
-.em-up{background:rgb(10 168 241 / .22);color:#8fd8ff}
-.em-dn{background:rgb(238 26 210 / .22);color:#ff9df0}
-.em-ok{background:rgb(56 255 139 / .14);color:#8dffbb}
-.em-mal{background:rgb(255 61 113 / .16);color:#ffa3b9}
-.em-gris{background:rgb(255 255 255 / .07);color:#e6e9f2}
-.mx-legend .em-l-g{width:14px;height:10px}
+/* qué está haciendo ahora */
+.em-ahora{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 24px;padding:14px 18px;border-radius:var(--bc-radius);border:1px solid var(--bc-border-2);background:var(--bc-panel)}
+.em-ahora.is-dentro{border-color:rgb(0 229 160 / .55)}
+.em-a-t{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px}
+.em-a-t b{font-size:24px;letter-spacing:.02em;color:var(--bc-accent-hi)}
+.is-dentro .em-a-t b{color:var(--bc-buy)}
+.em-a-t span{font-size:16px;font-weight:600}
+.em-a-d{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:13px;color:var(--bc-text-2)}
+.em-a-d b{color:#fff}
 
-.em-ojo{margin-top:12px;padding:10px 12px;border-radius:10px;border:1px solid rgb(255 193 79 / .4);background:rgb(255 193 79 / .07);font-size:14px;line-height:1.5}
-.em-aviso{color:#ffd27a}
+/* lo que tiene comprado */
+.em-pos{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:12px}
+.em-pos:empty{display:none}
+.em-p{text-align:left;padding:12px 14px;border-radius:var(--bc-radius);border:1px solid rgb(0 229 160 / .4);background:var(--bc-panel);min-width:0}
+.em-p:hover{border-color:var(--bc-buy)}
+.em-p-h{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}
+.em-p-h > b{font-size:17px}
+.em-p-h strong{margin-left:auto;font-size:17px}
+.em-p-h strong small{font-size:12px;font-weight:500;color:var(--bc-text-2)}
+.em-app .vm-tag{display:inline-block;font-size:11px;font-weight:700;padding:2px 7px;border-radius:6px;white-space:nowrap}
+.em-p dl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:10px 0 0}
+.em-p dt{font-size:11.5px;color:var(--bc-dim)}
+.em-p dd{margin:2px 0 0;font-weight:700;font-size:14px}
+.em-p dd small{display:block;font-weight:500;font-size:11.5px;color:var(--bc-text-2)}
 
-/* mapa */
-.em-app .mx-cell b,.em-app .mx-cell small{white-space:nowrap}
-.em-map-ctl{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:flex-end;margin:4px 0 10px}
-.em-map-res{margin:0 0 4px;font-size:13.5px;color:var(--bc-text-2)}
-.em-map-res .up{color:#7dffc4} .em-map-res .dn{color:#ff9db4}
-.em-stars{margin-top:14px}
-.em-star{cursor:pointer}
-.em-star:hover td,.em-star:focus-visible td{background:rgb(91 141 239 / .12)}
+.em-app .vm-year{grid-template-columns:44px 1fr 88px}
+.em-app .vm-year-v small{white-space:nowrap}
 
-#emStar td small{display:block}
-#emStar tr td:first-child{text-align:left}
+/* gráfico y columna de al lado */
+.em-dos{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:14px;align-items:start}
+.em-lado{display:flex;flex-direction:column;gap:14px;min-width:0}
+.em-graf-ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+.em-graf-ctl select{background:var(--bc-surface);border:1px solid var(--bc-border-2);border-radius:9px;padding:7px 10px;font-size:14px;font-weight:600}
+.em-graf-ctl .em-viejas{display:inline-flex;flex-wrap:nowrap;align-items:center;gap:6px;cursor:pointer}
+.em-app .mx-legend .em-fl{width:auto;height:auto;font-style:normal;font-size:11px;background:none}
+.em-fl-c{color:var(--bc-buy)} .em-fl-s{color:#ff2e63} .em-fl-g{color:#8891ad}
+.em-lista{display:flex;flex-direction:column;gap:6px}
+.em-m{display:block;width:100%;text-align:left;padding:8px 10px;border-radius:9px;border:1px solid var(--bc-border);background:var(--bc-surface)}
+.em-m:hover{border-color:var(--bc-border-2)}
+.em-m.is-cur{border-color:var(--bc-accent)}
+.em-m-h{display:flex;justify-content:space-between;gap:8px;font-size:14px}
+.em-m-h span{font-size:12.5px;color:var(--bc-text-2)}
+.em-m.is-in .em-m-h b{color:var(--bc-buy)}
+.em-bar{position:relative;display:block;height:7px;margin:6px 0;border-radius:4px;background:#1a2147}
+.em-bar i{position:absolute;inset:0 auto 0 0;border-radius:4px;background:var(--bc-accent)}
+.em-bar i.ok{background:var(--bc-buy)}
+.em-bar u{position:absolute;top:-2px;bottom:-2px;width:2px;background:#fff}
+.em-m-d{display:block;font-size:12px;color:var(--bc-text-2)}
+.em-m-d em{font-style:normal;white-space:nowrap}
+.em-pie{font-size:12px;margin:8px 0 0}
+.em-sen{list-style:none;margin:0;padding:0}
+.em-sen li{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--bc-border);font-size:13.5px}
+.em-sen li:last-child{border-bottom:0}
+.em-sen .vm-tag{flex:0 0 64px;text-align:center}
+.em-sen small{display:block;font-size:12px;color:var(--bc-text-2)}
 
+.em-notas{margin:12px 0 0;padding-left:18px;font-size:13px;line-height:1.55;color:var(--bc-text-2)}
+.em-notas li{margin:6px 0}
+.em-notas b{color:#fff}
+.em-grande{font-size:15px;line-height:1.6}
+.em-app #emPruOps tr{cursor:pointer}
+.em-app #emPruOps tbody tr:hover td{background:var(--bc-surface)}
+
+@media (max-width:1080px){.em-dos{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:720px){
   .em-app .bc-tabs{overflow-x:auto}
-  .em-app .bc-tab{padding-left:7px;padding-right:7px;font-size:12.5px}
-  .em-board{font-size:12px}
-  .em-b-g{flex:1 1 100%;gap:5px 10px}
-}
-/* mapa: temporalidades hacia abajo y activos a los lados, para que quepan todas (tambien en celular) */
-.em-app .em-map{min-width:0;table-layout:fixed}
-.em-app .em-map th:first-child{width:112px}
-.em-app .em-map th:last-child,.em-app .em-gano{width:84px;text-align:center;font-size:12.5px;color:var(--bc-text-2);white-space:nowrap}
-.em-app .em-map .mx-cell{padding:5px 3px}
-.em-app .em-map .mx-cell b,.em-app .em-map .mx-cell small{display:inline}
-.em-app .em-map .mx-cell small{margin-left:8px}
-.em-app .em-solo{cursor:default}
-.em-app .em-solo:hover{border-color:transparent}
-.em-app .em-pocas{font-size:11px;white-space:nowrap}
-@media (max-width:1100px){.em-app .em-map .mx-cell b,.em-app .em-map .mx-cell small{display:block;margin:0}}
-@media (max-width:720px){
-  .em-app .em-map{border-spacing:2px}
-  .em-app .em-map th{font-size:10px;padding:3px 1px;overflow:hidden;text-overflow:ellipsis}
-  .em-app .em-map th:first-child{width:70px;font-size:10.5px}
-  .em-app .em-map th:last-child,.em-app .em-gano{width:38px;font-size:10px;white-space:normal}
-  .em-app .em-map .mx-cell{min-width:0;padding:5px 0}
-  .em-app .em-map .mx-cell b{display:block;font-size:10.5px;letter-spacing:-.02em}
-  .em-app .em-map .mx-cell small{display:block;margin:0;font-size:9.5px}
-  .em-app .em-map .mx-cell small span{display:none}
-  .em-app .em-pocas{font-size:9.5px}
+  .em-app .bc-tab{padding-left:8px;padding-right:8px;font-size:12.5px;white-space:nowrap}
+  .em-ahora{padding:12px}
+  .em-a-t b{font-size:21px} .em-a-t span{font-size:15px}
+  .em-a-d{flex-direction:column;gap:3px}
+  .em-pos{grid-template-columns:minmax(0,1fr)}
+  .em-p dl{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .em-p-h strong{margin-left:0;width:100%}
+  .em-app .mx-price{height:56vh;min-height:330px}
+  /* en el celular se quita la columna menos útil para que el resultado SIEMPRE se vea */
+  .em-app .vm-ops th:nth-child(4),.em-app .vm-ops td:nth-child(4){display:none}
+  .em-app .vm-table th,.em-app .vm-table td{padding:7px 5px;font-size:12.5px}
+  .em-app .vm-ops td small{white-space:normal}
+  .em-app #emPal td,.em-app #emPal th{white-space:normal}
 }
