@@ -1,6 +1,6 @@
 /* ESTELA DEL TIBURÓN - PAGINA (versión nueva, 26-dic-2026). Laboratorio de La Guarida, caja Indicadores. Solo DIBUJA: las señales, la
    cuenta de mentira, la prueba con el pasado y las explicaciones las manda el servidor de SkillCash con la sesion de quien tiene acceso.
-   Del navegador salen únicamente las velas y el precio de Binance para el gráfico.
+   Del navegador salen únicamente las velas y el precio del gráfico.
    Candado: igual que La Guarida (solo dueño y probadores; WIP_UNLOCKED_USER_IDS en assets/js/app/01-core-01-base.js). */
 (function(){
 'use strict';
@@ -123,7 +123,12 @@ function armaGrafico(){
 }
 const activos = () => { const m = new Map(); for(const x of [...vivo.pos, ...vivo.tabla]) m.set(x.sym, x); if(fijo && !m.has(fijo.sym)) m.set(fijo.sym, fijo); return [...m.values()]; };
 const symDe = c => c === 'ORO' ? 'PAXGUSDT' : c.split('#')[0] + 'USDT';
+/* si la primera dirección no abre en este navegador, se usa la otra */
+const BYB = 'https://api.bybit.com/v5/market/'; let sinBybit = 0;
+async function bybit(ruta){ const j = await RAP.pideJSON(BYB + ruta, { limite: 7000 }); if(j.retCode !== 0) throw new Error('bybit ' + j.retCode); return j.result.list; }
+const conBybit = () => Date.now() - sinBybit > 6e5; // si no abrió, no se le insiste por 10 minutos
 async function traeVelas(sym, fin){
+  if(!fin && conBybit()) try { const l = await bybit('kline?category=linear&symbol=' + encodeURIComponent(sym) + '&interval=240&limit=1000'); if(l.length) return l.map(x => ({ time: x[0] / 1000, open: +x[1], high: +x[2], low: +x[3], close: +x[4] })).reverse(); } catch(e){ sinBybit = Date.now(); }
   const k = await RAP.pideJSON('https://data-api.binance.vision/api/v3/klines?symbol=' + encodeURIComponent(sym) + '&interval=4h&limit=1000' + (fin ? '&endTime=' + fin * 1000 : ''));
   return k.map(x => ({ time: x[0] / 1000, open: +x[1], high: +x[2], low: +x[3], close: +x[4] }));
 }
@@ -156,7 +161,8 @@ async function grafico(){
 async function pulso(){
   if(document.hidden || !vivo) return; const S = [...new Set([...vivo.pos.map(p => p.sym), ...(state.tab === 'senales' && !fijo && velas ? [velas.sym] : [])])]; if(!S.length) return;
   try {
-    const j = await RAP.pideJSON('https://data-api.binance.vision/api/v3/ticker/price?symbols=' + encodeURIComponent(JSON.stringify(S))); for(const x of j) px[x.symbol] = +x.price;
+    let ya = false; if(conBybit()) try { for(const l of await Promise.all(S.map(s => bybit('tickers?category=linear&symbol=' + encodeURIComponent(s))))) if(+l[0].lastPrice > 0) px[l[0].symbol] = +l[0].lastPrice; ya = true; } catch(e){ sinBybit = Date.now(); }
+    if(!ya) for(const x of await RAP.pideJSON('https://data-api.binance.vision/api/v3/ticker/price?symbols=' + encodeURIComponent(JSON.stringify(S)))) px[x.symbol] = +x.price;
     if(velas && !fijo && hay(px[velas.sym])){ const u = velas.d[velas.d.length - 1], now = Math.floor(Date.now() / 1000 / H4) * H4, p = px[velas.sym]; if(now > u.time){ velas = null; grafico(); } else { u.close = p; u.high = Math.max(u.high, p); u.low = Math.min(u.low, p); serie.update(u); } }
     if(vivo){ pintaAhora(); if(state.tab === 'cuenta') pintaCuenta(); }
   } catch(e){}
