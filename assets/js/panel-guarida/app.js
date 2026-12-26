@@ -38,6 +38,7 @@ const CAT = [
   { id: 'vmc', grupo: 'Indicadores en prueba', n: 4, name: 'VMC', href: '/herramientas/vmc', d: 'Probador de estrategias.', tam: [6, 8, 4, 5] },
   { id: 'matrix', grupo: 'Indicadores en prueba', n: 5, name: 'Matrix', href: '/herramientas/matrix', d: 'Planes de operación y dónde funcionan.', tam: [6, 8, 4, 5] },
   { id: 'estela', grupo: 'Indicadores en prueba', n: 6, name: 'Estela del Tiburón', href: '/herramientas/estela-del-tiburon', d: 'Señales de compra y salida, con una cuenta de mentira en vivo.', tam: [6, 8, 4, 5] },
+  { id: 'comparacion', grupo: 'Indicadores en prueba', n: '★', name: 'Comparación de indicadores', href: '/herramientas/comparacion-de-indicadores', d: 'Cuál indicador va ganando en vivo, con $1.000 de mentira.', tam: [6, 8, 4, 5] },
   { id: 'carnada', grupo: 'Mapas de liquidación en prueba', n: 1, name: 'Zonas de Carnada', href: '/herramientas/zonas-de-carnada', d: 'Mapa de calor de liquidaciones.', tam: [6, 8, 4, 5] },
   { id: 'marea', grupo: 'Mapas de liquidación en prueba', n: 2, name: 'Marea de Liquidaciones', href: '/herramientas/marea-de-liquidaciones', d: 'Mapa de liquidez y perfil lateral.', tam: [6, 8, 4, 5] },
   { id: 'corrientes', grupo: 'Mapas de liquidación en prueba', n: 3, name: 'Corrientes Cruzadas', href: '/herramientas/corrientes-cruzadas', d: 'Mapa combinado con confluencias.', tam: [6, 8, 4, 5] },

@@ -501,6 +501,11 @@ propia: señales de COMPRA y SALIDA en velas de 4 horas y una cuenta de mentira 
 TP fijo y así debe quedar escrito), y los activos que mira los decide el servidor. No volver a poner la original. La prueba con el pasado va
 siempre con su advertencia, y lo vivo y lo probado nunca se mezclan. En dólares y %, nunca "R". Cómo funciona: repo privado.
 
+Comparación de indicadores (★ de la caja Indicadores, `data-open-comparacion`, 26-dic-2026; Juan: "si están en el Laboratorio es para que se prueben, no para dejarlas de lujo"): cada indicador
+de esa caja opera solo en vivo con $1.000 de mentira y aquí se ve cuál va ganando, con su avance para salir del Laboratorio. Página hecha a mano `herramientas/comparacion-de-indicadores.html` +
+`assets/js/comparacion/app.js` + `assets/css/comparacion.css` (también carga `barreras-coral.css` y `vmc.css`; actualizar sus `?v=`). Solo dibuja. Lo vivo y lo del pasado van en pestañas aparte y nunca
+se mezclan; lo que el robot rellenó (antes de empezar) siempre se dice. Un indicador nuevo del Laboratorio entra a esta prueba. En dólares y %, nunca "R". Cómo funciona: repo privado.
+
 **Historial de pruebas (23-dic-2026, pedido de Juan)**: tercera caja DENTRO del Laboratorio, con lo que se probó y no funcionó, para que se entienda por qué. Cada
 estrategia va con su **nombre técnico real** (nunca uno inventado), la etiqueta roja "NO FUNCIONÓ" (clase `.guarida-nofunciono`) y su página con la explicación. Para sumar una:
 tarjeta en la vista `laboratorio-historial` (y subir el "1 ESTRATEGIA" de la caja), `TOOLS` de guarida-nav.js con `g: 'his'` y `tools` del paquete `rangos`; NO va en el Panel. En la 3D

@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- Comparación de indicadores (26-dic-2026, pedido de Juan): la prueba en vivo de los indicadores del Laboratorio. Pagina hecha a mano: NO la genera
+     scripts/build_pages.py. assets/js/comparacion/app.js solo dibuja: el calculo lo hace el servidor de SkillCash. Cerrada como el resto de
+     La Guarida (solo dueño y probadores). Usa la base de estilos de Barreras de Coral y VMC.
+     Al cambiar un .js/.css de aqui, actualizar su ?v= (sha1, 8 caracteres) igual que en grafico-pro.html. -->
+<meta name="robots" content="noindex">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data:; connect-src 'self' https://skillcash-vigia.juanchodigital86.workers.dev https://skillcash-examen.juanchodigital86.workers.dev https://skillcash-estela.juanchodigital86.workers.dev https://nbvgyouzjscwtfukzxok.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'">
+<script src="/assets/js/chismoso.js?v=4afe143a"></script>
+<title>Comparación de indicadores – SkillCash Tools</title>
+<meta name="theme-color" content="#0b1020">
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="preconnect" href="https://skillcash-estela.juanchodigital86.workers.dev" crossorigin>
+<link rel="preconnect" href="https://skillcash-examen.juanchodigital86.workers.dev" crossorigin>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/css/barreras-coral.css?v=c11f60ff">
+<link rel="stylesheet" href="/assets/css/vmc.css?v=5db0f1bf">
+<link rel="stylesheet" href="/assets/css/comparacion.css?v=ba9f3e47">
+<link rel="stylesheet" href="/assets/css/guarida-nav.css?v=76beea58">
+</head>
+<body>
+<div class="bc-app vm-app cp-app" id="bcApp">
+  <header class="bc-top">
+    <a class="bc-back" href="/herramientas/rangos#laboratorio-indicadores" title="Volver a Indicadores"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg><span>Indicadores</span></a>
+    <div class="bc-brand">
+      <span class="bc-logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 20V11M12 20V4M18 20v-6"/></svg></span>
+      <h1>Comparación de indicadores</h1>
+      <span class="bc-pill">EN PRUEBAS</span>
+    </div>
+    <nav class="bc-tabs" role="tablist" aria-label="Vista">
+      <button type="button" role="tab" class="bc-tab" data-tab="vivo" aria-selected="true">En vivo</button>
+      <button type="button" role="tab" class="bc-tab" data-tab="pasado" aria-selected="false">Con el pasado</button>
+      <button type="button" role="tab" class="bc-tab" data-tab="como" aria-selected="false">Cómo funciona</button>
+    </nav>
+  </header>
+
+  <main class="bc-main vm-main">
+    <div class="vm-status" id="cpStatus" hidden></div>
+
+    <section class="vm-view" data-view="vivo" hidden>
+      <div class="vm-read" id="cpRead"></div>
+      <div class="cp-cards" id="cpCards"></div>
+      <div class="vm-card">
+        <div class="vm-card-head"><h2>Las cuentas de mentira, en vivo</h2><div class="cp-leg" id="cpLeg"></div></div>
+        <div class="vm-eq" id="cpEq"></div>
+      </div>
+      <div class="cp-dos">
+        <div class="vm-card">
+          <h2 id="cpDetTit"></h2>
+          <div class="vm-table-wrap"><table class="vm-table" id="cpCas"></table></div>
+          <p class="cp-nota" id="cpDetSub"></p>
+        </div>
+        <div class="vm-card">
+          <div class="vm-card-head"><h2>Operaciones en vivo</h2><span class="bc-dim" id="cpOpsN"></span></div>
+          <div class="vm-table-wrap vm-ops-wrap"><table class="vm-table vm-ops" id="cpOps"></table></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="vm-view" data-view="pasado" hidden>
+      <div class="vm-read" id="cpPRead"></div>
+      <div class="vm-card"><div class="vm-table-wrap"><table class="vm-table cp-tabla" id="cpPTabla"></table></div></div>
+      <div class="vm-card">
+        <div class="vm-card-head"><h2>¿Cómo habría crecido $1.000?</h2><select class="cp-sel" id="cpPSel" aria-label="Indicador"></select></div>
+        <div class="vm-eq" id="cpPEq"></div>
+      </div>
+      <div class="vm-two">
+        <div class="vm-card"><h2>Año por año</h2><div id="cpPAnos"></div></div>
+        <div class="vm-card"><h2>Por moneda y temporalidad</h2><div class="vm-table-wrap"><table class="vm-table" id="cpPCas"></table></div></div>
+      </div>
+    </section>
+
+    <section class="vm-view" data-view="como" hidden>
+      <div class="vm-card"><ul class="cp-como" id="cpComo"></ul></div>
+    </section>
+    <p class="cp-nota" id="cpVisto"></p>
+  </main>
+
+  <div class="bc-lock" id="bcLock" hidden>
+    <div class="bc-lock-card">
+      <div class="bc-lock-ico" aria-hidden="true">🚧</div>
+      <h2>La comparación está en construcción</h2>
+      <p>Muy pronto se desbloquea con tu tiburón. Mientras tanto lo estamos probando.</p>
+      <a class="bc-btn bc-primary" href="/herramientas/rangos">Volver a La Guarida</a>
+    </div>
+  </div>
+</div>
+
+<script src="/assets/js/rapido.js?v=05b34a33"></script>
+<script src="/assets/vendor/lightweight-charts-5.3.0/lightweight-charts.standalone.production.js"></script>
+<script src="/assets/js/comparacion/app.js?v=29744290"></script>
+<script src="/assets/js/guarida-nav.js?v=fbfdd7bb"></script>
+</body>
+</html>

@@ -1441,6 +1441,12 @@ document.querySelectorAll('[data-open-estela]').forEach(btn => btn.addEventListe
   if(!(await guaridaToolAllowed())) return;
   location.href = '/herramientas/estela-del-tiburon';
 }));
+// 26-dic-2026: "Comparación de indicadores" (Laboratorio, caja Indicadores, ★) = pagina propia /herramientas/comparacion-de-indicadores
+// (codigo en assets/js/comparacion/). La pagina tiene su propio candado por si alguien entra con el link.
+document.querySelectorAll('[data-open-comparacion]').forEach(btn => btn.addEventListener('click', async () => {
+  if(!(await guaridaToolAllowed())) return;
+  location.href = '/herramientas/comparacion-de-indicadores';
+}));
 // 21-dic-2026: "Ecosonda de Liquidez" (herramienta 14 de La Guarida) = pagina propia /herramientas/ecosonda-de-liquidez
 // (codigo en assets/js/ecosonda/). La pagina tiene su propio candado por si alguien entra con el link.
 document.querySelectorAll('[data-open-ecosonda]').forEach(btn => btn.addEventListener('click', async () => {
