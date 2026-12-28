@@ -16,7 +16,7 @@
  *   GET  https://<tu-worker>.workers.dev/?category=macro
  *   POST https://<tu-worker>.workers.dev/?action=moderate   cuerpo JSON: {"text":"..."}
  * Las de noticias responden:
- *   {"items":[{"title":"...","link":"...","source":"CoinDesk","publishedAt":169...,
+ *   {"items":[{"title":"...","link":"...","source":"Decrypt","publishedAt":169...,
  *              "resumen":"...","resumenLargo":"...","imagen":"https://..."|null,
  *              "sentimiento":"alcista|bajista|neutral","importancia":"alta|baja"}, ...],
  *    "checkedAt":169...}
@@ -65,9 +65,14 @@
 const CACHE_SECONDS = 1800;
 const MAX_ITEMS = 8;
 
+// Decrypt también publica de inteligencia artificial y videojuegos: de ahí solo pasa lo que hable de cripto
+const HABLA_DE_CRIPTO = /crypto(?!graph)|bitcoin|\b(?:btc|eth|xrp|sol|etfs?|defi|nfts?|web3|sec|cftc|dao)\b|ethereum|ether\b|solana|ripple|dogecoin|zcash|cardano|stablecoin|blockchain|on-?chain|token(?:s|ized|ization)?\b|meme ?coin|altcoin|coinbase|binance|kraken|tether|\busd[ct]\b|satoshi|world liberty|staking|validator|digital asset/i;
+
 const FEEDS = {
   crypto: [
-    { url: 'https://www.coindesk.com/arc/outboundfeeds/rss/', source: 'CoinDesk' },
+    // CoinDesk se quitó el 28-dic-2026 (Juan aprobó el cambio): desde el 4-dic su RSS contesta 429 con un muro contra
+    // robots ("Vercel Security Checkpoint") y no volvió a entrar ni una noticia suya
+    { url: 'https://decrypt.co/feed', source: 'Decrypt', solo: HABLA_DE_CRIPTO },
     { url: 'https://cointelegraph.com/rss', source: 'Cointelegraph' },
   ],
   macro: [
@@ -103,7 +108,7 @@ function stripTags(s) {
 }
 
 // saca una URL de imagen de un <item> de RSS, probando en orden lo más común primero:
-// 1) <enclosure url="..." type="image/..."> (CoinDesk la trae así)
+// 1) <enclosure url="..." type="image/..."> (Investing.com la trae así)
 // 2) <media:content url="..."> o <media:thumbnail url="..."> (varios feeds de WordPress)
 // 3) un <img src="..."> suelto dentro de <description>/<content:encoded> (Cointelegraph mete la
 //    imagen de portada como el primer <img> del cuerpo del resumen)
@@ -178,7 +183,8 @@ async function fetchFeed(feed) {
     });
     if (!resp.ok) return [];
     const xml = await resp.text();
-    return parseRssItems(xml, feed.source);
+    const items = parseRssItems(xml, feed.source);
+    return feed.solo ? items.filter((it) => feed.solo.test(it.title + ' ' + it.description)) : items;
   } catch (err) {
     return []; // un feed caído o lento no debe tumbar a los demás
   }
