@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<!-- Barreras de Coral (dic-2026, EN PRUEBAS). Herramienta 5 de La Guarida. Pagina hecha a mano: NO la genera
+<!-- Barreras de Coral (dic-2026). TERMINADA: La Guarida, tiburon Toro. Pagina hecha a mano: NO la genera
      scripts/build_pages.py. Desde el 18-dic-2026 solo ZONAS, cualquier moneda de la lista y temporalidad (pedido de Juan).
      assets/js/barreras-coral/app.js solo dibuja:
      el calculo lo hace el servidor de SkillCash. Cerrada como el resto de La Guarida (solo dueño y probadores).
@@ -12,7 +12,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data:; connect-src 'self' https://skillcash-vigia.juanchodigital86.workers.dev https://skillcash-barreras.juanchodigital86.workers.dev https://nbvgyouzjscwtfukzxok.supabase.co https://data-api.binance.vision https://api.binance.com wss://data-stream.binance.vision https://api.hyperliquid.xyz wss://api.hyperliquid.xyz; object-src 'none'; base-uri 'self'; form-action 'self'">
 <script src="/assets/js/chismoso.js?v=4afe143a"></script>
 <title>Barreras de Coral – SkillCash Tools</title>
-<meta name="description" content="Barreras de Coral (en pruebas): pisos y techos del precio en cualquier moneda y temporalidad.">
+<meta name="description" content="Barreras de Coral: pisos y techos del precio en cualquier moneda y temporalidad.">
 <meta name="theme-color" content="#0b1020">
 <link rel="icon" type="image/png" href="/favicon.png">
 <link rel="preconnect" href="https://skillcash-barreras.juanchodigital86.workers.dev" crossorigin>
@@ -26,11 +26,10 @@
 <body>
 <div class="bc-app" id="bcApp">
   <header class="bc-top">
-    <a class="bc-back" href="/herramientas/rangos#laboratorio-indicadores" title="Volver a Indicadores"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg><span>Indicadores</span></a>
+    <a class="bc-back" href="/herramientas/rangos" title="Volver a La Guarida"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg><span>La Guarida</span></a>
     <div class="bc-brand">
       <span class="bc-logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l5-5 4 3 8-8"/><path d="M15 7h5v5"/></svg></span>
       <h1>Barreras de Coral</h1>
-      <span class="bc-pill">EN PRUEBAS</span>
     </div>
     <button type="button" class="bc-btn bc-gear" id="bcSettingsBtn" aria-controls="bcSettings" aria-expanded="false" title="Ajustes del dibujo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3h0a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8v0a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span>Ajustes</span></button>
   </header>
@@ -68,9 +67,9 @@
 
   <div class="bc-lock" id="bcLock" hidden>
     <div class="bc-lock-card">
-      <div class="bc-lock-ico" aria-hidden="true">🚧</div>
-      <h2>Barreras de Coral está en construcción</h2>
-      <p>Muy pronto se desbloquea con tu tiburón. Mientras tanto la estamos probando.</p>
+      <div class="bc-lock-ico" aria-hidden="true">🔒</div>
+      <h2>Barreras de Coral está cerrada por ahora</h2>
+      <p>Muy pronto se desbloquea con tu tiburón.</p>
       <a class="bc-btn bc-primary" href="/herramientas/rangos">Volver a La Guarida</a>
     </div>
   </div>
@@ -81,6 +80,6 @@
 <script src="/assets/js/grafico-pro/datos.js?v=2a96cf63"></script>
 <script src="/assets/js/grafico-pro/mercados.js?v=23042c52"></script>
 <script src="/assets/js/barreras-coral/app.js?v=2bd3c40a"></script>
-<script src="/assets/js/guarida-nav.js?v=fbfdd7bb"></script>
+<script src="/assets/js/guarida-nav.js?v=8d048005"></script>
 </body>
 </html>

@@ -19,13 +19,14 @@ const TOOLS = [
   { g: 'guarida', n: 3, name: 'Olfato del Cazador', href: '/herramientas/olfato' },
   { g: 'guarida', n: 4, name: 'Panel de La Guarida', href: '/herramientas/panel-guarida' },
   { g: 'guarida', n: 5, name: 'Rango Esperado', href: '/herramientas/rango-esperado' },
+  { g: 'guarida', n: 6, name: 'Bitácora del Cazador', href: '/bitacora', sinFlecha: 1 }, // vive en la pagina principal, sin esta barra: solo va en la lista
   { g: 'guarida', n: 7, name: 'Trampas del Océano', href: '/herramientas/trampas-del-oceano' },
+  { g: 'guarida', n: 8, name: 'Barreras de Coral', href: '/herramientas/barreras-de-coral' },
   { g: 'ind', n: 1, name: 'Brújula del Océano', href: '/herramientas/brujula-del-oceano' },
-  { g: 'ind', n: 2, name: 'Barreras de Coral', href: '/herramientas/barreras-de-coral' },
-  { g: 'ind', n: 3, name: 'Ojo del Depredador', href: '/herramientas/ojo-del-depredador' },
-  { g: 'ind', n: 4, name: 'VMC', href: '/herramientas/vmc' },
-  { g: 'ind', n: 5, name: 'Matrix', href: '/herramientas/matrix' },
-  { g: 'ind', n: 6, name: 'Estela del Tiburón', href: '/herramientas/estela-del-tiburon' },
+  { g: 'ind', n: 2, name: 'Ojo del Depredador', href: '/herramientas/ojo-del-depredador' },
+  { g: 'ind', n: 3, name: 'VMC', href: '/herramientas/vmc' },
+  { g: 'ind', n: 4, name: 'Matrix', href: '/herramientas/matrix' },
+  { g: 'ind', n: 5, name: 'Estela del Tiburón', href: '/herramientas/estela-del-tiburon' },
   { g: 'ind', n: '★', name: 'Comparación de indicadores', href: '/herramientas/comparacion-de-indicadores' },
   { g: 'map', n: 1, name: 'Zonas de Carnada', href: '/herramientas/zonas-de-carnada' },
   { g: 'map', n: 2, name: 'Marea de Liquidaciones', href: '/herramientas/marea-de-liquidaciones' },
@@ -36,7 +37,7 @@ const TOOLS = [
 ];
 const here = location.pathname.replace(/\.html$/, '').replace(/\/$/, '');
 const idx = TOOLS.findIndex(t => t.href === here);
-const grupo = idx >= 0 ? TOOLS[idx].g : 'guarida', nav = TOOLS.filter(t => t.href && t.g === grupo); // las de su caja, en orden
+const grupo = idx >= 0 ? TOOLS[idx].g : 'guarida', nav = TOOLS.filter(t => t.href && t.g === grupo && !t.sinFlecha); // las de su caja, en orden
 const pos = nav.findIndex(t => t.href === here);
 const prev = pos > 0 ? nav[pos - 1] : nav[nav.length - 1], next = pos >= 0 && pos < nav.length - 1 ? nav[pos + 1] : nav[0];
 

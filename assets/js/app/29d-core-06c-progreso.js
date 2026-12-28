@@ -466,6 +466,15 @@ function skcGuaridaCandados(idx){
     t.insertAdjacentHTML('beforeend', '<span class="g-vidrio" aria-hidden="true"><i>' + candado + '</i></span>');
     if(btn && btn.querySelector('.g-on')) btn.insertAdjacentHTML('beforeend', '<span class="g-cerr">Bloqueada</span>');
   });
+  // el Laboratorio cierra la caja: ocupa lo que sobra de la ultima fila (toda, si no sobra nada). Asi nunca queda un hueco al sumar una herramienta
+  const lab = caja.querySelector('.guarida-caja'), n = caja.querySelectorAll('.guarida-tool:not(.guarida-caja)').length - 1; // sin Grafico Pro, que va solo arriba
+  let ancho = 0;
+  if(lab && window.ResizeObserver) new ResizeObserver(() => {
+    if(!caja.offsetWidth || caja.offsetWidth === ancho) return;
+    ancho = caja.offsetWidth; lab.style.gridColumn = ''; // primero a todo el ancho: si no, sus columnas de mas tambien se cuentan
+    const c = getComputedStyle(caja).gridTemplateColumns.split(' ').length;
+    if(n % c) lab.style.gridColumn = 'span ' + (c - n % c);
+  }).observe(caja);
   // tocar una cerrada no la abre: dice como se consigue. En la 3D no aplica: ella tiene sus propios candados
   caja.addEventListener('click', e => {
     const t = e.target.closest('.g-cerrada');

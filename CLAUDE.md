@@ -452,12 +452,12 @@ mover el mouse sobre una tarjeta (no `"none"`).
 Guarida van únicamente las herramientas que Juan ya dio por definitivas; lo que está en pruebas va solo en el Laboratorio, y una idea sin construir NO lleva tarjeta ("está el
 nombre y la idea, pero no existe nada"). Se quitaron 13 cajas vacías "En construcción" y las 6 copias de lo que está en pruebas: no volver a ponerlas (las ideas siguen en el repo
 privado, `docs/plan-bcd-grafico-guarida.md`). Va en orden de tiburón, todo en una sola caja y sin divisiones a la vista (cada nivel es una `<section class="gz">` invisible), con
-tarjetas numeradas de corrido (el número no se ve, lo usa la 3D): Gratis (1 Gráfico Pro, 2 Lectura del Mercado), Tigre (3 Olfato, 4 Panel, 5 Rango Esperado), Martillo
-(6 Bitácora), Mako (7 Trampas del Océano), y al final el Laboratorio. Toro, Gran Blanco, Ballena y Megalodón están vacíos por ahora: sus `<section>` SIGUEN en el HTML (ahí
+tarjetas numeradas de corrido (el número SE VE desde el 28-dic-2026, pedido de Juan: mismo circulito que El Banco, a la izquierda del ícono; también lo usa la 3D): Gratis (1 Gráfico Pro, 2 Lectura del Mercado), Tigre (3 Olfato, 4 Panel, 5 Rango Esperado), Martillo
+(6 Bitácora), Mako (7 Trampas del Océano), Toro (8 Barreras de Coral), y al final el Laboratorio. Gran Blanco, Ballena y Megalodón están vacíos por ahora: sus `<section>` SIGUEN en el HTML (ahí
 va lo que se apruebe), su franja muestra solo nombre y volumen, y en la 3D su salón manda al Laboratorio. **Gráfico Pro y todo lo de adentro es GRATIS** (gancho).
 `.guarida-lista` = terminada (`.guarida-prueba` y `.guarida-soon` ya no existen). Los niveles ponen el candado en la tarjeta, pero aún NO bloquean de verdad. Prefijos SVG
 nuevos: `gza`…`gzs` + `gzw` + `gzx` + `gzy`. TODO lo que está en pruebas vive DENTRO del
-Laboratorio, en 3 cajas: **Indicadores** (1 Brújula, 2 Barreras, 3 Ojo, 4 VMC, 5 Matrix, 6 Estela del Tiburón), **Mapas de liquidación** (1 Zonas de Carnada,
+Laboratorio, en 3 cajas: **Indicadores** (1 Brújula, 2 Ojo, 3 VMC, 4 Matrix, 5 Estela del Tiburón), **Mapas de liquidación** (1 Zonas de Carnada,
 2 Marea, 3 Corrientes, 4 Ecosonda, ★ Comparación de mapas = la página `laboratorio-submarino`) e **Historial de pruebas** (lo que NO funcionó, ver abajo). Son pantallas `.guarida-vista` de la misma
 sección, con dirección `/herramientas/rangos#laboratorio`, `#laboratorio-indicadores`, `#laboratorio-mapas`, `#laboratorio-historial` (`guaridaVista`/`guaridaSube` en
 `01-core-01-base.js`). Herramienta nueva: su tarjeta en la caja que toca, y en `TOOLS` de guarida-nav.js, `CAT` del panel y `tools` del paquete
@@ -485,6 +485,10 @@ de EE. UU. Página hecha a mano `herramientas/lectura-del-mercado.html` + `asset
 actualizar sus `?v=`). Se ven 2 datos y cada tiburón abre uno más: lo cerrado NO sale del servidor (solo su nombre y quién lo abre). "Ver como" es solo para el dueño y los
 probadores. Los textos los manda el servidor: no escribir aquí cómo se calcula. Es contexto, no una señal. Cómo funciona: repo privado.
 
+Barreras de Coral (`data-open-barreras`, TERMINADA el 28-dic-2026, pedido de Juan: solo afuera, en Toro): página hecha a mano `herramientas/barreras-de-coral.html` + `assets/js/barreras-coral/app.js` +
+`assets/css/barreras-coral.css` (este CSS lo usan casi todas las páginas de La Guarida; actualizar sus `?v=`). Es un mapa de pisos y techos, no una señal de compra o venta. Sigue
+operando en la Comparación de indicadores (lo decide el servidor). Cómo funciona: repo privado.
+
 Trampas del Océano (`data-open-trampas`, 23-dic-2026, TERMINADA: solo afuera, en Mako (provisional). El 26-dic Juan pidió sacarla del Laboratorio): semáforo de rupturas. Página hecha a mano `herramientas/trampas-del-oceano.html` +
 `assets/js/trampas/app.js` + `assets/css/trampas.css` (también carga `barreras-coral.css` y `vmc.css`; actualizar sus `?v=`). Juan: es una AYUDA para no caer en trampas, no una señal de compra o
 venta, y la página NO puede explicar cómo se calcula nada (los textos los manda el servidor). En palabras y dólares, nunca "R". Cómo funciona: repo privado.
@@ -494,7 +498,7 @@ Rango Esperado (`data-open-rango`, 23-dic-2026, TERMINADA: solo afuera, en Tigre
 probable es tocar un precio; NO dice si sube o baja y así debe quedar escrito. Es SOLO informativo (Juan, 23-dic-2026): da una idea de por dónde se va a mover el precio; no es para operar ni una señal de long/short, y no
 lleva textos de stop, apalancamiento, objetivo ni comisión. Cómo funciona: repo privado.
 
-Estela del Tiburón (caja Indicadores n.º 6, `data-open-estela`, 25-dic-2026, EN PRUEBAS): página hecha a mano `herramientas/estela-del-tiburon.html` + `assets/js/estela/app.js` +
+Estela del Tiburón (caja Indicadores n.º 5, `data-open-estela`, 25-dic-2026, EN PRUEBAS): página hecha a mano `herramientas/estela-del-tiburon.html` + `assets/js/estela/app.js` +
 `assets/css/estela.css` (también carga `barreras-coral.css`, `vmc.css` y `matrix.css`; actualizar sus `?v=`). No nombrar en ningún lado de dónde salió (pedido
 de Juan). Solo dibuja: señales, ajustes y textos los manda el servidor. **Versión nueva (26-dic-2026, pedido de Juan)**: se quitó el indicador original y quedó solo la
 propia: señales de COMPRA y SALIDA en velas de 4 horas y una cuenta de mentira de $1.000 que opera sola en vivo. El gráfico dibuja las entradas pasadas (recuadro con entrada, SL y salida; no hay
@@ -630,8 +634,8 @@ provisional `.guarida-ph` (sin fotos de tiburones, como pidió Juan); el bloqueo
 con CSS `transform`: un escalado fijo va en un `<g transform>` ENVOLVENTE, no en ese mismo `<g>`.
 
 **La Guarida simple = como "Tus Herramientas" de la portada (23-dic-2026, pedido de Juan; las compactas en dos columnas NO le gustaron ahí)**: UNA sola caja
-(`#guaridaTodas`), Gráfico Pro grande a todo el ancho (con `categorias/grafico-pro.webp`, una captura real en perspectiva), las demás debajo y el Laboratorio cerrando a todo el
-ancho. **Sin divisiones, encabezados ni botones por rango** ("lo hace ver feo"): el tiburón de cada una va en la etiqueta debajo del nombre. Bloque "LA GUARIDA SIMPLE: COMO
+(`#guaridaTodas`), Gráfico Pro grande a todo el ancho (con `categorias/grafico-pro.webp`, una captura real en perspectiva), las demás debajo y el Laboratorio cerrando con lo que
+sobre de la última fila, para que nunca quede un hueco (`skcWireGuarida`). **Sin divisiones, encabezados ni botones por rango** ("lo hace ver feo"): el tiburón de cada una va en la etiqueta debajo del nombre. Bloque "LA GUARIDA SIMPLE: COMO
 'TUS HERRAMIENTAS'" de `app.css`.
 - Las `<section class="gz" data-rango>` SIGUEN en el HTML aunque no se vean (`display:contents`): las leen la 3D, las franjas de la cabecera y los candados. Una herramienta
   nueva va en la sección de su tiburón; la etiqueta y el candado se ponen solos.
