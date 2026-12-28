@@ -256,10 +256,10 @@ function pintaRes(){
       if(!lab){ el.innerHTML = '<span class="pg-cargando">Consultando…</span>'; continue; }
       if(lab.ok === false || lab.error){ el.innerHTML = `<span class="bc-dim">${esc(ERR[lab.error] || 'No se pudo consultar el laboratorio.')}</span>`; continue; }
       const ord = lab.orden || [], p = lab.puntaje || {};
-      el.innerHTML = `<div class="pg-lab"><div>${!lab.nDias ? 'Guardando datos. <b>La primera calificación sale mañana</b>; el resultado final, el <b>1 de enero</b>.'
-        : `${lab.terminado ? '🏆 Ganador final' : 'Va adelante'}: <b>${NOM[ord[0]] || '–'}</b> (${fX(p[ord[0]])} mejor que el azar) · ${lab.nDias} día${lab.nDias === 1 ? '' : 's'}`}</div>` +
+      el.innerHTML = `<div class="pg-lab"><div>${!lab.nDias ? 'Guardando datos. <b>La primera calificación sale mañana</b>.'
+        : `Va adelante: <b>${NOM[ord[0]] || '–'}</b> (${fX(p[ord[0]])} mejor que el azar) · ${lab.nDias} día${lab.nDias === 1 ? '' : 's'}`}</div>` +
         (lab.con4 && lab.con4.nDias ? `<small>Con los 4 mapas: va adelante <b>${NOM[(lab.con4.orden || [])[0]] || '–'}</b> (${fX((lab.con4.puntaje || {})[(lab.con4.orden || [])[0]])}) · ${lab.con4.nDias} día${lab.con4.nDias === 1 ? '' : 's'}</small>` : '') +
-        `<small class="bc-dim">${nf0.format(lab.nLiq || 0)} liquidaciones reales registradas</small></div>`;
+        `<small class="bc-dim">${nf0.format(lab.nLiq || 0)} liquidaciones reales registradas · investigación activa, sin fecha de fin</small></div>`;
     } else if(k === 'liquidez'){
       el.innerHTML = coincidencias() + `<div class="pg-mapas">${MAPAS.map(m => { const r = res[m.k], P = precio || (r && r.P0);
         const cuerpo = !r ? '<div class="pg-cargando">Calculando…</div>' : !r.ok ? `<div class="bc-dim pg-err">${esc(ERR[r.error] || 'No se pudo consultar. Intenta de nuevo en un momento.')}</div>`
