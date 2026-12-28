@@ -12,6 +12,10 @@ on:
         description: 'Mandar el resultado aunque todo esté bien'
         type: boolean
         default: false
+      simulacro:
+        description: 'Simulacro: despertar a Claude sin que haya una falla (gasta una sesión)'
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -53,5 +57,5 @@ jobs:
           CLAUDE_DESPIERTA_TOKEN: ${{ secrets.CLAUDE_DESPIERTA_TOKEN }}
           GITHUB_TOKEN: ${{ github.token }}
           ESTADO: estado-robots.json
-          MODO: ${{ inputs.prueba && '--prueba' || '' }}
+          MODO: ${{ inputs.simulacro && '--simulacro' || inputs.prueba && '--prueba' || '' }}
         run: python scripts/vigila_robots.py $MODO

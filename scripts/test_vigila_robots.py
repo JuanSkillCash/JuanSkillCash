@@ -128,6 +128,11 @@ t("si el vigia dice que no (tope), se respeta", not b[0] and len(b[1]) == 1, b)
 t("vigia dormido: directo, una sola vez", c[0] and c[1][1] == V.TAREA_CLAUDE and c[2][1][1]["json"] == {"text": "algo fallo"}, c)
 t("sin clave o con error: no miente", not d[0] and len(d[1]) == 1 and not x[0] and len(x[1]) == 2, (d, x))
 
+visto, real = [], V.despierta_claude
+V.despierta_claude = lambda x: visto.append(x) or len(visto) == 1
+try: t("el simulacro solo despierta a Claude, y si no entra lo dice", V.main("--simulacro") == 0 and V.main("--simulacro") == 1 and visto[0].startswith("SIMULACRO"), visto)
+finally: V.despierta_claude = real
+
 import avisa_juan
 t("mensaje de Claude a Juan", avisa_juan.texto_del_evento({"inputs": {"texto": " ✅ Ya quedó\\nQué falló: x "}}) == "✅ Ya quedó\nQué falló: x" and avisa_juan.texto_del_evento({}) == "")
 

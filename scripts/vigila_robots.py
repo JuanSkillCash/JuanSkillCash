@@ -49,6 +49,7 @@ VIGIA = "https://skillcash-vigia.juanchodigital86.workers.dev/ping"
 TAREA_CLAUDE = "https://api.anthropic.com/v1/claude_code/routines/trig_01RRVwL62gNZDePpbcqKQUhx/fire"
 PIDE_A_CLAUDE = "Para arreglarlo, cópiale este mensaje a Claude."
 CLAUDE_ENTRO = "🛠️ Claude ya entró a arreglarlo. Te escribe aquí apenas termine."
+SIMULACRO = "SIMULACRO pedido por Juan: no hay ninguna falla. Revisa el estado general, no cambies ni publiques nada, y escríbele por Telegram que el simulacro salió bien."
 DOMINIO = "https://rdap.verisign.com/com/v1/domain/juanskillcash.com"
 HORAS_SI_NO_ESTA = 200
 WORKFLOWS = Path(__file__).resolve().parent.parent / ".github" / "workflows"
@@ -470,6 +471,8 @@ def main_pagina(archivo: str) -> int:
 
 
 def main(modo: str) -> int:
+    if modo == "--simulacro":  # comprueba que la clave sirve y que Claude entra; gasta una sesion
+        return 0 if despierta_claude(SIMULACRO) else 1
     ahora = datetime.now(timezone.utc)
     datos, robots = lee_datos(), lee_robots()
     problemas = {**datos_atrasados(datos, ahora.date()), **fallas_seguidas(lee_resultados()), **robots_parados(robots, ahora), **reloj_parado(ahora), **otros(ahora)}
