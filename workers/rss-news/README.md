@@ -59,7 +59,7 @@ https://<tu-worker>.workers.dev/?category=crypto
 Debería responder algo como:
 
 ```json
-{"items":[{"title":"...","link":"https://...","source":"CoinDesk","publishedAt":1762500000000,
+{"items":[{"title":"...","link":"https://...","source":"Decrypt","publishedAt":1762500000000,
            "resumen":"...","resumenLargo":"...","imagen":"https://.../foto.jpg","sentimiento":"alcista"}, ...],
  "checkedAt":1762500000000}
 ```

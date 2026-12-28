@@ -83,8 +83,8 @@ DATOS = (
         ("Calendario económico", "economic_calendar_ff_cache", {}, "actualizado", 1),
         ("Noticias", "news_archive", {}, "inserted_at", 1),
     ]
-    # medio por medio: CoinDesk dejo de llegar el 4-dic-2026 y nadie se entero, porque los otros tapaban el hueco
-    + [(f"Noticias de {m}", "news_archive", {"source": f"eq.{m}"}, "inserted_at", 3) for m in ("CoinDesk", "Cointelegraph", "MarketWatch", "Investing.com")]
+    # medio por medio: CoinDesk dejo de llegar el 4-dic-2026 y nadie se entero, porque los otros tapaban el hueco (lo reemplazo Decrypt)
+    + [(f"Noticias de {m}", "news_archive", {"source": f"eq.{m}"}, "inserted_at", 3) for m in ("Decrypt", "Cointelegraph", "MarketWatch", "Investing.com")]
     # treasury_cost_basis_daily y etf_cost_basis_daily no se vigilan: hoy ninguna pagina las muestra
 )
 
