@@ -6131,15 +6131,16 @@ html.g3d-on[data-tono="claro"] :is(#topbarBackBtn,.price-ticker-track,.exchange-
 .guarida-grid .tch-floor{opacity:.6}
 .guarida-grid .tch-art{overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 12%);mask-image:linear-gradient(90deg,transparent,#000 12%)}
 /* encabezado: icono en su cuadrito, nombre y debajo la etiqueta */
-.guarida-grid .guarida-tool.tc-premium .tool-card-head{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:12px;row-gap:6px;align-items:center;width:100%;margin:0;padding-right:18px;box-sizing:border-box}
-.guarida-grid .tool-card-num{display:none}
+.guarida-grid .guarida-tool.tc-premium .tool-card-head{display:grid;grid-template-columns:auto auto minmax(0,1fr);column-gap:12px;row-gap:6px;align-items:center;width:100%;margin:0;padding-right:18px;box-sizing:border-box}
+/* el numero, igual que en El Banco y Zona de Caza (Juan, 28-dic-2026): circulo de contorno a la izquierda del icono */
+.guarida-grid .guarida-tool .tool-card-num{grid-area:1/1/3/2}
 .guarida-grid .guarida-tool.tc-premium .tool-card-headtitle{display:contents}
-.guarida-grid .tool-card-head .tool-icon{grid-area:1/1/3/2;width:42px;height:42px;border-radius:12px;display:grid;place-items:center;color:var(--arr-luz);font-size:19px;line-height:1;
+.guarida-grid .tool-card-head .tool-icon{grid-area:1/2/3/3;width:42px;height:42px;border-radius:12px;display:grid;place-items:center;color:var(--arr-luz);font-size:19px;line-height:1;
   background:linear-gradient(180deg,color-mix(in srgb,var(--arr-luz) 20%,transparent),color-mix(in srgb,var(--arr-luz) 6%,transparent));
   border:1px solid color-mix(in srgb,var(--arr-luz) 58%,transparent);box-shadow:0 0 12px -4px color-mix(in srgb,var(--arr-luz) 60%,transparent)}
 .guarida-grid .tool-card-head .tool-icon svg{width:21px;height:21px}
-.guarida-grid .guarida-tool.tc-premium .tool-card-head h3{grid-area:1/2;min-height:0;margin:0;font-size:clamp(15.5px,5.7cqi,18px);font-weight:700;line-height:1.2;color:var(--white);text-wrap:balance}
-.guarida-grid .guarida-tool.tc-premium .tool-card-tag{grid-area:2/2;justify-self:start;margin:0;padding:3px 9px;border-radius:999px;font:800 9.5px/12px 'Space Mono',monospace;letter-spacing:.08em;white-space:nowrap;
+.guarida-grid .guarida-tool.tc-premium .tool-card-head h3{grid-area:1/3;min-height:0;margin:0;font-size:clamp(15.5px,5.7cqi,18px);font-weight:700;line-height:1.2;color:var(--white);text-wrap:balance}
+.guarida-grid .guarida-tool.tc-premium .tool-card-tag{grid-area:2/3;justify-self:start;margin:0;padding:3px 9px;border-radius:999px;font:800 9.5px/12px 'Space Mono',monospace;letter-spacing:.08em;white-space:nowrap;
   color:var(--arr-luz);border:1px solid color-mix(in srgb,var(--arr-luz) 62%,transparent);background:color-mix(in srgb,var(--bg) 82%,transparent);box-shadow:none}
 /* "En pruebas" (Laboratorio): contorno dorado, como los demas avisos */
 .guarida-unlocked .guarida-grid .guarida-tool.tc-premium .g-tag{color:color-mix(in srgb,var(--gold) 82%,var(--white));border-color:color-mix(in srgb,var(--gold) 55%,transparent);background:color-mix(in srgb,var(--bg) 82%,transparent)}
@@ -6172,7 +6173,7 @@ html.g3d-on[data-tono="claro"] :is(#topbarBackBtn,.price-ticker-track,.exchange-
 /* un pedazo distinto de la ciudad en cada una */
 .gz:nth-of-type(3n+2){--cx:30%}.gz:nth-of-type(3n){--cx:82%}
 .guarida-grid .guarida-tool:nth-child(2){--cx:46%}.guarida-grid .guarida-tool:nth-child(3){--cx:72%}.guarida-grid .guarida-tool:nth-child(4){--cx:12%}
-/* --- Grafico Pro: la grande, con la captura de verdad del grafico. El Laboratorio cierra abajo a todo el ancho --- */
+/* --- Grafico Pro: la grande, con la captura de verdad del grafico. El Laboratorio cierra abajo con lo que sobre de la ultima fila (skcWireGuarida) --- */
 .guarida-todas .guarida-tool:is([data-tool="livechart"],.guarida-caja){grid-column:1/-1}
 .guarida-todas .guarida-tool.tc-premium[data-tool="livechart"]{min-height:290px;padding:38px 42px 36px}
 .guarida-todas .guarida-tool.tc-premium[data-tool="livechart"] .tc-holo{display:none}

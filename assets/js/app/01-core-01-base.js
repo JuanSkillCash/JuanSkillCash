@@ -1351,8 +1351,8 @@ document.querySelectorAll('[data-open-olfato]').forEach(btn => btn.addEventListe
   if(!(await guaridaToolAllowed())) return;
   location.href = '/herramientas/olfato';
 }));
-// dic-2026: "Barreras de Coral" (herramienta 5 de La Guarida) = pagina propia /herramientas/barreras-de-coral
-// (codigo en assets/js/barreras-coral/). Desde el 18-dic-2026 solo zonas (cualquier moneda y temporalidad), en pruebas. La pagina tiene su propio candado.
+// dic-2026: "Barreras de Coral" (La Guarida, tiburon Toro; terminada desde el 28-dic-2026) = pagina propia /herramientas/barreras-de-coral
+// (codigo en assets/js/barreras-coral/). Desde el 18-dic-2026 solo zonas (cualquier moneda y temporalidad). La pagina tiene su propio candado.
 document.querySelectorAll('[data-open-barreras]').forEach(btn => btn.addEventListener('click', async () => {
   if(!(await guaridaToolAllowed())) return;
   location.href = '/herramientas/barreras-de-coral';
