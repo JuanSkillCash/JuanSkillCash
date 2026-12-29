@@ -34,6 +34,9 @@ Es lo que usa el botón **Noticias** de Gráfico Pro. Código en `moneda.js` (ex
 - Sumar un canal: `CANALES`. Solo canales públicos con vista web (`t.me/s/<canal>` muestra publicaciones) y que estén al día.
 - La traducción la hace el modelo de los resúmenes, no m2m100: ese dio vuelta un titular ("can take off" → "pueden bajar"). Si pierde o cambia
   una cifra se descarta y queda en inglés. El texto original siempre viaja en `original`.
+- `pule()` corrige los montos contra el original: el primer día "$1.32 billion" salió "$1.32 billones" (mil veces más). No quitarla. Si cambia el texto
+  que se le pide al modelo, subir la versión de la clave del caché (`es3/`).
+- Tras desplegar, algunos nodos atienden con la versión anterior por ~5 minutos: no es una falla; volver a mirar pasado ese rato.
 - Pruebas: `BASE=http://localhost:8765 node scripts/test_noticias_grafico_pro.js`.
 
 ## Cómo desplegarlo (igual que hiciste con el de YouTube en vivo)

@@ -30,6 +30,26 @@ async function servidor(){
   const rss = W.leeRss('<item><title><![CDATA[Uno &#8217;s <b>dos</b>]]></title><link>https://a.com/x?utm_source=rss&amp;id=3</link><description>&lt;p&gt;Hola&lt;/p&gt;</description><pubDate>Tue, 29 Dec 2026 11:00:00 +0000</pubDate></item><item><title>malo</title><link>javascript:alert(1)</link><pubDate>Tue, 29 Dec 2026 11:00:00 +0000</pubDate></item>', 'F', 'es');
   check('RSS: título, bajada y enlace limpios; un enlace raro se descarta', rss.length === 1 && rss[0].titulo === 'Uno ’s dos' && rss[0].link === 'https://a.com/x?id=3' && rss[0].bajada === 'Hola', rss);
   check('Traducción: se rechaza si cambia o pierde una cifra', W.traduccionSirve('HYPE drops 8% to $64.3', 'HYPE cae 8 % hasta $64,3') && !W.traduccionSirve('HYPE drops 8% to $64.3', 'HYPE cae 80 % hasta $64,3') && !W.traduccionSirve('HYPE drops 8%', ''));
+  const pul = [
+    ['ETH fund buys $1.32 billion', 'Fondo de ETH compra $1.32 billones', 'Fondo de ETH compra $1.32 mil millones'],
+    ['Debt hits $7.8 trillion', 'La deuda llega a $7,8 trillones', 'La deuda llega a $7.8 billones'],
+    ['Up to $81B and $1.5B', 'Hasta $81 mil millones y $1.5B', 'Hasta $81 mil millones y $1.5B'],
+    ['$690B ($690 billion) from $6 trillion', '$690B ($690 mil millones) de $6 billones', '$690B ($690 mil millones) de $6 billones'],
+    ['1,088 $BTC (52,552,649 USD) moved', 'Se movieron 1.088 $BTC (52.552.649 USD)', 'Se movieron 1,088 $BTC (52,552,649 USD)'],
+    ['Whale bought 1.06T $PEPE ($3.67M)', 'Una ballena compró 1,06T $PEPE ($3,67M)', 'Una ballena compró 1.06T $PEPE ($3.67M)'],
+    ['Raises $1 million', 'Recauda $1 millón', 'Recauda $1 millón'],
+    ['Loses $292 million', 'Pierde $292 mil millones', 'Pierde $292 millones'],
+    ['Moved half a billion dollars', 'Movió medio billón de dólares', ''],
+    ['Billions of dollars leave ETFs', 'Billones de dólares salen de los ETF', ''],
+    ['Billions of dollars leave ETFs', 'Miles de millones de dólares salen de los ETF', 'Miles de millones de dólares salen de los ETF'],
+    ['Raises $5 billion', 'Recauda 5 dólares', ''],
+    ['Sells for $43.8M\nIt sold for $43.8 million', 'Vendió por $43,8 millones', 'Vendió por $43.8 millones'],
+    ['7D NetFlow: -2,836 ETH', 'Flujo neto 7D: 2,836 ETH', ''],
+    ['7D NetFlow: -2,836 ETH', 'Flujo neto a 7D: -2.836 ETH', 'Flujo neto a 7D: -2,836 ETH'],
+    ['bought 815.58B $PEPE ~30 mins ago', 'compró 815.58B $PEPE hace ~30 minutos', 'compró 815.58B $PEPE hace ~30 minutos'],
+    ['HYPE drops 8% to $64.3', 'HYPE cae 8 % hasta $64,3', 'HYPE cae 8 % hasta $64.3'],
+  ].filter(([o, t, q]) => W.pule(o, t) !== q).map(([o, t, q]) => [t, q, W.pule(o, t)]);
+  check('Traducción: los montos quedan iguales a los del original (17 casos)', !pul.length, pul);
   check('Lo que ya viene en español no se traduce', W.yaEspanol('El rebote del precio de Bitcoin parece fuerte') && !W.yaEspanol('Franklin Templeton makes room for HYPE in crypto index ETF'));
   check('Directorio de monedas: las principales están', ['BTC', 'ETH', 'SOL', 'HYPE', 'LINK'].every(s => M[s] && M[s][0] && M[s][1]), ['BTC', 'ETH', 'SOL', 'HYPE', 'LINK'].map(s => M[s]));
 
