@@ -4,7 +4,7 @@ on:
   workflow_dispatch: {}
   push:
     branches: ["claude/**"]
-    paths: [".github/workflows/debug-grafico-pro-live.yml", "scripts/debug_grafico_pro_live.js"]
+    paths: [".github/workflows/debug-grafico-pro-live.yml", "scripts/debug_grafico_pro_live.js", "scripts/debug_grafico_pro_segundos.js"]
 
 jobs:
   diagnose:
@@ -16,7 +16,9 @@ jobs:
         with:
           node-version: "22"
       - run: npm i --no-save playwright@1 && npx playwright install --with-deps chromium
-      - run: node scripts/debug_grafico_pro_live.js
+      - run: node scripts/debug_grafico_pro_segundos.js
+      - if: always()
+        run: node scripts/debug_grafico_pro_live.js
       - uses: actions/upload-artifact@v4
         if: always()
         with:
