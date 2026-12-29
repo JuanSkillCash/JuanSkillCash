@@ -3984,7 +3984,7 @@ listMenu.addEventListener('click', e => {
 
 /* puente para los modulos del panel lateral (panel.js): alertas, arbol de objetos, calendario, notificaciones */
 window.GPApp = {
-  state, saveState, toast, escapeHtml, shortLabel, parseSymbolId, fmtPx, fmt, coinLogo, exLogo, baseOf, coinName,
+  state, saveState, toast, escapeHtml, shortLabel, parseSymbolId, fmtPx, fmt, coinLogo, exLogo, baseOf, coinName, symMeta, nameFor,
   exLabel: ex => EX_LABEL[ex] || ex,
   subscribe: (ex, syms, cb) => EXCHANGES[ex] ? EXCHANGES[ex].subscribeTickers(syms, cb) : () => {},
   openSymbol(id){ if(!parseSymbolId(id)) return; state.symbol = id; loadSymbol(); renderWatchlist(); },

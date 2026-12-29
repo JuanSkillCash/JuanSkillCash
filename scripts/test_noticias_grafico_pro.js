@@ -1,0 +1,148 @@
+/* Pruebas del boton NOTICIAS de Grafico Pro (29-dic-2026): lectores del servidor (workers/rss-news/moneda.js) y panel de la pagina.
+   Todo SIMULADO: no llama a ningun medio ni gasta traducciones.
+   Uso: servir la raiz (python3 -m http.server 8765) y correr   BASE=http://localhost:8765 node scripts/test_noticias_grafico_pro.js */
+const { chromium, devices } = require('playwright');
+const path = require('path'), fs = require('fs'), os = require('os');
+const BASE = process.env.BASE || 'http://localhost:8765', OUT = process.env.OUT || '';
+const res = [];
+const check = (n, ok, info) => { res.push([n, !!ok]); console.log((ok ? 'OK   ' : 'FALLA') + '  ' + n + (ok || info === undefined ? '' : '  -> ' + JSON.stringify(info))); };
+
+/* ================= servidor ================= */
+async function servidor(){
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'nw-')); // copia con "type": "module" para que Node los lea como el servidor
+  ['moneda.js', 'monedas.js'].forEach(f => fs.copyFileSync(path.join(__dirname, '../workers/rss-news', f), path.join(dir, f)));
+  fs.writeFileSync(path.join(dir, 'package.json'), '{"type":"module"}');
+  const W = await import('file://' + path.join(dir, 'moneda.js')), M = (await import('file://' + path.join(dir, 'monedas.js'))).default;
+  const h = (s, n, palabras) => W.hablaDe({ s, n, palabras });
+  const casos = [
+    ['HYPE', 'Hyperliquid', 'HYPE drops 8% as Trump bump fades', true], ['HYPE', 'Hyperliquid', 'The hype around AI is over', false], ['HYPE', 'Hyperliquid', 'Whale buys $HYPE', true], ['HYPE', 'Hyperliquid', 'Hyperliquid hits record fees', true],
+    ['LINK', 'Chainlink', 'Click the LINK in bio', false], ['LINK', 'Chainlink', 'Fidelity adds Chainlink', true], ['LINK', 'Chainlink', '$LINK +5%', true], ['LINK', 'Chainlink', 'LINK/USDT rompe 8', true],
+    ['NEAR', 'NEAR Protocol', 'Bitcoin near record high', false], ['NEAR', 'NEAR Protocol', 'NEAR Protocol launches', true], ['SOL', 'Solana', 'SOL cae 4 %', true], ['SOL', 'Solana', 'BLACK SOL RISING NOW', false],
+    ['ONE', 'Harmony', 'ONE more thing', false], ['BTC', 'Bitcoin', 'BTC falls', true], ['BTC', 'Bitcoin', '1,088 #BTC moved', true], ['ETH', 'Ethereum', 'WETH pool', false],
+    ['ETHFI', 'Ether.fi', 'Ether.fi adds staking', true], ['CRV', 'Curve DAO', 'The yield curve inverts', false], ['STABLE', 'Stable', 'Stable prices return', false], ['ONDO', 'Ondo Finance', 'Ondo launches tokenized stocks', true], ['SUI', 'Sui', 'Sui rolls out private transactions', true], ['AAVE', 'Aave', 'Aave proposal passes', true], ['OP', 'Optimism', 'Optimism grows on Wall Street', false],
+    ['GOLD', 'Oro', 'Goldman raises target', false, ['gold', 'oro']], ['GOLD', 'Oro', 'El oro sube', true, ['gold', 'oro']], ['GOLD', 'Oro', 'El Tesoro vende', false, ['gold', 'oro']],
+  ];
+  const mal = casos.filter(([s, n, t, e, p]) => h(s, n, p)(t) !== e).map(c => c.slice(0, 4));
+  check('Reconoce de qué moneda habla un texto (' + casos.length + ' casos)', !mal.length, mal);
+  const tg = W.leeTelegram('x<div class="tgme_widget_message_wrap js"><div data-post="canal/12"><div class="tgme_widget_message_text js-message_text" dir="auto"><i class="emoji"><b>🚨</b></i> <i class="emoji"><b>🚨</b></i> 5 $HYPE moved &amp; sold<br/><a href="https://x.com/a/status/9?s=1">Details</a></div><span class="tgme_widget_message_views">1.2K</span><time datetime="2026-12-29T10:00:00+00:00">' +
+    '</time></div></div><div class="tgme_widget_message_wrap js"><div data-post="canal/13"><time datetime="2026-12-29T11:00:00+00:00"></time></div></div>', 'canal', 'Canal');
+  check('Telegram: texto limpio, enlace al tweet, vistas; sin texto no cuenta', tg.length === 1 && tg[0].texto === '🚨 5 $HYPE moved & sold' && tg[0].link === 'https://x.com/a/status/9' && tg[0].vistas === '1.2K', tg);
+  const rss = W.leeRss('<item><title><![CDATA[Uno &#8217;s <b>dos</b>]]></title><link>https://a.com/x?utm_source=rss&amp;id=3</link><description>&lt;p&gt;Hola&lt;/p&gt;</description><pubDate>Tue, 29 Dec 2026 11:00:00 +0000</pubDate></item><item><title>malo</title><link>javascript:alert(1)</link><pubDate>Tue, 29 Dec 2026 11:00:00 +0000</pubDate></item>', 'F', 'es');
+  check('RSS: título, bajada y enlace limpios; un enlace raro se descarta', rss.length === 1 && rss[0].titulo === 'Uno ’s dos' && rss[0].link === 'https://a.com/x?id=3' && rss[0].bajada === 'Hola', rss);
+  check('Traducción: se rechaza si cambia o pierde una cifra', W.traduccionSirve('HYPE drops 8% to $64.3', 'HYPE cae 8 % hasta $64,3') && !W.traduccionSirve('HYPE drops 8% to $64.3', 'HYPE cae 80 % hasta $64,3') && !W.traduccionSirve('HYPE drops 8%', ''));
+  check('Lo que ya viene en español no se traduce', W.yaEspanol('El rebote del precio de Bitcoin parece fuerte') && !W.yaEspanol('Franklin Templeton makes room for HYPE in crypto index ETF'));
+  check('Directorio de monedas: las principales están', ['BTC', 'ETH', 'SOL', 'HYPE', 'LINK'].every(s => M[s] && M[s][0] && M[s][1]), ['BTC', 'ETH', 'SOL', 'HYPE', 'LINK'].map(s => M[s]));
+
+  // consulta completa con fuentes simuladas: una caída no tumba a las demás y el caché evita repetir pedidos
+  const mem = new Map(), cola = []; let pedidos = 0, traducidos = 0;
+  globalThis.caches = { default: { match: async r => mem.has(r.url) ? new Response(mem.get(r.url)) : undefined, put: async (r, x) => { mem.set(r.url, await x.text()); } } };
+  const real = globalThis.fetch, f = new Date(Date.now() - 36e5).toUTCString(), iso = new Date(Date.now() - 18e5).toISOString();
+  globalThis.fetch = async u => { pedidos++; u = String(u);
+    if(u.includes('news_archive')) return Response.json([{ link: 'https://m.com/1', title: 'Hyperliquid sube', source: 'Medio', published_at: iso, resumen: 'r', sentimiento: 'alcista' }]);
+    if(u.includes('cointelegraph')) return new Response('<item><title>HYPE falls 5%</title><link>https://ct.com/2</link><pubDate>' + f + '</pubDate></item><item><title>Repetida</title><link>https://m.com/1?utm_source=z</link><pubDate>' + f + '</pubDate></item>');
+    if(u.includes('t.me/s/WatcherGuru')) return new Response('<div class="tgme_widget_message_wrap"><div data-post="WatcherGuru/5"><div class="tgme_widget_message_text">JUST IN: $HYPE falls below $65</div><time datetime="' + iso + '"></time></div></div>');
+    if(u.includes('decrypt')) return new Response('no', { status: 503 });
+    return new Response(''); };
+  const env = { AI: { run: async (m, o) => { traducidos++; const t = o.messages[1].content; return { response: t.includes('5%') ? 'HYPE cae 5%' : 'ÚLTIMA HORA: $HYPE cae por debajo de $650' }; } } }, ctx = { waitUntil: p => cola.push(p) };
+  const pide = (q, o) => { const u = new URL('https://w/?' + q); return W.noticiasDeMoneda(new Request(u, { headers: o ? { Origin: o } : {} }), u, env, ctx); };
+  const j = await (await pide('moneda=hype', 'https://juanskillcash.com')).json(); await Promise.all(cola);
+  check('Junta los medios sin repetir la misma nota', j.medios.length === 2 && j.medios.map(x => x.fuente).sort().join() === 'Cointelegraph,Medio', j.medios);
+  check('Traduce y conserva el original', j.medios.some(x => x.titulo === 'HYPE cae 5%' && x.original === 'HYPE falls 5%'));
+  check('Una traducción con la cifra cambiada se bota: queda en inglés', j.redes.length === 1 && j.redes[0].texto === 'JUST IN: $HYPE falls below $65' && j.redes[0].original === null, j.redes);
+  check('Una fuente caída queda anotada y no tumba al resto', j.fuentes.Decrypt === 'HTTP 503' && j.fuentes.Cointelegraph === 'ok');
+  const antes = pedidos, tr = traducidos; await pide('moneda=HYPE'); check('La misma consulta sale del caché', pedidos === antes && traducidos === tr);
+  await pide('moneda=BTC'); check('Otra moneda reutiliza lo ya leído de los canales', pedidos - antes < antes, [antes, pedidos]);
+  check('Símbolo raro: 400; otra página web: 403', (await pide('moneda=../x')).status === 400 && (await pide('moneda=BTC', 'https://otra.com')).status === 403);
+  globalThis.fetch = real; fs.rmSync(dir, { recursive: true });
+}
+
+/* ================= pagina ================= */
+const IV = { '1h': 36e5, '4h': 144e5, '1d': 864e5 };
+function klines(url){
+  const u = new URL(url), iv = IV[u.searchParams.get('interval')] || 36e5, lim = Math.min(+u.searchParams.get('limit') || 500, 1000), out = [], p = t => 65 + 4 * Math.sin(t / 144e6);
+  let end = Math.floor((+u.searchParams.get('endTime') || Date.now()) / iv) * iv;
+  for(let i = lim - 1; i >= 0; i--){ const t = end - i * iv, a = p(t - iv), c = p(t); out.push([t, a.toFixed(2), (Math.max(a, c) + .5).toFixed(2), (Math.min(a, c) - .5).toFixed(2), c.toFixed(2), '500', t + iv - 1, '0', 100, '0', '0', '0']); }
+  return out;
+}
+const hace = m => Date.now() - m * 6e4;
+const N = (id, x) => Object.assign({ id, titulo: 'Nota ' + id, original: null, link: 'https://ejemplo.com/' + id, fuente: 'Cointelegraph', fecha: hace(60), resumen: null, sentimiento: null }, x);
+const R = (id, x) => Object.assign({ id, texto: 'Publicación ' + id, original: null, link: 'https://t.me/c/' + id, fuente: 'Watcher Guru', oficial: false, fecha: hace(5), vistas: '1K' }, x);
+const datos = () => ({
+  HYPE: { x: 'HyperliquidX', medios: [N('m1', { titulo: 'HYPE cae 8 %', original: 'HYPE drops 8%', sentimiento: 'bajista', resumen: 'Resumen corto' }), N('m2', { titulo: '<img src=x onerror=window.__xss=1>', link: 'javascript:window.__xss=1', fecha: hace(600) })],
+    redes: [R('r1'), R('r2', { oficial: true, fuente: 'Hyperliquid', texto: ('Línea larga de la actualización semanal\n').repeat(12), fecha: hace(300) })], general: [N('g1', { titulo: 'Bitcoin cae con las bolsas' })] },
+  BTC: { x: 'bitcoin', medios: [N('b1')], redes: [], general: [] }, GOLD: { x: null, medios: [], redes: [], general: [N('e1', { titulo: 'La Fed mantiene las tasas', fuente: 'MarketWatch' })] },
+});
+async function abre(opts, symbol, extra){
+  const b = await chromium.launch(), ctx = await b.newContext(opts), S = { D: datos(), falla: false, pedidos: [] };
+  await ctx.addInitScript(s => { if(!sessionStorage.nw){ sessionStorage.nw = 1; localStorage.setItem('skc-gp-estado-v1', s); } }, JSON.stringify(Object.assign({ symbol, tf: '4h', type: 'candles', indicators: [], lists: [{ id: 'l1', name: 'LIVE', symbols: ['BINANCE:BTCUSDT', 'BINANCE:HYPEUSDT'] }], activeList: 'l1' }, extra)));
+  await ctx.route(/^https?:\/\/(?!localhost|127\.0\.0\.1)/, r => {
+    const u = r.request().url(), cors = { 'access-control-allow-origin': '*' };
+    if(u.includes('/klines')) return r.fulfill({ json: klines(u), headers: cors });
+    if(u.includes('skillcash-noticias')){ const q = new URL(u).searchParams; S.pedidos.push(q.get('moneda') + (q.get('tipo') ? ':' + q.get('tipo') : '')); return S.falla ? r.fulfill({ status: 500, body: 'x', headers: cors }) : r.fulfill({ json: S.D[q.get('moneda')] || { medios: [], redes: [], general: [] }, headers: cors }); }
+    return r.abort();
+  });
+  const pg = await ctx.newPage(), errs = [];
+  pg.on('pageerror', e => errs.push(e.message)); pg.on('console', m => { if(m.type() === 'error' && !/net::ERR|Failed to load|WebSocket/i.test(m.text())) errs.push(m.text()); });
+  await pg.goto(BASE + '/herramientas/grafico-pro.html'); await pg.waitForFunction(() => window.GPNoticias && window.gpDraw && GPApp.bars().length > 10, null, { timeout: 20000 });
+  return { b, pg, errs, S };
+}
+const foto = (pg, n) => OUT ? pg.screenshot({ path: path.join(OUT, 'nw-' + n + '.png') }) : null;
+const filas = pg => pg.$$eval('.gp-nw-row .gp-nw-t', l => l.map(x => x.textContent));
+const lado = pg => pg.evaluate(() => [GPApp.state.side, GPPanel.shown()].join());
+
+async function escritorio(){
+  const { b, pg, errs, S } = await abre({ viewport: { width: 1400, height: 850 } }, 'BINANCE:HYPEUSDT');
+  const pos = await pg.evaluate(() => { const c = gpShot.getBoundingClientRect(), n = gpNewsBtn.getBoundingClientRect(); return { dx: n.left - c.right, dy: Math.abs((n.top + n.bottom) / 2 - (c.top + c.bottom) / 2), t: gpNewsBtn.textContent.trim() }; });
+  check('El botón dice "Noticias" y está pegado a la cámara, en el mismo renglón', pos.t === 'Noticias' && pos.dx >= 0 && pos.dx < 12 && pos.dy < 2, pos);
+  check('Sin abrirlo no se pide nada', S.pedidos.length === 0, S.pedidos);
+  await pg.click('#gpNewsBtn'); await pg.waitForSelector('.gp-nw-row');
+  check('Abre el panel con las noticias de la moneda del gráfico', await lado(pg) === 'noticias,true' && S.pedidos.join() === 'HYPE' && (await pg.textContent('#gpNewsSym')) === 'HYPE');
+  check('Todo: medios y redes mezclados, lo más nuevo arriba', (await filas(pg)).map(t => t.slice(0, 14)).join('|') === 'Publicación r1|HYPE cae 8 %|Línea larga de|<img src=x one', await filas(pg));
+  check('Nada de lo que llega se ejecuta (título y enlace tramposos)', await pg.evaluate(() => !window.__xss && !document.querySelector('#gpNewsList img') && [...document.querySelectorAll('.gp-nw-row a')].every(a => /^https:|#$/.test(a.href))));
+  check('Los enlaces abren aparte', await pg.$$eval('.gp-nw-row a, #gpNewsX a', l => l.every(a => a.target === '_blank' && a.rel.includes('noopener'))));
+  check('Marca bajista y canal oficial', await pg.$eval('.gp-nw-meta em.dn', e => e.textContent) === 'Bajista' && await pg.$$eval('.gp-nw-of', l => l.length) === 1);
+  check('Una publicación larga no se come el panel', await pg.$$eval('.gp-nw-t.is-red', l => Math.max(...l.map(x => x.clientHeight)) < 100));
+  await pg.click('.gp-nw-orig'); check('Ver original', await pg.$eval('.gp-nw-otxt', e => !e.hidden && e.textContent) === 'HYPE drops 8%');
+  await foto(pg, 'escritorio');
+  S.D.HYPE.redes.unshift(R('r9', { texto: 'Recién salida', fecha: hace(0) })); await pg.evaluate(() => GPNoticias._debug.pide()); await pg.waitForSelector('.gp-nw-row.is-new');
+  check('Lo que llega después sale marcado "Nueva" (solo eso) y el original sigue abierto', await pg.$$eval('.gp-nw-row.is-new .gp-nw-t', l => l.map(x => x.textContent).join()) === 'Recién salida' && await pg.$eval('.gp-nw-otxt', e => !e.hidden));
+  const cuantas = async k => { await pg.click('#gpNewsTabs [data-nw="' + k + '"]'); return (await filas(pg)).length; };
+  check('Filtros Medios / Redes / Mercado', await cuantas('medios') === 2 && await cuantas('redes') === 3 && await cuantas('mercado') === 1);
+  await pg.click('#gpNewsTabs [data-nw="todo"]');
+  check('Botones de X: búsqueda en vivo y cuenta oficial', await pg.$$eval('#gpNewsX a', l => l.map(a => a.href).join(' ')) === 'https://x.com/search?q=%24HYPE&src=typed_query&f=live https://x.com/HyperliquidX');
+  await pg.evaluate(() => GPApp.openSymbol('BINANCE:BTCUSDT')); await pg.waitForFunction(() => /b1/.test(gpNewsList.textContent));
+  check('Al cambiar de moneda cambian las noticias', S.pedidos.at(-1) === 'BTC' && (await pg.textContent('#gpNewsSym')) === 'BTC');
+  await pg.click('#gpNewsTabs [data-nw="redes"]'); check('Sin publicaciones lo dice', /no han hablado de BTC/.test(await pg.textContent('#gpNewsList')));
+  S.falla = true; await pg.evaluate(() => GPApp.openSymbol('BINANCE:ETHUSDT')); await pg.waitForSelector('[data-nw-retry]');
+  check('Si el servidor falla, lo dice y ofrece Reintentar', /No se pudieron traer/.test(await pg.textContent('#gpNewsStat')));
+  S.falla = false; S.D.ETH = { medios: [N('eth1')], redes: [], general: [] }; await pg.click('#gpNewsTabs [data-nw="todo"]'); await pg.click('[data-nw-retry]'); await pg.waitForFunction(() => /eth1/.test(gpNewsList.textContent)); check('Reintentar funciona', !/Reintentar/.test(await pg.textContent('#gpNewsStat')));
+  await pg.click('#gpNewsBtn'); check('Tocarlo otra vez devuelve la lista', await lado(pg) === 'lista,true' && await pg.$eval('#gpNewsBtn', e => e.getAttribute('aria-pressed')) === 'false');
+  const n = S.pedidos.length; await pg.evaluate(() => GPApp.openSymbol('BINANCE:HYPEUSDT')); await pg.waitForTimeout(500); check('Con el panel cerrado no pide nada', S.pedidos.length === n);
+  await pg.evaluate(() => GPApp.setWatchHidden(true)); await pg.click('#gpNewsBtn'); const ab = await lado(pg); await pg.click('#gpNewsBtn'); check('Si el panel estaba escondido, vuelve a esconderse', ab === 'noticias,true' && await lado(pg) === 'lista,false', [ab, await lado(pg)]);
+  check('Escritorio: sin errores ni desborde', !errs.length && await pg.evaluate(() => document.documentElement.scrollWidth <= innerWidth), errs);
+  await b.close();
+}
+async function oro(){
+  const { b, pg, errs, S } = await abre({ viewport: { width: 1180, height: 800 } }, 'BINANCE:HYPEUSDT', { side: 'noticias', theme: 'blanco' });
+  await pg.waitForSelector('.gp-nw-row'); check('Si se dejó abierto, vuelve abierto', S.pedidos[0] === 'HYPE');
+  await pg.evaluate(() => GPApp.openSymbol('HLX:GOLD.P')); await pg.waitForFunction(() => /No hay noticias recientes/.test(gpNewsList.textContent));
+  check('Oro: pide economía, sin pestaña Redes', S.pedidos.at(-1) === 'GOLD:macro' && await pg.$eval('[data-nw="redes"]', e => e.hidden) && await pg.textContent('[data-nw="mercado"]') === 'Economía', S.pedidos);
+  await pg.click('[data-nw-ir]'); check('Oro sin notas propias: lleva a Economía', /La Fed mantiene/.test(await pg.textContent('#gpNewsList')));
+  await pg.evaluate(() => GPApp.openSymbol('CCAP:TOTAL3')); await pg.waitForFunction(() => gpNewsSym.textContent === 'Mercado cripto', null, { timeout: 5000 }).catch(() => {}); check('Gráficos del mercado (TOTAL3): noticias del mercado cripto', S.pedidos.at(-1) === 'BTC' && await pg.textContent('#gpNewsSym') === 'Mercado cripto', S.pedidos);
+  await foto(pg, 'oro'); check('1180 px: sin errores y la barra cabe', !errs.length && await pg.$eval('.gp-top', e => e.scrollWidth <= e.clientWidth), errs); await b.close();
+}
+async function celular(nombre, opts, symbol){
+  const { b, pg, errs } = await abre(opts, symbol);
+  const v = await pg.evaluate(() => { const r = gpNewsBtn.getBoundingClientRect(), c = gpShot.getBoundingClientRect(), w = gpWatchToggle.getBoundingClientRect(); return { w: r.width, dx: r.left - c.right, fila: Math.abs(r.top - c.top), cabe: w.right <= innerWidth }; });
+  check(nombre + ': junto a la cámara, se puede tocar y todo cabe', v.w >= 31 && v.dx >= 0 && v.dx < 8 && v.fila < 4 && v.cabe, v);
+  await pg.click('#gpNewsBtn'); await pg.waitForSelector('.gp-nw-row, .gp-sp-empty'); await pg.waitForTimeout(350);
+  check(nombre + ': panel sin desborde ni errores', !errs.length && await pg.evaluate(() => document.documentElement.scrollWidth <= innerWidth && gpNewsList.scrollWidth <= gpNewsList.clientWidth), errs);
+  await foto(pg, nombre.replace(/\W/g, ''));
+  if(await pg.$eval('.gp-sp-close', e => true)){ await pg.click('[data-pane-side="noticias"] .gp-sp-close'); await pg.waitForTimeout(300); check(nombre + ': la X lo cierra', await pg.evaluate(() => !GPPanel.shown())); }
+  await b.close();
+}
+(async () => {
+  await servidor();
+  await Promise.all([escritorio(), oro(), celular('iPhone', { ...devices['iPhone 13'] }, 'BINANCEF:HYPEUSDT.P'), celular('Celular 360', { ...devices['iPhone 13'], viewport: { width: 360, height: 700 } }, 'BINANCE:HYPEUSDT'), celular('Tableta', { viewport: { width: 900, height: 1100 } }, 'BINANCE:HYPEUSDT')]);
+  const mal = res.filter(r => !r[1]); console.log('\n' + (res.length - mal.length) + ' de ' + res.length + ' pruebas OK' + (mal.length ? '; FALLAN: ' + mal.map(m => m[0]).join(' | ') : '')); process.exit(mal.length ? 1 : 0);
+})().catch(e => { console.error(e); process.exit(2); });

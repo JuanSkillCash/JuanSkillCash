@@ -7,7 +7,7 @@
      (es una app a pantalla completa, sin el menu del sitio). Codigo en assets/js/grafico-pro/ y
      assets/css/grafico-pro.css. noindex mientras sea beta. -->
 <meta name="robots" content="noindex">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://s3.tradingview.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https://assets.coincap.io https://coin-images.coingecko.com; connect-src 'self' https://skillcash-vigia.juanchodigital86.workers.dev https://skillcash-calendario.juanchodigital86.workers.dev https://nbvgyouzjscwtfukzxok.supabase.co https://skillcash-mercados.juanchodigital86.workers.dev wss://fapi.bitunix.com https://api.bitget.com wss://ws.bitget.com https://api.bybit.com wss://stream.bybit.com https://data-api.binance.vision https://api.binance.com wss://data-stream.binance.vision https://fapi.binance.com wss://fstream.binance.com https://www.okx.com wss://ws.okx.com https://api.exchange.coinbase.com wss://ws-feed.exchange.coinbase.com https://api.kraken.com wss://ws.kraken.com https://api.gateio.ws wss://api.gateio.ws wss://fx-ws.gateio.ws https://api.huobi.pro wss://api.huobi.pro https://api.crypto.com wss://stream.crypto.com https://api.coingecko.com https://api.hyperliquid.xyz wss://api.hyperliquid.xyz; frame-src 'self' https://www.tradingview-widget.com https://s.tradingview.com https://www.tradingview.com https://s3.tradingview.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://s3.tradingview.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https://assets.coincap.io https://coin-images.coingecko.com; connect-src 'self' https://skillcash-vigia.juanchodigital86.workers.dev https://skillcash-calendario.juanchodigital86.workers.dev https://skillcash-noticias.juanchodigital86.workers.dev https://nbvgyouzjscwtfukzxok.supabase.co https://skillcash-mercados.juanchodigital86.workers.dev wss://fapi.bitunix.com https://api.bitget.com wss://ws.bitget.com https://api.bybit.com wss://stream.bybit.com https://data-api.binance.vision https://api.binance.com wss://data-stream.binance.vision https://fapi.binance.com wss://fstream.binance.com https://www.okx.com wss://ws.okx.com https://api.exchange.coinbase.com wss://ws-feed.exchange.coinbase.com https://api.kraken.com wss://ws.kraken.com https://api.gateio.ws wss://api.gateio.ws wss://fx-ws.gateio.ws https://api.huobi.pro wss://api.huobi.pro https://api.crypto.com wss://stream.crypto.com https://api.coingecko.com https://api.hyperliquid.xyz wss://api.hyperliquid.xyz; frame-src 'self' https://www.tradingview-widget.com https://s.tradingview.com https://www.tradingview.com https://s3.tradingview.com; object-src 'none'; base-uri 'self'; form-action 'self'">
 <script src="/assets/js/chismoso.js?v=4afe143a"></script>
 <title>Gráfico Pro – SkillCash Tools</title>
 <meta name="description" content="Gráfico profesional gratis: velas en vivo de Binance, Bitget, Bybit, OKX, Coinbase, Kraken, Gate, HTX, Crypto.com y Bitunix, indicadores sin límite, dibujos y lista de seguimiento.">
@@ -19,7 +19,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
 <link rel="preconnect" href="https://skillcash-mercados.juanchodigital86.workers.dev" crossorigin>
 <script src="/assets/js/grafico-pro/tema.js?v=08345a0c"></script>
-<link rel="stylesheet" href="/assets/css/grafico-pro.css?v=c32643e5">
+<link rel="stylesheet" href="/assets/css/grafico-pro.css?v=e4d45441">
 </head>
 <body>
 <div class="gp-app">
@@ -46,6 +46,7 @@
     <button class="gp-icon-btn" id="gpAnaBtn" title="Análisis: medir variación, volatilidad, rango y comparar activos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16"/><path d="M6 16l4-5 3 3 5-7"/><circle cx="18" cy="7" r="1.6"/></svg></button>
     <button class="gp-icon-btn" id="gpMoreBtn" data-menu="gpMoreMenu" title="Más herramientas" aria-label="Más herramientas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="5.5" cy="12" r=".9"/><circle cx="12" cy="12" r=".9"/><circle cx="18.5" cy="12" r=".9"/></svg></button>
     <button class="gp-icon-btn" id="gpShot" title="Descargar imagen del gráfico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
+    <button class="gp-btn" id="gpNewsBtn" title="Noticias en vivo de esta moneda" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h13v14H6a2 2 0 0 1-2-2z"/><path d="M17 9h3v8a2 2 0 0 1-2 2h-1"/><path d="M7.5 9h6M7.5 12.5h6M7.5 16h3.5"/></svg><span>Noticias</span></button>
     </div>
     <span class="gp-grow"></span>
     <div class="gp-perp" id="gpPerp" hidden>
@@ -167,6 +168,16 @@
         </div>
         <p class="gp-sp-foot">EE.UU., <span id="calZona">en tu hora local</span> · Horario: Forex Factory · Datos: sitios oficiales de EE.UU. y FRED · Se actualiza cada minuto. Es el mismo calendario de la sección Eventos del sitio.</p>
       </div>
+      <!-- noticias de la moneda abierta (noticias.js) -->
+      <div class="gp-side-pane" data-pane-side="noticias" hidden>
+        <div class="gp-sp-head"><b>Noticias · <span id="gpNewsSym"></span></b>
+          <button class="gp-icon-btn gp-sp-close" title="Ocultar el panel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+        <div class="gp-sp-tabs" id="gpNewsTabs"><button type="button" data-nw="todo" class="is-on">Todo</button><button type="button" data-nw="medios">Medios</button><button type="button" data-nw="redes">Redes</button><button type="button" data-nw="mercado">Mercado</button></div>
+        <div class="gp-nw-stat" id="gpNewsStat" role="status"></div>
+        <div class="gp-sp-body" id="gpNewsList"></div>
+        <div class="gp-nw-x" id="gpNewsX"></div>
+        <p class="gp-sp-foot"><b>Medios</b>: prensa. <b>Redes</b>: publicaciones sin verificar, pueden ser rumores. Traducción automática.</p>
+      </div>
       <!-- centro de notificaciones (solo lo que de verdad paso en este navegador) -->
       <div class="gp-side-pane" data-pane-side="notif" hidden>
         <div class="gp-sp-head"><b>Notificaciones</b>
@@ -178,7 +189,7 @@
         <div class="gp-sp-foot gp-notif-perm" id="gpNotifPerm"></div>
       </div>
     </aside>
-    <nav class="gp-side-rail" id="gpSideRail" aria-label="Paneles laterales"><button type="button" data-side="lista" title="Lista de seguimiento" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button><button type="button" data-side="alertas" title="Alertas de precio" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/><path d="M12 2v2"/></svg><i class="gp-rail-badge" id="gpAlertBadge" hidden></i></button><button type="button" data-side="arbol" title="Árbol de objetos" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="5" rx="1"/><rect x="14" y="10" width="7" height="5" rx="1"/><rect x="14" y="17" width="7" height="5" rx="1"/><path d="M6.5 8v11.5H14M6.5 12.5H14"/></svg></button><button type="button" data-side="calendario" title="Calendario económico" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 2v5M16 2v5"/><path d="M8 14h2M14 14h2M8 17h2"/></svg></button><button type="button" data-side="notif" title="Notificaciones" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v12H8l-4 4z"/><path d="M8 9h8M8 12h5"/></svg><i class="gp-rail-badge" id="gpNotifBadge" hidden></i></button></nav>
+    <nav class="gp-side-rail" id="gpSideRail" aria-label="Paneles laterales"><button type="button" data-side="lista" title="Lista de seguimiento" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button><button type="button" data-side="alertas" title="Alertas de precio" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/><path d="M12 2v2"/></svg><i class="gp-rail-badge" id="gpAlertBadge" hidden></i></button><button type="button" data-side="arbol" title="Árbol de objetos" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="5" rx="1"/><rect x="14" y="10" width="7" height="5" rx="1"/><rect x="14" y="17" width="7" height="5" rx="1"/><path d="M6.5 8v11.5H14M6.5 12.5H14"/></svg></button><button type="button" data-side="calendario" title="Calendario económico" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 2v5M16 2v5"/><path d="M8 14h2M14 14h2M8 17h2"/></svg></button><button type="button" data-side="noticias" title="Noticias de esta moneda" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h13v14H6a2 2 0 0 1-2-2z"/><path d="M17 9h3v8a2 2 0 0 1-2 2h-1"/><path d="M7.5 9h6M7.5 12.5h6M7.5 16h3.5"/></svg></button><button type="button" data-side="notif" title="Notificaciones" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v12H8l-4 4z"/><path d="M8 9h8M8 12h5"/></svg><i class="gp-rail-badge" id="gpNotifBadge" hidden></i></button></nav>
   </div>
 </div>
 
@@ -286,9 +297,10 @@
 <script src="/assets/js/grafico-pro/dibujos-mas.js?v=f6a114fe"></script>
 <script src="/assets/js/grafico-pro/dibujos.js?v=2a1ae681"></script>
 <script src="/assets/js/grafico-pro/dibujos-ui.js?v=ab1f2a3a"></script>
-<script src="/assets/js/grafico-pro/app.js?v=bd2b3222"></script>
+<script src="/assets/js/grafico-pro/app.js?v=336f0106"></script>
 <script src="/assets/js/grafico-pro/analisis.js?v=8b123816"></script>
-<script src="/assets/js/grafico-pro/panel.js?v=f08c20e3"></script>
+<script src="/assets/js/grafico-pro/panel.js?v=a60c3c22"></script>
+<script src="/assets/js/grafico-pro/noticias.js?v=68b9610e"></script>
 <script src="/assets/js/grafico-pro/multi.js?v=b5093283"></script>
 <script src="/assets/js/calendario-economico.js?v=81b8eded"></script>
 </body>

@@ -50,6 +50,12 @@ c = V.calendario_sin_actual([E(13), E(16), E(13, actual="0,2%"), E(13, importanc
 t("calendario: solo cuenta el que ya deberia tener dato", "1 evento(s): PCE" in c.get("dato:calendario-actual", ""), c)
 t("calendario al dia = nada", V.calendario_sin_actual([E(13, actual="1")], AH) == {})
 
+F = lambda *rondas: (lambda it: lambda: {"fuentes": next(it)})(iter(rondas))
+t("noticias por moneda: todas contestan = nada", V.noticias_moneda(F({"A": "ok"}), 0) == {})
+t("noticias por moneda: una falla de paso no avisa", V.noticias_moneda(F({"A": "HTTP 503", "B": "ok"}, {"A": "ok", "B": "HTTP 500"}), 0) == {})
+n = V.noticias_moneda(F({"A": "HTTP 503", "B": "ok"}, {"A": "HTTP 503", "B": "ok"}), 0)
+t("noticias por moneda: dos seguidas avisa cual", "A (HTTP 503)" in n.get("dato:noticias-moneda", "") and "B" not in n["dato:noticias-moneda"], n)
+
 P = {"dato:Dom": "Dom: último dato del 4 dic (hace 18 días)"}
 m, e = V.decide({}, {}, HOY)
 t("todo bien = silencio", m is None and e == {}, m)

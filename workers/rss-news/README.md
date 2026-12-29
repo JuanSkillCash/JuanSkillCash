@@ -24,6 +24,18 @@ completa en los comentarios de `worker.js`).
 > el feed la trae) como contexto extra para el modelo que arma el "resumen", porque antes solo
 > tenía el título y terminaba parafraseándolo casi igual.
 
+## Noticias de una sola moneda (`?moneda=HYPE`, 29-dic-2026)
+
+Es lo que usa el botón **Noticias** de Gráfico Pro. Código en `moneda.js` (explicado arriba del archivo) y directorio de monedas en
+`monedas.js` (GENERADO por `scripts/noticias_monedas.py`: no editar a mano). El Worker ya son **tres archivos**: se despliega con
+`ACC=<account id> sh deploy.sh`; pegar solo `worker.js` en el panel lo rompe.
+
+- `fuentes` en la respuesta dice cómo contestó cada una (`ok` o el error). Una caída no tumba a las demás.
+- Sumar un canal: `CANALES`. Solo canales públicos con vista web (`t.me/s/<canal>` muestra publicaciones) y que estén al día.
+- La traducción la hace el modelo de los resúmenes, no m2m100: ese dio vuelta un titular ("can take off" → "pueden bajar"). Si pierde o cambia
+  una cifra se descarta y queda en inglés. El texto original siempre viaja en `original`.
+- Pruebas: `BASE=http://localhost:8765 node scripts/test_noticias_grafico_pro.js`.
+
 ## Cómo desplegarlo (igual que hiciste con el de YouTube en vivo)
 
 Ya está desplegado como `skillcash-noticias` (`https://skillcash-noticias.juanchodigital86.workers.dev`),
@@ -36,7 +48,7 @@ actualizado ahí (o, si algún día hay que crear uno desde cero):
    nombre al azar que propone Cloudflare**, borrando por completo lo que venga puesto por
    defecto antes de escribir el tuyo).
 2. Dale a **"Editar código"**.
-3. Borra todo el código que haya, y pega **todo** el contenido del archivo `worker.js` de esta
+3. (Desde el 29-dic-2026 son tres archivos: usar `deploy.sh`.) Borra todo el código que haya, y pega **todo** el contenido del archivo `worker.js` de esta
    misma carpeta.
 4. Dale a **"Desplegar"** (Deploy) — guardar el código no es suficiente, tiene que quedar
    publicado.

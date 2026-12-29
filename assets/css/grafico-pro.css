@@ -1529,3 +1529,40 @@ body.gp-replay-on .gp-chart{cursor:crosshair}
 }
 html.gp-embed .gp-more-menu [data-more-go="gpLayoutBtn"],html.gp-embed .gp-more-menu [data-more-go="gpWsBtn"],
 body.gp-multi-on .gp-more-menu [data-more-go="gpReplayBtn"],body.gp-multi-on .gp-more-menu [data-more-go="gpAnaBtn"]{display:none}
+
+/* ===================== NOTICIAS de la moneda abierta (29-dic-2026, noticias.js) =====================
+   Boton junto a la camara + panel de la derecha. Verde/rojo solo para alcista/bajista. */
+#gpNewsBtn.is-on{color:var(--gp-accent);background:var(--gp-active-bg)}
+html.gp-embed #gpNewsBtn{display:none}
+.gp-nw-stat{flex:none;display:flex;align-items:center;flex-wrap:wrap;gap:0 6px;padding:7px 12px;font-size:11.5px;line-height:1.4;color:var(--gp-dim);border-bottom:1px solid var(--gp-hairline)}
+.gp-nw-stat > i{flex:none;width:7px;height:7px;border-radius:50%;background:var(--gp-up)}
+.gp-nw-stat.is-bad > i{background:var(--gp-dn)}
+.gp-nw-row{border-bottom:1px solid var(--gp-hairline);padding:10px 12px;transition:background-color .12s ease}
+.gp-nw-row:hover{background:var(--gp-hover)}
+.gp-nw-row.is-new{background:rgb(var(--gp-accent-rgb) / .07)}
+.gp-nw-row a{display:block;color:inherit;text-decoration:none;border-radius:6px}
+.gp-nw-row a:focus-visible,.gp-nw-orig:focus-visible,.gp-nw-x a:focus-visible{outline:none;box-shadow:var(--gp-ring)}
+.gp-nw-meta{display:flex;align-items:center;flex-wrap:wrap;gap:3px 7px;margin-bottom:4px;font-size:11px;line-height:1.35;color:var(--gp-dim)}
+.gp-nw-meta b{font-weight:700;color:var(--gp-text-2)}
+.gp-nw-meta i{font-style:normal;font-size:10px;font-weight:700;line-height:1;padding:3px 6px;border-radius:9px;border:1px solid var(--gp-border-2);color:var(--gp-text-2)}
+.gp-nw-meta .gp-nw-of{border-color:rgb(var(--gp-accent-rgb) / .5);color:var(--gp-accent)}
+.gp-nw-meta .gp-nw-new{border-color:transparent;background:var(--gp-accent);color:var(--gp-on-accent)}
+.gp-nw-meta em{font-style:normal;font-weight:700;margin-left:auto}
+.gp-nw-meta em.up{color:var(--gp-up)} .gp-nw-meta em.dn{color:var(--gp-dn)}
+.gp-nw-t{display:block;font-size:13px;font-weight:600;line-height:1.4;color:var(--gp-text);overflow-wrap:anywhere}
+.gp-nw-t.is-red{font-weight:400;white-space:pre-line;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:5;overflow:hidden}
+.gp-nw-row a:hover .gp-nw-t{color:var(--gp-link)}
+.gp-nw-r{display:block;margin-top:4px;font-size:12px;line-height:1.45;color:var(--gp-dim)}
+.gp-nw-orig{margin-top:5px;padding:3px 0;font-size:11px;color:var(--gp-dim);text-decoration:underline;text-underline-offset:2px}
+.gp-nw-orig:hover{color:var(--gp-text)}
+.gp-nw-otxt{margin:3px 0 0;padding-left:9px;border-left:2px solid var(--gp-border-2);font-size:12px;line-height:1.45;color:var(--gp-text-2);white-space:pre-line;overflow-wrap:anywhere}
+.gp-nw-skel{height:74px;margin:10px 12px;border-radius:8px;background:rgb(var(--gp-ink-rgb) / .05)}
+.gp-nw-x{flex:none;display:flex;flex-wrap:wrap;gap:6px;padding:9px 12px;border-top:1px solid var(--gp-hairline)}
+.gp-nw-x[hidden]{display:none}
+.gp-nw-x a{flex:1 1 auto;text-align:center;padding:8px 10px;border-radius:8px;border:1px solid var(--gp-border-2);font-size:12.5px;font-weight:600;color:var(--gp-text);text-decoration:none;white-space:nowrap}
+.gp-nw-x a:hover{border-color:var(--gp-accent);background:var(--gp-hover)}
+@media (hover:none){ .gp-nw-orig{padding:9px 0;margin-top:0} .gp-nw-x a{padding:11px 10px} }
+@media (max-width:720px){ #gpNewsBtn{order:6;width:36px;height:36px;padding:0;justify-content:center} #gpNewsBtn span{display:none} #gpNewsBtn svg{width:19px;height:19px} .gp-side-tabs{gap:0} .gp-side-tabs button{min-width:46px;padding-left:2px;padding-right:2px} }
+/* pantallas medianas: con un boton mas, la barra tiene que seguir cabiendo entera (tambien con los datos del perpetuo) */
+@media (min-width:721px) and (max-width:1340px){ .gp-top{gap:1px;padding-left:6px;padding-right:6px} .gp-top .gp-sep{margin:0 1px} .gp-top .gp-icon-btn{width:31px} .gp-tfs button{padding-left:6px;padding-right:6px} .gp-perp{gap:10px;padding:0 4px} }
+@media (max-width:1280px){ .gp-top:has(#gpPerp:not([hidden])) #gpNewsBtn span,.gp-top:has(#gpPerp:not([hidden])) .gp-beta{display:none} }

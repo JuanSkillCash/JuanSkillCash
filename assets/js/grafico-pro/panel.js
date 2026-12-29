@@ -13,8 +13,8 @@ const $ = s => document.querySelector(s);
 const esc = A.escapeHtml, state = A.state;
 const aside = $('#gpWatch'), rail = $('#gpSideRail');
 if(!aside || !rail) return;
-const SIDES = ['lista', 'alertas', 'arbol', 'calendario', 'notif'];
-const SIDE_NAME = { lista: 'Lista', alertas: 'Alertas', arbol: 'Objetos', calendario: 'Calendario', notif: 'Avisos' };
+const SIDES = ['lista', 'alertas', 'arbol', 'calendario', 'noticias', 'notif'];
+const SIDE_NAME = { lista: 'Lista', alertas: 'Alertas', arbol: 'Objetos', calendario: 'Calendario', noticias: 'Noticias', notif: 'Avisos' };
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 const draw = () => (window.GPMulti && window.GPMulti.on() && window.GPMulti.activeDraw()) || window.gpDraw; // con varios paneles: el del panel activo
 const TOUCH = window.matchMedia ? matchMedia('(hover: none)').matches : false;
@@ -31,10 +31,18 @@ function setSide(k, toggle){
   if(toggle && state.side === k && panelShown()){ showPanel(false); return; }
   state.side = k; A.saveState(); applySide(); showPanel(true); onShow(k);
 }
+/* boton de la barra de arriba (Noticias): abre su panel y, al tocarlo otra vez, deja todo como estaba */
+let antes = null;
+function toggleSide(k){
+  const shown = panelShown();
+  if(shown && state.side === k){ const a = antes; antes = null; if(a && a.shown) setSide(a.side, false); else { if(a) state.side = a.side; showPanel(false); A.saveState(); applySide(); } return; }
+  antes = { side: state.side === k ? 'lista' : state.side, shown }; setSide(k, false);
+}
 function onShow(k){
   if(k === 'arbol') renderTree();
   else if(k === 'alertas') renderAlerts();
   else if(k === 'notif') renderNotifs();
+  else if(k === 'noticias'){ if(window.GPNoticias) window.GPNoticias.show(); }
   else if(k === 'calendario' && typeof window.ensureEventsCalendarLoaded === 'function' && !calAsked){ calAsked = true; setTimeout(() => window.ensureEventsCalendarLoaded(), 50); }
 }
 let calAsked = false;
@@ -43,6 +51,7 @@ if(tabs) tabs.innerHTML = SIDES.map(k => '<button type="button" role="tab" data-
 function paintRail(){
   const shown = panelShown();
   [rail, tabs].forEach(box => box && box.querySelectorAll('[data-side]').forEach(b => { const on = b.dataset.side === state.side && (box === tabs || shown); b.classList.toggle('is-on', on); b.setAttribute(box === tabs ? 'aria-selected' : 'aria-pressed', on); }));
+  const nb = $('#gpNewsBtn'), non = shown && state.side === 'noticias'; if(nb){ nb.classList.toggle('is-on', non); nb.setAttribute('aria-pressed', non); }
 }
 rail.addEventListener('click', e => { const b = e.target.closest('[data-side]'); if(b){ e.stopPropagation(); setSide(b.dataset.side, true); } });
 if(tabs) tabs.addEventListener('click', e => { const b = e.target.closest('[data-side]'); if(b) setSide(b.dataset.side, false); });
@@ -585,10 +594,10 @@ tree.addEventListener('dragend', () => { dragId = null; tree.querySelectorAll('.
 
 /* ============================== al cambiar de par / temporalidad ============================== */
 let lastSym = state.symbol;
-function onSymbol(){ if(state.symbol !== lastSym){ lastSym = state.symbol; treeAnchor = null; } refreshTree(); A.setAlertLines && A.setAlertLines(alerts.filter(a => a.on && a.sym === state.symbol && a.cond !== 'rule')); }
+function onSymbol(){ if(state.symbol !== lastSym){ lastSym = state.symbol; treeAnchor = null; } refreshTree(); A.setAlertLines && A.setAlertLines(alerts.filter(a => a.on && a.sym === state.symbol && a.cond !== 'rule')); if(state.side === 'noticias') onShow('noticias'); }
 
 window.GPPanel = {
-  setSide: k => setSide(k, false), notify, newAlert,
+  setSide: k => setSide(k, false), toggleSide, shown: () => panelShown(), notify, newAlert,
   alertFromDrawing(d, dk){
     if(!d || !LINE_T.includes(d.type)){ A.toast('Las alertas de dibujo funcionan con líneas horizontales y de tendencia, rayos y líneas extendidas.'); return; }
     newAlert(state.symbol, { cond: 'line', did: d.id, dk: dk && /@p\d:/.test(dk) ? dk : undefined, dname: d.name || A.toolLabel(d.type).replace(/ \(.*\)$/, '') + (d.type === 'hline' ? ' ' + A.fmtPx(d.points[0].p, state.symbol) : '') });

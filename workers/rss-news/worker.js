@@ -62,6 +62,8 @@
  * por separado y uno caído simplemente no aporta noticias, no tumba la respuesta completa).
  */
 
+import { noticiasDeMoneda } from './moneda.js'; // ?moneda=HYPE: noticias de una moneda (botón "Noticias" de Gráfico Pro)
+
 const CACHE_SECONDS = 1800;
 const MAX_ITEMS = 8;
 
@@ -321,7 +323,7 @@ async function moderaTexto(texto, env, debug) {
 }
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const corsHeaders = {
       'Access-Control-Allow-Origin': '*',
       'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
@@ -359,6 +361,8 @@ export default {
         headers: { 'Content-Type': 'application/json', ...corsHeaders },
       });
     }
+
+    if (request.method === 'GET' && url.searchParams.has('moneda')) return noticiasDeMoneda(request, url, env, ctx);
 
     const category = url.searchParams.get('category') || '';
     const feeds = FEEDS[category];

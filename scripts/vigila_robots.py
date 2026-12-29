@@ -112,6 +112,7 @@ A_LA_PRIMERA = {"update-cryptocap-daily.yml", "sync-journal-partner-daily.yml", 
 SIN_HORARIO = {"sync-404.yml": "Publicar las páginas del sitio", "pages-build-deployment": "Publicar el sitio (GitHub Pages)"}
 # el calendario tal como lo recibe la pagina (el robot puede ir bien y aun asi faltar el dato "Actual")
 CALENDARIO = "https://skillcash-calendario.juanchodigital86.workers.dev/?paises=US"
+NOTICIAS_MONEDA = "https://skillcash-noticias.juanchodigital86.workers.dev/?moneda=BTC"  # el botón Noticias de Gráfico Pro
 HORAS_SIN_ACTUAL = 3
 # estos NO se vigilan a si mismos ni necesitan aviso
 SIN_VIGILAR = {"vigila-robots.yml"}
@@ -229,6 +230,17 @@ def calendario_sin_actual(eventos: list[dict], ahora: datetime) -> dict[str, str
     if not faltan:
         return {}
     return {"dato:calendario-actual": f"Calendario económico: sin dato \"Actual\" en {len(faltan)} evento(s): " + ", ".join(faltan[:4])}
+
+
+def noticias_moneda(lee, espera: int = 65) -> dict[str, str]:
+    """Las fuentes del boton Noticias de Grafico Pro: solo cuenta la que falla dos veces seguidas (el servidor recuerda una falla 60 s)."""
+    mal = lambda: {k: v for k, v in lee()["fuentes"].items() if v != "ok"}
+    primera = mal()
+    if not primera:
+        return {}
+    time.sleep(espera)
+    siguen = {k: v for k, v in mal().items() if k in primera}
+    return {"dato:noticias-moneda": "Noticias de Gráfico Pro: no contestan " + ", ".join(f"{k} ({v})" for k, v in sorted(siguen.items()))} if siguen else {}
 
 
 def toca_arreglar(problemas: dict[str, str], estado: dict, hoy: date) -> bool:
@@ -486,6 +498,10 @@ def main(modo: str) -> int:
         print(f"no pude leer el calendario: {e}")
         if "otro:vigia" in problemas:  # si el vigia esta despierto, de eso avisa el
             problemas["dato:calendario"] = "Calendario económico: no responde"
+    try:
+        problemas |= noticias_moneda(lambda: _pide(NOTICIAS_MONEDA))
+    except Exception as e:  # si el servidor entero esta caido, de eso avisa el Vigia
+        print(f"no pude leer las noticias por moneda: {e}")
     ruta = Path(os.environ.get("ESTADO", "estado-robots.json"))
     estado = _estado(ruta)
     problemas, desde = maduros(problemas, estado.get("desde", {}), ahora)

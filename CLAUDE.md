@@ -441,6 +441,10 @@ mover el mouse sobre una tarjeta (no `"none"`).
   desde el diario); cada fuente tiene `metaOf`, `dataKind` y su ficha propia (`renderDataDetail`). Números grandes en
   formato corto (`fmtCompact`, `meta.big`). Se leen con la clave pública por REST (sin supabase-js). El robot sigue siendo
   el diario de 00:30 UTC (se propuso uno cada hora, NO autorizado). Pruebas: sección 9 del integral (`ONLY=macro`).
+- **Noticias de la moneda (29-dic-2026, pedido de Juan)**: botón "Noticias" pegado a la cámara (`#gpNewsBtn`) + panel derecho `noticias` (`noticias.js`): Todo / Medios /
+  Redes / Mercado. Medios (prensa) y Redes (canales públicos de Telegram y el oficial del proyecto, sin verificar) nunca se mezclan sin su etiqueta, y siempre se puede "Ver original".
+  Se revisa cada minuto solo con el panel a la vista. X cobra por leer: va un botón que abre su búsqueda en vivo. Servidor: `workers/rss-news/moneda.js` (ver su README). Pruebas:
+  `scripts/test_noticias_grafico_pro.js`. Con un botón más, la barra se aprieta entre 721 y 1340 px: medirla al sumar otro.
 - **Preferencias en la cuenta**: con sesión iniciada, el estado se sube a la tabla
   `user_grafico_pro` (`scripts/sql/create_user_grafico_pro.sql`, Juan la corre una vez en Supabase).
   Sin la tabla o sin sesión, todo sigue guardándose solo en el navegador. La tabla YA existe en la base real
