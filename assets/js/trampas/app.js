@@ -98,7 +98,10 @@ async function loadBars(asset, tf, onProg){
 const CON = 'https://api.hyperliquid.xyz/info', TOPE = 5000;
 const pideCon = (a, tf, desde) => RAP.pideJSON(CON, { method: 'POST', headers: { 'Content-Type': 'application/json' }, limite: 15000, body: JSON.stringify({ type: 'candleSnapshot', req: { coin: ASSETS[a].sym, interval: tf, startTime: desde, endTime: Date.now() } }) });
 async function bajaContrato(a, tf, previo){
-  const s = TFS[tf][0], n = previo ? previo.t.length : 0, corte = n > 10 ? n - 3 : 0, r = await pideCon(a, tf, corte ? previo.t[corte] * 1000 : Date.now() - TOPE * s * 1000), ya = Date.now() / 1000;
+  const s = TFS[tf][0], n = previo ? previo.t.length : 0, corte = n > 10 ? n - 3 : 0; let r;
+  // si se cambia de activo o temporalidad muy seguido piden esperar un momento: se espera y se vuelve a pedir, sin molestar a nadie
+  for(let i = 0; ; i++) try { r = await pideCon(a, tf, corte ? previo.t[corte] * 1000 : Date.now() - TOPE * s * 1000); break; } catch(e){ if(e.status !== 429 || i > 3) throw e; await new Promise(ok => setTimeout(ok, e.retryAfter || 4000 * (i + 1))); if(a !== state.asset || tf !== state.tf) throw e; }
+  const ya = Date.now() / 1000;
   if(!Array.isArray(r)) throw new Error('sin velas');
   const d = {}; for(const k of CAMPOS) d[k] = corte ? previo[k].slice(0, corte) : []; let ult = corte ? d.t[corte - 1] : -1;
   for(const x of r){ const t = Math.floor(x.t / 1000); if(t <= ult || t + s > ya) continue; ult = t; d.t.push(t); for(const k of 'ohlcv') d[k].push(+x[k]); }
@@ -224,7 +227,7 @@ function pintaTfs(){
   el.querySelectorAll('button').forEach(b => { const p = porque(state.asset, b.dataset.k); b.disabled = !!p; if(p) b.title = p; }); aLaVista(el);
 }
 const limpio = t => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]/g, ''), ALIAS = { ndx: 'nasdaq100us100nq', spx: 'sp500us500es', oro: 'gold xau', gram: 'ton toncoin', sky: 'mkr maker', pol: 'matic', render: 'rndr', s: 'ftm fantom', kaia: 'klay' };
-const busca = q => { const t = limpio(q); return ORDEN.filter(k => !t || limpio(ASSETS[k].short + ' ' + ASSETS[k].name + ' ' + (ALIAS[k] || '')).includes(t)).sort((a, b) => !t ? 0 : (limpio(ASSETS[b].short).startsWith(t) - limpio(ASSETS[a].short).startsWith(t)) || (limpio(ASSETS[b].name).startsWith(t) - limpio(ASSETS[a].name).startsWith(t))); };
+const busca = q => { const t = limpio(q); return ORDEN.filter(k => !t || limpio(k + ' ' + ASSETS[k].short + ' ' + ASSETS[k].name + ' ' + (ALIAS[k] || '')).includes(t)).sort((a, b) => !t ? 0 : (limpio(ASSETS[b].short).startsWith(t) - limpio(ASSETS[a].short).startsWith(t)) || (limpio(ASSETS[b].name).startsWith(t) - limpio(ASSETS[a].name).startsWith(t))); };
 const popEl = $('#trPop'), bMas = $('#trMas'), qEl = $('#trBusca');
 function pintaPop(){
   const R = busca(qEl.value), fila = k => '<div class="tr-op' + (k === state.asset ? ' is-cur' : '') + '"><button type="button" data-a="' + k + '">' + ico(k, 24) + '<span><b>' + esc(ASSETS[k].short) + '</b>' + (ASSETS[k].short === ASSETS[k].name ? '' : '<small>' + esc(ASSETS[k].name) + '</small>') + '</span></button><button type="button" class="tr-pin" data-pin="' + k + '" aria-pressed="' + state.fijos.includes(k) + '" title="' + (state.fijos.includes(k) ? 'Quitar de la barra' : 'Dejar fijo en la barra') + '" aria-label="' + (state.fijos.includes(k) ? 'Quitar ' : 'Fijar ') + esc(ASSETS[k].name) + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.6 9.7l5.8-.8z"/></svg></button></div>';
