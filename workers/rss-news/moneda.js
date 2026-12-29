@@ -190,6 +190,8 @@ const PISTAS = [
   [/\bstablecoins?\b/i, '"stablecoin" se queda igual (la stablecoin)'], [/\brall(?:y|ies)\b/i, '"rally" se queda igual (el rally)'],
   [/\bweigh(?:s|ing)?\b(?! on)/i, '"weigh" aquí es "evaluar": todavía no está decidido'], [/\bpaper loss/i, '"paper loss" es "pérdida no realizada"'],
   [/\brul(?:es?|ed|ing) out\b/i, '"rule out" es "descartar"'], [/\bshort(?:s|ing|ed)?\b/i, '"short", si es una operación, es "posición en corto"'],
+  [/\beas(?:e|es|ed|ing)\b/i, '"eases", dicho de la bolsa, un índice o un precio, es "baja un poco"; dicho de una regla o una tensión, "se suaviza"'],
+  [/\bselloff\b|\bsell-off\b/i, '"selloff" es "ola de ventas"'], [/\bpares?\b/i, '"pares gains / losses" es "recorta ganancias / pérdidas"'],
   [/\bunwind/i, '"unwind" es "deshacer la posición"'], [/\bproof-of-(?:stake|work)\b/i, '"proof-of-stake" y "proof-of-work" se quedan igual'],
 ];
 const orden = o => { const p = PISTAS.filter(([re]) => re.test(o)).map(x => x[1]); return ORDEN + (p.length ? ' En este texto: ' + p.join('; ') + '.' : ''); };
@@ -199,7 +201,7 @@ async function conModelo(modelo, o, env) {
 }
 // fino: empieza por el modelo grande. Devuelve la traducción o null. Al cambiar ORDEN o PISTAS, subir la versión de las dos claves
 export async function traduce(o, env, ctx, fino, nota) {
-  const h = await huella(o), kF = 'esF4/' + h, k = 'es6/' + h, g = await deCache(kF) || (fino ? null : await deCache(k));
+  const h = await huella(o), kF = 'esF5/' + h, k = 'es7/' + h, g = await deCache(kF) || (fino ? null : await deCache(k));
   if (g !== null) return g || null;
   if (!env.AI) return null;
   for (const m of fino ? [FINO, MODELO] : [MODELO, FINO]) {
