@@ -1029,16 +1029,18 @@ function create(opts){
         const reward = Math.abs(tp.p - e.p), risk = Math.abs(e.p - sl.p);
         const rr = risk ? reward / risk : 0;
         const cx = x + w / 2, M = S.pos && S.pos.on ? positionOf(d) : null, usd = v => fmtMoney(v, M.unit);
+        // los letreros se corren hacia adentro si la caja queda en el borde (en celular se cortaban los dolares); si la caja ya no se ve, no
+        const ve = x < paneW() && x + w > 0, cartel = (t, y, bg) => { c.font = '600 11px "Space Grotesk", sans-serif'; const m = c.measureText(t).width / 2 + 8; label(c, t, ve && m * 2 < paneW() ? Math.max(m, Math.min(paneW() - m, cx)) : cx, y, bg, '#fff', 'center'); };
         if(M && M.liq > 0){ // donde liquidan: rojo si es antes del stop
           const yl = yOf(M.liq), yMid = yl == null ? null : Math.max(8, Math.min((chart.panes && chart.panes()[0] ? chart.panes()[0].getHeight() : container.clientHeight) - 8, yl));
           if(yl != null && yMid === yl){ c.strokeStyle = M.antes ? '#f23645' : '#f5a623'; c.setLineDash([4, 3]); c.lineWidth = 1.2; c.beginPath(); c.moveTo(x, yl); c.lineTo(x + w, yl); c.stroke(); c.setLineDash([]);
-            if(Math.abs(yl - g.ySl) > 24) label(c, 'Liquidación ' + opts.fmt(M.liq), cx, yl, M.antes ? '#f23645' : '#8a5a00', '#fff', 'center'); }
+            if(Math.abs(yl - g.ySl) > 24) cartel('Liquidación ' + opts.fmt(M.liq), yl, M.antes ? '#f23645' : '#8a5a00'); }
         }
-        label(c, 'Objetivo ' + opts.fmt(tp.p) + '  ' + fmtPct(pct(e.p, tp.p)) + (M ? '  ·  ' + (M.gain > 0 ? '+' : '') + usd(M.gain) : ''), cx, g.yTp + (g.yTp < g.yE ? -12 : 12), '#089981', '#fff', 'center');
-        label(c, 'Stop ' + opts.fmt(sl.p) + '  ' + fmtPct(pct(e.p, sl.p)) + (M ? '  ·  ' + usd(M.loss) : ''), cx, g.ySl + (g.ySl > g.yE ? 12 : -12), '#f23645', '#fff', 'center');
-        label(c, (d.type === 'long' ? 'Largo' : 'Corto') + ' · Entrada ' + opts.fmt(e.p) + ' · R:B ' + rr.toFixed(2), cx, M ? g.yE - 10 : g.yE, '#2a2e39', '#fff', 'center');
-        if(M) label(c, M.antes ? 'Te liquidan antes del stop (' + opts.fmt(M.liq) + '): baja el apalancamiento' : M.falta ? 'Tu cuenta no alcanza: necesitas ' + Math.ceil(M.minLev) + 'x o arriesgar menos'
-          : fmtQty(M.qty) + ' ' + M.base + ' (' + usd(M.size) + ')  ·  ' + S.pos.lev + 'x  ·  pones ' + usd(M.margin), cx, g.yE + 10, M.antes || M.falta ? '#b3261e' : '#2a2e39', '#fff', 'center');
+        cartel('Objetivo ' + opts.fmt(tp.p) + '  ' + fmtPct(pct(e.p, tp.p)) + (M ? '  ·  ' + (M.gain > 0 ? '+' : '') + usd(M.gain) : ''), g.yTp + (g.yTp < g.yE ? -12 : 12), '#089981');
+        cartel('Stop ' + opts.fmt(sl.p) + '  ' + fmtPct(pct(e.p, sl.p)) + (M ? '  ·  ' + usd(M.loss) : ''), g.ySl + (g.ySl > g.yE ? 12 : -12), '#f23645');
+        cartel((d.type === 'long' ? 'Largo' : 'Corto') + ' · Entrada ' + opts.fmt(e.p) + ' · R:B ' + rr.toFixed(2), M ? g.yE - 10 : g.yE, '#2a2e39');
+        if(M) cartel(M.antes ? 'Te liquidan antes del stop (' + opts.fmt(M.liq) + '): baja el apalancamiento' : M.falta ? 'Tu cuenta no alcanza: necesitas ' + Math.ceil(M.minLev) + 'x o arriesgar menos'
+          : fmtQty(M.qty) + ' ' + M.base + ' (' + usd(M.size) + ')  ·  ' + S.pos.lev + 'x  ·  pones ' + usd(M.margin), g.yE + 10, M.antes || M.falta ? '#b3261e' : '#2a2e39');
         break;
       }
       case 'text': {

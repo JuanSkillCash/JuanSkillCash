@@ -622,4 +622,4 @@ ampliando los módulos (sin reescribir):
 - **Enlaces** (`compartir.js`): con sesión, enlace corto (`?g=`); sin sesión, el gráfico va comprimido dentro del enlace (`#g=`). Todo lo recibido se
   limpia contra una lista de campos permitidos ANTES de usarse: una herramienta con un campo nuevo hay que sumarla ahí. No viajan alertas,
   operaciones, dibujos ocultos, imágenes ni el tamaño de la cuenta.
-- Pruebas: `scripts/test_cuenta_grafico_pro.js` (67, con el servidor de verdad en local) y `scripts/test_grafico_servidor.mjs` (55).
+- Pruebas: `scripts/test_cuenta_grafico_pro.js` (68, con el servidor de verdad en local) y `scripts/test_grafico_servidor.mjs` (55).

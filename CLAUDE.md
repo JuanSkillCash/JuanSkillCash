@@ -456,7 +456,7 @@ mover el mouse sobre una tarjeta (no `"none"`).
   - **Compartir con un enlace** (`compartir.js`, menú de la cámara): lo que llega en un enlace se limpia con una lista de campos permitidos; no saltársela. Con un enlace abierto (`VISITA`) no se guarda nada.
   - **Operación en dólares** (caja Largo/Corto) y **Mis operaciones** (`operaciones.js`: las de la Bitácora sobre las velas; solo lee).
   - **Guía de la primera visita** (`guia.js`; otra vez desde Configuración). Los mapas de liquidación sobre las velas esperan a que terminen sus pruebas.
-  - Pruebas: `MF=<miniflare 4> BASE=... node scripts/test_cuenta_grafico_pro.js` (67) y `scripts/test_grafico_servidor.mjs` (55); la integral se parte con `ONLY=`.
+  - Pruebas: `MF=<miniflare 4> BASE=... node scripts/test_cuenta_grafico_pro.js` (68) y `scripts/test_grafico_servidor.mjs` (55); la integral se parte con `ONLY=`.
 - **Preferencias en la cuenta**: con sesión iniciada, el estado se sube a la tabla
   `user_grafico_pro` (`scripts/sql/create_user_grafico_pro.sql`, Juan la corre una vez en Supabase).
   Sin la tabla o sin sesión, todo sigue guardándose solo en el navegador. La tabla YA existe en la base real
