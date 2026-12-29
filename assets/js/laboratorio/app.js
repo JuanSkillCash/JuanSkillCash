@@ -58,14 +58,13 @@ function de(m, J = data.justa || {}){
 }
 function pinta(){
   const d = data, ini = fFecha(d.inicio || Date.parse('2026-12-21T12:00Z'));
-  const total = Math.max(1, Math.round((d.fin - Math.floor(d.inicio / 864e5) * 864e5) / 864e5));
-  estado('ok', `Prueba del <strong>${ini}</strong> al <strong>${fFecha(d.fin - 864e5)}</strong> · <strong>${d.nDias}</strong> de ${total} días calificados · <strong>${nf0.format(d.nLiq)}</strong> liquidaciones reales registradas · actualizado ${hhmm(new Date(d.at))}`);
+  estado('ok', `<strong>Investigación activa</strong> desde el <strong>${ini}</strong>, sin fecha de fin · <strong>${nf0.format(d.nDias)}</strong> ${d.nDias === 1 ? 'día calificado' : 'días calificados'} · <strong>${nf0.format(d.nLiq)}</strong> liquidaciones reales registradas · actualizado ${hhmm(new Date(d.at))}`);
   // tarjetas
   const vals = ORDEN.map(m => [m, de(m)]), conV = vals.filter(([, v]) => v && v.ventaja != null).sort((a, b) => b[1].ventaja - a[1].ventaja);
   const lider = conV.length && d.nDias > 0 ? conV[0][0] : null;
   $('#lbCards').innerHTML = vals.map(([m, v]) => {
     const M = MAPAS[m], dt = v && (v.diasTot || v.dias) || 0, ok = v && v.ventaja != null;
-    const tag = !ok ? '<span class="lb-tag lb-gris">Sin datos aún</span>' : m === lider ? `<span class="lb-tag">${d.terminado ? '🏆 Ganador' : 'Va ganando'}</span>` : '';
+    const tag = !ok ? '<span class="lb-tag lb-gris">Sin datos aún</span>' : m === lider ? '<span class="lb-tag">Va ganando</span>' : '';
     const pT = ok && v.tasa != null ? Math.min(100, v.tasa * 100) : 0, pA = ok && v.tasaAzar != null ? Math.min(100, v.tasaAzar * 100) : 0;
     return `<div class="lb-card${m === lider ? ' lb-lider' : ''}">${tag}
       <div class="lb-num">Mapa ${M.n}</div><h3>${M.nombre}</h3>
@@ -76,18 +75,21 @@ function pinta(){
     </div>`; }).join('');
   // veredicto en palabras
   const V = $('#lbVeredicto');
-  if(!d.nDias){ V.hidden = false; V.innerHTML = 'El laboratorio ya está guardando las liquidaciones y las fotos de los mapas. <b>La primera calificación sale mañana</b>, cuando se completen los datos de hoy. El resultado final, el <b>1 de enero</b>.'; }
+  if(!d.nDias){ V.hidden = false; V.innerHTML = 'El laboratorio ya está guardando las liquidaciones y las fotos de los mapas. <b>La primera calificación sale mañana</b>, cuando se completen los datos de hoy.'; }
   else if(lider){ const v1 = conV[0][1], v2 = conV[1] && conV[1][1];
     const frase = v1.ventaja <= 1.05 ? 'pero ninguno supera claramente al azar todavía' : v2 && v1.ventaja - v2.ventaja < 0.05 ? `muy parejo con ${MAPAS[conV[1][0]].nombre}` : 'con ventaja clara';
-    V.hidden = false; V.innerHTML = d.terminado
-      ? `<b>Resultado final:</b> el mapa más acertado con la liquidez real fue <b>${MAPAS[lider].nombre}</b> (${fX(v1.ventaja)} mejor que el azar), ${frase}.`
-      : `Por ahora va adelante <b>${MAPAS[lider].nombre}</b> (${fX(v1.ventaja)} mejor que el azar), ${frase}. Con pocos días el orden todavía puede cambiar: el resultado final sale el <b>1 de enero</b>.`; }
+    // la primera prueba (21 al 31-dic-2026) queda con su resultado fijo; la investigación sigue sumando días
+    const p = d.primera, g = p && p.orden && p.orden[0];
+    V.hidden = false; V.innerHTML = `Por ahora va adelante <b>${MAPAS[lider].nombre}</b> (${fX(v1.ventaja)} mejor que el azar), ${frase}.${d.nDias < 30 ? ' Con pocos días el orden todavía puede cambiar.' : ''} La investigación no se detiene: cada día suma.` +
+      (g ? `<br><b>Primera prueba</b> (21 al 31 de diciembre de 2026): ganó <b>${MAPAS[g].nombre}</b> (${fX(p.puntaje[g])} mejor que el azar en ${p.nDias} días).`
+        : Date.now() < Date.parse('2027-01-03T00:00Z') ? '<br>El resultado de la <b>primera prueba</b> (21 al 31 de diciembre) sale el <b>1 de enero</b> y después sigue corriendo.' : ''); }
   else V.hidden = true;
   pintaCuatro();
   // tabla por día
   const tfs = tf === 'todo' ? ['15m', '1h'] : [tf], filas = {};
   for (const t of tfs) for (const m of ORDEN) for (const x of (d.mapas[m] && d.mapas[m][t] && d.mapas[m][t].dias) || []) ((filas[x.dia] ||= {})[m] ||= []).push(x);
-  const dias = Object.keys(filas).sort().reverse();
+  const todos = Object.keys(filas).sort().reverse(), dias = todos.slice(0, 30);
+  $('#lbDiasNota').textContent = (todos.length > 30 ? 'Últimos 30 días · ' : '') + 'Veces mejor que el azar (el mejor de cada día en verde)';
   const val = arr => { if(!arr) return null; const v = arr.map(x => x.ventaja).filter(x => x != null); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null; };
   $('#lbTabla').innerHTML = `<thead><tr><th>Día</th>${ORDEN.map(m => `<th>${MAPAS[m].nombre}</th>`).join('')}<th>Liquidaciones</th></tr></thead><tbody>` +
     (dias.length ? dias.map(dia => { const vs = ORDEN.map(m => val(filas[dia][m])), mx = Math.max(...vs.filter(v => v != null)), n = Math.max(...ORDEN.map(m => (filas[dia][m] || []).reduce((a, x) => Math.max(a, x.n), 0)));
@@ -103,10 +105,10 @@ function pintaCuatro(){
   for(const t of tfs) for(const x of (data.mapas.ecosonda && data.mapas.ecosonda[t] && data.mapas.ecosonda[t].dias) || []) if(x.ventaja != null && (!C.desde || x.dia >= C.desde)) (porDia[x.dia] ||= []).push(x.ventaja);
   $('#lbCuatroNota').textContent = C.desde ? `Desde el ${fDia(C.desde)} · ${C.nDias} ${C.nDias === 1 ? 'día calificado' : 'días calificados'}` : 'Todavía sin fecha de inicio';
   $('#lbCuatroTxt').innerHTML = !C.nDias ? `La <b>Ecosonda de Liquidez</b> (mapa 4) entró con la prueba ya empezada. Para que sea justo, los cuatro se comparan solo con los días completos que tienen los cuatro. <b>El primer resultado sale cuando termine su primer día completo</b> y lleguen los datos de ese día.`
-    : `Con los mismos días para los cuatro, ${data.terminado ? 'ganó' : 'va adelante'} <b>${MAPAS[lider] ? MAPAS[lider].nombre : '–'}</b>${lider ? ` (${fX(con[0][1].ventaja)} mejor que el azar)` : ''}. Esto no cambia el resultado de los 3 mapas de arriba.`;
+    : `Con los mismos días para los cuatro, va adelante <b>${MAPAS[lider] ? MAPAS[lider].nombre : '–'}</b>${lider ? ` (${fX(con[0][1].ventaja)} mejor que el azar)` : ''}. Esto no cambia el resultado de los 3 mapas de arriba.`;
   $('#lbCuatroTabla').innerHTML = `<thead><tr><th>Mapa</th><th>Contra el azar</th><th>Atrapó</th><th>El azar</th><th>Mejor de los cuatro</th></tr></thead><tbody>` + lista.map(([m, v]) => { const okv = v && v.ventaja != null, dt = v && (v.diasTot || v.dias) || 0;
     return `<tr><td>${MAPAS[m].n} · ${MAPAS[m].nombre}</td><td class="${m === lider ? 'lb-mejor' : ''}">${fX(okv ? v.ventaja : null)}</td><td>${fPct(okv ? v.tasa : null)}</td><td>${fPct(okv ? v.tasaAzar : null)}</td><td>${okv ? `${v.diasGanados} de ${dt}` : '–'}</td></tr>`; }).join('') + '</tbody>';
-  const ds = Object.keys(porDia).sort(); $('#lbCuatroDias').innerHTML = ds.length ? '<b>La Ecosonda día por día:</b> ' + ds.map(d => `${fDia(d)} ${fX(porDia[d].reduce((a, b) => a + b, 0) / porDia[d].length)}`).join(' · ') : '';
+  const ds = Object.keys(porDia).sort().slice(-14); $('#lbCuatroDias').innerHTML = ds.length ? '<b>La Ecosonda día por día:</b> ' + ds.map(d => `${fDia(d)} ${fX(porDia[d].reduce((a, b) => a + b, 0) / porDia[d].length)}`).join(' · ') : '';
 }
 
 for (const b of document.querySelectorAll('#lbTf [data-tf]')) {

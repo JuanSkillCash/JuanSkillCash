@@ -505,6 +505,10 @@ propia: señales de COMPRA y SALIDA en velas de 4 horas y una cuenta de mentira 
 TP fijo y así debe quedar escrito), y los activos que mira los decide el servidor. No volver a poner la original. La prueba con el pasado va
 siempre con su advertencia, y lo vivo y lo probado nunca se mezclan. En dólares y %, nunca "R". Cómo funciona: repo privado.
 
+**Todo lo del Laboratorio se investiga en vivo siempre (28-dic-2026, pedido de Juan: "debe tener su investigación activa constantemente")**: ningún indicador ni mapa del
+Laboratorio puede tener una prueba con fecha de fin ni quedarse sin prueba en vivo. Barreras de Coral, aunque ya salió, sigue en la suya. Una herramienta nueva del Laboratorio entra a su
+comparación el mismo día y se suma al vigilante, que avisa si su prueba se detiene. Lo del Historial de pruebas no: eso ya se probó y no funcionó.
+
 Comparación de indicadores (★ de la caja Indicadores, `data-open-comparacion`, 26-dic-2026; Juan: "si están en el Laboratorio es para que se prueben, no para dejarlas de lujo"): cada indicador
 de esa caja opera solo en vivo con $1.000 de mentira y aquí se ve cuál va ganando, con su avance para salir del Laboratorio. Página hecha a mano `herramientas/comparacion-de-indicadores.html` +
 `assets/js/comparacion/app.js` + `assets/css/comparacion.css` (también carga `barreras-coral.css` y `vmc.css`; actualizar sus `?v=`). Solo dibuja. Lo vivo y lo del pasado van en pestañas aparte y nunca
@@ -526,7 +530,8 @@ No usar las iniciales de la plataforma de referencia en el nombre ni en ningún 
 Corrientes Cruzadas (tarjeta 13, `data-open-corrientes`, 21-dic-2026, EN PRUEBAS, publicada): mapa combinado. Página hecha a mano
 `herramientas/corrientes-cruzadas.html` que usa el MISMO `assets/js/marea/app.js` + `marea.css` con `data-mapa="mix"` en `#mrApp`
 (rombos dorados = confluencia). Al cambiar app.js, actualizar su `?v=` en las DOS páginas. Cómo funciona: repo privado.
-Laboratorio Submarino (tarjeta 6, `data-open-lab`, 21-dic-2026, EN PRUEBAS): prueba de los 3 mapas de liquidez hasta el 31-dic-2026.
+Laboratorio Submarino (tarjeta 6, `data-open-lab`, 21-dic-2026, EN PRUEBAS): prueba en vivo de los mapas de liquidez, SIN fecha de fin
+(28-dic-2026); el resultado de la primera prueba (21 al 31-dic-2026) queda fijo aparte y la investigación sigue sumando días.
 Página hecha a mano `herramientas/laboratorio-submarino.html` + `assets/js/laboratorio/app.js` + `assets/css/laboratorio.css` (actualizar sus `?v=`;
 también carga `barreras-coral.css` y `carnada.css`). Solo muestra el resultado del servidor. Cómo funciona: repo privado.
 Panel de La Guarida (tarjeta ★ al inicio de La Guarida, `data-open-panel-guarida`, 21-dic-2026): tablero tipo Mi Arrecife

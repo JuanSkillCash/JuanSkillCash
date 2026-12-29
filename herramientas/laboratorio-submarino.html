@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- Laboratorio Submarino (21-dic-2026, EN PRUEBAS). Herramienta 6 de La Guarida: prueba de los 3 mapas de liquidez
-     (Zonas de Carnada, Marea de Liquidaciones, Corrientes Cruzadas) hasta el 31-dic-2026. Pagina hecha a mano: NO la genera
+     (Zonas de Carnada, Marea de Liquidaciones, Corrientes Cruzadas), sin fecha de fin. Pagina hecha a mano: NO la genera
      scripts/build_pages.py. assets/js/laboratorio/app.js solo muestra lo que devuelve el servidor de SkillCash.
      Cerrada como el resto de La Guarida. Al cambiar un .js/.css de aqui, actualizar su ?v= (sha1, 8 caracteres). -->
 <meta name="robots" content="noindex">
@@ -48,7 +48,7 @@
   </div>
 
   <div class="zc-pesos lb-ayuda" id="lbAyuda" hidden>
-    <p><b>Qué se prueba:</b> los tres mapas de liquidez de La Guarida (1 Zonas de Carnada, 2 Marea de Liquidaciones y 3 Corrientes Cruzadas), desde el 21 de diciembre hasta el 31 de diciembre de 2026, con Bitcoin.</p>
+    <p><b>Qué se prueba:</b> los tres mapas de liquidez de La Guarida (1 Zonas de Carnada, 2 Marea de Liquidaciones y 3 Corrientes Cruzadas), con Bitcoin. Empezó el 21 de diciembre de 2026 y <b>no tiene fecha de fin</b>: corre todos los días, a toda hora.</p>
     <p><b>Cómo:</b> cada 15 minutos se guarda una foto de las zonas que cada mapa marcaba en ese momento. Después se mira dónde ocurrieron de verdad las liquidaciones del mercado en los minutos siguientes, y cuánto de ese dinero cayó dentro de las zonas más fuertes de cada mapa.</p>
     <p><b>Contra el azar:</b> para que sea justo, se compara con zonas elegidas al azar a la misma distancia del precio. <b>1,00x</b> = igual que adivinar. <b>Más de 1</b> = el mapa sí ve la liquidez. Gana el que más veces supere al azar.</p>
     <p><b>Por qué a veces un mapa va atrasado:</b> Marea y Corrientes se califican cuando se completan los datos del día (normalmente a la mañana siguiente). La comparación entre los tres solo usa los días que ya tienen los tres.</p>
@@ -60,7 +60,7 @@
     <section class="lb-veredicto" id="lbVeredicto" hidden></section>
     <section class="lb-cards" id="lbCards"></section>
     <section class="zc-tabla-box">
-      <div class="zc-tabla-head"><h2>Día por día</h2><span class="zc-small">Veces mejor que el azar (el mejor de cada día en verde)</span></div>
+      <div class="zc-tabla-head"><h2>Día por día</h2><span class="zc-small" id="lbDiasNota">Veces mejor que el azar (el mejor de cada día en verde)</span></div>
       <div class="zc-tabla-scroll"><table class="zc-tabla lb-tabla" id="lbTabla"></table></div>
     </section>
     <section class="zc-tabla-box lb-cuatro" id="lbCuatro" hidden>
@@ -82,7 +82,7 @@
   </div>
 </div>
 <script src="/assets/js/rapido.js?v=05b34a33"></script>
-<script src="/assets/js/laboratorio/app.js?v=4e5a09be"></script>
+<script src="/assets/js/laboratorio/app.js?v=edc4209d"></script>
 <script src="/assets/js/guarida-nav.js?v=8d048005"></script>
 </body>
 </html>
