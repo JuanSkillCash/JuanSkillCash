@@ -4489,7 +4489,7 @@ if(EMBED){
   const top = document.querySelector('.gp-top'); if(top) top.appendChild(mx);
   const badge = document.createElement('span'); badge.className = 'gp-embed-num'; badge.textContent = PANEL; badge.title = 'Panel ' + PANEL;
   if(top) top.insertBefore(badge, top.firstChild);
-  const chico = () => document.documentElement.classList.toggle('gp-mini', innerHeight < 330 || innerWidth < 300); chico(); addEventListener('resize', chico);
+  const chico = () => document.documentElement.classList.toggle('gp-mini', innerHeight < 330 || innerWidth < 300 || (innerWidth < 420 && innerHeight < 420 && window.parent.innerWidth > 720)); chico(); addEventListener('resize', chico);
   window.GPEmbed = {
     panel: PANEL,
     state: () => pickKeys(state, PANEL_KEYS),
