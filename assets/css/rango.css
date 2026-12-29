@@ -6,6 +6,10 @@
 .ra-bar .bc-seg{max-width:100%;overflow-x:auto;scrollbar-width:none}
 .ra-bar .bc-seg::-webkit-scrollbar{display:none}
 .ra-bar .bc-seg button{min-height:34px}
+.ra-tam p{margin:0;min-height:42px;display:flex;align-items:center;gap:5px;font-size:14px;color:var(--bc-text-2);white-space:nowrap}
+.ra-tam b{color:#fff}
+.ra-pill{display:inline-block;margin-left:8px;padding:3px 10px;border-radius:99px;border:1px solid var(--bc-border-2);background:var(--bc-surface);font-size:13px;font-weight:500;color:var(--bc-text-2);vertical-align:middle;white-space:nowrap}
+.ra-pill b{color:#fff}
 .ra-mon select{min-width:190px;height:42px}
 .ra-hoy{padding:18px 20px}
 .ra-frase{margin:0 0 14px;font-size:16px;line-height:1.5;color:var(--bc-text-2)}
@@ -78,6 +82,7 @@
 @media (max-width:720px){
   .ra-bar{padding:10px 12px;gap:10px}
   .ra-ctl,.ra-mon{width:100%}
+  .ra-tam{flex-direction:row;align-items:center;gap:8px} .ra-tam p{min-height:0} .ra-tam > span{display:none}
   .ra-ctl .bc-seg button{flex:1 0 auto;justify-content:center;padding:6px 9px;min-height:38px}
   .ra-ctl .ra-plz{display:grid;grid-template-columns:repeat(4,1fr)}
   .ra-app .vm-main{padding:12px 12px 32px}

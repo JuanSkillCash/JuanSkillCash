@@ -20,7 +20,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/css/barreras-coral.css?v=c11f60ff">
 <link rel="stylesheet" href="/assets/css/vmc.css?v=5db0f1bf">
-<link rel="stylesheet" href="/assets/css/rango.css?v=ec984ccf">
+<link rel="stylesheet" href="/assets/css/rango.css?v=c388c1b3">
 <link rel="stylesheet" href="/assets/css/guarida-nav.css?v=76beea58">
 </head>
 <body>
@@ -39,7 +39,8 @@
 
   <div class="vm-bar ra-bar">
     <label class="vm-field ra-mon"><span>Moneda</span><select id="raMon"></select></label>
-    <div class="ra-ctl"><span>Plazo</span><div class="bc-seg ra-plz" id="raPlz" role="radiogroup" aria-label="Plazo"><button type="button" role="radio" data-v="m3">3 min</button><button type="button" role="radio" data-v="m5">5 min</button><button type="button" role="radio" data-v="m15">15 min</button><button type="button" role="radio" data-v="m30">30 min</button><button type="button" role="radio" data-v="m60">1 h</button><button type="button" role="radio" data-v="4">4 h</button><button type="button" role="radio" data-v="12">12 h</button><button type="button" role="radio" data-v="24">24 h</button></div></div>
+    <div class="ra-ctl"><span>Cuánto tiempo hacia adelante</span><div class="bc-seg ra-plz" id="raPlz" role="radiogroup" aria-label="Plazo"><button type="button" role="radio" data-v="m3">3 min</button><button type="button" role="radio" data-v="m5">5 min</button><button type="button" role="radio" data-v="m15">15 min</button><button type="button" role="radio" data-v="m30">30 min</button><button type="button" role="radio" data-v="m60">1 h</button><button type="button" role="radio" data-v="4">4 h</button><button type="button" role="radio" data-v="12">12 h</button><button type="button" role="radio" data-v="24">24 h</button></div></div>
+    <div class="ra-ctl ra-tam"><span>Velas del gráfico</span><p>Cada vela es de <b class="ra-vela"></b></p></div>
   </div>
 
   <main class="bc-main vm-main">
@@ -60,7 +61,7 @@
       </div>
 
       <section class="vm-card">
-        <div class="vm-card-head"><h2>Hasta dónde puede llegar</h2><span class="ra-graf" id="raGraf" role="status"></span><span class="ra-graf" id="raVela"></span></div>
+        <div class="vm-card-head"><h2>Hasta dónde puede llegar <span class="ra-pill">Cada vela = <b class="ra-vela"></b></span></h2><span class="ra-graf" id="raGraf" role="status"></span></div>
         <div class="ra-chart" id="raChart"></div>
         <p class="ra-antes" id="raAntes" hidden></p>
         <p class="bc-dim ra-chico"><b id="raViene">Lo que viene</b>: es el rango nuevo. Todavía no tiene velas porque eso no ha pasado. Se vuelve a calcular cada minuto, por eso se va corriendo. La línea punteada es el precio de cuando se calculó.</p>
@@ -89,6 +90,8 @@
           <li><b>«8 de cada 10» no es que vaya a subir.</b> Es que 8 de cada 10 veces el precio no se sale de ese piso y ese techo. Nunca dice hacia dónde va.</li>
           <li><b>Para qué sirve:</b> para tener una idea de por dónde se puede mover el precio en ese plazo, y de qué sería un movimiento fuera de lo común.</li>
           <li><b>Para qué no sirve:</b> para decidir si comprar o vender. El piso no es un punto para entrar en long ni el techo uno para entrar en short: el precio puede romper cualquiera de los dos y seguir.</li>
+          <li><b>El tiempo de arriba y las velas son cosas distintas.</b> Arriba escoges cuánto tiempo hacia adelante quieres mirar. Las velas solo dibujan cómo se ha movido el precio, y su tamaño cambia solo: de 1 minuto si miras de 3 a 30 minutos, de 5 minutos si miras 1 hora, de 15 minutos si miras 4 horas y de 1 hora si miras 12 o 24 horas.</li>
+          <li><b>El día cierra a las 00:00 UTC</b> (7 de la noche en Colombia), igual que la vela diaria. El recuadro de 24 horas va con ese día; «Próximas 24 horas» cuenta desde este momento.</li>
           <li><b>Más tiempo = rango más ancho.</b> En 24 horas el precio se puede alejar mucho más que en 1 hora.</li>
           <li>Una noticia fuerte puede romper cualquier rango. Eso ya está contado en las veces que falla.</li>
         </ul>
@@ -135,7 +138,7 @@
 
 <script src="/assets/js/rapido.js?v=05b34a33"></script>
 <script src="/assets/vendor/lightweight-charts-5.3.0/lightweight-charts.standalone.production.js"></script>
-<script src="/assets/js/rango/app.js?v=3178eba4"></script>
+<script src="/assets/js/rango/app.js?v=f8481a72"></script>
 <script src="/assets/js/guarida-nav.js?v=8d048005"></script>
 </body>
 </html>

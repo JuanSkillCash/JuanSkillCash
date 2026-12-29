@@ -34,12 +34,14 @@ const nf = (v, d = 0) => Number(v).toLocaleString('es-CO', { minimumFractionDigi
 const dec = v => v >= 10000 ? 0 : v >= 1000 ? 1 : v >= 10 ? 2 : v >= .5 ? 4 : 5, usd = v => v == null || !isFinite(v) ? '–' : '$' + nf(v, dec(v));
 const signo = (v, d = 1) => (v > 0 ? '+' : v < 0 ? '−' : '') + nf(Math.abs(v), d) + ' %';
 const cien = p => p < .01 ? 'menos de 1' : p > .99 ? 'más de 99' : nf(p * 100);
-const hhmm = t => new Date(t).toLocaleTimeString('es-CO', { hour: 'numeric', minute: '2-digit' });
+// "12:00 p. m." se leia como medianoche: a las 12 en punto se dice con palabras
+const hhmm = t => { const d = new Date(t), h = d.getHours(); return h % 12 === 0 && !d.getMinutes() ? (h ? '12:00 del mediodía' : '12:00 de la noche') : d.toLocaleTimeString('es-CO', { hour: 'numeric', minute: '2-digit' }); };
 const lahora = t => (new Date(t).getHours() % 12 === 1 ? 'la ' : 'las ') + hhmm(t);
 function cuando(t){
   const d = new Date(t), h = new Date(), dias = Math.round((new Date(d).setHours(0, 0, 0, 0) - new Date(h).setHours(0, 0, 0, 0)) / 864e5);
   return (dias === 0 ? 'hoy' : dias === 1 ? 'mañana' : dias === -1 ? 'ayer' : 'el ' + d.toLocaleDateString('es', { weekday: 'long', day: 'numeric' })) + ' a ' + lahora(t);
 }
+const punto = t => t.replace(/\.$/, '') + '.'; // "p. m." ya trae su punto
 const fcorta = t => new Date(t).toLocaleDateString('es', { day: 'numeric', month: 'short', year: 'numeric' });
 const datos = () => todo[st.m], foto = () => todo[st.m] && todo[st.m].foto, corto = () => todo[st.m] && todo[st.m].corto;
 // todo sale del pronostico de este minuto (corto). Si no llega, los de 4 a 24 h siguen con el de la ultima hora
@@ -123,8 +125,8 @@ function armaAbanico(){
 /* el rango anterior, ¿se cumplio? Los de minutos traen hasta donde llego el precio; los de horas se leen de las velas (y les puede faltar un rato: sigue) */
 function resultado(){
   const a = previo(), v = a ? barras.filter(adentro) : []; if(!v.length) return null;
-  const [x, y] = a.bandas[K], lo = a.min || Math.min(...v.map(b => b.low)), hi = a.max || Math.max(...v.map(b => b.high)), bien = lo >= x && hi <= y, sigue = bien && !esMin(st.p) && a.hasta > Date.now(), hoy = new Date(a.de).toDateString() === new Date().toDateString();
-  return { a, v, x, y, bien, sigue, nombre: 'Rango de ' + (hoy ? '' : 'ayer a ') + lahora(a.de), dice: sigue ? 'Hasta ahora se cumple' : bien ? 'Se cumplió' : 'No se cumplió' };
+  const [x, y] = a.bandas[K], lo = a.min || Math.min(...v.map(b => b.low)), hi = a.max || Math.max(...v.map(b => b.high)), bien = lo >= x && hi <= y, sigue = bien && !esMin(st.p) && a.hasta > Date.now(), hoy = new Date(a.de).toDateString() === new Date().toDateString(), dia = st.p === '24' && a.de % 864e5 === 0; // dia = va con la vela diaria: de 00:00 a 00:00 UTC (7 p. m. en Colombia)
+  return { a, v, x, y, bien, sigue, dia, nombre: dia ? 'Rango del día' : 'Rango de ' + (hoy ? '' : 'ayer a ') + lahora(a.de), dice: sigue ? dia && v.length < 3 ? 'Acaba de empezar' : 'Hasta ahora se cumple' : bien ? 'Se cumplió' : 'No se cumplió' };
 }
 let refresca = () => {};
 velas.attachPrimitive({ attached(p){ refresca = p.requestUpdate; }, detached(){}, updateAllViews(){},
@@ -170,8 +172,8 @@ function lineaTuya(){ if(lTuyo){ velas.removePriceLine(lTuyo); lTuyo = null; } c
 /* ------------------------------------------------ textos y tablas ------------------------------------------------ */
 /* debajo del grafico: que dijo el rango anterior y si se cumplio, y que es el nuevo */
 function pintaAntes(){
-  const R = resultado(), e = $('#raAntes'); $('#raVela').textContent = 'Cada vela es de ' + VELA[PLZ[st.p][2]]; $('#raViene').textContent = proximos(st.p); e.hidden = !R; if(!R) return;
-  e.innerHTML = `<b>${R.nombre}:</b> dijo que el precio se quedaba entre ${usd(R.x)} y ${usd(R.y)}. Las velas azules son lo que pasó. <b class="${R.sigue ? '' : R.bien ? 'is-buy' : 'is-sell'}">${R.dice}${R.sigue ? '</b>, y termina ' + cuando(R.a.hasta) : R.bien ? '.</b>' : ':</b> el precio se salió. Eso pasa 2 de cada 10 veces.'}`;
+  const R = resultado(), e = $('#raAntes'); document.querySelectorAll('.ra-vela').forEach(z => { z.textContent = VELA[PLZ[st.p][2]]; }); $('#raViene').textContent = proximos(st.p); e.hidden = !R; if(!R) return;
+  e.innerHTML = `<b>${R.nombre}:</b> ${R.dia ? `va igual que la vela diaria, de ${cuando(R.a.de)} a ${punto(cuando(R.a.hasta))} Dijo` : 'dijo'} que el precio se quedaba entre ${usd(R.x)} y ${usd(R.y)}. Las velas azules son lo que ${R.sigue ? 'ha pasado' : 'pasó'}. <b class="${R.sigue ? '' : R.bien ? 'is-buy' : 'is-sell'}">${R.dice}${R.sigue ? R.dia ? '.</b>' : '</b>, y termina ' + punto(cuando(R.a.hasta)) : R.bien ? '.</b>' : ':</b> el precio se salió. Eso pasa 2 de cada 10 veces.'}`;
 }
 function pintaVivo(){
   const v = precioYa(); if(!hay(st.p) || !v) return; const [a, b] = banda(), pos = Math.max(0, Math.min(1, (v - a) / (b - a)));
