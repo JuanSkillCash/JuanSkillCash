@@ -497,7 +497,7 @@ Rango Esperado (`data-open-rango`, 23-dic-2026, TERMINADA: solo afuera, en Tigre
 `assets/js/rango/app.js` + `assets/css/rango.css` (también carga `barreras-coral.css` y `vmc.css`; actualizar sus `?v=`). Piso y techo por plazo, y qué tan
 probable es tocar un precio; NO dice si sube o baja y así debe quedar escrito. Es SOLO informativo (Juan, 23-dic-2026): da una idea de por dónde se va a mover el precio; no es para operar ni una señal de long/short, y no
 lleva textos de stop, apalancamiento, objetivo ni comisión. Desde el 29-dic-2026 (pedido de Juan): SIN el selector "Cuántas veces se cumple" (confundía; siempre 8 de cada 10, no volver a
-ponerlo); el gráfico muestra "Ya pasó" (el rango anterior con sus velas en azul) y "Lo que viene"; el precio que la persona prueba no se guarda entre visitas. Cómo funciona: repo privado.
+ponerlo); el gráfico muestra el rango anterior con sus velas en azul y si se cumplió ("Rango de las 10:37 / Se cumplió") y el nuevo ("Próximos 15 minutos"), y dice de cuánto es cada vela; el precio que la persona prueba no se guarda entre visitas. Cómo funciona: repo privado.
 
 Estela del Tiburón (caja Indicadores n.º 5, `data-open-estela`, 25-dic-2026, EN PRUEBAS): página hecha a mano `herramientas/estela-del-tiburon.html` + `assets/js/estela/app.js` +
 `assets/css/estela.css` (también carga `barreras-coral.css`, `vmc.css` y `matrix.css`; actualizar sus `?v=`). No nombrar en ningún lado de dónde salió (pedido

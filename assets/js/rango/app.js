@@ -19,6 +19,7 @@ const MON = { btc: ['Bitcoin', 'BTC'], eth: ['Ethereum', 'ETH'], bnb: ['BNB', 'B
 // plazo (maximo un dia; m = minutos) -> texto, velas con que se dibuja y cuantas de historia se ven, y cuanto dura en horas
 const PLZ = { m3: ['los próximos 3 minutos', '3 min', '1m', 6e4, 40, .05], m5: ['los próximos 5 minutos', '5 min', '1m', 6e4, 45, 1 / 12], m15: ['los próximos 15 minutos', '15 min', '1m', 6e4, 60, .25], m30: ['la próxima media hora', '30 min', '1m', 6e4, 90, .5],
   m60: ['la próxima hora', '1 hora', '5m', 3e5, 60, 1], 4: ['las próximas 4 horas', '4 horas', '15m', 9e5, 64, 4], 12: ['las próximas 12 horas', '12 horas', '1h', HORA, 60, 12], 24: ['las próximas 24 horas', '24 horas', '1h', HORA, 84, 24] };
+const VELA = { '1m': '1 minuto', '5m': '5 minutos', '15m': '15 minutos', '1h': '1 hora' }, proximos = p => { const t = PLZ[p][0].replace(/^\S+ /, ''); return t[0].toUpperCase() + t.slice(1); }; // "los próximos 15 minutos" -> "Próximos 15 minutos"
 const MINUTO = 6e4, ORDEN = Object.keys(PLZ).sort((a, b) => PLZ[a][5] - PLZ[b][5]), esCorto = p => PLZ[p][5] < 1, esMin = p => p[0] === 'm';
 // un solo rango: el que se cumple 8 de cada 10 veces (es el K-esimo de los que manda el servidor). Juan pidio quitar el selector de seguridad (29-dic-2026): no volver a ponerlo
 const K = 1, VECES = '8 de cada 10', PROM = 80;
@@ -34,9 +35,10 @@ const dec = v => v >= 10000 ? 0 : v >= 1000 ? 1 : v >= 10 ? 2 : v >= .5 ? 4 : 5,
 const signo = (v, d = 1) => (v > 0 ? '+' : v < 0 ? '−' : '') + nf(Math.abs(v), d) + ' %';
 const cien = p => p < .01 ? 'menos de 1' : p > .99 ? 'más de 99' : nf(p * 100);
 const hhmm = t => new Date(t).toLocaleTimeString('es-CO', { hour: 'numeric', minute: '2-digit' });
+const lahora = t => (new Date(t).getHours() % 12 === 1 ? 'la ' : 'las ') + hhmm(t);
 function cuando(t){
   const d = new Date(t), h = new Date(), dias = Math.round((new Date(d).setHours(0, 0, 0, 0) - new Date(h).setHours(0, 0, 0, 0)) / 864e5);
-  return (dias === 0 ? 'hoy' : dias === 1 ? 'mañana' : dias === -1 ? 'ayer' : 'el ' + d.toLocaleDateString('es', { weekday: 'long', day: 'numeric' })) + ' a las ' + hhmm(t);
+  return (dias === 0 ? 'hoy' : dias === 1 ? 'mañana' : dias === -1 ? 'ayer' : 'el ' + d.toLocaleDateString('es', { weekday: 'long', day: 'numeric' })) + ' a ' + lahora(t);
 }
 const fcorta = t => new Date(t).toLocaleDateString('es', { day: 'numeric', month: 'short', year: 'numeric' });
 const datos = () => todo[st.m], foto = () => todo[st.m] && todo[st.m].foto, corto = () => todo[st.m] && todo[st.m].corto;
@@ -89,7 +91,7 @@ function avisos(){
   const f = foto(); if(!f) return;
   if(!hay(st.p)) avisa(deAntes[st.m] ? 'Calculando…' : 'Los plazos de hasta 1 hora se calculan al momento y ahora no están llegando. Se reintenta solo; los de 4 a 24 horas siguen funcionando.', !deAntes[st.m]);
   else if(Date.now() - f.cierre > 3 * HORA) avisa('El servidor todavía no entrega un pronóstico nuevo. Este se hizo ' + cuando(f.cierre), true);
-  else if(deAntes[st.m]) avisa('Actualizando… Mientras tanto ves lo guardado a las ' + hhmm(deAntes[st.m])); else avisa('');
+  else if(deAntes[st.m]) avisa('Actualizando… Mientras tanto ves lo guardado a ' + lahora(deAntes[st.m])); else avisa('');
 }
 
 /* ------------------------------------------------ grafico ------------------------------------------------ */
@@ -118,21 +120,28 @@ function armaAbanico(){
   for(let t = ini; ; t += paso){ const h = Math.max(0, Math.min(PLZ[st.p][5], (t - f.cierre) / HORA)); out.push({ t: loc(t), b: h ? [en(h, 0), en(h, 1)] : [P, P] }); if(t >= fin) break; }
   return out;
 }
+/* el rango anterior, ¿se cumplio? Los de minutos traen hasta donde llego el precio; los de horas se leen de las velas (y les puede faltar un rato: sigue) */
+function resultado(){
+  const a = previo(), v = a ? barras.filter(adentro) : []; if(!v.length) return null;
+  const [x, y] = a.bandas[K], lo = a.min || Math.min(...v.map(b => b.low)), hi = a.max || Math.max(...v.map(b => b.high)), bien = lo >= x && hi <= y, sigue = bien && !esMin(st.p) && a.hasta > Date.now(), hoy = new Date(a.de).toDateString() === new Date().toDateString();
+  return { a, v, x, y, bien, sigue, nombre: 'Rango de ' + (hoy ? '' : 'ayer a ') + lahora(a.de), dice: sigue ? 'Hasta ahora se cumple' : bien ? 'Se cumplió' : 'No se cumplió' };
+}
 let refresca = () => {};
 velas.attachPrimitive({ attached(p){ refresca = p.requestUpdate; }, detached(){}, updateAllViews(){},
   paneViews: () => [{ zOrder: () => 'bottom', renderer: () => ({ draw(tg){ tg.useMediaCoordinateSpace(({ context: c }) => {
     if(!abanico.length) return; const ts = chart.timeScale(), y = v => velas.priceToCoordinate(v), pts = abanico.map(a => ({ x: ts.timeToCoordinate(a.t), b: a.b.map(y) })).filter(a => a.x != null && a.b.every(v => v != null));
-    if(pts.length < 2) return; const letra = (t, x, y, lado) => { c.font = "600 12px 'Space Grotesk',sans-serif"; c.textAlign = lado; c.fillStyle = 'rgba(207,214,232,.85)'; c.fillText(t, x, y); };
-    const alto = Math.min(pts[pts.length - 1].b[1], previo() ? y(previo().bandas[K][1]) : 1e9) - 16; // los dos letreros en la misma linea, por encima de la etiqueta del techo
+    if(pts.length < 2) return; c.font = "600 12.5px 'Space Grotesk',sans-serif"; const letra = (t, x, y, lado, color) => { c.textAlign = lado; c.fillStyle = color || '#cfd6e8'; c.fillText(t, x, y); };
+    const alto = Math.min(pts[pts.length - 1].b[1], previo() ? y(previo().bandas[K][1]) : 1e9) - 16; // los letreros van a la misma altura, por encima de la etiqueta del techo
     // el rango anterior: recuadro del piso al techo, con las velas que ya pasaron adentro
-    const a = previo(), dentro = a ? barras.filter(adentro) : [];
-    if(dentro.length){ const m = ts.options().barSpacing / 2, x1 = ts.timeToCoordinate(dentro[0].time) - m, x2 = Math.min(ts.timeToCoordinate(dentro[dentro.length - 1].time) + m, Math.max(x1 + m, pts[0].x)), [y1, y2] = [y(a.bandas[K][1]), y(a.bandas[K][0])];
-      c.globalAlpha = .1; c.fillStyle = HI; c.fillRect(x1, y1, x2 - x1, y2 - y1); c.globalAlpha = .6; c.strokeStyle = HI; c.lineWidth = 1; c.setLineDash([5, 4]); c.strokeRect(x1, y1, x2 - x1, y2 - y1); c.setLineDash([]); c.globalAlpha = 1; letra('Ya pasó', x2 - 4, alto, 'right'); }
+    const R = resultado();
+    if(R){ const { a, v: dentro } = R, m = ts.options().barSpacing / 2, x1 = ts.timeToCoordinate(dentro[0].time) - m, x2 = Math.min(ts.timeToCoordinate(dentro[dentro.length - 1].time) + m, Math.max(x1 + m, pts[0].x)), [y1, y2] = [y(a.bandas[K][1]), y(a.bandas[K][0])];
+      c.globalAlpha = .1; c.fillStyle = HI; c.fillRect(x1, y1, x2 - x1, y2 - y1); c.globalAlpha = .6; c.strokeStyle = HI; c.lineWidth = 1; c.setLineDash([5, 4]); c.strokeRect(x1, y1, x2 - x1, y2 - y1); c.setLineDash([]); c.globalAlpha = 1; letra(c.measureText(R.nombre).width < x2 - 10 ? R.nombre : R.nombre.split(' a la')[0], x2 - 4, alto - 16, 'right'); letra(R.dice, x2 - 4, alto, 'right', R.sigue ? '' : R.bien ? css('--bc-buy') : css('--bc-sell')); }
     // el rango de ahora en adelante
     c.beginPath(); pts.forEach((a, i) => i ? c.lineTo(a.x, a.b[1]) : c.moveTo(a.x, a.b[1])); for(let i = pts.length - 1; i >= 0; i--) c.lineTo(pts[i].x, pts[i].b[0]); c.closePath(); c.globalAlpha = .24; c.fillStyle = HI; c.fill(); c.globalAlpha = 1;
     c.lineWidth = 2; c.strokeStyle = HI; for(const l of [0, 1]){ c.beginPath(); pts.forEach((a, i) => i ? c.lineTo(a.x, a.b[l]) : c.moveTo(a.x, a.b[l])); c.stroke(); }
     c.setLineDash([4, 4]); c.lineWidth = 1; c.strokeStyle = 'rgba(207,214,232,.45)'; c.beginPath(); c.moveTo(pts[0].x, pts[0].b[0]); c.lineTo(pts[pts.length - 1].x, pts[0].b[0]); c.stroke(); c.setLineDash([]);
-    letra('Lo que viene', pts[0].x + 6, alto, 'left');
+    const t = proximos(st.p), x0 = pts[0].x + 8, i = t.indexOf(' '); // en celular no cabe en una linea
+    if(c.measureText(t).width < ts.width() - x0 - 6) letra(t, x0, alto, 'left'); else { letra(t.slice(0, i), x0, alto - 16, 'left'); letra(t.slice(i + 1), x0, alto, 'left'); }
   }); } }) }] });
 const linea = (o) => velas.createPriceLine(Object.assign({ price: 0, lineWidth: 1, lineStyle: LW.LineStyle.Dotted, axisLabelVisible: true, lineVisible: false }, o));
 const lYa = linea({ color: '#f7f6fb', title: 'Precio actual', axisLabelVisible: false }), lTecho = linea({ color: ACC, title: 'Techo' }), lPiso = linea({ color: ACC, title: 'Piso' }); let lTuyo = null;
@@ -159,11 +168,10 @@ function pintaAbanico(){
 function lineaTuya(){ if(lTuyo){ velas.removePriceLine(lTuyo); lTuyo = null; } const x = st.x[st.m]; if(x > 0 && hay(st.p)) lTuyo = linea({ price: x, color: '#d9a54a', title: 'Tu prueba', lineVisible: true, lineStyle: LW.LineStyle.Dashed }); }
 
 /* ------------------------------------------------ textos y tablas ------------------------------------------------ */
-/* debajo del grafico: que son las velas azules y si el precio se salio de ese rango. Los de minutos traen hasta donde llego; los de horas se leen de las velas */
+/* debajo del grafico: que dijo el rango anterior y si se cumplio, y que es el nuevo */
 function pintaAntes(){
-  const a = previo(), e = $('#raAntes'), v = a ? barras.filter(adentro) : []; e.hidden = !v.length; if(!v.length) return;
-  const [x, y] = a.bandas[K], lo = a.min || Math.min(...v.map(b => b.low)), hi = a.max || Math.max(...v.map(b => b.high)), sigue = a.hasta > Date.now(), bien = lo >= x && hi <= y;
-  e.innerHTML = `<b>Las velas azules</b> son lo que ya pasó con el rango anterior, calculado ${cuando(a.de)}: de ${usd(x)} a ${usd(y)}. ` + (bien ? `El precio no se ${sigue ? 'ha salido' : 'salió'}.` : 'El precio se salió: pasa 2 de cada 10 veces.');
+  const R = resultado(), e = $('#raAntes'); $('#raVela').textContent = 'Cada vela es de ' + VELA[PLZ[st.p][2]]; $('#raViene').textContent = proximos(st.p); e.hidden = !R; if(!R) return;
+  e.innerHTML = `<b>${R.nombre}:</b> dijo que el precio se quedaba entre ${usd(R.x)} y ${usd(R.y)}. Las velas azules son lo que pasó. <b class="${R.sigue ? '' : R.bien ? 'is-buy' : 'is-sell'}">${R.dice}${R.sigue ? '</b>, y termina ' + cuando(R.a.hasta) : R.bien ? '.</b>' : ':</b> el precio se salió. Eso pasa 2 de cada 10 veces.'}`;
 }
 function pintaVivo(){
   const v = precioYa(); if(!hay(st.p) || !v) return; const [a, b] = banda(), pos = Math.max(0, Math.min(1, (v - a) / (b - a)));
@@ -176,7 +184,7 @@ function pinta(){
   const f = base(), [a, b] = banda(), P = f.precio, [nombre, sigla] = MON[st.m], c = esCorto(st.p), min = f === corto();
   $('#raFrase').innerHTML = `En <b>${PLZ[st.p][0]}</b>, ${VECES} veces ${nombre} se queda <b>todo el tiempo</b> entre estos dos precios:`;
   $('#raPiso').textContent = usd(a); $('#raTecho').textContent = usd(b); $('#raPisoP').textContent = signo((a / P - 1) * 100, c ? 2 : 1); $('#raTechoP').textContent = signo((b / P - 1) * 100, c ? 2 : 1);
-  $('#raPie').textContent = `Calculado a las ${hhmm(f.cierre)} con ${sigla} en ${usd(P)}. Se renueva cada ${min ? 'minuto' : 'hora'} y vale hasta ${cuando(pred().hasta)}`;
+  $('#raPie').textContent = `Calculado a ${lahora(f.cierre)} con ${sigla} en ${usd(P)}. Se renueva cada ${min ? 'minuto' : 'hora'} y vale hasta ${cuando(pred().hasta)}`;
   $('#raOjoC').hidden = !c;
   $('#raTabla').innerHTML = '<thead><tr><th>Plazo</th><th>Piso</th><th>Techo</th><th>Se aleja</th><th>Vale hasta</th></tr></thead><tbody>' + plazos().map(p => { const [x, y] = banda(p), P = base(p).precio; return `<tr data-p="${p}"${p === st.p ? ' class="ra-sel"' : ''}><td><button type="button">${PLZ[p][1]}</button></td><td>${usd(x)}</td><td>${usd(y)}</td><td>± ${nf((y / P - 1) * 100, esCorto(p) ? 2 : 1)} %</td><td>${cuando(pred(p).hasta)}</td></tr>`; }).join('') + '</tbody>';
   pintaVivo(); pintaPrueba(); pintaAbanico(); avisos(); muestra(true); RAP.listo();
@@ -250,5 +258,5 @@ setInterval(() => {
 }, 10000);
 setInterval(() => { if(!document.hidden && datos() && !pidiendo[st.m] && faltaCorto()) pideCorto(); }, 1000); // apenas cierra el minuto
 document.addEventListener('visibilitychange', () => { if(!document.hidden){ traeVelas(!claveVelas); if(falta()) pide(); else if(faltaCorto()) pideCorto(); } });
-window.RANGO = { get datos(){ return datos(); }, get abanico(){ return abanico; }, get barras(){ return barras; }, get ventana(){ return ventana; }, chart, velas, previo, lYa, st, toca, lee, plazos };
+window.RANGO = { get datos(){ return datos(); }, get abanico(){ return abanico; }, get barras(){ return barras; }, get ventana(){ return ventana; }, chart, velas, previo, resultado, proximos, lYa, st, toca, lee, plazos };
 })();

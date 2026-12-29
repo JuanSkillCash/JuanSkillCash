@@ -26,7 +26,7 @@
 .ra-ojo b{color:var(--bc-gold)}
 .ra-chart{height:min(430px,56vh);background:var(--bc-chart);border:1px solid var(--bc-border);border-radius:var(--bc-radius);overflow:hidden}
 .ra-antes{margin:10px 0 0;font-size:14px;line-height:1.5;color:var(--bc-text-2)}
-.ra-antes b{color:#fff}
+.ra-antes b{color:#fff} .ra-antes b.is-buy{color:var(--bc-buy)} .ra-antes b.is-sell{color:var(--bc-sell)}
 .ra-graf{min-height:0;font-size:13px;color:var(--bc-dim)}
 .ra-app .vm-card{padding:16px 18px}
 .ra-app .vm-card > h2{margin-bottom:8px}

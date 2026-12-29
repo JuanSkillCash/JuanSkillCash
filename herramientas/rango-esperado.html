@@ -20,7 +20,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/css/barreras-coral.css?v=c11f60ff">
 <link rel="stylesheet" href="/assets/css/vmc.css?v=5db0f1bf">
-<link rel="stylesheet" href="/assets/css/rango.css?v=6a15feec">
+<link rel="stylesheet" href="/assets/css/rango.css?v=ec984ccf">
 <link rel="stylesheet" href="/assets/css/guarida-nav.css?v=76beea58">
 </head>
 <body>
@@ -60,10 +60,10 @@
       </div>
 
       <section class="vm-card">
-        <div class="vm-card-head"><h2>Hasta dónde puede llegar</h2><span class="ra-graf" id="raGraf" role="status"></span></div>
+        <div class="vm-card-head"><h2>Hasta dónde puede llegar</h2><span class="ra-graf" id="raGraf" role="status"></span><span class="ra-graf" id="raVela"></span></div>
         <div class="ra-chart" id="raChart"></div>
         <p class="ra-antes" id="raAntes" hidden></p>
-        <p class="bc-dim ra-chico"><b>Lo que viene</b> es el rango de ahora en adelante. Todavía no tiene velas porque eso no ha pasado, y se abre porque con más tiempo el precio se puede alejar más. La línea punteada es el precio de cuando se calculó.</p>
+        <p class="bc-dim ra-chico"><b id="raViene">Lo que viene</b>: es el rango nuevo. Todavía no tiene velas porque eso no ha pasado. Se vuelve a calcular cada minuto, por eso se va corriendo. La línea punteada es el precio de cuando se calculó.</p>
       </section>
 
       <div class="vm-two ra-dato" hidden>
@@ -135,7 +135,7 @@
 
 <script src="/assets/js/rapido.js?v=05b34a33"></script>
 <script src="/assets/vendor/lightweight-charts-5.3.0/lightweight-charts.standalone.production.js"></script>
-<script src="/assets/js/rango/app.js?v=5bc91e03"></script>
+<script src="/assets/js/rango/app.js?v=3178eba4"></script>
 <script src="/assets/js/guarida-nav.js?v=8d048005"></script>
 </body>
 </html>
