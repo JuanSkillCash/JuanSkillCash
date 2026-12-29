@@ -175,8 +175,7 @@ document.body.appendChild(modal);
 modal.addEventListener('click', e => { if(e.target === modal || e.target.closest('[data-close]')) A.closeModal(modal); });
 document.addEventListener('keydown', e => { if(e.key === 'Escape' && !modal.hidden){ A.closeModal(modal); } });
 let tab = 'med', range = null;
-const toLocal = t => { const d = new Date(t * 1000), p = x => String(x).padStart(2, '0'); return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + 'T' + p(d.getHours()) + ':' + p(d.getMinutes()); };
-const fromLocal = v => { const t = Date.parse(v); return isFinite(t) ? Math.floor(t / 1000) : null; };
+const toLocal = t => window.GPZona.aCampo(t), fromLocal = v => window.GPZona.deCampo(v); // en la zona horaria del grafico
 function visibleRange(){
   const bars = A.bars(); if(!bars.length) return null;
   const r = chart.timeScale().getVisibleLogicalRange();
@@ -196,7 +195,7 @@ const fmtPct = v => v == null || !isFinite(v) ? '—' : (v >= 0 ? '+' : '−') +
 const fmtBig = v => { if(v == null || !isFinite(v)) return '—'; const a = Math.abs(v); return a >= 1e9 ? (v / 1e9).toFixed(2) + ' B' : a >= 1e6 ? (v / 1e6).toFixed(2) + ' M' : a >= 1e3 ? (v / 1e3).toFixed(2) + ' K' : v.toFixed(2); };
 function statRow(k, v, info, cls){ return '<div><span>' + k + (info ? ' <button type="button" class="gp-ana-q" data-info="' + info + '" title="Cómo se calcula" aria-label="Cómo se calcula">?</button>' : '') + '</span><b' + (cls ? ' class="' + cls + '"' : '') + '>' + v + '</b></div>'; }
 function renderMed(){
-  const body = $('#gpAnaBody'), bars = A.bars();
+  const body = $('#gpAnaBody'), bars = A.reales.bars();
   if(!bars.length){ body.innerHTML = '<div class="gp-empty"><b>Sin velas todavía</b><p>Espera a que cargue el gráfico.</p></div>'; return; }
   if(!range) range = visibleRange();
   const sel = bars.filter(b => b.time >= range.from && b.time <= range.to);
@@ -233,7 +232,7 @@ function renderMed(){
   body.innerHTML = html;
 }
 function renderCmp(){
-  const body = $('#gpAnaBody'), bars = A.bars();
+  const body = $('#gpAnaBody'), bars = A.reales.bars();
   const rows = [[state.symbol, 'var(--gp-text)', bars]].concat([...cmp.entries()].map(([id, c]) => [id, c.color, c.bars || []]));
   if(!range) range = visibleRange();
   const r = range || { from: 0, to: Infinity };

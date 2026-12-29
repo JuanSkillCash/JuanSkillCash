@@ -1,4 +1,4 @@
-/* Grafico Pro - lo que va en la cuenta (dic-2026, pedido de Juan): dibujos y alertas iguales en todos los aparatos, y las alertas
+/* Grafico Pro - lo que va en la cuenta (dic-2026, pedido de Juan): dibujos, alertas y espacios de trabajo iguales en todos los aparatos, y las alertas
    que la persona marque le llegan por Telegram aunque la pagina este cerrada. Servidor: workers/grafico (ver su README).
    - Sin sesion no hace nada: todo sigue guardandose solo en el navegador, como siempre.
    - Lo que manda es el navegador; el servidor guarda la ultima version de cada "casilla" (los dibujos de un par, o las alertas) con un
@@ -12,6 +12,7 @@
 const A = window.GPApp; if(!A || A.embed || window.GPVisita) return; // los paneles del multigrafico los guarda la pagina principal
 const API = window.GP_GRAFICO_API || 'https://skillcash-grafico.juanchodigital86.workers.dev';
 const DIB = /^skc-gp-dibujos((?:@p[2-9])?:.+)$/, PRE = 'skc-gp-dibujos', AKEY = 'skc-gp-alertas';
+const WSK = ':ESPACIOS:mios', WKEY = 'skc-gp-espacios-v1', llave = k => k === WSK ? WKEY : PRE + k; // los espacios de trabajo usan una casilla mas, igual que los dibujos de un par
 const lee = (k, d) => { try { const x = JSON.parse(localStorage.getItem(k)); return x == null ? d : x; } catch(e){ return d; } };
 const pon = (k, v) => { try { localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v)); return true; } catch(e){ return false; } };
 const huella = s => { let a = 0x811c9dc5, b = 5381; for(let i = 0; i < s.length; i++){ const c = s.charCodeAt(i); a = Math.imul(a ^ c, 16777619); b = Math.imul(b, 33) + c | 0; } return (a >>> 0).toString(36) + (b >>> 0).toString(36) + s.length.toString(36); };
@@ -44,9 +45,9 @@ async function pide(ruta, cuerpo){
     return Object.assign({ status: r.status }, j);
   } finally { clearTimeout(t); }
 }
-const casillas = () => { const out = []; for(let i = 0; i < localStorage.length; i++){ const k = localStorage.key(i), m = DIB.exec(k || ''); if(m) out.push(m[1]); } return out; };
+const casillas = () => { const out = []; for(let i = 0; i < localStorage.length; i++){ const k = localStorage.key(i), m = DIB.exec(k || ''); if(m && m[1] !== WSK) out.push(m[1]); else if(k === WKEY) out.push(WSK); } return out; };
 /* pone lo juntado en el navegador y en los graficos abiertos. false = no hubo espacio (entonces NO se toca la base: si no, pareceria que se borro) */
-function aplicaDib(k, lista, cruda){ const s = JSON.stringify(lista); if(s === cruda) return true; if(!pon(PRE + k, s)){ noCabe.add(k); return false; } if(A.recogeDibujos) A.recogeDibujos(PRE + k); return true; }
+function aplicaDib(k, lista, cruda){ const s = JSON.stringify(lista); if(s === cruda) return true; if(!pon(llave(k), s)){ noCabe.add(k); return false; } if(k === WSK){ if(window.GPEspacios) window.GPEspacios.repinta(); } else if(A.recogeDibujos) A.recogeDibujos(PRE + k); return true; }
 function aplicaAl(lista, cruda){ const s = JSON.stringify(lista); if(s === cruda) return true; if(!pon(AKEY, s)) return false; if(window.GPPanel) window.GPPanel.recargaAlertas(); return true; }
 
 async function baja(){
@@ -54,7 +55,7 @@ async function baja(){
   const r = await pide('/sync', { dib: revs, al: B.al.rev, desde: B.desde || 0 }); ultimoPide = Date.now();
   Object.keys(r.dibujos.cambios || {}).forEach(k => {
     if(!DIB.test(PRE + k) || noCabe.has(k)) return;
-    const x = r.dibujos.cambios[k], cruda = localStorage.getItem(PRE + k), aqui = lee(PRE + k, []); if(!Array.isArray(aqui) || !Array.isArray(x.lista)) return;
+    const x = r.dibujos.cambios[k], cruda = localStorage.getItem(llave(k)), aqui = lee(llave(k), []); if(!Array.isArray(aqui) || !Array.isArray(x.lista)) return;
     const b = B.dib[k];
     if(aplicaDib(k, junta(b && b.h, aqui, x.lista), cruda)){ B.dib[k] = { rev: x.rev, o: huella(JSON.stringify(x.lista)), h: huellas(x.lista) }; delete visto[k]; }
   });
@@ -73,15 +74,15 @@ async function sube(){
   const todas = new Set(casillas().concat(Object.keys(B.dib)));
   for(const k of todas){
     if(noCabe.has(k)) continue;
-    const cruda = localStorage.getItem(PRE + k); if(cruda != null && visto[k] === cruda) continue;
-    let lista = lee(PRE + k, cruda == null || cruda === '' ? [] : null); if(!Array.isArray(lista)) continue; // danado: no se toca
+    const cruda = localStorage.getItem(llave(k)); if(cruda != null && visto[k] === cruda) continue;
+    let lista = lee(llave(k), cruda == null || cruda === '' ? [] : null); if(!Array.isArray(lista)) continue; // danado: no se toca
     const b = B.dib[k] || { rev: 0, o: huella('[]'), h: {} };
     if(huella(JSON.stringify(lista)) === b.o){ if(cruda != null) visto[k] = cruda; continue; }
     let rev = b.rev;
     for(let i = 0; i < 4; i++){
       let r; try { r = await pide('/dibujos', { k, rev, lista }); }
-      catch(e){ if(e.status === 413){ noCabe.add(k); A.toast('⚠ Los dibujos de ' + k.replace(/^.*?:[A-Z]+:|^:/, '') + ' ocupan demasiado: siguen en este navegador, pero no se guardan en tu cuenta.', 9000); break; } throw e; }
-      if(r.status === 409){ const ahora = lee(PRE + k, []); const s0 = localStorage.getItem(PRE + k); lista = junta((B.dib[k] || {}).h, Array.isArray(ahora) ? ahora : [], r.lista || []); if(!aplicaDib(k, lista, s0)) break; rev = r.rev; B.dib[k] = { rev, o: huella(JSON.stringify(r.lista || [])), h: huellas(r.lista || []) }; continue; }
+      catch(e){ if(e.status === 413){ noCabe.add(k); A.toast(k === WSK ? '⚠ Tus espacios de trabajo ocupan demasiado: siguen en este navegador, pero no se guardan en tu cuenta. Borra alguno que no uses.' : '⚠ Los dibujos de ' + k.replace(/^.*?:[A-Z]+:|^:/, '') + ' ocupan demasiado: siguen en este navegador, pero no se guardan en tu cuenta.', 9000); break; } throw e; }
+      if(r.status === 409){ const ahora = lee(llave(k), []); const s0 = localStorage.getItem(llave(k)); lista = junta((B.dib[k] || {}).h, Array.isArray(ahora) ? ahora : [], r.lista || []); if(!aplicaDib(k, lista, s0)) break; rev = r.rev; B.dib[k] = { rev, o: huella(JSON.stringify(r.lista || [])), h: huellas(r.lista || []) }; continue; }
       B.dib[k] = { rev: r.rev, o: huella(JSON.stringify(lista)), h: huellas(lista) }; guardaB(); break;
     }
   }
@@ -104,7 +105,7 @@ function ahora(bajar){
 }
 let conBaja = false;
 function programa(ms, bajar){ if(!listo) return; conBaja = conBaja || !!bajar; clearTimeout(reloj); reloj = setTimeout(() => { const b = conBaja; conBaja = false; ahora(b); }, ms); }
-window.addEventListener('storage', e => { if(e.key && (DIB.test(e.key) || e.key === AKEY)) programa(2500); }); // un panel u otra pestana guardo algo
+window.addEventListener('storage', e => { if(e.key && (DIB.test(e.key) || e.key === AKEY || e.key === WKEY)) programa(2500); }); // un panel u otra pestana guardo algo
 document.addEventListener('visibilitychange', () => { if(!document.hidden && Date.now() - ultimoPide > 45e3) programa(300, true); else if(document.hidden && reloj && listo) ahora(false); });
 window.addEventListener('online', () => { sinRed = 0; programa(800, true); });
 setInterval(() => { if(!document.hidden && Date.now() - ultimoPide > 18e4) programa(0, true); }, 6e4);
@@ -113,14 +114,14 @@ setInterval(() => { if(!document.hidden && Date.now() - ultimoPide > 18e4) progr
 function cambiaDueno(antes, ahora_){
   if(antes && antes !== ahora_){
     const b = lee('skc-gp-nube:' + antes, { dib: {}, al: {} }), aparte = lee('skc-gp-aparte:' + antes, { dib: {}, al: [] });
-    casillas().forEach(k => { const L = lee(PRE + k, []); if(!Array.isArray(L)) return; const h = (b.dib[k] || {}).h || {}, faltan = L.filter(x => h[idDe(x)] !== huella(JSON.stringify(x))); if(faltan.length) aparte.dib[k] = junta({}, faltan, aparte.dib[k] || []); });
+    casillas().forEach(k => { const L = lee(llave(k), []); if(!Array.isArray(L)) return; const h = (b.dib[k] || {}).h || {}, faltan = L.filter(x => h[idDe(x)] !== huella(JSON.stringify(x))); if(faltan.length) aparte.dib[k] = junta({}, faltan, aparte.dib[k] || []); });
     const L = lee(AKEY, []), h = (b.al || {}).h || {}; aparte.al = junta({}, L.filter(x => h[idDe(x)] !== huella(JSON.stringify(x))), aparte.al || []);
     if((Object.keys(aparte.dib).length || aparte.al.length) && !pon('skc-gp-aparte:' + antes, aparte)) return false; // sin espacio para apartarlo: no se toca nada
-    casillas().forEach(k => localStorage.removeItem(PRE + k)); localStorage.removeItem(AKEY); localStorage.removeItem('skc-gp-nube:' + antes);
+    casillas().forEach(k => localStorage.removeItem(llave(k))); localStorage.removeItem(AKEY); localStorage.removeItem('skc-gp-nube:' + antes);
     localStorage.removeItem('skc-gp-nube:' + ahora_); // se baja todo de nuevo
   }
   const mio = lee('skc-gp-aparte:' + ahora_, null);
-  if(mio){ let bien = true; Object.keys(mio.dib || {}).forEach(k => { bien = pon(PRE + k, junta({}, lee(PRE + k, []), mio.dib[k])) && bien; }); if((mio.al || []).length) bien = pon(AKEY, junta({}, lee(AKEY, []), mio.al)) && bien; if(bien) localStorage.removeItem('skc-gp-aparte:' + ahora_); }
+  if(mio){ let bien = true; Object.keys(mio.dib || {}).forEach(k => { bien = pon(llave(k), junta({}, lee(llave(k), []), mio.dib[k])) && bien; }); if((mio.al || []).length) bien = pon(AKEY, junta({}, lee(AKEY, []), mio.al)) && bien; if(bien) localStorage.removeItem('skc-gp-aparte:' + ahora_); }
   if(antes !== ahora_){ pon('skc-gp-nube-dueno', JSON.stringify(ahora_)); if(antes || mio){ A.recogeDibujos && A.recogeDibujos(); window.GPPanel && window.GPPanel.recargaAlertas(); } }
   return true;
 }
@@ -142,6 +143,6 @@ A.cuenta.on(c => {
   ahora(true).then(async bien => { if(!bien){ if(tg.estado === 'espera') tg.estado = 'falla'; avisa(); return; } // conecto Telegram o cambio el permiso en otra parte de la pagina
     const { data } = await C.sb.auth.getUser().catch(() => ({ data: null })), quiere = data && data.user ? (data.user.user_metadata || {}).aviso_alertas === true : tg.si; if(!tg.chat || (quiere !== tg.si && tg.nota !== 'bloqueado')) await relee().catch(() => {}); });
 });
-window.GPNube = { listo: () => listo, uid: () => uid, ahora, cambio: () => programa(2000), tg: () => tg, relee, permiso, prueba: () => pide('/prueba'), pide, api: API, sinPrecio: () => sinPrecio, on: f => { oyen.push(f); },
+window.GPNube = { listo: () => listo, uid: () => uid, ahora, cambio: () => programa(2000), tg: () => tg, relee, permiso, prueba: () => pide('/prueba'), pide, api: API, sinPrecio: () => sinPrecio, noCabe: k => noCabe.has(k), on: f => { oyen.push(f); },
   disparo: (id, precio, barra) => { if(listo) pide('/disparo', { id, precio, barra }).catch(() => {}); }, _debug: { junta, huella, base: () => B, cambiaDueno } };
 })();

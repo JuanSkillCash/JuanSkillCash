@@ -23,6 +23,8 @@ const WORKER = WORKER_ROOT + '/bitunix';
 const TF_MS = { '1m': 6e4, '3m': 18e4, '5m': 3e5, '15m': 9e5, '30m': 18e5, '1h': 36e5, '2h': 72e5, '4h': 144e5,
   '6h': 216e5, '8h': 288e5, '12h': 432e5, '1d': 864e5, '3d': 2592e5, '1w': 6048e5, '1M': 2592e6 };
 const NATIVE_TFS = Object.keys(TF_MS);
+// dic-2026: velas de segundos (solo los exchanges que las dan: van en sus tfs, no en la lista comun)
+Object.assign(TF_MS, { '1s': 1e3, '10s': 1e4 });
 
 /* siguiente inicio de vela despues de "t" (ms). Mes: calendario UTC; el resto: suma fija */
 function nextBarStart(t, tf){
@@ -294,7 +296,7 @@ function binanceAdapter(cfg){
     keyOf: m => m && m.e === '24hrMiniTicker' ? m.s : null,
   });
   return {
-    id: cfg.id, name: cfg.name, market: cfg.market, tfs: NATIVE_TFS, maxLimit: cfg.maxLimit,
+    id: cfg.id, name: cfg.name, market: cfg.market, tfs: cfg.market === 'spot' ? ['1s'].concat(NATIVE_TFS) : NATIVE_TFS, maxLimit: cfg.maxLimit, // Binance Futuros no tiene velas de segundos
     fullHistory: true, // Binance entrega todo el historial desde que se listo el par
     /* dic-2026 (C6/C7): la lista sale de exchangeInfo, que trae por cada par su moneda base y de
        cotizacion EXACTAS, su estado (solo TRADING) y su tamano de tick (PRICE_FILTER.tickSize) =

@@ -20,6 +20,7 @@ servidor. **Si cambia el cálculo de un indicador, volver a subir el servidor.**
 - `POST /dibujos {k, rev, lista}` y `POST /alertas {rev, lista}`: guardan. Si otro aparato guardó antes contestan 409 con lo guardado y la página junta los dos.
 - `POST /telegram`: lee el permiso (`aviso_alertas`) y el chat, los dos con la sesión de la persona. `POST /prueba`: un mensaje de prueba.
 - `POST /disparo`: la página (abierta) vio la alerta primero; Telegram sale de una y no se repite.
+- Los espacios de trabajo usan la misma puerta de los dibujos, en la casilla `:ESPACIOS:mios` (una lista con id por espacio; se juntan igual).
 - `POST /compartir {datos}` (con sesión, 40 al día) y `GET /compartido?id=`. Un enlace que nadie abre en un año se borra.
 - `POST /borrar`: borra todo lo de esa persona (lo llama "Eliminar mi cuenta").
 

@@ -7,7 +7,7 @@ const A = window.GPApp; if(!A || A.embed) return;
 const K = 'skc-gp-guia', $ = s => document.querySelector(s), ve = e => { if(!e) return null; const r = e.getBoundingClientRect(); return r.width > 4 && r.height > 4 && r.right > 0 && r.left < innerWidth && r.bottom > 0 && r.top < innerHeight ? r : null; };
 const PASOS = [
   ['#gpSymBtn', 'Busca lo que quieras ver', 'Cripto, acciones, oro, dominancia, CPI… Toca aquí o simplemente empieza a escribir.'],
-  ['#gpTfs', 'Elige la temporalidad', 'De 1 minuto a 1 mes. Con la flechita encuentras más y marcas tus favoritas.'],
+  ['#gpTfs', 'Elige la temporalidad', 'De segundos a 1 mes. Con la flechita encuentras más, marcas tus favoritas o pones la tuya, como 45 minutos.'],
   ['#gpIndBtn', 'Agrega indicadores', 'Más de 40, con buscador. Interés abierto, liquidaciones y funding están en “Futuros y flujo”.'],
   ['#gpTools', 'Dibuja', 'Líneas, Fibonacci y más. Con “Largo” o “Corto” ves tu operación en dólares: cuánto ganas, cuánto pierdes y dónde te liquidan.'],
   ['#gpShot', 'Compártelo', 'Desde la cámara descargas la imagen o creas un enlace con tus dibujos. A la derecha tienes tus listas, alertas y noticias.'],

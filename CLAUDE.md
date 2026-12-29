@@ -427,7 +427,7 @@ mover el mouse sobre una tarjeta (no `"none"`).
   `mercados.js` = Hyperliquid (gratis, sin clave, CORS): cripto (`HL:`), acciones/índices/materias primas/divisas/ETF
   de trade.xyz (`HLX:`) y bonos/TOTAL2/BTCD de Paragon (`HLP:`). Son CONTRATOS PERPETUOS que siguen al activo (24/7,
   volumen propio, máx. 5000 velas): la ficha lo dice; nunca presentarlos como la cotización oficial. Buscador universal
-  (categorías, tipeo con errores, ★ favoritos `state.symFavs`, recientes). `multi.js` = multigráfico 1/2/4 (cada panel
+  (categorías, tipeo con errores, ★ favoritos `state.symFavs`, recientes). `multi.js` = multigráfico de 1 a 9 (cada panel
   extra es un iframe `grafico-pro.html?embed=1&panel=N`, estado `skc-gp-estado-v1@pN`, dibujos `skc-gp-dibujos@pN:<sym>`,
   datos compartidos vía `GPDatos.shared`) + espacios de trabajo (`skc-gp-espacios-v1`; abrir uno COMBINA dibujos, nunca
   borra). `analisis.js` = medir rango y comparar activos. Bar Replay y alertas con reglas (Y/O, al cierre de vela, solo
@@ -457,6 +457,14 @@ mover el mouse sobre una tarjeta (no `"none"`).
   - **Operación en dólares** (caja Largo/Corto) y **Mis operaciones** (`operaciones.js`: las de la Bitácora sobre las velas; solo lee).
   - **Guía de la primera visita** (`guia.js`; otra vez desde Configuración). Los mapas de liquidación sobre las velas esperan a que terminen sus pruebas.
   - Pruebas: `MF=<miniflare 4> BASE=... node scripts/test_cuenta_grafico_pro.js` (68) y `scripts/test_grafico_servidor.mjs` (55); la integral se parte con `ONLY=`.
+- **Seis arreglos cortos (29-dic-2026, pedido de Juan)**; pruebas: `scripts/test_arreglos_grafico_pro.js` (`ONLY=formas,tipos,tiempos,zona,grupos,multi,celular`) y la parte `espacios` de `test_cuenta_grafico_pro.js`:
+  - **18 tipos de gráfico** (`tipos.js`: lista, íconos, cuentas y dibujo propio). Renko, rango, ruptura de línea, Kagi y punto y figura son "formas": `srcBars` = las velas DE VERDAD, `bars` = lo que se ve. Alertas, medidas y
+    replay usan `srcBars` (`GPApp.reales`), nunca los bloques. La última pieza (`vivo`) es el precio de ahora; lo ya formado no se repinta. Ajustes en `state.shape` (el precio fijo es por activo).
+  - **Segundos**: solo donde el exchange los da EN VIVO: Binance Spot y OKX desde 1s; Gate desde 10s (su WebSocket rechaza 1s aunque su REST los dé). Los demás no los ofrecen y la página lo dice. Tiempos a la medida
+    desde el menú o escribiendo el número sobre el gráfico (empieza por número = tiempo; si le siguen letras de una moneda, pasa al buscador). La semana se escribe "1Sem" para no confundirla con 1s.
+  - **Zona horaria** (`zona.js`, `GPZona`; botón en la esquina de abajo): por defecto la del aparato. Toda hora de Gráfico Pro sale de ahí, no de `Date` directo; las velas de 1 día o más muestran solo su fecha (UTC, como los exchanges).
+  - **Grupos de indicadores** (`grupos.js`, `state.indSets`) y **espacios de trabajo en la cuenta** (casilla `:ESPACIOS:mios` de `cuenta.js`; sin sesión quedan en el navegador).
+  - **Hasta 9 gráficos** (`LAYS` en `multi.js`): se abren de a 3; en recuadros chicos (`html.gp-mini`) queda una sola fila con moneda, tiempo e indicadores. En celular siempre 2.
 - **Preferencias en la cuenta**: con sesión iniciada, el estado se sube a la tabla
   `user_grafico_pro` (`scripts/sql/create_user_grafico_pro.sql`, Juan la corre una vez en Supabase).
   Sin la tabla o sin sesión, todo sigue guardándose solo en el navegador. La tabla YA existe en la base real

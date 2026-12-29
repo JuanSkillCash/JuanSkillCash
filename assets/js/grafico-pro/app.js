@@ -85,12 +85,12 @@ const $ = s => document.querySelector(s);
 const STORE = 'skc-gp-estado-v1';
 /* MULTIGRAFICO (dic-2026): cada panel extra es esta misma pagina dentro de un iframe (?embed=1&panel=N).
    Lo de cada grafico (PANEL_KEYS) se guarda por panel: el panel 1 en STORE (es el grafico normal de 1 panel) y los
-   paneles 2-4 en STORE@pN. Listas, tema y favoritos son comunes y los administra la pagina principal. */
+   paneles 2-9 en STORE@pN. Listas, tema y favoritos son comunes y los administra la pagina principal. */
 const QS0 = new URLSearchParams(location.search);
 const EMBED = QS0.get('embed') === '1' && window.parent !== window;
-const PANEL = EMBED ? Math.max(1, Math.min(4, Math.round(+QS0.get('panel') || 1))) : 0;
-const PANEL_KEYS = ['symbol', 'tf', 'type', 'scale', 'indicators', 'chartStyle', 'scaleOpts', 'compare'];
-const EMBED_SHARED = ['indFavs', 'indRecent', 'toolFavs', 'favTfs', 'symFavs', 'magnet', 'keepDrawing', 'posCfg'];
+const PANEL = EMBED ? Math.max(1, Math.min(9, Math.round(+QS0.get('panel') || 1))) : 0;
+const PANEL_KEYS = ['symbol', 'tf', 'type', 'scale', 'indicators', 'chartStyle', 'scaleOpts', 'compare', 'shape'];
+const EMBED_SHARED = ['indFavs', 'indRecent', 'toolFavs', 'favTfs', 'symFavs', 'magnet', 'keepDrawing', 'posCfg', 'tz', 'myTfs', 'indSets'];
 const slotKey = n => n > 1 ? STORE + '@p' + n : STORE;
 const readJSON = k => { try { return JSON.parse(localStorage.getItem(k) || '{}') || {}; } catch(e){ return {}; } };
 const pickKeys = (o, keys) => { const r = {}; keys.forEach(k => { if(o && o[k] !== undefined) r[k] = o[k]; }); return r; };
@@ -141,7 +141,7 @@ state.watchlist = activeList().symbols;
 /* lo que viaja a la cuenta (ver el final del archivo). state._t = hora del ultimo cambio de ESTO: cambiar de par
    o de temporalidad tambien guarda, pero no debe contar como "ajuste nuevo" (si no, el aparato que abre el grafico
    siempre parecia el mas reciente y pisaba en la cuenta los ajustes hechos en otro aparato) */
-const SYNC_KEYS = ['indicators', 'lists', 'activeList', 'favTfs', 'type', 'scale', 'chartStyle', 'scaleOpts', 'toolFavs', 'theme', 'indFavs', 'symFavs', 'posCfg'];
+const SYNC_KEYS = ['indicators', 'lists', 'activeList', 'favTfs', 'type', 'scale', 'chartStyle', 'scaleOpts', 'toolFavs', 'theme', 'indFavs', 'symFavs', 'posCfg', 'shape', 'tz', 'myTfs', 'indSets'];
 const syncSig = s => JSON.stringify(SYNC_KEYS.map(k => s[k]));
 let lastSyncSig = null;
 function saveState(){
@@ -169,6 +169,16 @@ function saveState(){
 /* tema (azul por defecto) y favoritos de la biblioteca de indicadores */
 if(!THEMES[state.theme]) state.theme = 'azul';
 if(!Array.isArray(state.indFavs)) state.indFavs = [];
+/* dic-2026: tipos de grafico (tipos.js), zona horaria (zona.js), tiempos a la medida y grupos de indicadores */
+const TIPOS = window.GPTipos, ZONA = window.GPZona;
+function saneaNuevo(){
+  if(!TIPOS.valido(state.type)) state.type = 'candles';
+  if(!state.shape || typeof state.shape !== 'object') state.shape = {};
+  if(!Array.isArray(state.myTfs)) state.myTfs = [];
+  if(!Array.isArray(state.indSets)) state.indSets = [];
+  if(!ZONA.valida(state.tz)) state.tz = 'local';
+}
+saneaNuevo(); ZONA.pon(state.tz);
 syncChartDefs();
 /* opciones de la escala de precio (menu de clic derecho sobre los precios, como TradingView) */
 state.scaleOpts = Object.assign({ invert: false, onlyMain: false, left: false, lastLabel: true, lastLine: true, indLabels: true }, state.scaleOpts || {});
@@ -178,7 +188,7 @@ const scaleSide = () => state.scaleOpts.left ? 'left' : 'right';
 (function(){
   const q = new URLSearchParams(location.search);
   if(parseSymbolId(q.get('s'))) state.symbol = q.get('s');
-  if(q.get('tf') && parseTf(q.get('tf'))) state.tf = q.get('tf');
+  { const t = q.get('tf'); if(t && (parseTf(t) || /^[1-9]\d?s$/.test(t))) state.tf = t; } // los segundos dependen del exchange: loadSymbol lo comprueba
 })();
 
 /* nombres amigables de los activos que no son cripto (Bitunix tiene perpetuos de oro, indices...) */
@@ -220,7 +230,7 @@ function shortLabel(id){
 
 /* ------------------------------ temporalidades ------------------------------ */
 const TF_LABEL = { '1m': '1m', '3m': '3m', '5m': '5m', '15m': '15m', '30m': '30m', '1h': '1H', '2h': '2H', '4h': '4H', '6h': '6H',
-  '8h': '8H', '12h': '12H', '1d': '1D', '3d': '3D', '1w': '1S', '1M': '1M' };
+  '8h': '8H', '12h': '12H', '1d': '1D', '3d': '3D', '1w': '1Sem', '1M': '1M' };
 /* temporalidad personalizada (ej. 7m, 10h, 2d): se arma juntando velas de la nativa mas grande que
    la divida exacto. Devuelve {tf, ms, base, factor} o null */
 /* D5: exchanges cuya vela semanal NATIVA no empieza el lunes (se detecta al cargarla): ahi la semana se
@@ -234,17 +244,34 @@ function parseTf(tf, adapter, sym){
   let ms;
   if(TF_MS[tf]) ms = TF_MS[tf]; // nativa en otros exchanges pero no en este (ej. 8H en Bybit): se arma juntando velas
   else {
-    const m = /^(\d{1,3})([mhdw])$/.exec(tf || '');
+    const m = /^(\d{1,3})([smhdw])$/.exec(tf || '');
     if(!m) return null;
-    ms = +m[1] * { m: 6e4, h: 36e5, d: 864e5, w: 6048e5 }[m[2]];
+    ms = +m[1] * { s: 1e3, m: 6e4, h: 36e5, d: 864e5, w: 6048e5 }[m[2]];
   }
   if(tf === '1M') return tfs.includes('1d') ? { tf, ms: TF_MS['1M'], base: '1d', factor: 31, monthly: true } : null;
-  if(ms < 6e4 || ms > 6048e5 * 8) return null;
+  if(ms < 1e3 || ms > 6048e5 * 8) return null;
   const base = tfs.filter(t => t !== '1M' && t !== '1w' && t !== '3d' && ms % TF_MS[t] === 0).sort((a, b) => TF_MS[b] - TF_MS[a])[0];
   if(!base) return null;
   return { tf, ms, base, factor: ms / TF_MS[base] };
 }
-function tfLabel(tf){ return TF_LABEL[tf] || tf.replace(/h$/, 'H').replace(/d$/, 'D').replace(/w$/, 'S'); }
+function tfLabel(tf){ return TF_LABEL[tf] || tf.replace(/h$/, 'H').replace(/d$/, 'D').replace(/w$/, 'Sem'); }
+/* dic-2026: velas de segundos. Solo donde el exchange las da de verdad (Binance Spot y OKX desde 1 s; Gate, 10 y 30 s) */
+const SEG_TFS = ['1s', '5s', '10s', '15s', '30s', '45s'];
+const tfMsOf = t => TF_MS[t] || (m => m ? +m[1] * { s: 1e3, m: 6e4, h: 36e5, d: 864e5, w: 6048e5 }[m[2]] : 0)(/^(\d{1,3})([smhdw])$/.exec(t || ''));
+const byMs = (a, b) => tfMsOf(a) - tfMsOf(b);
+const TF_U = { s: ['segundo', 'segundos'], m: ['minuto', 'minutos'], h: ['hora', 'horas'], d: ['día', 'días'], w: ['semana', 'semanas'], M: ['mes', 'meses'] };
+function tfNombre(t){ const m = /^(\d+)([smhdwM])$/.exec(t || ''); return m ? m[1] + ' ' + TF_U[m[2]][+m[1] === 1 ? 0 : 1] : t; }
+/* lo que escribe la persona ("7", "45 min", "2h", "30s", "3 dias", "2 sem") -> '7m', '45m', '2h'... o null */
+function leeTf(x, unidad){
+  x = String(x || '').trim(); if(/^1\s*(M|mes)$/.test(x)) return '1M';
+  const m = /^(\d{1,4})\s*([a-zñáéíóú]*)\.?$/i.exec(x); if(!m) return null;
+  const u = m[2].toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''), n = +m[1]; if(!n) return null;
+  const k = !u ? unidad || 'm' : /^(s|se|seg|segs|segundos?)$/.test(u) ? 's' : /^(m|mi|min|mins|minutos?)$/.test(u) ? 'm' : /^(h|ho|hr|hrs|horas?)$/.test(u) ? 'h' : /^(d|di|dias?)$/.test(u) ? 'd' : /^(w|sem|sems|semanas?)$/.test(u) ? 'w' : null;
+  if(!k) return null;
+  const ms = n * { s: 1e3, m: 6e4, h: 36e5, d: 864e5, w: 6048e5 }[k]; if(ms > 6048e5 * 8) return null;
+  for(const [q, d] of [['w', 6048e5], ['d', 864e5], ['h', 36e5], ['m', 6e4], ['s', 1e3]]) if(ms % d === 0 && ms / d < 1000) return ms / d + q;
+  return null;
+}
 /* inicio del grupo (seg) de una vela: meses de calendario UTC para 1M, si no tramos fijos.
    D5 (dic-2026): las semanas (1S, 2S...) empiezan el LUNES 00:00 UTC, como TradingView en cripto. Sin
    esto quedaban alineadas al 1-ene-1970, que fue jueves. */
@@ -262,7 +289,34 @@ function aggComplete(list, ms, keepFirst){
   if(!keepFirst && out.length > 1 && list.length && out[0].time < list[0].time) out.shift();
   return out;
 }
-function buildBars(){ return tfInfo.factor > 1 ? aggComplete(baseBars, tfInfo.ms, historyEnd === 'market') : baseBars.slice(); }
+function buildBars(){ srcBars = tfInfo.factor > 1 ? aggComplete(baseBars, tfInfo.ms, historyEnd === 'market') : baseBars.slice(); return esForma() ? arma() : srcBars; }
+/* Renko, barras de rango, ruptura de linea, Kagi y punto y figura (tipos.js). El tamano automatico se calcula una vez por carga, para que
+   los bloques no cambien de alto mientras uno mira */
+const esForma = () => TIPOS.esForma(state.type);
+let caja = null; // { k, v: tamano, subio }
+function formaCfg(tipo){
+  const d = TIPOS.DEFS[tipo], g = (state.shape || {})[tipo] || {}, o = {}; d.params.forEach(pp => { o[pp.key] = g[pp.key] != null && pp.key !== 'fix' ? g[pp.key] : pp.def; });
+  const f = g.fix && typeof g.fix === 'object' ? +g.fix[state.symbol] : 0; o.fix = f > 0 ? f : 0; if(o.m === 'fix' && !o.fix) o.m = 'atr'; // el precio fijo es de cada activo
+  return o;
+}
+function arma(){
+  if(!srcBars.length) return [];
+  const o = formaCfg(state.type), k = [state.symbol, tfInfo.tf, state.type, JSON.stringify(o)].join('|');
+  if(!caja || caja.k !== k) caja = Object.assign({ k }, state.type === 'lb' ? { v: 0 } : TIPOS.tamano(state.type, srcBars, o, priceFormat().minMove));
+  let out = TIPOS.arma(state.type, srcBars, caja.v, o);
+  if(out.length > 24000){ caja = Object.assign({ k }, TIPOS.tamano(state.type, srcBars, o, priceFormat().minMove)); out = TIPOS.arma(state.type, srcBars, caja.v, o); } // con mucho historial cargado el tamano se quedo corto
+  return out;
+}
+const formaTxt = () => state.type === 'lb' ? 'Ruptura de ' + formaCfg('lb').n + ' líneas' : TIPOS.nombre(state.type) + (caja && caja.v ? ' ' + fmt(caja.v) : '');
+/* las VELAS de verdad y los indicadores calculados con ellas, aunque en pantalla haya bloques: las alertas y las medidas usan esto */
+let realMemo = {};
+function realOut(id){
+  if(!esForma()) return lastIndValues[id] || null;
+  const ind = state.indicators.find(i => i.id === id), def = ind && DEFS[ind.type]; if(!def || !def.calc || !srcBars.length) return null;
+  const p = indicatorParams(ind), u = srcBars[srcBars.length - 1], k = [state.symbol, state.tf, srcBars.length, u.time, JSON.stringify(p)].join('|');
+  if(!realMemo[id] || realMemo[id].k !== k) realMemo[id] = { k, out: hideUnstable(def, p, def.calc(srcBars, p, indCtx), srcBars) };
+  return realMemo[id].out;
+}
 function aggregate(baseBars, ms){
   const out = [];
   for(const b of baseBars){
@@ -315,29 +369,32 @@ function fmtIndic(v){
 /* ------------------------------ el grafico ------------------------------ */
 const container = $('#gpChart');
 const pad = n => String(n).padStart(2, '0');
-const chart = LW.createChart(container, {
+ZONA.diario = () => !!tfInfo && tfInfo.ms >= 864e5;
+let tfInfo = null; // temporalidad abierta (se llena mas abajo)
+const ejeTiempo = ZONA.Escala(LW);
+const chart = LW.createChartEx(container, ejeTiempo, {
   autoSize: true,
   layout: { background: { type: 'solid', color: chartStyle().bg }, textColor: themeOf().ui.text, fontFamily: "'Space Grotesk', sans-serif",
     attributionLogo: true, panes: { separatorColor: themeOf().ui.sep, separatorHoverColor: themeOf().ui.sepHover, enableResize: true } },
   grid: { vertLines: { color: chartStyle().gridColor }, horzLines: { color: chartStyle().gridColor } },
   rightPriceScale: { borderColor: themeOf().ui.border, scaleMargins: { top: 0.08, bottom: 0.08 } },
   timeScale: { borderColor: themeOf().ui.border, rightOffset: 8, barSpacing: 8, timeVisible: true, secondsVisible: false,
-    tickMarkFormatter: (t, type) => {
-      const d = new Date(t * 1000);
-      if(type === 0) return String(d.getFullYear());
-      if(type === 1) return d.toLocaleDateString('es', { month: 'short' });
-      if(type === 2) return d.getDate() + ' ' + d.toLocaleDateString('es', { month: 'short' });
-      return pad(d.getHours()) + ':' + pad(d.getMinutes());
+    tickMarkFormatter: (t, type) => { // en la zona elegida (zona.js)
+      const d = ZONA.fecha(t), mes = () => d.toLocaleDateString('es', { month: 'short', timeZone: 'UTC' });
+      if(type === 0) return String(d.getUTCFullYear());
+      if(type === 1) return mes();
+      if(type === 2) return d.getUTCDate() + ' ' + mes();
+      return ZONA.hm(t, type === 4);
     } },
   // sin priceFormatter comun: cada serie trae el suyo (precio con fmt, dinero grande con fmtVol...)
-  localization: { locale: 'es',
-    timeFormatter: t => { const d = new Date(t * 1000); return d.toLocaleDateString('es', { day: '2-digit', month: 'short', year: '2-digit' }) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes()); } },
+  localization: { locale: 'es', dateFormat: "dd MMM 'yy", timeFormatter: t => ZONA.texto(t, !!tfInfo && tfInfo.ms < 6e4) },
   crosshair: { mode: LW.CrosshairMode.Normal, vertLine: { color: themeOf().ui.cross, labelBackgroundColor: themeOf().ui.crossLbl }, horzLine: { color: themeOf().ui.cross, labelBackgroundColor: themeOf().ui.crossLbl } },
   kineticScroll: { touch: true, mouse: false },
 });
 
 let bars = [];          // velas mostradas (ya agrupadas si la temporalidad es personalizada)
 let baseBars = [];      // velas nativas de donde salen (= bars si es nativa)
+let srcBars = [];       // velas de la temporalidad. En un grafico normal ES bars; en Renko, rango, Kagi... bars son las piezas armadas con ellas
 let mainSeries = null;
 let volSeries = null;
 let indSeries = [];     // [{ind, def, plots:{key: series}, pane}]
@@ -351,7 +408,7 @@ let loadingOlder = false, noMoreHistory = false;
 let historyEnd = null;
 function endHistory(kind){ noMoreHistory = true; historyEnd = kind; }
 let symInfo = null;     // {id, ex, sym, adapter, meta}
-let tfInfo = parseTf(state.tf) || parseTf('1h');
+tfInfo = parseTf(state.tf) || parseTf('1h');
 
 function heikinAshi(src){
   const out = [];
@@ -365,9 +422,16 @@ function heikinAshi(src){
 }
 function seriesData(){
   switch(state.type){
-    case 'line': case 'area': return bars.map(b => ({ time: b.time, value: b.close }));
+    case 'line': case 'area': case 'linemark': case 'step': case 'baseline': return bars.map(b => ({ time: b.time, value: b.close }));
     case 'ha': return heikinAshi(bars);
     case 'hollow': return bars.map(b => ({ time: b.time, open: b.open, high: b.high, low: b.low, close: b.close }));
+    case 'hlc': return bars.slice();
+    case 'columns': case 'volcandles': case 'hl': case 'kagi': case 'pnf': { const cs = chartStyle(), col = state.type === 'columns';
+      return bars.map((b, i, arr) => { const u = esForma() ? b.up : cs.prevClose ? b.close >= (i > 0 ? arr[i - 1].close : b.open) : b.close >= b.open, color = u ? cs.upBody : cs.dnBody;
+        return col ? { time: b.time, value: b.close, color } : Object.assign({}, b, { color: b.vivo ? TIPOS.alfa(color, 0.6) : color }); }); }
+    case 'renko': case 'range': case 'lb': { const cs = chartStyle();
+      return bars.map(b => { const c = b.up ? cs.upBody : cs.dnBody, w = b.up ? cs.upWick : cs.dnWick;
+        return { time: b.time, open: b.open, high: b.high, low: b.low, close: b.close, color: b.vivo ? TIPOS.alfa(c, 0.35) : c, borderColor: b.vivo ? TIPOS.alfa(c, 0.7) : c, wickColor: b.vivo ? TIPOS.alfa(w, 0.7) : w }; }); }
     default: { const cs = chartStyle();
       return bars.map((b, i, arr) => { const u = cs.prevClose ? b.close >= (i > 0 ? arr[i - 1].close : b.open) : b.close >= b.open;
         return { time: b.time, open: b.open, high: b.high, low: b.low, close: b.close,
@@ -406,14 +470,30 @@ function createMainSeries(){
   const common = { priceFormat: pf, priceLineVisible: so.lastLine, lastValueVisible: so.lastLabel, priceScaleId: scaleSide() };
   if(state.type === 'line') mainSeries = chart.addSeries(LW.LineSeries, { ...common, color: '#5b8def', lineWidth: 2 }, 0);
   else if(state.type === 'area') mainSeries = chart.addSeries(LW.AreaSeries, { ...common, lineColor: '#5b8def', topColor: '#5b8def55', bottomColor: '#5b8def05', lineWidth: 2 }, 0);
+  else if(state.type === 'linemark') mainSeries = chart.addSeries(LW.LineSeries, { ...common, color: '#5b8def', lineWidth: 2, pointMarkersVisible: true, pointMarkersRadius: 3 }, 0);
+  else if(state.type === 'step') mainSeries = chart.addSeries(LW.LineSeries, { ...common, color: '#5b8def', lineWidth: 2, lineType: 1 }, 0);
+  else if(state.type === 'baseline') mainSeries = chart.addSeries(LW.BaselineSeries, { ...common, baseValue: { type: 'price', price: 0 }, lineWidth: 2, topLineColor: '#26a69a', topFillColor1: '#26a69a55', topFillColor2: '#26a69a08', bottomLineColor: '#ef5350', bottomFillColor1: '#ef535008', bottomFillColor2: '#ef535055' }, 0);
+  else if(state.type === 'columns') mainSeries = chart.addSeries(LW.HistogramSeries, { ...common, color: CANDLE_UP, autoscaleInfoProvider: () => { // sin arrancar en 0: se ve lo que se mueve
+    const r = chart.timeScale().getVisibleLogicalRange(); if(!r || !bars.length) return null; let lo = Infinity, hi = -Infinity;
+    for(let i = Math.max(0, Math.floor(r.from)), n = Math.min(bars.length - 1, Math.ceil(r.to)); i <= n; i++){ lo = Math.min(lo, bars[i].close); hi = Math.max(hi, bars[i].close); }
+    return hi >= lo ? { priceRange: { minValue: lo - (hi - lo) * 0.15, maxValue: hi } } : null; } }, 0);
+  else if(TIPOS.propio(state.type)){ const cs = chartStyle(); mainSeries = chart.addCustomSeries(TIPOS.vista(state.type), { ...common, color: '#5b8def', up: cs.upBody, dn: cs.dnBody }, 0); }
   else if(state.type === 'bars') mainSeries = chart.addSeries(LW.BarSeries, { ...common, upColor: CANDLE_UP, downColor: CANDLE_DN }, 0);
   else mainSeries = chart.addSeries(LW.CandlestickSeries, { ...common, upColor: state.type === 'hollow' ? 'rgba(0,0,0,0)' : CANDLE_UP, downColor: CANDLE_DN,
     borderUpColor: CANDLE_UP, borderDownColor: CANDLE_DN, wickUpColor: CANDLE_UP, wickDownColor: CANDLE_DN }, 0);
+  try { mainSeries.setSeriesOrder(0); } catch(e){} // el precio va debajo de los indicadores (las columnas los tapaban)
   mainSeries.priceScale().applyOptions({ mode: SCALE_MODE[state.scale] || 0, invertScale: !!so.invert });
   if(window.gpDraw) window.gpDraw.setSeries(mainSeries);
   if(typeof attachVolumeProfiles === 'function' && vpPrims.length) attachVolumeProfiles();
   alertLineObjs = []; paintAlertLines();
   return mainSeries;
+}
+/* linea base: a la mitad de lo que se ve, como en otras plataformas; se acomoda al mover el grafico */
+let baseRaf = 0;
+function ajustaBase(){
+  if(state.type !== 'baseline' || baseRaf) return;
+  baseRaf = requestAnimationFrame(() => { baseRaf = 0; if(state.type !== 'baseline' || !mainSeries || !bars.length) return;
+    try { const p = mainSeries.coordinateToPrice(chart.panes()[0].getHeight() / 2), a = mainSeries.options().baseValue.price; if(p != null && isFinite(p) && Math.abs(p - a) > Math.abs(p) * 1e-7) mainSeries.applyOptions({ baseValue: { type: 'price', price: p } }); } catch(e){} });
 }
 /* lineas punteadas de las alertas de precio activas del par abierto (las maneja panel.js) */
 let alertLineData = [], alertLineObjs = [];
@@ -442,9 +522,9 @@ const valOf = (x, p) => typeof x === 'function' ? x(p) : x;
 const plotsOf = (def, p) => (typeof def.plots === 'function' ? def.plots(p) : def.plots) || [];
 /* ---- ajustes COMUNES a todos los indicadores (dic-2026, como TradingView):
    ind.style = { plots: { <clave>: { on, color, op, width, dash } }, out: { prec, scale, vals, args } }
-   ind.vis   = { min|hour|day|week|month: { on, from, to } }  (pestana Visibilidad)
+   ind.vis   = { sec|min|hour|day|week|month: { on, from, to } }  (pestana Visibilidad)
    Se guardan con el resto del estado (por navegador y, con sesion iniciada, en la cuenta). ---- */
-const VIS_CATS = [['min', 'Minutos', 59], ['hour', 'Horas', 24], ['day', 'Días', 366], ['week', 'Semanas', 52], ['month', 'Meses', 12]];
+const VIS_CATS = [['sec', 'Segundos', 59], ['min', 'Minutos', 59], ['hour', 'Horas', 24], ['day', 'Días', 366], ['week', 'Semanas', 52], ['month', 'Meses', 12]];
 function visOf(ind){
   const v = (ind && ind.vis) || {}, out = {};
   VIS_CATS.forEach(([k, , max]) => { const x = v[k] || {}; out[k] = { on: x.on !== false, from: +x.from || 1, to: +x.to || max }; });
@@ -456,7 +536,8 @@ function tfCategory(){
   if(ms >= 6048e5) return ['week', ms / 6048e5];
   if(ms >= 864e5) return ['day', ms / 864e5];
   if(ms >= 36e5) return ['hour', ms / 36e5];
-  return ['min', ms / 6e4];
+  if(ms >= 6e4) return ['min', ms / 6e4];
+  return ['sec', ms / 1e3];
 }
 const tfVisible = (def, p, ind) => {
   if(def && def.visibleOn && !def.visibleOn(p, tfInfo ? tfInfo.ms : 36e5)) return false;
@@ -546,7 +627,7 @@ function htfBars(tf, warm){
   if(!c.bars || !c.bars.length) return null;
   if(replay) return replayHtf(c); // Bar Replay: nada del futuro
   // la vela mayor que esta en curso se actualiza con el precio en vivo del grafico
-  const lb = bars[bars.length - 1], h = c.bars, last = h[h.length - 1];
+  const lb = srcBars[srcBars.length - 1], h = c.bars, last = h[h.length - 1];
   if(lb.time >= last.time + c.ms){
     const t0 = last.time + Math.floor((lb.time - last.time) * 1000 / c.ms) * c.ms / 1000;
     h.push({ time: t0, open: lb.close, high: lb.close, low: lb.close, close: lb.close, volume: 0 });
@@ -1020,16 +1101,16 @@ let lastIndValues = {};
 const WARM_CAP = 4000; // tope de velas extra que se piden por calentamiento
 function warmOf(def, p){ try { return def.warmup ? Math.max(0, Math.ceil(def.warmup(p))) : 0; } catch(e){ return 0; } }
 function historyComplete(){ return historyEnd === 'market' && !!symInfo && !symInfo.adapter.historyLimit; }
-function stableIndex(def, p){
+function stableIndex(def, p, B){
   if(historyComplete()) return 0;
   let i = warmOf(def, p);
-  if(def.stableFrom) i = Math.max(i, def.stableFrom(bars, p) || 0);
+  if(def.stableFrom) i = Math.max(i, def.stableFrom(B || bars, p) || 0);
   return i;
 }
-function hideUnstable(def, p, out){
-  const si = stableIndex(def, p);
+function hideUnstable(def, p, out, B){
+  B = B || bars; const si = stableIndex(def, p, B);
   if(!si || !out) return out;
-  const cut = si < bars.length ? bars[si].time : Infinity;
+  const cut = si < B.length ? B[si].time : Infinity;
   Object.keys(out).forEach(k => {
     const v = out[k];
     if(k === '_raw' && v && typeof v === 'object') Object.keys(v).forEach(r => { if(Array.isArray(v[r])) v[r] = v[r].map((x, i) => i < si ? null : x); });
@@ -1044,9 +1125,12 @@ function warmNeed(){
   return Math.min(WARM_CAP, w);
 }
 let fillingToken = null;
+/* un bloque junta varias velas: con Renko y parecidos se sigue bajando historial hasta que los indicadores tengan bloques suficientes */
+const faltaBloques = () => esForma() && bars.length < warmNeed() + 150 && baseBars.length < (pageOf(symInfo.adapter, Date.now()) >= 500 ? 12000 : 4000);
+const faltaHistoria = () => baseBars.length < initialCount() || faltaBloques();
 function ensureWarmHistory(){
   if(!symInfo || !baseBars.length || noMoreHistory || fillingToken === loadToken) return;
-  if(baseBars.length < initialCount()) fillHistory(loadToken);
+  if(faltaHistoria()) fillHistory(loadToken);
 }
 function updateIndicatorData(full){
   if(volSeries){
@@ -1178,7 +1262,7 @@ function indLegendRow(s){
 function renderLegend(){
   if(!symInfo) return;
   const b = barAt(hoverTime);
-  let html = '<div class="gp-lg-top"><b>' + escapeHtml(shortLabel(symInfo.id)) + '</b><span class="gp-lg-dim">' + tfLabel(state.tf) + '</span><span class="gp-lg-dim">' + EX_LABEL[symInfo.ex] + '</span></div>';
+  let html = '<div class="gp-lg-top"><b>' + escapeHtml(shortLabel(symInfo.id)) + '</b><span class="gp-lg-dim">' + tfLabel(state.tf) + '</span><span class="gp-lg-dim">' + EX_LABEL[symInfo.ex] + '</span>' + (esForma() && caja ? '<button type="button" class="gp-lg-forma" data-act="forma" title="Tamaño y ajustes de ' + TIPOS.nombre(state.type) + '">' + formaTxt() + '</button>' : '') + '</div>';
   const volInd = state.indicators.find(i => i.type === 'vol');
   if(b){
     // como TradingView: cambio contra el cierre de la vela anterior, con el color de la vela
@@ -1227,6 +1311,7 @@ function onLegendClick(e){
     try { localStorage.setItem(LG_FOLD_KEY, lgFoldPref); } catch(e2){}
     renderLegend(); return;
   }
+  if(btn && btn.dataset.act === 'forma'){ openFormaSettings(); return; }
   if(!btn){ // tactil: tocar la fila muestra u oculta sus botones
     const r = e.target.closest('.gp-lg-row[data-ind]');
     if(r && LG_TOUCH.matches){ lgOpen = lgOpen === r.dataset.ind ? null : r.dataset.ind; renderLegend(); }
@@ -1286,10 +1371,13 @@ async function fetchBack(adapter, sym, tf, endMs, count){
   const seen = new Set();
   return out.filter(b => !seen.has(b.time) && seen.add(b.time));
 }
+/* velas de segundos: una de 30 s junta 30 de 1 s. Los exchanges que dan pocas por pedido (OKX: 100) se cargan de a menos */
+const topeSeg = () => symInfo && pageOf(symInfo.adapter, Date.now()) <= 100 ? 4000 : 7000;
 function initialCount(info){
   info = info || tfInfo;
   // ~300 velas en pantalla + el calentamiento de los indicadores (C3), en velas nativas
-  return Math.min(3000 + WARM_CAP, Math.max(400, 500 * info.factor, (warmNeed() + 300) * info.factor));
+  const n = Math.max(400, 500 * info.factor, (warmNeed() + 300) * info.factor, esForma() ? Math.min(3000, 2500 * info.factor) : 0); // un bloque de Renko junta varias velas
+  return Math.min(info.ms < 6e4 ? topeSeg() : 3000 + WARM_CAP, n);
 }
 /* dic-2026, velocidad: (1) se pinta apenas llega la PRIMERA pagina de velas y el resto del historial
    se completa por detras; (2) las velas ya vistas se guardan en memoria por simbolo|temporalidad,
@@ -1397,9 +1485,12 @@ async function loadSymbol(){
   clearTimeout(liveTimer); liveTimer = null; pendingLive = null;
   const parsed = parseSymbolId(state.symbol) || parseSymbolId(DEFAULT_STATE.symbol);
   state.symbol = parsed.id;
-  tfInfo = parseTf(state.tf, parsed.adapter, parsed.sym) || parseTf('1h', parsed.adapter, parsed.sym) || parseTf('1d', parsed.adapter, parsed.sym);
+  const enSeg = tfMsOf(state.tf) < 6e4 && state.tf !== '1M';
+  tfInfo = parseTf(state.tf, parsed.adapter, parsed.sym) || (enSeg && parseTf('1m', parsed.adapter, parsed.sym)) || parseTf('1h', parsed.adapter, parsed.sym) || parseTf('1d', parsed.adapter, parsed.sym);
+  if(enSeg && tfInfo.ms >= 6e4) toast((EX_LABEL[parsed.ex] || 'Este exchange') + ' no da velas de ' + tfNombre(state.tf) + ': se muestra en ' + tfLabel(tfInfo.tf) + '. Las tienen Binance (spot) y OKX; Gate, de 10 y 30 segundos.', 5500);
+  chart.applyOptions({ timeScale: { secondsVisible: tfInfo.ms < 6e4 } }); caja = null;
   // datos que solo existen por dia (TOTAL3, CPI, PMI...): una temporalidad menor pasa a 1D y se avisa
-  if(tfInfo.tf !== state.tf && TF_MS[state.tf] < TF_MS['1d'] && tfInfo.tf === '1d') toast('Este gráfico solo tiene datos diarios: se muestra en 1D (también sirven 1S y 1M).', 4500);
+  if(tfInfo.tf !== state.tf && TF_MS[state.tf] < TF_MS['1d'] && tfInfo.tf === '1d') toast('Este gráfico solo tiene datos diarios: se muestra en 1D (también sirven 1Sem y 1M).', 4500);
   state.tf = tfInfo.tf;
   saveState();
   if(!EMBED && !VISITA) history.replaceState(null, '', location.pathname + '?s=' + encodeURIComponent(state.symbol) + '&tf=' + encodeURIComponent(state.tf));
@@ -1428,15 +1519,15 @@ async function loadSymbol(){
     }
     baseBars = nb; loadedKey = key;
     clearTimeout(lento); showOverlay(null); yaPinto(); RAP.listo();
-    bars = buildBars();
     precExact = !!(symInfo.meta && isFinite(symInfo.meta.prec));
-    prec = precExact ? Math.max(0, symInfo.meta.prec) : precGuess(bars[bars.length - 1].close);
+    prec = precExact ? Math.max(0, symInfo.meta.prec) : precGuess(nb[nb.length - 1].close);
+    bars = buildBars();
     createMainSeries();
     mainSeries.setData(seriesData());
     rebuildIndicators();
     if(window.gpDraw) window.gpDraw.setDrawings(loadDrawings());
     if(window.GPPanel) window.GPPanel.onSymbol();
-    chart.timeScale().setVisibleLogicalRange({ from: Math.max(0, bars.length - 150), to: bars.length + 8 });
+    verFinal();
     autoScaleAll(); // otra temporalidad u otro par: el grafico queda ajustado a la pantalla (como tocar la A)
     requestAnimationFrame(() => requestAnimationFrame(placeScaleBtns));
   };
@@ -1486,6 +1577,8 @@ async function loadSymbol(){
   }
   renderLegend();
 }
+const VENTANA = { pnf: 60, kagi: 80, renko: 110, lb: 110 };
+const verFinal = () => { const n = VENTANA[state.type] || 150; chart.timeScale().setVisibleLogicalRange({ from: Math.max(bars.length < n ? bars.length - n : 0, bars.length - n), to: bars.length + (n < 100 ? 5 : 8) }); };
 /* completa el historial inicial por detras, sin bloquear el grafico */
 async function fillHistory(token){
   if(fillingToken === token) return;
@@ -1494,7 +1587,7 @@ async function fillHistory(token){
 }
 async function fillHistoryRun(token){
   const want = initialCount();
-  for(let i = 0; i < 16 && token === loadToken && !noMoreHistory && baseBars.length < want; i++){
+  for(let i = 0; i < 16 && token === loadToken && !noMoreHistory && (baseBars.length < want || faltaBloques()); i++){
     await window.GPDatos.sleep(250);
     if(token !== loadToken) return;
     if(loadingOlder){ i--; continue; }
@@ -1502,7 +1595,7 @@ async function fillHistoryRun(token){
       await window.GPDatos.sleep(Math.max(0, historyRetryAt - Date.now()) + 50);
       if(token !== loadToken || loadingOlder) { i--; continue; }
     }
-    await loadOlder(want - baseBars.length);
+    await loadOlder(baseBars.length < want ? want - baseBars.length : 2000);
   }
 }
 
@@ -1564,24 +1657,29 @@ function applyLive(){
   // C1: llego una vela que no es la siguiente (se saltaron velas: socket caido, pestana dormida...)
   // R4: en exchanges que NO publican velas sin operaciones (Coinbase) un salto es normal: se revisa como mucho cada 5 min
   if(last && bar.time > last.time && bar.time * 1000 > nextBarStart(last.time * 1000, tfInfo.base)){
-    if(!symInfo.adapter.sparse || Date.now() - lastSparseCheck > 300000){ lastSparseCheck = Date.now(); scheduleResync('hueco'); }
+    if((!symInfo.adapter.sparse && tfInfo.ms >= 6e4) || Date.now() - lastSparseCheck > (tfInfo.ms < 6e4 ? 20000 : 300000)){ lastSparseCheck = Date.now(); scheduleResync('hueco'); }
   }
   if(last && bar.time === last.time) baseBars[baseBars.length - 1] = bar; else baseBars.push(bar);
-  let isNew;
+  const L = srcBars, tope = L.length ? L[L.length - 1].time : -Infinity;
   if(tfInfo.factor > 1){
-    const bucket = bucketOf(bar.time, tfInfo.ms);
-    const inBucket = aggregate(baseBars.filter(b => b.time >= bucket), tfInfo.ms)[0];
-    isNew = !bars.length || bars[bars.length - 1].time < bucket;
-    if(isNew) bars.push(inBucket); else bars[bars.length - 1] = inBucket;
-  } else {
-    isNew = !bars.length || bars[bars.length - 1].time < bar.time;
-    if(isNew) bars.push({ ...bar }); else bars[bars.length - 1] = { ...bar };
-  }
+    const bucket = bucketOf(bar.time, tfInfo.ms); let d = baseBars.length; while(d > 0 && baseBars[d - 1].time >= bucket) d--;
+    const inBucket = aggregate(baseBars.slice(d), tfInfo.ms)[0];
+    if(tope < bucket) L.push(inBucket); else L[L.length - 1] = inBucket;
+  } else if(tope < bar.time) L.push({ ...bar }); else L[L.length - 1] = { ...bar };
   // C2: al empezar una vela nueva nativa, revisar por REST la que acaba de cerrar
   if(last && bar.time > last.time){ scheduleVerifyClosed(); armCloseWatch(); }
-  const data = state.type === 'ha' ? heikinAshi(bars.slice(-300)) : seriesData().slice(-1);
-  mainSeries.update(data[data.length - 1]);
-  updateIndicatorData(false);
+  if(esForma()){ // piezas armadas: si no nacio ninguna, solo se mueve la ultima; si nacio, se repinta
+    const antes = bars; bars = arma();
+    const u = bars.length - 1, igual = antes.length === bars.length && antes[u].time === bars[u].time && (u < 1 || (antes[u - 1].close === bars[u - 1].close && antes[u - 1].time === bars[u - 1].time));
+    if(igual) mainSeries.update(seriesData()[u]); else mainSeries.setData(seriesData());
+    updateIndicatorData(!igual);
+  } else {
+    if(bars !== srcBars) bars = srcBars;
+    const data = state.type === 'ha' ? heikinAshi(bars.slice(-300)) : seriesData().slice(-1);
+    mainSeries.update(data[data.length - 1]);
+    updateIndicatorData(false);
+  }
+  ajustaBase();
   if(hoverTime == null) renderLegend();
   updateWatchPrice(symInfo.ex, symInfo.sym, bar.close);
   paintDetailPrice();
@@ -1727,6 +1825,7 @@ document.addEventListener('visibilitychange', () => {
 
 /* historial infinito: al acercarse al borde izquierdo se piden velas mas viejas */
 chart.timeScale().subscribeVisibleLogicalRangeChange(range => {
+  ajustaBase();
   if(!range || replay || loadingOlder || noMoreHistory || !bars.length || !symInfo) return;
   if(range.from > 40 || Date.now() < historyRetryAt) return;
   loadOlder();
@@ -1756,7 +1855,7 @@ async function loadOlder(need){
   const token = loadToken;
   try {
     const endMs = firstNative.time * 1000, ps = pageOf(ad, endMs);
-    const count = Math.ceil(Math.max(300 * tfInfo.factor, need || 0) / ps) * ps; // D8: paginas completas
+    const count = Math.ceil(Math.max(Math.min(300 * tfInfo.factor, tfInfo.ms < 6e4 ? topeSeg() / 2 : Infinity), need || 0) / ps) * ps; // D8: paginas completas
     const older = await fetchBack(ad, symInfo.sym, tfInfo.base, endMs, count);
     if(token !== loadToken) return;
     const fresh = older.filter(b => b.time < firstNative.time);
@@ -1765,10 +1864,11 @@ async function loadOlder(need){
     if(historyFails >= 4) toast('Historial recuperado.');
     historyFails = 0; historyRetryAt = 0;
     const range = chart.timeScale().getVisibleLogicalRange();
-    const before = bars.length;
+    const before = bars.length, vistaT = esForma() && range ? bars[Math.max(0, Math.min(bars.length - 1, Math.round(range.to)))].time : null;
     baseBars = fresh.concat(baseBars);
     bars = buildBars();
-    const added = bars.length - before;
+    let added = bars.length - before;
+    if(vistaT != null){ let k = bars.length - 1; while(k > 0 && bars[k].time > vistaT) k--; added = k - Math.max(0, Math.min(before - 1, Math.round(range.to))); } // en Renko y parecidos las piezas viejas pueden rearmarse: se sigue mirando la misma fecha
     mainSeries.setData(seriesData());
     updateIndicatorData(true);
     if(range) chart.timeScale().setVisibleLogicalRange({ from: range.from + added, to: range.to + added });
@@ -1839,8 +1939,10 @@ function fmtLeft(s){
 }
 function cdColor(p){
   const o = mainSeries.options();
-  if(state.type === 'line') return o.color;
+  if(/^(line|linemark|step|hlc)$/.test(state.type)) return o.color;
   if(state.type === 'area') return o.lineColor;
+  if(state.type === 'baseline') return p.value >= o.baseValue.price ? o.topLineColor : o.bottomLineColor;
+  if(esForma()){ const c = chartStyle(); return bars[bars.length - 1].up ? c.upBody : c.dnBody; }
   if(p.color && p.color !== NONE) return p.color;
   if(p.borderColor && p.borderColor !== NONE) return p.borderColor;
   return p.close >= p.open ? (o.borderUpColor || o.upColor || CANDLE_UP) : (o.borderDownColor || o.downColor || CANDLE_DN);
@@ -1862,7 +1964,8 @@ function paintCountdown(){
       const y = price != null ? mainSeries.priceToCoordinate(price) : null;
       const h = chart.panes()[0].getHeight();
       w = chart.priceScale(scaleSide()).width();
-      const left = Math.max(0, Math.floor((barCloseMs(bars[bars.length - 1].time) - Date.now()) / 1000));
+      const left = Math.max(0, Math.floor((barCloseMs(srcBars[srcBars.length - 1].time) - Date.now()) / 1000));
+      if(esForma()){ const c = cdColor(p); if(mainSeries.options().priceLineColor !== c) mainSeries.applyOptions({ priceLineColor: c }); } // la pieza en curso va clara, su etiqueta no
       if(y != null && w && y >= 0 && y <= h - 18){
         show = true; top = Math.round(y + 9); txt = fmtLeft(left);
         bg = cdColor(p); fg = cdTextColor(bg);
@@ -1899,7 +2002,7 @@ const toolbar = $('#gpTools');
 window.gpDraw = null;
 /* fase 3 (dic-2026): barra flotante, menu, propiedades y deshacer de los dibujos (dibujos.js + dibujos-ui.js) */
 let gpDrawUI = null;
-const fmtTimeAxis = t => { const d = new Date(t * 1000); return d.toLocaleDateString('es', { day: '2-digit', month: 'short', year: '2-digit' }) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes()); };
+const fmtTimeAxis = t => ZONA.texto(t, !!tfInfo && tfInfo.ms < 6e4);
 const noteOnce = new Set(); // avisos que van una sola vez por sesion al centro de notificaciones
 /* en que moneda se cuentan las ganancias de este grafico: '$', la otra moneda del par ("BTC") o null si no se opera (dominancia, tasas...) */
 function moneyUnit(){
@@ -2345,11 +2448,12 @@ const HINTS = {
 renderToolGroups(); applyCursorMode();
 window.gpSelectTool = selectTool; // pruebas automaticas y otros modulos
 let toastTimer = null;
-function toast(msg, ms){
+function toast(msg, ms, boton){ // boton = { txt, fn }: por ejemplo "Deshacer"
   const el = $('#gpToast');
   clearTimeout(toastTimer);
   if(!msg){ el.hidden = true; return; }
   el.textContent = msg; el.hidden = false;
+  if(boton){ const b = document.createElement('button'); b.type = 'button'; b.className = 'gp-toast-btn'; b.textContent = boton.txt; b.addEventListener('click', () => { toast(''); boton.fn(); }); el.appendChild(b); }
   toastTimer = setTimeout(() => { el.hidden = true; }, ms || 4500);
 }
 
@@ -2367,28 +2471,30 @@ function updateHeader(){
   document.querySelectorAll('[data-scale]').forEach(b => b.classList.toggle('is-on', b.dataset.scale === state.scale));
   if(typeof paintScaleBtns === 'function') paintScaleBtns();
 }
-const TYPE_ICON = {
-  candles: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 3v4M7 17v4M17 3v6M17 17v4"/><rect x="4.5" y="7" width="5" height="10" rx="1" fill="currentColor"/><rect x="14.5" y="9" width="5" height="8" rx="1"/></svg>',
-  hollow: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 3v4M7 17v4M17 3v6M17 17v4"/><rect x="4.5" y="7" width="5" height="10" rx="1"/><rect x="14.5" y="9" width="5" height="8" rx="1"/></svg>',
-  bars: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 4v16M5 8h3M8 15h3M16 6v14M13 10h3M16 17h3"/></svg>',
-  line: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l5-6 4 4 9-10"/></svg>',
-  area: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l5-6 4 4 9-10v16H3z" fill="currentColor" fill-opacity=".25"/></svg>',
-  ha: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 4v16M12 6v12M18 3v14"/><rect x="3.5" y="9" width="5" height="7" rx="1" fill="currentColor"/><rect x="9.5" y="8" width="5" height="6" rx="1" fill="currentColor"/><rect x="15.5" y="5" width="5" height="7" rx="1" fill="currentColor"/></svg>',
-};
+const TYPE_ICON = TIPOS.ICONO;
+$('#gpTypeMenu').innerHTML = Object.keys(TIPOS.GRUPOS).map(g => '<div class="gp-tm-title">' + TIPOS.GRUPOS[g] + '</div><div class="gp-ty-grid">' +
+  TIPOS.LISTA.filter(x => x[2] === g).map(x => '<button type="button" data-type="' + x[0] + '">' + TIPOS.ICONO[x[0]] + '<span>' + x[1] + '</span></button>').join('') + '</div>').join('') +
+  '<p class="gp-ty-note">Las de abajo no dependen del reloj: una pieza nueva sale solo cuando el precio se mueve lo suficiente.</p>';
 /* temporalidad que sirve para el grafico abierto (datos diarios o formulas con ellos: solo 1D, 3D, 1S, 1M...) */
 function tfOkHere(t){ const p = parseSymbolId(state.symbol); return !p || !!parseTf(t, p.adapter, p.sym); }
 function renderTfBar(){
   // las que no sirven para ESTE grafico no se muestran (vuelven al abrir otro grafico)
   const favs = state.favTfs.filter(t => t === state.tf || tfOkHere(t));
   if(!favs.includes(state.tf)) favs.push(state.tf);
+  { const m = document.querySelector('.gp-top [data-menu="gpTfMenu"]'); if(m) m.dataset.t = tfLabel(state.tf); } // en los recuadros chicos este boton dice la temporalidad
   $('#gpTfs').innerHTML = favs.map(t => '<button data-tf="' + t + '" class="' + (t === state.tf ? 'is-on' : '') + '">' + tfLabel(t) + '</button>').join('');
   // etapa 5 (celular): si la fila de temporalidades se desliza, la activa queda a la vista
   { const c = $('#gpTfs'), on = c.querySelector('.is-on'); if(on && c.scrollWidth > c.clientWidth) c.scrollLeft = on.offsetLeft - c.offsetLeft - (c.clientWidth - on.offsetWidth) / 2; }
-  $('#gpTfMenuList').innerHTML = NATIVE_TFS.filter(t => t === state.tf || tfOkHere(t)).map(t => '<button data-tf="' + t + '" class="' + (t === state.tf ? 'is-on' : '') + '">' + tfLabel(t) +
-    '<span class="gp-star' + (state.favTfs.includes(t) ? ' is-on' : '') + '" data-fav="' + t + '" title="Fijar en la barra">★</span></button>').join('');
+  const uno = (t, mia) => '<button type="button" data-tf="' + t + '" class="' + (t === state.tf ? 'is-on' : '') + '" title="' + tfNombre(t) + '"><span>' + tfLabel(t) + '</span>' + (mia ? '<span class="gp-tf-x" data-tfdel="' + t + '" title="Quitar de tus tiempos">✕</span>' : '') +
+    '<span class="gp-star' + (state.favTfs.includes(t) ? ' is-on' : '') + '" data-fav="' + t + '" title="Fijar en la barra">★</span></button>';
+  const sec = (n, L, mia) => { L = L.filter(t => t === state.tf || tfOkHere(t)); return L.length ? '<div class="gp-tm-title">' + n + '</div>' + L.map(t => uno(t, mia)).join('') : ''; };
+  const mias = state.myTfs.concat(NATIVE_TFS.includes(state.tf) || SEG_TFS.includes(state.tf) || state.myTfs.includes(state.tf) ? [] : [state.tf]).sort(byMs);
+  $('#gpTfMenuList').innerHTML = sec('Segundos', SEG_TFS) + (SEG_TFS.some(tfOkHere) ? '' : '<div class="gp-tm-title">Segundos</div><p class="gp-tf-nota">Este gráfico no las tiene. Están en Binance (spot) y OKX; Gate, de 10 y 30.</p>') +
+    sec('Minutos', NATIVE_TFS.filter(t => /m$/.test(t))) + sec('Horas', NATIVE_TFS.filter(t => /h$/.test(t))) + sec('Días y más', NATIVE_TFS.filter(t => /[dwM]$/.test(t))) + sec('Tus tiempos', mias, true);
 }
 function setTf(tf){
-  if(!parseTf(tf) || !tfOkHere(tf)) return;
+  if(!tfOkHere(tf)) return;
+  if(!NATIVE_TFS.includes(tf) && !SEG_TFS.includes(tf)) state.myTfs = [tf].concat(state.myTfs.filter(t => t !== tf)).slice(0, 12); // los que uno arma quedan a la mano
   state.tf = tf; closeMenus(); loadSymbol();
 }
 $('#gpTfs').addEventListener('click', e => { const b = e.target.closest('[data-tf]'); if(b) setTf(b.dataset.tf); });
@@ -2397,30 +2503,49 @@ $('#gpTfs').addEventListener('click', e => { const b = e.target.closest('[data-t
 ['pointerover', 'pointerdown'].forEach(ev => $('#gpWatchList').addEventListener(ev, e => {
   const r = e.target.closest('.gp-w-row[data-id]'); if(r && r.dataset.id !== state.symbol) prefetchBars(r.dataset.id, state.tf); }));
 $('#gpTfMenuList').addEventListener('click', e => {
+  const quita = e.target.closest('[data-tfdel]');
+  if(quita){ e.stopPropagation(); const t = quita.dataset.tfdel; state.myTfs = state.myTfs.filter(x => x !== t); state.favTfs = state.favTfs.filter(x => x !== t); saveState(); renderTfBar(); return; }
   const star = e.target.closest('[data-fav]');
   if(star){
     e.stopPropagation();
     const t = star.dataset.fav;
-    state.favTfs = state.favTfs.includes(t) ? state.favTfs.filter(x => x !== t) : NATIVE_TFS.filter(x => x === t || state.favTfs.includes(x));
+    state.favTfs = state.favTfs.includes(t) ? state.favTfs.filter(x => x !== t) : state.favTfs.concat(t).sort(byMs);
     saveState(); renderTfBar(); return;
   }
   const b = e.target.closest('[data-tf]'); if(b) setTf(b.dataset.tf);
 });
-$('#gpTfCustom').addEventListener('submit', e => {
-  e.preventDefault();
-  const v = $('#gpTfCustomIn').value.trim().toLowerCase().replace(/\s+/g, '').replace(/s$/, 'w');
-  const info = tfOkHere(v) ? parseTf(v) : null;
-  if(!info){ $('#gpTfCustomIn').classList.add('is-bad'); return; }
-  $('#gpTfCustomIn').classList.remove('is-bad');
-  $('#gpTfCustomIn').value = '';
-  setTf(info.tf);
-});
+/* un tiempo a la medida: numero + unidad (tambien se puede escribir "45m" o "2 horas"). Dice que va a abrir antes de abrirlo */
+function tfPedido(txt, unidad){
+  const t = leeTf(txt, unidad); if(!String(txt).trim()) return { txt: '' };
+  if(!t) return { mal: 'No es un tiempo válido. Ejemplos: 7 minutos, 45 minutos, 2 horas.' };
+  if(tfOkHere(t)) return { t, txt: 'Velas de ' + tfNombre(t) };
+  return { mal: tfMsOf(t) < 6e4 ? 'Este gráfico no tiene velas de ' + tfNombre(t) + '. Están en Binance (spot) y OKX; Gate, de 10 y 30.' : 'Este gráfico no se puede ver en ' + tfNombre(t) + '.' };
+}
+const tfLee = () => { const i = $('#gpTfCustomIn'), u = $('#gpTfCustomU'), r = tfPedido(i.value, u.value); $('#gpTfCustomTxt').textContent = r.mal || r.txt || 'El que quieras: 7 minutos, 45 minutos, 10 horas…'; i.classList.toggle('is-bad', !!r.mal); return r; };
+$('#gpTfCustom').addEventListener('input', tfLee);
+$('#gpTfCustom').addEventListener('submit', e => { e.preventDefault(); const r = tfLee(); if(!r.t) return; $('#gpTfCustomIn').value = ''; tfLee(); setTf(r.t); });
+/* escribir un numero sobre el grafico (45, 2h, 30s) abre este cuadrito; si resulta ser una moneda (1INCH, 1000PEPE) sigue en el buscador */
+const tfBox = document.createElement('form'); tfBox.className = 'gp-tfbox'; tfBox.hidden = true;
+tfBox.innerHTML = '<small>Temporalidad</small><input id="gpTfBoxIn" autocomplete="off" spellcheck="false" maxlength="14" aria-label="Temporalidad"><p></p>';
+document.body.appendChild(tfBox);
+const tfBoxIn = tfBox.querySelector('input'), cierraTfBox = () => { tfBox.hidden = true; };
+function pintaTfBox(){
+  const v = tfBoxIn.value, r = tfPedido(v); if(!v) { cierraTfBox(); return null; }
+  if(!leeTf(v) && /[a-z]/i.test(v)){ cierraTfBox(); openSymbolSearch(v.toUpperCase()); return null; }
+  tfBox.querySelector('p').textContent = r.t ? r.txt + ' · Enter para abrir' : leeTf(v) ? r.mal : 'Sigue escribiendo para buscar una moneda'; tfBox.classList.toggle('is-bad', !r.t); return r;
+}
+function abreTfBox(c){ tfBox.hidden = false; tfBoxIn.value = c; tfBoxIn.focus(); pintaTfBox(); }
+tfBoxIn.addEventListener('input', pintaTfBox);
+tfBoxIn.addEventListener('keydown', e => { if(e.key === 'Escape'){ e.stopPropagation(); cierraTfBox(); } });
+tfBoxIn.addEventListener('blur', () => setTimeout(cierraTfBox, 150));
+tfBox.addEventListener('submit', e => { e.preventDefault(); const r = pintaTfBox(); if(!r) return; if(r.t){ cierraTfBox(); setTf(r.t); } else if(!leeTf(tfBoxIn.value)){ cierraTfBox(); openSymbolSearch(tfBoxIn.value.toUpperCase()); } });
 
 /* menus desplegables */
 function closeMenus(except){
   document.querySelectorAll('.gp-menu').forEach(m => { if(m !== except) m.hidden = true; });
   syncMenuBtns();
 }
+document.addEventListener('keydown', e => { if(e.key === 'Escape' && document.querySelector('.gp-menu:not([hidden])')) closeMenus(); });
 // etapa 3: el boton cuyo menu esta abierto se ve presionado (aria-expanded)
 function syncMenuBtns(){ document.querySelectorAll('[data-menu]').forEach(b => { const m = document.getElementById(b.dataset.menu); b.setAttribute('aria-expanded', m && !m.hidden ? 'true' : 'false'); }); }
 document.querySelectorAll('[data-menu]').forEach(btn => btn.addEventListener('click', e => {
@@ -2432,7 +2557,7 @@ document.querySelectorAll('[data-menu]').forEach(btn => btn.addEventListener('cl
   if(open){
     const r = btn.getBoundingClientRect();
     m.style.left = Math.max(8, Math.min(r.left, window.innerWidth - m.offsetWidth - 8)) + 'px';
-    m.style.top = (r.bottom + 6) + 'px';
+    m.style.top = (r.bottom + 6) + 'px'; m.style.maxHeight = Math.max(160, window.innerHeight - r.bottom - 14) + 'px';
   }
 }));
 document.addEventListener('click', e => { if(!e.target.closest('.gp-menu')) closeMenus(); });
@@ -2497,9 +2622,7 @@ document.documentElement.setAttribute('data-gp-theme', state.theme);
 
 $('#gpTypeMenu').addEventListener('click', e => {
   const b = e.target.closest('[data-type]'); if(!b) return;
-  state.type = b.dataset.type; saveState(); closeMenus();
-  if(!bars.length) return updateHeader();
-  createMainSeries(); mainSeries.setData(seriesData()); updateHeader(); renderLegend();
+  closeMenus(); ponTipo(b.dataset.type);
 });
 document.querySelectorAll('[data-scale]').forEach(b => b.addEventListener('click', () => {
   state.scale = state.scale === b.dataset.scale ? 'normal' : b.dataset.scale;
@@ -2543,6 +2666,7 @@ function placeScaleBtns(){
     el.style.top = Math.round(r.bottom - cRect.top - SB_H) + 'px'; el.style.bottom = 'auto';
     el.style.flexDirection = 'row';
   });
+  { const h = chart.timeScale().height(); tzBtn.hidden = !h; tzBtn.style.width = w + 'px'; tzBtn.style.height = h + 'px'; tzBtn.style.left = state.scaleOpts.left ? '0' : 'auto'; tzBtn.style.right = state.scaleOpts.left ? 'auto' : '0'; }
   paintScaleBtns();
 }
 function paintScaleBtns(){
@@ -2556,6 +2680,27 @@ function paintScaleBtns(){
     el.querySelector('[data-sb="log"]').classList.toggle('is-on', log);
   });
 }
+/* zona horaria del grafico (zona.js): botoncito en la esquina, debajo de los precios, y en Configuracion */
+const tzBtn = document.createElement('button'); tzBtn.type = 'button'; tzBtn.className = 'gp-tz-btn'; tzBtn.id = 'gpTzBtn'; container.parentNode.appendChild(tzBtn);
+const tzMenu = document.createElement('div'); tzMenu.className = 'gp-menu gp-tz-menu'; tzMenu.id = 'gpTzMenu'; tzMenu.setAttribute('role', 'menu'); tzMenu.hidden = true; document.body.appendChild(tzMenu);
+function pintaTz(){ const d = ZONA.desfase(state.tz); if(tzBtn.textContent !== d) tzBtn.textContent = d; tzBtn.title = 'Zona horaria: ' + ZONA.nombre(state.tz) + '. Toca para cambiarla'; }
+function abreTz(boton){
+  tzMenu.innerHTML = '<div class="gp-tm-title">Zona horaria del gráfico</div>' + ZONA.LISTA.map(z => '<button type="button" data-tz="' + z[0] + '" class="' + (z[0] === state.tz ? 'is-on' : '') + '"><span>' + z[1] + '</span><small>' + ZONA.desfase(z[0]) + '</small></button>').join('') +
+    '<p class="gp-ty-note">Cambia las horas que se leen, no las velas. En 1 día o más se ve solo la fecha: esas velas empiezan a las 00:00 UTC.</p>';
+  closeMenus(tzMenu); tzMenu.hidden = false; const r = boton.getBoundingClientRect(), W = tzMenu.offsetWidth, alto = Math.min(460, innerHeight - 24); tzMenu.style.maxHeight = alto + 'px';
+  tzMenu.style.left = Math.max(8, Math.min(r.right - W, innerWidth - W - 8)) + 'px'; const h = tzMenu.offsetHeight; tzMenu.style.top = Math.max(8, r.top - h - 6 >= 8 ? r.top - h - 6 : Math.min(r.bottom + 6, innerHeight - h - 8)) + 'px';
+  const on = tzMenu.querySelector('.is-on'); if(on) tzMenu.scrollTop = on.offsetTop - 60;
+}
+tzBtn.addEventListener('click', e => { e.stopPropagation(); if(!tzMenu.hidden){ closeMenus(); return; } abreTz(tzBtn); });
+tzMenu.addEventListener('click', e => { const b = e.target.closest('[data-tz]'); if(!b) return; closeMenus(); state.tz = b.dataset.tz; saveState(); aplicaTz(); toast('Horas del gráfico: ' + ZONA.nombre(state.tz) + ' (' + ZONA.desfase(state.tz) + ').', 3000); });
+/* las marcas de dia del eje las calcula la libreria al recibir las velas: se le quitan y se le devuelven las mismas */
+function aplicaTz(){
+  if(!ZONA.valida(state.tz)) state.tz = 'local'; pintaTz(); if(!ZONA.pon(state.tz) || !bars.length) return;
+  const r = chart.timeScale().getVisibleLogicalRange(), T = []; chart.panes().forEach(p => p.getSeries().forEach(s => T.push([s, s === mainSeries ? seriesData() : s.data().slice()]))); // el precio se arma otra vez: los dibujos propios no devuelven su color
+  T.forEach(x => x[0].setData([])); T.forEach(x => x[0].setData(x[1])); if(r) chart.timeScale().setVisibleLogicalRange(r);
+  if(window.gpDraw) window.gpDraw.refresh(); renderLegend(); if(replay) replayUi(); (window.GPApp._onZona || []).forEach(f => { try { f(); } catch(e){ console.warn(e); } });
+}
+pintaTz(); setInterval(pintaTz, 60000); // al cambiar de horario de verano, se corrige solo
 // al cambiar de par o de temporalidad, todos los paneles vuelven a escala automatica (como tocar la A)
 function autoScaleAll(){
   chart.panes().forEach((pn, i) => { const ps = paneScale(i); if(ps) try { ps.applyOptions({ autoScale: true }); } catch(e){} });
@@ -2737,12 +2882,15 @@ function renderIndLib(){
   const cats = IL_CATS.filter(c => all.some(d => d.cat === c[0]));
   const favs = state.indFavs || [], nFav = all.filter(d => favs.includes(d.type)).length, nAct = all.filter(d => counts[d.type]).length;
   const rec = (state.indRecent || []).filter(t => all.some(d => d.type === t)), nRec = rec.length;
+  const G = window.GPGrupos; if(ilCat === 'sets' && !G) ilCat = 'all'; if(ilCat === 'sets' && q) ilCat = 'all';
   if((ilCat === 'fav' && !nFav) || (ilCat === 'act' && !nAct) || (ilCat === 'rec' && !nRec)) ilCat = 'all';
   $('#gpIndCats').innerHTML = '<button type="button" role="tab" data-cat="all" class="' + (ilCat === 'all' ? 'is-on' : '') + '">Todos <i>' + all.length + '</i></button>' +
+    (G ? '<button type="button" role="tab" data-cat="sets" class="' + (ilCat === 'sets' ? 'is-on' : '') + '">Mis grupos <i>' + state.indSets.length + '</i></button>' : '') +
     (nFav ? '<button type="button" role="tab" data-cat="fav" class="gp-il-cat-fav' + (ilCat === 'fav' ? ' is-on' : '') + '">★ Favoritos <i>' + nFav + '</i></button>' : '') +
     (nAct ? '<button type="button" role="tab" data-cat="act" class="' + (ilCat === 'act' ? 'is-on' : '') + '">Activos <i>' + nAct + '</i></button>' : '') +
     (nRec ? '<button type="button" role="tab" data-cat="rec" class="' + (ilCat === 'rec' ? 'is-on' : '') + '">Recientes <i>' + nRec + '</i></button>' : '') +
     cats.map(c => '<button type="button" role="tab" data-cat="' + c[0] + '" class="' + (ilCat === c[0] ? 'is-on' : '') + '">' + c[1] + ' <i>' + all.filter(d => d.cat === c[0]).length + '</i></button>').join('');
+  if(ilCat === 'sets'){ $('#gpIndList').innerHTML = G.html(); return; }
   let list = all.filter(d => (ilCat === 'all' || d.cat === ilCat || (ilCat === 'fav' && favs.includes(d.type)) || (ilCat === 'act' && counts[d.type]) || (ilCat === 'rec' && rec.includes(d.type))) && (!q || q.split(/\s+/).every(w => d.hay.includes(w))));
   if(q) list.sort((a, b) => (ilNorm(b.name).startsWith(q) ? 1 : 0) - (ilNorm(a.name).startsWith(q) ? 1 : 0));
   else if(ilCat === 'rec') list.sort((a, b) => rec.indexOf(a.type) - rec.indexOf(b.type));
@@ -2782,6 +2930,7 @@ $('#gpIndSearch').addEventListener('keydown', e => {
   else if(e.key === 'Escape') closeModal(indModal);
 });
 $('#gpIndList').addEventListener('click', e => {
+  if(ilCat === 'sets'){ if(window.GPGrupos) window.GPGrupos.clic(e, () => renderIndLib(), () => closeModal(indModal)); return; }
   const f = e.target.closest('[data-fav]');
   if(f){ e.stopPropagation(); const t = f.dataset.fav, a = state.indFavs; const i = a.indexOf(t); if(i >= 0) a.splice(i, 1); else a.push(t); saveState(); renderIndLib(); return; }
   const b = e.target.closest('[data-add]'); if(!b) return;
@@ -2804,6 +2953,28 @@ function openIndicatorSettings(ind){
 }
 function openChartSettings(){
   openSettings({ def: CHART_DEF, values: chartStyle(), apply: params => { state.chartStyle = params; saveState(); applyChartStyle(); renderLegend(); }, reopen: openChartSettings });
+}
+/* tamano y ajustes de Renko, rango, ruptura, Kagi y punto y figura (se guardan por tipo; el precio fijo, por activo) */
+function openFormaSettings(){
+  const tipo = state.type, def = TIPOS.DEFS[tipo]; if(!def) return;
+  openSettings({ def, values: formaCfg(tipo), reopen: openFormaSettings, apply: params => {
+    const v = state.shape[tipo] || {}, fix = Object.assign({}, v.fix); delete fix[state.symbol]; if(params.m === 'fix' && +params.fix > 0) fix[state.symbol] = +params.fix;
+    const g = Object.assign({}, params, { fix }); if(params.m === 'fix' && !(+params.fix > 0)) g.m = 'atr';
+    state.shape = Object.assign({}, state.shape, { [tipo]: g }); saveState(); caja = null; cambiaForma();
+    if(caja && caja.subio) toast('Ese tamaño es demasiado pequeño para todas las velas cargadas: se usó ' + fmt(caja.v) + '.', 5000);
+  } });
+}
+/* vuelve a armar lo que se ve (otro tipo de grafico u otro tamano) */
+function cambiaForma(){
+  if(!srcBars.length) return;
+  bars = esForma() ? arma() : srcBars; createMainSeries(); mainSeries.setData(seriesData()); updateIndicatorData(true);
+  if(window.gpDraw) window.gpDraw.refresh(); verFinal(); autoScaleAll(); renderLegend(); setTimeout(ensureWarmHistory, 0);
+}
+function ponTipo(t){
+  if(!TIPOS.valido(t)) return; const antes = esForma(); state.type = t; saveState(); updateHeader(); if(!bars.length) return;
+  if(!antes && !esForma()){ createMainSeries(); mainSeries.setData(seriesData()); ajustaBase(); renderLegend(); return; }
+  cambiaForma();
+  if(esForma() && !noteOnce.has('forma-' + t)){ noteOnce.add('forma-' + t); toast((t === 'lb' ? TIPOS.nombre(t) + ': aparece una línea nueva solo cuando el precio rompe las anteriores.' : formaTxt() + ': solo avanza cuando el precio se mueve lo suficiente.') + ' La última pieza, más clara, es el precio de ahora. Toca “' + formaTxt() + '” arriba para cambiar el tamaño.', 7500); }
 }
 function openSettings(ed){
   const def = ed.def;
@@ -2829,7 +3000,7 @@ function openSettings(ed){
         else html += '<div class="gp-set-group">' + pp.group + '</div>'; }
       if(pp.type === 'bool') html += '<label class="gp-set-check"><span><input type="checkbox" name="' + pp.key + '"' + (p[pp.key] ? ' checked' : '') + '> ' + pp.label + '</span>' +
         (pp.color ? '<span class="gp-set-colors">' + colorsOf(pp).map(k => field(byKey(k))).join('') + '</span>' : '') + '</label>';
-      else html += '<label>' + pp.label + field(pp) + '</label>';
+      else html += '<label' + (pp.when ? ' data-when="' + pp.when.join('=') + '"' + (String(p[pp.when[0]]) === pp.when[1] ? '' : ' hidden') : '') + '>' + pp.label + field(pp) + '</label>';
     });
     if(many && nG) html += '</div></details>';
     return html; };
@@ -2852,7 +3023,7 @@ function openSettings(ed){
     (linesP ? '<div class="gp-ma-addmenu" id="gpMaAdd" hidden></div>' : '') +
     tabs.map(([k], i) => '<div class="gp-set-pane" data-pane="' + k + '"' + (i ? ' hidden' : '') + '>' + paneHtml(k) + '</div>').join('') +
     (def.params.length || gen ? '<div class="gp-set-foot"><button class="gp-set-reset" type="button" data-act="reset">Por defecto</button><button class="gp-primary" type="submit">Aplicar</button></div>'
-      : '<p class="gp-muted">Este indicador no tiene ajustes.</p>') + (def === CHART_DEF && window.GPGuia ? '<button type="button" class="gp-link gp-set-guia" data-guia>Ver la guía rápida</button>' : '');
+      : '<p class="gp-muted">Este indicador no tiene ajustes.</p>') + (def === CHART_DEF ? '<button type="button" class="gp-link gp-set-guia" data-abretz>Zona horaria: ' + ZONA.nombre(state.tz) + ' (' + ZONA.desfase(state.tz) + ')</button>' : '') + (def === CHART_DEF && window.GPGuia ? '<button type="button" class="gp-link gp-set-guia" data-guia>Ver la guía rápida</button>' : '');
   setModal.querySelector('.gp-dialog').classList.toggle('gp-dialog-ma', !!linesP);
   if(linesP) renderMaRows();
   openModal(setModal);
@@ -3024,8 +3195,11 @@ function onMaField(e){
 }
 $('#gpSetForm').addEventListener('input', onMaField);
 $('#gpSetForm').addEventListener('change', onMaField);
+// casillas que solo sirven con cierta opcion elegida ("Precio fijo" pide el precio; "Porcentaje", el %)
+$('#gpSetForm').addEventListener('change', e => e.currentTarget.querySelectorAll('[data-when]').forEach(l => { const [k, v] = l.dataset.when.split('='), c = e.currentTarget.elements[k]; if(c) l.hidden = c.value !== v; }));
 $('#gpSetForm').addEventListener('click', e => {
   const menu = $('#gpMaAdd');
+  { const z = e.target.closest('[data-abretz]'); if(z){ e.stopPropagation(); closeModal(setModal); abreTz(tzBtn); return; } }
   if(e.target.closest('[data-ma-plus]')){ if(menu){ if(menu.hidden) renderMaAddMenu(); menu.hidden = !menu.hidden; } return; }
   const add = e.target.closest('[data-ma-add]'), pack = e.target.closest('[data-ma-pack]');
   if(add || pack){
@@ -3449,7 +3623,7 @@ document.addEventListener('keydown', e => {
   if(!symModal.hidden){ const inp = $('#gpSymInput'); e.preventDefault(); inp.value += e.key.toUpperCase(); inp.focus(); inp.dispatchEvent(new Event('input', { bubbles: true })); return; }
   if(document.querySelector('.gp-modal:not([hidden])')) return;
   e.preventDefault();
-  openSymbolSearch(e.key.toUpperCase());
+  if(/[1-9]/.test(e.key)) abreTfBox(e.key); else openSymbolSearch(e.key.toUpperCase());
 });
 
 
@@ -4063,14 +4237,16 @@ window.GPApp = {
   pauseChart: () => pauseChart(), resumeChart: () => resumeChart(), renderWatchlist: () => renderWatchlist(), refreshDetail: () => refreshDetail(),
   updateHeader: () => updateHeader(), embed: EMBED, PANEL_KEYS, STORE, slotKey, readJSON, openModal: m => openModal(m), closeModal: m => closeModal(m), loadSymbols: ex => loadSymbols(ex),
   // alertas avanzadas y analisis (dic-2026)
-  _onIndicators: [],
+  _onIndicators: [], _onZona: [],
+  rebuildIndicators: () => rebuildIndicators(), indicatorParams: i => indicatorParams(i), openIndLib: c => { ilCat = c || 'all'; ilSel = 0; $('#gpIndSearch').value = ''; renderIndLib(); openModal(indModal); }, closeMenus: x => closeMenus(x), ilNombre: t => t === 'vol' ? 'Volumen' : DEFS[t] ? DEFS[t].short || DEFS[t].name : null,
   bars: () => bars, tf: () => state.tf, tfMs: () => (tfInfo ? tfInfo.ms : 36e5), symbolInfo: () => symInfo, chart, series: () => mainSeries,
   replaying: () => !!replay,
   indOut: id => lastIndValues[id] || null,
+  reales: { bars: () => srcBars, out: id => realOut(id) }, ponTipo: t => ponTipo(t), leeTf, tfNombre,
   indSpec: id => { const i = state.indicators.find(x => x.id === id); return i && DEFS[i.type] ? { type: i.type, params: indicatorParams(i), deriv: !!(DEFS[i.type].info && DEFS[i.type].info[0] === 'deriv') } : null; },
-  recogeDibujos: k => recogeDibujos(k), drawingsKey: () => drawingsKey(), foto: () => fotoGrafico(), visita: VISITA, defs: DEFS,
+  recogeDibujos: k => recogeDibujos(k), drawingsKey: () => drawingsKey(), foto: () => fotoGrafico(), visita: VISITA, forma: () => { if(!esForma()) return null; const o = formaCfg(state.type); delete o.fix; if(caja && caja.v > 0){ o.m = 'fix'; o.fix = caja.v; } return o; }, defs: DEFS,
   /* un grafico compartido, YA revisado por compartir.js */
-  abreVisita(d){ VISITA.dib = { [d.s]: d.dib || [] }; ['type', 'scale'].forEach(k => { if(d[k]) state[k] = d[k]; }); state.symbol = d.s; state.tf = d.tf; state.indicators = d.ind || []; syncChartDefs(); createMainSeries(); renderTfBar(); updateHeader(); return loadSymbol(); },
+  abreVisita(d){ VISITA.dib = { [d.s]: d.dib || [] }; ['type', 'scale', 'shape'].forEach(k => { if(d[k]) state[k] = d[k]; }); saneaNuevo(); state.symbol = d.s; state.tf = d.tf; state.indicators = d.ind || []; syncChartDefs(); createMainSeries(); renderTfBar(); updateHeader(); return loadSymbol(); },
   indOutputs(){
     return state.indicators.filter(i => DEFS[i.type]).map(i => {
       const def = DEFS[i.type], p = indicatorParams(i);
@@ -4132,7 +4308,7 @@ else if(EMBED || !(state.multi && state.multi.layout && state.multi.layout !== '
    ticks (el precio salta de cierre a cierre); los dibujos hechos "en el futuro" igual se ven. */
 const RP_SPEEDS = [0.5, 1, 2, 3, 5, 10];
 function replayHtf(c){
-  const T = bars[bars.length - 1].time, ms = c.ms / 1000, tf = tfInfo.ms / 1000, h = c.bars;
+  const bars = srcBars, T = bars[bars.length - 1].time, ms = c.ms / 1000, tf = tfInfo.ms / 1000, h = c.bars;
   if(replay._htfMemo && replay._htfMemo.c === c && replay._htfMemo.k === replay.k) return replay._htfMemo.out;
   let j = h.length - 1; while(j >= 0 && h[j].time > T) j--;
   let out;
@@ -4173,7 +4349,7 @@ function replayUi(){
       (replay.full ? '<button type="button" class="gp-btn gp-btn-sm" data-rp="exit">Cancelar</button>' : '<button type="button" class="gp-btn gp-btn-sm" data-rp="exit">Cancelar</button>');
     return;
   }
-  const b = bars[bars.length - 1];
+  const b = srcBars[srcBars.length - 1];
   rpBar.innerHTML = '<b class="gp-rp-title">Replay</b>' +
     '<button type="button" class="gp-icon-btn" data-rp="reset" title="Volver a la vela de inicio">' + ic('<path d="M5 5v14"/><path d="M19 6l-9 6 9 6z"/>') + '</button>' +
     '<button type="button" class="gp-icon-btn" data-rp="back" title="Vela anterior (←)">' + ic('<path d="M15 6l-6 6 6 6"/>') + '</button>' +
@@ -4185,7 +4361,7 @@ function replayUi(){
     '<button type="button" class="gp-btn gp-btn-sm gp-rp-exit" data-rp="exit" title="Salir y volver al gráfico en vivo">Salir</button>';
 }
 function replayRender(){
-  bars = replay.full.slice(0, replay.k + 1);
+  srcBars = replay.full.slice(0, replay.k + 1); bars = esForma() ? arma() : srcBars;
   if(!mainSeries) return;
   mainSeries.setData(seriesData());
   updateIndicatorData(true);
@@ -4215,7 +4391,7 @@ function startReplay(){
   if(replay){ stopReplay(); return; }
   if(!bars.length || !mainSeries){ toast('Espera a que cargue el gráfico.'); return; }
   pauseChart(); // sin datos en vivo ni historial mientras se reproduce
-  replay = { full: bars.slice(), k: bars.length - 1, start: 0, playing: false, speed: 1, timer: null, picking: true };
+  replay = { full: srcBars.slice(), k: srcBars.length - 1, start: 0, playing: false, speed: 1, timer: null, picking: true };
   replayUi();
   toast('Bar Replay: toca la vela de inicio. Los datos en vivo quedan en pausa.', 4000);
 }
@@ -4226,13 +4402,13 @@ function replayPick(time){
   replay.picking = false; replay.start = i;
   replayGo(i);
   const ts = chart.timeScale(), r = ts.getVisibleLogicalRange();
-  if(r){ const w = r.to - r.from; ts.setVisibleLogicalRange({ from: i - w * 0.75, to: i + w * 0.25 }); }
+  if(r){ const w = r.to - r.from; const u = bars.length - 1; ts.setVisibleLogicalRange({ from: u - w * 0.75, to: u + w * 0.25 }); }
   return true;
 }
 function stopReplay(silent){
   if(!replay) return;
   clearInterval(replay.timer);
-  bars = replay.full;
+  srcBars = replay.full; bars = esForma() ? arma() : srcBars;
   replay = null;
   replayUi();
   if(!silent){ loadSymbol(); toast('Replay terminado: de vuelta al gráfico en vivo.', 2500); }
@@ -4263,24 +4439,26 @@ function resumeChart(){
   const cur = readJSON(STORE);
   PANEL_KEYS.forEach(k => { if(cur[k] !== undefined) state[k] = cur[k]; });
   state.scaleOpts = Object.assign({ invert: false, onlyMain: false, left: false, lastLabel: true, lastLine: true, indLabels: true }, state.scaleOpts || {});
-  applyScaleSide(); applyChartStyle(); updateHeader();
+  saneaNuevo(); aplicaTz(); applyScaleSide(); applyChartStyle(); updateHeader();
   loadSymbol();
 }
 /* lo comun (listas, tema, favoritos) cambiado en otra pestana, en un panel o en la principal */
 window.addEventListener('storage', e => {
   if(e.key !== STORE || !e.newValue) return;
   let nv; try { nv = JSON.parse(e.newValue); } catch(err){ return; }
-  const keys = EMBED ? ['theme', 'indFavs', 'indRecent', 'toolFavs', 'favTfs', 'symFavs', 'lists', 'activeList'] : multiOn() ? EMBED_SHARED : [];
-  let theme = false, lists = false;
+  const keys = EMBED ? ['theme', 'indFavs', 'indRecent', 'toolFavs', 'favTfs', 'symFavs', 'lists', 'activeList', 'tz', 'myTfs', 'indSets'] : multiOn() ? EMBED_SHARED : [];
+  let theme = false, lists = false, hubo = false;
   keys.forEach(k => {
     if(nv[k] === undefined || JSON.stringify(nv[k]) === JSON.stringify(state[k])) return;
-    state[k] = nv[k];
+    state[k] = nv[k]; hubo = true;
     if(k === 'theme') theme = true;
     if(k === 'lists' || k === 'activeList') lists = true;
   });
   if(lists){ if(!state.lists.some(l => l.id === state.activeList)) state.activeList = state.lists[0].id; state.watchlist = activeList().symbols; }
   if(theme && typeof applyTheme === 'function') applyTheme(state.theme);
   if(keys.includes('favTfs')) renderTfBar();
+  if(keys.includes('tz')) aplicaTz();
+  if(!EMBED && hubo) saveState(); // lo que se cambio en un panel tambien va a la cuenta
 });
 if(EMBED){
   const mark = () => { lastUserInput = performance.now(); };
@@ -4311,6 +4489,7 @@ if(EMBED){
   const top = document.querySelector('.gp-top'); if(top) top.appendChild(mx);
   const badge = document.createElement('span'); badge.className = 'gp-embed-num'; badge.textContent = PANEL; badge.title = 'Panel ' + PANEL;
   if(top) top.insertBefore(badge, top.firstChild);
+  const chico = () => document.documentElement.classList.toggle('gp-mini', innerHeight < 330 || innerWidth < 300); chico(); addEventListener('resize', chico);
   window.GPEmbed = {
     panel: PANEL,
     state: () => pickKeys(state, PANEL_KEYS),
@@ -4398,6 +4577,7 @@ window.GP = { chart, get bars(){ return bars; }, state, loadSymbol, pauseChart, 
     lastSyncSig = syncSig(state); // lo recien bajado de la cuenta no es un cambio local
     if(!THEMES[state.theme]) state.theme = 'azul';
     if(!Array.isArray(state.indFavs)) state.indFavs = [];
+    saneaNuevo(); caja = null; aplicaTz(); if(srcBars.length) bars = esForma() ? arma() : srcBars;
     try { localStorage.setItem(STORE, JSON.stringify(state)); } catch(e){}
     applyTheme(state.theme);
     if(bars.length){ createMainSeries(); mainSeries.setData(seriesData()); }

@@ -98,6 +98,10 @@ Inicia sesión en juanskillcash.com en los dos **con la misma cuenta**. Abre el 
 - Abre Gráfico Pro en Safari: dibuja con el dedo, abre el menú de la cámara y crea un enlace, abre el panel de la derecha.
 - **Esperado:** nada se sale de la pantalla y la barra de abajo se ve completa.
 
+**9. Espacios de trabajo y grupos de indicadores (nuevo, 29-dic-2026)**
+- En A abre Espacios de trabajo (la carpeta), ponle un nombre y guarda. Abre la misma ventana en B. **Esperado:** en unos segundos aparece ahí, y abajo dice "Se guardan en tu cuenta".
+- En A guarda un grupo de indicadores (la flechita junto a Indicadores) y recarga B. **Esperado:** el grupo está en B.
+
 ## Cómo anotar el resultado
 
 Para cada paso: ✅ o ❌, y una captura si algo no coincide.

@@ -37,9 +37,18 @@ function limpiaInd(x, i){
   const o = { id: 'c' + i + Math.random().toString(36).slice(2, 6), type: x.type, params }; if(x.hidden) o.hidden = true;
   if(x.style) o.style = limpiaObj(x.style, 3); if(x.vis) o.vis = limpiaObj(x.vis, 2); return o;
 }
+/* Renko y los que se le parecen: sus ajustes, solo los conocidos y dentro de sus limites. fix = el alto exacto que veia quien lo compartio */
+function limpiaForma(tipo, f, s){
+  const T = window.GPTipos, def = T.esForma(tipo) && T.DEFS[tipo], g = {}; if(!def || !f || typeof f !== 'object') return null;
+  def.params.forEach(p => { const v = f[p.key]; if(v == null) return;
+    if(p.key === 'fix'){ const n = num(v, 0, 1e15); if(n > 0) g.fix = { [s]: n }; } else if(p.type === 'bool') g[p.key] = v === true;
+    else if(p.type === 'select'){ if(p.options.some(o => o[0] === v)) g[p.key] = v; } else { const n = num(v, p.min, p.max); if(n != null) g[p.key] = p.type === 'int' ? Math.round(n) : n; } });
+  return { [tipo]: g };
+}
 function limpia(d){
   if(!d || typeof d !== 'object' || !A.parseSymbolId(d.s)) return null;
-  const tf = String(d.tf || ''), o = { s: A.parseSymbolId(d.s).id, tf: /^\d{1,3}[mhdw]$|^1M$/.test(tf) ? tf : '1h', type: ['candles', 'hollow', 'ha', 'bars', 'line', 'area'].includes(d.type) ? d.type : 'candles', scale: ['normal', 'log', 'pct'].includes(d.scale) ? d.scale : 'normal' };
+  const tf = String(d.tf || ''), o = { s: A.parseSymbolId(d.s).id, tf: /^[1-9]\d{0,2}[smhdw]$|^1M$/.test(tf) ? tf : '1h', type: window.GPTipos.valido(d.type) ? d.type : 'candles', scale: ['normal', 'log', 'pct'].includes(d.scale) ? d.scale : 'normal' };
+  const f = limpiaForma(o.type, d.forma, o.s); if(f) o.shape = f;
   o.dib = (Array.isArray(d.dib) ? d.dib : []).slice(0, 400).map(limpiaDibujo).filter(Boolean); o.ind = (Array.isArray(d.ind) ? d.ind : []).slice(0, 25).map(limpiaInd).filter(Boolean);
   if(d.r){ const a = num(d.r.a, 0, 1e11), b = num(d.r.b, 0, 1e11); if(a != null && b > a) o.r = { a, b }; }
   return o;
@@ -53,6 +62,7 @@ const aHash = async s => b64u(await pasa(new TextEncoder().encode(s), new Compre
 const deHash = async h => JSON.parse(new TextDecoder().decode(await pasa(deB64u(h), new DecompressionStream('deflate-raw'), 2e6)));
 function arma(conDib, conInd){
   const o = { s: state.symbol, tf: state.tf, type: state.type, scale: state.scale }, D = window.gpDraw ? window.gpDraw.all() : [];
+  const f = A.forma(); if(f) o.forma = f;
   const red = p => ({ t: Math.round(p.t), p: +(+p.p).toPrecision(9) });
   if(conDib) o.dib = D.filter(d => !d.hidden && !d.img && d.type !== 'image').map(d => { const x = { type: d.type, points: d.points.map(red) }; ['text', 'name', 'vis', 'pattern', 'locked'].forEach(k => { if(d[k]) x[k] = d[k]; }); if(d.style){ x.style = Object.assign({}, d.style); delete x.style.pos; } return x; });
   if(conInd) o.ind = state.indicators.filter(i => !i.hidden).map(i => { const x = { type: i.type, params: i.params || {} }; if(i.style) x.style = i.style; if(i.vis) x.vis = i.vis; return x; });

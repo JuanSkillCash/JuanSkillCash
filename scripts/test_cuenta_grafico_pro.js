@@ -1,8 +1,8 @@
 /* Pruebas de lo que Grafico Pro guarda en la cuenta (dic-2026): dibujos y alertas en dos aparatos, alertas por Telegram con la pagina cerrada,
-   compartir con un enlace, guia de la primera visita, caja de operacion en dolares y "Mis operaciones".
+   compartir con un enlace, espacios de trabajo, guia de la primera visita, caja de operacion en dolares y "Mis operaciones".
    Corre el SERVIDOR DE VERDAD (workers/grafico) en local con miniflare; exchanges, base y Telegram son simulados.
    Uso: python3 -m http.server 8765  y luego
-        MF=<carpeta con miniflare 4> BASE=http://localhost:8765 node scripts/test_cuenta_grafico_pro.js   (ONLY=cuenta|telegram|enlace|guia|dinero corre una parte) */
+        MF=<carpeta con miniflare 4> BASE=http://localhost:8765 node scripts/test_cuenta_grafico_pro.js   (ONLY=cuenta|espacios|telegram|enlace|guia|dinero corre una parte) */
 const { chromium, devices } = require('playwright'); const fs = require('fs'), path = require('path');
 const { Miniflare, Response } = require(path.join(process.env.MF || '.', 'node_modules/miniflare'));
 const RAIZ = path.join(__dirname, '..') + '/', BASE = process.env.BASE || 'http://localhost:8080', URL_GP = BASE + '/herramientas/grafico-pro.html', OUT = process.env.OUT || '', ONLY = process.env.ONLY || '';
@@ -83,6 +83,19 @@ const PARTES = {
     await S.p.evaluate(() => GPPanel.newAlert('BINANCE:BTCUSDT')); ok('sin sesion Telegram pide iniciar sesion', await S.p.evaluate(() => document.querySelector('[name=tg]').disabled && /Inicia sesión/.test(document.querySelector('#gpAlTg').textContent)));
     ok('sin errores (cuenta)', ![A, B, S].some(x => x.errs.length), [A.errs, B.errs, S.errs]); await W.mf.dispose(); await W2.mf.dispose();
   },
+  async espacios(b){ // los espacios de trabajo tambien van en la cuenta
+    const W = mundo(); await W.listo; const viejo = { id: 'wviejo', name: 'De antes', t: 1, data: { multi: { layout: '1' }, panels: [{ st: { symbol: 'BINANCE:ETHUSDT', tf: '4h' }, dr: [] }] } };
+    const A = await abre(b, W, 1, { ls: { 'skc-gp-espacios-v1': [viejo] } }), B = await abre(b, W, 1, { dev: devices['iPhone 13'] }), noms = p => p.evaluate(() => GPEspacios.list().map(w => w.name).sort().join());
+    await A.p.evaluate(() => GPNube.ahora()); await baja(B.p); ok('los espacios que ya tenia suben solos y salen en el otro aparato', await noms(B.p) === 'De antes', await noms(B.p));
+    await A.p.evaluate(() => GPMulti.setLayout('6')); await hasta(() => A.p.evaluate(() => Object.keys(GPMulti.frames()).length === 6)); await A.p.click('#gpWsBtn'); await A.p.fill('#gpWsNew input', 'Mi mesa'); await A.p.click('#gpWsNew button'); ok('la ventana dice que quedan en la cuenta', /en tu cuenta/.test(await A.p.textContent('.gp-ws-foot'))); if(OUT) await A.p.screenshot({ path: OUT + '/cuenta-espacios.png' });
+    ok('guardar uno lo sube sin pedirlo', await hasta(async () => { await baja(B.p); return await noms(B.p) === 'De antes,Mi mesa'; }, 9000), await noms(B.p)); ok('con sus 6 graficos', await B.p.evaluate(() => { const w = GPEspacios.list().find(x => x.name === 'Mi mesa'); return w.data.multi.layout === '6' && w.data.panels.length === 6; }));
+    // los dos cambian la lista a la vez, y con la ventana abierta en el otro
+    await B.p.evaluate(() => GPEspacios.open()); const pon1 = (p, id, name) => p.evaluate(([id, name]) => { const L = GPEspacios.list(); L.unshift({ id, name, t: 2, data: L[0].data }); localStorage.setItem('skc-gp-espacios-v1', JSON.stringify(L)); return GPNube.ahora(); }, [id, name]);
+    await pon1(A.p, 'wa', 'Uno de A'); await pon1(B.p, 'wb', 'Uno de B'); await baja(A.p); await baja(B.p); const T = 'De antes,Mi mesa,Uno de A,Uno de B'; ok('si los dos guardan a la vez, se juntan', await noms(A.p) === T && await noms(B.p) === T, [await noms(A.p), await noms(B.p)]); ok('la ventana abierta se pone al dia', /Uno de A/.test(await B.p.textContent('#gpWsBody')));
+    await A.p.evaluate(() => { localStorage.setItem('skc-gp-espacios-v1', JSON.stringify(GPEspacios.list().filter(w => w.id !== 'wa'))); return GPNube.ahora(); }); await baja(B.p); ok('borrar tambien viaja', !(await noms(B.p)).includes('Uno de A'), await noms(B.p)); ok('y los dibujos no se tocaron', await ids(B.p) === '');
+    await A.p.evaluate(() => { GPMulti.setLayout('1'); localStorage.setItem('sb-nbvgyouzjscwtfukzxok-auth-token', '{"n":2}'); }); await A.p.close(); const C = await abre(b, W, 2, { ctx: A.c }); ok('otra persona en el mismo navegador no ve mis espacios', await noms(C.p) === '', await noms(C.p));
+    const S = await abre(b, mundo(), 0); await S.p.evaluate(() => GPEspacios.open()); ok('sin sesion dice que quedan en este navegador', /en este navegador/.test(await S.p.textContent('.gp-ws-foot'))); ok('sin errores (espacios)', ![A, B, C, S].some(x => x.errs.length), [A, B, C, S].map(x => x.errs)); await W.mf.dispose();
+  },
   async telegram(b){
     const W = mundo(); await W.listo; const A = await abre(b, W, 1), p = A.p;
     await p.evaluate(() => GPPanel.newAlert('BINANCE:BTCUSDT', { cond: 'crossUp', p1: 95000, msg: 'ojo' })); await p.waitForTimeout(150);
@@ -119,6 +132,9 @@ const PARTES = {
     await Promise.all([B.p.waitForNavigation(), B.p.click('[data-vcopia]')]); await B.p.waitForFunction(() => window.GPApp && GPApp.bars().length > 100); ok('copiar suma los dibujos sin borrar los suyos', await B.p.evaluate(() => gpDraw.all().length) === 3 && await B.p.evaluate(() => !!gpDraw.get('mio')), await ids(B.p));
     // sin sesion: el grafico va dentro del enlace
     const C = await abre(b, W, 0); await linea(C.p, 90000, 'x1'); const h = await C.p.evaluate(() => GPCompartir.creaEnlace(GPCompartir.arma(true, true))); ok('sin sesion tambien hay enlace', /#g=[\w-]{20,}$/.test(h), h.slice(0, 80)); const E = await abre(b, W, 0, { q: '#g=' + h.split('#g=')[1] }); await E.p.waitForTimeout(400); ok('y se abre', await E.p.evaluate(() => gpDraw.all().length === 1 && !!document.querySelector('[data-vcopia]')));
+    // un grafico Renko: el otro ve los mismos bloques, y al mio no le cambia nada
+    await p.evaluate(() => { GPApp.state.shape = { renko: { m: 'pct', pct: 0.7, wick: true } }; GPApp.ponTipo('renko'); }); await p.waitForTimeout(500); const mr = await p.evaluate(async () => ({ h: await GPCompartir.creaEnlace(GPCompartir.arma(false, false)), f: GPApp.forma(), n: GPApp.bars().length, s: JSON.stringify(GPApp.state.shape) })), R = await abre(b, W, 0, { q: '?g=' + mr.h.split('=')[1] }); await R.p.waitForTimeout(500);
+    const rr = await R.p.evaluate(() => ({ t: GPApp.state.type, f: GPApp.forma(), n: GPApp.bars().length })); ok('un Renko compartido se ve igual', rr.t === 'renko' && rr.f.fix === mr.f.fix && rr.f.wick === true && Math.abs(rr.n - mr.n) <= 2, [rr, mr]); ok('y mis ajustes siguen como estaban', JSON.parse(mr.s).renko.m === 'pct', mr.s);
     // un enlace con trampa
     const T = '"><img src=x onerror="window.__xss=1">', malo = { s: 'BINANCE:BTCUSDT', tf: '1h', type: T, dib: [{ type: 'hline', points: [{ t: 1700000000, p: 91000 }], name: T, text: T, style: { line: { color: T, width: T }, ['a"' + T]: 1, __proto__: { q: 1 } } }, { type: T, points: [{ t: 1, p: 1 }] }, { type: 'image', img: 'data:image/png;base64,AAAA', points: [{ t: 1, p: 1 }, { t: 2, p: 2 }] }], ind: [{ type: 'rsi', id: T, params: { length: 'NaN', maType: T, cV: T }, style: { v: { color: T } } }, { type: 'constructor' }, { type: 'mas', params: { lines: [{ on: true, type: T, len: 1e9, tf: T, color: T }] } }] };
     const hx = await C.p.evaluate(s => GPCompartir.aHash(s), JSON.stringify(malo)), X = await abre(b, W, 0, { q: '#g=' + hx }); await X.p.waitForTimeout(500);

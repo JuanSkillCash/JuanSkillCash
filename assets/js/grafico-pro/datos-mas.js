@@ -85,7 +85,7 @@ const stat = o => o; // {last, open, high, low, vol(base), qvol(quote), oi(base)
 
 /* ======================================== OKX ======================================== */
 const OKX = 'https://www.okx.com';
-const OKX_TF = { '1m': '1m', '3m': '3m', '5m': '5m', '15m': '15m', '30m': '30m', '1h': '1H', '2h': '2H', '4h': '4H',
+const OKX_TF = { '1s': '1s', '1m': '1m', '3m': '3m', '5m': '5m', '15m': '15m', '30m': '30m', '1h': '1H', '2h': '2H', '4h': '4H',
   '6h': '6Hutc', '12h': '12Hutc', '1d': '1Dutc', '3d': '3Dutc', '1w': '1Wutc', '1M': '1Mutc' };
 async function okxGet(path){
   const j = await withRetry(async () => {
@@ -289,11 +289,11 @@ const kraken = (function(){
 
 /* ======================================== GATE ======================================== */
 const GATE = 'https://api.gateio.ws/api/v4';
-const GATE_TF = { '1m': '1m', '5m': '5m', '15m': '15m', '30m': '30m', '1h': '1h', '4h': '4h', '8h': '8h', '1d': '1d', '1w': '7d' };
+const GATE_TF = { '10s': '10s', '1m': '1m', '5m': '5m', '15m': '15m', '30m': '30m', '1h': '1h', '4h': '4h', '8h': '8h', '1d': '1d', '1w': '7d' };
 /* D1 (dic-2026, comprobado): Gate solo entrega las ultimas 10.000 velas de cada temporalidad; mas atras
    responde 400 "Candlestick too long ago" SIN cabecera CORS (el navegador lo ve como fallo de red).
    No se pide nunca mas alla de ese limite. */
-const GATE_DEPTH = 10000;
+const GATE_DEPTH = 10000; // en segundos solo 10s: la de 1s sale en el historial pero en vivo Gate la rechaza ("invalid interval", comprobado dic-2026)
 function gateHub(fut){
   const pre = fut ? 'futures.' : 'spot.';
   return makeHub({

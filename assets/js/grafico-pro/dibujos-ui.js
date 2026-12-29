@@ -58,8 +58,8 @@ const getPath = (o, path) => path.split('.').reduce((a, k) => a == null ? a : a[
 function setPath(o, path, v){ const ks = path.split('.'); let a = o; ks.slice(0, -1).forEach(k => { if(!a[k] || typeof a[k] !== 'object') a[k] = {}; a = a[k]; }); a[ks[ks.length - 1]] = v; }
 const optHtml = (list, v) => list.map(o => '<option value="' + o[0] + '"' + (String(o[0]) === String(v) ? ' selected' : '') + '>' + o[1] + '</option>').join('');
 const pad = n => String(n).padStart(2, '0');
-function toLocalInput(t){ const d = new Date(t * 1000); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + 'T' + pad(d.getHours()) + ':' + pad(d.getMinutes()); }
-function fromLocalInput(v){ const d = new Date(v); return isNaN(d) ? null : Math.round(d.getTime() / 1000); }
+const toLocalInput = t => window.GPZona.aCampo(t); // en la zona horaria del grafico (zona.js)
+const fromLocalInput = v => window.GPZona.deCampo(v);
 
 function loadDefaults(){ try { return JSON.parse(localStorage.getItem(STYLE_KEY) || '{}') || {}; } catch(e){ return {}; } }
 function defaultStyle(type){ const all = loadDefaults(); return all[type] || null; }

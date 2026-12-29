@@ -89,6 +89,9 @@ export function limpiaEnlace(d) {
   const o = { v: 1, s: d.s, tf: String(d.tf) };
   if (typeof d.type === 'string') o.type = d.type.slice(0, 12); if (typeof d.scale === 'string') o.scale = d.scale.slice(0, 8);
   if (Array.isArray(d.ind)) o.ind = d.ind.slice(0, 25); if (Array.isArray(d.dib)) o.dib = d.dib.slice(0, 400);
+  if (d.forma && typeof d.forma === 'object' && !Array.isArray(d.forma)) { // ajustes de Renko y parecidos: numeros, si/no y palabras cortas
+    o.forma = {}; Object.keys(d.forma).slice(0, 12).forEach((k) => { const v = d.forma[k]; if (/^[a-z]{1,8}$/.test(k) && ((typeof v === 'number' && isFinite(v)) || typeof v === 'boolean' || (typeof v === 'string' && /^[a-z]{1,8}$/.test(v)))) o.forma[k] = v; });
+  }
   if (d.r && num(d.r.a) != null && num(d.r.b) != null) o.r = { a: +d.r.a, b: +d.r.b };
   const s = JSON.stringify(o); return s.length > TOPES.enlace || /data:image/i.test(s) ? null : s;
 }

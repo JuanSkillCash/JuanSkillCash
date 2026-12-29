@@ -149,7 +149,7 @@ function completaAlertas(){ const antes_ = JSON.stringify(alerts); alerts.forEac
 function noTg(a){
   const p = A.parseSymbolId(a.sym); if(!p || p.adapter && p.adapter.dataKind || ['CCAP', 'MACRO', 'FX'].includes(p.ex)) return 'Este gráfico no tiene un precio en vivo de exchange: solo avisa con Gráfico Pro abierto.';
   if(a.cond === 'rule'){
-    if(!TG_TF.includes(a.tf || state.tf)) return 'Con la página cerrada se revisan velas de 1m, 3m, 5m, 15m, 30m, 1H, 2H, 4H, 6H, 12H, 1D y 1S. En esta temporalidad solo avisa con Gráfico Pro abierto.';
+    if(!TG_TF.includes(a.tf || state.tf)) return 'Con la página cerrada se revisan velas de 1m, 3m, 5m, 15m, 30m, 1H, 2H, 4H, 6H, 12H, 1D y 1 semana. En esta temporalidad solo avisa con Gráfico Pro abierto.';
     if((a.rules || []).some(r => { const s = (r.t === 'sig' || r.t === 'line') && specDe(r.ind); return s && s.deriv; })) return 'Interés abierto, liquidaciones, funding y flujo solo se revisan con Gráfico Pro abierto.';
   }
   return '';
@@ -254,7 +254,7 @@ function ruleHit(r, bars, j){
     const avg = s / 20; if(!(avg > 0)) return null;
     return (bars[j].volume || 0) > avg * (+r.mult || 2);
   }
-  const out = A.indOut(r.ind); if(!out) return null;
+  const out = A.reales.out(r.ind); if(!out) return null;
   if(r.t === 'sig'){ const L = out._sig && out._sig[r.key]; if(!Array.isArray(L)) return null; return L.includes(t); }
   if(r.t === 'line'){
     const a1 = valAt(out[r.a], t), a0 = tp != null ? valAt(out[r.a], tp) : null;
@@ -268,7 +268,7 @@ function checkRules(){
   if(ruleBusy || (A.replaying && A.replaying())) return; // en Bar Replay no se disparan alertas
   const list = alerts.filter(a => a.on && a.cond === 'rule' && a.sym === state.symbol && a.tf === state.tf);
   if(!list.length) return;
-  const bars = A.bars(); if(!bars || bars.length < 3) return;
+  const bars = A.reales.bars(); if(!bars || bars.length < 3) return; // las velas, aunque en pantalla haya Renko o Kagi
   const j = bars.length - 2, t = bars[j].time; // ultima vela CERRADA (la ultima esta en formacion)
   ruleBusy = true;
   try {
@@ -530,7 +530,7 @@ $('#gpAlertBody').addEventListener('submit', e => {
   e.preventDefault();
   const { o, sysn } = readForm(), err = $('#gpAlertErr');
   const bad = m => { err.textContent = m; err.hidden = false; };
-  if(o.cond === 'rule'){ const m = rulesValid(o); if(m) return bad(m); const outs = outsOf(chartApp()); o.names = o.rules.map(r => ruleText(r, outs)); const bs = A.bars ? A.bars() : null;
+  if(o.cond === 'rule'){ const m = rulesValid(o); if(m) return bad(m); const outs = outsOf(chartApp()); o.names = o.rules.map(r => ruleText(r, outs)); const bs = A.reales.bars();
     if(!o.id && o.sym === state.symbol && bs && bs.length > 2) o.lastBar = bs[bs.length - 2].time; } // no avisa por la vela ya cerrada al crearla
   else if(o.cond !== 'line'){
     if(!isFinite(o.p1)) return bad('Escribe un ' + (o.cond.startsWith('pct') ? 'porcentaje' : 'precio') + ' válido.');

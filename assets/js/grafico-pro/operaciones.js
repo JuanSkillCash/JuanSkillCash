@@ -97,7 +97,7 @@ engancha();
 
 /* ---------------- ficha al pasar el mouse (o tocar) por una operacion ---------------- */
 const ficha = document.createElement('div'); ficha.className = 'gp-ops-tip'; ficha.hidden = true; $('#gpChart').parentElement.appendChild(ficha);
-const fecha = t => t ? new Date(t * 1000).toLocaleString('es', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '—';
+const fecha = t => t ? window.GPZona.corta(t) : '—';
 const duro = o => { const m = Math.round((o.t1 - o.t0) / 60); return m < 60 ? m + ' min' : m < 2880 ? Math.round(m / 60 * 10) / 10 + ' h' : Math.round(m / 1440) + ' días'; };
 function textoFicha(o){
   const px = v => v ? A.fmtPx(v, state.symbol) : '—';
