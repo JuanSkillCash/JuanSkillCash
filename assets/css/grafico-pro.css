@@ -1537,6 +1537,17 @@ html.gp-embed #gpNewsBtn{display:none}
 .gp-nw-stat{flex:none;display:flex;align-items:center;flex-wrap:wrap;gap:0 6px;padding:7px 12px;font-size:11.5px;line-height:1.4;color:var(--gp-dim);border-bottom:1px solid var(--gp-hairline)}
 .gp-nw-stat > i{flex:none;width:7px;height:7px;border-radius:50%;background:var(--gp-up)}
 .gp-nw-stat.is-bad > i{background:var(--gp-dn)}
+.gp-nw-sub{flex:none;display:flex;gap:14px;padding:0 14px;border-bottom:1px solid var(--gp-hairline)}
+.gp-nw-sub[hidden]{display:none}
+.gp-nw-sub button{padding:8px 0 6px;font-size:12px;color:var(--gp-dim);border-bottom:2px solid transparent}
+.gp-nw-sub button:hover{color:var(--gp-text)}
+.gp-nw-sub button.is-on{color:var(--gp-text);font-weight:700;border-bottom-color:var(--gp-accent)}
+.gp-nw-sub button:focus-visible{outline:none;box-shadow:var(--gp-ring)}
+#gpNewsTabs button{max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gp-nw-sec{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0;padding:8px 12px;font-size:12px;font-weight:700;line-height:1.35;color:var(--gp-strong);background:var(--gp-panel2);border-bottom:1px solid var(--gp-border)}
+.gp-nw-sec span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gp-nw-sec button{flex:none;font-size:11.5px}
+.gp-nw-nada{margin:0;padding:14px 12px;font-size:12.5px;color:var(--gp-dim);border-bottom:1px solid var(--gp-hairline)}
 .gp-nw-row{border-bottom:1px solid var(--gp-hairline);padding:10px 12px;transition:background-color .12s ease}
 .gp-nw-row:hover{background:var(--gp-hover)}
 .gp-nw-row.is-new{background:rgb(var(--gp-accent-rgb) / .07)}
@@ -1561,7 +1572,7 @@ html.gp-embed #gpNewsBtn{display:none}
 .gp-nw-x[hidden]{display:none}
 .gp-nw-x a{flex:1 1 auto;text-align:center;padding:8px 10px;border-radius:8px;border:1px solid var(--gp-border-2);font-size:12.5px;font-weight:600;color:var(--gp-text);text-decoration:none;white-space:nowrap}
 .gp-nw-x a:hover{border-color:var(--gp-accent);background:var(--gp-hover)}
-@media (hover:none){ .gp-nw-orig{padding:9px 0;margin-top:0} .gp-nw-x a{padding:11px 10px} }
+@media (hover:none){ .gp-nw-sub button{padding:12px 4px 10px} .gp-nw-sec button{padding:8px 0;margin:-8px 0} .gp-nw-orig{padding:9px 0;margin-top:0} .gp-nw-x a{padding:11px 10px} }
 @media (max-width:720px){ #gpNewsBtn{order:6;width:36px;height:36px;padding:0;justify-content:center} #gpNewsBtn span{display:none} #gpNewsBtn svg{width:19px;height:19px} .gp-side-tabs{gap:0} .gp-side-tabs button{min-width:46px;padding-left:2px;padding-right:2px} }
 /* pantallas medianas: con un boton mas, la barra tiene que seguir cabiendo entera (tambien con los datos del perpetuo) */
 @media (min-width:721px) and (max-width:1340px){ .gp-top{gap:1px;padding-left:6px;padding-right:6px} .gp-top .gp-sep{margin:0 1px} .gp-top .gp-icon-btn{width:31px} .gp-tfs button{padding-left:6px;padding-right:6px} .gp-perp{gap:10px;padding:0 4px} }

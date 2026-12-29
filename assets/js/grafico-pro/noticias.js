@@ -1,24 +1,26 @@
 /* Grafico Pro - NOTICIAS de la moneda abierta (29-dic-2026, pedido de Juan): boton "Noticias" junto a la camara; se ven en el
-   panel de la derecha, al lado del grafico. Dos clases, siempre separadas: Medios (prensa) y Redes (canales publicos y el oficial
-   del proyecto: sin verificar). Lo entrega el servidor de noticias del sitio (workers/rss-news/moneda.js) ya en espanol; el texto
+   panel de la derecha, al lado del grafico. "Todo" trae lo del activo Y lo del mercado, cada parte con su titulo (Juan: "la idea es ver
+   los dos"); las otras dos pestanas, uno solo. Dentro del activo, dos clases con su etiqueta: Medios (prensa) y Redes (canales publicos y
+   el oficial del proyecto: sin verificar). Lo entrega el servidor de noticias del sitio (workers/rss-news/moneda.js) ya en espanol; el texto
    original siempre se puede ver. Se revisa cada minuto SOLO con el panel a la vista; no avisa ni suena.
    X (Twitter) cobra por leer: va un boton que abre su busqueda en vivo. Depende de GPApp (app.js) y GPPanel (panel.js). */
 (function(){
 'use strict';
 const A = window.GPApp, P = window.GPPanel; if(!A || !P) return;
 const $ = s => document.querySelector(s), esc = A.escapeHtml, state = A.state;
-const box = $('#gpNewsList'), stat = $('#gpNewsStat'), links = $('#gpNewsX'), tabs = $('#gpNewsTabs'), titulo = $('#gpNewsSym');
+const box = $('#gpNewsList'), stat = $('#gpNewsStat'), links = $('#gpNewsX'), tabs = $('#gpNewsTabs'), sub = $('#gpNewsSub'), titulo = $('#gpNewsSym');
 if(!box) return;
-const URL_N = 'https://skillcash-noticias.juanchodigital86.workers.dev/', CADA = 60e3, NUEVA = 10 * 60e3;
+const URL_N = 'https://skillcash-noticias.juanchodigital86.workers.dev/', CADA = 60e3, NUEVA = 10 * 60e3, EN_TODO = 5; // EN_TODO: cuantas del activo salen en "Todo" antes de las del mercado
 const cache = new Map(); // moneda -> { d, t, vistas: Map(id -> cuando aparecio) }
-let filtro = 'todo', pidiendo = null, falla = null;
+let filtro = 'todo', clase = 'todas', pidiendo = null, falla = null;
 
-/* que noticias le tocan al grafico abierto. macro = no es cripto (oro, acciones, indices...): no hay Redes y "Mercado" es Economia */
+/* que noticias le tocan al grafico abierto. ver = titulo, corto = su pestana. macro = no es cripto (oro, acciones, indices...): no hay Redes
+   y "Mercado" es Economia. mercado = el grafico YA es del mercado (TOTAL, dominancia): lo general va primero */
 function tema(){
   const id = state.symbol, p = A.parseSymbolId(id); if(!p) return null;
   const base = String(A.baseOf(id) || '').toUpperCase().replace(/^1000+(?=[A-Z])/, ''), meta = A.symMeta(id) || {};
-  if(p.ex === 'CCAP' || meta.cat === 'crypto' && meta.tradfi) return { s: 'BTC', n: 'Bitcoin', ver: 'Mercado cripto', x: '$BTC' };
-  if(p.adapter.dataKind) return { s: 'FED', n: 'Fed', macro: true, ver: 'Economía' };
+  if(p.ex === 'CCAP' || meta.cat === 'crypto' && meta.tradfi) return { s: 'BTC', n: 'Bitcoin', ver: 'Mercado cripto', corto: 'BTC', mercado: true, x: '$BTC' };
+  if(p.adapter.dataKind) return { s: 'FED', n: 'Fed', macro: true, ver: 'Economía', corto: 'Fed', mercado: true };
   if(meta.tradfi || /^HL[XP]:/.test(id)){
     const n = String(A.nameFor(id) || base).replace(/\s*\(.*$/, '');
     return { s: base, n, macro: true, ver: n, x: meta.cat === 'stock' ? '$' + base : n };
@@ -55,8 +57,10 @@ function pintaEstado(){
 function pinta(){
   const t = tema(); if(!t) return;
   titulo.textContent = t.ver;
-  const f = t.macro && filtro === 'redes' ? 'todo' : filtro;
-  tabs.querySelectorAll('[data-nw]').forEach(b => { const on = b.dataset.nw === f; if(b.dataset.nw === 'redes') b.hidden = !!t.macro; if(b.dataset.nw === 'mercado') b.textContent = t.macro ? 'Economía' : 'Mercado'; b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', on); });
+  const corto = t.corto || t.ver, delMercado = t.macro ? 'Economía' : 'Mercado', cl = t.macro ? 'todas' : clase;
+  tabs.querySelectorAll('[data-nw]').forEach(b => { const on = b.dataset.nw === filtro; if(b.dataset.nw === 'moneda') b.textContent = corto; if(b.dataset.nw === 'mercado') b.textContent = delMercado; b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', on); });
+  sub.hidden = filtro !== 'moneda' || !!t.macro;
+  sub.querySelectorAll('[data-nws]').forEach(b => { const on = b.dataset.nws === cl; b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', on); });
   const c = cache.get(llave(t)), d = c && c.d;
   links.innerHTML = t.x ? '<a href="https://x.com/search?q=' + encodeURIComponent(t.x) + '&src=typed_query&f=live" target="_blank" rel="noopener noreferrer">Ver ' + esc(t.x) + ' en X, en vivo ↗</a>' +
     (d && d.x && !t.macro && t.ver === t.s ? '<a href="https://x.com/' + encodeURIComponent(d.x) + '" target="_blank" rel="noopener noreferrer">@' + esc(d.x) + ' ↗</a>' : '') : '';
@@ -64,11 +68,19 @@ function pinta(){
   pintaEstado();
   if(!d){ box.innerHTML = falla ? '' : '<div class="gp-nw-skel"></div>'.repeat(5); return; }
   const abiertas = new Set([...box.querySelectorAll('.gp-nw-orig[aria-expanded="true"]')].map(b => b.nextElementSibling.textContent)), alto = box.scrollTop;
-  const M = d.medios.map(x => [x, false]), R = d.redes.map(x => [x, true]);
-  const lista = f === 'mercado' ? d.general.map(x => [x, false]) : (f === 'medios' ? M : f === 'redes' ? R : M.concat(R)).sort((a, b) => b[0].fecha - a[0].fecha);
-  let h = lista.map(([x, red]) => fila(x, red, c.vistas)).join('');
-  if(!lista.length) h = '<div class="gp-sp-empty"><p>' + (f === 'mercado' ? 'No hay noticias del mercado en este momento.' : (f === 'redes' ? 'En los canales que seguimos no han hablado de ' : 'No hay noticias recientes de ') + esc(t.ver) + '.') + '</p>' +
-    (f !== 'mercado' && d.general.length ? '<button type="button" class="gp-link" data-nw-ir="mercado">Ver las del mercado</button>' : '') + '</div>';
+  const M = d.medios.map(x => [x, false]), R = d.redes.map(x => [x, true]), porFecha = l => l.sort((a, b) => b[0].fecha - a[0].fecha);
+  const mias = porFecha(M.concat(R)), suyas = new Set(mias.map(([x]) => x.id)), G = porFecha(d.general.map(x => [x, false]));
+  const filas = l => l.map(([x, red]) => fila(x, red, c.vistas)).join(''), vacio = m => '<div class="gp-sp-empty"><p>' + m + '</p></div>', nada = 'No hay noticias recientes de ' + esc(corto) + '.';
+  let h;
+  if(filtro === 'mercado') h = filas(G) || vacio('No hay noticias del mercado en este momento.');
+  else if(filtro === 'moneda') h = filas(cl === 'medios' ? porFecha(M) : cl === 'redes' ? porFecha(R) : mias) || vacio(cl === 'redes' ? 'En los canales que seguimos no han hablado de ' + esc(corto) + '.' : nada);
+  else {
+    const parte = (txt, ir, total, cuerpo) => '<section><h3 class="gp-nw-sec"><span>' + txt + '</span>' + (total ? '<button type="button" class="gp-link" data-nw-ir="' + ir + '">Ver las ' + total + '</button>' : '') + '</h3>' + cuerpo + '</section>';
+    const otras = G.filter(([x]) => !suyas.has(x.id)); // la que habla del activo ya sale en su parte
+    const suya = parte('Lo último de ' + esc(corto), 'moneda', mias.length > EN_TODO && mias.length, filas(mias.slice(0, EN_TODO)) || '<p class="gp-nw-nada">' + nada + '</p>');
+    const delM = parte(t.macro ? 'Lo último de la economía' : 'Lo último del mercado', 'mercado', 0, filas(t.mercado ? otras.slice(0, EN_TODO * 2) : otras) || '<p class="gp-nw-nada">No hay noticias del mercado en este momento.</p>');
+    h = t.mercado ? delM + suya : suya + delM;
+  }
   box.innerHTML = h;
   box.querySelectorAll('.gp-nw-orig').forEach(b => { if(abiertas.has(b.nextElementSibling.textContent)) abre(b); });
   box.scrollTop = alto;
@@ -84,7 +96,7 @@ async function pide(){
     if(!d || !Array.isArray(d.medios) || !Array.isArray(d.redes)) throw new Error('respuesta inesperada');
     d.general = Array.isArray(d.general) ? d.general : [];
     const c = cache.get(k), vistas = c ? c.vistas : new Map(), ahora = Date.now();
-    d.medios.concat(d.redes).forEach(x => { if(!vistas.has(x.id)) vistas.set(x.id, c ? ahora : 0); }); // lo de la primera carga no es "nuevo"
+    d.medios.concat(d.redes, d.general).forEach(x => { if(!vistas.has(x.id)) vistas.set(x.id, c ? ahora : 0); }); // lo de la primera carga no es "nuevo"
     cache.set(k, { d, t: ahora, vistas });
     if(pidiendo === k) falla = null;
   } catch(e){ if(pidiendo === k) falla = e; }
@@ -98,8 +110,10 @@ function revisa(){
 let ultimo = null, simbolo = null;
 function muestra(){ simbolo = state.symbol; const t = tema(), k = t && llave(t); if(k !== ultimo){ ultimo = k; pidiendo = null; falla = null; box.scrollTop = 0; } pinta(); revisa(); }
 
-tabs.addEventListener('click', e => { const b = e.target.closest('[data-nw]'); if(!b) return; filtro = b.dataset.nw; box.scrollTop = 0; pinta(); });
-box.addEventListener('click', e => { const b = e.target.closest('.gp-nw-orig'); if(b) abre(b); else if(e.target.closest('[data-nw-ir]')){ filtro = 'mercado'; pinta(); } });
+const ve = f => { filtro = f; box.scrollTop = 0; pinta(); box.scrollTop = 0; };
+tabs.addEventListener('click', e => { const b = e.target.closest('[data-nw]'); if(!b) return; ve(b.dataset.nw); });
+sub.addEventListener('click', e => { const b = e.target.closest('[data-nws]'); if(!b) return; clase = b.dataset.nws; ve('moneda'); });
+box.addEventListener('click', e => { const b = e.target.closest('.gp-nw-orig'); if(b) abre(b); else { const i = e.target.closest('[data-nw-ir]'); if(i){ clase = 'todas'; ve(i.dataset.nwIr); } } });
 stat.addEventListener('click', e => { if(e.target.closest('[data-nw-retry]')){ falla = null; pidiendo = null; pinta(); pide(); } });
 $('#gpNewsBtn').addEventListener('click', e => { e.stopPropagation(); P.toggleSide('noticias'); });
 document.addEventListener('visibilitychange', revisa);

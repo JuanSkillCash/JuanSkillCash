@@ -15,7 +15,7 @@ adivine, y Juan los puede ampliar en cualquier momento):
    (XLM), Hedera (HBAR) o Flare/Songbird (FLR/SGB), se descarta - lista fija en EXCLUDED_KEYWORDS.
 2. Resumen diario "Esto es lo que sucedió en Crypto hoy..." (pedido explícito de Juan,
    23-nov-2026): un titular recurrente de resumen del día (no es una noticia puntual) se descarta -
-   patrón en EXCLUDED_TITLE_PATTERN.
+   ver es_recap(): por su enlace, que no depende de cómo lo diga el traductor, y por el título.
 
 "telegram_enviado" se marca en true tanto si la noticia se mandó de verdad como si se descartó por
 cualquiera de los dos filtros - en los dos casos ya se "resolvió" esa fila y no hace falta
@@ -60,7 +60,13 @@ EXCLUDED_PATTERN = re.compile(r"\b(?:" + "|".join(EXCLUDED_KEYWORDS) + r")\b", r
 
 # Resumen diario tipo "Esto es lo que sucedió en Crypto hoy..." (Juan, 23-nov-2026) - no es una
 # noticia puntual, es un recap. "sucedió|pasó" cubre variaciones del mismo titular día a día.
-EXCLUDED_TITLE_PATTERN = re.compile(r"esto es lo que (?:sucedi[oó]|pas[oó]) en crypto hoy", re.IGNORECASE)
+EXCLUDED_TITLE_PATTERN = re.compile(r"lo que (?:ha )?(?:sucedi[oó]|sucedido|pas[oó]|pasado|ocurri[oó]|ocurrido) (?:hoy )?en (?:el (?:mundo|mercado) )?(?:de )?(?:las? )?cr[iy]pto\w*", re.IGNORECASE)
+RECAP_LINK = "what-happened-in-crypto-today"
+
+
+def es_recap(row: dict) -> bool:
+    return RECAP_LINK in (row.get("link") or "") or bool(EXCLUDED_TITLE_PATTERN.search(row.get("title") or ""))
+
 
 # Juan, 30-nov-2026: "llegan mas de 30 al dia, son muchas, algunas no tan relevantes - bajale un
 # poquito". Se vuelve a usar la "importancia" que ya calcula la IA del Worker de noticias (alta/baja
@@ -103,7 +109,7 @@ def fetch_pendientes() -> list[dict]:
         params={
             "category": "eq.crypto",
             "telegram_enviado": "eq.false",
-            "select": "id,title,resumen,resumen_largo,source,imagen,importancia,sentimiento",
+            "select": "id,link,title,resumen,resumen_largo,source,imagen,importancia,sentimiento",
             "order": "published_at.asc",
             "limit": str(MAX_PER_RUN),
         },
@@ -227,7 +233,7 @@ def main() -> None:
             marca_resuelta(row["id"])
             excluidas_moneda += 1
             continue
-        if EXCLUDED_TITLE_PATTERN.search(titulo):
+        if es_recap(row):
             log.info(f"excluida por ser el recap diario (fila {row['id']}): {titulo[:80]}")
             marca_resuelta(row["id"])
             excluidas_recap += 1

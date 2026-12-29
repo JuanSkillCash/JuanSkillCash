@@ -17,7 +17,7 @@
  *   POST https://<tu-worker>.workers.dev/?action=moderate   cuerpo JSON: {"text":"..."}
  * Las de noticias responden:
  *   {"items":[{"title":"...","link":"...","source":"Decrypt","publishedAt":169...,
- *              "resumen":"...","resumenLargo":"...","imagen":"https://..."|null,
+ *              "original":"..."|null,"resumen":"...","resumenLargo":"...","imagen":"https://..."|null,
  *              "sentimiento":"alcista|bajista|neutral","importancia":"alta|baja"}, ...],
  *    "checkedAt":169...}
  * La de moderación responde: {"flagged":true|false}
@@ -46,7 +46,7 @@
  * Los titulares llegan en inglés (así los publican los medios) y se traducen al español antes
  * de responder - pedido explícito de Juan, que por defecto los vea en español sin tener que
  * traducir él mismo. La traducción usa Workers AI, la inteligencia artificial propia de
- * Cloudflare (ver traduceTitulo más abajo) - requiere agregarle al Worker un "binding" llamado
+ * Cloudflare (ver traduce en moneda.js) - requiere agregarle al Worker un "binding" llamado
  * "AI" desde Settings -> Bindings en el panel de Cloudflare (un clic, no es código).
  *
  * Se probó primero con dos servicios externos gratuitos de traducción (MyMemory y el endpoint
@@ -62,7 +62,7 @@
  * por separado y uno caído simplemente no aporta noticias, no tumba la respuesta completa).
  */
 
-import { noticiasDeMoneda } from './moneda.js'; // ?moneda=HYPE: noticias de una moneda (botón "Noticias" de Gráfico Pro)
+import { noticiasDeMoneda, traduce, conMontos } from './moneda.js'; // ?moneda=HYPE: noticias de una moneda (botón "Noticias" de Gráfico Pro)
 
 const CACHE_SECONDS = 1800;
 const MAX_ITEMS = 8;
@@ -192,42 +192,10 @@ async function fetchFeed(feed) {
   }
 }
 
-// Traduce usando la IA propia de Cloudflare (Workers AI, modelo m2m100 - traductor entre 100
-// idiomas), NO un servicio externo. Se llegó aquí después de confirmar con ?debug=1 que TANTO
-// MyMemory COMO el endpoint gratuito de Google Translate devuelven HTTP 429 (demasiadas
-// peticiones) cuando se llaman desde un Worker de Cloudflare - ambos servicios ven que la
-// petición viene de una dirección de Cloudflare (compartida entre miles de sitios) y la tratan
-// como tráfico automatizado/robot, aunque la misma consulta funcione perfecto desde un
-// navegador normal. Como Workers AI corre DENTRO de la propia red de Cloudflare, no depende de
-// pedirle nada a un tercero que nos pueda bloquear.
+// Los titulares los traduce traduce() de moneda.js (Workers AI): un modelo de lenguaje, con cada cifra comprobada contra el original. Hasta el 29-dic-2026
+// lo hacía m2m100, que daba vuelta el sentido ("can take off" -> "pueden bajar", "staking" -> "huelga", "rules out" -> "prohíbe"): no volver a él.
 //
-// Para que esto funcione hace falta un paso de configuración (una sola vez, no es código):
-// en el Worker, en la pestaña "Settings" -> "Bindings" (o "Variables y bindings") -> "Add" ->
-// elegir "Workers AI" -> el nombre del binding debe ser exactamente "AI" (en mayúsculas, así
-// como está escrito en env.AI aquí abajo) -> Guardar/Deploy. Sin ese binding, env.AI no existe
-// y esta función cae directo al "catch" (se ve en el debug como una excepción).
-//
-// El parámetro `debug` es opcional (solo se usa con ?debug=1 en la URL, ver más abajo) - es
-// un objeto donde se anota qué pasó de verdad en la llamada, para diagnosticar sin adivinar.
-async function traduceTitulo(texto, env, debug) {
-  try {
-    const result = await env.AI.run('@cf/meta/m2m100-1.2b', {
-      text: texto,
-      source_lang: 'english',
-      target_lang: 'spanish',
-    });
-    if (debug) debug.respuestaCruda = result;
-    const traducido = result && result.translated_text;
-    if (!traducido || !traducido.trim()) {
-      if (debug) debug.motivo = 'Workers AI respondió sin texto traducido usable';
-      return texto;
-    }
-    return decodeEntities(traducido.trim());
-  } catch (err) {
-    if (debug) debug.motivo = 'Excepción al llamar a Workers AI (revisa que el binding "AI" esté agregado en Settings -> Bindings): ' + String(err);
-    return texto;
-  }
-}
+// Requiere el binding "AI" (Settings -> Bindings -> Workers AI, con ese nombre exacto). Sin él, los titulares quedan en inglés.
 
 // Resumen "por qué importa" + etiqueta de sentimiento (alcista/bajista/neutral), en UNA sola
 // llamada a un modelo de texto (Llama 3.1 8b) en vez de dos llamadas separadas - cada llamada
@@ -397,13 +365,15 @@ export default {
     items = await Promise.all(items.map(async (it, idx) => {
       const dbg = (debugWanted && idx === 0) ? debugInfo : null;
       const [titulo, analisis] = await Promise.all([
-        traduceTitulo(it.title, env, dbg),
+        traduce(it.title, env, ctx, true, dbg),
         analizaTitulo(it.title, it.description, env, dbg),
       ]);
       // description solo era insumo para analizaTitulo (el "resumen" que sí se manda ya la
       // reemplaza) - no hace falta mandarla también cruda al sitio
       const { description, ...rest } = it;
-      return { ...rest, title: titulo, resumen: analisis.resumen, resumenLargo: analisis.resumenLargo, sentimiento: analisis.sentimiento, importancia: analisis.importancia };
+      // el que resume también confunde "billion" con billones: sus montos se corrigen con los del titular y la bajada
+      const fuente = it.title + '\n' + (it.description || '');
+      return { ...rest, title: titulo || it.title, original: titulo ? it.title : null, resumen: conMontos(fuente, analisis.resumen), resumenLargo: conMontos(fuente, analisis.resumenLargo), sentimiento: analisis.sentimiento, importancia: analisis.importancia };
     }));
 
     const body = JSON.stringify({ items, checkedAt: Date.now(), ...(debugWanted ? { debug: debugInfo } : {}) });

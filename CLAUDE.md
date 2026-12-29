@@ -289,11 +289,14 @@ mover el mouse sobre una tarjeta (no `"none"`).
 - Requiere un binding llamado EXACTAMENTE `AI` (Settings → Bindings →
   Workers AI) para que `env.AI` exista — si falta, la traducción falla en
   silencio (no truena, solo deja el texto en inglés).
-- Modelos en uso: traducción `@cf/meta/m2m100-1.2b`; análisis de
-  sentimiento/resumen y moderación de reseñas `@cf/meta/llama-3.1-8b-instruct-fast`.
+- Modelos en uso: traducción `@cf/meta/llama-3.3-70b-instruct-fp8-fast` (si falla,
+  el 8b; `traduce()` y `pule()` en `moneda.js`); análisis de sentimiento/resumen y moderación de reseñas `@cf/meta/llama-3.1-8b-instruct-fast`.
   Los IDs de modelo de Workers AI se deprecian con el tiempo (ya pasó con
   `@cf/meta/llama-3.1-8b-instruct`) — si un modelo empieza a fallar, buscar
   primero si hay un reemplazo "-fast" o similar antes de asumir otra causa.
+- **Traductor cambiado el 29-dic-2026 (pedido de Juan)**: m2m100 daba vuelta el sentido ("can take off" → "pueden bajar", "staking" → "huelga"). No
+  volver a él ni pasar los titulares al modelo chico (le salió "estafa" por "staking"). Cada monto se comprueba contra el original. Los títulos guardados
+  antes en `news_archive` se quedan con la traducción vieja. El filtro del resumen diario en Telegram ya no depende de la frase (`es_recap`).
 - NO usar APIs gratuitas de traducción de terceros (MyMemory, el endpoint no
   oficial de Google Translate) desde este Worker — ambas devuelven HTTP 429
   consistentemente por las IPs de salida compartidas de Cloudflare, aunque
@@ -441,8 +444,8 @@ mover el mouse sobre una tarjeta (no `"none"`).
   desde el diario); cada fuente tiene `metaOf`, `dataKind` y su ficha propia (`renderDataDetail`). Números grandes en
   formato corto (`fmtCompact`, `meta.big`). Se leen con la clave pública por REST (sin supabase-js). El robot sigue siendo
   el diario de 00:30 UTC (se propuso uno cada hora, NO autorizado). Pruebas: sección 9 del integral (`ONLY=macro`).
-- **Noticias de la moneda (29-dic-2026, pedido de Juan)**: botón "Noticias" pegado a la cámara (`#gpNewsBtn`) + panel derecho `noticias` (`noticias.js`): Todo / Medios /
-  Redes / Mercado. Medios (prensa) y Redes (canales públicos de Telegram y el oficial del proyecto, sin verificar) nunca se mezclan sin su etiqueta, y siempre se puede "Ver original".
+- **Noticias de la moneda (29-dic-2026, pedido de Juan)**: botón "Noticias" pegado a la cámara (`#gpNewsBtn`) + panel derecho `noticias` (`noticias.js`): Todo (lo del
+  activo Y lo del mercado, cada parte con su título: "la idea es ver los dos") / el activo (con Todas, Medios, Redes) / Mercado. Medios (prensa) y Redes (canales públicos de Telegram y el oficial del proyecto, sin verificar) nunca se mezclan sin su etiqueta, y siempre se puede "Ver original".
   Se revisa cada minuto solo con el panel a la vista. X cobra por leer: va un botón que abre su búsqueda en vivo. Servidor: `workers/rss-news/moneda.js` (ver su README). Pruebas:
   `scripts/test_noticias_grafico_pro.js`. Con un botón más, la barra se aprieta entre 721 y 1340 px: medirla al sumar otro.
 - **Preferencias en la cuenta**: con sesión iniciada, el estado se sube a la tabla

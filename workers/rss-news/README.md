@@ -32,10 +32,13 @@ Es lo que usa el botón **Noticias** de Gráfico Pro. Código en `moneda.js` (ex
 
 - `fuentes` en la respuesta dice cómo contestó cada una (`ok` o el error). Una caída no tumba a las demás.
 - Sumar un canal: `CANALES`. Solo canales públicos con vista web (`t.me/s/<canal>` muestra publicaciones) y que estén al día.
-- La traducción la hace el modelo de los resúmenes, no m2m100: ese dio vuelta un titular ("can take off" → "pueden bajar"). Si pierde o cambia
-  una cifra se descarta y queda en inglés. El texto original siempre viaja en `original`.
-- `pule()` corrige los montos contra el original: el primer día "$1.32 billion" salió "$1.32 billones" (mil veces más). No quitarla. Si cambia el texto
-  que se le pide al modelo, subir la versión de la clave del caché (`es3/`).
+- Traducción (también la de los titulares de siempre, `?category=`): `traduce()`. Los titulares y lo reciente de Redes van al modelo grande (`FINO`); lo de
+  días atrás en Redes, al chico (`MODELO`). Si uno falla, prueba el otro; si ninguno cuadra, queda en inglés. El original siempre viaja en `original`.
+- `pule()` revisa cada traducción contra su original y corrige o descarta: montos ("$1.32 billion" salió "$1.32 billones", mil veces más), cifras, signos,
+  símbolos de monedas perdidos ("SOL Strategies" salió "Strategy") y "estafa"/"fraude" que el original no dice. No quitarla.
+- `PISTAS`: el glosario va por palabra, solo si está en el texto. Con un glosario fijo el modelo lo aplicaba donde no tocaba. Al cambiar `ORDEN` o `PISTAS`,
+  subir la versión de las claves del caché (`esF…/`, `es…/`) y volver a leer una muestra grande de titulares reales.
+- Costo: el modelo grande gasta ~17 neuronas por titular, y cada texto se traduce una vez por zona cada 10 días.
 - Tras desplegar, algunos nodos atienden con la versión anterior por ~5 minutos: no es una falla; volver a mirar pasado ese rato.
 - Pruebas: `BASE=http://localhost:8765 node scripts/test_noticias_grafico_pro.js`.
 
