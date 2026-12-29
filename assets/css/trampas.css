@@ -16,7 +16,7 @@
 /* ---------- escoger activo ---------- */
 .tr-bar{position:relative;z-index:8}
 .tr-act{position:relative;display:flex;align-items:center;gap:8px;min-width:0;max-width:100%}
-.tr-ico{flex:none;display:inline-block;width:var(--t)!important;height:var(--t)!important;border-radius:50%;background:url(/assets/img/trampas/activos.webp) calc(var(--x)*var(--t)*-1) calc(var(--y)*var(--t)*-1)/calc(var(--t)*12) auto no-repeat}
+.tr-ico{flex:none;display:inline-block;width:var(--t)!important;height:var(--t)!important;border-radius:50%;background:url(/assets/img/trampas/activos.webp?v=11e09be3) calc(var(--x)*var(--t)*-1) calc(var(--y)*var(--t)*-1)/calc(var(--t)*12) auto no-repeat}
 .tr-bar .bc-seg button:disabled{opacity:.35;cursor:not-allowed}
 .tr-mas{flex:none;display:inline-flex;align-items:center;gap:7px;height:38px;padding:0 12px;border-radius:10px;border:1px solid var(--bc-accent);background:var(--bc-surface);color:#fff;font-weight:600;font-size:13px;white-space:nowrap}
 .tr-mas:hover,.tr-mas[aria-expanded="true"]{background:var(--bc-surface-2)}
