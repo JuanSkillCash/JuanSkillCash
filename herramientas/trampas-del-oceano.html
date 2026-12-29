@@ -8,7 +8,7 @@
      Cerrada como el resto de La Guarida (solo dueño y probadores). Usa la base de estilos de Barreras de Coral y de VMC.
      Al cambiar un .js/.css de aqui, actualizar su ?v= (sha1, 8 caracteres). -->
 <meta name="robots" content="noindex">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data:; connect-src 'self' https://skillcash-vigia.juanchodigital86.workers.dev https://skillcash-trampas.juanchodigital86.workers.dev https://nbvgyouzjscwtfukzxok.supabase.co https://data-api.binance.vision https://api.binance.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data:; connect-src 'self' https://skillcash-vigia.juanchodigital86.workers.dev https://skillcash-trampas.juanchodigital86.workers.dev https://nbvgyouzjscwtfukzxok.supabase.co https://data-api.binance.vision https://api.binance.com wss://data-stream.binance.vision https://api.hyperliquid.xyz wss://api.hyperliquid.xyz; object-src 'none'; base-uri 'self'; form-action 'self'">
 <script src="/assets/js/chismoso.js?v=4afe143a"></script>
 <title>Trampas del Océano – SkillCash Tools</title>
 <meta name="theme-color" content="#0b1020">
@@ -20,7 +20,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/css/barreras-coral.css?v=c11f60ff">
 <link rel="stylesheet" href="/assets/css/vmc.css?v=5db0f1bf">
-<link rel="stylesheet" href="/assets/css/trampas.css?v=e066c8b4">
+<link rel="stylesheet" href="/assets/css/trampas.css?v=ba194acf">
 <link rel="stylesheet" href="/assets/css/guarida-nav.css?v=76beea58">
 </head>
 <body>
@@ -39,7 +39,15 @@
   </header>
 
   <div class="bc-bar tr-bar" id="trBar">
-    <div class="bc-seg" id="trAssets" role="radiogroup" aria-label="Activo"></div>
+    <div class="tr-act">
+      <div class="bc-seg" id="trAssets" role="radiogroup" aria-label="Activo"></div>
+      <button type="button" class="tr-mas" id="trMas" aria-haspopup="dialog" aria-expanded="false" aria-controls="trPop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><span>Más activos</span><em id="trCuantos"></em></button>
+      <div class="tr-pop" id="trPop" role="dialog" aria-label="Escoger activo" hidden>
+        <div class="tr-pop-top"><input type="search" id="trBusca" placeholder="Busca: Nasdaq, XRP, Dogecoin…" autocomplete="off" spellcheck="false" aria-label="Buscar activo"><button type="button" class="bc-icon-btn" id="trPopX" aria-label="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+        <p class="tr-pop-n">Toca la estrella para dejar un activo fijo en la barra.</p>
+        <div class="tr-ops-w" id="trOps"></div>
+      </div>
+    </div>
     <div class="bc-seg bc-tfs" id="trTfs" role="radiogroup" aria-label="Temporalidad"></div>
     <div class="bc-quote"><b id="trPrecio">–</b><span class="bc-dim" id="trHora"></span></div>
   </div>
@@ -47,30 +55,56 @@
   <main class="bc-main vm-main">
     <div class="vm-status" id="trStatus" hidden></div>
 
+    <p class="tr-sr" id="trAviso" role="status"></p>
     <section class="vm-view" data-view="trampas" hidden>
-      <div class="tr-ahora" id="trAhora"></div>
-      <div class="vm-card tr-chart-card">
-        <div class="vm-card-head">
-          <h2 id="trChartTit">Trampas en el gráfico</h2>
-          <div class="vm-legend tr-opts">
-            <label><input type="checkbox" id="trVerLuces">Luces</label>
-            <label><input type="checkbox" id="trVerTrampas">Trampas</label>
-            <label><input type="checkbox" id="trVerNiveles">Techos y pisos</label>
+      <div class="tr-mesa">
+        <div class="tr-lado">
+          <div class="vm-card tr-hero" id="trAhora"></div>
+          <div class="vm-card tr-regla-card">
+            <h2>¿Dónde cierra la vela?</h2>
+            <div class="tr-regla" id="trRegla"></div>
           </div>
         </div>
-        <div class="tr-chart-wrap">
-          <div class="tr-price" id="trPrice"></div>
-          <div class="tr-tip" id="trTip" hidden></div>
+        <div class="vm-card tr-chart-card">
+          <div class="vm-card-head">
+            <h2 id="trChartTit">Trampas en el gráfico</h2>
+            <div class="tr-opts" role="group" aria-label="Qué se ve en el gráfico">
+              <label class="tr-chip"><input type="checkbox" id="trVerZonas"><span>Zonas de color</span></label>
+              <label class="tr-chip"><input type="checkbox" id="trVerLuces"><span>Luces</span></label>
+              <label class="tr-chip"><input type="checkbox" id="trVerTrampas"><span>Trampas</span></label>
+              <label class="tr-chip"><input type="checkbox" id="trVerNiveles"><span>Techos y pisos</span></label>
+            </div>
+          </div>
+          <div class="tr-chart-wrap">
+            <div class="tr-price" id="trPrice"></div>
+            <div class="tr-tip" id="trTip" hidden></div>
+            <button type="button" class="tr-hoy" id="trHoy" hidden>Volver a hoy<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l6 6-6 6M13 6l6 6-6 6"/></svg></button>
+          </div>
+          <div class="tr-legend">
+            <span><i class="tr-luz l0"></i>Probable trampa</span>
+            <span><i class="tr-luz l1"></i>Dudosa</span>
+            <span><i class="tr-luz l2"></i>Va en serio</span>
+            <span><b class="tr-k">✕</b>Terminó en trampa</span>
+            <span><b class="tr-k">✓</b>No era trampa</span>
+            <span class="tr-legend-n">Pasa el mouse (o toca) por la zona de colores y te dice qué luz saldría si la vela cierra ahí.</span>
+          </div>
         </div>
-        <div class="tr-legend">
-          <span><i class="tr-luz l0"></i>Probable trampa</span>
-          <span><i class="tr-luz l1"></i>Dudosa</span>
-          <span><i class="tr-luz l2"></i>Va en serio</span>
-          <span><i class="tr-k-tr"></i>Terminó en trampa</span>
-        </div>
-        <p class="bc-dim tr-note">Cada punto es la luz que salió al romper un techo o un piso. Pasa el mouse (o toca) para ver qué pasó. Todo se decide con velas cerradas: lo que ya salió no se borra ni se mueve.</p>
       </div>
-      <div class="vm-two">
+
+      <div class="vm-card" id="trUltCard">
+        <div class="vm-card-head"><h2>Las últimas luces y cómo terminaron</h2><span class="tr-legend-n">Toca una para verla en el gráfico</span></div>
+        <div class="tr-ults" id="trUlt"></div>
+      </div>
+
+      <div class="tr-tres">
+        <div class="vm-card">
+          <h2>¿Qué es una trampa?</h2>
+          <div class="tr-dibs" aria-hidden="true">
+            <figure><svg viewBox="0 0 200 116"><path class="d-techo" d="M8 46H192"/><text x="10" y="38">TECHO</text><path class="d-sombra t" d="M96 46C104 26 118 20 128 26C138 32 142 40 145 46Z"/><path class="d-precio" pathLength="100" d="M8 98C22 88 30 92 42 78S62 66 72 72S88 58 96 46"/><path class="d-fuera t" pathLength="100" d="M96 46C104 26 118 20 128 26C142 34 146 60 156 74S178 88 192 100"/></svg><figcaption><b class="tr-c0">✕ Trampa</b>Se sale y se devuelve</figcaption></figure>
+            <figure><svg viewBox="0 0 200 116"><path class="d-techo" d="M8 66H192"/><text x="10" y="58">TECHO</text><path class="d-precio" pathLength="100" d="M8 104C22 96 30 100 42 90S62 82 72 88S88 76 96 66"/><path class="d-fuera s" pathLength="100" d="M96 66C108 44 116 52 128 44S146 32 156 34S178 20 192 12"/></svg><figcaption><b class="tr-c2">✓ Va en serio</b>Se sale y no vuelve</figcaption></figure>
+          </div>
+          <div class="tr-uso" id="trQue"></div>
+        </div>
         <div class="vm-card"><h2>¿Qué tanto acierta cada luz?</h2><div id="trProb"></div></div>
         <div class="vm-card"><h2>Cómo usarlo</h2><div class="tr-uso" id="trUso"></div></div>
       </div>
@@ -78,20 +112,23 @@
 
     <section class="vm-view" data-view="donde" hidden>
       <div class="vm-card">
-        <h2>¿Dónde engañan más las rupturas?</h2>
+        <div class="vm-card-head">
+          <h2>¿Dónde engañan más las rupturas?</h2>
+          <div class="tr-mapa-c"><div class="bc-seg" id="trMapaSeg" role="radiogroup" aria-label="Qué activos"></div><input type="search" class="tr-q" id="trMapaQ" placeholder="Buscar activo…" autocomplete="off" spellcheck="false" aria-label="Buscar activo"></div>
+        </div>
         <p class="bc-dim tr-note" id="trMapaTxt"></p>
         <div class="vm-table-wrap" id="trMapa"></div>
       </div>
     </section>
 
-    <section class="vm-view" data-view="obs" hidden>
+    <section class="vm-view tr-obs" data-view="obs" hidden>
       <div class="vm-read tr-obs-top"><span class="tr-obs-pill">EN OBSERVACIÓN</span><p id="trObsTxt"></p></div>
       <div class="bc-seg tr-obs-seg" id="trObsSeg" role="radiogroup" aria-label="Moneda"></div>
-      <div class="vm-card">
+      <div class="vm-card tr-obs-nue">
         <h2 id="trNueTit">Lo que va saliendo</h2>
         <div id="trNue"></div>
       </div>
-      <div class="vm-card">
+      <div class="vm-card tr-obs-ant">
         <div class="vm-card-head">
           <h2 id="trAntTit">Lo que habría pasado antes</h2>
           <div class="vm-legend"><span><i class="vm-dot-est"></i>Solo luces verdes</span><label><input type="checkbox" id="trHold"><i class="vm-dot-hold"></i>Comprar y aguantar</label></div>
@@ -100,7 +137,7 @@
         <div class="vm-eq" id="trEq"></div>
         <p class="bc-dim tr-note" id="trObsNota"></p>
       </div>
-      <div class="vm-card"><h2>Año por año</h2><div id="trYears"></div></div>
+      <div class="vm-card tr-obs-an"><h2>Año por año</h2><div id="trYears"></div></div>
     </section>
   </main>
 
@@ -116,7 +153,8 @@
 
 <script src="/assets/js/rapido.js?v=05b34a33"></script>
 <script src="/assets/vendor/lightweight-charts-5.3.0/lightweight-charts.standalone.production.js"></script>
-<script src="/assets/js/trampas/app.js?v=4ed664e1"></script>
+<script src="/assets/js/trampas/activos.js?v=67e5edd4"></script>
+<script src="/assets/js/trampas/app.js?v=3d4a6562"></script>
 <script src="/assets/js/guarida-nav.js?v=8d048005"></script>
 </body>
 </html>

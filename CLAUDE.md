@@ -492,6 +492,10 @@ operando en la Comparación de indicadores (lo decide el servidor). Cómo funcio
 Trampas del Océano (`data-open-trampas`, 23-dic-2026, TERMINADA: solo afuera, en Mako (provisional). El 26-dic Juan pidió sacarla del Laboratorio): semáforo de rupturas. Página hecha a mano `herramientas/trampas-del-oceano.html` +
 `assets/js/trampas/app.js` + `assets/css/trampas.css` (también carga `barreras-coral.css` y `vmc.css`; actualizar sus `?v=`). Juan: es una AYUDA para no caer en trampas, no una señal de compra o
 venta, y la página NO puede explicar cómo se calcula nada (los textos los manda el servidor). En palabras y dólares, nunca "R". Cómo funciona: repo privado.
+Desde el 29-dic-2026 (pedido de Juan: "súper intuitivo", "le sobra espacio a los lados"): a lo ancho, con el semáforo y la regla de precios "¿Dónde cierra la vela?" a la izquierda y el gráfico a la derecha, con las
+mismas zonas de color adelante del precio. Antes de que cierre la vela solo se dice "si la vela cierra así" (el semáforo titila); la luz de verdad la da el servidor con la vela cerrada: no mezclar las dos cosas.
+**103 activos** (oro, Nasdaq, S&P 500 y 100 criptos, con buscador y estrella para fijarlos): `assets/js/trampas/activos.js` y `assets/img/trampas/activos.webp` son GENERADOS desde el repo privado, no editarlos a mano.
+Un activo nuevo primero se valida ahí. Nasdaq y S&P no tienen 1D a propósito (ahí las luces no sirven).
 
 Rango Esperado (`data-open-rango`, 23-dic-2026, TERMINADA: solo afuera, en Tigre (provisional: Juan los va a reorganizar todos). El 26-dic Juan pidió sacarla del Laboratorio): página hecha a mano `herramientas/rango-esperado.html` +
 `assets/js/rango/app.js` + `assets/css/rango.css` (también carga `barreras-coral.css` y `vmc.css`; actualizar sus `?v=`). Piso y techo por plazo, y qué tan
