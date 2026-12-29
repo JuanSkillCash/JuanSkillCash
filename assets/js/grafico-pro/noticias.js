@@ -10,7 +10,7 @@ const A = window.GPApp, P = window.GPPanel; if(!A || !P) return;
 const $ = s => document.querySelector(s), esc = A.escapeHtml, state = A.state;
 const box = $('#gpNewsList'), stat = $('#gpNewsStat'), links = $('#gpNewsX'), tabs = $('#gpNewsTabs'), sub = $('#gpNewsSub'), titulo = $('#gpNewsSym');
 if(!box) return;
-const URL_N = 'https://skillcash-noticias.juanchodigital86.workers.dev/', CADA = 60e3, NUEVA = 10 * 60e3, EN_TODO = 5; // EN_TODO: cuantas del activo salen en "Todo" antes de las del mercado
+const URL_N = 'https://skillcash-noticias.juanchodigital86.workers.dev/', CADA = 60e3, NUEVA = 10 * 60e3, EN_TODO = 3; // EN_TODO: cuantas del activo salen en "Todo"; pocas, para que las del mercado se vean sin bajar
 const cache = new Map(); // moneda -> { d, t, vistas: Map(id -> cuando aparecio) }
 let filtro = 'todo', clase = 'todas', pidiendo = null, falla = null;
 
@@ -69,18 +69,19 @@ function pinta(){
   if(!d){ box.innerHTML = falla ? '' : '<div class="gp-nw-skel"></div>'.repeat(5); return; }
   const abiertas = new Set([...box.querySelectorAll('.gp-nw-orig[aria-expanded="true"]')].map(b => b.nextElementSibling.textContent)), alto = box.scrollTop;
   const M = d.medios.map(x => [x, false]), R = d.redes.map(x => [x, true]), porFecha = l => l.sort((a, b) => b[0].fecha - a[0].fecha);
-  const mias = porFecha(M.concat(R)), suyas = new Set(mias.map(([x]) => x.id)), G = porFecha(d.general.map(x => [x, false]));
+  const mias = porFecha(M.concat(R)), arriba = new Set(mias.slice(0, EN_TODO).map(([x]) => x.id)), G = porFecha(d.general.map(x => [x, false]));
   const filas = l => l.map(([x, red]) => fila(x, red, c.vistas)).join(''), vacio = m => '<div class="gp-sp-empty"><p>' + m + '</p></div>', nada = 'No hay noticias recientes de ' + esc(corto) + '.';
   let h;
   if(filtro === 'mercado') h = filas(G) || vacio('No hay noticias del mercado en este momento.');
   else if(filtro === 'moneda') h = filas(cl === 'medios' ? porFecha(M) : cl === 'redes' ? porFecha(R) : mias) || vacio(cl === 'redes' ? 'En los canales que seguimos no han hablado de ' + esc(corto) + '.' : nada);
   else {
     const parte = (txt, ir, total, cuerpo) => '<section><h3 class="gp-nw-sec"><span>' + txt + '</span>' + (total ? '<button type="button" class="gp-link" data-nw-ir="' + ir + '">Ver las ' + total + '</button>' : '') + '</h3>' + cuerpo + '</section>';
-    const otras = G.filter(([x]) => !suyas.has(x.id)); // la que habla del activo ya sale en su parte
+    const otras = G.filter(([x]) => !arriba.has(x.id)); // la que ya salio en la parte del activo no se repite
     const suya = parte('Lo último de ' + esc(corto), 'moneda', mias.length > EN_TODO && mias.length, filas(mias.slice(0, EN_TODO)) || '<p class="gp-nw-nada">' + nada + '</p>');
-    const delM = parte(t.macro ? 'Lo último de la economía' : 'Lo último del mercado', 'mercado', 0, filas(t.mercado ? otras.slice(0, EN_TODO * 2) : otras) || '<p class="gp-nw-nada">No hay noticias del mercado en este momento.</p>');
+    const delM = parte(t.macro ? 'Lo último de la economía' : 'Lo último del mercado', 'mercado', 0, filas(t.mercado ? otras.slice(0, EN_TODO * 3) : otras) || '<p class="gp-nw-nada">No hay noticias del mercado en este momento.</p>');
     h = t.mercado ? delM + suya : suya + delM;
   }
+  box.classList.toggle('is-todo', filtro === 'todo');
   box.innerHTML = h;
   box.querySelectorAll('.gp-nw-orig').forEach(b => { if(abiertas.has(b.nextElementSibling.textContent)) abre(b); });
   box.scrollTop = alto;

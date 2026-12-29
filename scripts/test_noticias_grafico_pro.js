@@ -139,11 +139,13 @@ async function escritorio(){
   check('Sin abrirlo no se pide nada', S.pedidos.length === 0, S.pedidos);
   await pg.click('#gpNewsBtn'); await pg.waitForSelector('.gp-nw-row');
   check('Abre el panel con las noticias de la moneda del gráfico', await lado(pg) === 'noticias,true' && S.pedidos.join() === 'HYPE' && (await pg.textContent('#gpNewsSym')) === 'HYPE');
-  check('Todo: primero lo del activo (lo más nuevo arriba) y luego lo del mercado', (await filas(pg)).map(t => t.slice(0, 14)).join('|') === 'Publicación r1|HYPE cae 8 %|Línea larga de|<img src=x one|Bitcoin cae co', await filas(pg));
+  check('Todo: primero lo del activo (lo más nuevo arriba) y luego lo del mercado', (await filas(pg)).map(t => t.slice(0, 14)).join('|') === 'Publicación r1|HYPE cae 8 %|Línea larga de|Bitcoin cae co', await filas(pg));
   const titulos = () => pg.$$eval('.gp-nw-sec span', l => l.map(x => x.textContent).join('|'));
   check('Todo: cada parte dice de qué es', await titulos() === 'Lo último de HYPE|Lo último del mercado' && await pg.$$eval('#gpNewsTabs button', l => l.map(b => b.textContent).join('|')) === 'Todo|HYPE|Mercado', await titulos());
+  await pg.click('[data-nw="moneda"]'); check('Lo tramposo se muestra como texto', (await filas(pg)).some(t => t.startsWith('<img')));
   check('Nada de lo que llega se ejecuta (título y enlace tramposos)', await pg.evaluate(() => !window.__xss && !document.querySelector('#gpNewsList img') && [...document.querySelectorAll('.gp-nw-row a')].every(a => /^https:|#$/.test(a.href))));
   check('Los enlaces abren aparte', await pg.$$eval('.gp-nw-row a, #gpNewsX a', l => l.every(a => a.target === '_blank' && a.rel.includes('noopener'))));
+  await pg.click('[data-nw="todo"]');
   check('Marca bajista y canal oficial', await pg.$eval('.gp-nw-meta em.dn', e => e.textContent) === 'Bajista' && await pg.$$eval('.gp-nw-of', l => l.length) === 1);
   check('Una publicación larga no se come el panel', await pg.$$eval('.gp-nw-t.is-red', l => Math.max(...l.map(x => x.clientHeight)) < 100));
   await pg.click('.gp-nw-orig'); check('Ver original', await pg.$eval('.gp-nw-otxt', e => !e.hidden && e.textContent) === 'HYPE drops 8%');
@@ -152,8 +154,8 @@ async function escritorio(){
   check('Lo que llega después sale marcado "Nueva" (solo eso) y el original sigue abierto', await pg.$$eval('.gp-nw-row.is-new .gp-nw-t', l => l.map(x => x.textContent).join()) === 'Recién salida' && await pg.$eval('.gp-nw-otxt', e => !e.hidden));
   const cuantas = async (k, c) => { await pg.click('#gpNewsTabs [data-nw="' + k + '"]'); if(c) await pg.click('#gpNewsSub [data-nws="' + c + '"]'); return (await filas(pg)).length; };
   check('Pestañas: solo el activo (todas / medios / redes) y solo el mercado', await cuantas('moneda') === 5 && await cuantas('moneda', 'medios') === 2 && await cuantas('moneda', 'redes') === 3 && await cuantas('mercado') === 1 && await pg.$eval('#gpNewsSub', e => e.hidden));
-  S.D.HYPE.medios.push(N('m3'), N('g1', { titulo: 'Repetida en las dos', fecha: hace(900) })); await pg.click('#gpNewsTabs [data-nw="todo"]'); await pg.evaluate(() => GPNoticias._debug.pide()); await pg.waitForSelector('.gp-nw-sec button');
-  check('Todo: 5 del activo, "Ver las 7", y lo que ya salió ahí no se repite en el mercado', (await pg.textContent('.gp-nw-sec button')) === 'Ver las 7' && (await filas(pg)).length === 5 && /No hay noticias del mercado/.test(await pg.textContent('#gpNewsList')), await filas(pg));
+  S.D.HYPE.medios.push(N('m3'), N('g1', { titulo: 'Sale en las dos', fecha: hace(0) })); S.D.HYPE.general.push(N('g2', { titulo: 'Otra del mercado' })); await pg.click('#gpNewsTabs [data-nw="todo"]'); await pg.evaluate(() => GPNoticias._debug.pide()); await pg.waitForSelector('.gp-nw-sec button');
+  check('Todo: 3 del activo, "Ver las 7", y lo que ya salió ahí no se repite en el mercado', (await pg.textContent('.gp-nw-sec button')) === 'Ver las 7' && (await filas(pg)).length === 4 && (await filas(pg)).at(-1) === 'Otra del mercado' && (await filas(pg)).includes('Sale en las dos'), await filas(pg));
   await pg.click('.gp-nw-sec button'); check('"Ver las 7" lleva a la pestaña del activo', (await filas(pg)).length === 7 && await pg.$eval('[data-nw="moneda"]', e => e.classList.contains('is-on')));
   await pg.click('#gpNewsTabs [data-nw="todo"]');
   check('Botones de X: búsqueda en vivo y cuenta oficial', await pg.$$eval('#gpNewsX a', l => l.map(a => a.href).join(' ')) === 'https://x.com/search?q=%24HYPE&src=typed_query&f=live https://x.com/HyperliquidX');

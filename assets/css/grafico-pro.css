@@ -1562,6 +1562,7 @@ html.gp-embed #gpNewsBtn{display:none}
 .gp-nw-meta em.up{color:var(--gp-up)} .gp-nw-meta em.dn{color:var(--gp-dn)}
 .gp-nw-t{display:block;font-size:13px;font-weight:600;line-height:1.4;color:var(--gp-text);overflow-wrap:anywhere}
 .gp-nw-t.is-red{font-weight:400;white-space:pre-line;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:5;overflow:hidden}
+.is-todo .gp-nw-t.is-red{-webkit-line-clamp:3}
 .gp-nw-row a:hover .gp-nw-t{color:var(--gp-link)}
 .gp-nw-r{display:block;margin-top:4px;font-size:12px;line-height:1.45;color:var(--gp-dim)}
 .gp-nw-orig{margin-top:5px;padding:3px 0;font-size:11px;color:var(--gp-dim);text-decoration:underline;text-underline-offset:2px}
