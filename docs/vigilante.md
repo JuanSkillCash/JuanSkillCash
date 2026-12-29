@@ -30,6 +30,7 @@ Reglas de Juan:
 Piezas: `despierta_claude()` en `scripts/vigila_robots.py` y el Vigía (privado) lo despiertan; `avisa-juan.yml` + `scripts/avisa_juan.py` le escriben a
 Juan (solo a él; nada privado, se lanza desde un repositorio público). Las instrucciones de esa sesión viven en la tarea. La clave está en el secreto
 `CLAUDE_DESPIERTA_TOKEN`; si se cambia, correr "Configurar avisos de Telegram" con destino = claude.
+Para comprobar que Claude sí entra: correr "Vigilar los robots" con la casilla Simulacro (gasta una sesión; no toca nada).
 
 ## Reglas para no llenar el chat
 
