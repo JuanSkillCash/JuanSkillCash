@@ -164,3 +164,15 @@ archivo). Lee de `news_archive`, no pide nada nuevo a ninguna fuente — usa el 
 (CPI, PCE, PPI, nóminas, desempleo, subsidios, tasa Fed, M2, balance Fed, TGA, RRP, PIB, VIX) y `macro_tv_history`
 (DXY, PMI `ECONOMICS:USBCOI`). Si un gráfico de estos se ve atrasado, la causa es el robot de esa tabla, no Gráfico Pro.
 
+**Datos de futuros (29-dic-2026)**: `assets/js/grafico-pro/derivados.js`, en vivo desde el navegador y sin robot.
+
+| Dato | De dónde sale | Hasta dónde llega |
+|---|---|---|
+| Interés abierto | el exchange abierto (Binance, Bybit) y, si no lo da, Gate | Binance 30 días; Gate 2000 velas (en 1D, desde 2023) |
+| Liquidaciones | Gate | 2000 velas (en 1D, desde 2023) |
+| Funding | Binance Futuros o Gate | todo el historial en Binance |
+| Largos contra cortos | Binance Futuros o Gate | Binance 30 días |
+| Delta y CVD | velas de Binance (traen aparte lo comprado a mercado) | todo |
+
+**Dibujos, alertas y enlaces**: `workers/grafico` (Cloudflare), no Supabase. Los precios de las alertas con la página cerrada los pide ese servidor; Binance
+Futuros, Bitget y OKX no le contestan, así que usa el mismo par en Bybit Futuros o Binance y el mensaje lo dice.

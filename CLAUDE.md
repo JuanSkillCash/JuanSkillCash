@@ -432,8 +432,7 @@ mover el mouse sobre una tarjeta (no `"none"`).
   datos compartidos vía `GPDatos.shared`) + espacios de trabajo (`skc-gp-espacios-v1`; abrir uno COMBINA dibujos, nunca
   borra). `analisis.js` = medir rango y comparar activos. Bar Replay y alertas con reglas (Y/O, al cierre de vela, solo
   con la página abierta) en app.js / panel.js. Equivalencia de indicadores: `docs/grafico-pro-equivalencia-indicadores.md`
-  (el Trap Detector lleva "[BigBeluga]" + nota CC BY-NC-SA por pedido expreso de Juan: excepción a la regla de no
-  nombrar el origen). En celular, multigráfico/espacios/replay/análisis van en el botón "⋯" (`#gpMoreBtn`).
+  (desde el 29-dic-2026 el Detector de Trampas y Smart Money son versiones propias: sin nombre de autor ni licencia, no volver a ponerlos). En celular, multigráfico/espacios/replay/análisis van en el botón "⋯" (`#gpMoreBtn`).
   Pruebas: `scripts/test_integral_grafico_pro.js` (66, con datos simulados) además de dibujos (140) y expansión (81).
 - **Datos del sitio como gráficos + fórmulas (dic-2026)**: `macro.js` (cargado después de `mercados.js`) agrega 3 fuentes:
   `CCAP` (TOTAL, TOTAL2, TOTAL3, OTHERS, BTC.D, ETH.D, USDT.D, USDC.D y capitalización de BTC/ETH; USDT/USDC = dominancia ×
@@ -448,6 +447,16 @@ mover el mouse sobre una tarjeta (no `"none"`).
   activo Y lo del mercado, cada parte con su título: "la idea es ver los dos") / el activo (con Todas, Medios, Redes) / Mercado. Medios (prensa) y Redes (canales públicos de Telegram y el oficial del proyecto, sin verificar) nunca se mezclan sin su etiqueta, y siempre se puede "Ver original".
   Se revisa cada minuto solo con el panel a la vista. X cobra por leer: va un botón que abre su búsqueda en vivo. Servidor: `workers/rss-news/moneda.js` (ver su README). Pruebas:
   `scripts/test_noticias_grafico_pro.js`. Con un botón más, la barra se aprieta entre 721 y 1340 px: medirla al sumar otro.
+- **Lo que faltaba para abrirlo (29-dic-2026, pedido de Juan; publicado, pero SIGUE CERRADO: "todavía no lo abramos al público")**. Para abrirlo cuando él lo diga: quitar el candado de su
+  tarjeta en La Guarida (`WIP_*`), quitar `noindex` de `grafico-pro.html` y sumarla al sitemap (`scripts/pages.json`). La vista previa del enlace (`og-grafico-pro.jpg`) ya está. Lo nuevo:
+  - **45 indicadores** (`indicadores-osc.js`, `indicadores-mas.js`, datos de futuros en `derivados.js`: cada uno dice de qué exchange es y no se suman exchanges).
+  - **Dibujos y alertas en la cuenta** (`cuenta.js`) y **alertas por Telegram con la página cerrada**: servidor `workers/grafico` (Cloudflare, NO Supabase; leer su README). Usa los MISMOS
+    `indicadores*.js` y las reglas de `panel.js`: **si cambia un indicador o una condición, volver a subirlo** (`deploy.sh`). El permiso (`aviso_alertas`) se pregunta DENTRO de Gráfico Pro,
+    no en la ventanita del sitio (`aparte` en `SKC_AVISOS`); al apagarlo, desconectar Telegram o borrar la cuenta se le avisa con `skcGraficoCuenta()`.
+  - **Compartir con un enlace** (`compartir.js`, menú de la cámara): lo que llega en un enlace se limpia con una lista de campos permitidos; no saltársela. Con un enlace abierto (`VISITA`) no se guarda nada.
+  - **Operación en dólares** (caja Largo/Corto) y **Mis operaciones** (`operaciones.js`: las de la Bitácora sobre las velas; solo lee).
+  - **Guía de la primera visita** (`guia.js`; otra vez desde Configuración). Los mapas de liquidación sobre las velas esperan a que terminen sus pruebas.
+  - Pruebas: `MF=<miniflare 4> BASE=... node scripts/test_cuenta_grafico_pro.js` (67) y `scripts/test_grafico_servidor.mjs` (55); la integral se parte con `ONLY=`.
 - **Preferencias en la cuenta**: con sesión iniciada, el estado se sube a la tabla
   `user_grafico_pro` (`scripts/sql/create_user_grafico_pro.sql`, Juan la corre una vez en Supabase).
   Sin la tabla o sin sesión, todo sigue guardándose solo en el navegador. La tabla YA existe en la base real

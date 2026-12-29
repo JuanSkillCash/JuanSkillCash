@@ -185,6 +185,26 @@ function positionPrices(type, entry, target, fallback){
   return { tp: cleanNum(entry + dir * dist), sl: cleanNum(entry - dir * dist / 2) };
 }
 
+/* posicion en dinero (dic-2026): cuanto comprar para arriesgar SOLO lo elegido (la perdida en el stop, comisiones incluidas),
+   cuanto se gana en el objetivo y donde liquidan (margen aislado, la misma cuenta de la Calculadora de Futuros).
+   c = { acct: cuenta, risk: % que se arriesga, lev: apalancamiento, mm: % de mantenimiento, fee: % de comision por lado } */
+const POS_DEF = { on: true, acct: 1000, risk: 1, lev: 10, mm: 0.5, fee: 0.05 };
+function positionMoney(type, entry, tp, sl, c){
+  const o = Object.assign({}, POS_DEF, c), dir = type === 'short' ? -1 : 1, dist = (entry - sl) * dir;
+  if(!(entry > 0) || !(dist > 0) || !(o.acct > 0) || !(o.risk > 0) || !(o.lev > 0)) return null;
+  const f = Math.max(0, o.fee) / 100, riskUsd = o.acct * o.risk / 100, qty = riskUsd / (dist + f * (entry + Math.max(0, sl))), size = qty * entry, margin = size / o.lev;
+  const move = Math.max(0, 1 / o.lev - Math.max(0, o.mm) / 100), liq = dir > 0 && move >= 1 ? 0 : entry * (1 - dir * move);
+  return { qty, size, margin, loss: -riskUsd, gain: qty * (tp - entry) * dir - f * qty * (entry + Math.max(0, tp)), fees: f * qty * (entry + Math.max(0, tp)), liq,
+    antes: liq > 0 && (dir > 0 ? liq >= sl : liq <= sl), // liquidan antes de llegar al stop
+    falta: margin > o.acct * 1.0000001, minLev: size / o.acct, maxLev: 1 / (dist / entry + Math.max(0, o.mm) / 100) };
+}
+/* dinero corto: $12.40, $1,250, $1.2M */
+function fmtMoney(v, unit){
+  const a = Math.abs(v), s = a >= 1e6 ? (a / 1e6).toFixed(2) + 'M' : a >= 1000 ? Math.round(a).toLocaleString('en-US') : a >= 100 ? a.toFixed(1) : a >= 0.01 || !a ? a.toFixed(2) : a.toPrecision(2);
+  return (v < 0 ? '−' : '') + (unit && unit !== '$' ? s + ' ' + unit : '$' + s);
+}
+const fmtQty = q => { const a = Math.abs(q); return a >= 1e6 ? (q / 1e6).toFixed(2) + 'M' : a >= 1000 ? Math.round(q).toLocaleString('en-US') : a >= 1 ? String(+q.toFixed(a >= 100 ? 1 : 3)) : String(+q.toPrecision(3)); };
+
 /* ---------- trazos a mano alzada: simplificacion (Ramer-Douglas-Peucker en pixeles) ---------- */
 /* devuelve los indices que se conservan: ningun punto quitado queda a mas de eps px del trazo simplificado */
 function simplifyIdx(pts, eps){
@@ -313,7 +333,11 @@ function create(opts){
   const roundTick = p => roundToTick(p, tick());
 
   const byId = id => drawings.find(d => d.id === id);
-  const styleOf = d => merge(defStyle(d.type), d.style);
+  const isPos = t => t === 'long' || t === 'short';
+  const styleOf = d => { const S = merge(defStyle(d.type), d.style); if(isPos(d.type)) S.pos = Object.assign({}, POS_DEF, opts.posCfg ? opts.posCfg() : null, (d.style || {}).pos); return S; };
+  /* unidad del dinero de este grafico: '$', la moneda del par ("BTC") o null (indices y datos: ahi no hay cuenta que sacar) */
+  const moneyUnit = () => opts.moneyUnit ? opts.moneyUnit() : '$';
+  function positionOf(d){ const u = moneyUnit(); if(!isPos(d.type) || d.points.length < 3 || !u) return null; const [e, tp, sl] = d.points, c = styleOf(d).pos; const m = positionMoney(d.type, e.p, tp.p, sl.p, c); return m ? Object.assign(m, { unit: u, base: opts.baseCoin ? opts.baseCoin() : '', cfg: c }) : null; }
   const shown = d => !hideAll && !d.hidden && (!opts.isVisible || opts.isVisible(d.vis));
   const single = () => sel.length === 1 ? byId(sel[0]) : null;
   let lockAllFlag = false; // "bloquear todos los dibujos" (barra de herramientas)
@@ -1004,10 +1028,17 @@ function create(opts){
         const [e, tp, sl] = d.points;
         const reward = Math.abs(tp.p - e.p), risk = Math.abs(e.p - sl.p);
         const rr = risk ? reward / risk : 0;
-        const cx = x + w / 2;
-        label(c, 'Objetivo ' + opts.fmt(tp.p) + '  ' + fmtPct(pct(e.p, tp.p)), cx, g.yTp + (g.yTp < g.yE ? -12 : 12), '#089981', '#fff', 'center');
-        label(c, 'Stop ' + opts.fmt(sl.p) + '  ' + fmtPct(pct(e.p, sl.p)), cx, g.ySl + (g.ySl > g.yE ? 12 : -12), '#f23645', '#fff', 'center');
-        label(c, (d.type === 'long' ? 'Largo' : 'Corto') + ' · Entrada ' + opts.fmt(e.p) + ' · R:B ' + rr.toFixed(2), cx, g.yE, '#2a2e39', '#fff', 'center');
+        const cx = x + w / 2, M = S.pos && S.pos.on ? positionOf(d) : null, usd = v => fmtMoney(v, M.unit);
+        if(M && M.liq > 0){ // donde liquidan: rojo si es antes del stop
+          const yl = yOf(M.liq), yMid = yl == null ? null : Math.max(8, Math.min((chart.panes && chart.panes()[0] ? chart.panes()[0].getHeight() : container.clientHeight) - 8, yl));
+          if(yl != null && yMid === yl){ c.strokeStyle = M.antes ? '#f23645' : '#f5a623'; c.setLineDash([4, 3]); c.lineWidth = 1.2; c.beginPath(); c.moveTo(x, yl); c.lineTo(x + w, yl); c.stroke(); c.setLineDash([]);
+            if(Math.abs(yl - g.ySl) > 24) label(c, 'Liquidación ' + opts.fmt(M.liq), cx, yl, M.antes ? '#f23645' : '#8a5a00', '#fff', 'center'); }
+        }
+        label(c, 'Objetivo ' + opts.fmt(tp.p) + '  ' + fmtPct(pct(e.p, tp.p)) + (M ? '  ·  ' + (M.gain > 0 ? '+' : '') + usd(M.gain) : ''), cx, g.yTp + (g.yTp < g.yE ? -12 : 12), '#089981', '#fff', 'center');
+        label(c, 'Stop ' + opts.fmt(sl.p) + '  ' + fmtPct(pct(e.p, sl.p)) + (M ? '  ·  ' + usd(M.loss) : ''), cx, g.ySl + (g.ySl > g.yE ? 12 : -12), '#f23645', '#fff', 'center');
+        label(c, (d.type === 'long' ? 'Largo' : 'Corto') + ' · Entrada ' + opts.fmt(e.p) + ' · R:B ' + rr.toFixed(2), cx, M ? g.yE - 10 : g.yE, '#2a2e39', '#fff', 'center');
+        if(M) label(c, M.antes ? 'Te liquidan antes del stop (' + opts.fmt(M.liq) + '): baja el apalancamiento' : M.falta ? 'Tu cuenta no alcanza: necesitas ' + Math.ceil(M.minLev) + 'x o arriesgar menos'
+          : fmtQty(M.qty) + ' ' + M.base + ' (' + usd(M.size) + ')  ·  ' + S.pos.lev + 'x  ·  pones ' + usd(M.margin), cx, g.yE + 10, M.antes || M.falta ? '#b3261e' : '#2a2e39', '#fff', 'center');
         break;
       }
       case 'text': {
@@ -1288,6 +1319,7 @@ function create(opts){
     const r = positionPrices(d.type, e.p, tp.p, fb);
     tp.p = r.tp;
     d.points = [e, tp, { t: tp.t, p: r.sl }];
+    d.style = Object.assign({}, d.style, { pos: styleOf(d).pos }); // cada operacion se queda con su cuenta y su riesgo
   }
 
   let downInfo = null;
@@ -1772,7 +1804,9 @@ function create(opts){
     setSeries(s){ try { series.detachPrimitive(primitive); } catch(e){} series = s; series.attachPrimitive(primitive); },
     setTool,
     getTool: () => tool,
-    setDrawings(list){
+    /* sigue = los mismos dibujos llegan cambiados de afuera (otra pestana u otro aparato): se conserva lo seleccionado */
+    setDrawings(list, sigue){
+      const antes = sigue ? sel.slice() : [];
       drawings = []; invalid = [];
       const ids = new Set();
       (Array.isArray(list) ? list : []).forEach(raw => {
@@ -1782,9 +1816,11 @@ function create(opts){
         ids.add(d.id); drawings.push(d);
       });
       sel = []; placing = null; measure = null; undoStack = []; redoStack = []; drag = null; area = null; tapCand = null;
-      if(invalid.length && opts.onInvalid) opts.onInvalid(invalid.length);
+      if(antes.length) sel = antes.filter(id => ids.has(id));
+      if(!sigue && invalid.length && opts.onInvalid) opts.onInvalid(invalid.length);
       notifySel(); requestUpdate();
     },
+    busy: () => !!(drag || placing || area), // a mitad de un trazo o de un arrastre
     invalidCount: () => invalid.length,
     deleteSelected,
     clear(){ if(!drawings.length && !invalid.length) return; pushHistory(); drawings = []; invalid = []; sel = []; notifySel(); save(); requestUpdate(); }, // "eliminar todos" quita tambien los danados
@@ -1797,7 +1833,7 @@ function create(opts){
     get: byId,
     selected: () => sel.map(byId).filter(Boolean),
     select: ids => setSel(ids || []),
-    styleOf, caps: type => CAPS[type] || {}, defStyle,
+    styleOf, positionOf, caps: type => CAPS[type] || {}, defStyle,
     update, undo, redo, canUndo: () => undoStack.length > 0, canRedo: () => redoStack.length > 0,
     pushHistory, snapshot, restore,
     discardNew(id){ if(!byId(id)) return; drawings = drawings.filter(d => d.id !== id); undoStack.pop(); sel = sel.filter(x => x !== id); notifySel(); save(); requestUpdate(); },
@@ -1845,5 +1881,5 @@ function create(opts){
 
 window.GPDibujos = { create, TOOL_NAMES, POINTS_NEEDED, CAPS, defStyle, migrate, rgba, EXT,
   // funciones puras (tambien las usa dibujos-ui.js y las prueban los scripts de prueba)
-  util: { tickDecimals, roundToTick, tickStr, cleanNum, addMonths, monthsToTime, timeToMonths, tToL, lToT, pctChange, fmtPct, positionPrices, simplifyIdx, minPoints } };
+  util: { positionMoney, fmtMoney, fmtQty, POS_DEF, tickDecimals, roundToTick, tickStr, cleanNum, addMonths, monthsToTime, timeToMonths, tToL, lToT, pctChange, fmtPct, positionPrices, simplifyIdx, minPoints } };
 })();

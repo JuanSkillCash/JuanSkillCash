@@ -13,8 +13,8 @@ const $ = s => document.querySelector(s);
 const esc = A.escapeHtml, state = A.state;
 const aside = $('#gpWatch'), rail = $('#gpSideRail');
 if(!aside || !rail) return;
-const SIDES = ['lista', 'alertas', 'arbol', 'calendario', 'noticias', 'notif'];
-const SIDE_NAME = { lista: 'Lista', alertas: 'Alertas', arbol: 'Objetos', calendario: 'Calendario', noticias: 'Noticias', notif: 'Avisos' };
+const SIDES = ['lista', 'alertas', 'arbol', 'operaciones', 'calendario', 'noticias', 'notif'];
+const SIDE_NAME = { lista: 'Lista', alertas: 'Alertas', arbol: 'Objetos', operaciones: 'Bitácora', calendario: 'Agenda', noticias: 'Noticias', notif: 'Avisos' };
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 const draw = () => (window.GPMulti && window.GPMulti.on() && window.GPMulti.activeDraw()) || window.gpDraw; // con varios paneles: el del panel activo
 const TOUCH = window.matchMedia ? matchMedia('(hover: none)').matches : false;
@@ -43,6 +43,7 @@ function onShow(k){
   else if(k === 'alertas') renderAlerts();
   else if(k === 'notif') renderNotifs();
   else if(k === 'noticias'){ if(window.GPNoticias) window.GPNoticias.show(); }
+  else if(k === 'operaciones'){ if(window.GPOperaciones) window.GPOperaciones.show(); }
   else if(k === 'calendario' && typeof window.ensureEventsCalendarLoaded === 'function' && !calAsked){ calAsked = true; setTimeout(() => window.ensureEventsCalendarLoaded(), 50); }
 }
 let calAsked = false;
@@ -126,7 +127,50 @@ window.addEventListener('online', () => notify('system', 'Conexión restablecida
 const AKEY = 'skc-gp-alertas';
 let alerts = loadAlerts();
 function loadAlerts(){ try { const a = JSON.parse(localStorage.getItem(AKEY) || '[]'); return Array.isArray(a) ? a.filter(x => x && x.id && A.parseSymbolId(x.sym)) : []; } catch(e){ return []; } }
-function saveAlerts(){ try { localStorage.setItem(AKEY, JSON.stringify(alerts)); } catch(e){ A.toast('⚠ No se pudieron guardar las alertas: el navegador no tiene más espacio.'); } paintBadges(); A.setAlertLines && A.setAlertLines(alerts.filter(a => a.on && a.sym === state.symbol && a.cond !== 'rule')); }
+/* recarga lo guardado (otra pestana, u otro aparato a traves de la cuenta) */
+function recargaAlertas(){ alerts = loadAlerts(); subKey = ''; resubscribe(); paintBadges(); pintaLineas(); if(state.side === 'alertas' && panelShown() && !editing) renderAlerts(); }
+const pintaLineas = () => A.setAlertLines && A.setAlertLines(alerts.filter(a => a.on && a.sym === state.symbol && a.cond !== 'rule'));
+
+/* --- alertas por Telegram con la pagina cerrada (dic-2026): las vigila el servidor (workers/grafico) con lo que va DENTRO de la alerta:
+   el texto, la linea dibujada (geo) y los ajustes del indicador (inds). completaAlertas() lo mantiene al dia si la linea se mueve. --- */
+const nube = () => window.GPNube || (() => { try { return A.embed ? window.parent.GPNube : null; } catch(e){ return null; } })();
+const TG_TF = ['1m', '3m', '5m', '15m', '30m', '1h', '2h', '4h', '6h', '12h', '1d', '1w'];
+function specDe(id){ const ap = chartApp(); return (ap && ap.indSpec && ap.indSpec(id)) || (A.indSpec && A.indSpec(id)) || null; }
+function completa(a){
+  if(!a.tg){ ['geo', 'inds', 'nat', 'txt', 'nombre', 'ref', 'refT'].forEach(k => { delete a[k]; }); return a; }
+  a.txt = condText(a).slice(0, 220); a.nombre = A.shortLabel(a.sym);
+  const m = A.symMeta(a.sym); if(m && m.nat) a.nat = m.nat;
+  if(a.cond === 'line'){ const d = drawingOf(a); if(d && d.points) a.geo = { type: d.type, points: d.points.slice(0, 2).map(p => ({ t: p.t, p: p.p })), extL: !!(d.style && d.style.extL), extR: !!(d.style && d.style.extR) }; }
+  if(a.cond === 'rule') (a.rules || []).forEach(r => { if(r.t !== 'sig' && r.t !== 'line') return; const s = specDe(r.ind); if(s) (a.inds = a.inds || {})[r.ind] = { type: s.type, params: s.params }; });
+  return a;
+}
+function completaAlertas(){ const antes_ = JSON.stringify(alerts); alerts.forEach(a => { if(a.tg && a.on) completa(a); }); const s = JSON.stringify(alerts); if(s !== antes_) try { localStorage.setItem(AKEY, s); } catch(e){} }
+/* por que esta alerta no se puede vigilar con la pagina cerrada ('' = si se puede) */
+function noTg(a){
+  const p = A.parseSymbolId(a.sym); if(!p || p.adapter && p.adapter.dataKind || ['CCAP', 'MACRO', 'FX'].includes(p.ex)) return 'Este gráfico no tiene un precio en vivo de exchange: solo avisa con Gráfico Pro abierto.';
+  if(a.cond === 'rule'){
+    if(!TG_TF.includes(a.tf || state.tf)) return 'Con la página cerrada se revisan velas de 1m, 3m, 5m, 15m, 30m, 1H, 2H, 4H, 6H, 12H, 1D y 1S. En esta temporalidad solo avisa con Gráfico Pro abierto.';
+    if((a.rules || []).some(r => { const s = (r.t === 'sig' || r.t === 'line') && specDe(r.ind); return s && s.deriv; })) return 'Interés abierto, liquidaciones, funding y flujo solo se revisan con Gráfico Pro abierto.';
+  }
+  return '';
+}
+function tgHtml(f){
+  const N = nube(), t = N ? N.tg() : { estado: 'no' }, no = noTg(f), puede = t.estado === 'ok' && t.chat && !no;
+  let nota = no;
+  if(!nota) nota = t.estado === 'espera' ? 'Revisando tu cuenta…' : t.estado === 'no' ? '<a class="gp-link" href="/" target="_blank">Inicia sesión</a> en SkillCash para que te lleguen por Telegram.' : t.estado === 'falla' ? 'Ahora no se pudo revisar tu cuenta. Intenta en un rato.'
+    : !t.chat ? 'Primero <a class="gp-link" href="/?abrir=telegram" target="_blank">conecta tu Telegram</a> y vuelve aquí.' : t.si ? 'Te llega aunque tengas la página cerrada.' + (f.freq === 'every' ? ' Máximo una cada 5 minutos.' : '') : 'Te preguntamos antes de escribirte.';
+  return '<div id="gpAlTg"><label class="gp-set-check"><span><input type="checkbox" name="tg"' + (puede && t.si && f.tg ? ' checked' : '') + (puede ? '' : ' disabled') + '> Telegram</span></label><p class="gp-muted gp-al-note">' + nota + '</p></div>';
+}
+const TG_PREGUNTA = '<div class="gp-al-perm" role="group" aria-label="Permiso de Telegram"><b>¿Te escribo por Telegram cuando se cumplan las alertas que marques?</b><span>Solo esas alertas, nada más. Lo apagas cuando quieras, aquí o en tu perfil.</span><div><button type="button" class="gp-primary" data-tgsi>Sí, avísame</button><button type="button" class="gp-set-reset" data-tgno>No, gracias</button></div></div>';
+/* la fila de Telegram encima de la lista: encendido / apagado, y probar */
+function tgFila(){
+  const N = nube(), t = N ? N.tg() : null; if(!t || t.estado !== 'ok') return '';
+  const nota = !t.chat ? '<a class="gp-link" href="/?abrir=telegram" target="_blank">Conecta tu Telegram</a> para que te lleguen con la página cerrada.' : t.nota === 'bloqueado' ? 'Telegram no nos deja escribirte: abre el chat del bot, toca “Iniciar” y enciéndelo otra vez.' : t.si ? 'Encendido. <button type="button" class="gp-link" data-tgprueba>Enviar una prueba</button>' : 'Apagado: no te escribimos.';
+  return '<div class="gp-al-tg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 4L3 11l6 2.5L11.5 20 21 4z"/><path d="M9 13.5L21 4"/></svg><div><b>Alertas por Telegram</b><span>' + nota + '</span></div>' +
+    (t.chat ? '<label class="gp-switch" title="' + (t.si ? 'Apagar' : 'Encender') + '"><input type="checkbox" data-tgon' + (t.si ? ' checked' : '') + '><i></i></label>' : '') + '</div>';
+}
+async function ponPermiso(si){ try { await nube().permiso(si); return true; } catch(e){ A.toast('No se pudo guardar. Revisa tu conexión e intenta otra vez.'); return false; } }
+function saveAlerts(){ alerts.forEach(a => { if(a.tg || a.txt) completa(a); }); try { localStorage.setItem(AKEY, JSON.stringify(alerts)); } catch(e){ A.toast('⚠ No se pudieron guardar las alertas: el navegador no tiene más espacio.'); } paintBadges(); pintaLineas(); const N = nube(); if(N) N.cambio(); }
 const COND = {
   crossUp: 'Cruza hacia arriba', crossDown: 'Cruza hacia abajo', cross: 'Cruza (cualquier dirección)', above: 'Mayor que', below: 'Menor que',
   enter: 'Entra en el rango', exit: 'Sale del rango', pctUp: 'Sube un % (desde que se crea)', pctDown: 'Baja un % (desde que se crea)', line: 'Cruza el dibujo',
@@ -275,8 +319,8 @@ function rulesFormHtml(f){
   return '<div class="gp-al-rules">' + f.rules.map((r, i) => ruleRowHtml(r, i, outs, f.rules.length)).join('') + '</div>' +
     '<div class="gp-al-rbar">' + (f.rules.length > 1 ? '<label class="gp-al-f gp-al-join"><span>Unir con</span><select name="join"><option value="and"' + (f.join !== 'or' ? ' selected' : '') + '>Y (todas a la vez)</option><option value="or"' + (f.join === 'or' ? ' selected' : '') + '>O (cualquiera)</option></select></label>' : '') +
     (f.rules.length < 6 ? '<button type="button" class="gp-link" data-radd>+ Añadir condición</button>' : '') + '</div>' +
-    '<p class="gp-muted gp-al-note">Se revisa al <b>cierre de cada vela de ' + esc(A.tfLabel ? A.tfLabel(f.tf || state.tf) : (f.tf || state.tf)) + '</b> (sin repintado) y solo mientras <b>' + esc(A.shortLabel(f.sym)) +
-    '</b> en esa temporalidad está abierto en un gráfico de Gráfico Pro (en cualquier panel).' + (sameChart ? '' : ' <b>Ahora no es el gráfico abierto.</b>') +
+    '<p class="gp-muted gp-al-note">Se revisa al <b>cierre de cada vela de ' + esc(A.tfLabel ? A.tfLabel(f.tf || state.tf) : (f.tf || state.tf)) + '</b> (sin repintado). En la página avisa mientras <b>' + esc(A.shortLabel(f.sym)) +
+    '</b> esté abierto en esa temporalidad; con Telegram, siempre.' + (sameChart ? '' : ' <b>Ahora no es el gráfico abierto.</b>') +
     (outs.length ? '' : ' Agrega indicadores al gráfico para usar sus señales y líneas.') + '</p>';
 }
 function readRules(fd, n){
@@ -370,6 +414,7 @@ function beep(){
 function fire(a, price){
   a.fired = (a.fired || 0) + 1; a.lastFired = lastHit[a.id] = Date.now();
   if(a.freq !== 'every') a.on = false;
+  const N = nube(); if(a.tg && N) N.disparo(a.id, price, a.cond === 'rule' ? a.lastBar : undefined); // Telegram sale de una; el servidor no la repite
   saveAlerts(); resubscribe();
   const title = '🔔 ' + A.shortLabel(a.sym) + ': ' + condText(a);
   const body = (a.msg ? a.msg + ' · ' : '') + 'Precio: ' + fmtP(price, a.sym) + (a.freq === 'every' ? '' : ' · La alerta quedó apagada (era de una vez).');
@@ -381,7 +426,7 @@ function fire(a, price){
 }
 // una sola pestana revisa las alertas (las demas esperan su turno): asi no suenan dos veces
 if(navigator.locks){ navigator.locks.request('skc-gp-alertas', () => new Promise(() => { leader = true; subKey = ''; resubscribe(); })).catch(() => { leader = true; resubscribe(); }); }
-window.addEventListener('storage', e => { if(e.key === AKEY){ alerts = loadAlerts(); subKey = ''; resubscribe(); paintBadges(); if(state.side === 'alertas' && panelShown()) renderAlerts(); }
+window.addEventListener('storage', e => { if(e.key === AKEY) recargaAlertas();
   if(e.key === NKEY){ try { notifs = JSON.parse(e.newValue || '[]') || []; } catch(_){} paintBadges(); if(state.side === 'notif' && panelShown()) renderNotifs(); } });
 
 /* --- interfaz de alertas --- */
@@ -391,7 +436,7 @@ function alertRow(a){
   const base = A.baseOf(a.sym), p = A.parseSymbolId(a.sym);
   return '<div class="gp-al-row' + (a.on ? '' : ' is-off') + '" data-aid="' + a.id + '"><span class="gp-w-logo">' + A.coinLogo(base, 'gp-logo-sm') + A.exLogo(p.ex, 'gp-w-exbadge') + '</span>' +
     '<div class="gp-al-txt"><b>' + esc(A.shortLabel(a.sym)) + ' <small>' + esc(A.exLabel(p.ex)) + '</small></b><span>' + esc(condText(a)) + '</span>' + (a.msg ? '<em>' + esc(a.msg) + '</em>' : '') +
-    '<small class="gp-al-st">' + st + (a.freq === 'every' ? ' · cada vez' : ' · una vez') + (a.fired ? ' · avisó ' + a.fired + (a.fired === 1 ? ' vez' : ' veces') + ' (última ' + fmtWhen(a.lastFired) + ')' : '') + '</small></div>' +
+    '<small class="gp-al-st">' + st + (a.freq === 'every' ? ' · cada vez' : ' · una vez') + (a.fired ? ' · avisó ' + a.fired + (a.fired === 1 ? ' vez' : ' veces') + ' (última ' + fmtWhen(a.lastFired) + ')' : '') + (a.tg ? (nube() && nube().sinPrecio().includes(a.id) ? ' · <i class="gp-al-mal">Telegram: no hay precio de este par con la página cerrada</i>' : ' · <i class="gp-al-si">Telegram</i>') : '') + '</small></div>' +
     '<label class="gp-switch" title="' + (a.on ? 'Pausar' : 'Activar') + '"><input type="checkbox" data-aon' + (a.on ? ' checked' : '') + (a.gone ? ' disabled' : '') + '><i></i></label>' +
     '<button type="button" class="gp-icon-btn" data-aedit title="Editar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l4-1 11-11-3-3L5 16z"/></svg></button>' +
     '<button type="button" class="gp-icon-btn" data-adel title="Eliminar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button></div>';
@@ -410,7 +455,7 @@ function formHtml(f){
         (two ? '<label class="gp-al-f"><span>Hasta</span><input type="number" step="any" inputmode="decimal" name="p2" value="' + (f.p2 != null ? f.p2 : '') + '" required></label>' : '')) +
     (cp != null && !pct && !line && f.cond !== 'rule' ? '<p class="gp-muted gp-al-note">Precio actual: <button type="button" class="gp-link" data-ause="' + cp + '">' + esc(fmtP(cp, f.sym)) + '</button></p>' : '') +
     (pct ? '<p class="gp-muted gp-al-note">Se mide desde el precio al crearla' + (cp != null ? ' (' + esc(fmtP(cp, f.sym)) + ')' : '') + '.</p>' : '') +
-    '<label class="gp-al-f"><span>Frecuencia</span><select name="freq"><option value="once"' + (f.freq !== 'every' ? ' selected' : '') + '>Una sola vez (después se apaga)</option><option value="every"' + (f.freq === 'every' ? ' selected' : '') + '>Cada vez (máx. 1 aviso por minuto)</option></select></label>' +
+    '<label class="gp-al-f"><span>Frecuencia</span><select name="freq"><option value="once"' + (f.freq !== 'every' ? ' selected' : '') + '>Una sola vez (después se apaga)</option><option value="every"' + (f.freq === 'every' ? ' selected' : '') + '>Cada vez (máx. 1 aviso por minuto)</option></select></label>' + tgHtml(f) +
     '<label class="gp-al-f"><span>Mensaje</span><input type="text" name="msg" maxlength="120" value="' + esc(f.msg || '') + '" placeholder="Opcional (ej.: revisar entrada)"></label>' +
     '<label class="gp-set-check"><span><input type="checkbox" name="sound"' + (f.sound !== false ? ' checked' : '') + '> Sonido</span></label>' +
     '<label class="gp-set-check"><span><input type="checkbox" name="sysn"' + ('Notification' in window && Notification.permission === 'granted' ? ' checked' : '') + '> Aviso del sistema (notificación del aparato)</span></label>' +
@@ -420,6 +465,7 @@ function formHtml(f){
 function renderAlerts(){
   const body = $('#gpAlertBody'); if(!body) return;
   $('#gpAlertTabs').querySelectorAll('[data-atab]').forEach(b => b.classList.toggle('is-on', b.dataset.atab === aTab));
+  { const f = $('#gpAlertFoot'); if(f) f.innerHTML = 'Con Gráfico Pro abierto avisan aquí. Las que marques con <b>Telegram</b> avisan también con la página cerrada.'; }
   if(editing){ body.innerHTML = formHtml(editing); return; }
   if(aTab === 'log'){
     const L = notifs.filter(n => n.kind === 'alert');
@@ -427,14 +473,14 @@ function renderAlerts(){
     return;
   }
   const mine = alerts.slice().sort((a, b) => (b.on - a.on) || (b.created - a.created));
-  body.innerHTML = mine.length ? mine.map(alertRow).join('') :
+  body.innerHTML = tgFila() + (mine.length ? mine.map(alertRow).join('') :
     '<div class="gp-sp-empty"><p>No tienes alertas.</p><button type="button" class="gp-primary" data-anew>+ Crear alerta de ' + esc(A.shortLabel(state.symbol)) + '</button>' +
-    '<p class="gp-muted">También ' + (TOUCH ? 'manteniendo presionada' : 'con clic derecho en') + ' una línea horizontal o de tendencia, el gráfico o una fila de tu lista.</p></div>';
+    '<p class="gp-muted">También ' + (TOUCH ? 'manteniendo presionada' : 'con clic derecho en') + ' una línea horizontal o de tendencia, el gráfico o una fila de tu lista.</p></div>');
 }
 function newAlert(sym, preset){
   sym = A.parseSymbolId(sym) ? sym : state.symbol;
   const cp = curPriceOf(sym);
-  editing = Object.assign({ sym, cond: 'cross', p1: cp != null ? +(+cp).toPrecision(8) : null, freq: 'once', sound: true }, preset || {});
+  editing = Object.assign({ sym, cond: 'cross', p1: cp != null ? +(+cp).toPrecision(8) : null, freq: 'once', sound: true, tg: state.alTg !== false }, preset || {});
   aTab = 'list';
   if(state.side !== 'alertas' || !panelShown()) setSide('alertas', false); else renderAlerts();
   setTimeout(() => { const i = document.querySelector('#gpAlertForm [name="p1"]'); if(i){ i.focus(); i.select(); } }, 60);
@@ -442,6 +488,7 @@ function newAlert(sym, preset){
 function readForm(){
   const f = $('#gpAlertForm'), fd = new FormData(f);
   const o = Object.assign({}, editing, { cond: fd.get('cond'), freq: fd.get('freq'), msg: String(fd.get('msg') || '').trim(), sound: fd.get('sound') != null });
+  { const c = f.querySelector('[name="tg"]'); if(c && !c.disabled) o.tg = c.checked; }
   if(fd.has('p1')) o.p1 = parseFloat(fd.get('p1'));
   if(fd.has('p2')) o.p2 = parseFloat(fd.get('p2'));
   if(o.cond === 'rule'){ o.rules = readRules(fd, (editing && editing.rules || []).length); o.join = fd.get('join') === 'or' ? 'or' : 'and'; if(!o.tf) o.tf = state.tf; }
@@ -451,12 +498,20 @@ $('#gpAlertBody').addEventListener('change', e => {
   if(editing && /^r[tiako]\d+$/.test(e.target.name || '')){ editing = readForm().o; renderAlerts(); return; }
   if(e.target.name === 'cond' && editing){ const { o } = readForm(); editing = o; if((o.cond === 'enter' || o.cond === 'exit') && o.p2 == null){ const cp = curPriceOf(o.sym); if(cp != null){ editing.p1 = +(cp * 0.99).toPrecision(8); editing.p2 = +(cp * 1.01).toPrecision(8); } }
     if((o.cond === 'pctUp' || o.cond === 'pctDown') && !(o.p1 > 0 && o.p1 < 100)) editing.p1 = 5; renderAlerts(); return; }
+  if(e.target.name === 'tg'){ const t = nube() && nube().tg(), q = document.querySelector('.gp-al-perm');
+    if(e.target.checked && t && !t.si){ if(!q) $('#gpAlTg').insertAdjacentHTML('beforeend', TG_PREGUNTA); } else { if(q) q.remove(); state.alTg = e.target.checked; A.saveState(); } return; }
+  if(e.target.closest('[data-tgon]')){ const c = e.target; c.disabled = true; ponPermiso(c.checked).then(ok => { if(ok) A.toast(nube().tg().si ? 'Listo: las alertas que marques con Telegram te llegan aunque cierres la página.' : 'Apagado: no te escribimos por Telegram.'); renderAlerts(); }); return; }
   const on = e.target.closest('[data-aon]');
   if(on){ const a = alerts.find(x => x.id === on.closest('[data-aid]').dataset.aid); if(!a) return;
     a.on = on.checked; if(a.on && (a.cond === 'pctUp' || a.cond === 'pctDown')){ const cp = curPriceOf(a.sym); if(cp != null) a.base = cp; }
-    delete armed[a.id]; delete lastHit[a.id]; saveAlerts(); resubscribe(); renderAlerts(); }
+    delete armed[a.id]; delete lastHit[a.id]; if(a.on && a.tg){ a.ref = curPriceOf(a.sym); a.refT = Date.now(); a.created = Date.now(); } saveAlerts(); resubscribe(); renderAlerts(); }
 });
 $('#gpAlertBody').addEventListener('click', e => {
+  const sn = e.target.closest('[data-tgsi],[data-tgno]');
+  if(sn){ const si = sn.hasAttribute('data-tgsi'), c = $('#gpAlertForm [name="tg"]'); sn.parentNode.querySelectorAll('button').forEach(b => { b.disabled = true; });
+    ponPermiso(si).then(ok => { const q = document.querySelector('.gp-al-perm'); if(q) q.remove(); const c2 = $('#gpAlertForm [name="tg"]') || c; if(c2) c2.checked = ok && si; state.alTg = ok && si; A.saveState(); }); return; }
+  const pr = e.target.closest('[data-tgprueba]');
+  if(pr){ pr.disabled = true; nube().prueba().then(r => A.toast(r.ok ? 'Te mandé un mensaje de prueba por Telegram.' : r.error === 'espera' ? 'Ya te mandé una prueba. Espera un minuto para pedir otra.' : 'Telegram no contestó. Intenta en un rato.')).catch(() => A.toast('No se pudo enviar la prueba. Intenta en un rato.')).finally(() => { pr.disabled = false; }); return; }
   if(e.target.closest('[data-anew]')){ newAlert(state.symbol); return; }
   if(e.target.closest('[data-acancel]')){ editing = null; renderAlerts(); return; }
   if(e.target.closest('[data-radd]') && editing){ const o = readForm().o; o.rules = (o.rules || []).concat([defaultRule(outsOf(chartApp()))]); editing = o; renderAlerts(); return; }
@@ -485,10 +540,12 @@ $('#gpAlertBody').addEventListener('submit', e => {
   if(o.cond.startsWith('pct')){ const cp = curPriceOf(o.sym); if(cp == null) return bad('Todavía no hay precio de ' + A.shortLabel(o.sym) + ' para medir el %. Espera unos segundos.'); if(!o.id || o.base == null) o.base = cp; }
   const isNew = !o.id;
   if(isNew){ o.id = uid(); o.created = Date.now(); }
+  if(o.tg && (!nube() || !nube().tg().si || noTg(o))) o.tg = false;
+  if(o.tg){ const cp = curPriceOf(o.sym); o.ref = cp; o.refT = o.created = Date.now(); }
   o.on = true; delete o.gone; delete armed[o.id]; delete lastHit[o.id];
   alerts = alerts.filter(x => x.id !== o.id).concat(o);
   editing = null; saveAlerts(); resubscribe(); renderAlerts();
-  A.toast((isNew ? 'Alerta creada: ' : 'Alerta guardada: ') + A.shortLabel(o.sym) + ' · ' + condText(o) + '. Avisa mientras Gráfico Pro esté abierto.', 6000);
+  A.toast((isNew ? 'Alerta creada: ' : 'Alerta guardada: ') + A.shortLabel(o.sym) + ' · ' + condText(o) + (o.tg ? '. Te avisa aquí y por Telegram.' : '. Avisa mientras Gráfico Pro esté abierto.'), 6000);
   if(sysn) askPerm();
 });
 $('#gpAlertAdd').addEventListener('click', () => newAlert(state.symbol));
@@ -594,19 +651,23 @@ tree.addEventListener('dragend', () => { dragId = null; tree.querySelectorAll('.
 
 /* ============================== al cambiar de par / temporalidad ============================== */
 let lastSym = state.symbol;
-function onSymbol(){ if(state.symbol !== lastSym){ lastSym = state.symbol; treeAnchor = null; } refreshTree(); A.setAlertLines && A.setAlertLines(alerts.filter(a => a.on && a.sym === state.symbol && a.cond !== 'rule')); if(state.side === 'noticias') onShow('noticias'); }
+function onSymbol(){ if(state.symbol !== lastSym){ lastSym = state.symbol; treeAnchor = null;  if(window.GPOperaciones) window.GPOperaciones.onSymbol(); } refreshTree(); A.setAlertLines && A.setAlertLines(alerts.filter(a => a.on && a.sym === state.symbol && a.cond !== 'rule')); if(state.side === 'noticias') onShow('noticias'); }
 
 window.GPPanel = {
   setSide: k => setSide(k, false), toggleSide, shown: () => panelShown(), notify, newAlert,
   alertFromDrawing(d, dk){
+    if(A.visita){ A.toast('Para poner alertas, primero copia este gráfico al tuyo.'); return; }
     if(!d || !LINE_T.includes(d.type)){ A.toast('Las alertas de dibujo funcionan con líneas horizontales y de tendencia, rayos y líneas extendidas.'); return; }
     newAlert(state.symbol, { cond: 'line', did: d.id, dk: dk && /@p\d:/.test(dk) ? dk : undefined, dname: d.name || A.toolLabel(d.type).replace(/ \(.*\)$/, '') + (d.type === 'hline' ? ' ' + A.fmtPx(d.points[0].p, state.symbol) : '') });
   },
   alertAtPrice(p){ newAlert(state.symbol, { cond: 'cross', p1: +(+p).toPrecision(8) }); },
-  refreshTree, onSymbol, alerts: () => alerts, notifs: () => notifs,
+  refreshTree, onSymbol, alerts: () => alerts, notifs: () => notifs, recargaAlertas, completaAlertas,
   _debug: { onPrice, linePrice, check, ruleHit, checkRules, rulesText, leader: () => leader, subs: () => subKey },
 };
-paintBadges(); resubscribe();
-A.setAlertLines && A.setAlertLines(alerts.filter(a => a.on && a.sym === state.symbol && a.cond !== 'rule'));
+paintBadges(); resubscribe(); pintaLineas();
+/* cuenta.js carga despues: cuando sabe de Telegram, se repinta la fila (y solo esa parte del formulario, para no perder lo escrito) */
+window.addEventListener('load', () => { const N = nube(); if(!N) return;
+  N.on(() => { if(state.side !== 'alertas' || !panelShown()) return; if(!editing){ if(aTab === 'list') renderAlerts(); return; } const c = $('#gpAlTg'); if(c && !c.querySelector('.gp-al-perm')) c.outerHTML = tgHtml(readForm().o); });
+  document.addEventListener('visibilitychange', () => { const t = N.tg(); if(!document.hidden && t.estado === 'ok' && !t.chat && state.side === 'alertas') N.relee().catch(() => {}); }); }); // volvio de conectar su Telegram
 if(panelShown()) onShow(state.side);
 })();

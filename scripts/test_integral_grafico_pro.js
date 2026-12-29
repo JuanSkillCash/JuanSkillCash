@@ -11,7 +11,8 @@ const { chromium, devices } = require('playwright');
 const path = require('path');
 const BASE = process.env.BASE || 'http://localhost:8080';
 const OUT = process.env.OUT || '.';
-const ONLY = process.env.ONLY || ''; // ONLY=macro corre solo la seccion 9
+const ONLY = (process.env.ONLY || '').split(',').filter(Boolean); // ONLY=indicadores,buscador,multi,replay,temas,macro: corre solo esas partes (se pueden correr a la vez)
+const va = k => !ONLY.length || ONLY.includes(k);
 const URL_GP = BASE + '/herramientas/grafico-pro.html';
 const results = [];
 function check(name, cond, info){ results.push({ name, ok: !!cond, info }); console.log((cond ? 'OK   ' : 'FALLA') + '  ' + name + (info !== undefined ? '  -> ' + (typeof info === 'string' ? info : JSON.stringify(info)) : '')); }
@@ -107,7 +108,7 @@ const BASE_ST = { symbol: 'BINANCE:BTCUSDT', tf: '1h', type: 'candles', indicato
 
 (async () => {
   /* ================= 1) indicadores ================= */
-  if(!ONLY){
+  if(va('indicadores')){
     const { browser, pg, errs } = await open(null, Object.assign({}, BASE_ST, { indicators: [{ id: 'vol', type: 'vol', params: {} }, { id: 'vw', type: 'vwap', params: {} }, { id: 'm1', type: 'marea', params: { sommiFlagShow: true, sommiDiamondShow: true, macdWTColorsShow: true, darkMode: true } }, { id: 'tr', type: 'trap', params: {} }] }));
     await sleep(3500);
     const r = await pg.evaluate(() => {
@@ -153,7 +154,7 @@ const BASE_ST = { symbol: 'BINANCE:BTCUSDT', tf: '1h', type: 'candles', indicato
   }
 
   /* ================= 2) buscador universal + Hyperliquid ================= */
-  if(!ONLY){
+  if(va('buscador')){
     const { browser, pg, errs } = await open(null, BASE_ST);
     const r = await pg.evaluate(async () => {
       const s = ms => new Promise(r => setTimeout(r, ms));
@@ -192,7 +193,7 @@ const BASE_ST = { symbol: 'BINANCE:BTCUSDT', tf: '1h', type: 'candles', indicato
   }
 
   /* ================= 3) multigrafico + 4) espacios de trabajo ================= */
-  if(!ONLY){
+  if(va('multi')){
     const T0 = Date.UTC(2026, 11, 10) / 1000;
     const d1 = [{ id: 'p1d', type: 'hline', points: [{ t: T0, p: 91000 }] }], d2 = [{ id: 'p2d', type: 'hline', points: [{ t: T0, p: 93000 }] }, { id: 'p2e', type: 'hline', points: [{ t: T0, p: 94000 }] }];
     const { browser, pg, errs } = await open(null, BASE_ST, { 'skc-gp-dibujos:BINANCE:BTCUSDT': d1, 'skc-gp-dibujos@p2:BINANCE:BTCUSDT': d2,
@@ -265,7 +266,7 @@ const BASE_ST = { symbol: 'BINANCE:BTCUSDT', tf: '1h', type: 'candles', indicato
   }
 
   /* ================= 5) Bar Replay, 6) alertas con reglas, 7) analisis ================= */
-  if(!ONLY){
+  if(va('replay')){
     const { browser, pg, errs } = await open(null, Object.assign({}, BASE_ST, { indicators: [{ id: 'vol', type: 'vol', params: {} }, { id: 'r1', type: 'rsi', params: {} }, { id: 'ma', type: 'mas', params: { lines: [{ on: true, type: 'EMA', len: 20, tf: '4h', color: '#5b8def' }] } }] }));
     await sleep(3000);
     const r = await pg.evaluate(async () => {
@@ -350,7 +351,7 @@ const BASE_ST = { symbol: 'BINANCE:BTCUSDT', tf: '1h', type: 'candles', indicato
   }
 
   /* ================= 8) temas y tamanos ================= */
-  if(!ONLY) for(const theme of ['azul', 'blanco', 'negro']){
+  if(va('temas')) for(const theme of ['azul', 'blanco', 'negro']){
     for(const vp of [{ width: 1400, height: 860, n: 'escritorio' }, { width: 390, height: 844, n: 'celular' }]){
       const { browser, pg, errs } = await open({ width: vp.width, height: vp.height }, Object.assign({}, BASE_ST, { theme, symbol: 'HLX:GOLD.P' }), null, vp.width < 500 ? { hasTouch: true, isMobile: true, deviceScaleFactor: 1 } : null);
       await sleep(2500);
@@ -374,7 +375,7 @@ const BASE_ST = { symbol: 'BINANCE:BTCUSDT', tf: '1h', type: 'candles', indicato
   }
 
   /* ================= 9) TOTAL3, dominancias, datos macro y graficos combinados ================= */
-  if(!ONLY || ONLY === 'macro'){
+  if(va('macro')){
     const { browser, pg, errs } = await open(null, BASE_ST);
     await sleep(2500);
     const r = await pg.evaluate(async () => {

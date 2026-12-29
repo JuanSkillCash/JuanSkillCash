@@ -610,3 +610,16 @@ ampliando los módulos (sin reescribir):
   Bollinger, ATR, Estocástico, Volumen). Si falta alguno, Juan debe reenviar su código.
 - La prueba "Mover 3 velas" ahora agarra la línea en el centro de una vela (en el borde el redondeo dependía de un
   decimal del ancho del gráfico).
+
+## 8.4 Caja de operación en dólares, cuenta y enlaces (29-dic-2026, publicado)
+
+- **Largo / Corto en dólares**: pestaña "Operación" (`style.pos`: cuenta, % que se arriesga, apalancamiento, margen de mantenimiento, comisión;
+  por defecto `POS_DEF`, la última usada queda en `state.posCfg`). La cuenta pura es `GPDibujos.util.positionMoney`. La liquidación es aproximada
+  (margen aislado) y la ventana lo dice. Si liquidan antes del stop, avisa.
+- **En la cuenta** (`cuenta.js` + `workers/grafico`): cada moneda y panel es una "casilla" con su número de versión. Si dos aparatos cambian a la vez se
+  JUNTAN por dibujo (mezcla de 3 vías con lo último visto), no gana el último. Mientras se dibuja (`gpDraw.busy()`) no se aplica nada de afuera.
+  Si en el mismo navegador entra otra persona, lo de la primera se guarda aparte (`skc-gp-aparte:<uid>`) y vuelve con ella.
+- **Enlaces** (`compartir.js`): con sesión, enlace corto (`?g=`); sin sesión, el gráfico va comprimido dentro del enlace (`#g=`). Todo lo recibido se
+  limpia contra una lista de campos permitidos ANTES de usarse: una herramienta con un campo nuevo hay que sumarla ahí. No viajan alertas,
+  operaciones, dibujos ocultos, imágenes ni el tamaño de la cuenta.
+- Pruebas: `scripts/test_cuenta_grafico_pro.js` (67, con el servidor de verdad en local) y `scripts/test_grafico_servidor.mjs` (55).

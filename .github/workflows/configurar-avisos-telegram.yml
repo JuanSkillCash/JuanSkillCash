@@ -1,6 +1,7 @@
 # Conecta los avisos de fallas de las herramientas de La Guarida con el bot de Telegram, SOLO al chat de Juan.
 # Se corre a mano una vez por servidor (o si cambia el token del bot): le entrega el token y el chat de Juan.
 # Destino "claude": le entrega al vigía la clave para despertar a Claude (secreto CLAUDE_DESPIERTA_TOKEN; docs/vigilante.md).
+# Destino "grafico": el servidor de las alertas de Gráfico Pro (workers/grafico), que además les escribe a quienes dieron permiso.
 # Cada servidor comprueba con OIDC que el pedido viene de ESTE workflow en main.
 name: Configurar avisos de Telegram (La Guarida)
 on:
@@ -9,7 +10,7 @@ on:
       destino:
         description: 'A qué servidor'
         type: choice
-        options: [olfato, barreras, ambos, vigia, claude]
+        options: [olfato, barreras, ambos, vigia, claude, grafico]
         default: olfato
 permissions:
   id-token: write

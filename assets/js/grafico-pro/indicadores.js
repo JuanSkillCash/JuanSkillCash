@@ -806,7 +806,25 @@ const DEFS = {
   },
 };
 
-window.GPIndicadores = { trapCompute, DEFS, UP, DOWN, hexA, volumeProfile, smcCompute, MA_TYPES, MA_TFS, MA_COLORS, MA_MAX, MA_DEFAULT, maLabel,
+/* parametros que vienen de afuera (un enlace compartido, una alerta que vigila el servidor): solo valores validos. Los colores se escriben en la
+   pagina, asi que un texto que no sea un color se cambia por el normal. */
+const COLOR_OK = c => typeof c === 'string' && /^(#[0-9a-f]{3,8}|rgba?\([\d\s.,%]{3,40}\))$/i.test(c);
+function limpiaParams(type, raw){
+  const def = Object.prototype.hasOwnProperty.call(DEFS, type) ? DEFS[type] : null; if(!def) return null;
+  const src_ = raw && typeof raw === 'object' ? raw : {}, out = {}, entre = (v, a, b, d) => { const n = +v; return v == null || v === '' || !isFinite(n) ? d : Math.min(b == null ? 1e6 : b, Math.max(a == null ? -1e6 : a, n)); };
+  def.params.forEach(p => {
+    const v = src_[p.key]; if(v == null) return;
+    if(p.type === 'bool') out[p.key] = !!v;
+    else if(p.type === 'color') out[p.key] = COLOR_OK(v) ? v : p.def;
+    else if(p.type === 'select') out[p.key] = p.options.some(o => String(o[0]) === String(v)) ? String(v) : p.def;
+    else if(p.type === 'lines') out[p.key] = (Array.isArray(v) ? v : p.def).slice(0, MA_MAX).filter(l => l && typeof l === 'object').map((l, i) => ({ on: !!l.on, type: MA_TYPES.some(t => t[0] === l.type) ? l.type : 'EMA', len: Math.round(entre(l.len, 1, 5000, 50)),
+      tf: /^(chart|\d{1,3}[mhdw]|1M)$/.test(l.tf) ? l.tf : 'chart', color: COLOR_OK(l.color) ? l.color : MA_COLORS[i % MA_COLORS.length], fill: !!l.fill }));
+    else out[p.key] = entre(v, p.min, p.max, p.def);
+  });
+  return out;
+}
+
+window.GPIndicadores = { limpiaParams, COLOR_OK, trapCompute, DEFS, UP, DOWN, hexA, volumeProfile, smcCompute, MA_TYPES, MA_TFS, MA_COLORS, MA_MAX, MA_DEFAULT, maLabel,
   /* piezas para los otros archivos de indicadores (indicadores-osc.js, indicadores-mas.js) */
   _h: { sma, ema, emaSparse, rma, stdev, src, sparse, wma, vwma, rsiValues, pivots, toSeries, mapHtf, vwapKey, maOf, wEma, wRma, wMa } };
 })();

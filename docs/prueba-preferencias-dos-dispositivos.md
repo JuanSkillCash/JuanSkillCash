@@ -85,6 +85,19 @@ Inicia sesión en juanskillcash.com en los dos **con la misma cuenta**. Abre el 
 - Cierra sesión en B y recarga el gráfico.
 - **Esperado:** funciona igual, con lo guardado en ese navegador. No da errores.
 
+**6. Dibujos y alertas (nuevo, 29-dic-2026)**
+- En A dibuja una línea. Espera 3 segundos y vuelve a B (basta con volver a la pestaña; no hay que recargar).
+- **Esperado:** la línea está en B. Muévela en B y mira A: se mueve también.
+- Con los dos abiertos, dibuja algo distinto en cada uno casi a la vez. **Esperado:** quedan los dos dibujos en los dos aparatos.
+
+**7. Alerta por Telegram con la página cerrada**
+- Gráfico Pro → Alertas (la campana) → "+". Pon un precio muy cerca del actual, marca **Telegram**, responde "Sí, avísame" y crea la alerta.
+- Cierra la pestaña. **Esperado:** cuando el precio llega, te escribe el bot. Al volver, la alerta sale en Historial y quedó apagada.
+
+**8. iPhone**
+- Abre Gráfico Pro en Safari: dibuja con el dedo, abre el menú de la cámara y crea un enlace, abre el panel de la derecha.
+- **Esperado:** nada se sale de la pantalla y la barra de abajo se ve completa.
+
 ## Cómo anotar el resultado
 
 Para cada paso: ✅ o ❌, y una captura si algo no coincide.

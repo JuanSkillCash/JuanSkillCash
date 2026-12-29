@@ -421,6 +421,8 @@ document.getElementById('profileDeleteConfirmBtn').addEventListener('click', asy
   const original = btn.textContent;
   btn.textContent = 'Eliminando...';
   try{
+    // primero lo de Grafico Pro (otro servidor): si no contesta no se borra nada a medias
+    if(!await skcGraficoCuenta('/borrar').catch(() => false)) throw new Error('No se pudieron borrar los dibujos y alertas de Gráfico Pro. Intenta otra vez en un minuto.');
     const { data: userPortfolios, error: listErr } = await sbClient.from('portfolios').select('id').eq('user_id', currentUser.id);
     if(listErr) throw listErr;
     const ids = (userPortfolios || []).map(p => p.id);
@@ -455,6 +457,7 @@ document.getElementById('profileDeleteConfirmBtn').addEventListener('click', asy
    siempre con la sesion vigente), no se pedia nada y al recargar todo salia "Conectar" hasta darle clic (22-dic-2026). Por eso ahora solo
    se piden cuando ya cargo todo: 30-core-07-arranque.js, que va siempre de ultimo, avisa con skcModulosListos(). */
 let skcModulosOk = false, skcCuentaPedida = { id: undefined, t: 0 };
+const skcAbrir = new URLSearchParams(location.search).get('abrir'); // /?abrir=telegram: de Grafico Pro se viene aqui a conectarlo (se lee ya: el arranque limpia la direccion)
 function skcPideCuenta(){
   if(!skcModulosOk || !window.skcAuthDone) return;
   // al entrar llegan dos avisos seguidos de la misma sesion: con uno basta
@@ -477,6 +480,7 @@ function skcSesion(session){
 function skcModulosListos(){
   skcModulosOk = true;
   if(window.skcAuthDone){ renderAuthState(); skcPideCuenta(); } // otra vez: portafolio, avisos y listas tambien cargan despues
+  if(skcAbrir === 'telegram') window.skcAuthReady.then(() => { if(currentUser) openTelegramModal(); else location.href = '/login/?next=' + encodeURIComponent('/?abrir=telegram'); });
 }
 sbClient.auth.onAuthStateChange((event, session) => skcSesion(session));
 // window.skcAuthReady: se cumple cuando ya se sabe si hay sesion iniciada (lo usa la pagina propia

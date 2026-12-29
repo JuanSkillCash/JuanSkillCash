@@ -27,7 +27,7 @@ sitio, gratis y con los datos que hay).
 | Banderas y diamantes "Sommi" | Con diferencias | Usan una temporalidad mayor. El original pide esa temporalidad con lookahead. Aquí cada vela usa solo la vela mayor YA CERRADA (`mapHtfOff`): no hay repintado, pero la señal puede salir una vela mayor más tarde. |
 | Temporalidad mayor escrita a mano | Con diferencias | El original acepta texto libre. Aquí se elige de una lista (1m…1M). |
 | Modo oscuro / colores MACD | Equivalente | Mismos colores por defecto. |
-| 9 alertas | Equivalente | Mismos eventos. Avisan al cierre de cada vela y solo con la página abierta (alertas locales). |
+| 9 alertas | Equivalente | Mismos eventos. Avisan al cierre de cada vela y también por Telegram con la página cerrada (`workers/grafico`). |
 | Nombre | — | No se presenta como el indicador oficial; es una implementación propia. |
 
 **Repintado:** WT, RSI, MFI y estocástico se recalculan en la vela abierta, como en todo gráfico.
@@ -44,21 +44,21 @@ Las divergencias se confirman 2 velas después. Las señales de temporalidad may
 | Fuente sin volumen | — | Muestra el aviso "esta fuente no da volumen" y no dibuja nada. |
 | Temporalidades menores al cálculo | Con diferencias | Se calcula con las velas del gráfico, no con datos de menor temporalidad. |
 
-## 4. Smart Money Bull/Bear Trap Detector [BigBeluga] (adaptación)
+## 4. Detector de Trampas y Smart Money: versiones propias (29-dic-2026)
 
-Licencia del original: **CC BY-NC-SA 4.0**. Juan pidió conservar la atribución, por eso el nombre
-lleva "[BigBeluga]" y la ventana de ajustes trae la nota de licencia. Esto es una excepción a la
-regla de CLAUDE.md "no poner de dónde sale un indicador": la pidió Juan en este proyecto, y la
-licencia la exige. Uso no comercial: el sitio es gratuito.
+Para poder abrir Gráfico Pro al público se reescribieron con ideas de uso común (pivotes, ruptura que falla y vuelve, cambio de estructura) y
+cálculo propio. **Ya no llevan nombre de autor ni nota de licencia, y no hay que volver a ponerlos.** No pegar aquí código ajeno: si Juan manda
+el de otro indicador, se usa solo para entender qué quiere ver y se escribe de cero.
 
-| Parte | Estado | Nota |
-|---|---|---|
-| Zonas de liquidez (máximos/mínimos pivote) | Con diferencias | Es una reconstrucción desde la descripción pública, sin el código. |
-| Trampas alcistas/bajistas (ruptura falsa y regreso) | Con diferencias | Misma idea; los umbrales exactos pueden variar. |
-| Rango A/B por volumen y tablero | Con diferencias | Sin volumen en la fuente, el tablero lo dice. |
-| Alertas | Equivalente en eventos | Locales, al cierre de vela. |
+## 5. Los 30 nuevos (29-dic-2026)
+
+En `indicadores-osc.js` (tendencia, osciladores, volumen) y `indicadores-mas.js` (futuros y niveles). Cuentas de libro, con los nombres de siempre. Los de
+futuros (interés abierto, liquidaciones, funding, largos contra cortos, delta y CVD) sacan sus datos en `derivados.js`; cada uno DICE de qué
+exchange son y nunca suma exchanges. Ver docs/fuentes-de-datos-indicadores.md.
+
+**Si cambia el cálculo de cualquier indicador hay que volver a subir `workers/grafico`** (las alertas con la página cerrada usan los mismos archivos).
 
 ## Pruebas
 
 `scripts/test_integral_grafico_pro.js`, sección 1 (datos simulados): VMC (cruces, 9 alertas,
-`mapHtfOff` = `[null,null,10,10,10,20]`), avisos del VWAP, Trap (24 zonas, 5 trampas, tablero).
+`mapHtfOff` = `[null,null,10,10,10,20]`), avisos del VWAP y Detector de Trampas.

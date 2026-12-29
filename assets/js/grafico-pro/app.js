@@ -90,7 +90,7 @@ const QS0 = new URLSearchParams(location.search);
 const EMBED = QS0.get('embed') === '1' && window.parent !== window;
 const PANEL = EMBED ? Math.max(1, Math.min(4, Math.round(+QS0.get('panel') || 1))) : 0;
 const PANEL_KEYS = ['symbol', 'tf', 'type', 'scale', 'indicators', 'chartStyle', 'scaleOpts', 'compare'];
-const EMBED_SHARED = ['indFavs', 'indRecent', 'toolFavs', 'favTfs', 'symFavs', 'magnet', 'keepDrawing'];
+const EMBED_SHARED = ['indFavs', 'indRecent', 'toolFavs', 'favTfs', 'symFavs', 'magnet', 'keepDrawing', 'posCfg'];
 const slotKey = n => n > 1 ? STORE + '@p' + n : STORE;
 const readJSON = k => { try { return JSON.parse(localStorage.getItem(k) || '{}') || {}; } catch(e){ return {}; } };
 const pickKeys = (o, keys) => { const r = {}; keys.forEach(k => { if(o && o[k] !== undefined) r[k] = o[k]; }); return r; };
@@ -99,6 +99,9 @@ if(EMBED){ try { HOST = window.parent.GPMulti || null; } catch(e){ HOST = null; 
 let replay = null; // Bar Replay en curso: { full, k, start, playing, speed, timer, picking } (ver BAR REPLAY)
 let lastUserInput = 0, lastHover = 0; // multigrafico: ultima accion del usuario en este panel
 const multiOn = () => !EMBED && !!(window.GPMulti && window.GPMulti.on());
+/* grafico compartido con un enlace (?g=<id> o #g=<datos>): se ve sin tocar NADA de lo propio. compartir.js trae los datos */
+const VISITA = !EMBED && (/^[A-Za-z0-9]{10}$/.test(QS0.get('g') || '') || /^#g=[\w-]{20,}$/.test(location.hash)) ? { dib: {} } : null;
+if(VISITA) window.GPVisita = VISITA;
 const DEFAULT_STATE = {
   symbol: 'BINANCE:BTCUSDT', tf: '1h', type: 'candles', scale: 'normal',
   indicators: [{ id: 'vol', type: 'vol', params: {} }, { id: 'ma1', type: 'mas', params: {} }, { id: 'r1', type: 'rsi', params: {} }],
@@ -108,7 +111,9 @@ const DEFAULT_STATE = {
   favTfs: ['1m', '5m', '15m', '1h', '4h', '1d'],
 };
 let state;
+try { window.__gpNueva = !EMBED && !VISITA && localStorage.getItem(STORE) === null && localStorage.getItem('skc-gp-guia') === null; } catch(e){} // primera visita: guia.js
 try { state = Object.assign({}, DEFAULT_STATE, JSON.parse(localStorage.getItem(STORE) || '{}')); } catch(e){ state = { ...DEFAULT_STATE }; }
+if(VISITA){ delete state.multi; state.compare = []; state.indicators = []; state.opsOn = false; }
 if(PANEL > 1){ const slot = readJSON(slotKey(PANEL)); PANEL_KEYS.forEach(k => { if(slot[k] !== undefined) state[k] = slot[k]; }); }
 // dic-2026: el RSI paso a ser el "RSI con divergencias" (periodo 6...). Un RSI guardado con el
 // formato viejo (solo {length}) arranca con la configuracion nueva por defecto.
@@ -136,13 +141,14 @@ state.watchlist = activeList().symbols;
 /* lo que viaja a la cuenta (ver el final del archivo). state._t = hora del ultimo cambio de ESTO: cambiar de par
    o de temporalidad tambien guarda, pero no debe contar como "ajuste nuevo" (si no, el aparato que abre el grafico
    siempre parecia el mas reciente y pisaba en la cuenta los ajustes hechos en otro aparato) */
-const SYNC_KEYS = ['indicators', 'lists', 'activeList', 'favTfs', 'type', 'scale', 'chartStyle', 'scaleOpts', 'toolFavs', 'theme', 'indFavs', 'symFavs'];
+const SYNC_KEYS = ['indicators', 'lists', 'activeList', 'favTfs', 'type', 'scale', 'chartStyle', 'scaleOpts', 'toolFavs', 'theme', 'indFavs', 'symFavs', 'posCfg'];
 const syncSig = s => JSON.stringify(SYNC_KEYS.map(k => s[k]));
 let lastSyncSig = null;
 function saveState(){
   const sig = syncSig(state);
   if(lastSyncSig !== null && sig !== lastSyncSig) state._t = Date.now();
   lastSyncSig = sig;
+  if(VISITA) return;
   try {
     if(EMBED){
       // un panel: lo suyo en su casilla; de lo comun solo los favoritos que se pueden cambiar desde el panel
@@ -1396,7 +1402,7 @@ async function loadSymbol(){
   if(tfInfo.tf !== state.tf && TF_MS[state.tf] < TF_MS['1d'] && tfInfo.tf === '1d') toast('Este gráfico solo tiene datos diarios: se muestra en 1D (también sirven 1S y 1M).', 4500);
   state.tf = tfInfo.tf;
   saveState();
-  if(!EMBED) history.replaceState(null, '', location.pathname + '?s=' + encodeURIComponent(state.symbol) + '&tf=' + encodeURIComponent(state.tf));
+  if(!EMBED && !VISITA) history.replaceState(null, '', location.pathname + '?s=' + encodeURIComponent(state.symbol) + '&tf=' + encodeURIComponent(state.tf));
   if(EMBED && HOST && !syncApplying && performance.now() - lastUserInput < 4000){ try { HOST.changed(PANEL, state.symbol, state.tf); } catch(e){} }
   symInfo = { ...parsed, meta: symMeta(parsed.id) };
   if(!symInfo.meta){ // lista de pares aun sin cargar: al llegar, decimales reales y nombre
@@ -1877,13 +1883,30 @@ requestAnimationFrame(paintCountdown);
 
 /* ------------------------------ dibujos ------------------------------ */
 function drawingsKey(){ return 'skc-gp-dibujos' + (PANEL > 1 ? '@p' + PANEL : '') + ':' + state.symbol; }
-function loadDrawings(){ try { return JSON.parse(localStorage.getItem(drawingsKey()) || '[]'); } catch(e){ return []; } }
+let misDibujos = new Set(), dibujosAfuera = false; // los que este grafico ya conoce / hay cambios de afuera esperando
+function loadDrawings(){
+  let L = []; if(VISITA) L = VISITA.dib[state.symbol] || []; else try { L = JSON.parse(localStorage.getItem(drawingsKey()) || '[]'); } catch(e){ L = []; }
+  misDibujos = new Set((Array.isArray(L) ? L : []).map(d => d && d.id)); return L;
+}
+/* los dibujos de este par cambiaron afuera (otra pestana, u otro aparato a traves de la cuenta): se recogen cuando no se este dibujando */
+function recogeDibujos(k){
+  if(!window.gpDraw || VISITA || (k && k !== drawingsKey())) return;
+  if(window.gpDraw.busy() || document.body.classList.contains('gp-modal-open')){ if(!dibujosAfuera){ dibujosAfuera = true; const t = setInterval(() => { if(!dibujosAfuera){ clearInterval(t); return; } if(!window.gpDraw.busy() && !document.body.classList.contains('gp-modal-open')){ clearInterval(t); recogeDibujos(); } }, 400); } return; }
+  dibujosAfuera = false; window.gpDraw.setDrawings(loadDrawings(), true); updateToolbar(); if(gpDrawUI) gpDrawUI.refresh();
+}
+window.addEventListener('storage', e => { if(e.key && e.key === drawingsKey()) recogeDibujos(); });
 const toolbar = $('#gpTools');
 window.gpDraw = null;
 /* fase 3 (dic-2026): barra flotante, menu, propiedades y deshacer de los dibujos (dibujos.js + dibujos-ui.js) */
 let gpDrawUI = null;
 const fmtTimeAxis = t => { const d = new Date(t * 1000); return d.toLocaleDateString('es', { day: '2-digit', month: 'short', year: '2-digit' }) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes()); };
 const noteOnce = new Set(); // avisos que van una sola vez por sesion al centro de notificaciones
+/* en que moneda se cuentan las ganancias de este grafico: '$', la otra moneda del par ("BTC") o null si no se opera (dominancia, tasas...) */
+function moneyUnit(){
+  if(!symInfo || EXCHANGES[symInfo.ex].dataKind) return null;
+  const m = symMeta(symInfo.id), q = (m && m.quote) || (window.GPDatos.splitSym ? window.GPDatos.splitSym(parseSymbolId(symInfo.id).sym).quote : '') || 'USDT';
+  return /^(USD|USDT|USDC|FDUSD|USDE|USDH|TUSD|BUSD|DAI|PYUSD|RLUSD)$/i.test(q) ? '$' : q;
+}
 function initDrawings(){
   window.gpDraw = GPDibujos.create({
     chart, series: mainSeries, container,
@@ -1897,9 +1920,12 @@ function initDrawings(){
     symbol: () => state.symbol,
     lastPrice: () => bars.length ? bars[bars.length - 1].close : 0,
     defaultStyle: type => window.GPDibujosUI ? window.GPDibujosUI.defaultStyle(type) : null,
+    posCfg: () => state.posCfg || null, moneyUnit, baseCoin: () => symInfo ? baseOf(symInfo.id) : '',
     onChange(list){
       let ok = true;
-      try { localStorage.setItem(drawingsKey(), JSON.stringify(list)); }
+      if(VISITA){ VISITA.dib[state.symbol] = list; updateToolbar(); if(gpDrawUI) gpDrawUI.refresh(); return true; } // grafico compartido: nada se guarda
+      if(dibujosAfuera){ let d = []; try { d = JSON.parse(localStorage.getItem(drawingsKey()) || '[]'); } catch(e){} list = list.concat((Array.isArray(d) ? d : []).filter(x => x && !misDibujos.has(x.id) && !list.some(y => y && y.id === x.id))); } // lo que llego mientras se dibujaba no se pisa
+      try { localStorage.setItem(drawingsKey(), JSON.stringify(list)); misDibujos = new Set(list.map(d => d && d.id)); if(window.GPNube) window.GPNube.cambio(); }
       catch(e){ ok = false; } // no se borra nada para hacer espacio: el cambio queda en pantalla, pero sin guardar
       if(!ok && window.GPPanel && !noteOnce.has('space')){ noteOnce.add('space'); window.GPPanel.notify('system', 'El navegador no tiene más espacio', 'No se pudo guardar un cambio de los dibujos de ' + shortLabel(state.symbol) + '. Borra dibujos que no uses o datos del sitio.'); }
       if(!ok) toast('⚠ No se pudo guardar el último cambio de los dibujos: el navegador no tiene más espacio. Se ve en pantalla, pero se perderá al recargar. Borra dibujos que no uses (o datos del sitio) y vuelve a intentarlo.', 10000);
@@ -1923,7 +1949,7 @@ function initDrawings(){
     onErase(d){ toast('Borrado: ' + (d.name || TOOL_LABEL[d.type] || 'dibujo') + ' (Ctrl + Z para deshacer)', 2500); },
   });
   if(state.drawLockAll) window.gpDraw.lockAll(true);
-  if(window.GPDibujosUI) gpDrawUI = window.GPDibujosUI.init({ draw: window.gpDraw, wrap: container.parentElement, toast, fmt, visCats: VIS_CATS, onChanged: updateToolbar,
+  if(window.GPDibujosUI) gpDrawUI = window.GPDibujosUI.init({ draw: window.gpDraw, wrap: container.parentElement, toast, fmt, moneyUnit, onPosCfg(c){ state.posCfg = Object.assign({}, c); saveState(); }, visCats: VIS_CATS, onChanged: updateToolbar,
     priceAt(cx, cy){ if(!mainSeries) return null; const r = container.getBoundingClientRect(), y = cy - r.top, x = cx - r.left; if(x < 0 || x > r.width || y < 0) return null;
       const ph = chart.panes && chart.panes()[0] ? chart.panes()[0].getHeight() : r.height; if(y > ph) return null; const p = mainSeries.coordinateToPrice(y); return p == null ? null : +p; },
     fmtPrice: p => fmtPx(p, state.symbol) });
@@ -2648,21 +2674,21 @@ if(scaleMenu){
     if(k){ e.preventDefault(); scaleAction(k); }
   });
 }
-$('#gpShot').addEventListener('click', () => {
+function fondoClaro(hex){ const m = /^#([0-9a-f]{6})/i.exec(hex || ''); if(!m) return state.theme === 'blanco'; const n = parseInt(m[1], 16); return (0.299 * (n >> 16) + 0.587 * (n >> 8 & 255) + 0.114 * (n & 255)) > 140; }
+/* la foto (con el nombre arriba): la usan "Descargar", "Copiar" y "Compartir" (compartir.js) */
+function fotoGrafico(){
   const canvas = chart.takeScreenshot(true);
   const out = document.createElement('canvas');
   out.width = canvas.width; out.height = canvas.height + 36;
   const c = out.getContext('2d');
   c.fillStyle = chartStyle().bg; c.fillRect(0, 0, out.width, out.height);
   c.drawImage(canvas, 0, 36);
-  c.fillStyle = '#e6e9f2'; c.font = '600 16px "Space Grotesk", sans-serif'; c.textBaseline = 'middle';
+  // letra segun el fondo del grafico (en Blanco salia casi invisible)
+  c.fillStyle = fondoClaro(chartStyle().bg) ? '#131722' : '#e6e9f2'; c.font = '600 16px "Space Grotesk", sans-serif'; c.textBaseline = 'middle';
   c.fillText(shortLabel(state.symbol) + ' · ' + tfLabel(state.tf) + ' · ' + EX_LABEL[symInfo.ex], 12, 18);
   c.fillStyle = '#5b8def'; c.textAlign = 'right'; c.fillText('juanskillcash.com', out.width - 12, 18);
-  const a = document.createElement('a');
-  a.download = 'grafico-' + state.symbol.replace(/[:.]/g, '-') + '.png';
-  a.href = out.toDataURL('image/png');
-  a.click();
-});
+  return out;
+}
 
 /* ------------------------------ ventana de indicadores ------------------------------ */
 const indModal = $('#gpIndModal');
@@ -2826,7 +2852,7 @@ function openSettings(ed){
     (linesP ? '<div class="gp-ma-addmenu" id="gpMaAdd" hidden></div>' : '') +
     tabs.map(([k], i) => '<div class="gp-set-pane" data-pane="' + k + '"' + (i ? ' hidden' : '') + '>' + paneHtml(k) + '</div>').join('') +
     (def.params.length || gen ? '<div class="gp-set-foot"><button class="gp-set-reset" type="button" data-act="reset">Por defecto</button><button class="gp-primary" type="submit">Aplicar</button></div>'
-      : '<p class="gp-muted">Este indicador no tiene ajustes.</p>');
+      : '<p class="gp-muted">Este indicador no tiene ajustes.</p>') + (def === CHART_DEF && window.GPGuia ? '<button type="button" class="gp-link gp-set-guia" data-guia>Ver la guía rápida</button>' : '');
   setModal.querySelector('.gp-dialog').classList.toggle('gp-dialog-ma', !!linesP);
   if(linesP) renderMaRows();
   openModal(setModal);
@@ -4041,6 +4067,10 @@ window.GPApp = {
   bars: () => bars, tf: () => state.tf, tfMs: () => (tfInfo ? tfInfo.ms : 36e5), symbolInfo: () => symInfo, chart, series: () => mainSeries,
   replaying: () => !!replay,
   indOut: id => lastIndValues[id] || null,
+  indSpec: id => { const i = state.indicators.find(x => x.id === id); return i && DEFS[i.type] ? { type: i.type, params: indicatorParams(i), deriv: !!(DEFS[i.type].info && DEFS[i.type].info[0] === 'deriv') } : null; },
+  recogeDibujos: k => recogeDibujos(k), drawingsKey: () => drawingsKey(), foto: () => fotoGrafico(), visita: VISITA, defs: DEFS,
+  /* un grafico compartido, YA revisado por compartir.js */
+  abreVisita(d){ VISITA.dib = { [d.s]: d.dib || [] }; ['type', 'scale'].forEach(k => { if(d[k]) state[k] = d[k]; }); state.symbol = d.s; state.tf = d.tf; state.indicators = d.ind || []; syncChartDefs(); createMainSeries(); renderTfBar(); updateHeader(); return loadSymbol(); },
   indOutputs(){
     return state.indicators.filter(i => DEFS[i.type]).map(i => {
       const def = DEFS[i.type], p = indicatorParams(i);
@@ -4052,6 +4082,20 @@ window.GPApp = {
     return fetchBack(p.adapter, p.sym, info.base, endMs || null, limit || 500).then(nb => info.factor > 1 ? aggComplete(nb, info.ms, false) : nb); },
   tfLabel: t => tfLabel(t), fmtTime: t => fmtTimeAxis(t), themeInk: c => themeInk(c), prec: () => prec,
   drawingsKeyFor: (n, sym) => "skc-gp-dibujos" + (n > 1 ? "@p" + n : "") + ":" + sym, loadSymbol: () => loadSymbol(), isMulti: () => multiOn(),
+  /* lleva el grafico a una fecha (y hasta otra), bajando las velas viejas que falten. false = el exchange no llega tan atras */
+  async goTo(t0, t1, aire){
+    const token = loadToken;
+    for(let i = 0; i < 60 && bars.length && bars[0].time > t0 && !noMoreHistory && token === loadToken; i++){ if(loadingOlder) await window.GPDatos.sleep(150); else await loadOlder(1000); if(historyFails) break; }
+    if(token !== loadToken || !bars.length) return false;
+    const at = t => { let a = 0, b = bars.length - 1; while(a < b){ const m = (a + b + 1) >> 1; if(bars[m].time <= t) a = m; else b = m - 1; } return a; };
+    const ok = bars[0].time <= t0, i0 = at(t0), i1 = t1 ? at(t1) : i0, pad_ = aire != null ? aire : Math.max(30, Math.round((i1 - i0) * 0.6));
+    chart.timeScale().setVisibleLogicalRange({ from: i0 - pad_, to: i1 + pad_ });
+    return ok;
+  },
+  /* sesion de la cuenta para los demas modulos: cuenta.on(fn) avisa cuando se sabe. estado: espera | ok | no (sin sesion) | falla */
+  cuenta: { estado: 'espera', sb: null, uid: null, _l: [], on(fn){ if(this.estado !== 'espera') fn(this); else this._l.push(fn); },
+    _fin(estado, sb, uid){ Object.assign(this, { estado, sb, uid }); this._l.splice(0).forEach(f => { try { f(this); } catch(e){ console.warn(e); } }); },
+    async token(){ const { data } = await this.sb.auth.getSession(); return data && data.session ? data.session.access_token : null; } },
 };
 
 /* las leyendas de los paneles de abajo se reubican si cambia el tamano */
@@ -4077,7 +4121,8 @@ const tvParam = new URLSearchParams(location.search).get('tv');
 if(tvParam && /^[A-Za-z0-9.:_!&-]{1,40}$/.test(tvParam)){
   const known = TV_POPULARES.find(t => t.sym === tvParam);
   openTradingView(tvParam, known ? known.name : tvParam);
-} else if(EMBED || !(state.multi && state.multi.layout && state.multi.layout !== '1')) loadSymbol(); // con varios paneles, multi.js arranca los paneles
+} else if(VISITA){ /* espera los datos: compartir.js llama GPApp.abreVisita */ }
+else if(EMBED || !(state.multi && state.multi.layout && state.multi.layout !== '1')) loadSymbol(); // con varios paneles, multi.js arranca los paneles
 /* ------------------------------ BAR REPLAY (dic-2026) ------------------------------
    Reproduce el grafico vela a vela desde una vela elegida: el grafico, los indicadores y los dibujos solo ven las
    velas hasta la vela actual (nada del futuro). Mientras dura, los datos en vivo y la carga de historial se pausan;
@@ -4325,7 +4370,9 @@ window.GP = { chart, get bars(){ return bars; }, state, loadSymbol, pauseChart, 
   const SB_LIB = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2';
   let hasSession = false;
   try { hasSession = !EMBED && !!localStorage.getItem('sb-nbvgyouzjscwtfukzxok-auth-token'); } catch(e){}
-  if(!hasSession) return;
+  const cuenta = window.GPApp.cuenta;
+  if(!hasSession){ cuenta._fin('no'); return; }
+  if(VISITA) window.gpCloudSave = null;
   // SYNC_KEYS: arriba, junto a saveState (dic-2026: incluye scaleOpts, en la MISMA fila, sin consultas extra)
   const pick = s => { const o = { _t: s._t || 0 }; SYNC_KEYS.forEach(k => { if(s[k] !== undefined) o[k] = s[k]; }); return o; };
   let sb = null, uid = null, timer = null, ready = false, lastSent = null;
@@ -4360,11 +4407,13 @@ window.GP = { chart, get bars(){ return bars; }, state, loadSymbol, pauseChart, 
   s.src = SB_LIB; s.async = true;
   s.onload = async () => {
     try {
-      if(typeof supabase === 'undefined') return;
+      if(typeof supabase === 'undefined'){ cuenta._fin('falla'); return; }
       sb = supabase.createClient(SB_URL, SB_KEY);
       const { data } = await sb.auth.getSession();
       uid = data && data.session && data.session.user && data.session.user.id;
-      if(!uid) return;
+      if(!uid){ cuenta._fin('no'); return; }
+      cuenta._fin('ok', sb, uid);
+      if(VISITA) return; // grafico compartido: la sesion solo sirve para copiarlo al propio
       const { data: row, error } = await sb.from('user_grafico_pro').select('state').eq('user_id', uid).maybeSingle();
       if(error){ console.warn('Gráfico Pro: preferencias en la cuenta no disponibles', error.message); return; }
       ready = true;
@@ -4374,6 +4423,7 @@ window.GP = { chart, get bars(){ return bars; }, state, loadSymbol, pauseChart, 
       else lastSent = JSON.stringify({ ...pick(state), _t: 0 }); // ya estaban iguales: no reescribir lo mismo
     } catch(e){ console.warn('Gráfico Pro: sin sincronizar con la cuenta', e); }
   };
+  s.onerror = () => cuenta._fin('falla');
   document.head.appendChild(s);
 })();
 })();

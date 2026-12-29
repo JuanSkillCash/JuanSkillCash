@@ -335,10 +335,19 @@ function skcRefreshProgressPage(){ if(skcProgressPageVisible()) skcShowProgressP
 const SKC_AVISOS = {
   racha:   { t: 'Avísame si mi racha se va a cortar', si: 'Te escribo por Telegram, máximo una vez al día.' },
   tiburon: { t: 'Avísame cuando suba o baje mi tiburón', si: 'Te escribo por Telegram solo cuando cambia.' },
+  // dic-2026: se pregunta DENTRO de Grafico Pro, al marcar "Telegram" en una alerta (aparte = no entra en la ventanita de aqui);
+  // el interruptor sale solo si ya contesto. Lo vigila un servidor (workers/grafico): al cambiarlo hay que decirselo
+  alertas: { t: 'Avísame cuando se cumplan mis alertas de Gráfico Pro', si: 'Te escribo por Telegram solo por las alertas que marques.', aparte: true, guardado: () => skcGraficoCuenta('/telegram') },
 };
+/* le avisa al servidor de Grafico Pro que cambio algo de la cuenta: el permiso o el Telegram (/telegram), o que se borra todo (/borrar) */
+async function skcGraficoCuenta(ruta){
+  const { data } = await sbClient.auth.getSession(), tok = data && data.session && data.session.access_token; if(!tok) return false;
+  const r = await skcFetch('https://skillcash-grafico.juanchodigital86.workers.dev' + ruta, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tok }, body: '{}' }, 12000);
+  return r.ok;
+}
 const SKC_AVISO_LUEGO = 'skc-aviso-racha-luego';
 function skcAvisoEstado(k){ const v = currentUser && (currentUser.user_metadata || {})['aviso_' + k]; return v === true || v === false ? v : null; }
-const skcAvisosFaltan = () => Object.keys(SKC_AVISOS).filter(k => skcAvisoEstado(k) === null);
+const skcAvisosFaltan = () => Object.keys(SKC_AVISOS).filter(k => !SKC_AVISOS[k].aparte && skcAvisoEstado(k) === null);
 async function skcAvisoGuarda(resp){ // { racha: true, tiburon: false }: solo lo que se contesto
   const d = {}, f = new Date().toISOString();
   Object.keys(resp).forEach(k => { d['aviso_' + k] = !!resp[k]; d['aviso_' + k + '_fecha'] = f; });
@@ -346,6 +355,10 @@ async function skcAvisoGuarda(resp){ // { racha: true, tiburon: false }: solo lo
   if(error || !data || !data.user) throw error || new Error('sin respuesta');
   if(currentUser && currentUser.id === data.user.id) currentUser = data.user;
   skcAvisoPinta();
+  for(const k of Object.keys(resp)) if(SKC_AVISOS[k]?.guardado && !await SKC_AVISOS[k].guardado().catch(() => false)){
+    // el servidor que manda el aviso no se entero: se deja como estaba, para que el interruptor no diga una cosa y pase otra
+    const v = await sbClient.auth.updateUser({ data: { ['aviso_' + k]: !resp[k] } }); if(v.data && v.data.user) currentUser = v.data.user; skcAvisoPinta(); throw new Error('el servidor no contestó');
+  }
 }
 const skcAvisoConTelegram = () => !!document.getElementById('openTelegramPillBtn')?.classList.contains('connected');
 function skcAvisoPinta(){ // los interruptores: todo elemento con data-aviso
@@ -355,7 +368,7 @@ function skcAvisoPinta(){ // los interruptores: todo elemento con data-aviso
     const nota = !on ? 'Apagado: no te escribo.' : skcAvisoConTelegram() ? a.si
       : 'Falta un paso: <button type="button" class="skc-aviso-link" data-aviso-conectar>conecta tu Telegram</button>';
     const html = `<div><b>${a.t}</b><span>${nota}</span></div><button type="button" class="skc-sw" role="switch" aria-checked="${on}" aria-label="${a.t}"></button>`;
-    el.hidden = !currentUser;
+    el.hidden = !currentUser || (!!a.aparte && skcAvisoEstado(el.dataset.aviso) === null);
     if(el.dataset.v !== html){ el.dataset.v = html; el.innerHTML = html; }
   });
 }

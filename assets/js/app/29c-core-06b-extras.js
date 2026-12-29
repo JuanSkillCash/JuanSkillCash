@@ -181,6 +181,7 @@ telegramDisconnectBtn.addEventListener('click', async () => {
   if(!currentUser) return;
   await sbClient.from('user_telegram_links').delete().eq('user_id', currentUser.id);
   loadTelegramStatus(true);
+  skcGraficoCuenta('/telegram').catch(() => {}); // las alertas de Grafico Pro dejan de llegar ahi
 });
 
 /* ===================================================================================

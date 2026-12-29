@@ -48,7 +48,8 @@ Para comprobar que Claude sí entra: correr "Vigilar los robots" con la casilla 
 - **Indicador nuevo**: sus avisos de error y de carga deben terminar en `Error` y `Loading` y estar dentro de `.indic-panel` (como los
   demás); así lo ven el navegador robot y la página.
 - **Robot o dato nuevo**: a `ROBOTS` / `DATOS` de `scripts/vigila_robots.py`.
-- **Servidor nuevo**: a `REVISIONES` en `workers/vigia/reglas.js` (privado).
+- **Servidor nuevo**: a `REVISIONES` en `workers/vigia/reglas.js` (privado). El de Gráfico Pro (`skillcash-grafico`) ya está: su `/ping` dice si vigila las alertas,
+  si tiene el bot y si algún exchange dejó de dar precios.
 - **Algo que ya se sabe que falla y no tiene arreglo**: a `EXCHANGES_CONOCIDOS` (robots) o `NO_ATIENDEN_AQUI` (navegador robot), con el porqué.
 
 ## Privacidad

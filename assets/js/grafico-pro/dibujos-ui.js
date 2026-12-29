@@ -383,6 +383,21 @@ function init(o){
     return h;
   }
   const FREE = ['brush', 'highlighter'];
+  /* ----- operacion en dinero (posicion larga/corta) ----- */
+  const isPos = t => t === 'long' || t === 'short';
+  const POS_F = [['acct', 'Tu cuenta', 0, 1e9, 'any'], ['risk', 'Arriesgas (% de la cuenta)', 0, 100, 'any'], ['lev', 'Apalancamiento (x)', 1, 500, 1], ['mm', 'Margen de mantenimiento (%)', 0, 50, 'any'], ['fee', 'Comisión por lado (%)', 0, 5, 'any']];
+  function posTab(d, S){
+    const u = o.moneyUnit();
+    return chk('pos.on', 'Mostrar el dinero en el dibujo', S.pos.on) + POS_F.map(([k, n, a, b, st]) => '<div class="gp-dp-row"><span class="gp-dp-lbl">' + (k === 'acct' ? n + ' (' + u + ')' : n) + '</span><span class="gp-dp-ctl"><input type="number" inputmode="decimal" name="pos.' + k + '" value="' + S.pos[k] + '" min="' + a + '" max="' + b + '" step="' + st + '" aria-label="' + n + '"></span></div>').join('') +
+      '<div class="gp-dp-info" data-posinfo>' + posInfo(d) + '</div><p class="gp-muted gp-set-note">Es una cuenta aproximada con margen aislado: cada exchange liquida con su propia tabla. La pérdida en el stop ya trae las comisiones; el precio puede saltarse el stop en un movimiento brusco.</p>';
+  }
+  function posInfo(d){
+    const m = draw.positionOf(d); if(!m) return '<span>Revisa los números: la cuenta, el riesgo y el apalancamiento deben ser mayores que cero.</span>';
+    const plata = v => U.fmtMoney(v, m.unit), r = (a, b, cls) => '<span>' + a + ': <b' + (cls ? ' class="' + cls + '"' : '') + '>' + b + '</b></span>';
+    return r('Si llega al objetivo', (m.gain > 0 ? '+' : '') + plata(m.gain), m.gain > 0 ? 'gp-up' : 'gp-dn') + r('Si toca el stop', plata(m.loss), 'gp-dn') + r('Compras o vendes', U.fmtQty(m.qty) + ' ' + m.base + ' = ' + plata(m.size)) + r('Margen que pones', plata(m.margin)) +
+      r('Precio de liquidación', m.liq > 0 ? o.fmt(m.liq) : 'no te liquidan') + (m.antes ? '<b class="gp-dn">Con ' + m.cfg.lev + 'x te liquidan ANTES de tocar el stop. Usa ' + Math.max(1, Math.floor(m.maxLev)) + 'x o menos.</b>' : '') +
+      (m.falta ? '<b class="gp-dn">Tu cuenta no alcanza para ese tamaño: necesitas al menos ' + Math.ceil(m.minLev) + 'x, o arriesgar menos.</b>' : '');
+  }
   function coordsTab(d){
     if(FREE.includes(d.type)) return '<p class="gp-muted gp-set-note">Los trazos a mano alzada no tienen puntos para escribir a mano: muévelos arrastrándolos o con las flechas del teclado (1 vela / 1 tick).</p>';
     const names = pointNames(d.type), tk = draw.tick(), step = U.tickStr(tk, tk), P = v => U.tickStr(v, tk);
@@ -448,6 +463,7 @@ function init(o){
     else {
       const S = draw.styleOf(one), C = draw.caps(one.type);
       tabs = [];
+      if(isPos(one.type) && o.moneyUnit()) tabs.push(['pos', 'Operación', posTab(one, S)]);
       if(one.type !== 'text') tabs.push(['style', 'Estilo', styleTab(one, S, C)]);
       if(C.text) tabs.push(['text', 'Texto', textTab(one, S, C)]);
       tabs.push(['coords', 'Coordenadas', coordsTab(one)]);
@@ -533,6 +549,7 @@ function init(o){
       if(dt && changedName !== 'pt' + i + '.d') dt.value = toLocalInput(pt.t);
       const p = form.elements['pt' + i + '.p']; if(p && changedName !== 'pt' + i + '.p' && changedName && changedName.startsWith('rect.')) p.value = U.tickStr(pt.p, draw.tick());
     });
+    const pi = form.querySelector('[data-posinfo]'); if(pi) pi.innerHTML = posInfo(d);
     if(d.type === 'rect'){
       const top = form.elements['rect.top'], bot = form.elements['rect.bot'];
       const iHi = rectHi(d.points); // cada campo sigue a SU punto (no "el mayor"/"el menor" de cada momento)
@@ -572,7 +589,7 @@ function init(o){
       form.querySelector('.gp-dp-tplmenu').hidden = true;
       const d = draw.get(ed.ids[0]); if(!d) return;
       const all = loadDefaults();
-      if(ta.dataset.tplact === 'save'){ all[d.type] = JSON.parse(JSON.stringify(d.style || {})); toast('Los próximos dibujos de "' + D.TOOL_NAMES[d.type].replace(/ \(.*\)$/, '') + '" saldrán con este estilo.'); }
+      if(ta.dataset.tplact === 'save'){ all[d.type] = Object.assign(JSON.parse(JSON.stringify(d.style || {})), isPos(d.type) ? { pos: undefined } : null); if(isPos(d.type)) o.onPosCfg(draw.styleOf(d).pos); toast('Los próximos dibujos de "' + D.TOOL_NAMES[d.type].replace(/ \(.*\)$/, '') + '" saldrán con este estilo.'); }
       else { delete all[d.type]; draw.update(ed.ids, x => { delete x.style; }, false); ed.applied = true; const keepTab = (form.querySelector('[data-tab].is-on') || {}).dataset; openPropsKeep(keepTab && keepTab.tab); toast('Estilo de fábrica restablecido.'); }
       try { localStorage.setItem(STYLE_KEY, JSON.stringify(all)); } catch(err){}
       o.onDefaultsChanged && o.onDefaultsChanged();
@@ -608,6 +625,7 @@ function init(o){
     const d = draw.get(ed.ids[0]);
     if(ed.isNew && d && (d.type === 'text' || (EXT[d.type] && EXT[d.type].askText && d.type !== 'emoji')) && !String(d.text || '').trim()){ draw.discardNew(d.id); closeProps(); return; }
     if(ed.applied && !ed.isNew && draw.snapshot() !== ed.snap) draw.pushHistory(ed.snap);
+    if(d && isPos(d.type) && ed.applied) o.onPosCfg(draw.styleOf(d).pos); // la cuenta y el riesgo quedan para la proxima posicion
     closeProps();
   });
 
