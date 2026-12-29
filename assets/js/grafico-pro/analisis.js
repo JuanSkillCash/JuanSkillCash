@@ -118,7 +118,7 @@ async function loadCompare(id){
 function addSeries(id, color){
   let ps = 'right'; try { ps = A.series().options().priceScaleId || 'right'; } catch(e){}
   return chart.addSeries(LW.LineSeries, { priceScaleId: ps, color: A.themeInk(color), lineWidth: 2, priceLineVisible: false, lastValueVisible: true, crosshairMarkerVisible: false, title: A.shortLabel(id),
-    priceFormat: { type: 'price', precision: Math.max(0, Math.min(8, A.prec())), minMove: Math.pow(10, -Math.max(0, Math.min(8, A.prec()))) } }, 0);
+    priceFormat: { type: 'custom', formatter: v => A.fmt(v), minMove: Math.pow(10, -Math.max(0, Math.min(8, A.prec()))) } }, 0);
 }
 function addCompare(id, quiet){
   if(!A.parseSymbolId(id) || id === state.symbol || cmp.has(id)) return;

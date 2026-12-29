@@ -1,5 +1,5 @@
 /* Pruebas automaticas del PROYECTO INTEGRAL de Grafico Pro (dic-2026): indicadores nuevos / ampliados (VMC, VWAP,
-   Trap Detector), buscador universal y mercados de Hyperliquid, multigrafico (1/2/4 paneles, sincronizacion, aislamiento
+   Detector de Trampas), buscador universal y mercados de Hyperliquid, multigrafico (1/2/4 paneles, sincronizacion, aislamiento
    de dibujos, maximizar), espacios de trabajo, Bar Replay (sin futuro), alertas con reglas, analisis y comparacion,
    temas y celular.
    Datos SIMULADOS: velas de Binance y respuestas de Hyperliquid (catalogo y velas) se responden desde aqui, asi la
@@ -130,7 +130,9 @@ const BASE_ST = { symbol: 'BINANCE:BTCUSDT', tf: '1h', type: 'candles', indicato
       const pt = {}; D.trap.params.forEach(x => { pt[x.key] = x.def; });
       const T = I.trapCompute(bars, pt);
       out.zones = T.zones.length; out.sigs = T.signals.length;
-      out.rankOk = T.signals.every(s => { const c = bars[s.i].close, vh = s.vr != null && s.vr > pt.volMult, st = s.bear ? c < s.bot : c > s.top; return s.rank === (vh && st ? 'A' : vh || st ? 'B' : 'C'); });
+      // una trampa: su vela cerro de vuelta (del lado de adentro) despues de haberse pasado, y la nota sale de los puntos
+      out.rankOk = T.signals.every(s => { const c = bars[s.i].close, k = bars.slice(s.i - s.bars, s.i + 1); return (s.bear ? c <= s.top && k.some(b => b.high > s.top) : c >= s.bot && k.some(b => b.low < s.bot)) && s.bars <= pt.back && s.rank === (s.pts >= 85 ? 'A' : s.pts >= 60 ? 'B' : 'C'); });
+      out.antes = (n => { const f = L => L.filter(s => s.i < n - 1).map(s => s.i + s.rank).join(); return f(I.trapCompute(bars.slice(0, n), pt).signals) === f(T.signals); })(Math.floor(bars.length * 0.7));
       out.dash = !!document.querySelector('.gp-trap-dash table');
       out.notices = [...document.querySelectorAll('.gp-lg-notice')].map(x => x.textContent);
       return out;
@@ -140,9 +142,10 @@ const BASE_ST = { symbol: 'BINANCE:BTCUSDT', tf: '1h', type: 'candles', indicato
     check('mapHtfOff (sin mirar al futuro): vela anterior salvo al cierre del periodo', r.mapOff === JSON.stringify([null, null, 10, 10, 10, 20]), r.mapOff);
     check('VWAP: “Ganancias” no se inventa (aviso de que la fuente no tiene datos corporativos)', /sin datos/i.test(r.vwapEarn), r.vwapEarn);
     check('VWAP: sin volumen avisa en vez de dibujar algo falso', /volumen/i.test(r.vwapNoVol), r.vwapNoVol);
-    check('Trap Detector: calcula zonas y trampas sobre las velas', r.zones > 0, { zonas: r.zones, trampas: r.sigs });
-    check('Trap Detector: rango A / B / C = volumen alto y cierre fuerte (ambos / uno / ninguno)', r.rankOk);
-    check('Trap Detector: el tablero se dibuja', r.dash);
+    check('Trampas: calcula zonas y trampas sobre las velas', r.zones > 0, { zonas: r.zones, trampas: r.sigs });
+    check('Trampas: cada una se pasó de la zona, cerró de vuelta y su nota sale de los puntos', r.rankOk);
+    check('Trampas: con velas nuevas las viejas no cambian (no se repinta)', r.antes);
+    check('Trampas: el tablero se dibuja', r.dash);
     const fe = await frameErrs(pg);
     check('Indicadores: sin errores de consola', !errs.length && !fe.length, errs.concat(fe));
     await pg.screenshot({ path: path.join(OUT, 'int-indicadores.png') });

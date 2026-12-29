@@ -323,7 +323,8 @@ const chart = LW.createChart(container, {
       if(type === 2) return d.getDate() + ' ' + d.toLocaleDateString('es', { month: 'short' });
       return pad(d.getHours()) + ':' + pad(d.getMinutes());
     } },
-  localization: { locale: 'es', priceFormatter: p => fmt(p),
+  // sin priceFormatter comun: cada serie trae el suyo (precio con fmt, dinero grande con fmtVol...)
+  localization: { locale: 'es',
     timeFormatter: t => { const d = new Date(t * 1000); return d.toLocaleDateString('es', { day: '2-digit', month: 'short', year: '2-digit' }) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes()); } },
   crosshair: { mode: LW.CrosshairMode.Normal, vertLine: { color: themeOf().ui.cross, labelBackgroundColor: themeOf().ui.crossLbl }, horzLine: { color: themeOf().ui.cross, labelBackgroundColor: themeOf().ui.crossLbl } },
   kineticScroll: { touch: true, mouse: false },
@@ -382,7 +383,7 @@ function priceFormat(){
   if(isBigSym()) return { type: 'custom', formatter: fmtCompact, minMove: 1 };
   const t = precExact && symInfo && symInfo.meta && symInfo.meta.tick > 0 ? +symInfo.meta.tick : null;
   const p = Math.min(prec, PREC_MAX);
-  return { type: 'price', precision: p, minMove: t && t >= Math.pow(10, -p) - 1e-15 ? t : Math.pow(10, -p) };
+  return { type: 'custom', formatter: v => fmt(v), minMove: t && t >= Math.pow(10, -p) - 1e-15 ? t : Math.pow(10, -p) };
 }
 function applySymbolPrec(){
   if(!symInfo || !symInfo.meta || !isFinite(symInfo.meta.prec)) return;
@@ -480,7 +481,8 @@ function fillsPrimitive(ind, def, plots){
     const p = indicatorParams(ind), out = lastIndValues[ind.id];
     if(!out || !out._raw || !tfVisible(def, p, ind)) return;
     const r = chart.timeScale().getVisibleLogicalRange(); if(!r) return;
-    const from = Math.max(0, Math.floor(r.from) - 1), to = Math.min(bars.length - 1, Math.ceil(r.to) + 1);
+    // ahead: la nube de Ichimoku sigue unas velas mas alla de la ultima (solo se pinta; no crea velas)
+    const lastI = bars.length - 1, from = Math.max(0, Math.floor(r.from) - 1), to = Math.min(lastI + (def.ahead ? def.ahead(p) : 0), Math.ceil(r.to) + 1);
     const ts = chart.timeScale();
     target.useMediaCoordinateSpace(({ context: c }) => {
       def.fills(p).forEach(f => {
@@ -503,6 +505,10 @@ function fillsPrimitive(ind, def, plots){
         if(!any) return;
         c.fillStyle = hexA(f.ca, f.opA != null ? f.opA : op); c.fill(up);
         c.fillStyle = hexA(f.cb, f.opB != null ? f.opB : op); c.fill(dn);
+        if(f.edge && to > lastI) [[A, sa, f.ca], [B, sb, f.cb]].forEach(([V, se, col]) => { // los bordes de lo que va mas alla de la ultima vela
+          c.strokeStyle = themeInk(col); c.lineWidth = 1; c.beginPath(); let on = false;
+          for(let i = Math.max(from, lastI); i <= to; i++){ const x = V[i] == null ? null : ts.logicalToCoordinate(i), y = V[i] == null ? null : se.priceToCoordinate(V[i]); if(x == null || y == null){ on = false; continue; } if(on) c.lineTo(x, y); else c.moveTo(x, y); on = true; }
+          c.stroke(); });
       });
     });
   } };
@@ -543,7 +549,38 @@ function htfBars(tf, warm){
   }
   return h;
 }
-const indCtx = { htf: htfBars, htfComplete: tf => { const c = symInfo && htfCache[symInfo.id + '|' + tf]; return !!(c && c.complete); } };
+/* datos de derivados (derivados.js): solo para monedas; los activos de otras fuentes (macro, acciones...) no tienen */
+const SIN_DERIV = { HLX: 1, HLP: 1, CCAP: 1, MACRO: 1, FX: 1 };
+function derivCtx(){
+  if(!symInfo || SIN_DERIV[symInfo.ex] || !bars.length) return null;
+  const base = baseOf(symInfo.id); if(!base || /^(USDT|USDC|FDUSD|EUR|USD)$/.test(base)) return null;
+  const m = symMeta(symInfo.id);
+  return { ex: symInfo.ex, base, perp: m ? m.market !== 'spot' : /\.P$/.test(symInfo.id), ms: tfInfo.ms, from: bars[0].time };
+}
+const indCtx = { htf: htfBars, htfComplete: tf => { const c = symInfo && htfCache[symInfo.id + '|' + tf]; return !!(c && c.complete); },
+  ms: () => tfInfo ? tfInfo.ms : 36e5, ext: (kind, src) => window.GPDerivados ? window.GPDerivados.ext(kind, src, derivCtx()) : { state: 'none', rows: [] } };
+let derivTimer = 0;
+if(window.GPDerivados) window.GPDerivados.onData(() => { clearTimeout(derivTimer); derivTimer = setTimeout(() => { if(symInfo && bars.length){ updateIndicatorData(true); renderLegend(); } }, 60); });
+/* cajas sobre las velas (_boxes de un indicador: las sesiones) */
+function boxesPrimitive(ind){
+  let series = null;
+  const renderer = { draw(target){
+    const L = (lastIndValues[ind.id] || {})._boxes;
+    if(!series || ind.hidden || !L || !L.length || !tfVisible(DEFS[ind.type], indicatorParams(ind), ind)) return;
+    const ts = chart.timeScale(), r = ts.getVisibleLogicalRange(), half = (ts.options().barSpacing || 6) / 2; if(!r) return;
+    target.useMediaCoordinateSpace(({ context: c }) => L.forEach(b => {
+      if(b.i1 < r.from - 1 || b.i0 > r.to + 1) return;
+      const x0 = ts.logicalToCoordinate(b.i0), x1 = ts.logicalToCoordinate(b.i1), y0 = series.priceToCoordinate(b.top), y1 = series.priceToCoordinate(b.bot);
+      if(x0 == null || x1 == null || y0 == null || y1 == null) return;
+      const x = x0 - half, w = Math.max(1, x1 - x0 + 2 * half), y = Math.min(y0, y1), h = Math.max(1, Math.abs(y1 - y0)), col = themeInk(b.color);
+      c.fillStyle = hexA(b.color, 0.1); c.fillRect(x, y, w, h);
+      c.strokeStyle = hexA(b.color, 0.55); c.lineWidth = 1; c.strokeRect(Math.round(x) + 0.5, Math.round(y) + 0.5, Math.round(w), Math.round(h));
+      if(b.label && w > 34){ c.font = '600 10px system-ui, sans-serif'; c.fillStyle = col; c.textAlign = 'left'; c.textBaseline = 'bottom'; c.fillText(b.label, x + 3, y - 2); }
+    }));
+  } };
+  const view = { renderer: () => renderer, zOrder: () => 'bottom' };
+  return { attached(prm){ series = prm.series; }, detached(){ series = null; }, paneViews(){ return [view]; }, updateAllViews(){} };
+}
 /* caracteres sueltos de un indicador (plotchar de Pine: banderas ⚑ y diamantes ◆ del VMC). out._glyph[clave] =
    [{time, value, char, color}]; se dibujan en el panel del indicador, centrados en su valor */
 function glyphPrimitive(ind, key){
@@ -763,7 +800,7 @@ function smcPrimitive(ind){
       if(p.showBoxes){
         if(p.zones && S.trail.top != null && S.trail.bot != null){
           const T = S.trail.top, B = S.trail.bot, i0 = S.trail.idx;
-          const zs = [[T, 0.95 * T + 0.05 * B, mono ? MD : p.cPrem, 'Premium', true], [0.525 * T + 0.475 * B, 0.525 * B + 0.475 * T, p.cEqui, 'Equilibrium', null], [0.95 * B + 0.05 * T, B, mono ? MB : p.cDisc, 'Discount', false]];
+          const zs = [[T, 0.95 * T + 0.05 * B, mono ? MD : p.cPrem, 'Caro', true], [0.525 * T + 0.475 * B, 0.525 * B + 0.475 * T, p.cEqui, 'Equilibrio', null], [0.95 * B + 0.05 * T, B, mono ? MB : p.cDisc, 'Barato', false]];
           zs.forEach(([a, b, cc, tag, above]) => {
             box(i0, lastI, a, b, hexA(cc, 0.2));
             if(p.showLabels){ const xm = X(above === null ? lastI : Math.round((i0 + lastI) / 2)), y = Y(above === null ? (a + b) / 2 : above ? a : b);
@@ -809,7 +846,7 @@ function smcPrimitive(ind){
           const x0 = X(i0), y = Y(price); if(x0 == null || xr == null || y == null) return;
           const cc = mono ? (top ? MD : MB) : top ? p.csBear : p.csBull;
           if(p.showLines) line(x0, Math.round(y) + 0.5, xr, Math.round(y) + 0.5, cc);
-          const tag = top ? (S.trend.sw === -1 ? 'Strong High' : 'Weak High') : (S.trend.sw === 1 ? 'Strong Low' : 'Weak Low');
+          const tag = top ? (S.trend.sw === -1 ? 'Máximo fuerte' : 'Máximo débil') : (S.trend.sw === 1 ? 'Mínimo fuerte' : 'Mínimo débil');
           if(p.showLabels) text(tag, Math.min(xr, mediaSize.width - 40), y, cc, 9, top);
         });
       }
@@ -828,8 +865,8 @@ function smcPrimitive(ind){
   const view = { renderer: () => renderer, zOrder: () => 'top' };
   return { attached(prm){ series = prm.series; }, detached(){ series = null; }, paneViews(){ return [view]; }, updateAllViews(){} };
 }
-/* Smart Money Bull/Bear Trap Detector (adaptacion de BigBeluga, CC BY-NC-SA 4.0): zonas con degradado por segmentos,
-   etiquetas de trampa con rango y contexto, y el tablero (HTML) con las ultimas senales, su rango y su antiguedad */
+/* Detector de Trampas: zonas con degradado, etiqueta de cada trampa con su nota y el tablero (HTML) con las ultimas,
+   su nota y hace cuanto fueron */
 const TRAP_FS = { tiny: 9, small: 10.5, normal: 12, large: 14, huge: 17 };
 function trapPrimitive(ind){
   let series = null;
@@ -862,7 +899,7 @@ function trapPrimitive(ind){
         if(sg.i < r.from - 1 || sg.i > r.to + 1) return;
         const x = X(sg.i), y = Y(sg.price); if(x == null || y == null) return;
         const rc = themeInk(p['c' + sg.rank] || p.cC);
-        const t1 = (sg.bear ? 'Bear Trap' : 'Bull Trap') + ' · ' + sg.rank, t2 = (sg.vr != null ? 'Vol ×' + sg.vr.toFixed(1) + ' · ' : '') + 'mecha ' + Math.round(sg.pen * 100) + '%';
+        const t1 = 'Trampa ' + (sg.bear ? 'arriba' : 'abajo') + ' · ' + sg.rank, t2 = (sg.vr != null ? 'Vol ×' + sg.vr.toFixed(1) + ' · ' : '') + sg.pts + '/100';
         c.font = '700 ' + fs + 'px system-ui, sans-serif';
         const w = Math.max(c.measureText(t1).width, (c.font = '500 ' + (fs - 1.5) + 'px system-ui, sans-serif', c.measureText(t2).width)) + 10, hh = fs * 2.5;
         const gap = 8, top = sg.bear ? y - gap - hh : y + gap;
@@ -889,8 +926,8 @@ function paintTrapDash(){
     el.dataset.pos = p.dashPos; el.dataset.size = p.dashSize;
     el.style.cssText = '--td-bg:' + p.cTblBg + ';--td-head:' + p.cTblHead + ';--td-border:' + p.cTblBorder + ';--td-bull:' + themeInk(p.cTblBull) + ';--td-bear:' + themeInk(p.cTblBear) + ';--td-age:' + p.cTblAge;
     const last = T.signals.slice(-Math.max(1, Math.round(p.dashRows))).reverse(), n = bars.length - 1;
-    const html = '<table><thead><tr><th colspan="3">Smart Money Traps</th></tr><tr><th>Señal</th><th>Rango</th><th>Antigüedad</th></tr></thead><tbody>' +
-      (last.length ? last.map(sg => '<tr><td class="' + (sg.bear ? 'is-bear' : 'is-bull') + '">' + (sg.bear ? 'Bear Trap' : 'Bull Trap') + '</td><td><b class="gp-td-rank" style="background:' + (p['c' + sg.rank] || p.cC) + '">' + sg.rank + '</b></td><td class="gp-td-age">' + (n - sg.i) + ' velas</td></tr>').join('')
+    const html = '<table><thead><tr><th colspan="3">Últimas trampas</th></tr><tr><th>Dónde</th><th>Nota</th><th>Hace</th></tr></thead><tbody>' +
+      (last.length ? last.map(sg => '<tr><td class="' + (sg.bear ? 'is-bear' : 'is-bull') + '">' + (sg.bear ? 'Arriba' : 'Abajo') + '</td><td><b class="gp-td-rank" style="background:' + (p['c' + sg.rank] || p.cC) + '">' + sg.rank + '</b></td><td class="gp-td-age">' + (n - sg.i) + ' velas</td></tr>').join('')
         : '<tr><td colspan="3" class="gp-td-age">Sin trampas en las velas cargadas</td></tr>') + '</tbody></table>';
     if(el.innerHTML !== html) el.innerHTML = html;
   });
@@ -902,7 +939,7 @@ function attachVolumeProfiles(){
   if(!mainSeries) return;
   state.indicators.filter(i => DEFS[i.type] && DEFS[i.type].profile).forEach(ind => {
     const kind = DEFS[ind.type].profile;
-    const prim = kind === 'session' ? sessionProfilePrimitive(ind) : kind === 'smc' ? smcPrimitive(ind) : kind === 'trap' ? trapPrimitive(ind) : volumeProfilePrimitive(ind);
+    const prim = kind === 'session' ? sessionProfilePrimitive(ind) : kind === 'smc' ? smcPrimitive(ind) : kind === 'trap' ? trapPrimitive(ind) : kind === 'boxes' ? boxesPrimitive(ind) : volumeProfilePrimitive(ind);
     mainSeries.attachPrimitive(prim);
     vpPrims.push({ series: mainSeries, prim });
   });
@@ -930,12 +967,14 @@ function rebuildIndicators(){
     const fixed = def.range ? { autoscaleInfoProvider: () => ({ priceRange: { minValue: def.range[0], maxValue: def.range[1] } }) }
       : pane === 0 ? { autoscaleInfoProvider: base => state.scaleOpts.onlyMain ? null : base() } : {};
     const tfOk = tfVisible(def, p, ind), out = outOf(ind);
-    const pfmt = out.prec !== 'def' ? { priceFormat: { type: 'price', precision: +out.prec, minMove: Math.pow(10, -out.prec) } } : {};
+    // numeros de la escala: los decimales elegidos en Estilo; si no, dinero grande (big), formato propio (fmt) o el del precio
+    const pfOf = pl => ({ priceFormat: out.prec !== 'def' ? { type: 'price', precision: +out.prec, minMove: Math.pow(10, -out.prec) }
+      : pl.big ? { type: 'custom', formatter: fmtVol, minMove: 0.01 } : pl.fmt ? { type: 'custom', formatter: pl.fmt, minMove: 1e-4 } : { type: 'custom', formatter: v => fmt(v), minMove: Math.min(0.01, priceFormat().minMove) } });
     plotsOf(def, p).forEach(pl => {
       const st = plotStyle(ind, pl.key);
       // etiqueta en la escala: la opcion general del menu de la escala Y la del propio indicador (Estilo)
       const opts = { color: plotColor(ind, pl, p), lastValueVisible: state.scaleOpts.indLabels && out.scale && (pl.lastValue != null ? !!pl.lastValue : pl.legend !== false), priceLineVisible: false, priceScaleId: scaleSide(),
-        visible: !ind.hidden && tfOk && st.on && (!pl.show || !!p[pl.show]), title: '', ...fixed, ...pfmt };
+        visible: !ind.hidden && tfOk && st.on && (!pl.show || !!p[pl.show]), title: '', ...fixed, ...(pl.noScale ? { autoscaleInfoProvider: () => null } : {}), ...pfOf(pl) };
       const lineSt = { ...(st.width ? { lineWidth: st.width } : {}), ...(DASH[st.dash] != null ? { lineStyle: DASH[st.dash] } : {}) };
       plots[pl.key] = pl.type === 'histogram'
         ? chart.addSeries(LW.HistogramSeries, { ...opts, ...(pl.opts ? pl.opts(p) : {}) }, pane)
@@ -1122,8 +1161,8 @@ function indLegendRow(s){
   const args = !o.args ? '' : s.def.legendText ? s.def.legendText(p) : s.def.params.filter(pp => s.def.legendArgs ? s.def.legendArgs.includes(pp.key) : pp.tab !== 'style' && pp.type !== 'bool' && pp.type !== 'color')
     .map(pp => pp.type === 'select' ? ((pp.options.find(o => o[0] === p[pp.key]) || [, p[pp.key]])[1]).replace(/ \(.*\)$/, '') : p[pp.key]).join(', ');
   const out = lastIndValues[s.ind.id] || {};
-  const fmtV = v => o.prec === 'def' || v == null || !isFinite(v) ? fmtIndic(v) : (+v).toFixed(+o.prec);
-  const vals = !o.vals ? '' : plotsOf(s.def, p).filter(pl => pl.legend !== false && (!pl.show || p[pl.show]) && plotStyle(s.ind, pl.key).on).map(pl => '<span class="gp-lg-v" style="color:' + lgColor(plotColor(s.ind, pl, p)) + '">' + (pl.label ? '<i class="gp-lg-lbl">' + pl.label + '</i>' : '') + fmtV(valueAt(out[pl.key], hoverTime)) + '</span>').join('');
+  const fmtV = (v, pl) => v == null || !isFinite(v) ? '—' : o.prec !== 'def' ? (+v).toFixed(+o.prec) : pl.big ? fmtVol(v) : pl.fmt ? pl.fmt(v) : fmtIndic(v);
+  const vals = !o.vals ? '' : plotsOf(s.def, p).filter(pl => pl.legend !== false && (!pl.show || p[pl.show]) && plotStyle(s.ind, pl.key).on).map(pl => '<span class="gp-lg-v" style="color:' + lgColor(plotColor(s.ind, pl, p)) + '">' + (pl.label ? '<i class="gp-lg-lbl">' + pl.label + '</i>' : '') + fmtV(valueAt(out[pl.key], hoverTime), pl) + '</span>').join('');
   const btns = lgBtns(s.ind, true);
   const head = '<div class="gp-lg-row' + (s.ind.hidden || !tfVisible(s.def, p, s.ind) ? ' is-off' : '') + (s.ind.hidden ? ' is-hidden' : '') + (s.def.lines ? ' gp-lg-multi' : '') + lgOpenCls(s.ind.id) + '" data-ind="' + s.ind.id + '">' +
     '<span class="gp-lg-name"><b>' + s.def.short + '</b>' + (args ? '<span class="gp-lg-args">' + args + '</span>' : '') + warmTag + '</span>';
@@ -2639,6 +2678,7 @@ const IL_CATS = [
   ['osc', 'Osciladores', '<path d="M2 12c2.5-6 5.5-6 8 0s5.5 6 8 0 3-3 4-3"/>'],
   ['vol', 'Volumen', '<path d="M5 20V12M10 20V6M15 20v-9M20 20V9"/>'],
   ['volat', 'Volatilidad', '<path d="M3 7c4 3 8 3 18 0M3 17c4-3 8-3 18 0"/><path d="M3 12h18" stroke-dasharray="2 3"/>'],
+  ['deriv', 'Futuros y flujo', '<path d="M4 20V10M9 20v-6M14 4v16M19 9v11"/><path d="M2 7l5-3 5 4 8-5"/>'],
   ['struct', 'Estructura', '<path d="M3 18l5-6 4 3 5-8 4 4"/><path d="M3 21h18"/>'],
   ['other', 'Otros', '<circle cx="12" cy="12" r="7"/>'],
 ];
@@ -2656,13 +2696,13 @@ const IL_INFO = {
   stoch:  ['osc', '%K y %D: dónde cierra el precio dentro de su rango reciente.', 'estocastico stochastic sobrecompra sobreventa'],
   marea:  ['osc', 'Ondas de impulso con cruces, flujo de dinero y divergencias.', 'cipher wavetrend ondas flujo dinero mfi divergencias puntos'],
   smc:    ['struct', 'Estructura del mercado: BOS, CHoCH, bloques de órdenes y liquidez.', 'smart money bos choch order block bloques ordenes liquidez fvg estructura'],
-  trap:   ['struct', 'Zonas de pivote y trampas alcistas/bajistas (mecha + cierre) con rango A/B/C por volumen. Adaptación de BigBeluga (CC BY-NC-SA).', 'trampa trampas bull bear trap smart money pivote zona liquidez barrida sweep bigbeluga tablero'],
+  trap:   ['struct', 'Rupturas que no se sostienen: el precio pasa un máximo o mínimo y se devuelve. Cada una con nota A, B o C.', 'trampa trampas bull bear trap ruptura falsa barrida sweep liquidez zona pivote tablero'],
 };
 const ilNorm = t => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 let ilCat = 'all', ilSel = 0;
 function ilItems(){
   return [{ type: 'vol', name: 'Volumen', pane: 'main' }].concat(Object.keys(DEFS).filter(k => !DEFS[k].hidden).map(k => ({ type: k, name: DEFS[k].name, pane: DEFS[k].pane })))
-    .map(d => { const i = IL_INFO[d.type] || ['other', '', '']; return Object.assign(d, { cat: i[0], desc: i[1], hay: ilNorm(d.name + ' ' + d.type + ' ' + (DEFS[d.type] ? DEFS[d.type].short : '') + ' ' + i[1] + ' ' + i[2]) }); });
+    .map(d => { const i = IL_INFO[d.type] || (DEFS[d.type] && DEFS[d.type].info) || ['other', '', '']; return Object.assign(d, { cat: i[0], desc: i[1], hay: ilNorm(d.name + ' ' + d.type + ' ' + (DEFS[d.type] ? DEFS[d.type].short : '') + ' ' + i[1] + ' ' + i[2]) }); });
 }
 function renderIndLib(){
   const q = ilNorm($('#gpIndSearch').value.trim());
@@ -2680,14 +2720,14 @@ function renderIndLib(){
   let list = all.filter(d => (ilCat === 'all' || d.cat === ilCat || (ilCat === 'fav' && favs.includes(d.type)) || (ilCat === 'act' && counts[d.type]) || (ilCat === 'rec' && rec.includes(d.type))) && (!q || q.split(/\s+/).every(w => d.hay.includes(w))));
   if(q) list.sort((a, b) => (ilNorm(b.name).startsWith(q) ? 1 : 0) - (ilNorm(a.name).startsWith(q) ? 1 : 0));
   else if(ilCat === 'rec') list.sort((a, b) => rec.indexOf(a.type) - rec.indexOf(b.type));
-  else { const ord = d => IL_CATS.findIndex(c => c[0] === d.cat) * 100 + (Object.keys(IL_INFO).indexOf(d.type) + 1 || 99); list.sort((a, b) => ord(a) - ord(b)); }
+  else { const ord = d => IL_CATS.findIndex(c => c[0] === d.cat) * 100 + (Object.keys(IL_INFO).indexOf(d.type) + 1 || 50 + Object.keys(DEFS).indexOf(d.type) / 100); list.sort((a, b) => ord(a) - ord(b)); }
   ilSel = Math.min(ilSel, Math.max(0, list.length - 1));
   const hl = name => { if(!q) return escapeHtml(name); const n = ilNorm(name), i = n.indexOf(q.split(/\s+/)[0]); if(i < 0) return escapeHtml(name);
     const L = q.split(/\s+/)[0].length; return escapeHtml(name.slice(0, i)) + '<mark>' + escapeHtml(name.slice(i, i + L)) + '</mark>' + escapeHtml(name.slice(i + L)); };
   let lastCat = null, html = '';
   list.forEach((d, idx) => {
-    if(!q && ilCat === 'all' && d.cat !== lastCat){ lastCat = d.cat; html += '<div class="gp-il-sec">' + (IL_CATS.find(c => c[0] === d.cat) || IL_CATS[5])[1] + '</div>'; }
-    const c = IL_CATS.find(x => x[0] === d.cat) || IL_CATS[5], n = counts[d.type] || 0;
+    if(!q && ilCat === 'all' && d.cat !== lastCat){ lastCat = d.cat; html += '<div class="gp-il-sec">' + (IL_CATS.find(c => c[0] === d.cat) || IL_CATS[IL_CATS.length - 1])[1] + '</div>'; }
+    const c = IL_CATS.find(x => x[0] === d.cat) || IL_CATS[IL_CATS.length - 1], n = counts[d.type] || 0;
     html += '<button type="button" role="option" data-add="' + d.type + '" class="gp-il-row' + (n ? ' is-active' : '') + (idx === ilSel ? ' is-sel' : '') + '" aria-selected="' + (idx === ilSel) + '">' +
       '<span class="gp-il-ico gp-il-' + c[0] + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + c[2] + '</svg></span>' +
       '<span class="gp-il-txt"><b>' + hl(d.name) + '</b>' + (d.desc ? '<small>' + d.desc + '</small>' : '') + '</span>' +
