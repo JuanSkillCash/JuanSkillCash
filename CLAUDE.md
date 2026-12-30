@@ -523,6 +523,7 @@ Desde el 29-dic-2026 (pedido de Juan: "súper intuitivo", "le sobra espacio a lo
 mismas zonas de color adelante del precio. Antes de que cierre la vela solo se dice "si la vela cierra así" (el semáforo titila); la luz de verdad la da el servidor con la vela cerrada: no mezclar las dos cosas.
 **103 activos** (oro, Nasdaq, S&P 500 y 100 criptos, con buscador y estrella para fijarlos): `assets/js/trampas/activos.js` y `assets/img/trampas/activos.webp` son GENERADOS desde el repo privado, no editarlos a mano.
 Un activo nuevo primero se valida ahí. Nasdaq y S&P no tienen 1D a propósito (ahí las luces no sirven).
+La luz verde dice **"Probablemente no es trampa"** (30-dic-2026, pedido de Juan: "Va en serio" no se entendía; no volver a ponerlo), y junto a su "4 de 10" va siempre "son trampa" para que no se lea al revés.
 
 Rango Esperado (`data-open-rango`, 23-dic-2026, TERMINADA: solo afuera, en Tigre (provisional: Juan los va a reorganizar todos). El 26-dic Juan pidió sacarla del Laboratorio): página hecha a mano `herramientas/rango-esperado.html` +
 `assets/js/rango/app.js` + `assets/css/rango.css` (también carga `barreras-coral.css` y `vmc.css`; actualizar sus `?v=`). Piso y techo por plazo, y qué tan

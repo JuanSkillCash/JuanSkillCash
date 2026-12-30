@@ -1,7 +1,7 @@
 /* Trampas del Océano (dic-2026) - semáforo de rupturas, Laboratorio de La Guarida. Pagina propia: herramientas/trampas-del-oceano.html.
    Base: barreras-coral.css (variables --bc-*) + vmc.css (tarjetas, tablas, resultados). Aqui solo lo propio.
    Rediseño del 29-dic-2026 (pedido de Juan): usa todo el ancho; semáforo y regla de precios a la izquierda, gráfico a la derecha.
-   Las 3 luces: l0 roja = probable trampa, l1 amarilla = dudosa, l2 verde = va en serio. */
+   Las 3 luces: l0 roja = probable trampa, l1 amarilla = dudosa, l2 verde = probablemente no es trampa. */
 .tr-bar{padding:8px 18px}
 .tr-bar .bc-seg{overflow-x:auto;scrollbar-width:none;max-width:100%}
 .tr-bar .bc-seg::-webkit-scrollbar{display:none}
@@ -105,7 +105,8 @@
 .tr-z.calma.is-on .tr-z-t b{color:#fff}
 .tr-z.calma .tr-z-t span{font-weight:600;color:#fff} .tr-z.calma em{font-style:normal;font-weight:400;color:var(--bc-dim)}
 .tr-z-otro{flex:none;display:flex;align-items:center;gap:20px;margin:0;font-size:12px;line-height:1.3;color:var(--bc-dim)} .tr-z-otro b{flex:none;width:calc(var(--eje) - 9px);text-align:right;color:#fff;font-variant-numeric:tabular-nums}
-@container regla (max-width:365px){ .tr-z[data-z] .tr-z-t span em{display:none} }
+/* angosta: "son trampa" baja a otro renglón (sin eso, "4 de 10" junto a "Probablemente no es trampa" se lee al revés) */
+@container regla (max-width:460px){ .tr-z[data-z] .tr-z-t{align-items:center;column-gap:10px} .tr-z[data-z] .tr-z-t b{white-space:normal;line-height:1.15} .tr-z[data-z] .tr-z-t > span{line-height:1.15} .tr-z[data-z] .tr-z-t span em{display:block;font-size:11.5px} }
 .tr-z-cab{flex:none;padding:0 0 7px calc(var(--eje) + 10px);font-size:12.5px;font-weight:600;color:var(--bc-text-2)}
 .tr-regla > .tr-z-cab:nth-last-child(2){padding:7px 0 0 calc(var(--eje) + 10px)}
 .tr-z-no{margin:0 0 6px;padding:10px 0 10px calc(var(--eje) + 21px);font-size:13px;color:var(--bc-dim)}
