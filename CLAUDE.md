@@ -477,7 +477,7 @@ mover el mouse sobre una tarjeta (no `"none"`).
 Guarida van únicamente las herramientas que Juan ya dio por definitivas; lo que está en pruebas va solo en el Laboratorio, y una idea sin construir NO lleva tarjeta ("está el
 nombre y la idea, pero no existe nada"). Se quitaron 13 cajas vacías "En construcción" y las 6 copias de lo que está en pruebas: no volver a ponerlas (las ideas siguen en el repo
 privado, `docs/plan-bcd-grafico-guarida.md`). Va en orden de tiburón, todo en una sola caja y sin divisiones a la vista (cada nivel es una `<section class="gz">` invisible), con
-tarjetas numeradas de corrido (el número SE VE desde el 28-dic-2026, pedido de Juan: mismo circulito que El Banco, a la izquierda del ícono; también lo usa la 3D): Gratis (1 Gráfico Pro, 2 Lectura del Mercado), Tigre (3 Olfato, 4 Panel, 5 Rango Esperado), Martillo
+tarjetas numeradas de corrido (el número SE VE desde el 28-dic-2026, pedido de Juan: mismo circulito que El Banco, a la izquierda del ícono; también lo usa la 3D): Gratis (1 Gráfico Pro), Tigre (2 Lectura del Mercado, 3 Olfato, 4 Panel, 5 Rango Esperado), Martillo
 (6 Bitácora), Mako (7 Trampas del Océano), Toro (8 Barreras de Coral), y al final el Laboratorio. Gran Blanco, Ballena y Megalodón están vacíos por ahora: sus `<section>` SIGUEN en el HTML (ahí
 va lo que se apruebe), su franja muestra solo nombre y volumen, y en la 3D su salón manda al Laboratorio. **Gráfico Pro y todo lo de adentro es GRATIS** (gancho).
 `.guarida-lista` = terminada (`.guarida-prueba` y `.guarida-soon` ya no existen). Los niveles ponen el candado en la tarjeta, pero aún NO bloquean de verdad. Prefijos SVG
@@ -505,10 +505,12 @@ Matrix (tarjeta 10, `data-open-matrix`, 18-dic-2026): página hecha a mano `herr
 `assets/css/matrix.css` (también carga `barreras-coral.css` y `vmc.css`; actualizar sus `?v=`). Indicador con planes de operación
 + resultados + mapa de dónde funciona, en 5 activos y 14 temporalidades. Cómo funciona: repo privado.
 
-Lectura del Mercado (tarjeta 2, gratis, `data-open-lectura`, 23-dic-2026, `.guarida-lista`): dice en palabras cómo está cada moneda en dos plazos y avisa las noticias fuertes
-de EE. UU. Página hecha a mano `herramientas/lectura-del-mercado.html` + `assets/js/lectura/app.js` + `assets/css/lectura.css` (también carga `barreras-coral.css` y `vmc.css`;
-actualizar sus `?v=`). Se ven 2 datos y cada tiburón abre uno más: lo cerrado NO sale del servidor (solo su nombre y quién lo abre). "Ver como" es solo para el dueño y los
-probadores. Los textos los manda el servidor: no escribir aquí cómo se calcula. Es contexto, no una señal. Cómo funciona: repo privado.
+Lectura del Mercado (tarjeta 2, `data-open-lectura`, `.guarida-lista`; en el bloque del Tigre desde el 30-dic-2026): tablero de instrumentos que dice cómo está cada moneda en dos plazos y avisa las
+noticias fuertes de EE. UU. **Rehecha el 30-dic-2026 (pedido de Juan: la de texto era "una bobada", quería "gráficos, tortas, indicadores, súper guau")**: dos medidores con aguja, las 5 pistas cada una con su
+dibujo, precio con el color de la lectura, tortas, el mar, piso y techo del mes, qué pasó otras veces y cuenta regresiva a la próxima noticia. **Se abre COMPLETA con un solo tiburón, el más básico**: no volver a
+repartirla por niveles ni a la tabla de flechitas. La aguja es solo la cuenta de las pistas: el dibujo y las palabras nunca pueden contradecirse. Página hecha a mano `herramientas/lectura-del-mercado.html` +
+`assets/js/lectura/app.js` + `assets/css/lectura.css` (también carga `barreras-coral.css` y `vmc.css`; actualizar sus `?v=`) + `assets/img/lectura/monedas.webp`. Los textos los manda el servidor: no escribir
+aquí cómo se calcula. Es contexto, no una señal. Cómo funciona: repo privado.
 
 Barreras de Coral (`data-open-barreras`, TERMINADA el 28-dic-2026, pedido de Juan: solo afuera, en Toro): página hecha a mano `herramientas/barreras-de-coral.html` + `assets/js/barreras-coral/app.js` +
 `assets/css/barreras-coral.css` (este CSS lo usan casi todas las páginas de La Guarida; actualizar sus `?v=`). Es un mapa de pisos y techos, no una señal de compra o venta. Sigue

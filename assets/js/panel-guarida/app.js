@@ -28,7 +28,7 @@ const CAT = [
   { id: 'precio', grupo: 'Resúmenes', n: '$', name: 'Precio de Bitcoin', d: 'Precio en vivo y cambio de 24 h.', tam: [3, 2, 2, 2] },
   { id: 'lab', grupo: 'Resúmenes', n: '★', name: 'Laboratorio: quién va ganando', d: 'Qué mapa atrapa más liquidaciones reales.', tam: [5, 2, 3, 2] },
   { id: 'grafico-pro', grupo: 'Herramientas', n: 1, name: 'Gráfico Pro', href: '/herramientas/grafico-pro', d: 'Tu gráfico de trading con indicadores y dibujos.', tam: [8, 8, 4, 5] },
-  { id: 'lectura', grupo: 'Herramientas', n: 2, name: 'Lectura del Mercado', href: '/herramientas/lectura-del-mercado', d: 'Si el mercado va para arriba o para abajo, en palabras.', tam: [6, 8, 4, 5] },
+  { id: 'lectura', grupo: 'Herramientas', n: 2, name: 'Lectura del Mercado', href: '/herramientas/lectura-del-mercado', d: 'El tablero del mercado: medidores, tortas y gráficos de si va para arriba o para abajo.', tam: [6, 8, 4, 5] },
   { id: 'olfato', grupo: 'Herramientas', n: 3, name: 'Olfato del Cazador', href: '/herramientas/olfato', d: 'RSI de todo el mercado en vivo.', tam: [6, 8, 4, 5] },
   { id: 'rango', grupo: 'Herramientas', n: 5, name: 'Rango Esperado', href: '/herramientas/rango-esperado', d: 'Entre qué precios lo normal es que se mueva.', tam: [6, 8, 4, 5] },
   { id: 'trampas', grupo: 'Herramientas', n: 7, name: 'Trampas del Océano', href: '/herramientas/trampas-del-oceano', d: 'Semáforo: si una ruptura va en serio o es trampa.', tam: [6, 8, 4, 5] },
