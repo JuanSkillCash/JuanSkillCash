@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<!-- Lectura del Mercado (dic-2026). La Guarida, tarjeta 2 (gratis). Pagina hecha a mano: NO la genera scripts/build_pages.py.
-     assets/js/lectura/app.js solo dibuja: la lectura, los textos y lo que abre cada tiburon los manda el servidor de SkillCash.
+<!-- Lectura del Mercado (dic-2026). La Guarida, tarjeta 2 (Tigre: se abre completa con ese solo tiburon). Pagina hecha a mano: NO la genera scripts/build_pages.py.
+     assets/js/lectura/app.js solo dibuja: la lectura y los textos los manda el servidor de SkillCash.
      Cerrada como el resto de La Guarida (solo dueño y probadores). Usa la base de estilos de Barreras de Coral y de VMC.
      Al cambiar un .js/.css de aqui, actualizar su ?v= (sha1, 8 caracteres). -->
 <meta name="robots" content="noindex">
@@ -19,7 +19,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/css/barreras-coral.css?v=c11f60ff">
 <link rel="stylesheet" href="/assets/css/vmc.css?v=5db0f1bf">
-<link rel="stylesheet" href="/assets/css/lectura.css?v=d1e19693">
+<link rel="stylesheet" href="/assets/css/lectura.css?v=d45a3104">
 <link rel="stylesheet" href="/assets/css/guarida-nav.css?v=549a42cc">
 </head>
 <body>
@@ -32,32 +32,39 @@
     </div>
   </header>
 
-  <div class="bc-bar lm-bar">
-    <div class="bc-seg" id="lmAssets" role="radiogroup" aria-label="Moneda"></div>
-    <div class="bc-quote"><b id="lmPrecio">–</b><span id="lmCambio"></span></div>
-    <div class="lm-como" id="lmComo" hidden><span class="bc-dim">Ver como</span><div class="bc-seg" id="lmNiveles" role="radiogroup" aria-label="Ver como otro tiburón"></div></div>
-  </div>
-
-  <main class="bc-main vm-main">
+  <main class="lm-main">
     <div class="vm-status" id="lmStatus" hidden></div>
-    <section class="vm-view" id="lmView" hidden>
-      <div class="lm-frase" id="lmFrase" aria-live="polite"></div>
-      <div class="lm-plazos" id="lmPlazos"></div>
-      <div class="vm-card"><h2>Lo que está mirando</h2><div id="lmDatos"></div></div>
-      <div class="vm-two">
-        <div class="vm-card"><h2>Noticias fuertes que vienen</h2><div id="lmNoticias"></div></div>
-        <div class="vm-card"><h2>Las 5 monedas</h2><div id="lmTodas"></div></div>
+    <section class="lm-view" id="lmView" hidden>
+      <div class="lm-mon" id="lmAssets" role="radiogroup" aria-label="Moneda"></div>
+
+      <div class="vm-card lm-hero">
+        <button type="button" class="lm-gz" id="lmGd" data-h="d"></button>
+        <div class="lm-cen" id="lmCen"></div>
+        <button type="button" class="lm-gz" id="lmGs" data-h="s"></button>
       </div>
+
       <div class="vm-card">
-        <div class="vm-card-head"><h2 id="lmHistTit">Cómo venía</h2>
-          <div class="vm-legend"><span><i class="lm-c1"></i>Para arriba</span><span><i class="lm-c0"></i>Sin rumbo claro</span><span><i class="lm-c-1"></i>Para abajo</span></div></div>
-        <div class="lm-hist" id="lmHist"></div>
-        <p class="bc-dim lm-nota">La línea lleva el color que tenía la lectura de semanas ese día. Pasa el mouse o toca para ver cada día.</p>
+        <div class="lm-h"><div><h2>Las 5 pistas</h2><p id="lmPisSub"></p></div><div class="bc-seg lm-sel" role="radiogroup" aria-label="Plazo"></div></div>
+        <div class="lm-pistas" id="lmPistas"></div>
       </div>
-      <div class="vm-two">
-        <div class="vm-card"><h2>Cómo usarla</h2><div class="lm-uso" id="lmUso"></div></div>
-        <div class="vm-card"><h2>¿Qué tan en serio tomarla?</h2><div class="lm-serio" id="lmSerio"></div></div>
+
+      <div class="lm-fila lm-f21">
+        <div class="vm-card">
+          <div class="lm-h"><div><h2 id="lmHistTit">Cómo venía</h2><p>La línea lleva el color que tenía la lectura ese día.</p></div><div class="bc-seg lm-sel" role="radiogroup" aria-label="Plazo"></div></div>
+          <div class="lm-hist" id="lmHist"></div>
+        </div>
+        <div class="vm-card"><div class="lm-h"><div><h2>Los últimos <span id="lmTorN">120</span> días</h2><p id="lmTorSub"></p></div></div><div class="lm-caja lm-torta" id="lmTorta"></div></div>
       </div>
+
+      <div class="lm-fila lm-f111">
+        <div class="vm-card"><div class="lm-h"><div><h2>¿Qué tan movido está el mar?</h2><p>Lo que se mueve el precio en un día</p></div></div><div class="lm-caja lm-mar" id="lmMar"></div></div>
+        <div class="vm-card"><div class="lm-h"><div><h2>¿Dónde está el precio?</h2><p>Entre el piso y el techo del último mes</p></div></div><div class="lm-caja lm-prof" id="lmProf"></div></div>
+        <div class="vm-card"><div class="lm-h"><div><h2>¿Qué pasó otras veces?</h2><p id="lmVecesSub"></p></div></div><div class="lm-caja lm-veces" id="lmVeces"></div></div>
+      </div>
+
+      <div class="vm-card"><div class="lm-h"><div><h2>Noticias fuertes que vienen</h2><p id="lmNotSub"></p></div></div><div class="lm-noti" id="lmNoticias"></div></div>
+
+      <div class="vm-card"><div class="lm-h"><div><h2>Cómo usarla</h2></div></div><div class="lm-uso" id="lmUso"></div><p class="lm-ojo" id="lmOjo"></p></div>
       <p class="bc-dim lm-pie" id="lmPie"></p>
     </section>
   </main>
@@ -73,8 +80,8 @@
 </div>
 
 <script src="/assets/js/rapido.js?v=05b34a33"></script>
-<script src="/assets/js/acceso.js?v=b0e9f9fb"></script>
-<script src="/assets/js/lectura/app.js?v=a11bf0d3"></script>
+<script src="/assets/js/acceso.js?v=51b8424a"></script>
+<script src="/assets/js/lectura/app.js?v=5e0d8fc7"></script>
 <script src="/assets/js/guarida-nav.js?v=f19ac4b5"></script>
 </body>
 </html>
