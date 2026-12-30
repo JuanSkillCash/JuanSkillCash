@@ -327,10 +327,7 @@ async function switchInterval(interval){
 /* ======================= abrir / cerrar la vista ======================= */
 const view = () => $('liveChartPageView');
 window.openLiveChartPage = async function(initialCoinId){
-  if(typeof isWipLockedForCurrentUser === 'function' && isWipLockedForCurrentUser('guarida-herramientas')){
-    if(typeof showWipToast === 'function') showWipToast('🔒 Esta herramienta todavía está cerrada — muy pronto se desbloquea con tu tiburón.');
-    return;
-  }
+  if(!SKCAcceso.esProbador()){ location.replace('/herramientas/grafico-pro'); return; } // lo reemplazo Grafico Pro
   if(typeof closeAnyOpenToolInline === 'function') closeAnyOpenToolInline();
   if(typeof closeAdminPage === 'function') closeAdminPage();
   if(typeof closeJournalPage === 'function') closeJournalPage();

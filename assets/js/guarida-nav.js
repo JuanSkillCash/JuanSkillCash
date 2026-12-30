@@ -1,14 +1,11 @@
 /* Barra rápida de La Guarida (21-dic-2026, pedido de Juan: "pasar de una herramienta a otra más fácil").
    Se mete sola en la cabecera de cada herramienta de La Guarida con página propia: botón "Herramientas" (lista de todas,
-   la abierta marcada) + flechas ‹ › (anterior / siguiente). Solo la ven las cuentas con acceso a La Guarida.
+   la abierta marcada) + flechas ‹ › (anterior / siguiente). La ve todo el mundo; lo del Laboratorio, solo Juan (assets/js/acceso.js).
    Herramienta nueva con página propia: sumarla a TOOLS y cargar este archivo + guarida-nav.css en su página.
    En Gráfico Pro sale junto al logo (colores de su tema: bloque "CAMBIAR DE HERRAMIENTA" de grafico-pro.css). */
 (function(){
 'use strict';
-const UNLOCKED = ['e4309251-6078-4233-aab3-6ab8d6c624e1', '7fc2bf39-44e5-4055-aacb-e9f88bff6adc'];
-const SB_LS = 'sb-nbvgyouzjscwtfukzxok-auth-token';
-let uid = null; try { const j = JSON.parse(localStorage.getItem(SB_LS) || 'null'); uid = j && j.user && j.user.id; } catch(e){}
-if(!UNLOCKED.includes(uid)) return;
+const ACC = window.SKCAcceso; if(!ACC) return;
 // dentro de un recuadro del Panel de La Guarida: sin barra ni botón de volver (el recuadro ya trae su nombre y "abrir en grande")
 if(window.top !== window){ document.documentElement.classList.add('gn-embed'); return; }
 
@@ -35,7 +32,9 @@ const TOOLS = [
   { g: 'map', n: 4, name: 'Ecosonda de Liquidez', href: '/herramientas/ecosonda-de-liquidez' },
   { g: 'map', n: '★', name: 'Comparación de mapas', href: '/herramientas/laboratorio-submarino' },
   { g: 'his', n: 1, name: 'Cruce de Aroon en oro', href: '/herramientas/cruce-aroon-oro' }, // no funciono: solo queda como historial
-];
+].filter(t => t.g === 'guarida' || ACC.esDueno());
+// si a esta persona todavía no se le abre, dice de qué tiburón es
+const mio = ACC.usuario() ? ACC.memoria(ACC.usuario()) : -1, cierra = t => { const h = Object.keys(ACC.TABLA).find(k => ACC.TABLA[k].u === t.href), n = h && ACC.TABLA[h].n; return h && (mio !== null || ACC.esProbador()) && !ACC.puede(h, mio, ACC.usuario() || 'nadie').ok ? ACC.RANGOS[n][1].replace('Tiburón ', '') : ''; };
 const here = location.pathname.replace(/\.html$/, '').replace(/\/$/, '');
 const idx = TOOLS.findIndex(t => t.href === here);
 const grupo = idx >= 0 ? TOOLS[idx].g : 'guarida', nav = TOOLS.filter(t => t.href && t.g === grupo && !t.sinFlecha); // las de su caja, en orden
@@ -61,7 +60,7 @@ box.innerHTML =
   (!flechas ? '' : `<a class="gn-flecha" href="${next.href}" title="Siguiente: ${esc(next.name)}" aria-label="Herramienta siguiente: ${esc(next.name)}">${ICO.der}</a>`) +
   `<div class="gn-pop" role="menu" hidden><div class="gn-pop-head">La Guarida<a href="/herramientas/rangos">Ver todas las tarjetas</a></div><div class="gn-lista">` +
   TOOLS.map((t, i) => (i && t.g !== TOOLS[i - 1].g ? `<div class="gn-caja">Laboratorio · ${esc(CAJAS[t.g][0])}<a href="/herramientas/rangos${CAJAS[t.g][1]}">Ver</a></div>` : '') + (t.href
-    ? `<a role="menuitem" class="gn-item${i === idx ? ' gn-aqui' : ''}" href="${t.href}"${i === idx ? ' aria-current="page"' : ''}><b>${t.n}</b><span>${esc(t.name)}</span>${i === idx ? '<em>Aquí</em>' : ''}</a>`
+    ? `<a role="menuitem" class="gn-item${i === idx ? ' gn-aqui' : ''}" href="${t.href}"${i === idx ? ' aria-current="page"' : ''}><b>${t.n}</b><span>${esc(t.name)}</span>${i === idx ? '<em>Aquí</em>' : cierra(t) ? `<em class="gn-cerr">${esc(cierra(t))}</em>` : ''}</a>`
     : `<span class="gn-item gn-off" aria-disabled="true"><b>${t.n}</b><span>${esc(t.name)}</span><em>Pronto</em></span>`)).join('') +
   `</div></div>`;
 host.insertAdjacentElement('afterend', box);

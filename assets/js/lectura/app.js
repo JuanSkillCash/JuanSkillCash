@@ -1,22 +1,11 @@
 /* LECTURA DEL MERCADO - PAGINA (dic-2026). La Guarida, tarjeta 2 (gratis). Solo DIBUJA: la lectura, los textos, lo medido y lo que abre cada
    tiburon los manda el servidor de SkillCash con la sesion de quien tiene acceso (lo cerrado ni siquiera llega a la pagina).
-   Candado: igual que La Guarida (WIP_UNLOCKED_USER_IDS en assets/js/app/01-core-01-base.js). */
-(function(){
+   Quién entra: assets/js/acceso.js (gratis, con cuenta). Cuántos datos se ven lo decide el servidor según el tiburón. */
+(async function(){
 'use strict';
 const RAP = window.SKCRapido, $ = s => document.querySelector(s);
-const UNLOCKED = [
-  'e4309251-6078-4233-aab3-6ab8d6c624e1', // Juan (dueño)
-  '7fc2bf39-44e5-4055-aacb-e9f88bff6adc', // Jeison Velandia - probador
-];
-function sessionUserId(){
-  try { const j = JSON.parse(localStorage.getItem('sb-nbvgyouzjscwtfukzxok-auth-token') || 'null'); return j && j.user && j.user.id || null; }
-  catch(e){ return null; }
-}
-if(!UNLOCKED.includes(sessionUserId())){
-  $('#bcLock').hidden = false;
-  document.body.classList.add('bc-locked');
-  return;
-}
+const PUERTA = window.SKCAcceso.entra('lectura'); // qué tiburón la abre y los días gratis: assets/js/acceso.js (el servidor lo vuelve a revisar)
+if(PUERTA !== true && !(await PUERTA)) return;
 
 const MON = { btc: ['BTC', '#f7931a'], eth: ['ETH', '#8ea2ff'], sol: ['SOL', '#b07bff'], bnb: ['BNB', '#f0b90b'], xrp: ['XRP', '#9fb3c8'] };
 const STORE = 'skc-lectura-estado-v1', state = { asset: 'btc', nivel: 'gratis' };
@@ -48,6 +37,7 @@ async function api(nivel){
   const ac = new AbortController(), t = setTimeout(() => ac.abort(), 20000);
   try {
     const r = await fetch(SRV, { method: 'POST', signal: ac.signal, cache: 'no-store', headers: { Authorization: 'Bearer ' + tok, 'Content-Type': 'application/json' }, body: JSON.stringify({ nivel }) });
+    if(r.status === 403) window.SKCAcceso.cierra('lectura');
     if(r.status === 401 || r.status === 403) throw falla('sesion');
     if(!r.ok) throw new Error('HTTP ' + r.status);
     const j = await r.json(); if(!j || !j.ok) throw new Error('servidor'); return j;

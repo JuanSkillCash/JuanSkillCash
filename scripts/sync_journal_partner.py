@@ -33,6 +33,7 @@ from datetime import datetime, timezone
 import requests
 
 import bitunix_api
+from conexiones_bitunix import comprobadas
 
 logging.basicConfig(level=logging.INFO, format="%(levelname)s: %(message)s")
 log = logging.getLogger("sync_journal_partner")
@@ -58,15 +59,8 @@ def _sb_headers() -> dict:
 
 
 def _fetch_connected() -> list[dict]:
-    resp = requests.get(
-        f"{SUPABASE_URL}/rest/v1/{CONNECTIONS_TABLE}",
-        params={"select": "user_id,uid", "exchange": "eq.bitunix", "status": "eq.connected"},
-        headers=_sb_headers(), timeout=20,
-    )
-    if resp.status_code != 200:
-        log.warning(f"no se pudo leer conexiones conectadas ({resp.status_code}): {resp.text[:300]}")
-        return []
-    return resp.json()
+    """Solo conexiones comprobadas (conexiones_bitunix.py): aqui se copian operaciones, no basta con que la fila diga "connected"."""
+    return comprobadas(SUPABASE_URL, _sb_headers()) or []
 
 
 def _fetch_personal_key_user_ids() -> set[str]:
@@ -106,7 +100,7 @@ def _upsert_sync_state(user_id: str, status: str, trades_synced: int, last_error
         timeout=20,
     )
     if resp.status_code >= 300:
-        log.warning(f"no se pudo guardar el estado de sync de {user_id} ({resp.status_code}): {resp.text[:300]}")
+        log.warning(f"no se pudo guardar el estado de sync ({resp.status_code}): {resp.text[:300]}")
 
 
 def _num(v) -> float | None:
@@ -198,7 +192,7 @@ def sync_trades(user_id: str, uid: str) -> int:
         while True:
             result = bitunix_api.futures_positions_history_page(uid, start_str, end_str, page, BITUNIX_API_KEY, BITUNIX_API_SECRET)
             if result is None:
-                raise RuntimeError(f"futuresPositionsHistory fallo para uid={uid}")
+                raise RuntimeError("futuresPositionsHistory fallo")
             items = result.get("items") or []
             rows.extend(_map_closed(it, user_id) for it in items)
             if len(items) < 100 or page * 100 >= int(result.get("total") or 0):
@@ -220,14 +214,14 @@ def sync_trades(user_id: str, uid: str) -> int:
     _delete_stale_open(user_id)
     for i in range(0, len(rows), 500):
         if not _upsert_trades(rows[i:i + 500]):
-            raise RuntimeError(f"no se pudieron guardar operaciones para uid={uid}")
+            raise RuntimeError("no se pudieron guardar operaciones")
     return len(rows)
 
 
 def snapshot_capital(user_id: str, uid: str) -> None:
     result = bitunix_api.total_asset_value(uid, BITUNIX_API_KEY, BITUNIX_API_SECRET)
     if result is None:
-        log.warning(f"no se pudo leer el saldo de uid={uid}")
+        log.warning("no se pudo leer un saldo")
         return
     balance = _num(result.get("totalAssetValue"))
     if balance is None or balance <= 0:
@@ -240,7 +234,7 @@ def snapshot_capital(user_id: str, uid: str) -> None:
         timeout=20,
     )
     if resp.status_code >= 300:
-        log.warning(f"no se pudo guardar el capital inicial de {user_id} ({resp.status_code}): {resp.text[:300]}")
+        log.warning(f"no se pudo guardar el capital inicial ({resp.status_code}): {resp.text[:300]}")
 
 
 def snapshot_cashback(user_id: str, uid: str) -> None:
@@ -253,7 +247,7 @@ def snapshot_cashback(user_id: str, uid: str) -> None:
     end_str = now.strftime("%Y-%m-%dT%H:%M:%SZ")
     cashback = bitunix_api.total_commission_earned_usdt(uid, start_str, end_str, BITUNIX_API_KEY, BITUNIX_API_SECRET)
     if cashback is None:
-        log.warning(f"no se pudo leer el cashback de uid={uid}")
+        log.warning("no se pudo leer un cashback")
         return
     month = now.strftime("%Y-%m")
     resp = requests.post(
@@ -263,7 +257,7 @@ def snapshot_cashback(user_id: str, uid: str) -> None:
         timeout=20,
     )
     if resp.status_code >= 300:
-        log.warning(f"no se pudo guardar el cashback de {user_id} ({resp.status_code}): {resp.text[:300]}")
+        log.warning(f"no se pudo guardar el cashback ({resp.status_code}): {resp.text[:300]}")
 
 
 def main() -> None:
@@ -281,7 +275,7 @@ def main() -> None:
     personal_key_users = _fetch_personal_key_user_ids()
 
     had_error = False
-    for conn in connected:
+    for i, conn in enumerate(connected, 1):  # los registros de Actions son publicos: ni UID ni usuario
         user_id = conn.get("user_id")
         uid = str(conn.get("uid") or "").strip()
         if not user_id or not uid:
@@ -296,10 +290,10 @@ def main() -> None:
         try:
             n = sync_trades(user_id, uid)
             _upsert_sync_state(user_id, "connected", n, None)
-            log.info(f"uid={uid}: {n} operacion(es) via Partner API")
+            log.info(f"{i} de {len(connected)}: {n} operacion(es) via Partner API")
         except Exception as e:
             had_error = True
-            log.warning(f"fallo sincronizando uid={uid} via Partner API: {e}")
+            log.warning(f"{i} de {len(connected)}: fallo sincronizando via Partner API: {e}")
             _upsert_sync_state(user_id, "error", 0, str(e)[:300])
 
     if had_error:
