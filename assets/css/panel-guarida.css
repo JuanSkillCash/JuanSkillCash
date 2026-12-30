@@ -86,4 +86,5 @@ body.pg-moviendo iframe{pointer-events:none}
 .pg-cat-i i{font-style:normal;font-size:20px;color:var(--bc-accent)}
 .pg-cat-i em{font-style:normal;font-family:'Space Mono',monospace;font-size:10px;color:var(--bc-dim);text-transform:uppercase}
 .pg-cat-vacio{color:var(--bc-dim);text-align:center;padding:20px 0;font-size:13px}
+@media (max-width:1000px){.bc-top .zc-sub{display:none}} /* no cabe al lado del título */
 @media (max-width:767px){.pg-tabs-wrap{flex-basis:100%}.pg-add{width:100%;justify-content:center}}

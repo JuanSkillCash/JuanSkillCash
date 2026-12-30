@@ -13,7 +13,7 @@ const PASOS = [
   ['#gpShot', 'Compártelo', 'Desde la cámara descargas la imagen o creas un enlace con tus dibujos. A la derecha tienes tus listas, alertas y noticias.'],
 ];
 let caja = null, aro = null, i = 0, antes = null;
-function cierra(){ if(!caja) return; caja.remove(); aro.remove(); caja = aro = null; removeEventListener('resize', coloca); try { localStorage.setItem(K, '1'); } catch(e){} if(antes && antes.focus) antes.focus({ preventScroll: true }); }
+function cierra(){ if(!caja) return; caja.remove(); aro.remove(); caja = aro = null; removeEventListener('resize', coloca); try { localStorage.setItem(K, '1'); localStorage.removeItem('skc-gp-guia-espera'); } catch(e){} if(antes && antes.focus) antes.focus({ preventScroll: true }); }
 function coloca(){
   if(!caja) return; const r = ve($(PASOS[i][0])), w = caja.offsetWidth, h = caja.offsetHeight, m = 10;
   if(!r){ aro.hidden = true; caja.style.left = Math.max(m, (innerWidth - w) / 2) + 'px'; caja.style.top = Math.max(m, innerHeight - h - 90) + 'px'; return; }
@@ -39,5 +39,6 @@ document.addEventListener('keydown', e => { if(e.key === 'Escape' && caja) cierr
 document.addEventListener('click', e => { if(e.target.closest('[data-guia]')){ const m = e.target.closest('.gp-modal'); if(m) A.closeModal(m); abre(); } });
 window.GPGuia = { abre, cierra };
 if(window.GPVisita || window.__gpNueva !== true) return;
+if(window.top !== window){ try { localStorage.setItem('skc-gp-guia-espera', '1'); } catch(e){} return; } // en un recuadro del Panel de La Guarida estorba: sale cuando lo abra en grande
 let n = 0; const t = setInterval(() => { if(A.bars().length && !document.body.classList.contains('gp-modal-open')){ clearInterval(t); setTimeout(() => { if(!document.body.classList.contains('gp-modal-open')) abre(); }, 900); } else if(++n > 40) clearInterval(t); }, 400);
 })();

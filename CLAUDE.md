@@ -489,6 +489,12 @@ sección, con dirección `/herramientas/rangos#laboratorio`, `#laboratorio-indic
 `rangos`. Cuando Juan apruebe una, su tarjeta pasa a la `<section class="gz">` de su tiburón con `.guarida-lista`, sin etiqueta "EN PRUEBAS" (y se corren los números de ahí en adelante, también en guarida-nav.js y el panel), y su "volver" apunta a `/herramientas/rangos`. Las cajas
 llevan `.guarida-caja` (no se cuentan como herramienta).
 
+**Recorrido "¿Cómo se usa?" (30-dic-2026, pedido de Juan)**: las herramientas que están AFUERA del Laboratorio explican cómo se usan la primera vez que uno las abre: se señala cada parte, con su
+explicación y un botón Siguiente. Todas usan `assets/js/guarida-guia.js` (motor + textos, en `GUIAS`) y se repite con el botón "¿Cómo se usa?" (en Olfato está en su "?"; Gráfico Pro tiene la suya, `grafico-pro/guia.js`,
+y se repite desde Configuración). Sale UNA vez por navegador (`skc-guia-<id>`), solo cuando ya hay datos a la vista, y no sale dentro de los recuadros del Panel ni a los navegadores robot. **Cuando una herramienta salga del
+Laboratorio**: sumarle sus pasos en `GUIAS` y cargar el archivo en su página después de `guarida-nav.js`. Si se cambia de sitio o de nombre algo que un paso señala, cambiar también el paso (uno que no se encuentra se salta sin
+avisar). Los textos dicen qué es cada cosa y cómo se usa, nunca cómo se calcula. Prueba: `scripts/test_guia_guarida.js`.
+
 Cómo funcionan por dentro NO se documenta en este repositorio (es público). Está en el repositorio PRIVADO
 `JuanSkillCash/skillcash-privado` (adjuntarlo con add_repo y leer su CLAUDE.md antes de tocarlas). Aquí NO escribir
 fórmulas, fuentes de datos, ajustes ni planes de esas herramientas: ni en docs, ni en comentarios, ni en commits.
