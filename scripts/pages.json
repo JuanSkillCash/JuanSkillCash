@@ -490,7 +490,7 @@
   "route": "herramientas/rangos",
   "bundle": "rangos",
   "title": "La Guarida – SkillCash Tools",
-  "description": "La Guarida: herramientas de trading que se abren con tu tiburón. Gráfico Pro y Lectura del Mercado son gratis, y los primeros 3 días de cada mes se abren más para todos."
+  "description": "La Guarida: herramientas de trading que se abren con tu tiburón. Gráfico Pro es gratis, y los primeros 3 días de cada mes se abren más para todos."
  },
  {
   "route": "herramientas/progreso",
