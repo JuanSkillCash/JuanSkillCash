@@ -28,7 +28,7 @@
     // un paso en el historial por cada entrada a una sala: asi "atras" (tambien el del celular) vuelve al mapa
     entro(){ if(!en3d()) history.pushState({ skillcashDepth: 'guarida', de: '', g3d: 1 }, '', RUTA); },
     atras(){ if(!en3d()) return false; history.back(); return true; },
-    async progreso(){ const p = typeof skcFetchProgress === 'function' ? await skcFetchProgress() : null; return p ? { rankIdx: p.rankIdx, volumen: p.volume || 0, cima: !!p.isAlfaFixed } : null; }
+    async progreso(){ const p = typeof skcFetchProgress === 'function' ? await skcFetchProgress() : null; return p ? { rankIdx: p.sinDato ? SKCAcceso.memoria(p.uid) ?? -1 : p.rankIdx, volumen: p.volume || 0, cima: !!p.isAlfaFixed } : null; }
   };
   function apagar(){ if(!activo) return; activo = false; raiz.classList.remove('g3d-on'); if(app) app.ocultar(); }
   function pinta(){ // lo de la version simple: el interruptor y la pregunta de la primera vez
@@ -47,7 +47,7 @@
     }
     activo = true; sec.classList.remove('gv-pregunta'); raiz.classList.add('g3d-on'); window.scrollTo(0, 0); setTimeout(() => { if(activo) window.scrollTo(0, 0); }, 700);
     try{
-      if(!app){ montando = montando || loadScriptOnce('/assets/js/guarida3d.js?v=f861039a').then(() => window.SkcGuarida3D.montar(host, ops)); app = await montando; }
+      if(!app){ montando = montando || loadScriptOnce('/assets/js/guarida3d.js?v=7393fe67').then(() => window.SkcGuarida3D.montar(host, ops)); app = await montando; }
       if(!activo) return;
       if(donde) ops.entro(); else if(en3d()) history.replaceState({ skillcashDepth: 'guarida', de: '' }, '', RUTA);
       await app.mostrar(donde);

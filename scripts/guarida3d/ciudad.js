@@ -74,7 +74,7 @@ const ALETAS = [{ caja: [674, 350, 370, 120], en: [0, 0], raiz: [1014, 374], pun
 export function crearCiudad(cargar, ligero) {
   const g = { t: { value: 0 }, mapa: { value: null }, A: { value: 1.78 }, Z: { value: 1 }, tt: { value: 0 }, ds: { value: .3 }, C: { value: new T.Vector2() }, off: { value: new T.Vector2() }, par: { value: new T.Vector2() }, marco: { value: new T.Vector4(1, 1, 0, 0) } };
   const u = { ...g, foto: { value: null }, brillo: { value: 1 }, hondo: { value: 0 }, bruma: { value: .2 }, velo: { value: 0 }, pasos: { value: ligero ? 12 : 20 }, tinte: { value: new T.Vector3(.02, .11, .21) },
-    zona: { value: Array.from({ length: N }, () => new T.Vector4()) }, luz: { value: Array.from({ length: N }, () => new T.Vector3(0, 0, .3)) }, ancho: { value: .012 }, abierto: { value: 0 }, sel: { value: 0 }, ver: { value: 1 } };
+    zona: { value: Array.from({ length: N }, () => new T.Vector4(9, 9, 1, 1)) }, luz: { value: Array.from({ length: N }, () => new T.Vector3(0, 0, .3)) }, ancho: { value: .012 }, abierto: { value: 0 }, sel: { value: 0 }, ver: { value: 1 } };
   const vivo = { value: 1 }, cam = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1), escena = new T.Scene(), ruta = new T.Scene(), vida = new T.Scene(), libre = o => { o.frustumCulled = false; return o; };
   escena.add(libre(new T.Mesh(new T.PlaneGeometry(2, 2), material({ vertexShader: VERT, fragmentShader: FRAG, uniforms: u, depthTest: false, depthWrite: false }))));
   const cinta = libre(new T.Mesh(new T.BufferGeometry(), material({ ...SUMA, linea: true, vertexShader: RV, fragmentShader: RF, uniforms: u, side: T.DoubleSide }))); ruta.add(cinta);

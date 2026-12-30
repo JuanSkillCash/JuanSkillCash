@@ -29,7 +29,7 @@ const GUIAS = {
   trampas: { k: 'skc-guia-trampas', ruta: 'trampas-del-oceano', raiz: 'main', lista: '#trAhora', antes: '[data-tab="trampas"]', pasos: [
     ['.tr-act', 'Escoge qué mirar', 'Oro, Nasdaq, S&amp;P 500 y 100 criptos. Con la lupa los buscas por nombre, y con la estrella dejas fijos los tuyos.'],
     ['#trTfs', 'De cuánto es cada vela', 'En <b>4H</b>, cada vela dura 4 horas. El semáforo mira las velas del tamaño que escojas aquí.'],
-    ['#trAhora', 'El semáforo', 'Cuando una vela cierra por encima del techo o por debajo del piso, se prende una luz: <b class="gg-r">roja</b>, probable trampa; <b class="gg-a">amarilla</b>, dudosa; <b class="gg-v">verde</b>, va en serio. Si titila, la vela no ha cerrado y todavía puede cambiar.'],
+    ['#trAhora', 'El semáforo', 'Cuando una vela cierra por encima del techo o por debajo del piso, se prende una luz: <b class="gg-r">roja</b>, probable trampa; <b class="gg-a">amarilla</b>, dudosa; <b class="gg-v">verde</b>, probablemente no es trampa. Si titila, la vela no ha cerrado y todavía puede cambiar.'],
     ['.tr-regla-card', '¿Dónde cierra la vela?', 'La etiqueta blanca es el precio de ahora. Mira qué luz saldría según el precio donde cierre. <b>7 de 10</b> quiere decir que 7 de cada 10 veces terminó en trampa.'],
     ['.tr-chart-card', 'El gráfico', 'Las mismas zonas de color, adelante del precio. Las luces de antes quedan marcadas con ✕ si terminaron en trampa y con ✓ si no. Con los botones de arriba prendes o apagas cada cosa.'],
     ['#trUltCard', 'Cómo terminaron', 'Las últimas luces y en qué acabó cada una. Toca una y te lleva a esa vela en el gráfico.'],
@@ -59,7 +59,7 @@ const GUIAS = {
   ] },
   bitacora: { k: 'skc-guia-bitacora', raiz: '#journalPageView', lista: '.jr-tabs', antes: '.jr-tab[data-tab="resumen"]', sinBoton: 1, pasos: [ // vive en la página principal: la llama journal.js, que también pone su botón
     ['.jr-head [data-act="new"]', 'Anota una operación', 'Escribe el par, a cuánto entraste, a cuánto saliste y cuánto ganaste o perdiste. También puedes apuntar por qué entraste y cómo te sentías.'],
-    ['.jr-tab[data-tab="ajustes"]', 'O deja que lleguen solas', 'Conecta tu Bitunix y tus operaciones aparecen sin escribirlas. Crea la clave <b>solo de lectura</b>: nunca le des permiso de operar ni de retirar.'],
+    ['.jr-tab[data-tab="ajustes"]', 'O deja que lleguen solas', 'Conecta tu cuenta de Bitunix y las operaciones de futuros que cierres llegan aquí sin que las escribas.'],
     ['.jr-filters', 'Escoge qué ver', 'Las fechas que te interesan y, si quieres, solo un par, solo long o short, o solo las ganadoras. Los números de abajo cambian con eso.'],
     ['.jr-hero, #jrPane .jr-big', 'Cuánto llevas', 'Lo que has ganado o perdido en esas fechas, con las comisiones ya descontadas. Más abajo salen tu porcentaje de aciertos, tu mejor y tu peor operación y tus rachas.'],
     ['.jr-tabs', 'Míralo de varias formas', '<b>Operaciones</b> es la lista completa. <b>Calendario</b> te muestra cada día en verde o en rojo. <b>Análisis</b> te dice con qué par, qué día y a qué hora te va mejor.'],

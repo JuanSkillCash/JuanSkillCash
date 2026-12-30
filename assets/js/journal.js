@@ -1,6 +1,6 @@
-/* Bitacora de trading - herramienta de Rango de Manada (se abre desde su tarjeta dentro de esa
-   seccion o desde el menu; mientras Rango de Manada este en WIP_OWNER_ONLY_CATEGORIES, solo el
-   dueño la puede abrir).
+/* Bitacora de trading - herramienta de La Guarida (se abre desde su tarjeta dentro de esa
+   seccion o desde el menu). Quien la abre: assets/js/acceso.js (Tiburon Martillo y los primeros 3 dias
+   de cada mes). Lo que la persona anota queda guardado aunque despues se le cierre.
 
    Datos (scripts/sql/create_trade_journal.sql): trade_journal_trades (cada operacion, manual o
    sincronizada desde Bitunix), trade_journal_settings / trade_journal_capital (capital inicial)
@@ -463,7 +463,7 @@ function renderShell(){
   if(!r) return;
   if(!S.loaded){ r.innerHTML = '<div class="skc-plate jr-plate"><div class="jr-loading">Cargando tu bitácora…</div></div>'; return; }
   if(S.error){
-    r.innerHTML = `<div class="skc-plate jr-plate"><div class="jr-head"><div><div class="section-eyebrow" style="margin-top:0">Rango de Manada</div><h2 class="jr-title">Bitácora de trading</h2></div></div>
+    r.innerHTML = `<div class="skc-plate jr-plate"><div class="jr-head"><div><div class="section-eyebrow" style="margin-top:0">La Guarida</div><h2 class="jr-title">Bitácora de trading</h2></div></div>
       <div class="jr-empty jr-big">No se pudo cargar la bitácora (${esc(S.error.message || S.error)}). Si es la primera vez, falta correr <b>scripts/sql/create_trade_journal.sql</b> en Supabase.</div></div>`;
     return;
   }
@@ -471,11 +471,11 @@ function renderShell(){
   const f = S.f;
   const syncTxt = S.sync && S.sync.status === 'connected'
     ? `<span class="jr-sync-dot on"></span>Bitunix conectado · ${S.sync.last_sync_at ? 'sincronizado ' + fmtDateTime(new Date(S.sync.last_sync_at)) : 'sin sincronizar'}`
-    : (S.sync && S.sync.status === 'error' ? `<span class="jr-sync-dot err"></span>Error de sincronización` : `<span class="jr-sync-dot"></span>Solo registro manual`);
+    : (S.sync && S.sync.status === 'error' ? `<span class="jr-sync-dot err"></span>Error de sincronización` : `<span class="jr-sync-dot${S.exchangeConnected ? ' on' : ''}"></span>${S.exchangeConnected ? 'Bitunix conectado · tus operaciones cerradas llegan solas cada noche' : 'Solo registro manual'}`);
   r.innerHTML = `
     <div class="skc-plate jr-plate jr-head">
       <div>
-        <div class="section-eyebrow" style="margin-top:0">Rango de Manada · Bitácora</div>
+        <div class="section-eyebrow" style="margin-top:0">La Guarida · Bitácora</div>
         <h2 class="jr-title">Bitácora de trading</h2>
         <div class="jr-sync-line">${syncTxt}</div>
       </div>
@@ -774,6 +774,11 @@ function paneAjustes(){
         </div>
         <div class="jr-row-btns"><button type="button" class="jr-btn jr-btn-primary" data-act="sync" ${S.syncing ? 'disabled' : ''}>${S.syncing ? 'Sincronizando…' : '↻ Sincronizar ahora'}</button><button type="button" class="jr-btn" data-act="disconnect">Desconectar</button></div>
         <p class="jr-muted jr-xs">Se sincroniza sola cada vez que abres la bitácora (si pasaron más de 15 minutos).</p>`
+      : !SKCAcceso.esDueno() ? (S.exchangeConnected ? `
+        <p class="jr-muted">✅ Tu cuenta de Bitunix está conectada: las operaciones de futuros que cierres llegan solas a la bitácora cada noche. No tienes que hacer nada más.</p>
+        <p class="jr-muted jr-xs">Vienen con su precio de entrada y salida y su resultado; las comisiones y el funding no los manda Bitunix por esta vía.</p>` : `
+        <p class="jr-muted">Conecta tu cuenta de Bitunix con tu UID y las operaciones de futuros que cierres llegan solas a la bitácora cada noche. Mientras tanto puedes anotarlas a mano.</p>
+        <div class="jr-row-btns"><button type="button" class="jr-btn jr-btn-primary" data-act="bitunix">Conectar Bitunix</button></div>`)
       : `
         <p class="jr-muted">Conecta una <b>API key de solo lectura</b> de tu cuenta de futuros de Bitunix y tus operaciones se cargan solas: entrada, salida, apalancamiento, P&L, comisiones y funding.</p>
         <ol class="jr-steps">
@@ -963,6 +968,7 @@ function bindEvents(){
     if(act === 'clear'){ S.f = { preset: S.f.preset, from: S.f.from, to: S.f.to, symbols: [], side: 'all', result: 'all', source: 'all', tag: 'all', setup: 'all', q: '' }; return renderShell(); }
     if(act === 'ms'){ const pop = el.parentElement.querySelector('.jr-ms-pop'); pop.style.display = pop.style.display === 'none' ? 'block' : 'none'; return; }
     if(act === 'sync') return callSync('sync');
+    if(act === 'bitunix') return openBitunixModal();
     if(act === 'disconnect'){ if(confirm('¿Desconectar Bitunix? Las operaciones ya importadas se quedan en tu bitácora.')) return callSync('disconnect'); }
   });
   r.addEventListener('change', e => {
@@ -1033,17 +1039,13 @@ function toggleHelp(btn){
 }
 
 // recorrido de "cómo se usa" (el mismo de las demás herramientas de La Guarida): sale solo la primera vez
-const guia = () => loadScriptOnce('/assets/js/guarida-guia.js?v=a3433db0'); // ?v= lo pone build_pages.py
+const guia = () => loadScriptOnce('/assets/js/guarida-guia.js?v=1ceaeb8c'); // ?v= lo pone build_pages.py
 
 /* ======================= abrir / cerrar la vista ======================= */
 const view = () => $('journalPageView');
 window.openJournalPage = async function(){
-  // La Guarida esta abierta para ver, pero sus herramientas siguen "en construccion" (ver
-  // WIP_OWNER_ONLY_CATEGORIES 'guarida-herramientas' en 01-core-01-base.js)
-  if(typeof isWipLockedForCurrentUser === 'function' && isWipLockedForCurrentUser('guarida-herramientas')){
-    if(typeof showWipToast === 'function') showWipToast('🔒 Esta herramienta todavía está cerrada — muy pronto se desbloquea con tu tiburón.');
-    return;
-  }
+  if(!(await guaridaToolAllowed('journal'))) return;
+  if(!currentUser && window.skcAuthReady) await window.skcAuthReady.catch(() => {}); // recien cargada la pagina la sesion llega un instante despues
   if(!currentUser){ if(typeof openAuthModal === 'function') openAuthModal(); return; }
   if(typeof closeAnyOpenToolInline === 'function') closeAnyOpenToolInline();
   if(typeof closeAdminPage === 'function') closeAdminPage();

@@ -24,6 +24,7 @@
 .gn-item b{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:11.5px;
   border:1.5px solid var(--bc-accent,#5b8def);color:var(--bc-accent,#5b8def)}
 .gn-item span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gn-item em.gn-cerr::before{content:'🔒 ';font-size:10px}
 .gn-item em{font-style:normal;font-size:11px;color:var(--bc-dim,#8b96b3)}
 a.gn-item:hover{background:var(--bc-surface,rgba(255,255,255,.06))}
 .gn-aqui{background:color-mix(in srgb,var(--bc-accent,#5b8def) 16%,transparent)}

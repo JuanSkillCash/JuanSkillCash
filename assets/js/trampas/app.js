@@ -2,26 +2,15 @@
    trampas, los textos y las cuentas los manda el servidor de SkillCash con la sesion de quien tiene acceso. La pagina trae las velas, se las
    manda una vez y pinta lo que vuelve. Rediseño del 29-dic-2026 (pedido de Juan): semaforo grande y "regla" de precios a la izquierda, grafico a lo
    ancho con las zonas de color pintadas adelante del precio, y precio en vivo. Lo que se ve ANTES de que cierre la vela es siempre "si cierra asi":
-   la luz de verdad solo la prende el servidor con la vela cerrada. Candado: igual que La Guarida (WIP_UNLOCKED_USER_IDS en assets/js/app/01-core-01-base.js). */
-(function(){
+   la luz de verdad solo la prende el servidor con la vela cerrada. Quién entra: assets/js/acceso.js (Tiburón Mako). */
+(async function(){
 'use strict';
 const LW = window.LightweightCharts, RAP = window.SKCRapido;
 const $ = s => document.querySelector(s);
 
 /* ------------------------------------------------ candado ------------------------------------------------ */
-const UNLOCKED = [
-  'e4309251-6078-4233-aab3-6ab8d6c624e1', // Juan (dueño)
-  '7fc2bf39-44e5-4055-aacb-e9f88bff6adc', // Jeison Velandia - probador
-];
-function sessionUserId(){
-  try { const j = JSON.parse(localStorage.getItem('sb-nbvgyouzjscwtfukzxok-auth-token') || 'null'); return j && j.user && j.user.id || null; }
-  catch(e){ return null; }
-}
-if(!UNLOCKED.includes(sessionUserId())){
-  $('#bcLock').hidden = false;
-  document.body.classList.add('bc-locked');
-  return;
-}
+const PUERTA = window.SKCAcceso.entra('trampas'); // qué tiburón la abre y los días gratis: assets/js/acceso.js (el servidor lo vuelve a revisar)
+if(PUERTA !== true && !(await PUERTA)) return;
 
 /* ------------------------------------------------ constantes ------------------------------------------------ */
 /* La lista sale de activos.js (generado): oro, Nasdaq, S&P 500 y las 100 criptomonedas más grandes. Los índices son contratos que los siguen las 24 horas */
@@ -73,6 +62,7 @@ async function api(path, body){
   const ac = new AbortController(), t = setTimeout(() => ac.abort(), 60000);
   try {
     const r = await fetch(SRV_BASE + path, { method: 'POST', signal: ac.signal, cache: 'no-store', headers: { Authorization: 'Bearer ' + tok, 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) });
+    if(r.status === 403) window.SKCAcceso.cierra('trampas');
     if(r.status === 401 || r.status === 403){ const e = new Error('sesion'); e.code = 'sesion'; throw e; }
     if(r.status === 409){ const e = new Error('faltan'); e.code = 'faltan'; throw e; }
     if(!r.ok) throw new Error('HTTP ' + r.status);
@@ -403,8 +393,9 @@ function crearOverlay(){
           if(b == null){ const q = c.createLinearGradient(0, ya, 0, yb); q.addColorStop(0, 'rgba(' + RGB[g] + ',' + (on ? .42 : .2) + ')'); q.addColorStop(1, 'rgba(' + RGB[g] + ',' + (on ? .2 : .06) + ')'); c.fillStyle = q; } else c.fillStyle = 'rgba(' + RGB[g] + ',' + (on ? .42 : .2) + ')';
           c.fillRect(xf, top, w, hh); c.fillStyle = LUZ[g]; c.fillRect(xf, top, 3, hh);
           if(hh >= 15 && w >= 62){
-            const k = (diez(result.luces[g].de100) || '<1') + ' de 10', larga = result.textos.luces[g][1] + ' · ' + k; c.font = '600 12px "Space Grotesk",sans-serif'; c.textAlign = 'left'; c.textBaseline = 'middle'; c.fillStyle = CLARO[g];
-            c.fillText(c.measureText(larga).width + 18 < w ? larga : k, xf + 10, b == null ? (d > 0 ? Math.max(12, ya - Math.min(hh / 2, 26)) : Math.min(M.height - 12, ya + Math.min(hh / 2, 26))) : top + hh / 2 + .5);
+            const k = (diez(result.luces[g].de100) || '<1') + ' de 10', nom = result.textos.luces[g][1], larga = nom + ' · ' + k; c.font = '600 12px "Space Grotesk",sans-serif'; c.textAlign = 'left'; c.textBaseline = 'middle'; c.fillStyle = CLARO[g];
+            const cabe = x => c.measureText(x).width + 18 < w, son = k + ' son trampa', dos = !cabe(larga) && cabe(nom) && cabe(son) && hh >= 36, yt = b == null ? (d > 0 ? Math.max(dos ? 20 : 12, ya - Math.min(hh / 2, 26)) : Math.min(M.height - (dos ? 20 : 12), ya + Math.min(hh / 2, 26))) : top + hh / 2 + .5;
+            if(dos){ c.fillText(nom, xf + 10, yt - 8); c.fillText(son, xf + 10, yt + 8); } else c.fillText(cabe(larga) ? larga : k, xf + 10, yt); // el nombre largo va en dos renglones
           }
         });
       }

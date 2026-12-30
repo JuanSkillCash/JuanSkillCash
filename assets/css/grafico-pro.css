@@ -1716,5 +1716,10 @@ html.gp-mini .gp-top .gp-embed-max{order:20}
 .gn-pop.gp-menu{position:fixed;padding:8px;box-shadow:var(--gp-shadow-pop)}
 .gn-pop.gp-menu a.gn-item{color:var(--gp-text)}
 body.gp-tv-mode .gn-gp{display:none}
-@media (max-width:960px){ .gp-top:has(.gn-gp) .gp-beta{display:none} }
+@media (max-width:1280px){ .gp-top:has(.gn-gp) .gp-beta{display:none} }
+/* con el botón de herramientas (ahora lo ve todo el mundo) la barra no cabía en tabletas ni, con los datos del perpetuo, hasta 1280 px: ahí espacios, replay y análisis pasan
+   al menú "⋯", igual que en el celular */
+@media (min-width:721px) and (max-width:960px){ .gp-top #gpMoreBtn{display:flex} .gp-top #gpLayoutBtn,.gp-top #gpWsBtn,.gp-top #gpReplayBtn,.gp-top #gpAnaBtn{display:none} .gp-top .gp-sep{display:none} }
+@media (min-width:721px) and (max-width:800px){ .gp-top .gp-seg{display:none} }
+@media (min-width:961px) and (max-width:1280px){ .gp-top:has(.gn-gp):has(#gpPerp:not([hidden])) #gpMoreBtn{display:flex} .gp-top:has(.gn-gp):has(#gpPerp:not([hidden])) :is(#gpLayoutBtn,#gpWsBtn,#gpReplayBtn,#gpAnaBtn){display:none} }
 @media (max-width:720px){ .gn-gp{order:1;margin-right:0} .gn-gp .gn-btn,.gn-gp.gn-corto .gn-btn{width:36px;height:36px} .gn-pop.gp-menu .gn-item{min-height:44px} }

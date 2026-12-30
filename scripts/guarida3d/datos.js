@@ -19,7 +19,7 @@ export const SECTORES = [
     lema: 'El tiburón más grande que ha existido. La cima de la manada.', ambiente: 'Lo más profundo de la ciudad. Aquí no llega casi nadie.' },
   { id: 'lab', gz: 'gz-laboratorio', corto: 'Laboratorio', nombre: 'Laboratorio Submarino', animal: 'cazador', i: null, req: 'En pruebas', rango: 'Fuera de la ruta de rangos',
     lema: 'Cada herramienta se prueba aquí antes de pasar a su tiburón.', ambiente: 'Lo que ves nadando es un modelo que todavía se está escaneando.' },
-];
+].filter(s => s.id !== 'lab' || window.SKCAcceso.esDueno()); // el Laboratorio es solo de Juan (30-dic-2026): para los demás ni aparece
 export const MINIMOS = [0, 10000, 50000, 150000, 300000, 400000, 500000];
 const sec = () => document.querySelector('.tool-section[data-category="rangos"]');
 const txt = (e, q) => { const x = e.querySelector(q); return x ? x.textContent.trim().replace(/\s+/g, ' ') : ''; };
