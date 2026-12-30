@@ -1,19 +1,13 @@
 /* Brujula del Oceano - PAGINA (dic-2026). Solo DIBUJA: la linea de tendencia, las senales, las operaciones y los
    resultados los calcula el servidor de SkillCash con la sesion de quien tiene acceso. Esta pagina trae las velas,
-   le manda las cerradas y pinta lo que vuelve. Candado igual que La Guarida (WIP_UNLOCKED_USER_IDS). */
+   le manda las cerradas y pinta lo que vuelve. Laboratorio: solo entra Juan (assets/js/acceso.js). */
 (function(){
 'use strict';
 const LW = window.LightweightCharts, D = window.GPDatos;
 const $ = s => document.querySelector(s);
 
 /* ------------------------------------------------ candado ------------------------------------------------ */
-const UNLOCKED = [
-  'e4309251-6078-4233-aab3-6ab8d6c624e1', // Juan (dueño)
-  '7fc2bf39-44e5-4055-aacb-e9f88bff6adc', // Jeison Velandia - probador
-];
-const SB_LS = 'sb-nbvgyouzjscwtfukzxok-auth-token';
-function sessionUserId(){ try { const j = JSON.parse(localStorage.getItem(SB_LS) || 'null'); return j && j.user && j.user.id || null; } catch(e){ return null; } }
-if(!UNLOCKED.includes(sessionUserId())){ $('#boLock').hidden = false; return; }
+if(window.SKCAcceso.entra('brujula') !== true) return; // Laboratorio: solo Juan (assets/js/acceso.js)
 const statusEl = $('#boStatus');
 function status(msg, kind){ statusEl.hidden = !msg; statusEl.textContent = msg || ''; if(kind) statusEl.dataset.kind = kind; else delete statusEl.dataset.kind; }
 if(!LW || !D){ status('No se pudo cargar la herramienta. Recarga la página.', 'err'); return; }

@@ -1,27 +1,14 @@
 /* ESTELA DEL TIBURÓN - PAGINA (versión nueva, 26-dic-2026). Laboratorio de La Guarida, caja Indicadores. Solo DIBUJA: las señales, la
    cuenta de mentira, la prueba con el pasado y las explicaciones las manda el servidor de SkillCash con la sesion de quien tiene acceso.
    Del navegador salen únicamente las velas y el precio del gráfico.
-   Candado: igual que La Guarida (solo dueño y probadores; WIP_UNLOCKED_USER_IDS en assets/js/app/01-core-01-base.js). */
+   Laboratorio: solo entra Juan (assets/js/acceso.js). */
 (function(){
 'use strict';
 const LW = window.LightweightCharts, RAP = window.SKCRapido;
 const $ = s => document.querySelector(s);
 
 /* ------------------------------------------------ candado ------------------------------------------------ */
-const UNLOCKED = [
-  'e4309251-6078-4233-aab3-6ab8d6c624e1', // Juan (dueño)
-  '7fc2bf39-44e5-4055-aacb-e9f88bff6adc', // Jeison Velandia - probador
-];
-const SB_LS = 'sb-nbvgyouzjscwtfukzxok-auth-token';
-function sessionUserId(){
-  try { const j = JSON.parse(localStorage.getItem(SB_LS) || 'null'); return j && j.user && j.user.id || null; }
-  catch(e){ return null; }
-}
-if(!UNLOCKED.includes(sessionUserId())){
-  $('#bcLock').hidden = false;
-  document.body.classList.add('bc-locked');
-  return;
-}
+if(window.SKCAcceso.entra('estela') !== true) return; // Laboratorio: solo Juan (assets/js/acceso.js)
 
 /* ------------------------------------------------ estado y formato ------------------------------------------------ */
 const H4 = 14400, STORE = 'skc-estela-estado-v2', TABS = ['senales', 'cuenta', 'prueba', 'como'];

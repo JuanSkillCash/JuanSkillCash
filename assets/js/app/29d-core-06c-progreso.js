@@ -12,7 +12,7 @@
 //   que se TIENE este mes (lo que se opero el mes anterior); live_rank = lo que da lo operado este
 //   mes (= el tiburon del mes que viene); rank_source 'bienvenida' = primer mes, sube en vivo.
 //   El volumen nunca se acumula: cada mes empieza en cero.
-//   Dueño y probadores de TESTER_BITUNIX_UIDS = Megalodon, igual que loadRankStatus.
+//   Dueño y probador (SKCAcceso.esProbador, assets/js/acceso.js) = Megalodon, igual que loadRankStatus.
 // - Racha: filas 'daily_visit' del ledger de Sharkoins (user_colmillos_events) + 'streak_shield'.
 // - Cicatrices: conteos de filas del ledger + trade_journal_trades (Bitacora).
 // Ver docs/rangos-tiburones-cicatrices.md.
@@ -126,7 +126,7 @@ async function skcFetchProgress(){
 
   const month = todayKeyUTC().slice(0, 7);
   const c = conn.data || null;
-  const isAlfaFixed = uid === OWNER_USER_ID || !!(c && TESTER_BITUNIX_UIDS.includes(c.uid));
+  const isAlfaFixed = SKCAcceso.esProbador(uid); // el dueño y el probador
   const idxOf = id => SKC_RANKS.findIndex(r => r.id === id);
   const row = volRes.data || null;
   let rankIdx = -1, liveIdx = -1, volume = 0, trades = 0, welcome = !row;
@@ -142,8 +142,8 @@ async function skcFetchProgress(){
     welcome = !row.rank_source || row.rank_source === 'bienvenida';
   } else if(row){
     // primer rato del dia 1: el robot (cada hora) todavia no recalculo el mes nuevo. El tiburon
-    // de este mes es el que se gano el mes pasado (su live_rank); volumen de este mes = 0.
-    rankIdx = idxOf(row.live_rank || row.current_rank);
+    // de este mes es el que se gano el mes pasado (su live_rank); volumen de este mes = 0. Una fila mas vieja ya no cuenta.
+    rankIdx = SKCAcceso.nivelDeFila(row);
     welcome = false;
   }
 
@@ -179,7 +179,7 @@ async function skcFetchProgress(){
   const seasons = hist.filter(h => h.month && h.month < month && h.current_rank && h.current_rank !== 'sin_rango')
     .map(h => ({ month: h.month, rank: isAlfaFixed ? SKC_RANKS.length - 1 : idxOf(h.current_rank) })).filter(x => x.rank >= 0);
   skcProgressCache = {
-    seasons, uid, month, rankIdx, liveIdx, welcome, volume, trades, isAlfaFixed, conn: c, visitDays, shieldDays, streak, shieldOffer,
+    sinDato: !!volRes.error, seasons, uid, month, rankIdx, liveIdx, welcome, volume, trades, isAlfaFixed, conn: c, visitDays, shieldDays, streak, shieldOffer,
     metrics, scarsEarned,
   };
   return skcProgressCache;
@@ -240,15 +240,15 @@ async function loadSidebarIdentityStats(){
   if(progFill) progFill.style.width = prog.pct.toFixed(1) + '%';
   const badgesEl = document.getElementById('sbIdBadges');
   if(badgesEl) badgesEl.textContent = `${p.scarsEarned} / ${SKC_SCAR_MAX}`;
-  skcApplyRankFrame(p.rankIdx);
+  skcApplyRankFrame(p.rankIdx, p.sinDato);
   skcCheckCelebrations(p);
   if(skcProgressPageVisible() && typeof skcRenderProgress === 'function') skcRenderProgress(p);
 }
 
 /* ---- Fase 3: marco de la foto segun el rango (foto del menu lateral + boton de cuenta de arriba).
    -1 = sin rango / sin sesion: quita el marco. Colores en app.css ([data-skc-rank]). ---- */
-function skcApplyRankFrame(idx){
-  if(idx >= 0 || currentUser || window.skcAuthDone) skcGuaridaCandados(idx); // al cargar llega un -1 antes de saber quien entro
+function skcApplyRankFrame(idx, sinDato){
+  if(currentUser) skcGuaridaCandados(sinDato ? undefined : idx); else if(window.skcAuthDone) skcGuaridaCandados(); // sin dato (fallo la lectura) no se cierra nada
   ['sbIdentityAvatar', 'accountMiniBtn'].forEach(id => {
     const el = document.getElementById(id);
     if(!el) return;
@@ -426,6 +426,7 @@ function skcPreguntaAviso(){ // la llaman Tu Rango y La Guarida cada vez que se 
     // las herramientas de cada franja salen de las tarjetas de ese tiburon: un solo lugar para nombrarlas
     const lista = step.querySelector('.rank-step-tools');
     if(lista) lista.replaceChildren(...[...document.querySelectorAll('.gz[data-rango="' + step.dataset.rank + '"] .guarida-tool h3')].map(h => Object.assign(document.createElement('li'), { textContent: h.textContent })));
+    if(lista && !lista.children.length) lista.append(Object.assign(document.createElement('li'), { textContent: 'Muy pronto', className: 'rk-pronto' }));
   });
 })();
 
@@ -446,45 +447,61 @@ function skcPreguntaAviso(){ // la llaman Tu Rango y La Guarida cada vez que se 
   inp.addEventListener('keydown', e => { if(e.key === 'Escape'){ e.stopPropagation(); inp.value = ''; filtra(); inp.blur(); } });
 })();
 
-/* ===================== candados de La Guarida simple (Juan, 23-dic-2026) =====================
-   "Si no tienes el nivel, un vidrio encima o un candado, igual que se pueda leer lo que es cada cosa". El tiburon de cada tarjeta sale de su
-   <section class="gz" data-rango>; sin data-rango = gratis. Es SOLO de la tarjeta: los permisos de cada herramienta siguen donde siempre
-   (WIP_* en 01-core-01-base.js y el servidor). El dueño y los probadores son siempre Megalodon: para ver los candados tienen "Ver como". */
-let skcGuaridaNivel = null, skcGuaridaComo = null; // el tiburon de la persona (null = aun no se sabe) y el que esta mirando con "Ver como"
+/* ===================== candados de La Guarida simple (Juan, 23-dic-2026; abierta al publico el 30-dic-2026) =====================
+   "Si no tienes el nivel, un vidrio encima o un candado, igual que se pueda leer lo que es cada cosa". Que tiburon abre cada una y que dias esta abierta para todos
+   sale de assets/js/acceso.js; aqui solo se pinta. El dueño y el probador son siempre Megalodon: para ver lo que ve la gente tienen "Ver como". */
+let skcGuaridaNivel = null, skcGuaridaComo = null; // el tiburon de la persona (null = aun no se sabe) y lo que esta mirando con "Ver como": { n, sinGratis }
+let skcGuaridaReloj = 0;
 function skcGuaridaCandados(idx){
-  const caja = document.getElementById('guaridaTodas');
+  const caja = document.getElementById('guaridaTodas'), A = SKCAcceso;
   if(!caja) return;
-  if(idx !== undefined){
-    skcGuaridaNivel = idx;
-    try{ localStorage.setItem('skc-guarida-nivel', String(idx)); }catch(e){} // para pintarlos de una vez la proxima
-    const como = caja.parentNode.querySelector('.gd-como');
-    if(como){ como.hidden = !(skcProgressCache && skcProgressCache.isAlfaFixed && currentUser); if(como.hidden) skcGuaridaComo = null; }
-  }
-  const mio = skcGuaridaComo === null ? skcGuaridaNivel : skcGuaridaComo;
-  caja.querySelectorAll('.gz[data-rango]').forEach(z => {
-    const cerrado = mio !== null && mio < SKC_RANKS.findIndex(r => r.id === z.dataset.rango);
-    z.querySelectorAll('.guarida-tool').forEach(t => t.classList.toggle('g-cerrada', cerrado));
+  const id = A.usuario(), jefe = A.esProbador(id), como = caja.parentNode.querySelector('.gd-como');
+  if(idx !== undefined){ skcGuaridaNivel = idx; if(id && !jefe) A.recuerda(id, idx); }
+  if(como){ como.hidden = !jefe; if(!jefe) skcGuaridaComo = null; }
+  const c = skcGuaridaComo, mio = c ? c.n : !id ? -1 : jefe ? A.TODO : skcGuaridaNivel, ahora = Date.now(), t = c && c.sinGratis ? Date.UTC(2027, 0, 20) : ahora; // el 20 de enero no es dia gratis
+  caja.querySelectorAll('.guarida-lista').forEach(x => {
+    // sin sesion se pinta como la veria alguien sin tiburon: al tocarla le pide entrar
+    const r = mio === null ? { ok: true } : A.puede(x.dataset.tool, mio, c || !id ? 'nadie' : id, t), sub = x.querySelector('.g-hasta');
+    x.classList.toggle('g-cerrada', !r.ok);
+    sub.hidden = !r.gratis; sub.textContent = r.gratis ? 'Gratis hasta el ' + A.ultimo(r.gratis) : '';
   });
+  // el aviso de arriba: que esta abierto hoy y cuando se cierra (o cuando vuelve a abrir)
+  const av = document.getElementById('guaridaAviso'), g = A.gratis(t);
+  if(av){
+    const lista = [...caja.querySelectorAll('.gz[data-rango] .guarida-lista')].filter(x => A.TABLA[x.dataset.tool].n <= A.MES).map(x => A.TABLA[x.dataset.tool].t), dicho = lista.slice(0, -1).join(', ') + ' y ' + lista[lista.length - 1];
+    const dia1 = A.dia(A.proxima(t)).replace(/^1 /, '1 al ' + A.DIAS + ' '), entrar = id ? '' : ' Solo necesitas tu cuenta, y crearla es gratis.';
+    const [h, txt] = g && g.n === A.TODO ? ['Todo abierto hasta el ' + A.ultimo(g), 'Regalo de fin de año: puedes usar todas las herramientas hasta las 12 de la noche del ' + A.ultimo(g) + ' (hora de Colombia).' + entrar + ' Después, cada una se abre con su tiburón.']
+      : g ? ['Días abiertos: hasta el ' + A.ultimo(g), dicho + ' están abiertas para todos hasta las 12 de la noche del ' + A.ultimo(g) + ' (hora de Colombia).' + entrar + ' Pasa los primeros ' + A.DIAS + ' días de cada mes.']
+      : ['Próximos días abiertos: del ' + dia1, 'Los primeros ' + A.DIAS + ' días de cada mes, ' + dicho + ' se abren para todos. El resto del mes, cada herramienta se abre con su tiburón.'];
+    av.hidden = false; av.classList.toggle('g-aviso-hoy', !!g);
+    av.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (g ? '<rect x="5" y="11" width="14" height="9" rx="2.4"/><path d="M8 11V8a4 4 0 0 1 7.6-1.7"/>' : '<rect x="4" y="5.5" width="16" height="14.5" rx="2.4"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/>') +
+      '</svg><div><b></b><p></p></div>' + (id ? '' : '<a class="a-btn" href="/login/?next=%2Fherramientas%2Frangos">Entrar o crear mi cuenta</a>');
+    av.querySelector('b').textContent = h; av.querySelector('p').textContent = txt;
+  }
+  // si la pagina queda abierta, se cierra (o se abre) sola a la hora exacta
+  clearTimeout(skcGuaridaReloj); const cuando = (A.gratis(ahora) || { hasta: A.proxima(ahora) }).hasta - ahora; if(cuando < 2e9) skcGuaridaReloj = setTimeout(() => { skcGuaridaCandados(); const g = window.__g3d && window.__g3d(); if(g && g.estado().vivo) g.refresca(); }, cuando + 1500);
 }
+document.addEventListener('visibilitychange', () => { if(!document.hidden) skcGuaridaCandados(); });
 (function skcWireGuarida(){
   const caja = document.getElementById('guaridaTodas');
   if(!caja) return;
   const candado = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2.4"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
-  caja.querySelectorAll('.gz:not(#gz-laboratorio) .guarida-tool').forEach(t => {
-    const r = SKC_RANKS.find(x => x.id === t.closest('.gz').dataset.rango), cab = t.querySelector('.tool-card-head'), btn = t.querySelector('.tool-card-btn');
-    // la etiqueta debajo del nombre dice de que tiburon es
+  caja.querySelectorAll('.guarida-lista').forEach(t => {
+    const n = SKCAcceso.TABLA[t.dataset.tool].n, cab = t.querySelector('.tool-card-head'), btn = t.querySelector('.tool-card-btn');
+    // la etiqueta debajo del nombre dice de que tiburon es y con cuanto volumen del mes se abre
     const tag = cab.querySelector('.tool-card-tag') || cab.appendChild(document.createElement('div'));
-    tag.className = 'tool-card-tag'; tag.textContent = r ? r.name.toUpperCase() : 'GRATIS';
-    if(!r) return;
+    tag.className = 'tool-card-tag'; tag.textContent = n < 0 ? 'GRATIS' : (SKC_RANKS[n].name.replace(/^(Gran )?Tiburón /, '$1') + ' · ' + SKCAcceso.monto(n)).toUpperCase();
+    cab.insertAdjacentHTML('afterend', '<div class="tool-card-sub g-hasta" hidden></div>');
+    if(n < 0) return;
     t.insertAdjacentHTML('beforeend', '<span class="g-vidrio" aria-hidden="true"><i>' + candado + '</i></span>');
-    if(btn && btn.querySelector('.g-on')) btn.insertAdjacentHTML('beforeend', '<span class="g-cerr">Bloqueada</span>');
+    if(btn) btn.insertAdjacentHTML('beforeend', '<span class="g-cerr">Bloqueada</span>');
   });
-  // el Laboratorio cierra la caja: ocupa lo que sobra de la ultima fila (toda, si no sobra nada). Asi nunca queda un hueco al sumar una herramienta
-  const lab = caja.querySelector('.guarida-caja'), n = caja.querySelectorAll('.guarida-tool:not(.guarida-caja)').length - 1; // sin Grafico Pro, que va solo arriba
+  // la ultima tarjeta (para Juan, el Laboratorio) cierra la caja: ocupa lo que sobra de la ultima fila (toda, si no sobra nada). Asi nunca queda un hueco al sumar una herramienta
+  const todas = caja.querySelectorAll('.guarida-tool'), lab = todas[todas.length - 1], n = todas.length - 2; // sin ella ni Grafico Pro, que va solo arriba
   let ancho = 0;
   if(lab && window.ResizeObserver) new ResizeObserver(() => {
     if(!caja.offsetWidth || caja.offsetWidth === ancho) return;
-    ancho = caja.offsetWidth; lab.style.gridColumn = ''; // primero a todo el ancho: si no, sus columnas de mas tambien se cuentan
+    ancho = caja.offsetWidth; lab.style.gridColumn = '1/-1'; // primero a todo el ancho: si no, sus columnas de mas tambien se cuentan
     const c = getComputedStyle(caja).gridTemplateColumns.split(' ').length;
     if(n % c) lab.style.gridColumn = 'span ' + (c - n % c);
   }).observe(caja);
@@ -493,14 +510,13 @@ function skcGuaridaCandados(idx){
     const t = e.target.closest('.g-cerrada');
     if(!t || document.documentElement.classList.contains('g3d-on') || e.target.closest('.fav-star')) return;
     e.preventDefault(); e.stopPropagation();
-    const r = SKC_RANKS.find(x => x.id === t.closest('.gz').dataset.rango);
-    showWipToast('🔒 Se abre con ' + r.name + ': ' + (r.min ? r.need + ' en el mes' : 'tu primera operación del mes') + '.');
+    showWipToast(SKCAcceso.corto(t.dataset.tool, 'rango'));
   }, true);
   const como = document.getElementById('guaridaComo');
   if(como){
-    como.innerHTML = '<option value="">Mi tiburón</option><option value="-1">Sin tiburón</option>' + SKC_RANKS.map((r, i) => '<option value="' + i + '">' + r.name + '</option>').join('');
-    como.addEventListener('change', () => { skcGuaridaComo = como.value === '' ? null : Number(como.value); skcGuaridaCandados(); });
+    como.innerHTML = '<option value="">Mi tiburón</option><option value="hoy">La gente, hoy (sin tiburón)</option><optgroup label="Sin los días gratis"><option value="-1">Sin tiburón</option>' + SKC_RANKS.map((r, i) => '<option value="' + i + '">' + r.name + '</option>').join('') + '</optgroup>';
+    como.addEventListener('change', () => { skcGuaridaComo = como.value === '' ? null : como.value === 'hoy' ? { n: -1 } : { n: Number(como.value), sinGratis: true }; skcGuaridaCandados(); });
   }
-  try{ const v = localStorage.getItem('skc-guarida-nivel'); if(v !== null) skcGuaridaNivel = Number(v); }catch(e){}
+  skcGuaridaNivel = SKCAcceso.memoria(SKCAcceso.usuario()); // lo ultimo que se supo de esta persona, para pintar de una
   skcGuaridaCandados();
 })();

@@ -2,16 +2,11 @@
    recuadro (la pagina real de la herramienta, en un iframe) que se arrastra y se agranda con gridstack; varios paneles con
    pestañas; todo se guarda en este navegador. Ademas 3 resumenes propios (liquidez de los mapas, precio y Laboratorio)
    que calcula el servidor de SkillCash con la sesion de quien tiene acceso. Candado igual que La Guarida. */
-(function(){
+(async function(){
 'use strict';
 const $ = s => document.querySelector(s);
-const UNLOCKED = [
-  'e4309251-6078-4233-aab3-6ab8d6c624e1', // Juan (dueño)
-  '7fc2bf39-44e5-4055-aacb-e9f88bff6adc', // Jeison Velandia - probador
-];
-const SB_LS = 'sb-nbvgyouzjscwtfukzxok-auth-token';
-function sessionUserId(){ try { const j = JSON.parse(localStorage.getItem(SB_LS) || 'null'); return j && j.user && j.user.id || null; } catch(e){ return null; } }
-if(!UNLOCKED.includes(sessionUserId())){ $('#pgLock').hidden = false; $('#pgApp').classList.add('bc-locked'); return; }
+const PUERTA = window.SKCAcceso.entra('panel-guarida'); // qué tiburón la abre y los días gratis: assets/js/acceso.js (cada herramienta la vuelve a revisar su servidor)
+if(PUERTA !== true && !(await PUERTA)) return;
 
 const SRV = 'https://skillcash-marea.juanchodigital86.workers.dev', SYM = 'BTCUSDT', STORE = 'skc-panel-guarida-v2';
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -44,10 +39,12 @@ const CAT = [
   { id: 'corrientes', grupo: 'Mapas de liquidación en prueba', n: 3, name: 'Corrientes Cruzadas', href: '/herramientas/corrientes-cruzadas', d: 'Mapa combinado con confluencias.', tam: [6, 8, 4, 5] },
   { id: 'laboratorio', grupo: 'Mapas de liquidación en prueba', n: '★', name: 'Comparación de mapas', href: '/herramientas/laboratorio-submarino', d: 'Cuál de los 4 mapas acierta más.', tam: [6, 7, 4, 4] },
   { id: 'ecosonda', grupo: 'Mapas de liquidación en prueba', n: 4, name: 'Ecosonda de Liquidez', href: '/herramientas/ecosonda-de-liquidez', d: 'Mapa de liquidez medido, con muros.', tam: [6, 8, 4, 5] },
-];
+].filter(c => window.SKCAcceso.esDueno() || c.id === 'precio' || c.grupo === 'Herramientas'); // lo del Laboratorio, solo Juan
 const DEF = id => CAT.find(c => c.id === id);
 // panel con el que arranca quien entra por primera vez (luego lo cambia a su gusto)
-const INICIAL = [
+const INICIAL = !window.SKCAcceso.esDueno() ? [
+  { id: 'grafico-pro', x: 0, y: 0, w: 7, h: 8 }, { id: 'lectura', x: 7, y: 0, w: 5, h: 8 }, { id: 'olfato', x: 0, y: 8, w: 7, h: 8 }, { id: 'precio', x: 7, y: 8, w: 5, h: 2 },
+] : [
   { id: 'precio', x: 0, y: 0, w: 3, h: 2 }, { id: 'lab', x: 3, y: 0, w: 9, h: 2 }, { id: 'liquidez', x: 0, y: 2, w: 12, h: 4 },
   { id: 'grafico-pro', x: 0, y: 6, w: 7, h: 8 }, { id: 'marea', x: 7, y: 6, w: 5, h: 8 },
 ];
@@ -55,6 +52,7 @@ const INICIAL = [
 /* ------------------------------------------ paneles guardados ------------------------------------------ */
 let S; try { S = JSON.parse(localStorage.getItem(STORE) || 'null'); } catch(e){}
 if(!S || !Array.isArray(S.boards) || !S.boards.length) S = { boards: [{ id: 'b1', name: 'Mi Guarida', layout: INICIAL }], active: 'b1' };
+S.boards.forEach(b => { b.layout = (b.layout || []).filter(i => DEF(i.id)); }); // lo que esta cuenta no tiene no se pide
 const board = () => S.boards.find(b => b.id === S.active) || S.boards[0];
 let tGuarda = 0;
 const guarda = () => { clearTimeout(tGuarda); tGuarda = setTimeout(() => { try { localStorage.setItem(STORE, JSON.stringify(S)); } catch(e){} }, 300); };

@@ -1,25 +1,14 @@
 /* LECTURA DEL MERCADO - PAGINA (dic-2026; rehecha el 30-dic-2026 como tablero de instrumentos, pedido de Juan). La Guarida, tarjeta 2: se abre completa
    con un solo tiburon, el Tigre. Solo DIBUJA: la lectura, los textos y lo medido los manda el servidor de SkillCash con la sesion de quien tiene acceso.
-   Candado: igual que La Guarida (WIP_UNLOCKED_USER_IDS en assets/js/app/01-core-01-base.js). */
-(function(){
+   Quien entra: assets/js/acceso.js. */
+(async function(){
 'use strict';
 const RAP = window.SKCRapido, $ = s => document.querySelector(s), $$ = (s, r) => [...(r || document).querySelectorAll(s)];
-const UNLOCKED = [
-  'e4309251-6078-4233-aab3-6ab8d6c624e1', // Juan (dueño)
-  '7fc2bf39-44e5-4055-aacb-e9f88bff6adc', // Jeison Velandia - probador
-];
-function sessionUserId(){
-  try { const j = JSON.parse(localStorage.getItem('sb-nbvgyouzjscwtfukzxok-auth-token') || 'null'); return j && j.user && j.user.id || null; }
-  catch(e){ return null; }
-}
-if(!UNLOCKED.includes(sessionUserId())){
-  $('#bcLock').hidden = false;
-  document.body.classList.add('bc-locked');
-  return;
-}
+const PUERTA = window.SKCAcceso.entra('lectura'); // qué tiburón la abre y los días gratis: assets/js/acceso.js (el servidor lo vuelve a revisar)
+if(PUERTA !== true && !(await PUERTA)) return;
 
 /* todas las monedas que se pueden leer (monedas.js, generado): id -> { c: sigla, n: nombre, v: de donde sale el precio en vivo, f: logo si no es nuestro } */
-const MON = {}, ORDEN = []; for(const [id, c, n, v, f] of window.SKC_LECTURA_MONEDAS || []){ MON[id] = { c, n, v: v || c, f }; ORDEN.push(id); }
+const MON = Object.create(null), ORDEN = []; for(const [id, c, n, v, f] of window.SKC_LECTURA_MONEDAS || []){ MON[id] = { c, n, v: v || c, f }; ORDEN.push(id); }
 const INICIO = ['btc', 'eth', 'sol', 'bnb', 'xrp'], TOPE = 12; // la barra de quien entra por primera vez / maximo de monedas en la barra
 const LOGOS = ['btc', 'eth', 'sol', 'bnb', 'xrp', 'ada', 'doge', 'ltc', 'link', 'avax', 'trx', 'dot']; // orden de assets/img/lectura/monedas.webp
 const STORE = 'skc-lectura-estado-v2', state = { asset: 'btc', h: 's', barra: INICIO.slice() };
@@ -34,7 +23,7 @@ const nf = (v, d = 0) => Number(v).toLocaleString('es-CO', { minimumFractionDigi
 const cifras = (v, n) => Math.min(14, Math.max(4, n - 1 - Math.floor(Math.log10(v || 1)))); // las monedas de fracciones de centavo necesitan mas decimales
 const precio = v => v == null || !isFinite(v) ? '–' : '$' + nf(v, v >= 10000 ? 0 : v >= 100 ? 2 : v >= 1 ? 3 : cifras(v, 4));
 const corto = v => '$' + (v >= 1000 ? nf(Math.round(v)) : nf(v, v >= 100 ? 0 : v >= 1 ? 2 : cifras(v, 3)));
-const sPct = v => v == null || !isFinite(v) ? '' : (v > 0 ? '+' : v < 0 ? '−' : '') + nf(Math.abs(v * 100), 1) + ' %';
+const sPct = v => v == null || !isFinite(v) ? '' : (v > 0 ? '+' : v < 0 ? '−' : '') + nf(Math.abs(v * 100), Math.abs(v) >= 10 ? 0 : 1) + ' %';
 const cls = v => v > 0 ? 'up' : v < 0 ? 'dn' : 'ig';
 const fdia = t => new Date(t * 1000).toLocaleDateString('es', { day: 'numeric', month: 'short' });
 const hora = t => new Date(t * 1000).toLocaleTimeString('es-CO', { hour: 'numeric', minute: '2-digit' });
@@ -68,6 +57,7 @@ async function api(ids){
   const ac = new AbortController(), t = setTimeout(() => ac.abort(), 20000);
   try {
     const r = await fetch(SRV, { method: 'POST', signal: ac.signal, cache: 'no-store', headers: { Authorization: 'Bearer ' + tok, 'Content-Type': 'application/json' }, body: JSON.stringify({ monedas: ids }) });
+    if(r.status === 403) window.SKCAcceso.cierra('lectura');
     if(r.status === 401 || r.status === 403) throw falla('sesion');
     if(!r.ok) throw new Error('HTTP ' + r.status);
     const j = await r.json(); if(!j || !j.ok || !j.veces) throw new Error('servidor'); return j;
@@ -242,7 +232,7 @@ function fichas(){ // las monedas de la barra: aro de afuera = semanas, aro de a
     return '<div class="lm-mo-w"><button type="button" role="radio" class="lm-mo' + (x ? '' : malas.has(k) ? ' no' : ' va') + '" data-k="' + k + '" aria-checked="' + (k === state.asset) + '"><span class="lm-mo-a"><svg viewBox="0 0 64 64" aria-hidden="true">' + aro(x, 's', 29) + aro(x, 'd', 22.5) + '</svg>' + logo(k, 30) + '</span><span class="lm-mo-t"><b><em>' + esc(c.n) + '</em><em class="c">' + esc(c.c) + '</em></b><span class="lm-mo-p"></span><span class="lm-mo-c"></span></span><span class="lm-mo-l">' + (x ? l('dias') + l('semanas') : '') + '</span></button>' + (sola ? '' : '<button type="button" class="lm-mo-x" data-x="' + k + '" title="Quitar de tu barra" aria-label="Quitar ' + esc(c.n) + ' de tu barra">' + EQUIS + '</button>') + '</div>'; }).join('');
   el.scrollLeft = izq; el.onclick = e => { const x = e.target.closest('[data-x]'), b = e.target.closest('[data-k]'); if(x) quita(x.dataset.x); else if(b && (b.dataset.k !== state.asset || !R.m[b.dataset.k])) abre(b.dataset.k); }; precios();
 }
-function precios(){ for(const k of state.barra){ const b = $('#lmAssets [data-k="' + k + '"]'), x = R.m[k] || { k, precio: null, cambio: null }; if(!b) continue; const p = precio(ahoraP(x)), e = b.querySelector('.lm-mo-p'); e.textContent = p; e.classList.toggle('lg', p.length > 9); const c = b.querySelector('.lm-mo-c'), v = ahoraD(x); c.textContent = sPct(v); c.className = 'lm-mo-c ' + cls(v); } }
+function precios(){ for(const k of state.barra){ const b = $('#lmAssets [data-k="' + k + '"]'), x = R.m[k] || { k, precio: null, cambio: null }; if(!b) continue; const p = precio(ahoraP(x)), e = b.querySelector('.lm-mo-p'); e.textContent = p; e.classList.toggle('lg', p.length > 9); e.classList.toggle('xl', p.length > 13); const c = b.querySelector('.lm-mo-c'), v = ahoraD(x); c.textContent = sPct(v); c.className = 'lm-mo-c ' + cls(v); } }
 function pintaPrecio(){
   if(!R) return; precios(); const m = M(); if(!m) return; const p = ahoraP(m), d = ahoraD(m), e = $('#lmPrecio');
   if(e){ const an = +e.dataset.v; if(an && an !== p && e.dataset.k === m.k && !QUIETO.matches){ e.classList.remove('sb', 'bj'); void e.offsetWidth; e.classList.add(p > an ? 'sb' : 'bj'); } e.dataset.v = p; e.dataset.k = m.k; e.textContent = precio(p); e.classList.toggle('lg', precio(p).length > 9); $('#lmCambio').textContent = d == null ? '' : sPct(d) + ' en 24 h'; $('#lmCambio').className = cls(d); }

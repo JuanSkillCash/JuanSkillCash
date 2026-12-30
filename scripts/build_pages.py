@@ -194,6 +194,9 @@ def write_redirect(old, new):
         f'<meta http-equiv="refresh" content="0; url=/{new}"><script>location.replace("/{new}" + location.search + location.hash)</script></head>'
         f'<body><a href="/{new}">Esta página cambió de lugar: continuar</a></body></html>\n')
 
+# páginas hechas a mano que también van en Google (no las genera este script)
+A_MANO = ['herramientas/grafico-pro']
+
 def write_sitemap(routes):
     """sitemap.xml para Google = la home + cada pagina propia de pages.json (asi nunca queda con
     rutas viejas que ya no existen). La fecha solo cambia cuando cambia la lista de rutas."""
@@ -201,7 +204,7 @@ def write_sitemap(routes):
     body = ''.join(
         f'  <url>\n    <loc>https://juanskillcash.com/{r}</loc>\n    <changefreq>{"daily" if r.startswith("indicadores") or not r else "weekly"}</changefreq>\n'
         f'    <priority>{"1.0" if not r else ("0.8" if r.count("/") <= 1 else "0.6")}</priority>\n  </url>\n'
-        for r in [''] + routes)
+        for r in [''] + routes + A_MANO)
     old = open('sitemap.xml', encoding='utf-8').read() if os.path.exists('sitemap.xml') else ''
     if re.sub(r'\s*<lastmod>[^<]*</lastmod>', '', old).endswith(body + '</urlset>\n'):
         return

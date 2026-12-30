@@ -201,10 +201,8 @@ function renderCatPillTabs(cat){
 // hacer clic en la cajita) para que tambien bloquee un link directo a la ruta. 'rangos' es un
 // data-category real; 'sharkoins' es una clave propia (Sharkoins no vive en el sistema de
 // categorias) usada igual por showColmillosPage - Juan va a rehacer la tienda y otras partes.
-// dic-2026 (Juan): se abrio La Guarida ('rangos') para que todos la vieran y luego Juan pidio
-// volverla a CERRAR: solo dueño + WIP_UNLOCKED_USER_IDS entran. 'guarida-herramientas' se deja
-// (protege ademas las herramientas de adentro y sus rutas directas).
-const WIP_OWNER_ONLY_CATEGORIES = ['rangos', 'sharkoins', 'guarida-herramientas'];
+// La Guarida ya NO esta aqui: se abrio al publico el 30-dic-2026 y quien abre cada herramienta sale de assets/js/acceso.js.
+const WIP_OWNER_ONLY_CATEGORIES = ['sharkoins'];
 const WIP_UNLOCKED_USER_IDS = [
   'e4309251-6078-4233-aab3-6ab8d6c624e1', // Juan (dueño)
   '7fc2bf39-44e5-4055-aacb-e9f88bff6adc', // Jeison Velandia - probador de Rango de Manada
@@ -223,19 +221,23 @@ function showWipToast(text){
   el.textContent = text;
   el.classList.add('show');
   clearTimeout(el._wipTimer);
-  el._wipTimer = setTimeout(() => el.classList.remove('show'), 2600);
+  el._wipTimer = setTimeout(() => el.classList.remove('show'), Math.max(2600, text.length * 60)); // un aviso largo necesita mas tiempo para leerse
 }
-// herramienta de La Guarida (Bitacora, Grafico): si todavia no se sabe quien entro (link directo,
-// la sesion llega un instante despues) se espera antes de decidir. true = se puede abrir.
-async function guaridaToolAllowed(){
-  if(!window.skcAuthDone && window.skcAuthReady){ try{ await window.skcAuthReady; }catch(e){} }
-  if(isWipLockedForCurrentUser('guarida-herramientas')){ showWipToast('🔒 Esta herramienta todavía está cerrada — muy pronto se desbloquea con tu tiburón.'); return false; }
-  return true;
+// herramienta de La Guarida: ¿la puede abrir quien esta mirando? (regla en assets/js/acceso.js). true = se puede abrir; si no, dice por que
+async function guaridaToolAllowed(h){
+  const r = await SKCAcceso.revisa(h);
+  if(r.ok) return true;
+  if(r.por === 'sesion') location.href = '/login/?next=' + encodeURIComponent(SKCAcceso.TABLA[h].u);
+  else showWipToast(SKCAcceso.corto(h, r.por));
+  return false;
 }
+/* el Laboratorio es solo de Juan (30-dic-2026): viene dormido en <template data-solo-dueno> y se despierta aqui, antes de que nadie busque sus tarjetas */
+const SKC_LAB = SKCAcceso.esDueno();
+if(SKC_LAB) document.querySelectorAll('template[data-solo-dueno]').forEach(t => t.replaceWith(t.content));
 /* La Guarida por dentro (22-dic-2026, Juan: "darle orden"): lo que esta en pruebas vive en Laboratorio Submarino, que tiene 3 cajas.
    Cada .guarida-vista es una pantalla dentro de la misma categoria, con su direccion (/herramientas/rangos#laboratorio-mapas) para
    poder volver desde cada herramienta. '' = pantalla principal. */
-const GUARIDA_VISTAS = { 'laboratorio': ['Laboratorio Submarino', ''], 'laboratorio-indicadores': ['Indicadores', 'laboratorio'], 'laboratorio-mapas': ['Mapas de liquidación', 'laboratorio'],
+const GUARIDA_VISTAS = !SKC_LAB ? {} : { 'laboratorio': ['Laboratorio Submarino', ''], 'laboratorio-indicadores': ['Indicadores', 'laboratorio'], 'laboratorio-mapas': ['Mapas de liquidación', 'laboratorio'],
   'laboratorio-historial': ['Historial de pruebas', 'laboratorio'] }; // lo que se probo y NO funciono
 const guaridaDeHash = () => { const v = location.hash.slice(1); return GUARIDA_VISTAS[v] ? v : ''; };
 let guaridaHashInicial = guaridaDeHash(); // el arranque limpia la direccion: se guarda antes
@@ -263,19 +265,13 @@ function guaridaSube(){ // un paso atras dentro de La Guarida; false = ya estaba
   return true;
 }
 let guaridaScroll = 0; // por donde iba en la pantalla principal, para volver al mismo sitio
-document.querySelectorAll('[data-guarida-vista]').forEach(btn => btn.addEventListener('click', async () => {
-  if(!(await guaridaToolAllowed())) return;
+document.querySelectorAll('[data-guarida-vista]').forEach(btn => btn.addEventListener('click', () => {
   const v = btn.dataset.guaridaVista, de = guaridaActual();
   if(!de) guaridaScroll = window.scrollY;
   pushRoute({ skillcashDepth: 'guarida', de }, guaridaRuta(v)); guaridaVista(v);
   window.scrollTo({ top: 0 });
 }));
 function updateWipLockVisuals(){
-  const gSec = document.querySelector('.tool-section[data-category="rangos"]');
-  if(gSec){
-    const open = !isWipLockedForCurrentUser('guarida-herramientas');
-    gSec.classList.toggle('guarida-unlocked', open);
-  }
   WIP_OWNER_ONLY_CATEGORIES.forEach(cat => {
     const locked = isWipLockedForCurrentUser(cat);
     document.querySelectorAll('.cat-overview-card[data-category="' + cat + '"], .cat-flip-back[data-category="' + cat + '"]').forEach(el => {
@@ -490,7 +486,7 @@ document.querySelectorAll('[data-category]').forEach(el => {
   if (!sub || !/HERRAMIENTA/.test(sub.textContent)) return;
   const section = document.querySelector(`.tool-section[data-category="${el.dataset.category}"]`);
   if (!section) return;
-  const count = section.querySelectorAll(':scope > .tool-grid > .tool-card').length;
+  const count = section.querySelectorAll(':scope > .tool-grid > .tool-card, :scope > .guarida-todas .guarida-lista').length;
   if (!count) return;
   const word = count === 1 ? 'HERRAMIENTA' : 'HERRAMIENTAS';
   sub.textContent = sub.classList.contains('cat-flip-back-eyebrow') ? `LAS ${count} ${word}` : `${count} ${word}`;
@@ -1331,128 +1327,38 @@ function ensureLiveChartLoaded(){
 // ahora esos 3 listeners se registran aquí, bien temprano, y lo primero que hacen es pedir el
 // archivo correspondiente antes de llamar a la función real
 document.querySelectorAll('[data-open-journal]').forEach(btn => btn.addEventListener('click', async () => {
-  if(!(await guaridaToolAllowed())) return;
+  if(!(await guaridaToolAllowed('journal'))) return;
   document.getElementById('sidebar').classList.remove('mobile-open');
   const bd = document.getElementById('sbBackdrop'); if(bd) bd.classList.remove('show');
   ensureJournalLoaded()
     .then(() => { if(typeof window.openJournalPage === 'function') window.openJournalPage(); })
     .catch(() => showWipToast('⚠️ No se pudo cargar la Bitácora, revisa tu conexión e intenta de nuevo.'));
 }));
-// dic-2026: la tarjeta "Gráfico Pro" de La Guarida abre el Gráfico Pro nuevo (página propia a
-// pantalla completa, /herramientas/grafico-pro - código en assets/js/grafico-pro/). El "Gráfico en
-// Vivo" viejo (livechart.js) sigue existiendo por su ruta, pero ya no se abre desde aquí.
-document.querySelectorAll('[data-open-livechart]').forEach(btn => btn.addEventListener('click', async () => {
-  if(!(await guaridaToolAllowed())) return;
-  location.href = '/herramientas/grafico-pro';
-}));
-// dic-2026: "Olfato del Cazador" (tarjeta 2 de La Guarida) = mapa del RSI de todo el mercado, pagina
-// propia hecha a mano /herramientas/olfato (codigo en assets/js/olfato.js + assets/css/olfato.css).
-document.querySelectorAll('[data-open-olfato]').forEach(btn => btn.addEventListener('click', async () => {
-  if(!(await guaridaToolAllowed())) return;
-  location.href = '/herramientas/olfato';
-}));
-// dic-2026: "Barreras de Coral" (La Guarida, tiburon Toro; terminada desde el 28-dic-2026) = pagina propia /herramientas/barreras-de-coral
-// (codigo en assets/js/barreras-coral/). Desde el 18-dic-2026 solo zonas (cualquier moneda y temporalidad). La pagina tiene su propio candado.
-document.querySelectorAll('[data-open-barreras]').forEach(btn => btn.addEventListener('click', async () => {
-  if(!(await guaridaToolAllowed())) return;
-  location.href = '/herramientas/barreras-de-coral';
-}));
-// dic-2026: "Brújula del Océano" (herramienta 4 de La Guarida) = pagina propia /herramientas/brujula-del-oceano
-// (codigo en assets/js/brujula/). La pagina tiene su propio candado por si alguien entra con el link.
-document.querySelectorAll('[data-open-brujula]').forEach(btn => btn.addEventListener('click', async () => {
-  if(!(await guaridaToolAllowed())) return;
-  location.href = '/herramientas/brujula-del-oceano';
-}));
-// dic-2026: "Ojo del Depredador" (herramienta 7 de La Guarida) = pagina propia /herramientas/ojo-del-depredador
-// (codigo en assets/js/ojo-depredador/). La pagina tiene su propio candado por si alguien entra con el link.
-document.querySelectorAll('[data-open-ojo]').forEach(btn => btn.addEventListener('click', async () => {
-  if(!(await guaridaToolAllowed())) return;
-  location.href = '/herramientas/ojo-del-depredador';
-}));
-// dic-2026: "Zonas de Carnada" (herramienta 11 de La Guarida) = pagina propia /herramientas/zonas-de-carnada
-// (codigo en assets/js/carnada/). La pagina tiene su propio candado por si alguien entra con el link.
-document.querySelectorAll('[data-open-carnada]').forEach(btn => btn.addEventListener('click', async () => {
-  if(!(await guaridaToolAllowed())) return;
-  location.href = '/herramientas/zonas-de-carnada';
-}));
-// dic-2026: "VMC" (herramienta 9 de La Guarida) = probador de estrategias, pagina propia /herramientas/vmc
-// (codigo en assets/js/vmc/). La pagina tiene su propio candado por si alguien entra con el link.
-document.querySelectorAll('[data-open-vmc]').forEach(btn => btn.addEventListener('click', async () => {
-  if(!(await guaridaToolAllowed())) return;
-  location.href = '/herramientas/vmc';
-}));
-// dic-2026: "Matrix" (herramienta 10 de La Guarida) = indicador con planes de operacion + probador, pagina propia
-// /herramientas/matrix (codigo en assets/js/matrix/). La pagina tiene su propio candado por si alguien entra con el link.
-document.querySelectorAll('[data-open-matrix]').forEach(btn => btn.addEventListener('click', async () => {
-  if(!(await guaridaToolAllowed())) return;
-  location.href = '/herramientas/matrix';
-}));
-// 23-dic-2026: "Cruce de Aroon en oro" (Laboratorio, caja Historial de pruebas) = estrategia que NO funciono, pagina propia /herramientas/cruce-aroon-oro
-// (codigo en assets/js/oro/). La pagina tiene su propio candado por si alguien entra con el link.
-document.querySelectorAll('[data-open-oro]').forEach(btn => btn.addEventListener('click', async () => {
-  if(!(await guaridaToolAllowed())) return;
-  location.href = '/herramientas/cruce-aroon-oro';
-}));
-// 23-dic-2026: "Lectura del Mercado" (tarjeta 2, Tigre) = pagina propia /herramientas/lectura-del-mercado
-// (codigo en assets/js/lectura/). La pagina tiene su propio candado por si alguien entra con el link.
-document.querySelectorAll('[data-open-lectura]').forEach(btn => btn.addEventListener('click', async () => {
-  if(!(await guaridaToolAllowed())) return;
-  location.href = '/herramientas/lectura-del-mercado';
-}));
-// 23-dic-2026: "Trampas del Océano" (Laboratorio, caja Indicadores) = pagina propia /herramientas/trampas-del-oceano
-// (codigo en assets/js/trampas/). La pagina tiene su propio candado por si alguien entra con el link.
-document.querySelectorAll('[data-open-trampas]').forEach(btn => btn.addEventListener('click', async () => {
-  if(!(await guaridaToolAllowed())) return;
-  location.href = '/herramientas/trampas-del-oceano';
-}));
-// dic-2026: "Marea de Liquidaciones" (herramienta 12 de La Guarida) = pagina propia /herramientas/marea-de-liquidaciones
-// (codigo en assets/js/marea/). La pagina tiene su propio candado por si alguien entra con el link.
-document.querySelectorAll('[data-open-marea]').forEach(btn => btn.addEventListener('click', async () => {
-  if(!(await guaridaToolAllowed())) return;
-  location.href = '/herramientas/marea-de-liquidaciones';
-}));
-// 21-dic-2026: "Laboratorio Submarino" (herramienta 6 de La Guarida) = prueba de los 3 mapas de liquidez hasta fin de año,
-// pagina propia /herramientas/laboratorio-submarino (assets/js/laboratorio/). Tiene su propio candado.
-document.querySelectorAll('[data-open-lab]').forEach(btn => btn.addEventListener('click', async () => {
-  if(!(await guaridaToolAllowed())) return;
-  location.href = '/herramientas/laboratorio-submarino';
-}));
-// 21-dic-2026: "Panel de La Guarida" = resumen de toda La Guarida en una pantalla, pagina propia /herramientas/panel-guarida
-// (assets/js/panel-guarida/). Tiene su propio candado.
-document.querySelectorAll('[data-open-panel-guarida]').forEach(btn => btn.addEventListener('click', async () => {
-  if(!(await guaridaToolAllowed())) return;
-  location.href = '/herramientas/panel-guarida';
-}));
-// dic-2026: "Corrientes Cruzadas" (herramienta 13 de La Guarida) = mapa combinado, pagina propia /herramientas/corrientes-cruzadas
-// (usa assets/js/marea/ con data-mapa="mix"). La pagina tiene su propio candado por si alguien entra con el link.
-document.querySelectorAll('[data-open-corrientes]').forEach(btn => btn.addEventListener('click', async () => {
-  if(!(await guaridaToolAllowed())) return;
-  location.href = '/herramientas/corrientes-cruzadas';
-}));
-// 23-dic-2026: "Rango Esperado" (Laboratorio, caja Indicadores) = pagina propia /herramientas/rango-esperado
-// (codigo en assets/js/rango/). La pagina tiene su propio candado por si alguien entra con el link.
-document.querySelectorAll('[data-open-rango]').forEach(btn => btn.addEventListener('click', async () => {
-  if(!(await guaridaToolAllowed())) return;
-  location.href = '/herramientas/rango-esperado';
-}));
-// 25-dic-2026: "Estela del Tiburón" (Laboratorio, caja Indicadores) = pagina propia /herramientas/estela-del-tiburon
-// (codigo en assets/js/estela/). La pagina tiene su propio candado por si alguien entra con el link.
-document.querySelectorAll('[data-open-estela]').forEach(btn => btn.addEventListener('click', async () => {
-  if(!(await guaridaToolAllowed())) return;
-  location.href = '/herramientas/estela-del-tiburon';
-}));
-// 26-dic-2026: "Comparación de indicadores" (Laboratorio, caja Indicadores, ★) = pagina propia /herramientas/comparacion-de-indicadores
-// (codigo en assets/js/comparacion/). La pagina tiene su propio candado por si alguien entra con el link.
-document.querySelectorAll('[data-open-comparacion]').forEach(btn => btn.addEventListener('click', async () => {
-  if(!(await guaridaToolAllowed())) return;
-  location.href = '/herramientas/comparacion-de-indicadores';
-}));
-// 21-dic-2026: "Ecosonda de Liquidez" (herramienta 14 de La Guarida) = pagina propia /herramientas/ecosonda-de-liquidez
-// (codigo en assets/js/ecosonda/). La pagina tiene su propio candado por si alguien entra con el link.
-document.querySelectorAll('[data-open-ecosonda]').forEach(btn => btn.addEventListener('click', async () => {
-  if(!(await guaridaToolAllowed())) return;
-  location.href = '/herramientas/ecosonda-de-liquidez';
-}));
+// las demas herramientas de La Guarida son paginas propias hechas a mano, con su propia puerta por si alguien entra con el link:
+// data-open-X -> [clave en assets/js/acceso.js, direccion]. Las que no estan en su tabla son del Laboratorio (solo Juan).
+Object.entries({
+  'livechart': ['livechart', '/herramientas/grafico-pro'],
+  'olfato': ['olfato', '/herramientas/olfato'],
+  'barreras': ['barreras', '/herramientas/barreras-de-coral'],
+  'brujula': ['brujula', '/herramientas/brujula-del-oceano'],
+  'ojo': ['ojo', '/herramientas/ojo-del-depredador'],
+  'carnada': ['carnada', '/herramientas/zonas-de-carnada'],
+  'vmc': ['vmc', '/herramientas/vmc'],
+  'matrix': ['matrix', '/herramientas/matrix'],
+  'oro': ['oro', '/herramientas/cruce-aroon-oro'],
+  'lectura': ['lectura', '/herramientas/lectura-del-mercado'],
+  'trampas': ['trampas', '/herramientas/trampas-del-oceano'],
+  'marea': ['marea', '/herramientas/marea-de-liquidaciones'],
+  'lab': ['laboratorio', '/herramientas/laboratorio-submarino'],
+  'panel-guarida': ['panel-guarida', '/herramientas/panel-guarida'],
+  'corrientes': ['corrientes', '/herramientas/corrientes-cruzadas'],
+  'rango': ['rango', '/herramientas/rango-esperado'],
+  'estela': ['estela', '/herramientas/estela-del-tiburon'],
+  'comparacion': ['comparacion', '/herramientas/comparacion-de-indicadores'],
+  'ecosonda': ['ecosonda', '/herramientas/ecosonda-de-liquidez'],
+}).forEach(([abre, [h, url]]) => document.querySelectorAll('[data-open-' + abre + ']').forEach(btn => btn.addEventListener('click', async () => {
+  if(await guaridaToolAllowed(h)) location.href = url;
+})));
 {
   const colmBtn = document.getElementById('colmillosWalletBtn');
   if(colmBtn) colmBtn.addEventListener('click', () => {
@@ -1509,13 +1415,15 @@ function applyRoute(path){
   } else if(segs[0] === 'administrador'){
     if(typeof window.openAdminPage === 'function') window.openAdminPage();
   } else if(segs[0] === 'bitacora'){
-    guaridaToolAllowed().then(ok => ok ? ensureJournalLoaded() : Promise.reject('wip'))
+    guaridaToolAllowed('journal').then(ok => ok ? ensureJournalLoaded() : Promise.reject('wip'))
       .then(() => { if(typeof window.openJournalPage === 'function') window.openJournalPage(); })
       .catch(e => { if(e === 'wip') showCategoryDetail('rangos'); else showWipToast('⚠️ No se pudo cargar la Bitácora, revisa tu conexión e intenta de nuevo.'); });
   } else if(segs[0] === 'grafico-en-vivo'){
-    guaridaToolAllowed().then(ok => ok ? ensureLiveChartLoaded() : Promise.reject('wip'))
+    // el grafico viejo quedo reemplazado por Grafico Pro; solo lo ven el dueño y el probador
+    if(!SKCAcceso.esProbador()){ location.replace('/herramientas/grafico-pro'); return; }
+    ensureLiveChartLoaded()
       .then(() => { if(typeof window.openLiveChartPage === 'function') window.openLiveChartPage(segs[1]); })
-      .catch(e => { if(e === 'wip') showCategoryDetail('rangos'); else showWipToast('⚠️ No se pudo cargar el Gráfico en Vivo, revisa tu conexión e intenta de nuevo.'); });
+      .catch(() => showWipToast('⚠️ No se pudo cargar el Gráfico en Vivo, revisa tu conexión e intenta de nuevo.'));
   } else if(segs[0] === 'sharkoins'){
     // bloqueado de momento (pedido de Juan, 28-nov-2026) - mismo candado que ya tenia
     // WIP_OWNER_ONLY_CATEGORIES para 'sharkoins' (antes solo se usaba para los botones visibles,
