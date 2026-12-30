@@ -6368,6 +6368,16 @@ html.g3d-on[data-tono="claro"] :is(#topbarBackBtn,.price-ticker-track,.exchange-
 /* los popups (pares, "?") y la ventana de operacion: fondo del tema en solido, nunca transparentes */
 .jr-ms-pop,.jr-help-pop{background:color-mix(in srgb, var(--bg) 92%, #12345f)}
 .jr-modal-panel{background:linear-gradient(165deg, color-mix(in srgb, var(--bg) 88%, #12345f), var(--bg));box-shadow:0 30px 70px -26px rgba(1,6,14,.7)}
+/* Bitácora con los colores CLAROS del sitio (30-dic-2026): lo elegido, el verde/rojo/dorado y las listas estaban pensados para fondo oscuro y no se leían */
+:root[data-tono="claro"] :is(.jr-chip.on,.jr-tab.on,.jr-sortable th.on){color:var(--white)}
+:root[data-tono="claro"] :is(.jr-pos,.jr-hero.jr-pos .jr-hero-val){color:#0d7c3a !important}
+:root[data-tono="claro"] :is(.jr-neg,.jr-hero.jr-neg .jr-hero-val){color:#c2183f !important}
+:root[data-tono="claro"] .jr-side.long{color:#0d7c3a} :root[data-tono="claro"] :is(.jr-side.short,.jr-danger){color:#c2183f}
+:root[data-tono="claro"] .jr-kpi-group-label{color:color-mix(in srgb, var(--gc, var(--accent)) 55%, #000)}
+:root[data-tono="claro"] .jr-rate button{color:color-mix(in srgb, var(--white) 40%, transparent)} :root[data-tono="claro"] .jr-rate button.on{color:#a86a00}
+:root[data-tono="claro"] .jr-btn-primary:hover:not(:disabled){background:color-mix(in srgb, var(--white) 85%, var(--bg))}
+:root[data-tono="claro"] :is(.jr-custom input,.jr-select,.jr-search,.jr-form-grid input,.jr-form-grid select,.jr-form-grid textarea){color-scheme:light}
+:root[data-tono="claro"] :is(.jr-select,.jr-form-grid select) option{background:var(--bg)}
 @media(max-width:540px){
   .skc-plate.jr-head,.skc-plate.jr-filters,.skc-plate.jr-main{padding:16px 14px}
 }
