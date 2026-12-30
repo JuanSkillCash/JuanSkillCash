@@ -18,10 +18,12 @@ if(!UNLOCKED.includes(sessionUserId())){
   return;
 }
 
-const MON = { btc: ['BTC', 'Bitcoin'], eth: ['ETH', 'Ethereum'], sol: ['SOL', 'Solana'], bnb: ['BNB', 'BNB'], xrp: ['XRP', 'XRP'] };
+/* todas las monedas que se pueden leer (monedas.js, generado): id -> { c: sigla, n: nombre, v: de donde sale el precio en vivo, f: logo si no es nuestro } */
+const MON = {}, ORDEN = []; for(const [id, c, n, v, f] of window.SKC_LECTURA_MONEDAS || []){ MON[id] = { c, n, v: v || c, f }; ORDEN.push(id); }
+const INICIO = ['btc', 'eth', 'sol', 'bnb', 'xrp'], TOPE = 12; // la barra de quien entra por primera vez / maximo de monedas en la barra
 const LOGOS = ['btc', 'eth', 'sol', 'bnb', 'xrp', 'ada', 'doge', 'ltc', 'link', 'avax', 'trx', 'dot']; // orden de assets/img/lectura/monedas.webp
-const STORE = 'skc-lectura-estado-v2', state = { asset: 'btc', h: 's' };
-try { const g = JSON.parse(localStorage.getItem(STORE) || '{}'); if(MON[g.asset]) state.asset = g.asset; if(g.h === 'd') state.h = 'd'; } catch(e){}
+const STORE = 'skc-lectura-estado-v2', state = { asset: 'btc', h: 's', barra: INICIO.slice() };
+try { const g = JSON.parse(localStorage.getItem(STORE) || '{}'); if(Array.isArray(g.barra)){ const b = [...new Set(g.barra)].filter(k => MON[k]).slice(0, TOPE); if(b.length) state.barra = b; } if(g.h === 'd') state.h = 'd'; state.asset = state.barra.includes(g.asset) ? g.asset : state.barra[0]; } catch(e){}
 const save = () => { try { localStorage.setItem(STORE, JSON.stringify(state)); } catch(e){} };
 let R = null; const vivo = {};
 const QUIETO = matchMedia('(prefers-reduced-motion: reduce)');
@@ -29,8 +31,9 @@ const QUIETO = matchMedia('(prefers-reduced-motion: reduce)');
 /* ------------------------------------------------ formato ------------------------------------------------ */
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const nf = (v, d = 0) => Number(v).toLocaleString('es-CO', { minimumFractionDigits: d, maximumFractionDigits: d });
-const precio = v => v == null || !isFinite(v) ? '–' : '$' + nf(v, v >= 10000 ? 0 : v >= 100 ? 2 : v >= 1 ? 3 : 4);
-const corto = v => '$' + (v >= 1000 ? nf(Math.round(v)) : nf(v, v >= 100 ? 0 : v >= 1 ? 2 : 4));
+const cifras = (v, n) => Math.min(14, Math.max(4, n - 1 - Math.floor(Math.log10(v || 1)))); // las monedas de fracciones de centavo necesitan mas decimales
+const precio = v => v == null || !isFinite(v) ? '–' : '$' + nf(v, v >= 10000 ? 0 : v >= 100 ? 2 : v >= 1 ? 3 : cifras(v, 4));
+const corto = v => '$' + (v >= 1000 ? nf(Math.round(v)) : nf(v, v >= 100 ? 0 : v >= 1 ? 2 : cifras(v, 3)));
 const sPct = v => v == null || !isFinite(v) ? '' : (v > 0 ? '+' : v < 0 ? '−' : '') + nf(Math.abs(v * 100), 1) + ' %';
 const cls = v => v > 0 ? 'up' : v < 0 ? 'dn' : 'ig';
 const fdia = t => new Date(t * 1000).toLocaleDateString('es', { day: 'numeric', month: 'short' });
@@ -50,19 +53,21 @@ const ICO = { // un dibujo por pista
   mercado: svg('<circle cx="8" cy="8" r="4"/><circle cx="17" cy="10" r="3"/><circle cx="11" cy="17.5" r="3"/>'),
   gente: svg('<circle cx="9" cy="8" r="3.4"/><path d="M3 20c0-3.6 2.6-6 6-6s6 2.4 6 6"/><path d="M15.5 5.2a3.2 3.2 0 0 1 0 5.6"/><path d="M17.5 14.5c2.2.8 3.5 2.8 3.5 5.5"/>'),
 };
-const logo = (k, t) => { const i = LOGOS.indexOf(k); return '<i class="lm-logo" style="--t:' + t + 'px;--i:' + i + '" aria-hidden="true"></i>'; };
+const logo = (k, t) => { const i = LOGOS.indexOf(k); if(i >= 0) return '<i class="lm-logo" style="--t:' + t + 'px;--i:' + i + '" aria-hidden="true"></i>';
+  const m = MON[k] || { c: k.toUpperCase() }; return '<i class="lm-logo lm-logo-i" style="--t:' + t + 'px" aria-hidden="true"><s>' + esc(m.c.slice(0, 3)) + '</s><img src="' + (m.f ? 'https://coin-images.coingecko.com/coins/images/' + esc(m.f) : '/assets/img/lectura/m/' + k + '.webp') + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></i>'; };
+document.addEventListener('error', e => { const t = e.target; if(t && t.tagName === 'IMG' && t.closest('.lm-logo-i')) t.remove(); }, true); // sin logo queda la sigla
 const f1 = x => (+x).toFixed(1);
 /* arco de torta: circulo con guiones, para que el cambio se vea girar */
 const arco = (cx, cy, r, w, col, ini, tam, extra) => { const c = 2 * Math.PI * r; return '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="none" stroke="' + col + '" stroke-width="' + w + '" stroke-dasharray="' + f1(Math.max(0, tam) * c) + ' ' + f1(c) + '" transform="rotate(' + f1(ini * 360 - 90) + ' ' + cx + ' ' + cy + ')"' + (extra || '') + '/>'; };
 
 /* ------------------------------------------------ servidor ------------------------------------------------ */
 const SRV = 'https://skillcash-lectura.juanchodigital86.workers.dev/lectura';
-async function api(){
+async function api(ids){
   const tok = await RAP.sesion(), falla = c => { const e = new Error(c); e.code = c; return e; };
   if(!tok) throw falla('sesion');
   const ac = new AbortController(), t = setTimeout(() => ac.abort(), 20000);
   try {
-    const r = await fetch(SRV, { method: 'POST', signal: ac.signal, cache: 'no-store', headers: { Authorization: 'Bearer ' + tok, 'Content-Type': 'application/json' }, body: '{}' });
+    const r = await fetch(SRV, { method: 'POST', signal: ac.signal, cache: 'no-store', headers: { Authorization: 'Bearer ' + tok, 'Content-Type': 'application/json' }, body: JSON.stringify({ monedas: ids }) });
     if(r.status === 401 || r.status === 403) throw falla('sesion');
     if(!r.ok) throw new Error('HTTP ' + r.status);
     const j = await r.json(); if(!j || !j.ok || !j.veces) throw new Error('servidor'); return j;
@@ -71,17 +76,20 @@ async function api(){
 const stEl = $('#lmStatus');
 function status(html, err){ stEl.hidden = !html; stEl.classList.toggle('is-err', !!err); stEl.innerHTML = html || ''; }
 let runId = 0;
+const lista = r => { r.m = {}; for(const x of r.monedas) if(!x.falla) r.m[x.k] = x; return r; }; // por id; lo que no se pudo leer no entra
 async function run(){
   const my = ++runId;
   try {
     if(!R){
-      const u = await RAP.ultimo('lectura', 'v2', 12 * 36e5);
+      const u = await RAP.ultimo('lectura', 'v3', 12 * 36e5);
       if(my !== runId) return;
-      if(u && !R){ R = u.v; status('Lectura guardada de las ' + hora(u.at / 1000) + '. Actualizando…'); pinta(); RAP.listo(); } else status('Leyendo el mercado…');
+      if(u && !R && state.barra.some(k => u.v.m[k])){ R = u.v; status('Lectura guardada de las ' + hora(u.at / 1000) + '. Actualizando…'); pinta(); RAP.listo(); } else status('Leyendo el mercado…');
     }
-    const r = await api();
+    const pide = state.barra.slice(), r = lista(await api(pide));
     if(my !== runId) return;
-    R = r; RAP.recuerda('lectura', 'v2', r); status(''); pinta(); RAP.listo();
+    if(R) for(const k of state.barra) if(!r.m[k] && R.m[k]) r.m[k] = R.m[k]; // una que se agrego mientras llegaba, o que esta vez no contesto
+    malas.clear(); for(const k of pide) if(!r.m[k]) malas.add(k);
+    R = r; RAP.recuerda('lectura', 'v3', r); status(''); pinta(); RAP.listo();
   } catch(e){
     if(my !== runId) return;
     RAP.listo();
@@ -91,8 +99,46 @@ async function run(){
   }
 }
 
+/* ------------------------------------------------ la barra de monedas: cada quien pone las suyas ------------------------------------------------ */
+const malas = new Set(); // las que no se pudieron leer
+async function traeUna(k){ // la recien agregada, sin volver a pedir las demas
+  malas.delete(k); const tarda = setTimeout(() => { if(!R || !R.m[k]) avisoCarga(k); }, 0);
+  try { const r = lista(await api([k])); if(!R) return; if(r.m[k]){ R.m[k] = r.m[k]; RAP.recuerda('lectura', 'v3', R); } else malas.add(k); }
+  catch(e){ if(e.code === 'sesion') return run(); malas.add(k); }
+  finally { clearTimeout(tarda); }
+  if(state.barra.includes(k)){ fichas(); if(state.asset === k) pinta(true); pintaPrecio(); }
+}
+function avisoCarga(k){ const el = $('#lmCarga'), mal = malas.has(k); $('#lmView').classList.add('is-carga'); el.hidden = false;
+  el.innerHTML = logo(k, 54) + '<p><b>' + (mal ? 'No se pudo leer ' + esc(MON[k].n) + ' ahora.' : 'Leyendo ' + esc(MON[k].n) + '…') + '</b>' + (mal ? '<button type="button" class="bc-btn" id="lmOtraVez">Reintentar</button>' : '<span>Es cosa de un segundo.</span>') + '</p>';
+  const b = $('#lmOtraVez'); if(b) b.onclick = () => { malas.delete(k); avisoCarga(k); traeUna(k); }; }
+function abre(k){ // ver una moneda; si no estaba en la barra, se suma
+  if(!state.barra.includes(k)){ if(state.barra.length >= TOPE) return false; state.barra.push(k); }
+  state.asset = k; save(); if(!R) return true; fichas(); if(R.m[k]) pinta(true); else { avisoCarga(k); traeUna(k); } late(); aLaVista(); return true;
+}
+function quita(k){ const i = state.barra.indexOf(k); if(i < 0 || state.barra.length < 2) return; state.barra.splice(i, 1); if(state.asset === k){ state.asset = state.barra[Math.min(i, state.barra.length - 1)]; } save(); if(!R) return; fichas(); if(R.m[state.asset]) pinta(true); else { avisoCarga(state.asset); traeUna(state.asset); } }
+const aLaVista = () => { const el = $('#lmAssets'), b = el.querySelector('[aria-checked="true"]'); if(b && el.scrollWidth > el.clientWidth + 2) el.scrollTo({ left: b.parentNode.offsetLeft - el.clientWidth / 2 + b.offsetWidth / 2, behavior: QUIETO.matches ? 'auto' : 'smooth' }); };
+
+/* buscador de monedas */
+const limpio = t => String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]/g, ''), ALIAS = { gram: 'ton toncoin', sky: 'mkr maker', pol: 'matic', render: 'rndr', s: 'ftm fantom', a: 'eos vaulta', kaia: 'klay klaytn', ron: 'ronin', beam: 'beamx', btt: 'bttc bittorrent', trx: 'tron', babydoge: '1mbabydoge' };
+const indice = ORDEN.map(k => [k, limpio(MON[k].c), limpio(MON[k].n), (ALIAS[k] || '').split(' ')]);
+function busca(q){ const t = limpio(q); if(!t) return ORDEN; const p = ([, c, n, a]) => c === t || a.includes(t) ? 0 : c.startsWith(t) ? 1 : n.startsWith(t) || a.some(x => x && x.startsWith(t)) ? 2 : c.includes(t) || n.includes(t) ? 3 : 9; return indice.map(x => [x[0], p(x)]).filter(x => x[1] < 9).sort((a, b) => a[1] - b[1]).map(x => x[0]); } // a igual parecido, primero la mas grande
+const pop = $('#lmPop'), qEl = $('#lmQ'), bMas = $('#lmMas'), EQUIS = svg('<path d="M6 6l12 12"/><path d="M18 6L6 18"/>'), CHULO = svg('<path d="M5 12.5l4.5 4.5L19 7.5"/>'), MASI = svg('<path d="M12 5v14"/><path d="M5 12h14"/>');
+function pintaPop(){
+  const L = busca(qEl.value), B = state.barra, llena = B.length >= TOPE;
+  $('#lmTuya').innerHTML = B.map(k => '<span>' + logo(k, 20) + esc(MON[k].c) + (B.length > 1 ? '<button type="button" data-x="' + k + '" aria-label="Quitar ' + esc(MON[k].n) + ' de tu barra">' + EQUIS + '</button>' : '') + '</span>').join('');
+  $('#lmTuyaN').innerHTML = 'Tu barra <b>' + B.length + ' de ' + TOPE + '</b>' + (llena ? '<em>Está llena: quita una para sumar otra.</em>' : '');
+  $('#lmOps').innerHTML = L.length ? L.map(k => { const ya = B.includes(k); return '<button type="button" data-a="' + k + '" class="' + (k === state.asset ? 'is-cur' : '') + '"' + (llena && !ya ? ' disabled' : '') + '>' + logo(k, 30) + '<span><b>' + esc(MON[k].c) + '</b><small>' + esc(MON[k].n) + '</small></span><i class="' + (ya ? 'ya' : '') + '">' + (ya ? CHULO : MASI) + '</i></button>'; }).join('') : '<p class="lm-nada">«' + esc(qEl.value) + '» no está entre las ' + ORDEN.length + ' criptos que lee esta herramienta.</p>';
+}
+function abrePop(v){ if(v === !pop.hidden) return; pop.hidden = !v; bMas.setAttribute('aria-expanded', String(v)); document.documentElement.classList.toggle('lm-pop-on', v); if(v){ qEl.value = ''; pintaPop(); $('#lmOps').scrollTop = 0; qEl.focus({ preventScroll: true }); } else bMas.focus({ preventScroll: true }); }
+bMas.onclick = () => abrePop(pop.hidden); $('#lmPopX').onclick = () => abrePop(false); qEl.oninput = () => { pintaPop(); $('#lmOps').scrollTop = 0; };
+qEl.onkeydown = e => { if(e.key === 'Enter' && qEl.value.trim()){ const k = busca(qEl.value)[0]; if(k && abre(k)) abrePop(false); } };
+pop.addEventListener('click', e => { const x = e.target.closest('[data-x]'), a = e.target.closest('[data-a]'); if(x){ quita(x.dataset.x); pintaPop(); } else if(a && abre(a.dataset.a)) abrePop(false); });
+document.addEventListener('pointerdown', e => { if(!pop.hidden && !pop.contains(e.target) && !bMas.contains(e.target)) abrePop(false); });
+document.addEventListener('keydown', e => { if(e.key === 'Escape' && !pop.hidden) abrePop(false); });
+$('#lmCuantas').textContent = ORDEN.length; qEl.placeholder = 'Nombre o sigla: pepe, sui, kaspa…';
+
 /* ------------------------------------------------ cuentas de lo que se ve ------------------------------------------------ */
-const M = () => R && (R.monedas.find(x => x.k === state.asset) || R.monedas[0]);
+const M = () => R && R.m[state.asset];
 const ahoraP = m => vivo[m.k] ? vivo[m.k].p : m.precio, ahoraD = m => vivo[m.k] ? vivo[m.k].d : m.cambio;
 const saldo = p => p.de && p.l != null ? (p.arriba - p.abajo) / p.de : 0; // hacia donde apuntan las pistas: -1 todas abajo .. 1 todas arriba
 function racha(m, h){ // cuantos dias seguidos lleva diciendo lo mismo
@@ -168,7 +214,7 @@ const DIB = {
   fuerza(m, h, v){ const a = m.dib && m.dib.fuerza[HI[h]]; if(a == null) return SIN; const k = 50 + a * .42; // cuerda: el nudo se corre hacia el que empuja mas
     return '<div class="lm-cuerda ' + cls(v) + '" style="--k:' + f1(k) + '%"><div class="lm-cu-n"><b class="dn">Vendedores</b><b class="up">Compradores</b></div><div class="lm-cu-b"><i class="a"></i><i class="b"></i><u></u></div><div class="lm-cu-f" aria-hidden="true">' + Array.from({ length: 5 }, (_, i) => '<s style="--n:' + i + '">' + svg(v > 0 ? '<path d="M8 5l8 7-8 7"/>' : v < 0 ? '<path d="M16 5l-8 7 8 7"/>' : '<path d="M7 12h10"/>') + '</s>').join('') + '</div></div>'; },
   plazos(m, h){ const f = m.dib && m.dib.plazos[HI[h]]; if(!f) return SIN; return '<div class="lm-esc">' + ['Corto', 'Medio', 'Largo'].map((n, i) => '<div class="' + cls(f[i]) + '"><span class="lm-esc-c"><i></i>' + svg(FLECHA[f[i]]) + '</span><em>' + n + '</em></div>').join('') + '</div>'; },
-  mercado(m, h){ const q = m.dib && m.dib.mercado; if(!q) return SIN; const n = q.length, o = [...q].sort((a, b) => (b[1 + HI[h]] || 0) - (a[1 + HI[h]] || 0)), s = o.filter(x => x[1 + HI[h]] === 1).length, g = .012;
+  mercado(m, h){ const q = m.dib && m.dib.mercado; if(!q || !q.length) return SIN; const n = q.length, o = [...q].sort((a, b) => (b[1 + HI[h]] || 0) - (a[1 + HI[h]] || 0)), s = o.filter(x => x[1 + HI[h]] === 1).length, g = .012;
     return '<div class="lm-aro"><svg viewBox="0 0 160 160" aria-hidden="true">' + o.map((x, i) => arco(80, 80, 47, 13, x[1 + HI[h]] == null ? '#33406b' : x[1 + HI[h]] ? TINTA.up : TINTA.dn, i / n + g / 2, 1 / n - g)).join('') + '</svg>' + o.map((x, i) => { const a = (i + .5) / n * 2 * Math.PI - Math.PI / 2; return '<span title="' + x[0].toUpperCase() + '" style="left:' + f1(50 + 43.5 * Math.cos(a)) + '%;top:' + f1(50 + 43.5 * Math.sin(a)) + '%">' + logo(x[0], 19) + '</span>'; }).join('') + '<div class="lm-aro-c"><b>' + s + '<small>/' + n + '</small></b><em>suben</em></div></div>'; },
   gente(m, h){ const g = m.dib && m.dib.gente; if(!g) return SIN; const x = g[HI[h]], a = g[2] / 100 * 2 * Math.PI - Math.PI / 2, P = r => f1(80 + r * Math.cos(a)) + ' ' + f1(80 + r * Math.sin(a));
     return '<div class="lm-gen"><div class="lm-aro lm-aro-g"><svg viewBox="0 0 160 160" aria-hidden="true">' + arco(80, 80, 58, 20, TINTA.dn, x / 100 + .006, 1 - x / 100 - .012) + arco(80, 80, 58, 20, TINTA.up, .006, x / 100 - .012) + '<path d="M' + P(43) + 'L' + P(74) + '" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg><div class="lm-aro-c">' + ICO.gente + '</div></div><ul><li><i class="up"></i><b>' + x + '</b> de 100 creen que sube</li><li><i class="dn"></i><b>' + (100 - x) + '</b> de 100 creen que baja</li><li><i class="ra"></i>Lo normal: ' + g[2] + ' y ' + (100 - g[2]) + '</li></ul></div>'; },
@@ -179,24 +225,27 @@ function pistas(m){
 }
 
 /* ------------------------------------------------ pintar ------------------------------------------------ */
+const BN = 'https://data-api.binance.vision/api/v3/', GT = 'https://api.gateio.ws/api/v4/', OK = 'https://www.okx.com/api/v5/market/'; // solo para el precio que se ve moverse
 const hoy24 = {}; // las ultimas 24 horas de cada moneda, en vivo (solo para verlas)
 async function trae24(k){
-  const g = hoy24[k]; if(g && Date.now() - g.at < 6e4) return;
-  try { const j = await RAP.pideJSON('https://data-api.binance.vision/api/v3/klines?symbol=' + k.toUpperCase() + 'USDT&interval=15m&limit=97', { limite: 8000 }), p = j.map(x => +x[4]).filter(x => x > 0); if(p.length > 20){ hoy24[k] = { at: Date.now(), p }; if(R && M().k === k) pinta24(); } } catch(e){}
+  const g = hoy24[k]; if(g && Date.now() - g.at < 6e4) return; const [q, c] = MON[k].v.includes(':') ? MON[k].v.split(':') : ['', MON[k].v];
+  try { const j = await RAP.pideJSON(q === 'f' ? GT + 'futures/usdt/candlesticks?contract=' + c + '_USDT&interval=15m&limit=97' : q === 's' ? GT + 'spot/candlesticks?currency_pair=' + c + '_USDT&interval=15m&limit=97' : q ? OK + 'candles?instId=' + c + '-USDT-SWAP&bar=15m&limit=97' : BN + 'klines?symbol=' + c + 'USDT&interval=15m&limit=97', { limite: 8000 }),
+      p = (q === 'o' ? j.data.slice().reverse() : j).map(x => +(q === 'f' ? x.c : q === 's' ? x[2] : x[4])).filter(x => x > 0); if(p.length > 20){ hoy24[k] = { at: Date.now(), p }; if(state.asset === k && R && R.m[k]) pinta24(); } } catch(e){}
 }
 function pinta24(){
-  const el = $('#lm24'); if(!el) return; const m = M(), g = hoy24[m.k]; el.classList.toggle('no', !g); if(!g) return;
-  const p = [...g.p.slice(0, -1), ahoraP(m)], d = p[p.length - 1] / p[0] - 1; el.innerHTML = '<span>Últimas 24 horas</span><div class="lm-v-lin">' + linea(p, 460, 110, tinta(d), 'lmg24') + '</div><i>' + corto(Math.max(...p)) + '</i><i>' + corto(Math.min(...p)) + '</i>';
+  const el = $('#lm24'), m = M(); if(!el || !m) return; const g = hoy24[m.k]; el.classList.toggle('no', !g); if(!g) return;
+  const p = [...g.p.slice(0, -1), ahoraP(m)], d = p[p.length - 1] / p[0] - 1; el.style.setProperty('--m', Math.max(78, 26 + 6.8 * corto(Math.max(...p)).length) + 'px'); el.innerHTML = '<span>Últimas 24 horas</span><div class="lm-v-lin">' + linea(p, 460, 110, tinta(d), 'lmg24') + '</div><i>' + corto(Math.max(...p)) + '</i><i>' + corto(Math.min(...p)) + '</i>';
 }
-function fichas(){ // las 5 monedas: aro de afuera = semanas, aro de adentro = dias, un pedazo por pista
-  const el = $('#lmAssets'), aro = (x, h, r) => { const o = x.datos.map(q => q[h]).sort((a, b) => (b || 0) - (a || 0)); return o.map((v, i) => arco(32, 32, r, 4.5, v ? tinta(v) : '#4a5a8c', i / 5 + .012, .176)).join(''); };
-  el.innerHTML = R.monedas.map(x => '<button type="button" role="radio" class="lm-mo" data-k="' + x.k + '" aria-checked="' + (x.k === state.asset) + '"><span class="lm-mo-a"><svg viewBox="0 0 64 64" aria-hidden="true">' + aro(x, 's', 29) + aro(x, 'd', 22.5) + '</svg>' + logo(x.k, 30) + '</span><span class="lm-mo-t"><b><em>' + esc(x.nombre) + '</em><em class="c">' + esc(x.corto) + '</em></b><span class="lm-mo-p"></span><span class="lm-mo-c"></span></span><span class="lm-mo-l"><i class="' + cls(x.dias.l || 0) + '">Días ' + svg(FLECHA[x.dias.l || 0]) + '</i><i class="' + cls(x.semanas.l || 0) + '">Semanas ' + svg(FLECHA[x.semanas.l || 0]) + '</i></span></button>').join('');
-  el.onclick = e => { const b = e.target.closest('button'); if(b && b.dataset.k !== state.asset){ state.asset = b.dataset.k; save(); $$('button', el).forEach(x => x.setAttribute('aria-checked', String(x === b))); pinta(true); } };
+function fichas(){ // las monedas de la barra: aro de afuera = semanas, aro de adentro = dias, un pedazo por pista
+  const el = $('#lmAssets'), aro = (x, h, r) => { const o = x ? x.datos.map(q => q[h]).sort((a, b) => (b || 0) - (a || 0)) : [0, 0, 0, 0, 0]; return o.map((v, i) => arco(32, 32, r, 4.5, v ? tinta(v) : '#4a5a8c', i / 5 + .012, .176)).join(''); }, izq = el.scrollLeft, sola = state.barra.length < 2;
+  el.innerHTML = state.barra.map(k => { const x = R.m[k], c = MON[k], l = p => '<i class="' + cls(x[p].l || 0) + '">' + (p === 'dias' ? 'Días ' : 'Semanas ') + (x[p].l == null ? '–' : svg(FLECHA[x[p].l])) + '</i>';
+    return '<div class="lm-mo-w"><button type="button" role="radio" class="lm-mo' + (x ? '' : malas.has(k) ? ' no' : ' va') + '" data-k="' + k + '" aria-checked="' + (k === state.asset) + '"><span class="lm-mo-a"><svg viewBox="0 0 64 64" aria-hidden="true">' + aro(x, 's', 29) + aro(x, 'd', 22.5) + '</svg>' + logo(k, 30) + '</span><span class="lm-mo-t"><b><em>' + esc(c.n) + '</em><em class="c">' + esc(c.c) + '</em></b><span class="lm-mo-p"></span><span class="lm-mo-c"></span></span><span class="lm-mo-l">' + (x ? l('dias') + l('semanas') : '') + '</span></button>' + (sola ? '' : '<button type="button" class="lm-mo-x" data-x="' + k + '" title="Quitar de tu barra" aria-label="Quitar ' + esc(c.n) + ' de tu barra">' + EQUIS + '</button>') + '</div>'; }).join('');
+  el.scrollLeft = izq; el.onclick = e => { const x = e.target.closest('[data-x]'), b = e.target.closest('[data-k]'); if(x) quita(x.dataset.x); else if(b && (b.dataset.k !== state.asset || !R.m[b.dataset.k])) abre(b.dataset.k); }; precios();
 }
+function precios(){ for(const k of state.barra){ const b = $('#lmAssets [data-k="' + k + '"]'), x = R.m[k] || { k, precio: null, cambio: null }; if(!b) continue; const p = precio(ahoraP(x)), e = b.querySelector('.lm-mo-p'); e.textContent = p; e.classList.toggle('lg', p.length > 9); const c = b.querySelector('.lm-mo-c'), v = ahoraD(x); c.textContent = sPct(v); c.className = 'lm-mo-c ' + cls(v); } }
 function pintaPrecio(){
-  if(!R) return; const m = M(), p = ahoraP(m), d = ahoraD(m), e = $('#lmPrecio');
-  for(const x of R.monedas){ const b = $('#lmAssets [data-k="' + x.k + '"]'); if(!b) continue; b.querySelector('.lm-mo-p').textContent = precio(ahoraP(x)); const c = b.querySelector('.lm-mo-c'), v = ahoraD(x); c.textContent = sPct(v); c.className = 'lm-mo-c ' + cls(v); }
-  if(e){ const an = +e.dataset.v; if(an && an !== p && e.dataset.k === m.k && !QUIETO.matches){ e.classList.remove('sb', 'bj'); void e.offsetWidth; e.classList.add(p > an ? 'sb' : 'bj'); } e.dataset.v = p; e.dataset.k = m.k; e.textContent = precio(p); $('#lmCambio').textContent = d == null ? '' : sPct(d) + ' en 24 h'; $('#lmCambio').className = cls(d); }
+  if(!R) return; precios(); const m = M(); if(!m) return; const p = ahoraP(m), d = ahoraD(m), e = $('#lmPrecio');
+  if(e){ const an = +e.dataset.v; if(an && an !== p && e.dataset.k === m.k && !QUIETO.matches){ e.classList.remove('sb', 'bj'); void e.offsetWidth; e.classList.add(p > an ? 'sb' : 'bj'); } e.dataset.v = p; e.dataset.k = m.k; e.textContent = precio(p); e.classList.toggle('lg', precio(p).length > 9); $('#lmCambio').textContent = d == null ? '' : sPct(d) + ' en 24 h'; $('#lmCambio').className = cls(d); }
   profundidad(m); pinta24();
 }
 function centro(m){
@@ -229,8 +278,8 @@ function profundidad(m){ // columna de agua: arriba el techo del mes, abajo el p
   F.forEach(([t, v], i) => { const li = ul.children[i], b = li.querySelector('i'), a = Math.abs(v) / mx * 50; li.querySelector('span').textContent = t; li.querySelector('b').textContent = sPct(v); li.querySelector('b').className = cls(v); b.className = cls(v); b.style.width = f1(Math.max(1, a)) + '%'; b.style.left = v < 0 ? f1(50 - Math.max(1, a)) + '%' : '50%'; });
 }
 function veces(m){ // de cada 100 veces: cuantas trajeron una subida fuerte y cuantas una caida fuerte
-  const l = m.semanas.l; if(l == null){ $('#lmVecesSub').textContent = ''; $('#lmVeces').innerHTML = SIN; return; } const V = R.veces[l], cua = (n, c) => '<div class="lm-cien ' + c + '" aria-hidden="true">' + Array.from({ length: 100 }, (_, i) => '<i' + (i < n ? ' class="on" style="--d:' + i * 9 + 'ms"' : '') + '></i>').join('') + '</div>';
-  $('#lmVecesSub').textContent = V.tit; $('#lmVeces').innerHTML = '<div class="lm-ve"><div>' + cua(V.sube, 'up') + '<p><b class="up">' + V.sube + ' de cada 100</b>subida fuerte</p></div><div>' + cua(V.cae, 'dn') + '<p><b class="dn">' + V.cae + ' de cada 100</b>caída fuerte</p></div></div><p class="lm-ve-f">' + esc(V.fin) + '</p><p class="lm-nota">' + esc(R.textos.vecesNota) + '</p>';
+  const l = m.semanas.l; if(l == null){ $('#lmVecesSub').textContent = ''; $('#lmVeces').innerHTML = SIN; return; } const V = (m.grande ? R.veces : R.vecesOtras)[l], cua = (n, c) => '<div class="lm-cien ' + c + '" aria-hidden="true">' + Array.from({ length: 100 }, (_, i) => '<i' + (i < n ? ' class="on" style="--d:' + i * 9 + 'ms"' : '') + '></i>').join('') + '</div>';
+  $('#lmVecesSub').textContent = V.tit; $('#lmVeces').innerHTML = '<div class="lm-ve"><div>' + cua(V.sube, 'up') + '<p><b class="up">' + V.sube + ' de cada 100</b>subida fuerte</p></div><div>' + cua(V.cae, 'dn') + '<p><b class="dn">' + V.cae + ' de cada 100</b>caída fuerte</p></div></div><p class="lm-ve-f">' + esc(V.fin) + '</p><p class="lm-nota">' + esc(m.grande ? R.textos.vecesNota : R.textos.vecesNotaOtras) + '</p>';
 }
 function noticias(){
   const N = R.noticias, el = $('#lmNoticias'), ahora = Date.now() / 1000; $('#lmNotSub').textContent = 'No cuentan como pista: solo avisan. Una noticia fuerte puede mover el precio de golpe para cualquier lado.';
@@ -248,19 +297,22 @@ function cuenta(){ // la cuenta regresiva
   const k = 1 - Math.min(1, s / (d ? 7 * 86400 : 86400)); $('#lmCtaA').innerHTML = arco(80, 80, 68, 10, d ? '#5b8def' : '#ffc042', 0, Math.max(.01, k), ' stroke-linecap="round"');
 }
 function plazos(){ $$('.lm-sel').forEach(el => { if(!el.children.length){ el.innerHTML = '<button type="button" role="radio" data-h="d">Días</button><button type="button" role="radio" data-h="s">Semanas</button>'; el.onclick = e => { const b = e.target.closest('button'); if(b) plazo(b.dataset.h); }; } $$('button', el).forEach(b => b.setAttribute('aria-checked', String(b.dataset.h === state.h))); }); }
-function plazo(h){ if(h === state.h) return; state.h = h; save(); const m = M(); plazos(); ponMedidor('d', m); ponMedidor('s', m); pistas(m); torta(m); hist(m); }
+function plazo(h){ const m = M(); if(h === state.h || !m) return; state.h = h; save(); plazos(); ponMedidor('d', m); ponMedidor('s', m); pistas(m); torta(m); hist(m); }
 function pinta(soloMoneda){
   if(!R) return; const primera = $('#lmView').hidden; $('#lmView').hidden = false; const m = M(), T = R.textos, ahora = Date.now() / 1000;
+  if(!m){ fichas(); avisoCarga(state.asset); if(!soloMoneda && !malas.has(state.asset)) traeUna(state.asset); return; }
+  $('#lmView').classList.remove('is-carga'); $('#lmCarga').hidden = true;
   if(!MED.d){ medidor('d', T.dias[0], T.dias[1]); medidor('s', T.semanas[0], T.semanas[1]); void $('#lmGd').offsetWidth; }
-  if(!soloMoneda || !$('#lmAssets').children.length) fichas();
+  if(!soloMoneda || !$('#lmAssets').children.length) fichas(); else $$('#lmAssets [data-k]').forEach(b => b.setAttribute('aria-checked', String(b.dataset.k === state.asset)));
   centro(m); pintaPrecio(); plazos(); const agujas = () => { ponMedidor('d', m); ponMedidor('s', m); }; primera ? requestAnimationFrame(() => requestAnimationFrame(agujas)) : agujas(); pistas(m); torta(m); pintaMar(m); veces(m); hist(m);
-  if(!soloMoneda){ noticias(); $('#lmUso').innerHTML = '<ol>' + T.uso.map((x, i) => '<li><i>' + (i + 1) + '</i><p>' + x + '</p></li>').join('') + '</ol>'; $('#lmOjo').innerHTML = OJO + '<span>' + T.ojo + '</span>'; }
-  $('#lmPie').textContent = 'Lectura con datos cerrados a las ' + hora(R.hasta) + ' del ' + fdia(R.hasta) + '. Se renueva sola.' + (ahora - R.hasta > 6 * 3600 ? ' Viene atrasada: todavía no llega la siguiente.' : ''); arranca();
+  if(primera) aLaVista();
+  if(!soloMoneda || !$('#lmUso').children.length){ noticias(); $('#lmUso').innerHTML = '<ol>' + T.uso.map((x, i) => '<li><i>' + (i + 1) + '</i><p>' + x + '</p></li>').join('') + '</ol>'; $('#lmOjo').innerHTML = OJO + '<span>' + T.ojo + '</span>'; }
+  $('#lmPie').textContent = 'Lectura con datos cerrados a las ' + hora(m.hasta) + ' del ' + fdia(m.hasta) + '. Se renueva sola.' + (ahora - m.hasta > 6 * 3600 ? ' Viene atrasada: todavía no llega la siguiente.' : ''); arranca();
 }
 
 /* precio de los ultimos meses con el color de la lectura del plazo elegido, y dos franjas abajo (dias y semanas) */
 function hist(m){
-  const el = $('#lmHist'), H = m.hist, W = Math.max(280, el.clientWidth || 900), A = Math.max(W < 560 ? 250 : 320, el.clientHeight), iz = 8, de = 68, ar = 16, ab = 76, n = H.p.length, B = A - ab; if(n < 2) return;
+  const el = $('#lmHist'), H = m.hist, W = Math.max(280, el.clientWidth || 900), A = Math.max(W < 560 ? 250 : 320, el.clientHeight), iz = 8, de = Math.max(68, 16 + 6.7 * Math.max(...[Math.min(...m.hist.p), Math.max(...m.hist.p)].map(v => corto(v).length))), ar = 16, ab = 76, n = H.p.length, B = A - ab; if(n < 2) return;
   const lo = Math.min(...H.p), hi = Math.max(...H.p), X = i => iz + i * (W - iz - de) / (n - 1), Y = p => ar + (hi - p) * (B - ar) / (hi - lo || 1), Q = H[state.h], an = (W - iz - de) / (n - 1), c0 = l => l ? tinta(l) : '#8ea0cf';
   $('#lmHistTit').textContent = 'Cómo venía ' + m.nombre;
   let g = '<defs>' + [1, 0, -1].map(l => '<linearGradient id="lmgH' + (l + 1) + '" x1="0" y1="' + ar + '" x2="0" y2="' + B + '" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="' + c0(l) + '" stop-opacity=".42"/><stop offset="1" stop-color="' + c0(l) + '" stop-opacity=".03"/></linearGradient>').join('') + '</defs>';
@@ -277,17 +329,18 @@ function hist(m){
 }
 
 /* precio en vivo (solo para verlo: la lectura no cambia con esto) */
+const muertos = new Set(); // si una ya no se vende con ese nombre, no se vuelve a pedir junto con las demas
 async function late(){
-  if(document.hidden) return;
-  try {
-    const s = Object.keys(MON).map(k => '"' + k.toUpperCase() + 'USDT"').join(','), j = await RAP.pideJSON('https://data-api.binance.vision/api/v3/ticker/24hr?type=MINI&symbols=' + encodeURIComponent('[' + s + ']'), { limite: 8000 });
-    for(const x of j){ const k = String(x.symbol).replace('USDT', '').toLowerCase(); if(MON[k] && +x.lastPrice > 0) vivo[k] = { p: +x.lastPrice, d: +x.lastPrice / +x.openPrice - 1 }; }
-    pintaPrecio(); if(R) trae24(M().k);
-  } catch(e){}
+  if(document.hidden) return; const B = state.barra.filter(k => !MON[k].v.includes(':')), otras = state.barra.filter(k => MON[k].v.includes(':')), pon = (k, p, a) => { if(p > 0) vivo[k] = { p, d: a > 0 ? p / a - 1 : null }; };
+  const bn = async l => { const j = await RAP.pideJSON(BN + 'ticker/24hr?type=MINI&symbols=' + encodeURIComponent(JSON.stringify(l.map(k => MON[k].v + 'USDT'))), { limite: 8000 }), q = Object.fromEntries(l.map(k => [MON[k].v + 'USDT', k])); for(const x of j) if(q[x.symbol]) pon(q[x.symbol], +x.lastPrice, +x.openPrice); };
+  const una = async k => { const [q, c] = MON[k].v.split(':'); if(q === 'o'){ const x = (await RAP.pideJSON(OK + 'ticker?instId=' + c + '-USDT-SWAP', { limite: 8000 })).data[0]; pon(k, +x.last, +x.open24h); return; } const x = (await RAP.pideJSON(q === 'f' ? GT + 'futures/usdt/tickers?contract=' + c + '_USDT' : GT + 'spot/tickers?currency_pair=' + c + '_USDT', { limite: 8000 }))[0]; pon(k, +x.last, +x.last / (1 + x.change_percentage / 100)); };
+  const vivas = B.filter(k => !muertos.has(k));
+  await Promise.all([vivas.length ? bn(vivas).catch(e => e.status === 400 ? Promise.all(vivas.map(k => bn([k]).catch(x => { if(x.status === 400) muertos.add(k); }))) : 0) : 0, ...otras.map(k => una(k).catch(() => {}))]);
+  pintaPrecio(); if(R && M()) trae24(state.asset);
 }
 let ultima = Date.now(); const renueva = () => { if(!document.hidden && Date.now() - ultima > 5 * 6e4){ ultima = Date.now(); run(); } };
 setInterval(late, 15000); setInterval(renueva, 60000); setInterval(() => { if(!document.hidden && R) cuenta(); }, 1000);
 document.addEventListener('visibilitychange', () => { if(!document.hidden){ late(); renueva(); arranca(); } });
-let rz; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if(R){ hist(M()); arranca(); } }, 150); });
+let rz; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if(R && M()){ hist(M()); arranca(); } }, 150); });
 late(); run();
 })();

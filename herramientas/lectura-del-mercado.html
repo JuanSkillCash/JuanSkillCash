@@ -8,7 +8,7 @@
      Cerrada como el resto de La Guarida (solo dueño y probadores). Usa la base de estilos de Barreras de Coral y de VMC.
      Al cambiar un .js/.css de aqui, actualizar su ?v= (sha1, 8 caracteres). -->
 <meta name="robots" content="noindex">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data:; connect-src 'self' https://skillcash-vigia.juanchodigital86.workers.dev https://skillcash-lectura.juanchodigital86.workers.dev https://nbvgyouzjscwtfukzxok.supabase.co https://data-api.binance.vision; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: https://coin-images.coingecko.com; connect-src 'self' https://skillcash-vigia.juanchodigital86.workers.dev https://skillcash-lectura.juanchodigital86.workers.dev https://nbvgyouzjscwtfukzxok.supabase.co https://data-api.binance.vision https://api.gateio.ws https://www.okx.com; object-src 'none'; base-uri 'self'; form-action 'self'">
 <script src="/assets/js/chismoso.js?v=4afe143a"></script>
 <title>Lectura del Mercado – SkillCash Tools</title>
 <meta name="theme-color" content="#0b1020">
@@ -19,7 +19,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/css/barreras-coral.css?v=c11f60ff">
 <link rel="stylesheet" href="/assets/css/vmc.css?v=5db0f1bf">
-<link rel="stylesheet" href="/assets/css/lectura.css?v=d45a3104">
+<link rel="stylesheet" href="/assets/css/lectura.css?v=b79debff">
 <link rel="stylesheet" href="/assets/css/guarida-nav.css?v=76beea58">
 </head>
 <body>
@@ -35,7 +35,16 @@
   <main class="lm-main">
     <div class="vm-status" id="lmStatus" hidden></div>
     <section class="lm-view" id="lmView" hidden>
-      <div class="lm-mon" id="lmAssets" role="radiogroup" aria-label="Moneda"></div>
+      <div class="lm-barra">
+        <div class="lm-mon" id="lmAssets" role="radiogroup" aria-label="Moneda"></div>
+        <button type="button" class="lm-mas" id="lmMas" aria-expanded="false" aria-controls="lmPop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg><span><b>Buscar cripto</b><small><span id="lmCuantas"></span> para elegir</small></span></button>
+        <div class="lm-pop" id="lmPop" role="dialog" aria-label="Elegir cripto" hidden>
+          <div class="lm-pop-t"><input type="search" id="lmQ" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Buscar cripto por nombre o sigla"><button type="button" class="bc-btn" id="lmPopX">Cerrar</button></div>
+          <div class="lm-tuya"><p id="lmTuyaN"></p><div id="lmTuya"></div></div>
+          <div class="lm-ops" id="lmOps"></div>
+        </div>
+      </div>
+      <div class="vm-card lm-carga" id="lmCarga" role="status" hidden></div>
 
       <div class="vm-card lm-hero">
         <button type="button" class="lm-gz" id="lmGd" data-h="d"></button>
@@ -80,7 +89,8 @@
 </div>
 
 <script src="/assets/js/rapido.js?v=05b34a33"></script>
-<script src="/assets/js/lectura/app.js?v=d79b6702"></script>
+<script src="/assets/js/lectura/monedas.js?v=edc6afca"></script>
+<script src="/assets/js/lectura/app.js?v=8ecbb2d6"></script>
 <script src="/assets/js/guarida-nav.js?v=8375ef95"></script>
 </body>
 </html>
