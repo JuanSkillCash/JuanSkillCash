@@ -113,7 +113,7 @@ function clearDrawing(){
 }
 function draw(){
   if(!result || !bars.length){ clearDrawing(); return; }
-  const n = result.n, line = arr => { const out = []; for(let i = 0; i < n; i++) if(arr[i] != null) out.push({ time: bars[i].time, value: arr[i] }); return out; };
+  const n = result.n, line = arr => { const out = []; for(let i = 0; i < n; i++) if(arr && arr[i] != null) out.push({ time: bars[i].time, value: arr[i] }); return out; };
   sFast.setData(line(result.ema[0])); sSlow.setData(line(result.ema[1])); sTend.setData(line(result.ema[2]));
   // stop: escalones; se corta entre operaciones (punto sin valor) y se pinta amarillo cuando ya protege la entrada
   const st = [], beOf = new Map();
