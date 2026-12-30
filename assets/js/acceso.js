@@ -14,6 +14,7 @@ const RANGOS = [['cria', 'Tiburón Tigre', ''], ['explorador', 'Tiburón Martill
   ['gran_blanco', 'Gran Tiburón Blanco', '$300.000'], ['ballena', 'Tiburón Ballena', '$400.000'], ['alfa', 'Megalodón', '$500.000']];
 const TABLA = { // n = tiburón que la abre · libre = ni siquiera pide cuenta
   'livechart':     { n: -1, t: 'Gráfico Pro', u: '/herramientas/grafico-pro', libre: 1 },
+  'mapa-calor':    { n: -1, t: 'Mapa de Calor', u: '/herramientas/mapa-de-calor', libre: 1 }, // Versión 1 (Corrientes Cruzadas) y Versión 2 (Ecosonda)
   'lectura':       { n: 0, t: 'Lectura del Mercado', u: '/herramientas/lectura-del-mercado' },
   'olfato':        { n: 0,  t: 'Olfato del Cazador', u: '/herramientas/olfato' },
   'panel-guarida': { n: 0,  t: 'Panel de La Guarida', u: '/herramientas/panel-guarida' },

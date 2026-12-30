@@ -1,0 +1,7 @@
+/* Mapa de Calor SkillCash (30-dic-2026): pestañas Versión 1 / Versión 2 (como "Modelo 1 / Modelo 2" de otras plataformas) */
+.mc-vers{display:inline-flex;gap:4px;margin-left:10px;padding:3px;border-radius:10px;background:var(--bc-surface,#141a33);border:1px solid var(--bc-border,#262d3a)}
+.mc-vers a{padding:5px 12px;border-radius:7px;font-size:13px;font-weight:700;color:var(--bc-text-2,#c7cde0);text-decoration:none;white-space:nowrap}
+.mc-vers a:hover{color:#fff}
+.mc-vers a[aria-current="page"]{background:var(--bc-gold,#d9a54a);color:#0b0b10}
+.mc-pill{background:rgb(0 229 160 / .14)!important;color:#2fe6a8!important;border-color:rgb(0 229 160 / .45)!important}
+@media (max-width:640px){.bc-brand{flex-wrap:wrap}.mc-vers{margin-left:0}.mc-vers a{padding:4px 10px;font-size:12px}}

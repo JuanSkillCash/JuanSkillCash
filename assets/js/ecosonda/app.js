@@ -5,7 +5,9 @@
 const $ = s => document.querySelector(s);
 
 /* ------------------------------------------------ candado ------------------------------------------------ */
-if(window.SKCAcceso.entra('ecosonda') !== true) return; // Laboratorio: solo Juan (assets/js/acceso.js)
+// el Mapa de Calor (Versión 2, gratis y sin cuenta) pone data-acceso="mapa-calor"; la Ecosonda sola es del Laboratorio (solo Juan)
+const ACC = document.getElementById('ecApp')?.dataset.acceso || 'ecosonda', LIBRE = !!(window.SKCAcceso.TABLA[ACC] || {}).libre;
+if(window.SKCAcceso.entra(ACC) !== true) return;
 
 /* ------------------------------------------------ constantes ------------------------------------------------ */
 const LW = window.LightweightCharts;
@@ -53,10 +55,11 @@ async function getJSON(url){
 const sbToken = () => window.SKCRapido.sesion(); // el token (si venció, lo renueva una sola ventana): assets/js/rapido.js
 async function servidor(tf){
   const tok = await sbToken();
-  if(!tok){ const e = new Error('sesion'); e.code = 'sin-sesion'; throw e; }
+  if(!tok && !LIBRE){ const e = new Error('sesion'); e.code = 'sin-sesion'; throw e; }
   const ac = new AbortController(), t = setTimeout(() => ac.abort(), 30000);
   try {
-    const r = await fetch(SRV + '/ecosonda', { method: 'POST', signal: ac.signal, cache: 'no-store', headers: { Authorization: 'Bearer ' + tok, 'Content-Type': 'application/json' }, body: JSON.stringify({ tf }) });
+    const h = { 'Content-Type': 'application/json' }; if(tok) h.Authorization = 'Bearer ' + tok; // gratis: sin cuenta, sin token
+    const r = await fetch(SRV + '/ecosonda', { method: 'POST', signal: ac.signal, cache: 'no-store', headers: h, body: JSON.stringify({ tf }) });
     const j = await r.json().catch(() => ({}));
     if(!r.ok || !j.ok){ const e = new Error(j.error || 'http ' + r.status); e.code = j.error || (r.status === 404 ? 'apagada' : 'servidor'); throw e; }
     return j;
@@ -279,7 +282,7 @@ function dibujaPerfil(c, W, H){
 function pintaLeyenda(b){
   if(!b){ leyenda.textContent = ''; return; }
   const ch = (b.close - b.open) / b.open * 100, cl = b.close >= b.open ? 'is-buy' : 'is-sell';
-  leyenda.innerHTML = `<b>BTC</b> <span class="bc-dim">${esc(TFS[state.tf].txt)} · Ecosonda</span> <span class="${cl}">O ${fP(b.open)} H ${fP(b.high)} L ${fP(b.low)} C ${fP(b.close)} ${ch >= 0 ? '+' : ''}${nf2.format(ch)} %</span>`;
+  leyenda.innerHTML = `<b>BTC</b> <span class="bc-dim">${esc(TFS[state.tf].txt)} · ${LIBRE ? 'Versión 2' : 'Ecosonda'}</span> <span class="${cl}">O ${fP(b.open)} H ${fP(b.high)} L ${fP(b.low)} C ${fP(b.close)} ${ch >= 0 ? '+' : ''}${nf2.format(ch)} %</span>`;
 }
 function pintaCabecera(){
   if(!barras.length) return;

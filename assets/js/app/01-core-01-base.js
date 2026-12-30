@@ -1338,6 +1338,7 @@ document.querySelectorAll('[data-open-journal]').forEach(btn => btn.addEventList
 // data-open-X -> [clave en assets/js/acceso.js, direccion]. Las que no estan en su tabla son del Laboratorio (solo Juan).
 Object.entries({
   'livechart': ['livechart', '/herramientas/grafico-pro'],
+  'mapacalor': ['mapa-calor', '/herramientas/mapa-de-calor'],
   'olfato': ['olfato', '/herramientas/olfato'],
   'barreras': ['barreras', '/herramientas/barreras-de-coral'],
   'brujula': ['brujula', '/herramientas/brujula-del-oceano'],

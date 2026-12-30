@@ -6,7 +6,9 @@
 const $ = s => document.querySelector(s);
 
 /* ------------------------------------------------ candado ------------------------------------------------ */
-if(window.SKCAcceso.entra('marea') !== true) return; // Laboratorio: solo Juan (assets/js/acceso.js)
+// la página dice con qué llave abre: el Mapa de Calor (gratis, sin cuenta) pone data-acceso="mapa-calor"; Marea y Corrientes son del Laboratorio (solo Juan)
+const ACC = document.getElementById('mrApp')?.dataset.acceso || 'marea', LIBRE = !!(window.SKCAcceso.TABLA[ACC] || {}).libre;
+if(window.SKCAcceso.entra(ACC) !== true) return;
 
 /* ------------------------------------------------ constantes ------------------------------------------------ */
 const LW = window.LightweightCharts;
@@ -58,10 +60,11 @@ async function getJSON(url, opt){
 const sbToken = () => window.SKCRapido.sesion(); // el token (si venció, lo renueva una sola ventana): assets/js/rapido.js
 async function servidor(body){
   const tok = await sbToken();
-  if(!tok){ const e = new Error('sesion'); e.code = 'sesion'; throw e; }
+  if(!tok && !LIBRE){ const e = new Error('sesion'); e.code = 'sesion'; throw e; }
   const ac = new AbortController(), t = setTimeout(() => ac.abort(), 30000);
   try {
-    const r = await fetch(SRV + '/mapa', { method: 'POST', signal: ac.signal, cache: 'no-store', headers: { Authorization: 'Bearer ' + tok, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    const h = { 'Content-Type': 'application/json' }; if(tok) h.Authorization = 'Bearer ' + tok; // gratis: sin cuenta, sin token
+    const r = await fetch(SRV + '/mapa', { method: 'POST', signal: ac.signal, cache: 'no-store', headers: h, body: JSON.stringify(body) });
     const j = await r.json().catch(() => ({}));
     if(!r.ok || !j.ok){ const e = new Error(j.error || 'http ' + r.status); e.code = j.error || 'servidor'; throw e; }
     return j;
@@ -484,7 +487,7 @@ for(const [id, k] of [['#mrProyectar', 'proyectar'], ['#mrTocados', 'tocados'], 
 $('#mrFull').addEventListener('click', () => { const w = document.querySelector('.zc-mapa-wrap'), on = !w.classList.contains('zc-full'); w.classList.toggle('zc-full', on); document.body.classList.toggle('zc-full-on', on); });
 
 /* capa de posiciones reales: solo se dibuja encima, no entra en nada de lo de arriba */
-if(window.SKCMedido) window.SKCMedido.monta({ chart, series, token: sbToken, precio: precioVivo, activo: () => !!data, disponible: () => true, fecha: t => hhmm(new Date(t)) });
+if(window.SKCMedido) window.SKCMedido.monta({ chart, series, token: LIBRE ? async () => (await sbToken()) || 'libre' : sbToken, precio: precioVivo, activo: () => !!data, disponible: () => true, fecha: t => hhmm(new Date(t)) });
 
 /* ------------------------------------------------ arranque ------------------------------------------------ */
 pintaTfs();
