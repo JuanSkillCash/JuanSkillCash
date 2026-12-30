@@ -2,26 +2,15 @@
    trampas, los textos y las cuentas los manda el servidor de SkillCash con la sesion de quien tiene acceso. La pagina trae las velas, se las
    manda una vez y pinta lo que vuelve. Rediseño del 29-dic-2026 (pedido de Juan): semaforo grande y "regla" de precios a la izquierda, grafico a lo
    ancho con las zonas de color pintadas adelante del precio, y precio en vivo. Lo que se ve ANTES de que cierre la vela es siempre "si cierra asi":
-   la luz de verdad solo la prende el servidor con la vela cerrada. Candado: igual que La Guarida (WIP_UNLOCKED_USER_IDS en assets/js/app/01-core-01-base.js). */
-(function(){
+   la luz de verdad solo la prende el servidor con la vela cerrada. Quién entra: assets/js/acceso.js (Tiburón Mako). */
+(async function(){
 'use strict';
 const LW = window.LightweightCharts, RAP = window.SKCRapido;
 const $ = s => document.querySelector(s);
 
 /* ------------------------------------------------ candado ------------------------------------------------ */
-const UNLOCKED = [
-  'e4309251-6078-4233-aab3-6ab8d6c624e1', // Juan (dueño)
-  '7fc2bf39-44e5-4055-aacb-e9f88bff6adc', // Jeison Velandia - probador
-];
-function sessionUserId(){
-  try { const j = JSON.parse(localStorage.getItem('sb-nbvgyouzjscwtfukzxok-auth-token') || 'null'); return j && j.user && j.user.id || null; }
-  catch(e){ return null; }
-}
-if(!UNLOCKED.includes(sessionUserId())){
-  $('#bcLock').hidden = false;
-  document.body.classList.add('bc-locked');
-  return;
-}
+const PUERTA = window.SKCAcceso.entra('trampas'); // qué tiburón la abre y los días gratis: assets/js/acceso.js (el servidor lo vuelve a revisar)
+if(PUERTA !== true && !(await PUERTA)) return;
 
 /* ------------------------------------------------ constantes ------------------------------------------------ */
 /* La lista sale de activos.js (generado): oro, Nasdaq, S&P 500 y las 100 criptomonedas más grandes. Los índices son contratos que los siguen las 24 horas */
@@ -73,6 +62,7 @@ async function api(path, body){
   const ac = new AbortController(), t = setTimeout(() => ac.abort(), 60000);
   try {
     const r = await fetch(SRV_BASE + path, { method: 'POST', signal: ac.signal, cache: 'no-store', headers: { Authorization: 'Bearer ' + tok, 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) });
+    if(r.status === 403) window.SKCAcceso.cierra('trampas');
     if(r.status === 401 || r.status === 403){ const e = new Error('sesion'); e.code = 'sesion'; throw e; }
     if(r.status === 409){ const e = new Error('faltan'); e.code = 'faltan'; throw e; }
     if(!r.ok) throw new Error('HTTP ' + r.status);

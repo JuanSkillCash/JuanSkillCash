@@ -1,13 +1,11 @@
 /* COMPARACIÓN DE INDICADORES - PAGINA (26-dic-2026, pedido de Juan: "si están en el Laboratorio es para que se prueben"). Laboratorio de La Guarida, caja
    Indicadores. Solo DIBUJA: las cuentas de mentira, las operaciones, la prueba con el pasado y los textos los manda el servidor de SkillCash con la
    sesion de quien tiene acceso. Lo vivo y lo del pasado van en pestañas aparte y nunca se mezclan.
-   Candado: igual que La Guarida (solo dueño y probadores; WIP_UNLOCKED_USER_IDS en assets/js/app/01-core-01-base.js). */
+   Laboratorio: solo entra Juan (assets/js/acceso.js). */
 (function(){
 'use strict';
 const LW = window.LightweightCharts, RAP = window.SKCRapido, $ = s => document.querySelector(s);
-const UNLOCKED = ['e4309251-6078-4233-aab3-6ab8d6c624e1', '7fc2bf39-44e5-4055-aacb-e9f88bff6adc'];
-let uid = null; try { const j = JSON.parse(localStorage.getItem('sb-nbvgyouzjscwtfukzxok-auth-token') || 'null'); uid = j && j.user && j.user.id; } catch(e){}
-if(!UNLOCKED.includes(uid)){ $('#bcLock').hidden = false; document.body.classList.add('bc-locked'); return; }
+if(window.SKCAcceso.entra('comparacion') !== true) return; // Laboratorio: solo Juan (assets/js/acceso.js)
 
 /* ------------------------------------------------ estado y formato ------------------------------------------------ */
 const STORE = 'skc-comparacion-v1', MEM = 'comparacion-v1', TABS = ['vivo', 'pasado', 'como'];

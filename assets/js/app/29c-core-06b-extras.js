@@ -242,13 +242,8 @@ function updateBitunixPillStatus(status){
 // pasar por user_exchange_connections/user_exchange_volume, para que el robot nunca la toque.
 const OWNER_USER_ID = 'e4309251-6078-4233-aab3-6ab8d6c624e1';
 
-// "conejillos de indias": UIDs de Bitunix de probadores a los que Juan les da Alfa/conectado
-// sin pasar por user_exchange_connections.status ni por user_exchange_volume (el robot horario
-// de update-bitunix-rank.yml pisa esa tabla con el volumen real cada hora, asi que un grant
-// hecho solo por SQL se perderia en la siguiente corrida - por eso el bypass va aqui, igual que
-// el de OWNER_USER_ID arriba, pero comparando el UID en vez del user_id porque no necesitamos
-// saber su UUID de Supabase para activarlo). Agregar/quitar UIDs aqui a mano cuando haga falta.
-const TESTER_BITUNIX_UIDS = ['925977920']; // Jeison Velandia - probador de Rango de Manada
+// el probador tambien se muestra siempre conectado y Megalodon, por su cuenta del sitio: SKCAcceso.PROBADORES (assets/js/acceso.js)
+const skcEsProbador = () => !!currentUser && SKCAcceso.PROBADORES.includes(currentUser.id);
 
 async function loadBitunixStatus(){
   if(!currentUser){ if(!skcSesionEnDuda()) updateBitunixPillStatus(null); return; }
@@ -277,7 +272,7 @@ async function loadBitunixStatus(){
     if(!(tg && tg.linked_at)) bitunixNotifyTelegramInput.checked = false;
     return;
   }
-  if(TESTER_BITUNIX_UIDS.includes(data.uid)){
+  if(skcEsProbador()){
     updateBitunixPillStatus('connected');
     document.getElementById('bitunixConnectedUid').textContent = data.uid;
     bitunixShowState('connected');
@@ -334,13 +329,18 @@ function bitunixApiShowMsg(el, text, isError){
 
 async function loadBitunixApiSyncStatus(){
   if(!currentUser) return;
+  // la clave personal todavia es solo para Juan (el servidor no se la recibe a nadie mas): a los demas no se les pide algo que va a fallar. Sus operaciones
+  // cerradas llegan solas a la Bitacora cada noche con su UID
+  const conClave = SKCAcceso.esDueno();
+  bitunixApiNotConnected.style.display = conClave ? '' : 'none'; bitunixApiNotConnected.previousElementSibling.style.display = conClave ? '' : 'none';
   try{
     const { data, error } = await sbClient.from('trade_journal_sync')
       .select('status,api_key_hint').eq('user_id', currentUser.id).eq('exchange', 'bitunix').maybeSingle();
     if(error){ console.warn('no se pudo revisar el estado de la lectura de operaciones', error); return; }
     bitunixApiSyncStatus = data ? data.status : 'disconnected';
     const isConnected = bitunixApiSyncStatus === 'connected';
-    bitunixApiNotConnected.style.display = isConnected ? 'none' : 'block';
+    bitunixApiNotConnected.style.display = isConnected || !conClave ? 'none' : 'block';
+    if(isConnected) bitunixApiNotConnected.previousElementSibling.style.display = '';
     bitunixApiConnectedEl.style.display = isConnected ? 'block' : 'none';
     document.getElementById('bitunixApiConnectedHint').textContent = (isConnected && data.api_key_hint) ? (' · clave ' + data.api_key_hint) : '';
   } catch(err){
@@ -499,10 +499,15 @@ wireTradePicker('profitTradePickBtn', 'profitTradePickDropdown', true, fillProfi
 
 bitunixSubmitBtn.addEventListener('click', async () => {
   if(!currentUser) return;
-  const uid = bitunixUidInput.value.trim();
+  const uid = bitunixUidInput.value.replace(/[\s#]|^uid:?/gi, '').replace(/^0+/, '');
   bitunixErrorEl.style.display = 'none';
   if(!uid){
     bitunixErrorEl.textContent = 'Escribe tu UID de Bitunix.';
+    bitunixErrorEl.style.display = 'block';
+    return;
+  }
+  if(!/^[1-9]\d{4,19}$/.test(uid)){
+    bitunixErrorEl.textContent = 'El UID de Bitunix es solo números. Cópialo tal cual de tu perfil en Bitunix.';
     bitunixErrorEl.style.display = 'block';
     return;
   }
@@ -635,7 +640,7 @@ async function loadRankStatus(){
   if(error){ console.warn('no se pudo revisar el estado de Bitunix para el rango', error); skcReintenta('rango', loadRankStatus); return; }
   skcIntentos.rango = 0;
   showBox(true);
-  if(data && TESTER_BITUNIX_UIDS.includes(data.uid)){
+  if(data && skcEsProbador()){
     updateBitunixPillStatus('connected');
     rankConnectBitunixBtn.style.display = 'none';
     rankStatusText.textContent = `✅ Bitunix conectado (UID ${data.uid}) — Megalodón (cuenta de prueba).`;

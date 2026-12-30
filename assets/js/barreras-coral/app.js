@@ -2,27 +2,15 @@
    la lista y cualquier temporalidad: sin operaciones, sin entradas/stop/cierres y sin resultados. El calculo lo hace el
    servidor de SkillCash con la sesion de quien tiene acceso; esta pagina trae las velas, manda las cerradas y solo
    dibuja las zonas que vuelven, con nombres sencillos (Piso / Techo) y una explicacion para quien no sabe de trading.
-   Candado: igual que La Guarida (solo dueño y probadores; WIP_UNLOCKED_USER_IDS en assets/js/app/01-core-01-base.js). */
-(function(){
+   Quién entra: assets/js/acceso.js (Tiburón Toro). */
+(async function(){
 'use strict';
 const LW = window.LightweightCharts, D = window.GPDatos;
 const $ = s => document.querySelector(s);
 
 /* ------------------------------------------------ candado ------------------------------------------------ */
-const UNLOCKED = [
-  'e4309251-6078-4233-aab3-6ab8d6c624e1', // Juan (dueño)
-  '7fc2bf39-44e5-4055-aacb-e9f88bff6adc', // Jeison Velandia - probador
-];
-const SB_LS = 'sb-nbvgyouzjscwtfukzxok-auth-token';
-function sessionUserId(){
-  try { const j = JSON.parse(localStorage.getItem(SB_LS) || 'null'); return j && j.user && j.user.id || null; }
-  catch(e){ return null; }
-}
-if(!UNLOCKED.includes(sessionUserId())){
-  $('#bcLock').hidden = false;
-  document.body.classList.add('bc-locked');
-  return;
-}
+const PUERTA = window.SKCAcceso.entra('barreras'); // qué tiburón la abre y los días gratis: assets/js/acceso.js (el servidor lo vuelve a revisar)
+if(PUERTA !== true && !(await PUERTA)) return;
 if(!LW || !D){ $('#bcStatus').hidden = false; $('#bcStatus').textContent = 'No se pudo cargar la herramienta. Recarga la página.'; return; }
 
 /* ------------------------------------------------ constantes ------------------------------------------------ */
@@ -112,6 +100,7 @@ async function api(path, body, ms){
   const ac = new AbortController(), t = setTimeout(() => ac.abort(), ms || 30000);
   try {
     const r = await fetch(SRV_BASE + path, Object.assign({ signal: ac.signal, cache: 'no-store' }, o));
+    if(r.status === 403) window.SKCAcceso.cierra('barreras');
     if(r.status === 401 || r.status === 403){ const e = new Error('sesion'); e.code = 'sesion'; throw e; }
     if(!r.ok) throw new Error('HTTP ' + r.status);
     return await r.json();

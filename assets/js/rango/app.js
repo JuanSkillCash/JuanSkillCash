@@ -1,16 +1,14 @@
-/* RANGO ESPERADO - PAGINA (23-dic-2026, TERMINADA). La Guarida, tiburon Tigre. Dice entre que precios lo
+/* RANGO ESPERADO - PAGINA (23-dic-2026, TERMINADA). La Guarida, tiburon Martillo. Dice entre que precios lo
    normal es que se quede el precio en un plazo, y que tan probable es que toque un precio que escribas. NO dice si sube o baja.
    Solo DIBUJA: el rango, las probabilidades y los resultados los calcula el servidor de SkillCash cada hora.
-   Candado: igual que La Guarida (solo dueño y probadores; WIP_UNLOCKED_USER_IDS en assets/js/app/01-core-01-base.js). */
-(function(){
+   Quién entra: assets/js/acceso.js (Tiburón Martillo). */
+(async function(){
 'use strict';
 const LW = window.LightweightCharts, RAP = window.SKCRapido, $ = s => document.querySelector(s);
 
 /* ------------------------------------------------ candado ------------------------------------------------ */
-const UNLOCKED = ['e4309251-6078-4233-aab3-6ab8d6c624e1', '7fc2bf39-44e5-4055-aacb-e9f88bff6adc'];
-function bloquea(){ $('#raLock').hidden = false; document.body.classList.add('bc-locked'); RAP.listo(); }
-let uid = null; try { const j = JSON.parse(localStorage.getItem('sb-nbvgyouzjscwtfukzxok-auth-token') || 'null'); uid = j && j.user && j.user.id; } catch(e){}
-if(!UNLOCKED.includes(uid)){ bloquea(); return; }
+const PUERTA = window.SKCAcceso.entra('rango'); // qué tiburón la abre y los días gratis: assets/js/acceso.js (el servidor lo vuelve a revisar)
+if(PUERTA !== true && !(await PUERTA)) return;
 
 /* ------------------------------------------------ constantes y estado ------------------------------------------------ */
 const HORA = 36e5, SRV = 'https://skillcash-rango.juanchodigital86.workers.dev';
@@ -63,7 +61,7 @@ async function pide(m = st.m){
     if(!j || !j.ok || !j.foto) throw new Error('servidor');
     if(!j.corto && todo[m] && fresco(todo[m].corto)) j.corto = todo[m].corto; pidioCorto = Date.now(); todo[m] = j; deAntes[m] = 0; RAP.recuerda('rango', m, { ...j, corto: null }); if(m === st.m){ fallas = 0; pinta(); }
   } catch(e){
-    if(e.status === 403){ RAP.olvida('rango'); bloquea(); return; }
+    if(e.status === 403){ RAP.olvida('rango'); window.SKCAcceso.cierra('rango'); return; } // se acabaron los días gratis o cambió su tiburón
     if(m !== st.m) return; // ya esta mirando otra moneda
     fallas++;
     if(e.status === 401) avisa('Tu sesión se venció. Abre la página principal, entra de nuevo y vuelve aquí.', true);

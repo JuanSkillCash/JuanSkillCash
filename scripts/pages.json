@@ -490,8 +490,7 @@
   "route": "herramientas/rangos",
   "bundle": "rangos",
   "title": "La Guarida – SkillCash Tools",
-  "description": "La Guarida: sube de rango con tu volumen de trading y desbloquea herramientas como la Bitácora y el Gráfico en Vivo.",
-  "sitemap": false
+  "description": "La Guarida: herramientas de trading que se abren con tu tiburón. Gráfico Pro y Lectura del Mercado son gratis, y los primeros 3 días de cada mes se abren más para todos."
  },
  {
   "route": "herramientas/progreso",

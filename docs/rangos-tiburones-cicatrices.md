@@ -27,7 +27,7 @@ cambió el estilo de la piel en el Megalodón y Juan lo rechazó.
 
 ## De dónde sale cada dato (nada inventado)
 - Rango/progreso: `user_exchange_volume` (mes en curso; se reinicia el día 1). Dueño y
-  `TESTER_BITUNIX_UIDS` = Megalodón.
+  `SKCAcceso.PROBADORES` (`assets/js/acceso.js`, por cuenta del sitio) = Megalodón.
 - Racha: filas `daily_visit` del ledger `user_colmillos_events` + `streak_shield`.
 - **Salvavidas**: si AYER falta y ANTEAYER está, ofrece tapar ayer por 150 Sharkoins
   (fila `streak_shield`, `period_key` = la fecha tapada, amount -150; el trigger de saldo

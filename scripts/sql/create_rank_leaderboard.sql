@@ -11,8 +11,7 @@
 --
 -- OJO, si cambian las reglas en la pagina hay que cambiarlas AQUI TAMBIEN:
 --   - niveles de cada cicatriz = SKC_SCARS en assets/js/app/29d-core-06c-progreso.js (55 en total)
---   - el dueño y los probadores son Megalodon fijo = OWNER_USER_ID / TESTER_BITUNIX_UIDS
---     en assets/js/app/29c-core-06b-extras.js
+--   - el dueño y el probador (Megalodon fijo, assets/js/acceso.js) no salen en la clasificacion
 --
 -- Nombre a mostrar: username elegido -> nombre de Google -> "Tiburón anónimo" (NO se
 -- usa el pedazo del correo antes de la @, para no exponerlo).
@@ -55,8 +54,8 @@ begin
   return query
   with players as (
     select distinct e.user_id from user_colmillos_events e where e.event_type = 'daily_visit'
-      -- dic-2026 (Juan): solo usuarios REALES. Fuera el dueño y el probador (WIP_UNLOCKED_USER_IDS
-      -- en assets/js/app/01-core-01-base.js). Si se agrega otro probador, sumarlo aqui tambien.
+      -- dic-2026 (Juan): solo usuarios REALES. Fuera el dueño y el probador (DUENO y PROBADORES
+      -- en assets/js/acceso.js). Si se agrega otro probador, sumarlo aqui tambien.
       and e.user_id not in ('e4309251-6078-4233-aab3-6ab8d6c624e1'::uuid, '7fc2bf39-44e5-4055-aacb-e9f88bff6adc'::uuid)
   ),
   days as (  -- dias visitados + dias tapados con salvavidas (igual que la pagina)
@@ -109,8 +108,6 @@ begin
                nullif(u.raw_user_meta_data->>'name', ''), 'Tiburón anónimo') as uname,
       case
         when p.user_id = 'e4309251-6078-4233-aab3-6ab8d6c624e1'::uuid then 'alfa'
-        when exists (select 1 from user_exchange_connections c where c.user_id = p.user_id
-                     and c.exchange = 'bitunix' and c.uid in ('925977920')) then 'alfa'
         else coalesce((select v.current_rank from user_exchange_volume v
                        where v.user_id = p.user_id and v.month = v_month), 'sin_rango')
       end as rk,

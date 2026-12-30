@@ -1,18 +1,12 @@
 /* Zonas de Carnada - PAGINA (dic-2026). Solo DIBUJA: el mapa lo calcula el servidor de SkillCash con la sesion de
    quien tiene acceso. Esta pagina trae lo que el servidor no puede pedir, se lo manda y pinta lo que vuelve.
-   Candado igual que La Guarida (WIP_UNLOCKED_USER_IDS). */
+   Laboratorio: solo entra Juan (assets/js/acceso.js). */
 (function(){
 'use strict';
 const $ = s => document.querySelector(s);
 
 /* ------------------------------------------------ candado ------------------------------------------------ */
-const UNLOCKED = [
-  'e4309251-6078-4233-aab3-6ab8d6c624e1', // Juan (dueño)
-  '7fc2bf39-44e5-4055-aacb-e9f88bff6adc', // Jeison Velandia - probador
-];
-const SB_LS = 'sb-nbvgyouzjscwtfukzxok-auth-token';
-function sessionUserId(){ try { const j = JSON.parse(localStorage.getItem(SB_LS) || 'null'); return j && j.user && j.user.id || null; } catch(e){ return null; } }
-if(!UNLOCKED.includes(sessionUserId())){ $('#zcLock').hidden = false; $('#zcApp').classList.add('bc-locked'); return; }
+if(window.SKCAcceso.entra('carnada') !== true) return; // Laboratorio: solo Juan (assets/js/acceso.js)
 
 /* ------------------------------------------------ constantes ------------------------------------------------ */
 const LW = window.LightweightCharts;
