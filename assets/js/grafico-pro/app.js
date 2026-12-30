@@ -111,7 +111,7 @@ const DEFAULT_STATE = {
   favTfs: ['1m', '5m', '15m', '1h', '4h', '1d'],
 };
 let state;
-try { window.__gpNueva = !EMBED && !VISITA && localStorage.getItem(STORE) === null && localStorage.getItem('skc-gp-guia') === null; } catch(e){} // primera visita: guia.js
+try { window.__gpNueva = !EMBED && !VISITA && (localStorage.getItem(STORE) === null || localStorage.getItem('skc-gp-guia-espera')) && localStorage.getItem('skc-gp-guia') === null; } catch(e){} // primera visita: guia.js
 try { state = Object.assign({}, DEFAULT_STATE, JSON.parse(localStorage.getItem(STORE) || '{}')); } catch(e){ state = { ...DEFAULT_STATE }; }
 if(VISITA){ delete state.multi; state.compare = []; state.indicators = []; state.opsOn = false; }
 if(PANEL > 1){ const slot = readJSON(slotKey(PANEL)); PANEL_KEYS.forEach(k => { if(slot[k] !== undefined) state[k] = slot[k]; }); }

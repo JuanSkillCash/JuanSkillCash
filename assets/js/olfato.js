@@ -1634,50 +1634,8 @@ setInterval(() => {
 }, 30e3);
 document.addEventListener('visibilitychange', () => { if(!document.hidden && !state.busy) cycle(); });
 
-/* ------------------------------------ recorrido de bienvenida ------------------------------------
-   5-6 pasos la primera vez (se guarda en el navegador); se puede repetir desde "¿Cómo se lee?". */
-const LS_TOUR = 'skc-olfato-recorrido-v1';
-const TOUR = [
-  ['#ofRead', '🦈 La lectura del cazador', 'Aquí te resumo en palabras cómo está el mercado ahora mismo. Si solo tienes 10 segundos, lee esto.'],
-  ['.of-pulse', '🌡️ La temperatura', 'El RSI promedio de tus activos: <b class="z-ob">rojo</b> = caliente (subieron mucho), <b class="z-os">verde</b> = frío (cayeron mucho). Toca una temporalidad para cambiarla.'],
-  ['#ofCoinsBtn', '🎯 ¿Qué quieres olfatear?', 'Elige el grupo: las criptos más grandes, acciones, índices, oro… o arma tu propia lista con “Elegir a mano”.'],
-  ['#ofBoard', '📡 El radar', 'Cada columna es una temporalidad y muestra solo las monedas en zona extrema. <b>Toca una tarjeta</b> para ver su detalle, probar una regla con el pasado o crearle una alerta.'],
-  ['#ofMore', '🔎 Análisis a fondo', 'Cuando quieras más: el historial de la temperatura, las narrativas (memes, IA, RWA…), la memoria del tiburón y la bitácora de cruces.'],
-  ['#ofAlertsBtn', '🔔 Tus alertas', 'Aquí ves todas las alertas que creaste. Te aviso mientras esta página esté abierta, aunque estés en otra pestaña.'],
-];
-let tourI = -1;
-function tourPlace(){
-  if(tourI < 0) return;
-  const el = document.querySelector(TOUR[tourI][0]), hole = $('ofTourHole'), tip = $('ofTourTip'); if(!el) return;
-  const r = el.getBoundingClientRect(), vw = innerWidth, vh = innerHeight, pad = 6;
-  const top = Math.max(8, r.top - pad), bot = Math.min(vh - 8, r.bottom + pad);
-  Object.assign(hole.style, { left: Math.max(6, r.left - pad) + 'px', top: top + 'px', width: Math.min(vw - 12, r.width + pad * 2) + 'px', height: Math.max(0, bot - top) + 'px' });
-  const th = tip.offsetHeight, tw = tip.offsetWidth;
-  let y = bot + 12 + th < vh ? bot + 12 : top - 12 - th > 0 ? top - 12 - th : vh - th - 12;
-  tip.style.top = Math.max(8, y) + 'px';
-  tip.style.left = Math.max(8, Math.min(vw - tw - 8, r.left + r.width / 2 - tw / 2)) + 'px';
-}
-function tourShow(i){
-  if(i < 0 || i >= TOUR.length){ tourEnd(); return; }
-  tourI = i; const [sel, t, txt] = TOUR[i], el = document.querySelector(sel);
-  if(!el){ tourShow(i + 1); return; }
-  $('ofTour').hidden = false;
-  $('ofTourTip').innerHTML = '<small>' + (i + 1) + ' de ' + TOUR.length + '</small><h3>' + t + '</h3><p>' + txt + '</p>' +
-    '<div class="of-tour-b"><button class="of-link" data-tour="skip">Saltar</button><span class="of-grow"></span>' + (i ? '<button class="of-link" data-tour="prev">← Atrás</button>' : '') +
-    '<button class="of-primary" data-tour="next">' + (i === TOUR.length - 1 ? '¡Listo!' : 'Siguiente →') + '</button></div>';
-  const r = el.getBoundingClientRect();
-  if(r.top < 70 || r.bottom > innerHeight - 40) el.scrollIntoView({ block: r.height > innerHeight * 0.6 ? 'start' : 'center' });
-  tourPlace(); setTimeout(tourPlace, 120); setTimeout(tourPlace, 450);
-  $('ofTourTip').querySelector('[data-tour="next"]').focus({ preventScroll: true });
-}
-function tourEnd(){ tourI = -1; $('ofTour').hidden = true; try { localStorage.setItem(LS_TOUR, '1'); } catch(e){} }
-$('ofTourTip').addEventListener('click', e => { const b = e.target.closest('[data-tour]'); if(!b) return; const k = b.dataset.tour; if(k === 'skip') tourEnd(); else tourShow(tourI + (k === 'next' ? 1 : -1)); });
-$('ofTour').addEventListener('click', e => { if(e.target === $('ofTour') || e.target === $('ofTourHole')) tourShow(tourI + 1); });
-document.addEventListener('keydown', e => { if(tourI < 0) return; if(e.key === 'Escape'){ e.stopImmediatePropagation(); tourEnd(); } else if(e.key === 'ArrowRight') tourShow(tourI + 1); else if(e.key === 'ArrowLeft' && tourI) tourShow(tourI - 1); }, true);
-addEventListener('resize', tourPlace); addEventListener('scroll', tourPlace, { passive: true });
-$('ofTourAgain').addEventListener('click', () => { $('ofHelp').hidden = true; $('ofHelpBtn').setAttribute('aria-expanded', 'false'); scrollTo(0, 0); tourShow(0); });
-let tourSeen = false; try { tourSeen = !!localStorage.getItem(LS_TOUR); } catch(e){ tourSeen = true; }
-if(!tourSeen && !window.__olfatoNoTour) setTimeout(() => { if(state.drawer || !$('ofModalBg').hidden || !$('ofShareBg').hidden) return; tourShow(0); }, 1500);
+/* recorrido de bienvenida: está en guarida-guia.js, con el de las demás herramientas; se repite desde "¿Cómo se lee?" */
+$('ofTourAgain').addEventListener('click', () => { $('ofHelp').hidden = true; $('ofHelpBtn').setAttribute('aria-expanded', 'false'); scrollTo(0, 0); window.SKCGuia?.abre('olfato'); });
 
 /* ------------------------------------------- arranque ------------------------------------------- */
 loadCache();

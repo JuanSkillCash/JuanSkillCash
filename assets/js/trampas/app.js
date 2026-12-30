@@ -393,8 +393,9 @@ function crearOverlay(){
           if(b == null){ const q = c.createLinearGradient(0, ya, 0, yb); q.addColorStop(0, 'rgba(' + RGB[g] + ',' + (on ? .42 : .2) + ')'); q.addColorStop(1, 'rgba(' + RGB[g] + ',' + (on ? .2 : .06) + ')'); c.fillStyle = q; } else c.fillStyle = 'rgba(' + RGB[g] + ',' + (on ? .42 : .2) + ')';
           c.fillRect(xf, top, w, hh); c.fillStyle = LUZ[g]; c.fillRect(xf, top, 3, hh);
           if(hh >= 15 && w >= 62){
-            const k = (diez(result.luces[g].de100) || '<1') + ' de 10', larga = result.textos.luces[g][1] + ' · ' + k; c.font = '600 12px "Space Grotesk",sans-serif'; c.textAlign = 'left'; c.textBaseline = 'middle'; c.fillStyle = CLARO[g];
-            c.fillText(c.measureText(larga).width + 18 < w ? larga : k, xf + 10, b == null ? (d > 0 ? Math.max(12, ya - Math.min(hh / 2, 26)) : Math.min(M.height - 12, ya + Math.min(hh / 2, 26))) : top + hh / 2 + .5);
+            const k = (diez(result.luces[g].de100) || '<1') + ' de 10', nom = result.textos.luces[g][1], larga = nom + ' · ' + k; c.font = '600 12px "Space Grotesk",sans-serif'; c.textAlign = 'left'; c.textBaseline = 'middle'; c.fillStyle = CLARO[g];
+            const cabe = x => c.measureText(x).width + 18 < w, son = k + ' son trampa', dos = !cabe(larga) && cabe(nom) && cabe(son) && hh >= 36, yt = b == null ? (d > 0 ? Math.max(dos ? 20 : 12, ya - Math.min(hh / 2, 26)) : Math.min(M.height - (dos ? 20 : 12), ya + Math.min(hh / 2, 26))) : top + hh / 2 + .5;
+            if(dos){ c.fillText(nom, xf + 10, yt - 8); c.fillText(son, xf + 10, yt + 8); } else c.fillText(cabe(larga) ? larga : k, xf + 10, yt); // el nombre largo va en dos renglones
           }
         });
       }

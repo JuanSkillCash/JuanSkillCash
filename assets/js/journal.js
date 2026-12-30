@@ -481,6 +481,7 @@ function renderShell(){
       </div>
       <div class="jr-head-actions">
         ${S.sync && S.sync.status !== 'disconnected' ? `<button type="button" class="jr-btn" data-act="sync" ${S.syncing ? 'disabled' : ''}>${S.syncing ? 'Sincronizando…' : '↻ Sincronizar'}</button>` : ''}
+        <button type="button" class="jr-btn" data-act="guia">¿Cómo se usa?</button>
         <button type="button" class="jr-btn" data-act="csv">Exportar CSV</button>
         <button type="button" class="jr-btn jr-btn-primary" data-act="new">+ Nueva operación</button>
       </div>
@@ -962,6 +963,7 @@ function bindEvents(){
     if(el.dataset.delcap){ await sbClient.from('trade_journal_capital').delete().eq('user_id', currentUser.id).eq('month', el.dataset.delcap); return reload(); }
     const act = el.dataset.act;
     if(act === 'new') return openTradeForm(null);
+    if(act === 'guia') return guia().then(() => SKCGuia.abre('bitacora')).catch(() => {});
     if(act === 'csv') return exportCsv();
     if(act === 'clear'){ S.f = { preset: S.f.preset, from: S.f.from, to: S.f.to, symbols: [], side: 'all', result: 'all', source: 'all', tag: 'all', setup: 'all', q: '' }; return renderShell(); }
     if(act === 'ms'){ const pop = el.parentElement.querySelector('.jr-ms-pop'); pop.style.display = pop.style.display === 'none' ? 'block' : 'none'; return; }
@@ -1036,6 +1038,9 @@ function toggleHelp(btn){
   pop.style.top = (spaceBelow > ph + 16 ? r.bottom + 8 : r.top - ph - 8) + 'px';
 }
 
+// recorrido de "cómo se usa" (el mismo de las demás herramientas de La Guarida): sale solo la primera vez
+const guia = () => loadScriptOnce('/assets/js/guarida-guia.js?v=1ceaeb8c'); // ?v= lo pone build_pages.py
+
 /* ======================= abrir / cerrar la vista ======================= */
 const view = () => $('journalPageView');
 window.openJournalPage = async function(){
@@ -1057,6 +1062,7 @@ window.openJournalPage = async function(){
   bindEvents();
   S.loaded = false; renderShell();
   await loadAll(); renderShell();
+  guia().then(() => SKCGuia.inicia('bitacora')).catch(() => {});
   // sincronizacion automatica si hay cuenta conectada y pasaron mas de 15 minutos
   if(S.sync && S.sync.status === 'connected' && (!S.sync.last_sync_at || Date.now() - new Date(S.sync.last_sync_at) > 15 * 60000)) callSync('sync');
 };
