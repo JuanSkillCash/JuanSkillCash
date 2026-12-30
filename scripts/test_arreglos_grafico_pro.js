@@ -122,7 +122,7 @@ const PARTES = {
   },
   /* ---- pasar a otra herramienta desde la barra (guarida-nav.js) ---- */
   async herramientas(b){
-    const uid = /UNLOCKED = \['([^']+)'/.exec(fs.readFileSync(path.join(__dirname, '../assets/js/guarida-nav.js'), 'utf8'))[1];
+    const uid = /DUENO = '([^']+)'/.exec(fs.readFileSync(path.join(__dirname, '../assets/js/acceso.js'), 'utf8'))[1];
     const con = async o => { const c = await b.newContext(Object.assign({ viewport: { width: 1400, height: 860 } }, o)); await c.addInitScript(u => localStorage.setItem('sb-nbvgyouzjscwtfukzxok-auth-token', JSON.stringify({ user: { id: u } })), uid);
       await c.addInitScript(() => localStorage.setItem('skc-gp-guia', '1')); await c.route(/^https?:\/\/(?!localhost|127\.0\.0\.1)/, r => r.request().url().includes('/klines') ? r.fulfill({ headers: J, body: JSON.stringify(klines(r.request().url())) }) : r.abort()); await c.routeWebSocket(/.*/, () => {}); return abre(b, { ctx: c, q: '?s=BINANCE:BTCUSDT&tf=1h' }); };
     const cabe = p => p.evaluate(() => { const r = document.querySelector('#gnPop').getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth + 1 && r.top >= 0 && r.bottom <= innerHeight + 1 && r.height > 200; }), abierto = p => p.evaluate(() => !document.querySelector('#gnPop').hidden);

@@ -62,11 +62,8 @@ editar el sitemap a mano). Quitan las demás categorías, ventanas y módulos. N
 La home (`/`) sigue siendo la página completa (index.html / 404.html). Mi Arrecife
 (`herramientas/portafolio.html`, paquete `'full': True`) tiene dirección propia pero ES la página
 completa: sus widgets son pedazos reales de todas las demás herramientas. La Guarida
-(`herramientas/rangos.html`) es liviana. Está CERRADA: solo entran `WIP_UNLOCKED_USER_IDS`
-('rangos' en `WIP_OWNER_ONLY_CATEGORIES`; se abrió para todos unos días de dic-2026 y Juan pidió
-volver a cerrarla). Sus herramientas además tienen la clave `'guarida-herramientas'` (ver
-`guaridaToolAllowed` en `01-core-01-base.js`). Las 8 tarjetas de adentro tienen un ícono genérico
-provisional (`.guarida-ph`) — Juan NO quiere fotos de tiburones ahí; luego se harán tarjetas propias.
+(`herramientas/rangos.html`) es liviana. Está ABIERTA desde el 30-dic-2026: quién entra a cada herramienta lo decide
+`assets/js/acceso.js` (ver "Quién entra a La Guarida"). Juan NO quiere fotos de tiburones en sus tarjetas.
 Una herramienta nueva: agregarla a su paquete en `BUNDLES` y su ruta a `pages.json`. Declaran
 `window.SKC_PAGE`; cualquier navegación a algo que no tienen se vuelve una carga de página real
 hacia su URL (`skcPageHas`/`skcGoTo` en `01-core-01-base.js`). Se guardan como `ruta.html` (no
@@ -254,11 +251,8 @@ Juan aprobó tras varias vueltas; NO rediseñarlas sin que lo pida. Cómo están
   el acento en los demás temas) — nunca un azul fijo, sin resplandores de neón.
 - **Títulos/íconos** usan unidades `cqi` (tamaño según el ancho de CADA tarjeta) para que en
   laptops angostas los nombres largos no se monten sobre la ilustración.
-- **La Guarida** (cerrada, `.wip-locked`): NO se apaga toda la tarjeta y NO lleva pastilla/etiqueta
-  (Juan pidió quitarla). El estado se comunica solo con el botón: para el visitante
-  `.arr-btn-off` ("🚧 En construcción", borde dorado como los botones de las herramientas de
-  adentro); para dueño/probadores `.arr-btn-on` ("Acceder →"). El reverso dice "EN CONSTRUCCIÓN".
-  El bloqueo real es del JS (`showCategoryDetail`), no del CSS.
+- **La Guarida** (abierta desde el 30-dic-2026): botón "Acceder →" para todos y NO lleva pastilla/etiqueta
+  (Juan pidió quitarla). Los candados van adentro, en cada herramienta.
 - **Reverso** (`.cat-flip-back`, al tocar el botoncito redondo de girar — Juan pidió conservar
   SIEMPRE esa interacción, arriba a la derecha): mismo estilo del frente, con la misma foto muy
   tenue (`--back-foto`), lista con checks (2 columnas en las medianas/grande, 1 columna compacta
@@ -447,8 +441,7 @@ mover el mouse sobre una tarjeta (no `"none"`).
   activo Y lo del mercado, cada parte con su título: "la idea es ver los dos") / el activo (con Todas, Medios, Redes) / Mercado. Medios (prensa) y Redes (canales públicos de Telegram y el oficial del proyecto, sin verificar) nunca se mezclan sin su etiqueta, y siempre se puede "Ver original".
   Se revisa cada minuto solo con el panel a la vista. X cobra por leer: va un botón que abre su búsqueda en vivo. Servidor: `workers/rss-news/moneda.js` (ver su README). Pruebas:
   `scripts/test_noticias_grafico_pro.js`. Con un botón más, la barra se aprieta entre 721 y 1340 px: medirla al sumar otro.
-- **Lo que faltaba para abrirlo (29-dic-2026, pedido de Juan; publicado, pero SIGUE CERRADO: "todavía no lo abramos al público")**. Para abrirlo cuando él lo diga: quitar el candado de su
-  tarjeta en La Guarida (`WIP_*`), quitar `noindex` de `grafico-pro.html` y sumarla al sitemap (`scripts/pages.json`). La vista previa del enlace (`og-grafico-pro.jpg`) ya está. Lo nuevo:
+- **ABIERTO al público desde el 30-dic-2026 (pedido de Juan), gratis y hasta sin cuenta**: sin `noindex` y en el sitemap (`A_MANO` en `build_pages.py`). Lo que se sumó para abrirlo (29-dic-2026):
   - **45 indicadores** (`indicadores-osc.js`, `indicadores-mas.js`, datos de futuros en `derivados.js`: cada uno dice de qué exchange es y no se suman exchanges).
   - **Dibujos y alertas en la cuenta** (`cuenta.js`) y **alertas por Telegram con la página cerrada**: servidor `workers/grafico` (Cloudflare, NO Supabase; leer su README). Usa los MISMOS
     `indicadores*.js` y las reglas de `panel.js`: **si cambia un indicador o una condición, volver a subirlo** (`deploy.sh`). El permiso (`aviso_alertas`) se pregunta DENTRO de Gráfico Pro,
@@ -471,16 +464,29 @@ mover el mouse sobre una tarjeta (no `"none"`).
   Sin la tabla o sin sesión, todo sigue guardándose solo en el navegador. La tabla YA existe en la base real
   (comprobado con `debug-supabase-preferencias.yml`). Prueba real entre dos aparatos pendiente: `docs/prueba-preferencias-dos-dispositivos.md`.
 
+## Quién entra a La Guarida (30-dic-2026, pedido de Juan)
+
+UNA sola regla, `assets/js/acceso.js` (`window.SKCAcceso`), que usan las tarjetas, la 3D, la barra, el Panel y la puerta de cada página. Lo que de verdad manda es la misma tabla en los
+servidores (repo privado, `workers/comun/acceso.js`): **cambiar una obliga a cambiar la otra** (una prueba las compara) y a volver a subir esos servidores.
+- **Reparto aprobado**: Gratis = Gráfico Pro (hasta sin cuenta). Tigre (1ª operación) = Lectura, Olfato, Panel. Martillo ($10.000) = Rango Esperado, Bitácora. Mako ($50.000) = Trampas. Toro ($150.000) =
+  Barreras. Gran Blanco, Ballena y Megalodón: "Muy pronto". Manda sobre cualquier nivel escrito más abajo.
+- **Todo abierto hasta el 4 de enero de 2027 incluido**, y después, solo y para siempre, **los días 1, 2 y 3 de cada mes** se abren para todos las del Tigre y el Martillo (hora de Colombia). Hace falta cuenta.
+  No hay que encender ni apagar nada. En cada tarjeta sale con cuánto se abre y, si está abierta de regalo, hasta cuándo (`skcGuaridaCandados`); el aviso de arriba es `#guaridaAviso`.
+- **Laboratorio: SOLO Juan** ("exclusivamente para mí"), ni el probador. Viene dormido en `<template data-solo-dueno>`: para los demás no existe en la página, la 3D, la barra ni el Panel, y sus servidores
+  contestan 403. Una herramienta que no esté en `TABLA` se trata como del Laboratorio. Jeison sigue siendo probador de todo lo de afuera.
+- **Herramienta nueva o que cambia de tiburón**: `TABLA` de acceso.js + la del servidor, su tarjeta en la `<section class="gz">` de ese tiburón, y el Manual (sección "La Guarida").
+- Una falla al leer el tiburón nunca le cierra a nadie: se usa lo último que se supo. Lo anotado en la Bitácora no se borra al cerrarse.
+
 ## Herramientas de La Guarida (Olfato del Cazador, Barreras de Coral y las que vengan)
 
 **Afuera SOLO lo terminado (26-dic-2026, pedido de Juan; manda sobre los números de "tarjeta N" de abajo, que son los viejos)**: en la pantalla principal de La
 Guarida van únicamente las herramientas que Juan ya dio por definitivas; lo que está en pruebas va solo en el Laboratorio, y una idea sin construir NO lleva tarjeta ("está el
 nombre y la idea, pero no existe nada"). Se quitaron 13 cajas vacías "En construcción" y las 6 copias de lo que está en pruebas: no volver a ponerlas (las ideas siguen en el repo
 privado, `docs/plan-bcd-grafico-guarida.md`). Va en orden de tiburón, todo en una sola caja y sin divisiones a la vista (cada nivel es una `<section class="gz">` invisible), con
-tarjetas numeradas de corrido (el número SE VE desde el 28-dic-2026, pedido de Juan: mismo circulito que El Banco, a la izquierda del ícono; también lo usa la 3D): Gratis (1 Gráfico Pro), Tigre (2 Lectura del Mercado, 3 Olfato, 4 Panel, 5 Rango Esperado), Martillo
-(6 Bitácora), Mako (7 Trampas del Océano), Toro (8 Barreras de Coral), y al final el Laboratorio. Gran Blanco, Ballena y Megalodón están vacíos por ahora: sus `<section>` SIGUEN en el HTML (ahí
-va lo que se apruebe), su franja muestra solo nombre y volumen, y en la 3D su salón manda al Laboratorio. **Gráfico Pro y todo lo de adentro es GRATIS** (gancho).
-`.guarida-lista` = terminada (`.guarida-prueba` y `.guarida-soon` ya no existen). Los niveles ponen el candado en la tarjeta, pero aún NO bloquean de verdad. Prefijos SVG
+tarjetas numeradas de corrido (el número SE VE desde el 28-dic-2026, pedido de Juan: mismo circulito que El Banco, a la izquierda del ícono; también lo usa la 3D): Gratis (1 Gráfico Pro), Tigre (2 Lectura del Mercado, 3 Olfato, 4 Panel), Martillo
+(5 Rango Esperado, 6 Bitácora), Mako (7 Trampas del Océano), Toro (8 Barreras de Coral), y al final el Laboratorio. Gran Blanco, Ballena y Megalodón están vacíos por ahora: sus `<section>` SIGUEN en el HTML (ahí
+va lo que se apruebe), su franja dice "Muy pronto", también en la 3D. **Gráfico Pro y todo lo de adentro es GRATIS** (gancho).
+`.guarida-lista` = terminada (`.guarida-prueba` y `.guarida-soon` ya no existen). Los niveles bloquean de verdad (ver arriba). Prefijos SVG
 nuevos: `gza`…`gzs` + `gzw` + `gzx` + `gzy`. TODO lo que está en pruebas vive DENTRO del
 Laboratorio, en 3 cajas: **Indicadores** (1 Brújula, 2 Ojo, 3 VMC, 4 Matrix, 5 Estela del Tiburón), **Mapas de liquidación** (1 Zonas de Carnada,
 2 Marea, 3 Corrientes, 4 Ecosonda, ★ Comparación de mapas = la página `laboratorio-submarino`) e **Historial de pruebas** (lo que NO funcionó, ver abajo). Son pantallas `.guarida-vista` de la misma
@@ -516,7 +522,7 @@ Barreras de Coral (`data-open-barreras`, TERMINADA el 28-dic-2026, pedido de Jua
 `assets/css/barreras-coral.css` (este CSS lo usan casi todas las páginas de La Guarida; actualizar sus `?v=`). Es un mapa de pisos y techos, no una señal de compra o venta. Sigue
 operando en la Comparación de indicadores (lo decide el servidor). Cómo funciona: repo privado.
 
-Trampas del Océano (`data-open-trampas`, 23-dic-2026, TERMINADA: solo afuera, en Mako (provisional). El 26-dic Juan pidió sacarla del Laboratorio): semáforo de rupturas. Página hecha a mano `herramientas/trampas-del-oceano.html` +
+Trampas del Océano (`data-open-trampas`, 23-dic-2026, TERMINADA: solo afuera, en Mako. El 26-dic Juan pidió sacarla del Laboratorio): semáforo de rupturas. Página hecha a mano `herramientas/trampas-del-oceano.html` +
 `assets/js/trampas/app.js` + `assets/css/trampas.css` (también carga `barreras-coral.css` y `vmc.css`; actualizar sus `?v=`). Juan: es una AYUDA para no caer en trampas, no una señal de compra o
 venta, y la página NO puede explicar cómo se calcula nada (los textos los manda el servidor). En palabras y dólares, nunca "R". Cómo funciona: repo privado.
 Desde el 29-dic-2026 (pedido de Juan: "súper intuitivo", "le sobra espacio a los lados"): a lo ancho, con el semáforo y la regla de precios "¿Dónde cierra la vela?" a la izquierda y el gráfico a la derecha, con las
@@ -524,7 +530,7 @@ mismas zonas de color adelante del precio. Antes de que cierre la vela solo se d
 **103 activos** (oro, Nasdaq, S&P 500 y 100 criptos, con buscador y estrella para fijarlos): `assets/js/trampas/activos.js` y `assets/img/trampas/activos.webp` son GENERADOS desde el repo privado, no editarlos a mano.
 Un activo nuevo primero se valida ahí. Nasdaq y S&P no tienen 1D a propósito (ahí las luces no sirven).
 
-Rango Esperado (`data-open-rango`, 23-dic-2026, TERMINADA: solo afuera, en Tigre (provisional: Juan los va a reorganizar todos). El 26-dic Juan pidió sacarla del Laboratorio): página hecha a mano `herramientas/rango-esperado.html` +
+Rango Esperado (`data-open-rango`, 23-dic-2026, TERMINADA: solo afuera, en Martillo desde el 30-dic-2026. El 26-dic Juan pidió sacarla del Laboratorio): página hecha a mano `herramientas/rango-esperado.html` +
 `assets/js/rango/app.js` + `assets/css/rango.css` (también carga `barreras-coral.css` y `vmc.css`; actualizar sus `?v=`). Piso y techo por plazo, y qué tan
 probable es tocar un precio; NO dice si sube o baja y así debe quedar escrito. Es SOLO informativo (Juan, 23-dic-2026): da una idea de por dónde se va a mover el precio; no es para operar ni una señal de long/short, y no
 lleva textos de stop, apalancamiento, objetivo ni comisión. Desde el 29-dic-2026 (pedido de Juan): SIN el selector "Cuántas veces se cumple" (confundía; siempre 8 de cada 10, no volver a
@@ -570,11 +576,10 @@ Panel de La Guarida (tarjeta ★ al inicio de La Guarida, `data-open-panel-guari
 SOLO con La Guarida (Juan lo pidió "igualito al arrecife"). Página hecha a mano `herramientas/panel-guarida.html` + `assets/js/panel-guarida/app.js`
 + `assets/css/panel-guarida.css` + gridstack vendorizado (actualizar sus `?v=`). Cada herramienta = un recuadro con su página real en un iframe
 (`ruta.html`), que se arrastra desde su barra y se agranda desde las esquinas; varios paneles con pestañas; 3 resúmenes propios (liquidez de
-los 3 mapas, precio, Laboratorio; los da el servidor). Se guarda en el navegador (`skc-panel-guarida-v2`); en celular (1 columna) solo se
+los 3 mapas, precio, Laboratorio; los da el servidor; al público solo le sale el precio). Se guarda en el navegador (`skc-panel-guarida-v2`); en celular (1 columna) solo se
 guardan altas/bajas, nunca el acomodo. Herramienta nueva = sumarla a `CAT` de app.js. Barra rápida entre herramientas: `assets/js/guarida-nav.js` + `assets/css/guarida-nav.css`, cargada en cada página hecha a mano
 de La Guarida y, desde el 30-dic-2026 (pedido de Juan), en Gráfico Pro: junto al logo, sin flechas, con los colores de su tema y el nombre solo si cabe (no sale dentro de un iframe); herramienta nueva = sumarla a `TOOLS` de guarida-nav.js y del panel.
-Ya hechas (22-dic-2026, Juan): Panel, Gráfico Pro, Olfato y Bitácora llevan la clase `.guarida-lista`, SIN la etiqueta "EN CONSTRUCCIÓN"
-(siguen cerradas al público igual que el resto). Cuando Juan dé otra por hecha: misma clase y quitarle su `.g-tag`.
+Ya hechas (22-dic-2026, Juan): Panel, Gráfico Pro, Olfato y Bitácora llevan la clase `.guarida-lista`, SIN la etiqueta "EN CONSTRUCCIÓN". Cuando Juan dé otra por hecha: misma clase y quitarle su `.g-tag`.
 Ecosonda de Liquidez (tarjeta 14, `data-open-ecosonda`, 21-dic-2026, EN PRUEBAS): página hecha a mano `herramientas/ecosonda-de-liquidez.html` +
 `assets/js/ecosonda/app.js` + `assets/css/ecosonda.css` (también carga `barreras-coral.css`, `carnada.css` y `marea.css`; actualizar sus `?v=`). La
 página solo dibuja. En el Laboratorio sale en su propio cuadro, "Los 4 mapas" (`pintaCuatro`), sin cambiar el resultado de los otros 3. `ecosonda` está
@@ -610,7 +615,7 @@ botón "Ver Tu Rango"; el resto son siete franjas inclinadas bajo el agua (`#ran
 
 La **Simple** es el HTML de siempre (`.tool-section[data-category="rangos"]`). La **3D** es la "expedición a las profundidades": ciudad submarina viva,
 una sala por tiburón y las herramientas como pantallas de vidrio. La primera vez se PREGUNTA cuál ver (`#guaridaElige`), se recuerda en `skc-guarida-version`
-y en las dos queda un interruptor Simple | 3D. La Guarida sigue cerrada al público igual que antes (la 3D no cambia ningún candado).
+y en las dos queda un interruptor Simple | 3D. La 3D no cambia ningún candado: los lee de la misma regla.
 - **`assets/js/app/29e-guarida3d.js`** decide cuál se ve, pregunta, enciende/apaga y maneja "atrás" (sala → mapa → inicio). Lo llama `guaridaVista()`.
 - **`assets/js/guarida3d.js` está GENERADO** (three.js incluido, ~190 KB comprimido, se baja SOLO al elegir 3D): no editarlo. Fuente en `scripts/guarida3d/`:
   `principal.js` (interfaz y viajes), `estilo.css` (vive en Shadow DOM), `ciudad.js` (fondo vivo), `galeria.js` (salas), `criatura.js` + `fichas.js` (animales que
@@ -679,7 +684,7 @@ sobre de la última fila, para que nunca quede un hueco (`skcWireGuarida`). **Si
 - **El texto NUNCA pisa el dibujo** (Juan: "se está chocando la imagen con el texto"): el dibujo tiene su recuadro propio (`--aw` × `--ah`) y solo se ve el objeto. Van de a 2, y de a
   3 solo si cada tarjeta tiene 380 px o más. Se probó de a 3 en pantalla normal y no caben. Al tocarlo, medir en varios anchos CON y SIN candados.
 - **Candados por nivel** (`skcGuaridaCandados`, `29d-core-06c-progreso.js`): si no alcanza el tiburón, vidrio oscuro + candado, todo se sigue leyendo, y al tocarla dice cómo se abre. Son
-  SOLO de la tarjeta: los permisos reales siguen en `WIP_*` y el servidor. El dueño y los probadores son siempre Megalodón: para verlos tienen "Ver como" arriba de la caja.
+  SOLO de la tarjeta: los permisos reales están en `acceso.js` y el servidor. El dueño y los probadores son siempre Megalodón: para verlos tienen "Ver como" arriba de la caja.
 - **Historial de pruebas: sus tarjetas compactas se quedan TAL CUAL** (Juan: "me encanta cómo se ve"). Usa `.gh-lista` y no `.guarida-grid`; no pasarlo al otro diseño. Tiene una lupita
   (`skcWireHistorial`) que filtra por nombre, activo o descripción.
 - NO ponerle `container-type` a la sección `rangos`: dejaría atrapada la 3D, que es `position:fixed`. Las tarjetas de Zona de Caza y El Banco no cambiaron.
