@@ -37,7 +37,7 @@ async function trae(forzar){
       }
       ops = all.map(normal).filter(o => o.t0 && o.e > 0); cuando = Date.now(); falla = false;
     } catch(e){ falla = true; console.warn('Gráfico Pro: operaciones', e && e.message || e); }
-    pidiendo = null; pinta(); pide();
+    pidiendo = null; pinta(); pide(); A.leyenda();
   })();
   return pidiendo;
 }
@@ -49,6 +49,10 @@ function delActivo(){
   return ops.filter(o => o.base === base).map(o => x === o.x ? o : Object.assign({}, o, { e: o.e * x / o.x, s: o.s && o.s * x / o.x, sl: o.sl && o.sl * x / o.x, tp: o.tp && o.tp * x / o.x }));
 }
 const activa = () => state.opsOn !== false;
+/* fila "Mis operaciones" de la leyenda (app.js): cuantas hay en este activo y si se estan viendo. Se llama con cada movimiento del mouse: guarda la cuenta */
+let cta = {};
+function leyenda(){ if(!ops) return null; if(cta.ops !== ops || cta.s !== state.symbol) cta = { ops, s: state.symbol, n: delActivo().length }; return cta.n ? { n: cta.n, on: activa() } : null; }
+function enciende(v){ state.opsOn = v == null ? !activa() : !!v; A.saveState(); if(!activa()) ficha.hidden = true; $('#gpOpsOn').checked = activa(); pide(); A.leyenda(); if(activa()) trae(); }
 const plata = v => (v > 0 ? '+' : '') + U.fmtMoney(v, '$');
 
 /* ---------------- dibujo sobre las velas ---------------- */
@@ -139,16 +143,16 @@ function simbolo(o){
 }
 async function ve(id){
   const o = ops && ops.find(x => x.id === id); if(!o) return;
-  marcada = id; if(!activa()){ state.opsOn = true; A.saveState(); }
+  marcada = id; if(!activa()) enciende(true);
   if(!delActivo().some(x => x.id === id)){ const s = simbolo(o); if(!A.parseSymbolId(s)) return; A.openSymbol(s); for(let i = 0; i < 60 && !(state.symbol === s && A.symbolInfo() && A.symbolInfo().id === s && A.bars().length); i++) await new Promise(r => setTimeout(r, 200)); }
   if(!A.wide()) document.body.classList.remove('gp-watch-open');
   const ok = await A.goTo(o.t0, o.t1 || null); if(!ok) A.toast('Esa operación es más vieja que las velas que da este exchange en ' + A.tfLabel(state.tf) + '. Prueba con una temporalidad mayor.', 6000);
   pinta(); pide();
 }
-$('#gpOpsOn').addEventListener('change', e => { state.opsOn = e.target.checked; A.saveState(); pide(); if(e.target.checked) trae(); });
+$('#gpOpsOn').addEventListener('change', e => enciende(e.target.checked));
 $('#gpOpsTabs').addEventListener('click', e => { const b = e.target.closest('[data-op-f]'); if(b){ filtro = b.dataset.opF; pinta(); } });
 box.addEventListener('click', e => { const r = e.target.closest('[data-op]'); if(r) ve(r.dataset.op); else if(e.target.closest('[data-op-re]')){ falla = false; pinta(); trae(true); } });
-window.GPOperaciones = { show(){ pinta(); trae(); }, onSymbol(){ marcada = null; ficha.hidden = true; pinta(); }, refresca: () => trae(true),
-  _debug: { pon(L){ ops = L.map(normal).filter(o => o.t0 && o.e > 0); cuando = Date.now(); pinta(); pide(); }, normal, delActivo, zonas: () => zonas, ve } };
-if(A.cuenta) A.cuenta.on(c => { pinta(); if(c.estado === 'ok' && activa()) setTimeout(() => trae(), 2500); }); // despues de las velas: no compite con el grafico
+window.GPOperaciones = { leyenda, enciende, show(){ pinta(); trae(); }, onSymbol(){ marcada = null; ficha.hidden = true; pinta(); }, refresca: () => trae(true),
+  _debug: { pon(L){ ops = L.map(normal).filter(o => o.t0 && o.e > 0); cuando = Date.now(); pinta(); pide(); A.leyenda(); }, normal, delActivo, zonas: () => zonas, ve } };
+if(A.cuenta) A.cuenta.on(c => { pinta(); if(c.estado === 'ok' && !window.GPVisita) setTimeout(() => trae(), 2500); }); // despues de las velas: no compite con el grafico. Apagadas tambien: su fila de la leyenda es la que las vuelve a encender
 })();

@@ -1281,6 +1281,9 @@ function renderLegend(){
       (b && volSeries ? '<span class="gp-lg-vals"><span class="gp-lg-v">' + fmtVol(b.volume) + '</span></span>' : '') + lgBtns(volInd, false) + '</div>';
     mainRows.forEach(s => { html += indLegendRow(s); });
   }
+  // "Mis operaciones" (Bitacora): dice que son esas entradas y salidas; su ojo va siempre a la vista y no se pliega con los indicadores
+  const ops = !replay && window.GPOperaciones ? window.GPOperaciones.leyenda() : null;
+  if(ops){ const t = (ops.on ? 'Ocultar' : 'Mostrar') + ' mis operaciones'; html += '<div class="gp-lg-row gp-lg-ops' + (ops.on ? '' : ' is-off is-hidden') + '"><span class="gp-lg-name" title="Tus operaciones de la Bitácora en esta moneda: ' + ops.n + '"><b>Mis operaciones</b></span><span class="gp-lg-btns">' + lgBtn('ops', t, ops.on ? ICON.eye : ICON.eyeOff, ' class="gp-lg-eye" aria-pressed="' + ops.on + '"') + '</span></div>'; }
   if(nRows) html += lgFolded
     ? '<button type="button" class="gp-lg-fold is-folded" data-act="fold" title="Mostrar indicadores" aria-label="Mostrar indicadores">' + ICON.chevDown + '<span>' + nRows + ' indicador' + (nRows === 1 ? '' : 'es') + '</span></button>'
     : '<button type="button" class="gp-lg-fold" data-act="fold" title="Ocultar indicadores" aria-label="Ocultar indicadores">' + ICON.chevUp + '</button>';
@@ -1312,6 +1315,7 @@ function onLegendClick(e){
     renderLegend(); return;
   }
   if(btn && btn.dataset.act === 'forma'){ openFormaSettings(); return; }
+  if(btn && btn.dataset.act === 'ops'){ window.GPOperaciones.enciende(); return; }
   if(!btn){ // tactil: tocar la fila muestra u oculta sus botones
     const r = e.target.closest('.gp-lg-row[data-ind]');
     if(r && LG_TOUCH.matches){ lgOpen = lgOpen === r.dataset.ind ? null : r.dataset.ind; renderLegend(); }
@@ -4240,7 +4244,7 @@ window.GPApp = {
   _onIndicators: [], _onZona: [],
   rebuildIndicators: () => rebuildIndicators(), indicatorParams: i => indicatorParams(i), openIndLib: c => { ilCat = c || 'all'; ilSel = 0; $('#gpIndSearch').value = ''; renderIndLib(); openModal(indModal); }, closeMenus: x => closeMenus(x), ilNombre: t => t === 'vol' ? 'Volumen' : DEFS[t] ? DEFS[t].short || DEFS[t].name : null,
   bars: () => bars, tf: () => state.tf, tfMs: () => (tfInfo ? tfInfo.ms : 36e5), symbolInfo: () => symInfo, chart, series: () => mainSeries,
-  replaying: () => !!replay,
+  replaying: () => !!replay, leyenda: () => renderLegend(),
   indOut: id => lastIndValues[id] || null,
   reales: { bars: () => srcBars, out: id => realOut(id) }, ponTipo: t => ponTipo(t), leeTf, tfNombre,
   indSpec: id => { const i = state.indicators.find(x => x.id === id); return i && DEFS[i.type] ? { type: i.type, params: indicatorParams(i), deriv: !!(DEFS[i.type].info && DEFS[i.type].info[0] === 'deriv') } : null; },

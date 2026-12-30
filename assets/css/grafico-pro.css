@@ -558,6 +558,8 @@ span.gp-ck{display:inline-block}
 .gp-lg-row.is-hidden .gp-lg-btns{display:inline-flex;border-left:0;padding-left:0}
 .gp-lg-row.is-hidden:not(:hover):not(.is-open):not(:focus-within) .gp-lg-btns button:not(.gp-lg-eye){display:none}
 .gp-lg-row:hover,.gp-lg-row.is-open{background:color-mix(in srgb,var(--gp-panel) 94%,transparent);border-color:var(--gp-border)}
+/* Mis operaciones: el ojo va siempre a la vista (tambien en celular, sin tocar antes la fila) */
+.gp-lg-row.gp-lg-ops .gp-lg-btns{display:inline-flex!important;border-left:0;padding-left:0}
 /* plegar / desplegar las filas de indicadores */
 .gp-lg-fold{pointer-events:auto;display:inline-flex;align-items:center;gap:5px;height:20px;padding:0 6px;color:var(--gp-dim);font-size:11.5px;
   opacity:0;transition:opacity .15s,background-color .12s}
@@ -1702,3 +1704,17 @@ html.gp-mini .gp-top [data-menu="gpTfMenu"]{display:inline-flex;order:0;width:au
 html.gp-mini .gp-top [data-menu="gpTfMenu"]::before{content:attr(data-t)}
 html.gp-mini .gp-top .gp-embed-max{order:20}
 .gp-menu{overscroll-behavior:contain}
+/* ---- CAMBIAR DE HERRAMIENTA (30-dic-2026, pedido de Juan) ---- boton junto al logo con la lista de La Guarida (guarida-nav.js), con los
+   colores del tema de Gráfico Pro. El nombre "Herramientas" se ve solo si cabe (.gn-corto = solo el icono). */
+.gn-gp,.gn-pop.gp-menu{--bc-border:var(--gp-border);--bc-border-2:var(--gp-border-2);--bc-text:var(--gp-text);--bc-text-2:var(--gp-text);--bc-dim:var(--gp-dim);--bc-accent:var(--gp-accent);--bc-surface:var(--gp-hover);--bc-panel:var(--gp-surface)}
+.gn-gp{margin-right:4px}
+.gn-gp .gn-btn{background:rgb(var(--gp-ink-rgb) / .025)}
+.gn-gp .gn-btn svg{color:var(--gp-accent)}
+.gn-gp .gn-btn:hover,.gn-gp .gn-btn[aria-expanded="true"]{color:var(--gp-text)}
+.gn-gp.gn-corto .gn-btn{width:34px;padding:0}
+.gn-gp.gn-corto .gn-btn span,.gn-gp.gn-corto .gn-caret{display:none}
+.gn-pop.gp-menu{position:fixed;padding:8px;box-shadow:var(--gp-shadow-pop)}
+.gn-pop.gp-menu a.gn-item{color:var(--gp-text)}
+body.gp-tv-mode .gn-gp{display:none}
+@media (max-width:960px){ .gp-top:has(.gn-gp) .gp-beta{display:none} }
+@media (max-width:720px){ .gn-gp{order:1;margin-right:0} .gn-gp .gn-btn,.gn-gp.gn-corto .gn-btn{width:36px;height:36px} .gn-pop.gp-menu .gn-item{min-height:44px} }

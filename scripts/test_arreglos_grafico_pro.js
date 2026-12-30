@@ -2,7 +2,7 @@
    segundos y tiempos a la medida, zona horaria, grupos de indicadores y hasta 9 graficos a la vez. (Los espacios de trabajo en la cuenta se
    prueban en test_cuenta_grafico_pro.js, parte "espacios".) Velas SIMULADAS: se prueba la logica y la pantalla, no la conexion.
    Uso: python3 -m http.server 8765  y luego
-        BASE=http://localhost:8765 node scripts/test_arreglos_grafico_pro.js   (ONLY=tipos,tiempos,zona,grupos,multi,celular corre una parte; OUT=carpeta deja capturas) */
+        BASE=http://localhost:8765 node scripts/test_arreglos_grafico_pro.js   (ONLY=tipos,tiempos,zona,grupos,multi,celular,herramientas corre una parte; OUT=carpeta deja capturas) */
 const { chromium, devices } = require('playwright'); const fs = require('fs'), path = require('path');
 const BASE = process.env.BASE || 'http://localhost:8080', URL_GP = BASE + '/herramientas/grafico-pro.html', OUT = process.env.OUT || '', ONLY = (process.env.ONLY || '').split(',').filter(Boolean);
 let bien = 0, mal = 0; const ok = (n, v, d) => { if(v) bien++; else mal++; console.log((v ? 'OK    ' : 'FALLA ') + n + (!v && d !== undefined ? '  -> ' + JSON.stringify(d).slice(0, 600) : '')); };
@@ -119,6 +119,26 @@ const PARTES = {
     for(const [bt, m] of [['.gp-top [data-menu="gpTfMenu"]', '#gpTfMenu'], ['#gpTypeBtn', '#gpTypeMenu'], ['#gpTzBtn', '#gpTzMenu']]){ await p.tap(bt); await p.waitForTimeout(200); ok('celular: ' + m + ' cabe en la pantalla', await dentro(m)); await foto(p, 'cel-' + m.slice(3)); await p.evaluate(() => GPApp.closeMenus()); }
     await p.tap('#gpTypeBtn'); await p.tap('#gpTypeMenu [data-type="kagi"]'); await p.waitForTimeout(500); await p.evaluate(() => GPMulti.setLayout('9')); ok('celular: con 9 se ven 2, uno encima del otro', await hasta(() => p.evaluate(() => Object.keys(GPMulti.frames()).length === 2))); ok('celular: nada se sale de lado', await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth)); await p.evaluate(() => GPMulti.setLayout('1'));
     for(const t of ['blanco', 'negro']){ await p.evaluate(t => document.querySelector('[data-theme="' + t + '"]').click(), t); await p.waitForTimeout(300); await foto(p, 'cel-' + t); } ok('sin errores (celular)', !errs.length, errs);
+  },
+  /* ---- pasar a otra herramienta desde la barra (guarida-nav.js) ---- */
+  async herramientas(b){
+    const uid = /UNLOCKED = \['([^']+)'/.exec(fs.readFileSync(path.join(__dirname, '../assets/js/guarida-nav.js'), 'utf8'))[1];
+    const con = async o => { const c = await b.newContext(Object.assign({ viewport: { width: 1400, height: 860 } }, o)); await c.addInitScript(u => localStorage.setItem('sb-nbvgyouzjscwtfukzxok-auth-token', JSON.stringify({ user: { id: u } })), uid);
+      await c.addInitScript(() => localStorage.setItem('skc-gp-guia', '1')); await c.route(/^https?:\/\/(?!localhost|127\.0\.0\.1)/, r => r.request().url().includes('/klines') ? r.fulfill({ headers: J, body: JSON.stringify(klines(r.request().url())) }) : r.abort()); await c.routeWebSocket(/.*/, () => {}); return abre(b, { ctx: c, q: '?s=BINANCE:BTCUSDT&tf=1h' }); };
+    const cabe = p => p.evaluate(() => { const r = document.querySelector('#gnPop').getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth + 1 && r.top >= 0 && r.bottom <= innerHeight + 1 && r.height > 200; }), abierto = p => p.evaluate(() => !document.querySelector('#gnPop').hidden);
+    const [A, C, S] = await Promise.all([con(), con(devices['iPhone 13']), abre(b)]), p = A.p;
+    ok('sin acceso a La Guarida no sale el boton', await S.p.evaluate(() => !document.querySelector('.gn')));
+    ok('el boton dice Herramientas cuando cabe', await p.innerText('.gn-btn span') === 'Herramientas'); await p.click('.gn-btn'); await p.waitForTimeout(150); ok('la lista abre dentro de la pantalla', await cabe(p)); await foto(p, 'herramientas');
+    ok('marca Grafico Pro como la abierta', /Gráfico Pro/.test(await p.innerText('.gn-aqui')) && await p.locator('.gn-aqui').count() === 1); ok('trae las mismas herramientas que las otras paginas', await p.locator('#gnPop a.gn-item').count() >= 20);
+    await p.click('#gpTypeBtn'); ok('abrir otro menu cierra la lista', !await abierto(p)); await p.click('.gn-btn'); ok('y la lista cierra el otro menu', await abierto(p) && await p.evaluate(() => document.querySelector('#gpTypeMenu').hidden)); await p.keyboard.press('Escape'); ok('Escape la cierra', !await abierto(p));
+    await p.click('.gn-btn'); await p.mouse.click(600, 400); ok('tocar el grafico la cierra', !await abierto(p));
+    for(const w of [1000, 760]){ await p.setViewportSize({ width: w, height: 800 }); await p.waitForTimeout(250); ok('a ' + w + ' px queda solo el icono', !await p.isVisible('.gn-btn span') && await p.isVisible('.gn-btn')); }
+    await p.setViewportSize({ width: 1400, height: 860 }); await p.waitForTimeout(250); ok('al agrandar vuelve el nombre', await p.isVisible('.gn-btn span'));
+    for(const t of ['blanco', 'negro']){ await p.evaluate(t => document.querySelector('[data-theme="' + t + '"]').click(), t); await p.click('.gn-btn'); await p.waitForTimeout(200);
+      const k = await p.evaluate(() => { const l = c => { const m = (c.match(/[\d.]+/g) || []).slice(0, 3).map(Number).map(v => { v = (/^color/.test(c) ? v * 255 : v) / 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * m[0] + 0.7152 * m[1] + 0.0722 * m[2]; }, a = l(getComputedStyle(document.querySelector('#gnPop a.gn-item:not(.gn-aqui) span')).color), z = l(getComputedStyle(document.querySelector('#gnPop')).backgroundColor); return (Math.max(a, z) + 0.05) / (Math.min(a, z) + 0.05); }); ok('la lista se lee en ' + t, k > 6, k); await foto(p, 'herramientas-' + t); await p.keyboard.press('Escape'); }
+    await C.p.tap('.gn-btn'); await C.p.waitForTimeout(200); ok('celular: la lista cabe', await cabe(C.p)); ok('celular: la barra no se sale', await C.p.evaluate(() => { const t = document.querySelector('.gp-top'); return t.scrollWidth <= t.clientWidth && document.documentElement.scrollWidth <= innerWidth; })); await foto(C.p, 'herramientas-cel');
+    ok('sin errores (herramientas)', !A.errs.length && !C.errs.length && !S.errs.length, [A.errs, C.errs, S.errs]);
+    await p.click('.gn-btn'); await p.locator('#gnPop a.gn-item[href="/herramientas/olfato"]').click({ noWaitAfter: true }); ok('tocar una herramienta va a ella', await hasta(() => /\/herramientas\/olfato/.test(p.url())), p.url());
   },
 };
 (async () => { const b = await chromium.launch(), L = ONLY.length ? ONLY : Object.keys(PARTES); await Promise.all(L.map(k => PARTES[k](b).catch(e => ok('se cayo la parte ' + k + ': ' + e.message.split('\n').slice(0, 22).join(' | ').slice(0, 2600), false)))); await b.close(); console.log(`\n${bien} de ${bien + mal} pruebas OK`); process.exit(mal ? 1 : 0); })();

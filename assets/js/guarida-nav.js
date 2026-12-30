@@ -1,7 +1,8 @@
 /* Barra rápida de La Guarida (21-dic-2026, pedido de Juan: "pasar de una herramienta a otra más fácil").
    Se mete sola en la cabecera de cada herramienta de La Guarida con página propia: botón "Herramientas" (lista de todas,
    la abierta marcada) + flechas ‹ › (anterior / siguiente). Solo la ven las cuentas con acceso a La Guarida.
-   Herramienta nueva con página propia: sumarla a TOOLS y cargar este archivo + guarida-nav.css en su página. */
+   Herramienta nueva con página propia: sumarla a TOOLS y cargar este archivo + guarida-nav.css en su página.
+   En Gráfico Pro sale junto al logo (colores de su tema: bloque "CAMBIAR DE HERRAMIENTA" de grafico-pro.css). */
 (function(){
 'use strict';
 const UNLOCKED = ['e4309251-6078-4233-aab3-6ab8d6c624e1', '7fc2bf39-44e5-4055-aacb-e9f88bff6adc'];
@@ -41,7 +42,9 @@ const grupo = idx >= 0 ? TOOLS[idx].g : 'guarida', nav = TOOLS.filter(t => t.hre
 const pos = nav.findIndex(t => t.href === here);
 const prev = pos > 0 ? nav[pos - 1] : nav[nav.length - 1], next = pos >= 0 && pos < nav.length - 1 ? nav[pos + 1] : nav[0];
 
-const host = document.querySelector('.bc-top .bc-back') || document.querySelector('.of-top .of-back');
+// Gráfico Pro (30-dic-2026, pedido de Juan): va junto al logo, sin flechas (al lado de la moneda parecería que cambian de moneda)
+const GP = document.querySelector('.gp-top .gp-home');
+const host = document.querySelector('.bc-top .bc-back') || document.querySelector('.of-top .of-back') || GP;
 if(!host) return;
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const ICO = {
@@ -50,11 +53,12 @@ const ICO = {
   grid: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg>',
 };
 const box = document.createElement('div');
-box.className = 'gn';
+box.className = GP ? 'gn gn-gp gn-corto' : 'gn';
+const flechas = !GP && nav.length > 1;
 box.innerHTML =
-  (nav.length < 2 ? '' : `<a class="gn-flecha" href="${prev.href}" title="Anterior: ${esc(prev.name)}" aria-label="Herramienta anterior: ${esc(prev.name)}">${ICO.izq}</a>`) +
+  (!flechas ? '' : `<a class="gn-flecha" href="${prev.href}" title="Anterior: ${esc(prev.name)}" aria-label="Herramienta anterior: ${esc(prev.name)}">${ICO.izq}</a>`) +
   `<button type="button" class="gn-btn" aria-haspopup="true" aria-expanded="false" title="Cambiar de herramienta">${ICO.grid}<span>Herramientas</span><i class="gn-caret" aria-hidden="true">▾</i></button>` +
-  (nav.length < 2 ? '' : `<a class="gn-flecha" href="${next.href}" title="Siguiente: ${esc(next.name)}" aria-label="Herramienta siguiente: ${esc(next.name)}">${ICO.der}</a>`) +
+  (!flechas ? '' : `<a class="gn-flecha" href="${next.href}" title="Siguiente: ${esc(next.name)}" aria-label="Herramienta siguiente: ${esc(next.name)}">${ICO.der}</a>`) +
   `<div class="gn-pop" role="menu" hidden><div class="gn-pop-head">La Guarida<a href="/herramientas/rangos">Ver todas las tarjetas</a></div><div class="gn-lista">` +
   TOOLS.map((t, i) => (i && t.g !== TOOLS[i - 1].g ? `<div class="gn-caja">Laboratorio · ${esc(CAJAS[t.g][0])}<a href="/herramientas/rangos${CAJAS[t.g][1]}">Ver</a></div>` : '') + (t.href
     ? `<a role="menuitem" class="gn-item${i === idx ? ' gn-aqui' : ''}" href="${t.href}"${i === idx ? ' aria-current="page"' : ''}><b>${t.n}</b><span>${esc(t.name)}</span>${i === idx ? '<em>Aquí</em>' : ''}</a>`
@@ -62,8 +66,16 @@ box.innerHTML =
   `</div></div>`;
 host.insertAdjacentElement('afterend', box);
 const btn = box.querySelector('.gn-btn'), pop = box.querySelector('.gn-pop');
-const abre = v => { pop.hidden = !v; btn.setAttribute('aria-expanded', String(v)); if(v){ const a = pop.querySelector('.gn-aqui') || pop.querySelector('a.gn-item'); if(a){ a.focus({ preventScroll: true }); a.scrollIntoView({ block: 'nearest' }); } } };
+if(GP){
+  // la lista es un menú más de Gráfico Pro (.gp-menu): se cierra con los demás. Va fuera de la barra porque la barra recorta lo que se sale
+  pop.id = 'gnPop'; pop.classList.add('gp-menu'); btn.dataset.menu = pop.id; document.body.appendChild(pop);
+  // el nombre "Herramientas" solo si cabe (cambia con la pantalla, las temporalidades favoritas y los datos del perpetuo)
+  const aire = document.querySelector('.gp-top .gp-grow'); let txt = 104; // lo que ocupa el nombre: se mide al ponerlo, para que no se quede poniendo y quitando
+  if(aire && window.ResizeObserver) new ResizeObserver(() => { const w = aire.clientWidth; if(box.classList.contains('gn-corto')){ if(w > txt + 8){ const w0 = box.offsetWidth; box.classList.remove('gn-corto'); txt = Math.max(txt, box.offsetWidth - w0); } } else if(w < 6) box.classList.add('gn-corto'); }).observe(aire);
+}
+const ubica = () => { const b = btn.getBoundingClientRect(), y = Math.round(b.bottom + 6), chico = innerWidth <= 760; Object.assign(pop.style, { top: y + 'px', left: (chico ? 10 : Math.round(b.left)) + 'px', width: chico ? innerWidth - 20 + 'px' : '', maxHeight: Math.min(innerHeight - y - 12, 620) + 'px' }); };
+const abre = v => { if(GP && v){ if(window.GPApp && GPApp.closeMenus) GPApp.closeMenus(pop); ubica(); } pop.hidden = !v; btn.setAttribute('aria-expanded', String(v)); if(v){ const a = pop.querySelector('.gn-aqui') || pop.querySelector('a.gn-item'); if(a){ a.focus({ preventScroll: true }); a.scrollIntoView({ block: 'nearest' }); } } };
 btn.addEventListener('click', e => { e.stopPropagation(); abre(pop.hidden); });
-document.addEventListener('click', e => { if(!pop.hidden && !box.contains(e.target)) abre(false); });
+document.addEventListener('click', e => { if(!pop.hidden && !box.contains(e.target) && !pop.contains(e.target)) abre(false); });
 document.addEventListener('keydown', e => { if(e.key === 'Escape' && !pop.hidden){ abre(false); btn.focus(); } });
 })();

@@ -455,6 +455,7 @@ mover el mouse sobre una tarjeta (no `"none"`).
     no en la ventanita del sitio (`aparte` en `SKC_AVISOS`); al apagarlo, desconectar Telegram o borrar la cuenta se le avisa con `skcGraficoCuenta()`.
   - **Compartir con un enlace** (`compartir.js`, menú de la cámara): lo que llega en un enlace se limpia con una lista de campos permitidos; no saltársela. Con un enlace abierto (`VISITA`) no se guarda nada.
   - **Operación en dólares** (caja Largo/Corto) y **Mis operaciones** (`operaciones.js`: las de la Bitácora sobre las velas; solo lee).
+    Su fila en la leyenda ("Mis operaciones", 30-dic-2026: Juan no sabía qué eran esas entradas) lleva el ojo siempre a la vista y sale aunque los indicadores estén plegados; solo si hay operaciones en esa moneda.
   - **Guía de la primera visita** (`guia.js`; otra vez desde Configuración). Los mapas de liquidación sobre las velas esperan a que terminen sus pruebas.
   - Pruebas: `MF=<miniflare 4> BASE=... node scripts/test_cuenta_grafico_pro.js` (68) y `scripts/test_grafico_servidor.mjs` (55); la integral se parte con `ONLY=`.
 - **Seis arreglos cortos (29-dic-2026, pedido de Juan)**; pruebas: `scripts/test_arreglos_grafico_pro.js` (`ONLY=formas,tipos,tiempos,zona,grupos,multi,celular`) y la parte `espacios` de `test_cuenta_grafico_pro.js`:
@@ -569,7 +570,7 @@ SOLO con La Guarida (Juan lo pidió "igualito al arrecife"). Página hecha a man
 (`ruta.html`), que se arrastra desde su barra y se agranda desde las esquinas; varios paneles con pestañas; 3 resúmenes propios (liquidez de
 los 3 mapas, precio, Laboratorio; los da el servidor). Se guarda en el navegador (`skc-panel-guarida-v2`); en celular (1 columna) solo se
 guardan altas/bajas, nunca el acomodo. Herramienta nueva = sumarla a `CAT` de app.js. Barra rápida entre herramientas: `assets/js/guarida-nav.js` + `assets/css/guarida-nav.css`, cargada en cada página hecha a mano
-de La Guarida (no en Gráfico Pro; no sale dentro de un iframe); herramienta nueva = sumarla a `TOOLS` de guarida-nav.js y del panel.
+de La Guarida y, desde el 30-dic-2026 (pedido de Juan), en Gráfico Pro: junto al logo, sin flechas, con los colores de su tema y el nombre solo si cabe (no sale dentro de un iframe); herramienta nueva = sumarla a `TOOLS` de guarida-nav.js y del panel.
 Ya hechas (22-dic-2026, Juan): Panel, Gráfico Pro, Olfato y Bitácora llevan la clase `.guarida-lista`, SIN la etiqueta "EN CONSTRUCCIÓN"
 (siguen cerradas al público igual que el resto). Cuando Juan dé otra por hecha: misma clase y quitarle su `.g-tag`.
 Ecosonda de Liquidez (tarjeta 14, `data-open-ecosonda`, 21-dic-2026, EN PRUEBAS): página hecha a mano `herramientas/ecosonda-de-liquidez.html` +
