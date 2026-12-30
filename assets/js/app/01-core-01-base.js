@@ -1305,7 +1305,7 @@ window.addEventListener('load', () => {
     else hydrateAllLazySections();
   }, 4000);
 });
-function ensureJournalLoaded(){ return loadScriptOnce('/assets/js/journal.js?v=556f77ba'); }
+function ensureJournalLoaded(){ return loadScriptOnce('/assets/js/journal.js?v=4bbec2ca'); }
 function ensureColmillosLoaded(){
   // colmillos.js busca sus botones/pestanas apenas carga - tienen que existir antes
   hydrateLazySection(document.getElementById('colmillosPageView'));

@@ -10,7 +10,7 @@
 if(window.SKCGuia) return;
 const GUIAS = {
   lectura: { k: 'skc-guia-lectura', ruta: 'lectura-del-mercado', raiz: 'main', lista: '#lmAssets button', pasos: [
-    ['#lmAssets', 'Escoge la moneda', 'Toca la que quieras y cambia todo lo de abajo. En los aros de cada logo, <b class="gg-v">verde</b> es para arriba y <b class="gg-r">rojo</b> para abajo.'],
+    ['.lm-barra', 'Escoge la moneda', 'Toca la que quieras y cambia todo lo de abajo. En los aros de cada logo, <b class="gg-v">verde</b> es para arriba y <b class="gg-r">rojo</b> para abajo. Con <b>Buscar cripto</b> sumas cualquier otra y quitas las que no te interesen: la barra queda como tú la dejes.'],
     ['.lm-hero', 'Los dos medidores', 'La aguja te dice si la moneda viene para arriba, para abajo o sin rumbo claro. Un medidor es de <b>estos días</b> y el otro de <b>estas semanas</b>. La frase te lo resume.'],
     ['#lmPistas ^ .vm-card', 'Las 5 pistas', 'Con ellas se mueve la aguja. Cada una dice si apunta para arriba, para abajo o para ningún lado. Con <b>Días</b> y <b>Semanas</b> cambias el plazo.'],
     ['#lmHist ^ .lm-fila', 'Cómo venía', 'El precio pintado con lo que decía la lectura cada día: verde para arriba, rojo para abajo y gris sin rumbo claro. La torta cuenta cuántos días hubo de cada una.'],

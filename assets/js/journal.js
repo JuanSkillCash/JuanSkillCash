@@ -1039,7 +1039,7 @@ function toggleHelp(btn){
 }
 
 // recorrido de "cómo se usa" (el mismo de las demás herramientas de La Guarida): sale solo la primera vez
-const guia = () => loadScriptOnce('/assets/js/guarida-guia.js?v=1ceaeb8c'); // ?v= lo pone build_pages.py
+const guia = () => loadScriptOnce('/assets/js/guarida-guia.js?v=8b869e09'); // ?v= lo pone build_pages.py
 
 /* ======================= abrir / cerrar la vista ======================= */
 const view = () => $('journalPageView');
