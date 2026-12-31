@@ -66,6 +66,7 @@ import { noticiasDeMoneda, traduce, conMontos } from './moneda.js'; // ?moneda=H
 
 const CACHE_SECONDS = 1800;
 const MAX_ITEMS = 8;
+const LIMITE_MS = 7000; // lo máximo que se espera a cada medio
 
 // Decrypt también publica de inteligencia artificial y videojuegos: de ahí solo pasa lo que hable de cripto
 const HABLA_DE_CRIPTO = /crypto(?!graph)|bitcoin|\b(?:btc|eth|xrp|sol|etfs?|defi|nfts?|web3|sec|cftc|dao)\b|ethereum|ether\b|solana|ripple|dogecoin|zcash|cardano|stablecoin|blockchain|on-?chain|token(?:s|ized|ization)?\b|meme ?coin|altcoin|coinbase|binance|kraken|tether|\busd[ct]\b|satoshi|world liberty|staking|validator|digital asset/i;
@@ -182,6 +183,7 @@ async function fetchFeed(feed) {
         'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
         'Accept': 'application/rss+xml, application/xml, text/xml, */*',
       },
+      signal: AbortSignal.timeout(LIMITE_MS), // sin límite, un medio que se queda callado (Decrypt, 31-dic-2026) dejaba esperando a todos
     });
     if (!resp.ok) return [];
     const xml = await resp.text();
