@@ -93,6 +93,12 @@ async function servidor(){
   const n1 = await cat(1); await Promise.all(cola);
   check('Noticias del sitio: titular y resúmenes con el monto correcto, y el original aparte', n1.title === 'El déficit de Canadá llega a $10.97 mil millones' && n1.original === 'Canada deficit hits $10.97 billion' && n1.resumen === 'Son $10.97 mil millones menos' && /mil millones/.test(n1.resumenLargo), n1);
   check('Noticias del sitio: los titulares van al modelo grande y ya no a m2m100', usados.some(m => /70b/.test(m)) && !usados.some(m => /m2m100/.test(m)), usados);
+  // un medio que acepta la conexion y nunca contesta (Decrypt, 31-dic-2026): a los segundos se sigue con los demas
+  const normal = globalThis.fetch;
+  globalThis.fetch = (u, o) => String(u).includes('decrypt') ? new Promise((_, no) => o?.signal?.addEventListener('abort', () => no(o.signal.reason))) : normal(u, o);
+  const t0 = Date.now(); let reloj;
+  const callado = await Promise.race([cat('callado'), new Promise(r => { reloj = setTimeout(() => r(null), 12000); })]); clearTimeout(reloj); globalThis.fetch = normal;
+  check('Noticias del sitio: un medio que no contesta no deja esperando a los demás', callado?.source === 'Cointelegraph', Date.now() - t0);
   mem.clear(); grande = 'caido'; const n2 = await cat(2); check('Si el modelo grande falla, traduce el otro', n2.title === n1.title, n2.title);
   mem.clear(); env2.AI.run = async () => { throw new Error('x'); }; const n3 = await cat(3); check('Si fallan los dos, sale el titular en inglés', n3.title === 'Canada deficit hits $10.97 billion' && n3.original === null, n3);
   globalThis.fetch = real; fs.rmSync(dir, { recursive: true });

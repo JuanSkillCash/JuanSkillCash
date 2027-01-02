@@ -52,6 +52,17 @@ function isErrorBody(text) {
   }
 }
 
+// CoinGecko a veces contesta 200 con el total del mercado en cero y la lista de dominancias vacia (2-ene-2027).
+// Eso tampoco es una respuesta buena: ni se guarda ni se entrega, aunque ya este en el cache.
+function sinDominancia(service, path, text) {
+  if (service !== 'coingecko' || path !== '/api/v3/global') return false;
+  try {
+    return !(JSON.parse(text).data.market_cap_percentage.btc > 0);
+  } catch (e) {
+    return true;
+  }
+}
+
 function respond(body, status, extra) {
   return new Response(body, {
     status,
@@ -92,8 +103,9 @@ export default {
     const staleKey = new Request('https://cache.skillcash/stale' + url.pathname + url.search);
 
     const hit = await cache.match(freshKey);
-    if (hit) {
-      return respond(await hit.text(), 200, { 'X-Skc-Cache': 'HIT' });
+    const hitText = hit ? await hit.text() : null;
+    if (hitText !== null && !sinDominancia(service, path, hitText)) {
+      return respond(hitText, 200, { 'X-Skc-Cache': 'HIT' });
     }
 
     let upstreamText = null, upstreamStatus = 502;
@@ -105,7 +117,8 @@ export default {
       upstreamText = null;
     }
 
-    const good = upstreamText !== null && upstreamStatus >= 200 && upstreamStatus < 300 && !isErrorBody(upstreamText);
+    const vacia = upstreamText !== null && upstreamStatus === 200 && sinDominancia(service, path, upstreamText);
+    const good = !vacia && upstreamText !== null && upstreamStatus >= 200 && upstreamStatus < 300 && !isErrorBody(upstreamText);
     if (good) {
       const ttl = ttlFor(service, path, url.searchParams);
       const store = (key, seconds) => cache.put(key, new Response(upstreamText, {
@@ -117,9 +130,12 @@ export default {
 
     // la API fallo o se quedo sin cupo: ultima respuesta buena guardada, si hay
     const stale = await cache.match(staleKey);
-    if (stale) {
-      return respond(await stale.text(), 200, { 'X-Skc-Cache': 'STALE', 'X-Skc-Stale': '1' });
+    const staleText = stale ? await stale.text() : null;
+    if (staleText !== null && !sinDominancia(service, path, staleText)) {
+      return respond(staleText, 200, { 'X-Skc-Cache': 'STALE', 'X-Skc-Stale': '1' });
     }
+    // sin "data", la pagina deja el ultimo numero que tenia y vuelve a intentar en 1 minuto
+    if (vacia) return respond('{"status":"error","message":"CoinGecko no trae la dominancia"}', 200);
     return respond(upstreamText !== null ? upstreamText : '{"status":"error","message":"upstream no disponible"}', upstreamStatus || 502);
   },
 };
