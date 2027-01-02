@@ -12,7 +12,7 @@ if(window.SKCAcceso.entra(ACC) !== true) return;
 /* ------------------------------------------------ constantes ------------------------------------------------ */
 const LW = window.LightweightCharts;
 const SRV = 'https://skillcash-marea.juanchodigital86.workers.dev', SYM = 'BTCUSDT';
-const TFS = { '15m': { ms: 9e5, txt: '15m', by: '15' }, '1h': { ms: 36e5, txt: '1H', by: '60' }, '4h': { ms: 144e5, txt: '4H', by: '240' } };
+const TFS = { '5m': { ms: 3e5, txt: '5m', by: '5' }, '15m': { ms: 9e5, txt: '15m', by: '15' }, '1h': { ms: 36e5, txt: '1H', by: '60' }, '4h': { ms: 144e5, txt: '4H', by: '240' }, '1d': { ms: 864e5, txt: '1D', by: 'D' } };
 // las tres capas del mapa, en el orden en que las manda el servidor
 const CAPAS = [
   { k: 'med', txt: 'Medido', col: '#2fe6c8', d: 'Posiciones reales, con su precio de liquidación verdadero' },
@@ -378,7 +378,7 @@ setInterval(() => {
 }, 2000);
 
 /* ------------------------------------------------ tarjetas y zonas ------------------------------------------------ */
-const LIM = { '15m': 5, '1h': 8, '4h': 12 }, BAL = 3;
+const LIM = { '5m': 3, '15m': 5, '1h': 8, '4h': 12, '1d': 20 }, BAL = 3;
 function paneles(){
   const P = precioVivo(), filas = data ? filasPerfil(4) : [];
   if(!filas.length || !P){ $('#ecCards').innerHTML = ''; $('#ecTabla').innerHTML = ''; return; }
