@@ -1347,6 +1347,7 @@ Object.entries({
   'vmc': ['vmc', '/herramientas/vmc'],
   'matrix': ['matrix', '/herramientas/matrix'],
   'oro': ['oro', '/herramientas/cruce-aroon-oro'],
+  'noche': ['noche', '/herramientas/cci-nocturno-oro'],
   'lectura': ['lectura', '/herramientas/lectura-del-mercado'],
   'trampas': ['trampas', '/herramientas/trampas-del-oceano'],
   'marea': ['marea', '/herramientas/marea-de-liquidaciones'],

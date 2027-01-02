@@ -563,11 +563,13 @@ se mezclan; lo que el robot rellenó (antes de empezar) siempre se dice. Un indi
 
 **Historial de pruebas (23-dic-2026, pedido de Juan)**: tercera caja DENTRO del Laboratorio, con lo que se probó y no funcionó, para que se entienda por qué. Cada
 estrategia va con su **nombre técnico real** (nunca uno inventado), la etiqueta roja "NO FUNCIONÓ" (clase `.guarida-nofunciono`) y su página con la explicación. Para sumar una:
-tarjeta en la vista `laboratorio-historial` (y subir el "1 ESTRATEGIA" de la caja), `TOOLS` de guarida-nav.js con `g: 'his'` y `tools` del paquete `rangos`; NO va en el Panel. En la 3D
+tarjeta en la vista `laboratorio-historial` (y subir el "2 ESTRATEGIAS" de la caja), `TOOLS` de guarida-nav.js con `g: 'his'` y `tools` del paquete `rangos`; NO va en el Panel. En la 3D
 sale sola con "No funcionó" (estado `fallida`); con más de 10 pantallas la pared se desplaza.
 - 1 · Cruce de Aroon en oro (`data-open-oro`, antes "Oro Hundido"): página hecha a mano `herramientas/cruce-aroon-oro.html` + `assets/js/oro/app.js` + `assets/css/oro.css`
   (también carga `barreras-coral.css` y `vmc.css`; actualizar sus `?v=`). Abre en "Explicación". Los textos, reglas y cifras los manda el servidor: no escribirlos aquí. En
   palabras y dólares, nunca "R". Detalle: repo privado.
+- 2 · Compra nocturna de oro con CCI (`data-open-noche`, 2-ene-2027, pedida por Juan con un video): página hecha a mano `herramientas/cci-nocturno-oro.html` + `assets/js/noche/app.js` +
+  `assets/css/noche.css` (también carga `barreras-coral.css`, `vmc.css` y `oro.css`; actualizar sus `?v=`). Mismas reglas que la 1. Detalle: repo privado.
 
 Marea de Liquidaciones (tarjeta 12, `data-open-marea`, 21-dic-2026, EN PRUEBAS, publicada): página
 hecha a mano `herramientas/marea-de-liquidaciones.html` + `assets/js/marea/app.js` + `assets/css/marea.css` (también carga

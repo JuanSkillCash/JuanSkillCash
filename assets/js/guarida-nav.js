@@ -32,6 +32,7 @@ const TOOLS = [
   { g: 'map', n: 4, name: 'Ecosonda de Liquidez', href: '/herramientas/ecosonda-de-liquidez' },
   { g: 'map', n: '★', name: 'Comparación de mapas', href: '/herramientas/laboratorio-submarino' },
   { g: 'his', n: 1, name: 'Cruce de Aroon en oro', href: '/herramientas/cruce-aroon-oro' }, // no funciono: solo queda como historial
+  { g: 'his', n: 2, name: 'Compra nocturna de oro con CCI', href: '/herramientas/cci-nocturno-oro' },
 ].filter(t => t.g === 'guarida' || ACC.esDueno());
 // si a esta persona todavía no se le abre, dice de qué tiburón es
 const mio = ACC.usuario() ? ACC.memoria(ACC.usuario()) : -1, cierra = t => { const h = Object.keys(ACC.TABLA).find(k => ACC.TABLA[k].u === t.href), n = h && ACC.TABLA[h].n; return h && (mio !== null || ACC.esProbador()) && !ACC.puede(h, mio, ACC.usuario() || 'nadie').ok ? ACC.RANGOS[n][1].replace('Tiburón ', '') : ''; };
